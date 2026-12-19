@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ChainlyVerify — demo verifikasi dokumen berbasis hash SHA-256. File di-hash langsung di browser, tidak pernah diunggah.">
+<meta name="theme-color" content="#0b1f4a">
+<title>ChainlyVerify — Demo Verifikasi Dokumen SHA-256</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4a'/%3E%3Cpath d='M32 10l16 6v14c0 11-7 19-16 24C23 49 16 41 16 30V16z' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M24 32l6 6 11-12' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#0b1f4a; --navy2:#123b7a; --blue:#0a84ff; --bg:#eef2f7; --bg2:#e3ebf5;
+  --card:#fff; --ink:#101828; --muted:#5b6b82; --line:rgba(11,31,74,.11);
+  --green:#14804a; --green-bg:#e6f6ec; --amber:#9a6200; --amber-bg:#fff3d6;
+  --red:#c81e1e; --red-bg:#fdecec; --radius:22px; --shadow:0 10px 30px rgba(11,31,74,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--navy2)}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid rgba(10,132,255,.55);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;word-break:break-all}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+
+/* Frosted nav */
+header.nav{position:sticky;top:0;z-index:50;background:rgba(238,242,247,.82);
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:12px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:800;font-size:1.08rem;letter-spacing:-.01em}
+.brand .mark{width:36px;height:36px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex:none}
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--amber-bg);color:var(--amber);
+  font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav-links a{color:var(--navy);text-decoration:none;font-weight:600;font-size:.92rem;padding:7px 11px;border-radius:999px}
+.nav-links a:hover{background:rgba(11,31,74,.07)}
+.seg{display:flex;background:rgba(11,31,74,.09);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--navy);font-weight:700;font-size:.85rem;
+  padding:5px 13px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 5px rgba(11,31,74,.18)}
+
+/* Demo banner */
+.banner{background:var(--navy);color:#dbe7fa}
+.banner .wrap{display:flex;gap:12px;align-items:flex-start;padding-top:13px;padding-bottom:13px;font-size:.92rem}
+.banner strong{color:#fff}
+.banner .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#ffb340;margin-top:7px}
+
+/* Hero */
+.hero{padding:44px 0 8px}
+.hero-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:26px;align-items:stretch}
+.eyebrow{color:var(--navy2);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;margin:0 0 10px}
+h1{font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.12;letter-spacing:-.025em;color:var(--navy);margin:0 0 14px}
+.lede{font-size:1.08rem;color:#33465f;margin:0 0 22px;max-width:34em}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;
+  background:var(--navy);color:#fff;font-weight:700;text-decoration:none;
+  padding:12px 20px;border-radius:14px;font-size:.98rem;transition:background .15s,transform .1s}
+.btn:hover{background:var(--navy2)} .btn:active{transform:scale(.98)}
+.btn.secondary{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.secondary:hover{background:var(--bg2)}
+.btn.danger{background:var(--red)} .btn.danger:hover{background:#a31515}
+.btn.small{padding:8px 14px;font-size:.88rem;border-radius:11px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.privacy{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 16px;font-size:.92rem;max-width:36em}
+.privacy svg{flex:none;margin-top:2px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.hero-card{display:flex;flex-direction:column;gap:14px}
+.hero-card h2{margin:0;font-size:1rem;color:var(--navy)}
+.flow{display:grid;gap:0}
+.flow-step{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.flow-step:last-child{border-bottom:0}
+.flow-num{flex:none;width:28px;height:28px;border-radius:9px;background:var(--bg2);color:var(--navy);
+  display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.flow-step b{display:block;color:var(--navy)}
+.flow-step span{color:var(--muted);font-size:.9rem}
+.sample{display:flex;gap:14px;align-items:center;background:var(--bg);border-radius:16px;padding:14px}
+.sample canvas{flex:none;border-radius:8px;background:#fff}
+.sample .meta{min-width:0}
+
+section.block{padding:26px 0 4px}
+.section-head{margin:18px 0 16px}
+.section-head h2{margin:0 0 4px;font-size:1.55rem;letter-spacing:-.02em;color:var(--navy)}
+.section-head p{margin:0;color:var(--muted);max-width:46em}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:18px}
+.stat .num{font-size:1.9rem;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.1}
+.stat .lbl{color:var(--muted);font-size:.88rem;font-weight:600}
+.cat-bars{margin-top:14px}
+.cat-row{display:grid;grid-template-columns:130px 1fr 34px;gap:12px;align-items:center;padding:7px 0;font-size:.92rem}
+.cat-row .bar{height:10px;border-radius:999px;background:var(--bg2);overflow:hidden}
+.cat-row .fill{height:100%;background:var(--navy2);border-radius:999px;min-width:0;transition:width .4s}
+.cat-row .n{text-align:right;font-weight:800;color:var(--navy)}
+
+/* Forms */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+label.field{display:block;margin-bottom:14px}
+label.field>span{display:block;font-weight:700;color:var(--navy);font-size:.92rem;margin-bottom:6px}
+label.field>span .opt{color:var(--muted);font-weight:600}
+input[type=text],select{width:100%;border:1px solid var(--line);background:var(--bg);
+  border-radius:13px;padding:11px 14px;color:var(--ink)}
+input[type=text]:focus,select:focus{background:#fff;border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.2)}
+.drop{display:block;position:relative;border:2px dashed rgba(11,31,74,.28);border-radius:16px;padding:20px;text-align:center;
+  background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--blue);background:#e8f2ff}
+.drop b{color:var(--navy);display:block}
+.drop span{color:var(--muted);font-size:.88rem}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.file-info{margin-top:10px;font-size:.9rem;background:var(--bg);border-radius:12px;padding:10px 13px;display:none}
+.file-info.show{display:block}
+.error{display:none;background:var(--red-bg);color:var(--red);border-radius:12px;padding:11px 14px;font-size:.92rem;font-weight:600;margin:12px 0}
+.error.show{display:block}
+
+/* Results */
+.result{display:none;margin-top:18px;border-radius:16px;padding:18px;border:1px solid var(--line)}
+.result.show{display:block}
+.result.ok{background:var(--green-bg);border-color:rgba(20,128,74,.35)}
+.result.bad{background:var(--red-bg);border-color:rgba(200,30,30,.35)}
+.result.warn{background:var(--amber-bg);border-color:rgba(154,98,0,.4)}
+.result h3{margin:0 0 8px;font-size:1.12rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.result.ok h3{color:var(--green)} .result.bad h3{color:var(--red)} .result.warn h3{color:var(--amber)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:5px 14px;font-size:.93rem;margin:12px 0}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;font-weight:800;letter-spacing:.03em;
+  padding:3px 10px;border-radius:999px;text-transform:uppercase}
+.pill.active{background:var(--green-bg);color:var(--green)}
+.pill.revoked{background:var(--red-bg);color:var(--red)}
+.pill.sim{background:var(--amber-bg);color:var(--amber)}
+.pill.cat{background:var(--bg2);color:var(--navy2)}
+.code-big{font-size:1.35rem;font-weight:800;color:var(--navy);letter-spacing:.04em}
+.key-box{background:#fff;border:1.5px dashed rgba(154,98,0,.55);border-radius:14px;padding:14px;margin:14px 0}
+.key-box .k{font-size:1.05rem;font-weight:800;color:var(--navy);letter-spacing:.03em;word-break:break-all}
+.qr-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.qr-row canvas{background:#fff;border-radius:10px;box-shadow:inset 0 0 0 1px var(--line)}
+.copy-btn{border:0;background:rgba(11,31,74,.08);color:var(--navy);font-weight:700;font-size:.8rem;
+  padding:4px 10px;border-radius:999px;cursor:pointer;margin-left:8px;vertical-align:middle}
+.copy-btn:hover{background:rgba(11,31,74,.16)}
+
+/* Registry */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar input[type=text]{flex:1 1 220px;width:auto;background:#fff}
+.toolbar select{flex:0 1 190px;width:auto;background:#fff}
+.doc{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px;background:#fff}
+.doc-top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.doc h3{margin:0;font-size:1.02rem;color:var(--navy);flex:1 1 220px}
+.doc .sub{color:var(--muted);font-size:.9rem;margin-top:2px}
+.doc .hash-line{margin-top:10px;background:var(--bg);border-radius:10px;padding:8px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.doc .foot{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.86rem;color:var(--muted);align-items:center}
+.doc .foot .spacer{margin-left:auto}
+.empty{text-align:center;color:var(--muted);padding:34px 16px}
+
+/* Activity */
+.act{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.act:last-child{border-bottom:0}
+.act .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--bg2);color:var(--navy)}
+.act .ic.ok{background:var(--green-bg);color:var(--green)}
+.act .ic.bad{background:var(--red-bg);color:var(--red)}
+.act .ic.warn{background:var(--amber-bg);color:var(--amber)}
+.act b{color:var(--navy)}
+.act .when{margin-left:auto;color:var(--muted);font-size:.82rem;white-space:nowrap;padding-top:3px}
+
+footer{margin-top:44px;background:var(--navy);color:#c9d9f2}
+footer .wrap{padding-top:30px;padding-bottom:34px}
+footer a{color:#fff;font-weight:700}
+.foot-grid{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+footer .btn.secondary{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+footer .btn.secondary:hover{background:rgba(255,255,255,.2)}
+
+@media (max-width:860px){
+  .hero-grid,.grid2{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .nav-links{display:none}
+  .kv{grid-template-columns:1fr;gap:1px}
+  .kv dd{margin-bottom:7px}
+  .cat-row{grid-template-columns:104px 1fr 30px}
+  .card{padding:19px}
+  .act .when{white-space:normal;text-align:right}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="ChainlyVerify">
+      <span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 64 64" fill="none"><path d="M32 8l17 6v15c0 12-7.5 20.5-17 26C22.5 49.5 15 41 15 29V14z" stroke="#fff" stroke-width="5"/><path d="M23 32l6.5 6.5L41 26" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      ChainlyVerify
+    </a>
+    <span class="badge" data-i18n="demoBadge">Demo</span>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#register" data-i18n="navRegister">Daftar</a>
+      <a href="#verify" data-i18n="navVerify">Verifikasi</a>
+      <a href="#registry" data-i18n="navRegistry">Registry</a>
+      <a href="#stats" data-i18n="navStats">Statistik</a>
+    </nav>
+    <div class="seg" role="group" aria-label="Language / Bahasa">
+      <button type="button" id="langId" aria-pressed="true">ID</button>
+      <button type="button" id="langEn" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<div class="banner" role="note">
+  <div class="wrap">
+    <span class="dot" aria-hidden="true"></span>
+    <div data-i18n-html="banner"><strong>Demo interaktif.</strong> Semua data contoh bersifat fiktif dan tersimpan hanya di browser ini (localStorage). File yang Anda pilih di-hash dengan SHA-256 langsung di browser — file tidak pernah diunggah dan isinya tidak disimpan. Hash transaksi &amp; nomor blok Sepolia di halaman ini adalah <strong>simulasi</strong>, bukan transaksi on-chain sungguhan.</div>
+  </div>
+</div>
+
+<main id="top" class="wrap">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">Verifikasi dokumen berbasis hash</p>
+        <h1 data-i18n="heroTitle">Buktikan dokumen asli, tanpa mengunggah isinya.</h1>
+        <p class="lede" data-i18n="heroLede">ChainlyVerify mencatat sidik jari SHA-256 sebuah dokumen ke registry. Siapa pun bisa memeriksa keaslian salinan dokumen dengan meng-hash ulang filenya — satu byte saja berubah, hash-nya tidak akan cocok.</p>
+        <div class="cta-row">
+          <a class="btn" href="#register" data-i18n="ctaRegister">Daftarkan dokumen</a>
+          <a class="btn secondary" href="#verify" data-i18n="ctaVerify">Verifikasi dokumen</a>
+        </div>
+        <div class="privacy">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" stroke="#0b1f4a" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#0b1f4a" stroke-width="2"/></svg>
+          <div data-i18n-html="privacyNote"><strong>Privasi secara desain:</strong> hashing memakai Web Crypto API di perangkat Anda. Yang masuk registry hanya hash, kode verifikasi, dan metadata yang Anda tulis sendiri.</div>
+        </div>
+      </div>
+      <div class="card hero-card">
+        <h2 data-i18n="howTitle">Cara kerjanya</h2>
+        <div class="flow">
+          <div class="flow-step"><span class="flow-num">1</span><div><b data-i18n="how1t">Hash di browser</b><span data-i18n="how1d">File dipilih, SHA-256 dihitung lokal. Isi file tidak meninggalkan perangkat.</span></div></div>
+          <div class="flow-step"><span class="flow-num">2</span><div><b data-i18n="how2t">Catat ke registry</b><span data-i18n="how2d">Hash + metadata mendapat kode verifikasi dan catatan transaksi Sepolia (simulasi di demo ini).</span></div></div>
+          <div class="flow-step"><span class="flow-num">3</span><div><b data-i18n="how3t">Verifikasi kapan pun</b><span data-i18n="how3d">Unggah salinan file atau masukkan kodenya. Cocok berarti dokumen sama persis dengan yang terdaftar.</span></div></div>
+        </div>
+        <div class="sample">
+          <canvas id="sampleQr" width="84" height="84" aria-hidden="true"></canvas>
+          <div class="meta">
+            <div class="small muted" data-i18n="sampleLbl">Contoh dokumen terdaftar</div>
+            <b id="sampleTitle" style="color:var(--navy)">—</b>
+            <div class="mono muted" id="sampleCode">—</div>
+            <span class="pill active" data-i18n="statusActive">Aktif</span>
+            <span class="pill sim" data-i18n="simPill">Simulasi Sepolia</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <section class="block" id="stats">
+    <div class="section-head">
+      <h2 data-i18n="statsTitle">Statistik registry</h2>
+      <p data-i18n="statsSub">Angka langsung dari data demo di browser ini, termasuk dokumen contoh dan aktivitas Anda sendiri.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="statTotal">0</div><div class="lbl" data-i18n="statTotal">Dokumen terdaftar</div></div>
+      <div class="stat"><div class="num" id="statActive">0</div><div class="lbl" data-i18n="statActive">Aktif</div></div>
+      <div class="stat"><div class="num" id="statRevoked">0</div><div class="lbl" data-i18n="statRevoked">Dicabut</div></div>
+      <div class="stat"><div class="num" id="statVerifications">0</div><div class="lbl" data-i18n="statVerifications">Total verifikasi</div></div>
+    </div>
+    <div class="card cat-bars">
+      <h3 style="margin:0 0 6px;color:var(--navy);font-size:1rem" data-i18n="byCategory">Dokumen per kategori</h3>
+      <div id="categoryBars"></div>
+    </div>
+  </section>
+
+  <!-- REGISTER + VERIFY -->
+  <section class="block" id="register">
+    <div class="section-head">
+      <h2 data-i18n="regTitle">Daftarkan dokumen</h2>
+      <p data-i18n="regSub">Pilih file (PDF, gambar, TXT, DOC/DOCX, maks. 10 MB). Hash SHA-256 dihitung di browser; Anda menerima kode verifikasi dan kunci pencabutan.</p>
+    </div>
+    <div class="grid2">
+      <form class="card" id="registerForm" novalidate>
+        <label class="drop" id="dropZone">
+          <input type="file" id="regFile" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,application/pdf,image/png,image/jpeg,text/plain">
+          <b data-i18n="dropTitle">Klik untuk memilih file, atau seret ke sini</b>
+          <span data-i18n="dropSub">PDF · PNG · JPG · TXT · DOC/DOCX — maks. 10 MB. File tidak diunggah.</span>
+        </label>
+        <div class="file-info" id="regFileInfo" aria-live="polite"></div>
+        <div style="height:14px"></div>
+        <label class="field"><span data-i18n="fTitle">Judul dokumen</span>
+          <input type="text" id="regTitle" maxlength="120" data-i18n-ph="fTitlePh" placeholder="cth. Sertifikat Pelatihan Cloud Dasar"></label>
+        <label class="field"><span data-i18n="fIssuer">Penerbit</span>
+          <input type="text" id="regIssuer" maxlength="120" data-i18n-ph="fIssuerPh" placeholder="cth. Lembaga Pelatihan Nusantara"></label>
+        <label class="field"><span><span data-i18n="fOwner">Pemilik</span> <span class="opt" data-i18n="optional">(opsional)</span></span>
+          <input type="text" id="regOwner" maxlength="120" data-i18n-ph="fOwnerPh" placeholder="cth. Nama pemilik dokumen"></label>
+        <label class="field"><span data-i18n="fCategory">Kategori</span>
+          <select id="regCategory">
+            <option value="Sertifikat">Sertifikat</option>
+            <option value="Ijazah">Ijazah</option>
+            <option value="Kontrak">Kontrak</option>
+            <option value="Lainnya">Lainnya</option>
+          </select></label>
+        <div class="error" id="regError" role="alert"></div>
+        <button class="btn" type="submit" id="regSubmit" style="width:100%" data-i18n="regBtn">Hitung hash &amp; daftarkan</button>
+        <div class="result" id="regResult" aria-live="polite"></div>
+      </form>
+
+      <div class="card" id="verify">
+        <h3 style="margin:0 0 4px;color:var(--navy);font-size:1.2rem" data-i18n="verTitle">Verifikasi dokumen</h3>
+        <p class="muted small" style="margin:0 0 16px" data-i18n="verSub">Dua cara: hash ulang file salinan, atau masukkan kode verifikasi / hash SHA-256-nya.</p>
+
+        <form id="verifyFileForm" novalidate>
+          <label class="drop" id="verifyDrop">
+            <input type="file" id="verifyFile" accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,application/pdf,image/png,image/jpeg,text/plain">
+            <b data-i18n="verDropTitle">Pilih file yang ingin diperiksa</b>
+            <span data-i18n="verDropSub">Di-hash lokal, lalu dicocokkan dengan registry.</span>
+          </label>
+          <div class="file-info" id="verifyFileInfo" aria-live="polite"></div>
+          <div style="height:12px"></div>
+          <button class="btn" type="submit" id="verifyFileBtn" style="width:100%" data-i18n="verFileBtn">Verifikasi file ini</button>
+        </form>
+
+        <div style="display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:.85rem;font-weight:700">
+          <span style="flex:1;height:1px;background:var(--line)"></span><span data-i18n="or">ATAU</span><span style="flex:1;height:1px;background:var(--line)"></span>
+        </div>
+
+        <form id="verifyCodeForm" novalidate>
+          <label class="field"><span data-i18n="verCodeLbl">Kode verifikasi atau hash SHA-256</span>
+            <input type="text" id="verifyQuery" class="mono" data-i18n-ph="verCodePh" placeholder="CV-XXXX-XXXX  atau  hash 64 karakter hex" autocomplete="off" spellcheck="false"></label>
+          <button class="btn secondary" type="submit" style="width:100%" data-i18n="verCodeBtn">Verifikasi kode / hash</button>
+        </form>
+
+        <div class="error" id="verError" role="alert"></div>
+        <div class="result" id="verResult" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTRY -->
+  <section class="block" id="registry">
+    <div class="section-head">
+      <h2 data-i18n="reg2Title">Registry explorer</h2>
+      <p data-i18n="reg2Sub">Semua dokumen yang tercatat di demo ini beserta hash-nya. Hash bersifat publik — isi dokumennya tidak pernah disimpan.</p>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" id="registrySearch" data-i18n-ph="searchPh" placeholder="Cari judul, penerbit, kode, atau hash…" aria-label="Search registry">
+        <select id="filterCategory" aria-label="Filter category">
+          <option value="" data-i18n="allCategories">Semua kategori</option>
+          <option value="Sertifikat">Sertifikat</option>
+          <option value="Ijazah">Ijazah</option>
+          <option value="Kontrak">Kontrak</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+        <select id="filterStatus" aria-label="Filter status">
+          <option value="" data-i18n="allStatuses">Semua status</option>
+          <option value="active" data-i18n="statusActive">Aktif</option>
+          <option value="revoked" data-i18n="statusRevoked">Dicabut</option>
+        </select>
+      </div>
+      <p class="muted small" id="registryCount" style="margin:0 0 14px"></p>
+      <div id="registryList"></div>
+    </div>
+  </section>
+
+  <!-- ACTIVITY + REVOKE -->
+  <section class="block" id="activity">
+    <div class="grid2">
+      <div>
+        <div class="section-head" style="margin-top:0">
+          <h2 data-i18n="actTitle">Aktivitas terbaru</h2>
+          <p data-i18n="actSub">Log pendaftaran, verifikasi, dan pencabutan di demo ini.</p>
+        </div>
+        <div class="card"><div id="activityList"></div></div>
+      </div>
+      <div>
+        <div class="section-head" style="margin-top:0">
+          <h2 data-i18n="revTitle">Cabut dokumen</h2>
+          <p data-i18n="revSub">Pencabutan butuh kode verifikasi + kunci pencabutan yang ditampilkan sekali saat pendaftaran. Dokumen yang dicabut akan gagal verifikasi.</p>
+        </div>
+        <form class="card" id="revokeForm" novalidate>
+          <label class="field"><span data-i18n="revCodeLbl">Kode verifikasi</span>
+            <input type="text" id="revokeCode" class="mono" placeholder="CV-XXXX-XXXX" autocomplete="off" spellcheck="false"></label>
+          <label class="field"><span data-i18n="revKeyLbl">Kunci pencabutan</span>
+            <input type="text" id="revokeKey" class="mono" placeholder="RVK-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></label>
+          <p class="muted small" style="margin:0 0 14px" data-i18n="revNote">Dokumen contoh bawaan demo tidak memiliki kunci, jadi tidak bisa dicabut. Hanya hash kunci Anda yang disimpan — kunci aslinya tidak.</p>
+          <div class="error" id="revError" role="alert"></div>
+          <button class="btn danger" type="submit" style="width:100%" data-i18n="revBtn">Cabut dokumen ini</button>
+          <div class="result" id="revResult" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div style="max-width:34em">
+        <b style="color:#fff;font-size:1.05rem">ChainlyVerify</b>
+        <span class="badge" data-i18n="demoBadge">Demo</span>
+        <p class="small" style="margin:10px 0" data-i18n="footNote">Demo portofolio: data fiktif, tersimpan di localStorage browser ini, dan catatan Sepolia bersifat simulasi. Bukan layanan verifikasi resmi.</p>
+        <p class="small" style="margin:0">
+          <a href="https://github.com/zicomarchellinos/chainlyverify-document-verification" target="_blank" rel="noopener" data-i18n="footGithub">Kode sumber di GitHub</a>
+          &nbsp;·&nbsp;
+          <a href="https://zmsg.my.id/" target="_blank" rel="noopener">zmsg.my.id</a>
+        </p>
+      </div>
+      <button class="btn secondary" type="button" id="resetBtn" data-i18n="resetBtn">Reset data demo</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ChainlyVerify demo — everything runs locally.
+   - SHA-256 via Web Crypto (crypto.subtle), file contents never leave the browser
+     and are never stored; only hash + user-entered metadata go to localStorage.
+   - Sepolia tx hash / block numbers are SIMULATED for this demo.
+   - Revoke keys are shown once; only their SHA-256 hash is stored. */
+
+var STORE_KEY = "chainlyverify_demo_v1";
+var LANG_KEY = "chainlyverify_lang";
+var MAX_FILE = 10 * 1024 * 1024;
+var ALLOWED_EXT = ["pdf","png","jpg","jpeg","txt","doc","docx"];
+var CATEGORIES = ["Sertifikat","Ijazah","Kontrak","Lainnya"];
+
+/* ---------------- i18n ---------------- */
+var I18N = {
+id:{
+  demoBadge:"Demo", navRegister:"Daftar", navVerify:"Verifikasi", navRegistry:"Registry", navStats:"Statistik",
+  banner:"<strong>Demo interaktif.</strong> Semua data contoh bersifat fiktif dan tersimpan hanya di browser ini (localStorage). File yang Anda pilih di-hash dengan SHA-256 langsung di browser — file tidak pernah diunggah dan isinya tidak disimpan. Hash transaksi &amp; nomor blok Sepolia di halaman ini adalah <strong>simulasi</strong>, bukan transaksi on-chain sungguhan.",
+  eyebrow:"Verifikasi dokumen berbasis hash",
+  heroTitle:"Buktikan dokumen asli, tanpa mengunggah isinya.",
+  heroLede:"ChainlyVerify mencatat sidik jari SHA-256 sebuah dokumen ke registry. Siapa pun bisa memeriksa keaslian salinan dokumen dengan meng-hash ulang filenya — satu byte saja berubah, hash-nya tidak akan cocok.",
+  ctaRegister:"Daftarkan dokumen", ctaVerify:"Verifikasi dokumen",
+  privacyNote:"<strong>Privasi secara desain:</strong> hashing memakai Web Crypto API di perangkat Anda. Yang masuk registry hanya hash, kode verifikasi, dan metadata yang Anda tulis sendiri.",
+  howTitle:"Cara kerjanya",
+  how1t:"Hash di browser", how1d:"File dipilih, SHA-256 dihitung lokal. Isi file tidak meninggalkan perangkat.",
+  how2t:"Catat ke registry", how2d:"Hash + metadata mendapat kode verifikasi dan catatan transaksi Sepolia (simulasi di demo ini).",
+  how3t:"Verifikasi kapan pun", how3d:"Unggah salinan file atau masukkan kodenya. Cocok berarti dokumen sama persis dengan yang terdaftar.",
+  sampleLbl:"Contoh dokumen terdaftar", statusActive:"Aktif", statusRevoked:"Dicabut", simPill:"Simulasi Sepolia",
+  statsTitle:"Statistik registry", statsSub:"Angka langsung dari data demo di browser ini, termasuk dokumen contoh dan aktivitas Anda sendiri.",
+  statTotal:"Dokumen terdaftar", statActive:"Aktif", statRevoked:"Dicabut", statVerifications:"Total verifikasi",
+  byCategory:"Dokumen per kategori",
+  regTitle:"Daftarkan dokumen", regSub:"Pilih file (PDF, gambar, TXT, DOC/DOCX, maks. 10 MB). Hash SHA-256 dihitung di browser; Anda menerima kode verifikasi dan kunci pencabutan.",
+  dropTitle:"Klik untuk memilih file, atau seret ke sini", dropSub:"PDF · PNG · JPG · TXT · DOC/DOCX — maks. 10 MB. File tidak diunggah.",
+  fTitle:"Judul dokumen", fTitlePh:"cth. Sertifikat Pelatihan Cloud Dasar",
+  fIssuer:"Penerbit", fIssuerPh:"cth. Lembaga Pelatihan Nusantara",
+  fOwner:"Pemilik", optional:"(opsional)", fOwnerPh:"cth. Nama pemilik dokumen",
+  fCategory:"Kategori", regBtn:"Hitung hash & daftarkan",
+  verTitle:"Verifikasi dokumen", verSub:"Dua cara: hash ulang file salinan, atau masukkan kode verifikasi / hash SHA-256-nya.",
+  verDropTitle:"Pilih file yang ingin diperiksa", verDropSub:"Di-hash lokal, lalu dicocokkan dengan registry.",
+  verFileBtn:"Verifikasi file ini", or:"ATAU",
+  verCodeLbl:"Kode verifikasi atau hash SHA-256", verCodePh:"CV-XXXX-XXXX  atau  hash 64 karakter hex",
+  verCodeBtn:"Verifikasi kode / hash",
+  reg2Title:"Registry explorer", reg2Sub:"Semua dokumen yang tercatat di demo ini beserta hash-nya. Hash bersifat publik — isi dokumennya tidak pernah disimpan.",
+  searchPh:"Cari judul, penerbit, kode, atau hash…", allCategories:"Semua kategori", allStatuses:"Semua status",
+  actTitle:"Aktivitas terbaru", actSub:"Log pendaftaran, verifikasi, dan pencabutan di demo ini.",
+  revTitle:"Cabut dokumen", revSub:"Pencabutan butuh kode verifikasi + kunci pencabutan yang ditampilkan sekali saat pendaftaran. Dokumen yang dicabut akan gagal verifikasi.",
+  revCodeLbl:"Kode verifikasi", revKeyLbl:"Kunci pencabutan",
+  revNote:"Dokumen contoh bawaan demo tidak memiliki kunci, jadi tidak bisa dicabut. Hanya hash kunci Anda yang disimpan — kunci aslinya tidak.",
+  revBtn:"Cabut dokumen ini",
+  footNote:"Demo portofolio: data fiktif, tersimpan di localStorage browser ini, dan catatan Sepolia bersifat simulasi. Bukan layanan verifikasi resmi.",
+  footGithub:"Kode sumber di GitHub", resetBtn:"Reset data demo",
+  cat:{Sertifikat:"Sertifikat",Ijazah:"Ijazah",Kontrak:"Kontrak",Lainnya:"Lainnya"},
+  /* dynamic */
+  fileChosen:"File dipilih", hashing:"Menghitung SHA-256…", hashReady:"SHA-256 file ini",
+  errNoFile:"Pilih file terlebih dahulu.", errEmptyFile:"File kosong (0 byte), tidak bisa didaftarkan.",
+  errTooBig:"File terlalu besar — batas demo ini 10 MB.", errBadType:"Tipe file tidak didukung. Gunakan PDF, PNG, JPG, TXT, atau DOC/DOCX.",
+  errTitle:"Judul dokumen wajib diisi.", errIssuer:"Penerbit wajib diisi.",
+  errCrypto:"Web Crypto tidak tersedia di konteks ini, jadi hashing tidak bisa dijalankan. Coba lewat HTTPS atau localhost.",
+  errDuplicate:"Dokumen dengan hash yang sama sudah terdaftar dengan kode",
+  errDuplicateRevoked:"Dokumen dengan hash yang sama pernah terdaftar dan sudah dicabut, kode",
+  regOkTitle:"Dokumen terdaftar", regOkSub:"Simpan kode verifikasi dan kunci pencabutan di bawah ini.",
+  kvCode:"Kode verifikasi", kvHash:"Hash SHA-256", kvTitle:"Judul", kvIssuer:"Penerbit", kvOwner:"Pemilik",
+  kvCategory:"Kategori", kvDate:"Terdaftar", kvStatus:"Status", kvFile:"File asal",
+  kvTx:"Tx Sepolia (simulasi)", kvBlock:"Blok (simulasi)", kvMethod:"Metode",
+  keyTitle:"Kunci pencabutan — ditampilkan sekali ini saja",
+  keyWarn:"Simpan kunci ini sekarang. Halaman ini hanya menyimpan hash-nya, jadi kunci tidak bisa ditampilkan lagi. Tanpa kunci, dokumen tidak bisa dicabut.",
+  keySaved:"Saya sudah menyimpan kunci ini", copy:"Salin", copied:"Tersalin",
+  qrCaption:"Pola gaya-QR dari kode verifikasi (demo — bukan QR yang bisa dipindai).",
+  verOkTitle:"Terverifikasi — dokumen asli", verOkSub:"Hash cocok dengan catatan registry. Dokumen ini sama persis dengan yang didaftarkan.",
+  verRevokedTitle:"Dokumen telah dicabut", verRevokedSub:"Hash/kode ditemukan, tetapi statusnya dicabut oleh pemiliknya. Jangan terima dokumen ini sebagai bukti yang berlaku.",
+  verNotFoundTitle:"Tidak ditemukan di registry", verNotFoundSub:"Tidak ada catatan dengan hash/kode tersebut. Dokumen mungkin belum didaftarkan, atau isinya sudah berubah dari versi terdaftar.",
+  methodFile:"File (hash ulang)", methodCode:"Kode verifikasi", methodHash:"Hash SHA-256",
+  errNoQuery:"Masukkan kode verifikasi atau hash terlebih dahulu.",
+  showingDocs:"Menampilkan {n} dari {total} dokumen", noDocs:"Tidak ada dokumen yang cocok dengan pencarian/filter ini.",
+  verifyThis:"Verifikasi", registeredOn:"Terdaftar", blockLbl:"Blok", simShort:"simulasi",
+  actRegister:"Dokumen didaftarkan", actVerifyOk:"Verifikasi berhasil", actVerifyRevoked:"Verifikasi: dokumen dicabut",
+  actVerifyNotFound:"Verifikasi: tidak ditemukan", actRevoke:"Dokumen dicabut",
+  via:"via", noActivity:"Belum ada aktivitas.",
+  errRevFields:"Isi kode verifikasi dan kunci pencabutan.",
+  errRevNotFound:"Kode verifikasi tidak ditemukan di registry.",
+  errRevAlready:"Dokumen ini sudah dicabut sebelumnya.",
+  errRevKey:"Kunci pencabutan salah untuk dokumen ini.",
+  revOkTitle:"Dokumen berhasil dicabut", revOkSub:"Statusnya sekarang Dicabut dan verifikasi berikutnya akan gagal.",
+  resetConfirm:"Reset data demo? Semua dokumen & log di browser ini akan diganti data contoh awal.",
+  resetDone:"Data demo sudah direset ke contoh awal.",
+  seedOwner:"—"
+},
+en:{
+  demoBadge:"Demo", navRegister:"Register", navVerify:"Verify", navRegistry:"Registry", navStats:"Stats",
+  banner:"<strong>Interactive demo.</strong> All sample data is fictional and stored only in this browser (localStorage). Files you pick are hashed with SHA-256 right in the browser — never uploaded, and their contents are never stored. Sepolia transaction hashes &amp; block numbers on this page are <strong>simulated</strong>, not real on-chain transactions.",
+  eyebrow:"Hash-based document verification",
+  heroTitle:"Prove a document is genuine, without uploading it.",
+  heroLede:"ChainlyVerify records a document's SHA-256 fingerprint in a registry. Anyone can check a copy by re-hashing the file — change a single byte and the hash no longer matches.",
+  ctaRegister:"Register a document", ctaVerify:"Verify a document",
+  privacyNote:"<strong>Private by design:</strong> hashing uses the Web Crypto API on your device. Only the hash, verification code, and metadata you type enter the registry.",
+  howTitle:"How it works",
+  how1t:"Hash in the browser", how1d:"Pick a file and SHA-256 is computed locally. The contents never leave your device.",
+  how2t:"Record it in the registry", how2d:"Hash + metadata get a verification code and a Sepolia transaction record (simulated in this demo).",
+  how3t:"Verify any time", how3d:"Upload a copy or enter its code. A match means the document is byte-for-byte the registered one.",
+  sampleLbl:"Sample registered document", statusActive:"Active", statusRevoked:"Revoked", simPill:"Sepolia simulation",
+  statsTitle:"Registry statistics", statsSub:"Live numbers from the demo data in this browser, including the sample documents and your own activity.",
+  statTotal:"Documents registered", statActive:"Active", statRevoked:"Revoked", statVerifications:"Total verifications",
+  byCategory:"Documents by category",
+  regTitle:"Register a document", regSub:"Pick a file (PDF, image, TXT, DOC/DOCX, max 10 MB). Its SHA-256 is computed in the browser; you receive a verification code and a revoke key.",
+  dropTitle:"Click to choose a file, or drag it here", dropSub:"PDF · PNG · JPG · TXT · DOC/DOCX — max 10 MB. The file is not uploaded.",
+  fTitle:"Document title", fTitlePh:"e.g. Cloud Fundamentals Training Certificate",
+  fIssuer:"Issuer", fIssuerPh:"e.g. Nusantara Training Institute",
+  fOwner:"Owner", optional:"(optional)", fOwnerPh:"e.g. Document owner's name",
+  fCategory:"Category", regBtn:"Compute hash & register",
+  verTitle:"Verify a document", verSub:"Two ways: re-hash a copy of the file, or enter its verification code / SHA-256 hash.",
+  verDropTitle:"Choose the file to check", verDropSub:"Hashed locally, then matched against the registry.",
+  verFileBtn:"Verify this file", or:"OR",
+  verCodeLbl:"Verification code or SHA-256 hash", verCodePh:"CV-XXXX-XXXX  or  a 64-character hex hash",
+  verCodeBtn:"Verify code / hash",
+  reg2Title:"Registry explorer", reg2Sub:"Every document recorded in this demo, with its hash. Hashes are public — document contents are never stored.",
+  searchPh:"Search title, issuer, code, or hash…", allCategories:"All categories", allStatuses:"All statuses",
+  actTitle:"Recent activity", actSub:"Registration, verification, and revocation log for this demo.",
+  revTitle:"Revoke a document", revSub:"Revoking needs the verification code plus the revoke key shown once at registration. A revoked document will fail verification.",
+  revCodeLbl:"Verification code", revKeyLbl:"Revoke key",
+  revNote:"Built-in sample documents have no key, so they cannot be revoked. Only the hash of your key is stored — never the key itself.",
+  revBtn:"Revoke this document",
+  footNote:"Portfolio demo: fictional data, stored in this browser's localStorage, with simulated Sepolia records. Not an official verification service.",
+  footGithub:"Source code on GitHub", resetBtn:"Reset demo data",
+  cat:{Sertifikat:"Certificate",Ijazah:"Diploma",Kontrak:"Contract",Lainnya:"Other"},
+  fileChosen:"File selected", hashing:"Computing SHA-256…", hashReady:"SHA-256 of this file",
+  errNoFile:"Choose a file first.", errEmptyFile:"The file is empty (0 bytes) and cannot be registered.",
+  errTooBig:"File is too large — this demo's limit is 10 MB.", errBadType:"Unsupported file type. Use PDF, PNG, JPG, TXT, or DOC/DOCX.",
+  errTitle:"Document title is required.", errIssuer:"Issuer is required.",
+  errCrypto:"Web Crypto is unavailable in this context, so hashing cannot run. Try HTTPS or localhost.",
+  errDuplicate:"A document with the same hash is already registered under code",
+  errDuplicateRevoked:"A document with the same hash was registered before and has been revoked, code",
+  regOkTitle:"Document registered", regOkSub:"Save the verification code and revoke key below.",
+  kvCode:"Verification code", kvHash:"SHA-256 hash", kvTitle:"Title", kvIssuer:"Issuer", kvOwner:"Owner",
+  kvCategory:"Category", kvDate:"Registered", kvStatus:"Status", kvFile:"Source file",
+  kvTx:"Sepolia tx (simulated)", kvBlock:"Block (simulated)", kvMethod:"Method",
+  keyTitle:"Revoke key — shown only this once",
+  keyWarn:"Save this key now. This page stores only its hash, so it cannot be shown again. Without the key, the document cannot be revoked.",
+  keySaved:"I have saved this key", copy:"Copy", copied:"Copied",
+  qrCaption:"QR-style pattern derived from the verification code (demo — not a scannable QR).",
+  verOkTitle:"Verified — genuine document", verOkSub:"The hash matches the registry record. This document is identical to the registered one.",
+  verRevokedTitle:"Document has been revoked", verRevokedSub:"The hash/code was found, but its status is revoked by its owner. Do not accept this document as valid proof.",
+  verNotFoundTitle:"Not found in the registry", verNotFoundSub:"No record matches that hash/code. The document may never have been registered, or its contents changed since registration.",
+  methodFile:"File (re-hash)", methodCode:"Verification code", methodHash:"SHA-256 hash",
+  errNoQuery:"Enter a verification code or hash first.",
+  showingDocs:"Showing {n} of {total} documents", noDocs:"No documents match this search/filter.",
+  verifyThis:"Verify", registeredOn:"Registered", blockLbl:"Block", simShort:"simulated",
+  actRegister:"Document registered", actVerifyOk:"Verification succeeded", actVerifyRevoked:"Verification: document revoked",
+  actVerifyNotFound:"Verification: not found", actRevoke:"Document revoked",
+  via:"via", noActivity:"No activity yet.",
+  errRevFields:"Enter the verification code and revoke key.",
+  errRevNotFound:"Verification code not found in the registry.",
+  errRevAlready:"This document has already been revoked.",
+  errRevKey:"Wrong revoke key for this document.",
+  revOkTitle:"Document revoked", revOkSub:"Its status is now Revoked and future verifications will fail.",
+  resetConfirm:"Reset demo data? All documents & logs in this browser will be replaced with the original samples.",
+  resetDone:"Demo data has been reset to the original samples.",
+  seedOwner:"—"
+}};
+
+var lang = "id";
+try { lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "id"; } catch (e) {}
+function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.id[k] || k; }
+function catLabel(c){ return I18N[lang].cat[c] || c; }
+
+/* ---------------- helpers ---------------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtDate(iso){
+  try { return new Intl.DateTimeFormat(lang === "id" ? "id-ID" : "en-GB",
+    {day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(iso)); }
+  catch(e){ return iso; }
+}
+function fmtSize(n){
+  if (n < 1024) return n + " B";
+  if (n < 1024*1024) return (n/1024).toFixed(1) + " KB";
+  return (n/(1024*1024)).toFixed(2) + " MB";
+}
+function trunc(s, head, tail){ s = String(s); return s.length > head+tail+1 ? s.slice(0,head) + "…" + s.slice(-tail) : s; }
+
+/* deterministic pseudo-hex for fictional seed hashes / simulated tx ids */
+function pseudoHex(seed, len){
+  var h1 = 0x811c9dc5, h2 = 0x01000193, out = "", i, x;
+  for (i = 0; i < seed.length; i++){ h1 = Math.imul(h1 ^ seed.charCodeAt(i), 0x01000193) >>> 0; }
+  x = h1 || 1;
+  while (out.length < len){
+    x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+    h2 = Math.imul(h2 ^ x, 0x85ebca6b) >>> 0;
+    out += ("0000000" + (x ^ h2).toString(16)).slice(-8);
+  }
+  return out.slice(0, len);
+}
+function randomHex(len){
+  var bytes = new Uint8Array(Math.ceil(len/2));
+  crypto.getRandomValues(bytes);
+  var out = "";
+  for (var i = 0; i < bytes.length; i++) out += ("0" + bytes[i].toString(16)).slice(-2);
+  return out.slice(0, len);
+}
+var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function randomGroup(n){
+  var bytes = new Uint8Array(n); crypto.getRandomValues(bytes); var out = "";
+  for (var i = 0; i < n; i++) out += CODE_CHARS[bytes[i] % CODE_CHARS.length];
+  return out;
+}
+function sha256Hex(buffer){
+  if (!crypto.subtle) return Promise.reject(new Error("no-webcrypto"));
+  return crypto.subtle.digest("SHA-256", buffer).then(function(digest){
+    var bytes = new Uint8Array(digest), out = "";
+    for (var i = 0; i < bytes.length; i++) out += ("0" + bytes[i].toString(16)).slice(-2);
+    return out;
+  });
+}
+function hashFile(file){ return file.arrayBuffer().then(sha256Hex); }
+function hashText(text){ return sha256Hex(new TextEncoder().encode(text)); }
+
+/* QR-style pattern: deterministic modules from the code, with finder squares.
+   Decorative demo pattern — not a scannable QR code. */
+function drawQrPattern(canvas, seedText){
+  var N = 25, ctx = canvas.getContext("2d"), size = canvas.width, cell = size / N;
+  var hex = pseudoHex("qr:" + seedText, 220), bits = [], i;
+  for (i = 0; i < hex.length; i++){
+    var v = parseInt(hex[i], 16);
+    bits.push((v>>3)&1, (v>>2)&1, (v>>1)&1, v&1);
+  }
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,size,size);
+  ctx.fillStyle = "#0b1f4a";
+  function finder(cx, cy){
+    ctx.fillRect(cx*cell, cy*cell, 7*cell, 7*cell);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect((cx+1)*cell, (cy+1)*cell, 5*cell, 5*cell);
+    ctx.fillStyle = "#0b1f4a"; ctx.fillRect((cx+2)*cell, (cy+2)*cell, 3*cell, 3*cell);
+  }
+  var idx = 0;
+  for (var y = 0; y < N; y++) for (var x = 0; x < N; x++){
+    var inFinder = (x < 8 && y < 8) || (x >= N-8 && y < 8) || (x < 8 && y >= N-8);
+    if (inFinder) continue;
+    if (bits[idx++ % bits.length]) ctx.fillRect(x*cell, y*cell, Math.ceil(cell), Math.ceil(cell));
+  }
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+}
+
+/* ---------------- seed data (all fictional) ---------------- */
+function seedState(){
+  var raw = [
+    ["CV-8K2M-4QX7","Sertifikat Pelatihan Cloud Dasar","Lembaga Pelatihan Nusantara","A. Pratama","Sertifikat","2026-11-18T09:24:00+07:00","active","sertifikat-cloud-dasar.pdf",184320],
+    ["CV-3TD9-WP5N","Ijazah Sarjana Sistem Informasi","Universitas Cakrawala Indonesia","R. Maheswari","Ijazah","2026-11-20T13:05:00+07:00","active","ijazah-s1.pdf",512884],
+    ["CV-7H4R-KM2X","Kontrak Kerja Sama Distribusi","PT Contoh Niaga Sejahtera","","Kontrak","2026-11-24T10:41:00+07:00","active","kontrak-distribusi.pdf",96410],
+    ["CV-5BN8-QZ3J","Sertifikat Kompetensi Jaringan","Badan Sertifikasi Profesi Contoh","D. Saputra","Sertifikat","2026-11-27T15:18:00+07:00","active","sertifikat-jaringan.pdf",203552],
+    ["CV-9PX6-LD4K","Transkrip Nilai Semester Akhir","Universitas Cakrawala Indonesia","R. Maheswari","Ijazah","2026-12-01T08:52:00+07:00","active","transkrip-nilai.pdf",141207],
+    ["CV-2WM7-HS9B","Perjanjian Sewa Kantor","PT Properti Contoh Abadi","","Kontrak","2026-12-03T11:30:00+07:00","active","perjanjian-sewa.pdf",88764],
+    ["CV-6QK3-VN8T","Sertifikat Webinar Keamanan Siber","Komunitas Siber Contoh","S. Lestari","Sertifikat","2026-12-05T19:07:00+07:00","active","sertifikat-webinar.png",412990],
+    ["CV-4RJ9-XC6M","Surat Keterangan Magang","PT Contoh Teknologi Digital","B. Nugroho","Lainnya","2026-12-08T14:26:00+07:00","active","surat-magang.pdf",65536],
+    ["CV-8ZN5-GT2P","Sertifikat Pelatihan Data Analitik","Lembaga Pelatihan Nusantara","F. Anggraini","Sertifikat","2026-12-10T09:15:00+07:00","revoked","sertifikat-data-analitik.pdf",176128],
+    ["CV-1KD6-MW4H","Kontrak Freelance Desain Antarmuka","Studio Contoh Kreatif","","Kontrak","2026-12-12T16:44:00+07:00","active","kontrak-freelance.pdf",72980],
+    ["CV-7VB2-NQ9S","Piagam Penghargaan Inovasi Kampus","Universitas Cakrawala Indonesia","Tim Contoh Inovasi","Lainnya","2026-12-15T10:02:00+07:00","active","piagam-inovasi.jpg",388104]
+  ];
+  var docs = raw.map(function(r, i){
+    return {
+      code:r[0], title:r[1], issuer:r[2], owner:r[3], category:r[4],
+      registeredAt:r[5], status:r[6], fileName:r[7], fileSize:r[8],
+      hash:pseudoHex("doc:" + r[0], 64),
+      txHash:"0x" + pseudoHex("tx:" + r[0], 64),
+      block:8412000 + i * 13741,
+      revokeKeyHash:null, seed:true
+    };
+  });
+  function log(type, result, code, method, at){ return {type:type,result:result,code:code,method:method,at:at}; }
+  var logs = [
+    log("register","ok","CV-7VB2-NQ9S","",        "2026-12-15T10:02:00+07:00"),
+    log("verify","ok","CV-8K2M-4QX7","code",      "2026-12-15T11:37:00+07:00"),
+    log("verify","ok","CV-3TD9-WP5N","file",      "2026-12-16T08:14:00+07:00"),
+    log("verify","not_found","","file",           "2026-12-16T09:48:00+07:00"),
+    log("verify","ok","CV-6QK3-VN8T","hash",      "2026-12-16T13:22:00+07:00"),
+    log("verify","revoked","CV-8ZN5-GT2P","code", "2026-12-17T10:05:00+07:00"),
+    log("verify","ok","CV-1KD6-MW4H","file",      "2026-12-17T15:51:00+07:00"),
+    log("verify","ok","CV-5BN8-QZ3J","code",      "2026-12-18T09:19:00+07:00"),
+    log("verify","not_found","","code",           "2026-12-18T12:40:00+07:00"),
+    log("verify","ok","CV-9PX6-LD4K","file",      "2026-12-18T16:03:00+07:00"),
+    log("verify","ok","CV-4RJ9-XC6M","hash",      "2026-12-19T08:27:00+07:00"),
+    log("register","ok","CV-1KD6-MW4H","",        "2026-12-12T16:44:00+07:00"),
+    log("revoke","ok","CV-8ZN5-GT2P","",          "2026-12-14T13:12:00+07:00")
+  ];
+  logs.sort(function(a,b){ return b.at.localeCompare(a.at); });
+  return { docs:docs, logs:logs };
+}
+
+var state;
+function loadState(){
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw){
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.docs) && Array.isArray(parsed.logs)) return parsed;
+    }
+  } catch(e){}
+  var s = seedState();
+  saveState(s);
+  return s;
+}
+function saveState(s){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(s || state)); } catch(e){}
+}
+state = loadState();
+
+function addLog(type, result, code, method){
+  state.logs.unshift({type:type, result:result, code:code || "", method:method || "",
+    at:new Date().toISOString()});
+  if (state.logs.length > 200) state.logs.length = 200;
+  saveState();
+}
+function findByCode(code){
+  code = String(code || "").trim().toUpperCase();
+  for (var i = 0; i < state.docs.length; i++) if (state.docs[i].code === code) return state.docs[i];
+  return null;
+}
+function findByHash(hash){
+  hash = String(hash || "").trim().toLowerCase().replace(/^0x/, "");
+  for (var i = 0; i < state.docs.length; i++) if (state.docs[i].hash === hash) return state.docs[i];
+  return null;
+}
+
+/* ---------------- rendering ---------------- */
+function statusPill(doc){
+  return doc.status === "revoked"
+    ? '<span class="pill revoked">' + esc(t("statusRevoked")) + '</span>'
+    : '<span class="pill active">' + esc(t("statusActive")) + '</span>';
+}
+function copyBtn(value){
+  return '<button type="button" class="copy-btn" data-copy="' + esc(value) + '">' + esc(t("copy")) + '</button>';
+}
+function docKv(doc, extra){
+  var rows = "";
+  rows += "<dt>" + esc(t("kvTitle")) + "</dt><dd><b>" + esc(doc.title) + "</b></dd>";
+  rows += "<dt>" + esc(t("kvIssuer")) + "</dt><dd>" + esc(doc.issuer) + "</dd>";
+  if (doc.owner) rows += "<dt>" + esc(t("kvOwner")) + "</dt><dd>" + esc(doc.owner) + "</dd>";
+  rows += "<dt>" + esc(t("kvCategory")) + "</dt><dd>" + esc(catLabel(doc.category)) + "</dd>";
+  rows += "<dt>" + esc(t("kvCode")) + '</dt><dd><span class="mono">' + esc(doc.code) + "</span>" + copyBtn(doc.code) + "</dd>";
+  rows += "<dt>" + esc(t("kvHash")) + '</dt><dd><span class="mono">' + esc(doc.hash) + "</span>" + copyBtn(doc.hash) + "</dd>";
+  rows += "<dt>" + esc(t("kvDate")) + "</dt><dd>" + esc(fmtDate(doc.registeredAt)) + "</dd>";
+  rows += "<dt>" + esc(t("kvStatus")) + "</dt><dd>" + statusPill(doc) + "</dd>";
+  if (doc.fileName) rows += "<dt>" + esc(t("kvFile")) + '</dt><dd><span class="mono">' + esc(doc.fileName) +
+    "</span> · " + esc(fmtSize(doc.fileSize || 0)) + "</dd>";
+  rows += "<dt>" + esc(t("kvTx")) + '</dt><dd><span class="mono">' + esc(trunc(doc.txHash, 18, 10)) +
+    "</span>" + copyBtn(doc.txHash) + ' <span class="pill sim">' + esc(t("simPill")) + "</span></dd>";
+  rows += "<dt>" + esc(t("kvBlock")) + "</dt><dd>#" + Number(doc.block).toLocaleString(lang === "id" ? "id-ID" : "en-GB") + "</dd>";
+  if (extra) rows += extra;
+  return '<dl class="kv">' + rows + "</dl>";
+}
+
+function renderStats(){
+  var total = state.docs.length;
+  var revoked = state.docs.filter(function(d){ return d.status === "revoked"; }).length;
+  var verifs = state.logs.filter(function(l){ return l.type === "verify"; }).length;
+  $("statTotal").textContent = total;
+  $("statActive").textContent = total - revoked;
+  $("statRevoked").textContent = revoked;
+  $("statVerifications").textContent = verifs;
+  var max = 1, counts = {};
+  CATEGORIES.forEach(function(c){ counts[c] = 0; });
+  state.docs.forEach(function(d){ if (counts[d.category] != null) counts[d.category]++; });
+  CATEGORIES.forEach(function(c){ if (counts[c] > max) max = counts[c]; });
+  $("categoryBars").innerHTML = CATEGORIES.map(function(c){
+    return '<div class="cat-row"><span>' + esc(catLabel(c)) + '</span>' +
+      '<span class="bar"><span class="fill" style="display:block;width:' + Math.round(counts[c]/max*100) + '%"></span></span>' +
+      '<span class="n">' + counts[c] + "</span></div>";
+  }).join("");
+}
+
+function renderRegistry(){
+  var q = $("registrySearch").value.trim().toLowerCase();
+  var fc = $("filterCategory").value, fs = $("filterStatus").value;
+  var docs = state.docs.slice().sort(function(a,b){ return b.registeredAt.localeCompare(a.registeredAt); });
+  var shown = docs.filter(function(d){
+    if (fc && d.category !== fc) return false;
+    if (fs && d.status !== fs) return false;
+    if (!q) return true;
+    return (d.title + " " + d.issuer + " " + (d.owner||"") + " " + d.code + " " + d.hash)
+      .toLowerCase().indexOf(q) !== -1;
+  });
+  $("registryCount").textContent = t("showingDocs")
+    .replace("{n}", shown.length).replace("{total}", state.docs.length);
+  if (!shown.length){
+    $("registryList").innerHTML = '<div class="empty">' + esc(t("noDocs")) + "</div>";
+    return;
+  }
+  $("registryList").innerHTML = shown.map(function(d){
+    return '<article class="doc">' +
+      '<div class="doc-top"><h3>' + esc(d.title) + "</h3>" + statusPill(d) +
+        '<span class="pill cat">' + esc(catLabel(d.category)) + "</span></div>" +
+      '<div class="sub">' + esc(d.issuer) + (d.owner ? " · " + esc(d.owner) : "") + "</div>" +
+      '<div class="hash-line"><span class="mono" title="' + esc(d.hash) + '">' + esc(trunc(d.hash, 24, 12)) + "</span>" + copyBtn(d.hash) + "</div>" +
+      '<div class="foot"><span class="mono"><b>' + esc(d.code) + "</b></span>" +
+        "<span>" + esc(t("registeredOn")) + " " + esc(fmtDate(d.registeredAt)) + "</span>" +
+        "<span>" + esc(t("blockLbl")) + " #" + Number(d.block).toLocaleString(lang === "id" ? "id-ID" : "en-GB") +
+          " (" + esc(t("simShort")) + ")</span>" +
+        '<span class="spacer"><button type="button" class="btn secondary small" data-verify-code="' +
+          esc(d.code) + '">' + esc(t("verifyThis")) + "</button></span></div>" +
+      "</article>";
+  }).join("");
+}
+
+function renderActivity(){
+  var icons = {
+    register:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    ok:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    bad:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    warn:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4L2.5 20h19z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
+  };
+  var methodLbl = {file:t("methodFile"), code:t("methodCode"), hash:t("methodHash")};
+  if (!state.logs.length){
+    $("activityList").innerHTML = '<div class="empty">' + esc(t("noActivity")) + "</div>";
+    return;
+  }
+  $("activityList").innerHTML = state.logs.slice(0, 14).map(function(l){
+    var cls = "ic", icon = icons.register, label;
+    if (l.type === "register") label = t("actRegister");
+    else if (l.type === "revoke"){ label = t("actRevoke"); cls += " warn"; icon = icons.warn; }
+    else if (l.result === "ok"){ label = t("actVerifyOk"); cls += " ok"; icon = icons.ok; }
+    else if (l.result === "revoked"){ label = t("actVerifyRevoked"); cls += " warn"; icon = icons.warn; }
+    else { label = t("actVerifyNotFound"); cls += " bad"; icon = icons.bad; }
+    var detail = l.code ? '<span class="mono">' + esc(l.code) + "</span>" : "";
+    if (l.method && methodLbl[l.method]) detail += (detail ? " · " : "") + esc(t("via")) + " " + esc(methodLbl[l.method]);
+    return '<div class="act"><span class="' + cls + '">' + icon + "</span>" +
+      "<div><b>" + esc(label) + "</b>" + (detail ? '<div class="muted small">' + detail + "</div>" : "") + "</div>" +
+      '<span class="when">' + esc(fmtDate(l.at)) + "</span></div>";
+  }).join("");
+}
+
+function renderSample(){
+  var doc = state.docs.filter(function(d){ return d.status === "active"; })[0] || state.docs[0];
+  if (!doc) return;
+  $("sampleTitle").textContent = doc.title;
+  $("sampleCode").textContent = doc.code;
+  drawQrPattern($("sampleQr"), doc.code);
+}
+
+function renderAll(){ renderStats(); renderRegistry(); renderActivity(); renderSample(); }
+
+/* ---------------- language ---------------- */
+function applyLang(){
+  document.documentElement.lang = lang;
+  $("langId").setAttribute("aria-pressed", lang === "id" ? "true" : "false");
+  $("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-html]").forEach(function(el){ el.innerHTML = t(el.getAttribute("data-i18n-html")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+  /* category select options */
+  ["regCategory","filterCategory"].forEach(function(id){
+    var sel = $(id);
+    Array.prototype.forEach.call(sel.options, function(opt){
+      if (CATEGORIES.indexOf(opt.value) !== -1) opt.textContent = catLabel(opt.value);
+    });
+  });
+  renderAll();
+  if (lastRegistration) showRegistration(lastRegistration.doc, lastRegistration.revokeKey);
+  if (lastVerification) showVerification(lastVerification);
+  refreshFileInfos();
+}
+$("langId").addEventListener("click", function(){ lang = "id"; try{localStorage.setItem(LANG_KEY,lang);}catch(e){} applyLang(); });
+$("langEn").addEventListener("click", function(){ lang = "en"; try{localStorage.setItem(LANG_KEY,lang);}catch(e){} applyLang(); });
+
+/* ---------------- file inputs ---------------- */
+function validateFile(file){
+  if (!file) return t("errNoFile");
+  if (file.size === 0) return t("errEmptyFile");
+  if (file.size > MAX_FILE) return t("errTooBig");
+  var ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (ALLOWED_EXT.indexOf(ext) === -1) return t("errBadType");
+  return null;
+}
+var regHashCache = { file:null, hash:null };
+var verHashCache = { file:null, hash:null };
+
+function showFileInfo(boxId, file, hash){
+  var box = $(boxId);
+  if (!file){ box.className = "file-info"; box.innerHTML = ""; return; }
+  box.className = "file-info show";
+  box.innerHTML = "<b>" + esc(t("fileChosen")) + ":</b> <span class=\"mono\">" + esc(file.name) + "</span> · " +
+    esc(fmtSize(file.size)) +
+    (hash ? '<div style="margin-top:6px"><b>' + esc(t("hashReady")) + ':</b> <span class="mono">' + esc(hash) + "</span>" + copyBtn(hash) + "</div>"
+          : (hash === false ? "" : '<div class="muted" style="margin-top:6px">' + esc(t("hashing")) + "</div>"));
+}
+function refreshFileInfos(){
+  var rf = $("regFile").files[0], vf = $("verifyFile").files[0];
+  if (rf) showFileInfo("regFileInfo", rf, regHashCache.file === rf ? regHashCache.hash : null);
+  if (vf) showFileInfo("verifyFileInfo", vf, verHashCache.file === vf ? verHashCache.hash : null);
+}
+function wireFileInput(inputId, boxId, cache, errorId){
+  var input = $(inputId);
+  input.addEventListener("change", function(){
+    var file = input.files[0];
+    cache.file = file || null; cache.hash = null;
+    var err = file ? validateFile(file) : null;
+    if (err){ showError(errorId, err); showFileInfo(boxId, file, false); return; }
+    showError(errorId, null);
+    if (!file){ showFileInfo(boxId, null); return; }
+    showFileInfo(boxId, file, null);
+    hashFile(file).then(function(hash){
+      if (cache.file === file){ cache.hash = hash; showFileInfo(boxId, file, hash); }
+    }).catch(function(){ showError(errorId, t("errCrypto")); });
+  });
+  var drop = input.closest(".drop");
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); });
+  });
+  drop.addEventListener("drop", function(e){
+    var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    try {
+      var dt = new DataTransfer(); dt.items.add(file); input.files = dt.files;
+    } catch(err){}
+    input.dispatchEvent(new Event("change", {bubbles:true}));
+  });
+}
+function showError(id, msg){
+  var el = $(id);
+  if (msg){ el.textContent = msg; el.className = "error show"; }
+  else { el.textContent = ""; el.className = "error"; }
+}
+wireFileInput("regFile", "regFileInfo", regHashCache, "regError");
+wireFileInput("verifyFile", "verifyFileInfo", verHashCache, "verError");
+
+/* ---------------- register ---------------- */
+var lastRegistration = null; /* {doc, revokeKey} kept in memory only, never stored */
+function showRegistration(doc, revokeKey){
+  var box = $("regResult");
+  box.className = "result show ok";
+  box.innerHTML =
+    "<h3>" + esc(t("regOkTitle")) + ' <span class="pill sim">' + esc(t("simPill")) + "</span></h3>" +
+    '<p class="small" style="margin:0">' + esc(t("regOkSub")) + "</p>" +
+    '<div style="margin:12px 0 2px"><span class="code-big mono">' + esc(doc.code) + "</span>" + copyBtn(doc.code) + "</div>" +
+    '<div class="qr-row"><canvas id="regQr" width="132" height="132" aria-hidden="true"></canvas>' +
+      '<div class="small muted" style="max-width:24em">' + esc(t("qrCaption")) + "</div></div>" +
+    docKv(doc) +
+    (revokeKey
+      ? '<div class="key-box"><b style="color:var(--amber)">' + esc(t("keyTitle")) + "</b>" +
+        '<div class="k mono" style="margin:8px 0">' + esc(revokeKey) + copyBtn(revokeKey) + "</div>" +
+        '<p class="small" style="margin:0 0 12px">' + esc(t("keyWarn")) + "</p>" +
+        '<button type="button" class="btn secondary small" id="keySavedBtn">' + esc(t("keySaved")) + "</button></div>"
+      : "");
+  drawQrPattern($("regQr"), doc.code);
+  var savedBtn = $("keySavedBtn");
+  if (savedBtn) savedBtn.addEventListener("click", function(){
+    if (lastRegistration) lastRegistration.revokeKey = null;
+    showRegistration(doc, null);
+  });
+}
+
+$("registerForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  showError("regError", null);
+  var file = $("regFile").files[0];
+  var title = $("regTitle").value.trim();
+  var issuer = $("regIssuer").value.trim();
+  var owner = $("regOwner").value.trim();
+  var category = $("regCategory").value;
+  var fileErr = validateFile(file);
+  if (fileErr){ showError("regError", fileErr); return; }
+  if (!title){ showError("regError", t("errTitle")); $("regTitle").focus(); return; }
+  if (!issuer){ showError("regError", t("errIssuer")); $("regIssuer").focus(); return; }
+  var btn = $("regSubmit"); btn.disabled = true;
+  var hashPromise = (regHashCache.file === file && regHashCache.hash)
+    ? Promise.resolve(regHashCache.hash) : hashFile(file);
+  hashPromise.then(function(hash){
+    var existing = findByHash(hash);
+    if (existing){
+      showError("regError", (existing.status === "revoked" ? t("errDuplicateRevoked") : t("errDuplicate")) + " " + existing.code + ".");
+      btn.disabled = false;
+      return null;
+    }
+    var code;
+    do { code = "CV-" + randomGroup(4) + "-" + randomGroup(4); } while (findByCode(code));
+    var revokeKey = "RVK-" + randomGroup(4) + "-" + randomGroup(4) + "-" + randomGroup(4) + "-" + randomGroup(4);
+    return hashText(revokeKey).then(function(revokeKeyHash){
+      var doc = {
+        code:code, title:title, issuer:issuer, owner:owner, category:category,
+        hash:hash, fileName:file.name, fileSize:file.size,
+        registeredAt:new Date().toISOString(), status:"active",
+        txHash:"0x" + randomHex(64),
+        block:8450000 + Math.floor(Math.random() * 90000),
+        revokeKeyHash:revokeKeyHash, seed:false
+      };
+      state.docs.unshift(doc);
+      saveState();
+      addLog("register", "ok", doc.code, "");
+      lastRegistration = { doc:doc, revokeKey:revokeKey };
+      showRegistration(doc, revokeKey);
+      renderAll();
+      btn.disabled = false;
+      $("regResult").scrollIntoView({behavior:"smooth", block:"nearest"});
+    });
+  }).catch(function(){
+    showError("regError", t("errCrypto"));
+    btn.disabled = false;
+  });
+});
+
+/* ---------------- verify ---------------- */
+var lastVerification = null; /* {result, doc, method, queriedHash} */
+function showVerification(v){
+  var box = $("verResult");
+  var methodLbl = {file:t("methodFile"), code:t("methodCode"), hash:t("methodHash")}[v.method] || v.method;
+  var extra = "<dt>" + esc(t("kvMethod")) + "</dt><dd>" + esc(methodLbl) + "</dd>";
+  if (v.result === "ok"){
+    box.className = "result show ok";
+    box.innerHTML = "<h3>" + esc(t("verOkTitle")) + "</h3>" +
+      '<p class="small" style="margin:0">' + esc(t("verOkSub")) + "</p>" + docKv(v.doc, extra);
+  } else if (v.result === "revoked"){
+    box.className = "result show warn";
+    box.innerHTML = "<h3>" + esc(t("verRevokedTitle")) + "</h3>" +
+      '<p class="small" style="margin:0">' + esc(t("verRevokedSub")) + "</p>" + docKv(v.doc, extra);
+  } else {
+    box.className = "result show bad";
+    box.innerHTML = "<h3>" + esc(t("verNotFoundTitle")) + "</h3>" +
+      '<p class="small" style="margin:0">' + esc(t("verNotFoundSub")) + "</p>" +
+      (v.queriedHash ? '<dl class="kv"><dt>' + esc(t("kvHash")) + '</dt><dd><span class="mono">' +
+        esc(v.queriedHash) + "</span></dd>" + extra + "</dl>"
+        : '<dl class="kv">' + extra + "</dl>");
+  }
+}
+function doVerify(doc, method, queriedHash){
+  var result = !doc ? "not_found" : (doc.status === "revoked" ? "revoked" : "ok");
+  addLog("verify", result, doc ? doc.code : "", method);
+  lastVerification = { result:result, doc:doc, method:method, queriedHash:queriedHash || null };
+  showVerification(lastVerification);
+  renderAll();
+  return lastVerification;
+}
+
+$("verifyFileForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  showError("verError", null);
+  var file = $("verifyFile").files[0];
+  var fileErr = validateFile(file);
+  if (fileErr){ showError("verError", fileErr); return; }
+  var btn = $("verifyFileBtn"); btn.disabled = true;
+  var hashPromise = (verHashCache.file === file && verHashCache.hash)
+    ? Promise.resolve(verHashCache.hash) : hashFile(file);
+  hashPromise.then(function(hash){
+    btn.disabled = false;
+    doVerify(findByHash(hash), "file", hash);
+  }).catch(function(){
+    btn.disabled = false;
+    showError("verError", t("errCrypto"));
+  });
+});
+
+$("verifyCodeForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  showError("verError", null);
+  var q = $("verifyQuery").value.trim();
+  if (!q){ showError("verError", t("errNoQuery")); $("verifyQuery").focus(); return; }
+  var hex = q.toLowerCase().replace(/^0x/, "");
+  if (/^[0-9a-f]{64}$/.test(hex)){
+    doVerify(findByHash(hex), "hash", hex);
+  } else {
+    doVerify(findByCode(q), "code", null);
+  }
+});
+
+/* registry "verify" shortcut + copy buttons (event delegation) */
+document.addEventListener("click", function(e){
+  var copyEl = e.target.closest ? e.target.closest("[data-copy]") : null;
+  if (copyEl){
+    var value = copyEl.getAttribute("data-copy");
+    var done = function(){
+      var old = copyEl.textContent;
+      copyEl.textContent = t("copied");
+      setTimeout(function(){ copyEl.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(value).then(done).catch(done);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = value; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(err){}
+      document.body.removeChild(ta); done();
+    }
+    return;
+  }
+  var vEl = e.target.closest ? e.target.closest("[data-verify-code]") : null;
+  if (vEl){
+    $("verifyQuery").value = vEl.getAttribute("data-verify-code");
+    document.getElementById("verify").scrollIntoView({behavior:"smooth"});
+    setTimeout(function(){ $("verifyCodeForm").requestSubmit(); }, 350);
+  }
+});
+
+/* ---------------- registry filters ---------------- */
+["registrySearch","filterCategory","filterStatus"].forEach(function(id){
+  $(id).addEventListener("input", renderRegistry);
+  $(id).addEventListener("change", renderRegistry);
+});
+
+/* ---------------- revoke ---------------- */
+$("revokeForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  showError("revError", null);
+  $("revResult").className = "result"; $("revResult").innerHTML = "";
+  var code = $("revokeCode").value.trim().toUpperCase();
+  var key = $("revokeKey").value.trim().toUpperCase();
+  if (!code || !key){ showError("revError", t("errRevFields")); return; }
+  var doc = findByCode(code);
+  if (!doc){ showError("revError", t("errRevNotFound")); return; }
+  if (doc.status === "revoked"){ showError("revError", t("errRevAlready")); return; }
+  if (!doc.revokeKeyHash){ showError("revError", t("errRevKey")); return; }
+  hashText(key).then(function(keyHash){
+    if (keyHash !== doc.revokeKeyHash){ showError("revError", t("errRevKey")); return; }
+    doc.status = "revoked";
+    saveState();
+    addLog("revoke", "ok", doc.code, "");
+    var box = $("revResult");
+    box.className = "result show warn";
+    box.innerHTML = "<h3>" + esc(t("revOkTitle")) + "</h3>" +
+      '<p class="small" style="margin:0">' + esc(t("revOkSub")) + "</p>" + docKv(doc);
+    $("revokeKey").value = "";
+    if (lastRegistration && lastRegistration.doc.code === doc.code){
+      lastRegistration.revokeKey = null;
+      showRegistration(doc, null);
+    }
+    renderAll();
+  }).catch(function(){ showError("revError", t("errCrypto")); });
+});
+
+/* ---------------- reset ---------------- */
+$("resetBtn").addEventListener("click", function(){
+  if (!window.confirm(t("resetConfirm"))) return;
+  state = seedState();
+  saveState();
+  lastRegistration = null; lastVerification = null;
+  ["regResult","verResult","revResult"].forEach(function(id){
+    $(id).className = "result"; $(id).innerHTML = "";
+  });
+  $("registrySearch").value = ""; $("filterCategory").value = ""; $("filterStatus").value = "";
+  renderAll();
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+/* ---------------- init ---------------- */
+applyLang();
+
+/* Small handle for automated checks; no secrets (revoke keys are never stored). */
+window.__chainlyVerify = {
+  getState:function(){ return JSON.parse(JSON.stringify(state)); },
+  findByCode:findByCode, findByHash:findByHash, sha256Hex:sha256Hex
+};
+</script>
+</body>
+</html>
