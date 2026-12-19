@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Portofolio Zico Marchellino Sinaga, lulusan S1 Sistem Informasi Universitas Gunadarma (2021-2025, IPK 3.75) dan Junior Developer Intern di KPK RI. Fokus pengembangan aplikasi web, cloud computing, blockchain, dan Web 3.0.">
-<meta property="og:title" content="Zico Marchellino Sinaga, Portofolio">
-<meta property="og:description" content="Lulusan S1 Sistem Informasi Universitas Gunadarma. Junior Developer Intern di KPK RI. Pengembangan aplikasi web, cloud, blockchain, dan Web 3.0.">
+<meta name="description" data-i18n-content="metaDesc" content="Portofolio Zico Marchellino Sinaga, lulusan S1 Sistem Informasi Universitas Gunadarma (2021-2025, IPK 3.75) dan Junior Developer Intern di KPK RI. Fokus pengembangan aplikasi web, cloud computing, blockchain, dan Web 3.0.">
+<meta property="og:title" data-i18n-content="ogTitle" content="Zico Marchellino Sinaga, Portofolio">
+<meta property="og:description" data-i18n-content="ogDesc" content="Lulusan S1 Sistem Informasi Universitas Gunadarma. Junior Developer Intern di KPK RI. Pengembangan aplikasi web, cloud, blockchain, dan Web 3.0.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zmsg.my.id/">
 <meta property="og:image" content="https://zmsg.my.id/assets/og-zico.jpg">
@@ -22,6 +22,11 @@
     try { t = localStorage.getItem('theme'); } catch(e){}
     if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
+    var l = null;
+    try { l = localStorage.getItem('lang'); } catch(e){}
+    if (l !== 'en' && l !== 'id') l = 'id';
+    document.documentElement.setAttribute('lang', l);
+    document.documentElement.setAttribute('data-lang', l);
   })();
 </script>
 <style>
@@ -136,6 +141,22 @@ nav.links a:hover{background:var(--tint);color:var(--accent);text-decoration:non
 }
 .theme-btn:hover{background:var(--tint)}
 .theme-btn:active{transform:scale(.97)}
+.lang-toggle{
+  display:inline-flex;flex:none;gap:2px;padding:3px;border-radius:999px;
+  background:rgba(120,134,156,.18);border:1px solid var(--hairline);
+}
+.lang-toggle button{
+  border:none;background:transparent;color:var(--ink);cursor:pointer;
+  font:inherit;font-size:13.5px;font-weight:700;letter-spacing:.02em;
+  min-height:34px;padding:6px 13px;border-radius:999px;line-height:1;
+  transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+}
+.lang-toggle button[aria-pressed="true"]{
+  background:var(--card);color:var(--accent);
+  box-shadow:0 2px 8px rgba(11,31,74,.16);
+}
+html[data-theme="dark"] .lang-toggle button[aria-pressed="true"]{background:#3A3A3C;color:#fff}
+.lang-toggle button:active{transform:scale(.96)}
 .nav-toggle{
   display:none;width:42px;height:42px;border:1px solid var(--hairline);border-radius:999px;
   background:var(--card);color:var(--ink);cursor:pointer;padding:0;place-items:center;flex:none;
@@ -144,7 +165,11 @@ nav.links a:hover{background:var(--tint);color:var(--accent);text-decoration:non
 .nav-toggle svg{width:21px;height:21px}
 @media(max-width:820px){
   .nav-toggle{display:grid}
-  .theme-btn{margin-left:auto}
+  .nav-in{gap:8px}
+  .brand{font-size:17px}
+  .lang-toggle{margin-left:auto}
+  .lang-toggle button{padding:6px 10px;font-size:13px}
+  .theme-btn{padding:8px 12px;font-size:13.5px}
   nav.links{
     display:none;position:absolute;top:calc(100% + 10px);left:16px;right:16px;margin:0;
     background:var(--card);border:1px solid var(--hairline);border-radius:22px;
@@ -382,20 +407,24 @@ footer a{color:var(--accent);font-weight:600}
 </style>
 </head>
 <body>
-<a class="skip" href="#konten">Lewati ke konten</a>
+<a class="skip" href="#konten" data-i18n="skip">Lewati ke konten</a>
 
 <header class="nav" id="atas">
   <div class="wrap nav-in">
     <a class="brand" href="#atas">Zico M. Sinaga<span class="dot">.</span></a>
-    <nav class="links" id="mainNav" aria-label="Navigasi utama">
-      <a href="#tentang">Tentang</a>
-      <a href="#pengalaman">Pengalaman</a>
-      <a href="#proyek">Proyek</a>
-      <a href="#keahlian">Keahlian</a>
-      <a href="#sertifikasi">Sertifikasi</a>
-      <a href="#kontak">Kontak</a>
+    <nav class="links" id="mainNav" data-i18n-aria="navAria" aria-label="Navigasi utama">
+      <a href="#tentang" data-i18n="navAbout">Tentang</a>
+      <a href="#pengalaman" data-i18n="navExp">Pengalaman</a>
+      <a href="#proyek" data-i18n="navProj">Proyek</a>
+      <a href="#keahlian" data-i18n="navSkills">Keahlian</a>
+      <a href="#sertifikasi" data-i18n="navCert">Sertifikasi</a>
+      <a href="#kontak" data-i18n="navContact">Kontak</a>
     </nav>
-    <button class="theme-btn" id="themeToggle" type="button" aria-label="Ganti tema terang atau gelap">Gelap</button>
+    <div class="lang-toggle" role="group" data-i18n-aria="langAria" aria-label="Pilih bahasa">
+      <button type="button" id="langId" aria-pressed="true">ID</button>
+      <button type="button" id="langEn" aria-pressed="false">EN</button>
+    </div>
+    <button class="theme-btn" id="themeToggle" type="button" data-i18n-aria="themeAria" aria-label="Ganti tema terang atau gelap">Gelap</button>
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mainNav">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -407,38 +436,38 @@ footer a{color:var(--accent);font-weight:600}
   <div class="wrap hero">
     <div class="hero-grid">
       <div>
-        <p class="kicker">Portofolio, 2026</p>
+        <p class="kicker" data-i18n="kicker">Portofolio, 2026</p>
         <h1>Zico<br>Marchellino<br>Sinaga<span class="hl">.</span></h1>
-        <p class="role">Full Stack Developer. Lulusan S1 Sistem Informasi, Universitas Gunadarma. Junior Developer Intern di KPK RI.</p>
-        <p class="lede">Saya lulusan Sistem Informasi Universitas Gunadarma (2021–2025, IPK 3.75) dengan minat kuat pada pengembangan aplikasi, teknologi blockchain, dan Web 3.0. Saya terbiasa bekerja mandiri maupun dalam tim, dengan komitmen pada hasil yang optimal dan tepat waktu. Saat ini saya magang sebagai Junior Developer di Komisi Pemberantasan Korupsi, Jakarta.</p>
+        <p class="role" data-i18n="role">Full Stack Developer. Lulusan S1 Sistem Informasi, Universitas Gunadarma. Junior Developer Intern di KPK RI.</p>
+        <p class="lede" data-i18n="lede">Saya lulusan Sistem Informasi Universitas Gunadarma (2021–2025, IPK 3.75) dengan minat kuat pada pengembangan aplikasi, teknologi blockchain, dan Web 3.0. Saya terbiasa bekerja mandiri maupun dalam tim, dengan komitmen pada hasil yang optimal dan tepat waktu. Saat ini saya magang sebagai Junior Developer di Komisi Pemberantasan Korupsi, Jakarta.</p>
         <div class="cta-row">
-          <a class="btn btn-solid" href="#proyek">Lihat proyek</a>
-          <a class="btn btn-line" href="#kontak">Hubungi saya</a>
+          <a class="btn btn-solid" href="#proyek" data-i18n="ctaProj">Lihat proyek</a>
+          <a class="btn btn-line" href="#kontak" data-i18n="ctaContact">Hubungi saya</a>
           <a class="cta-text" href="https://github.com/zicomarchellinos" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
       </div>
       <figure class="portrait" style="margin:0">
-        <img src="assets/zico-marchellino-sinaga.jpg" alt="Foto Zico Marchellino Sinaga mengenakan blazer navy dan kemeja putih" width="864" height="1080" fetchpriority="high">
-        <figcaption>Zico Marchellino Sinaga. Bekasi, bekerja di Jakarta Selatan.</figcaption>
+        <img src="assets/zico-marchellino-sinaga.jpg" data-i18n-alt="imgAlt" alt="Foto Zico Marchellino Sinaga mengenakan blazer navy dan kemeja putih" width="864" height="1080" fetchpriority="high">
+        <figcaption data-i18n="caption">Zico Marchellino Sinaga. Bekasi, bekerja di Jakarta Selatan.</figcaption>
       </figure>
     </div>
 
     <div class="info-strip">
       <div class="info-cell">
-        <div class="k">Berbasis</div>
-        <div class="v">Bekasi<small>bekerja di Jakarta Selatan</small></div>
+        <div class="k" data-i18n="infoBasedK">Berbasis</div>
+        <div class="v" data-i18n-html="infoBasedV">Bekasi<small>bekerja di Jakarta Selatan</small></div>
       </div>
       <div class="info-cell">
-        <div class="k">Saat ini</div>
-        <div class="v">Junior Developer Intern<small>Komisi Pemberantasan Korupsi (KPK RI)</small></div>
+        <div class="k" data-i18n="infoNowK">Saat ini</div>
+        <div class="v" data-i18n-html="infoNowV">Junior Developer Intern<small>Komisi Pemberantasan Korupsi (KPK RI)</small></div>
       </div>
       <div class="info-cell">
-        <div class="k">Pendidikan</div>
-        <div class="v">S1 Sistem Informasi<small>Universitas Gunadarma, 2021–2025, IPK 3.75</small></div>
+        <div class="k" data-i18n="infoEduK">Pendidikan</div>
+        <div class="v" data-i18n-html="infoEduV">S1 Sistem Informasi<small>Universitas Gunadarma, 2021–2025, IPK 3.75</small></div>
       </div>
       <div class="info-cell">
-        <div class="k">Fokus</div>
-        <div class="v">Web Development<small>Cloud, blockchain, dan Web 3.0</small></div>
+        <div class="k" data-i18n="infoFocusK">Fokus</div>
+        <div class="v" data-i18n-html="infoFocusV">Web Development<small>Cloud, blockchain, dan Web 3.0</small></div>
       </div>
     </div>
   </div>
@@ -449,22 +478,22 @@ footer a{color:var(--accent);font-weight:600}
       <div class="sec-head reveal">
         <span class="sec-num" aria-hidden="true">01</span>
         <div>
-          <h2>Tentang</h2>
+          <h2 data-i18n="aboutH">Tentang</h2>
         </div>
       </div>
       <div class="about-grid">
         <div class="reveal">
-          <p class="about-lead">Halo, saya Zico. Lulusan Sistem Informasi Universitas Gunadarma yang suka membangun aplikasi dari fondasi sampai jadi produk yang bisa dipakai orang.</p>
-          <p>Saya menyelesaikan <strong>Sarjana Sistem Informasi di Universitas Gunadarma (2021–2025)</strong> dengan IPK <strong>3.75 dari 4.00</strong>, termasuk mata kuliah Manajemen Basis Data dan Pemrograman Web. Fondasi saya mencakup logika sisi server, API backend, serta basis data relasional <strong>MySQL</strong> maupun NoSQL <strong>MongoDB</strong>.</p>
-          <p>Minat saya kuat pada <strong>pengembangan aplikasi, teknologi blockchain, dan Web 3.0</strong>: smart contract Ethereum, penyimpanan terdesentralisasi IPFS, dan verifikasi manusia unik dengan World ID. Proyek-proyek Chainly di bawah adalah hasil eksplorasi itu, dilengkapi pengalaman <strong>cloud computing</strong> dari Bangkit Academy.</p>
-          <p>Di luar coding, saya aktif di <strong>Karang Taruna</strong> sejak 2020, berkontribusi untuk pengembangan pemuda di komunitas tempat saya tinggal.</p>
+          <p class="about-lead" data-i18n="aboutLead">Halo, saya Zico. Lulusan Sistem Informasi Universitas Gunadarma yang suka membangun aplikasi dari fondasi sampai jadi produk yang bisa dipakai orang.</p>
+          <p data-i18n-html="aboutP1">Saya menyelesaikan <strong>Sarjana Sistem Informasi di Universitas Gunadarma (2021–2025)</strong> dengan IPK <strong>3.75 dari 4.00</strong>, termasuk mata kuliah Manajemen Basis Data dan Pemrograman Web. Fondasi saya mencakup logika sisi server, API backend, serta basis data relasional <strong>MySQL</strong> maupun NoSQL <strong>MongoDB</strong>.</p>
+          <p data-i18n-html="aboutP2">Minat saya kuat pada <strong>pengembangan aplikasi, teknologi blockchain, dan Web 3.0</strong>: smart contract Ethereum, penyimpanan terdesentralisasi IPFS, dan verifikasi manusia unik dengan World ID. Proyek-proyek Chainly di bawah adalah hasil eksplorasi itu, dilengkapi pengalaman <strong>cloud computing</strong> dari Bangkit Academy.</p>
+          <p data-i18n-html="aboutP3">Di luar coding, saya aktif di <strong>Karang Taruna</strong> sejak 2020, berkontribusi untuk pengembangan pemuda di komunitas tempat saya tinggal.</p>
         </div>
         <div class="reveal">
-          <div class="focus-title">Yang sedang saya kerjakan</div>
+          <div class="focus-title" data-i18n="focusTitle">Yang sedang saya kerjakan</div>
           <ul class="focus-list">
-            <li><span class="n" aria-hidden="true">1</span><span>Magang Junior Developer di KPK RI<small>Pengembangan aplikasi internal di Jakarta</small></span></li>
-            <li><span class="n" aria-hidden="true">2</span><span>Proyek Chainly<small>Media sosial, keuangan, forum DAO, dan penyimpanan Web 3.0</small></span></li>
-            <li><span class="n" aria-hidden="true">3</span><span>Cloud dan Web 3.0<small>Google Cloud, Ethereum smart contract, dan IPFS</small></span></li>
+            <li><span class="n" aria-hidden="true">1</span><span data-i18n-html="focus1">Magang Junior Developer di KPK RI<small>Pengembangan aplikasi internal di Jakarta</small></span></li>
+            <li><span class="n" aria-hidden="true">2</span><span data-i18n-html="focus2">Proyek Chainly<small>Media sosial, keuangan, forum DAO, dan penyimpanan Web 3.0</small></span></li>
+            <li><span class="n" aria-hidden="true">3</span><span data-i18n-html="focus3">Cloud dan Web 3.0<small>Google Cloud, Ethereum smart contract, dan IPFS</small></span></li>
           </ul>
         </div>
       </div>
@@ -477,17 +506,17 @@ footer a{color:var(--accent);font-weight:600}
       <div class="sec-head reveal">
         <span class="sec-num" aria-hidden="true">02</span>
         <div>
-          <h2>Pengalaman</h2>
-          <p>Pengalaman kerja dan organisasi, dari yang terbaru.</p>
+          <h2 data-i18n="expH">Pengalaman</h2>
+          <p data-i18n="expIntro">Pengalaman kerja dan organisasi, dari yang terbaru.</p>
         </div>
       </div>
 
       <article class="exp-row reveal">
-        <div class="exp-when"><span class="now">Sekarang</span><br>Jakarta Selatan</div>
+        <div class="exp-when" data-i18n-html="exp1When"><span class="now">Sekarang</span><br>Jakarta Selatan</div>
         <div>
           <h3>Junior Developer Intern</h3>
-          <div class="exp-org">Komisi Pemberantasan Korupsi (KPK RI)</div>
-          <p>Magang sebagai Junior Developer di KPK, lembaga antikorupsi Republik Indonesia yang berkantor pusat di Kuningan, Jakarta Selatan.</p>
+          <div class="exp-org" data-i18n="exp1Org">Komisi Pemberantasan Korupsi (KPK RI)</div>
+          <p data-i18n="exp1Desc">Magang sebagai Junior Developer di KPK, lembaga antikorupsi Republik Indonesia yang berkantor pusat di Kuningan, Jakarta Selatan.</p>
         </div>
       </article>
 
@@ -495,35 +524,35 @@ footer a{color:var(--accent);font-weight:600}
         <div class="exp-when">Feb 2024 – Jun 2024<br>Indonesia</div>
         <div>
           <h3>Cloud Computing, Backend API Developer</h3>
-          <div class="exp-org">Bangkit Academy by Google, GoTo, dan Traveloka</div>
-          <p>Backend API Developer pada proyek FishGenius: merancang, membangun, dan mengelola API beserta endpoint fitur dan integrasi basis data untuk arus data spesies ikan, nutrisi, dan teknik budidaya. Berkolaborasi dengan tim frontend dan machine learning membangun fondasi yang aman dan skalabel bagi petani ikan, akademisi, dan komunitas akuakultur.</p>
+          <div class="exp-org" data-i18n="exp2Org">Bangkit Academy by Google, GoTo, dan Traveloka</div>
+          <p data-i18n="exp2Desc">Backend API Developer pada proyek FishGenius: merancang, membangun, dan mengelola API beserta endpoint fitur dan integrasi basis data untuk arus data spesies ikan, nutrisi, dan teknik budidaya. Berkolaborasi dengan tim frontend dan machine learning membangun fondasi yang aman dan skalabel bagi petani ikan, akademisi, dan komunitas akuakultur.</p>
         </div>
       </article>
 
       <article class="exp-row reveal">
         <div class="exp-when">Indonesia</div>
         <div>
-          <h3>Pengalaman di Lembaga Pemilu</h3>
-          <div class="exp-org">Komisi Pemilihan Umum Republik Indonesia (KPU RI)</div>
-          <p>Pengalaman bekerja di lingkungan KPU RI, lembaga penyelenggara pemilihan umum Republik Indonesia.</p>
+          <h3 data-i18n="exp3Title">Pengalaman di Lembaga Pemilu</h3>
+          <div class="exp-org" data-i18n="exp3Org">Komisi Pemilihan Umum Republik Indonesia (KPU RI)</div>
+          <p data-i18n="exp3Desc">Pengalaman bekerja di lingkungan KPU RI, lembaga penyelenggara pemilihan umum Republik Indonesia.</p>
         </div>
       </article>
 
       <article class="exp-row reveal">
-        <div class="exp-when">Des 2023 – Jan 2024<br>Singapura</div>
+        <div class="exp-when" data-i18n-html="exp4When">Des 2023 – Jan 2024<br>Singapura</div>
         <div>
           <h3>Community Assistant</h3>
           <div class="exp-org">Rad Republik Pte. Ltd.</div>
-          <p>Community Assistant sekaligus admin kanal Telegram REPUBLIK: memoderasi konten, menyambut anggota baru, memfasilitasi diskusi, menyampaikan pengumuman, dan menjawab pertanyaan anggota.</p>
+          <p data-i18n="exp4Desc">Community Assistant sekaligus admin kanal Telegram REPUBLIK: memoderasi konten, menyambut anggota baru, memfasilitasi diskusi, menyampaikan pengumuman, dan menjawab pertanyaan anggota.</p>
         </div>
       </article>
 
       <article class="exp-row reveal">
-        <div class="exp-when">Jan 2020 – sekarang</div>
+        <div class="exp-when" data-i18n="exp5When">Jan 2020 – sekarang</div>
         <div>
-          <h3>Anggota, Pengalaman Sukarela</h3>
+          <h3 data-i18n="exp5Title">Anggota, Pengalaman Sukarela</h3>
           <div class="exp-org">Community Youth Development (Karang Taruna)</div>
-          <p>Aktif lebih dari enam tahun dalam pengembangan pemuda dan kegiatan sosial kemasyarakatan melalui Karang Taruna.</p>
+          <p data-i18n="exp5Desc">Aktif lebih dari enam tahun dalam pengembangan pemuda dan kegiatan sosial kemasyarakatan melalui Karang Taruna.</p>
         </div>
       </article>
     </div>
@@ -535,17 +564,17 @@ footer a{color:var(--accent);font-weight:600}
       <div class="sec-head reveal">
         <span class="sec-num" aria-hidden="true">03</span>
         <div>
-          <h2>Proyek</h2>
-          <p>Empat proyek Chainly di ranah Web 3.0, plus situs portofolio ini.</p>
+          <h2 data-i18n="projH">Proyek</h2>
+          <p data-i18n="projIntro">Empat proyek Chainly di ranah Web 3.0, plus situs portofolio ini.</p>
         </div>
       </div>
 
       <article class="proj-feature reveal">
         <div class="proj-num" aria-hidden="true">1</div>
         <div>
-          <span class="proj-cat">Media Sosial Web 3.0</span>
+          <span class="proj-cat" data-i18n="proj1Cat">Media Sosial Web 3.0</span>
           <h3>ChainlySocial</h3>
-          <p>Platform media sosial Web 3.0 dengan fitur posting, like, dan komentar, dilengkapi tipping melalui smart contract di jaringan Ethereum Sepolia testnet. Dibangun dengan MongoDB, PHP, HTML, dan JavaScript.</p>
+          <p data-i18n="proj1Desc">Platform media sosial Web 3.0 dengan fitur posting, like, dan komentar, dilengkapi tipping melalui smart contract di jaringan Ethereum Sepolia testnet. Dibangun dengan MongoDB, PHP, HTML, dan JavaScript.</p>
           <div class="tags"><span class="tag">Ethereum Sepolia</span><span class="tag">Smart Contract</span><span class="tag">MongoDB</span><span class="tag">PHP</span><span class="tag">JavaScript</span></div>
         </div>
       </article>
@@ -554,9 +583,9 @@ footer a{color:var(--accent);font-weight:600}
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">2</div>
           <div>
-            <span class="proj-cat">Keuangan Web3</span>
+            <span class="proj-cat" data-i18n="proj2Cat">Keuangan Web3</span>
             <h3>ChainlyFinance</h3>
-            <p>Proof-of-concept aplikasi perbankan Web3 dengan jaringan finansial yang Sybil-resistant. Autentikasi memakai World ID untuk memastikan setiap pengguna adalah manusia unik, bebas bot dan akun duplikat.</p>
+            <p data-i18n="proj2Desc">Proof-of-concept aplikasi perbankan Web3 dengan jaringan finansial yang Sybil-resistant. Autentikasi memakai World ID untuk memastikan setiap pengguna adalah manusia unik, bebas bot dan akun duplikat.</p>
             <div class="tags"><span class="tag">Web3 Banking</span><span class="tag">World ID</span><span class="tag">Sybil Resistance</span></div>
           </div>
         </article>
@@ -564,9 +593,9 @@ footer a{color:var(--accent);font-weight:600}
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">3</div>
           <div>
-            <span class="proj-cat">Forum dan DAO</span>
+            <span class="proj-cat" data-i18n="proj3Cat">Forum dan DAO</span>
             <h3>ChainlyHumanitas</h3>
-            <p>Forum terdesentralisasi yang terintegrasi DAO untuk diskusi dan tata kelola komunitas, dengan verifikasi World ID pada polling dan voting agar setiap suara berasal dari manusia unik.</p>
+            <p data-i18n="proj3Desc">Forum terdesentralisasi yang terintegrasi DAO untuk diskusi dan tata kelola komunitas, dengan verifikasi World ID pada polling dan voting agar setiap suara berasal dari manusia unik.</p>
             <div class="tags"><span class="tag">DAO</span><span class="tag">World ID</span><span class="tag">Voting</span></div>
           </div>
         </article>
@@ -576,20 +605,20 @@ footer a{color:var(--accent);font-weight:600}
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">4</div>
           <div>
-            <span class="proj-cat">Penyimpanan Terdesentralisasi</span>
+            <span class="proj-cat" data-i18n="proj4Cat">Penyimpanan Terdesentralisasi</span>
             <h3>ChainlyCloud</h3>
-            <p>Proof-of-concept penyimpanan terdesentralisasi berbasis IPFS: unggah dan ambil file melalui CID, dengan integritas data terjaga dan tahan sensor tanpa server pusat.</p>
-            <div class="tags"><span class="tag">IPFS</span><span class="tag">CID</span><span class="tag">Anti-Sensor</span></div>
+            <p data-i18n="proj4Desc">Proof-of-concept penyimpanan terdesentralisasi berbasis IPFS: unggah dan ambil file melalui CID, dengan integritas data terjaga dan tahan sensor tanpa server pusat.</p>
+            <div class="tags"><span class="tag">IPFS</span><span class="tag">CID</span><span class="tag" data-i18n="tagAnti">Anti-Sensor</span></div>
           </div>
         </article>
 
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">5</div>
           <div>
-            <span class="proj-cat">Situs Portofolio</span>
-            <h3>Portofolio Website</h3>
-            <p>Situs portofolio pribadi statis berisi profil, portofolio, dan kontak. Versi yang sedang Anda buka ini memakai template iOS dengan warna navy, responsif di mobile dan desktop.</p>
-            <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">Responsif</span></div>
+            <span class="proj-cat" data-i18n="proj5Cat">Situs Portofolio</span>
+            <h3 data-i18n="proj5Title">Portofolio Website</h3>
+            <p data-i18n="proj5Desc">Situs portofolio pribadi statis berisi profil, portofolio, dan kontak. Versi yang sedang Anda buka ini memakai template iOS dengan warna navy, responsif di mobile dan desktop.</p>
+            <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag" data-i18n="tagResp">Responsif</span></div>
           </div>
         </article>
       </div>
@@ -602,49 +631,49 @@ footer a{color:var(--accent);font-weight:600}
       <div class="sec-head reveal">
         <span class="sec-num" aria-hidden="true">04</span>
         <div>
-          <h2>Keahlian</h2>
-          <p>Bahasa, tools, dan kompetensi yang saya pakai di pekerjaan dan proyek di atas.</p>
+          <h2 data-i18n="skillH">Keahlian</h2>
+          <p data-i18n="skillIntro">Bahasa, tools, dan kompetensi yang saya pakai di pekerjaan dan proyek di atas.</p>
         </div>
       </div>
 
       <div class="skills-grid">
         <div class="skill reveal">
-          <h3>Bahasa Pemrograman</h3>
-          <p>Dari backend dan web sampai smart contract.</p>
+          <h3 data-i18n="skill1H">Bahasa Pemrograman</h3>
+          <p data-i18n="skill1P">Dari backend dan web sampai smart contract.</p>
           <div class="chips"><span class="chip">Java</span><span class="chip">JavaScript</span><span class="chip">PHP</span><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">SQL</span><span class="chip">GoLang</span><span class="chip">Solidity</span></div>
         </div>
         <div class="skill reveal">
-          <h3>Tools dan Teknologi</h3>
-          <p>Perangkat kerja harian untuk membangun dan menguji aplikasi.</p>
+          <h3 data-i18n="skill2H">Tools dan Teknologi</h3>
+          <p data-i18n="skill2P">Perangkat kerja harian untuk membangun dan menguji aplikasi.</p>
           <div class="chips"><span class="chip">Git/GitHub</span><span class="chip">MySQL</span><span class="chip">MongoDB</span><span class="chip">Google Cloud</span><span class="chip">VS Code</span><span class="chip">Postman</span><span class="chip">XAMPP</span><span class="chip">Ethereum Remix Studio</span><span class="chip">cPanel</span></div>
         </div>
         <div class="skill reveal">
-          <h3>Fokus Pengembangan</h3>
-          <p>Arah yang sedang saya dalami saat ini.</p>
-          <div class="chips"><span class="chip">Pengembangan Aplikasi Web</span><span class="chip">API Backend</span><span class="chip">Cloud Computing</span><span class="chip">Blockchain</span><span class="chip">Web 3.0</span></div>
+          <h3 data-i18n="skill3H">Fokus Pengembangan</h3>
+          <p data-i18n="skill3P">Arah yang sedang saya dalami saat ini.</p>
+          <div class="chips"><span class="chip" data-i18n="chipWeb">Pengembangan Aplikasi Web</span><span class="chip">API Backend</span><span class="chip">Cloud Computing</span><span class="chip">Blockchain</span><span class="chip">Web 3.0</span></div>
         </div>
       </div>
 
-      <div class="sub-title reveal">Kompetensi Inti</div>
+      <div class="sub-title reveal" data-i18n="compTitle">Kompetensi Inti</div>
       <ul class="focus-list reveal">
-        <li><span class="n" aria-hidden="true">✓</span><span>Technical Leadership<small>Memimpin arah teknis dalam pengerjaan proyek</small></span></li>
-        <li><span class="n" aria-hidden="true">✓</span><span>Problem-Solving<small>Mengurai masalah dan menemukan solusi yang bekerja</small></span></li>
-        <li><span class="n" aria-hidden="true">✓</span><span>Agile Development<small>Sprint planning, code review, dan continuous integration</small></span></li>
-        <li><span class="n" aria-hidden="true">✓</span><span>Quality Assurance<small>Pengujian dan dokumentasi agar hasil terjaga mutunya</small></span></li>
-        <li><span class="n" aria-hidden="true">✓</span><span>Client Communication<small>Berkomunikasi jelas dengan klien dan pemangku kepentingan</small></span></li>
-        <li><span class="n" aria-hidden="true">✓</span><span>Team Collaboration<small>Bekerja lintas peran dengan UI/UX, backend, dan product manager</small></span></li>
+        <li><span class="n" aria-hidden="true">✓</span><span data-i18n-html="comp1">Technical Leadership<small>Memimpin arah teknis dalam pengerjaan proyek</small></span></li>
+        <li><span class="n" aria-hidden="true">✓</span><span data-i18n-html="comp2">Problem-Solving<small>Mengurai masalah dan menemukan solusi yang bekerja</small></span></li>
+        <li><span class="n" aria-hidden="true">✓</span><span data-i18n-html="comp3">Agile Development<small>Sprint planning, code review, dan continuous integration</small></span></li>
+        <li><span class="n" aria-hidden="true">✓</span><span data-i18n-html="comp4">Quality Assurance<small>Pengujian dan dokumentasi agar hasil terjaga mutunya</small></span></li>
+        <li><span class="n" aria-hidden="true">✓</span><span data-i18n-html="comp5">Client Communication<small>Berkomunikasi jelas dengan klien dan pemangku kepentingan</small></span></li>
+        <li><span class="n" aria-hidden="true">✓</span><span data-i18n-html="comp6">Team Collaboration<small>Bekerja lintas peran dengan UI/UX, backend, dan product manager</small></span></li>
       </ul>
 
       <div class="edu-grid">
         <div class="edu reveal">
-          <div class="k">Pendidikan</div>
+          <div class="k" data-i18n="edu1K">Pendidikan</div>
           <h3>Universitas Gunadarma</h3>
-          <p><strong>Sarjana Sistem Informasi, 2021–2025, lulus dengan IPK 3.75/4.00.</strong> Mata kuliah terkait antara lain Manajemen Basis Data dan Pemrograman Web.</p>
+          <p data-i18n-html="edu1P"><strong>Sarjana Sistem Informasi, 2021–2025, lulus dengan IPK 3.75/4.00.</strong> Mata kuliah terkait antara lain Manajemen Basis Data dan Pemrograman Web.</p>
         </div>
         <div class="edu reveal">
-          <div class="k">Pendidikan Menengah</div>
+          <div class="k" data-i18n="edu2K">Pendidikan Menengah</div>
           <h3>SMAN 19 Kota Bekasi</h3>
-          <p><strong>Ilmu Pengetahuan Sosial (IPS), 2019–2020,</strong> dengan nilai akhir 89.5.</p>
+          <p data-i18n-html="edu2P"><strong>Ilmu Pengetahuan Sosial (IPS), 2019–2020,</strong> dengan nilai akhir 89.5.</p>
         </div>
       </div>
     </div>
@@ -656,8 +685,8 @@ footer a{color:var(--accent);font-weight:600}
       <div class="sec-head reveal">
         <span class="sec-num" aria-hidden="true">05</span>
         <div>
-          <h2>Sertifikasi dan Pelatihan</h2>
-          <p>Sertifikat dan pelatihan yang pernah saya selesaikan.</p>
+          <h2 data-i18n="certH">Sertifikasi dan Pelatihan</h2>
+          <p data-i18n="certIntro">Sertifikat dan pelatihan yang pernah saya selesaikan.</p>
         </div>
       </div>
 
@@ -665,15 +694,15 @@ footer a{color:var(--accent);font-weight:600}
         <div class="skill reveal">
           <h3>Cloud Computing</h3>
           <ul class="cert-list">
-            <li>Sertifikat Bangkit Academy<small>Cloud Computing</small></li>
+            <li data-i18n-html="certBangkit">Sertifikat Bangkit Academy<small>Cloud Computing</small></li>
             <li>Become a Google Cloud Engineer<small>Dicoding</small></li>
-            <li>Belajar Dasar AI<small>Dicoding</small></li>
-            <li>Belajar Implementasi Machine Learning dengan Google Cloud<small>Dicoding</small></li>
-            <li>Belajar Membuat Aplikasi Back-End untuk Pemula dengan Google Cloud<small>Dicoding</small></li>
+            <li data-i18n-html="certAI">Belajar Dasar AI<small>Dicoding</small></li>
+            <li data-i18n-html="certML">Belajar Implementasi Machine Learning dengan Google Cloud<small>Dicoding</small></li>
+            <li data-i18n-html="certBackend">Belajar Membuat Aplikasi Back-End untuk Pemula dengan Google Cloud<small>Dicoding</small></li>
           </ul>
         </div>
         <div class="skill reveal">
-          <h3>Programming dan Web</h3>
+          <h3 data-i18n="certProgH">Programming dan Web</h3>
           <ul class="cert-list">
             <li>Golang for Beginner &amp; Intermediate<small>LEPKom Universitas Gunadarma</small></li>
             <li>Oracle for Beginner &amp; Intermediate<small>LEPKom Universitas Gunadarma</small></li>
@@ -696,15 +725,15 @@ footer a{color:var(--accent);font-weight:600}
       <div class="sec-head reveal">
         <span class="sec-num" aria-hidden="true">06</span>
         <div>
-          <h2>Kontak</h2>
+          <h2 data-i18n="contactH">Kontak</h2>
         </div>
       </div>
-      <p class="contact-title reveal">Mari<br>terhubung<span class="hl">.</span></p>
-      <p class="contact-intro reveal">Terbuka untuk diskusi proyek web, peluang kolaborasi, dan kesempatan pengembangan berikutnya. Cara tercepat menghubungi saya adalah lewat LinkedIn.</p>
+      <p class="contact-title reveal" data-i18n-html="contactTitle">Mari<br>terhubung<span class="hl">.</span></p>
+      <p class="contact-intro reveal" data-i18n="contactIntro">Terbuka untuk diskusi proyek web, peluang kolaborasi, dan kesempatan pengembangan berikutnya. Cara tercepat menghubungi saya adalah lewat LinkedIn.</p>
       <div class="contact-list reveal">
         <a href="https://www.linkedin.com/in/zms1/" target="_blank" rel="noopener"><span class="what">LinkedIn</span><span class="where">linkedin.com/in/zms1</span><span class="arr" aria-hidden="true">↗</span></a>
         <a href="https://github.com/zicomarchellinos" target="_blank" rel="noopener"><span class="what">GitHub</span><span class="where">github.com/zicomarchellinos</span><span class="arr" aria-hidden="true">↗</span></a>
-        <a href="https://www.zms.biz.id/" target="_blank" rel="noopener"><span class="what">Website proyek</span><span class="where">zms.biz.id</span><span class="arr" aria-hidden="true">↗</span></a>
+        <a href="https://www.zms.biz.id/" target="_blank" rel="noopener"><span class="what" data-i18n="websiteProj">Website proyek</span><span class="where">zms.biz.id</span><span class="arr" aria-hidden="true">↗</span></a>
       </div>
     </div>
   </section>
@@ -713,7 +742,7 @@ footer a{color:var(--accent);font-weight:600}
 <footer>
   <div class="wrap">
     <span>© 2026 Zico Marchellino Sinaga. Bekasi / Jakarta, Indonesia.</span>
-    <a href="#atas">Kembali ke atas ↑</a>
+    <a href="#atas" data-i18n="backTop">Kembali ke atas ↑</a>
   </div>
 </footer>
 
@@ -722,14 +751,198 @@ footer a{color:var(--accent);font-weight:600}
 (function(){
   document.documentElement.classList.add('js');
 
+  // Language toggle ID/EN: dictionary keyed by data-i18n attributes.
+  var I18N = {
+    id: {
+      docTitle:'Zico Marchellino Sinaga, Portofolio',
+      metaDesc:'Portofolio Zico Marchellino Sinaga, lulusan S1 Sistem Informasi Universitas Gunadarma (2021-2025, IPK 3.75) dan Junior Developer Intern di KPK RI. Fokus pengembangan aplikasi web, cloud computing, blockchain, dan Web 3.0.',
+      ogTitle:'Zico Marchellino Sinaga, Portofolio',
+      ogDesc:'Lulusan S1 Sistem Informasi Universitas Gunadarma. Junior Developer Intern di KPK RI. Pengembangan aplikasi web, cloud, blockchain, dan Web 3.0.',
+      skip:'Lewati ke konten', navAria:'Navigasi utama', langAria:'Pilih bahasa',
+      navAbout:'Tentang', navExp:'Pengalaman', navProj:'Proyek', navSkills:'Keahlian', navCert:'Sertifikasi', navContact:'Kontak',
+      themeAria:'Ganti tema terang atau gelap', themeDark:'Gelap', themeLight:'Terang',
+      menuOpen:'Buka menu navigasi', menuClose:'Tutup menu navigasi',
+      kicker:'Portofolio, 2026',
+      role:'Full Stack Developer. Lulusan S1 Sistem Informasi, Universitas Gunadarma. Junior Developer Intern di KPK RI.',
+      lede:'Saya lulusan Sistem Informasi Universitas Gunadarma (2021–2025, IPK 3.75) dengan minat kuat pada pengembangan aplikasi, teknologi blockchain, dan Web 3.0. Saya terbiasa bekerja mandiri maupun dalam tim, dengan komitmen pada hasil yang optimal dan tepat waktu. Saat ini saya magang sebagai Junior Developer di Komisi Pemberantasan Korupsi, Jakarta.',
+      ctaProj:'Lihat proyek', ctaContact:'Hubungi saya',
+      imgAlt:'Foto Zico Marchellino Sinaga mengenakan blazer navy dan kemeja putih',
+      caption:'Zico Marchellino Sinaga. Bekasi, bekerja di Jakarta Selatan.',
+      infoBasedK:'Berbasis', infoBasedV:'Bekasi<small>bekerja di Jakarta Selatan</small>',
+      infoNowK:'Saat ini', infoNowV:'Junior Developer Intern<small>Komisi Pemberantasan Korupsi (KPK RI)</small>',
+      infoEduK:'Pendidikan', infoEduV:'S1 Sistem Informasi<small>Universitas Gunadarma, 2021–2025, IPK 3.75</small>',
+      infoFocusK:'Fokus', infoFocusV:'Web Development<small>Cloud, blockchain, dan Web 3.0</small>',
+      aboutH:'Tentang',
+      aboutLead:'Halo, saya Zico. Lulusan Sistem Informasi Universitas Gunadarma yang suka membangun aplikasi dari fondasi sampai jadi produk yang bisa dipakai orang.',
+      aboutP1:'Saya menyelesaikan <strong>Sarjana Sistem Informasi di Universitas Gunadarma (2021–2025)</strong> dengan IPK <strong>3.75 dari 4.00</strong>, termasuk mata kuliah Manajemen Basis Data dan Pemrograman Web. Fondasi saya mencakup logika sisi server, API backend, serta basis data relasional <strong>MySQL</strong> maupun NoSQL <strong>MongoDB</strong>.',
+      aboutP2:'Minat saya kuat pada <strong>pengembangan aplikasi, teknologi blockchain, dan Web 3.0</strong>: smart contract Ethereum, penyimpanan terdesentralisasi IPFS, dan verifikasi manusia unik dengan World ID. Proyek-proyek Chainly di bawah adalah hasil eksplorasi itu, dilengkapi pengalaman <strong>cloud computing</strong> dari Bangkit Academy.',
+      aboutP3:'Di luar coding, saya aktif di <strong>Karang Taruna</strong> sejak 2020, berkontribusi untuk pengembangan pemuda di komunitas tempat saya tinggal.',
+      focusTitle:'Yang sedang saya kerjakan',
+      focus1:'Magang Junior Developer di KPK RI<small>Pengembangan aplikasi internal di Jakarta</small>',
+      focus2:'Proyek Chainly<small>Media sosial, keuangan, forum DAO, dan penyimpanan Web 3.0</small>',
+      focus3:'Cloud dan Web 3.0<small>Google Cloud, Ethereum smart contract, dan IPFS</small>',
+      expH:'Pengalaman', expIntro:'Pengalaman kerja dan organisasi, dari yang terbaru.',
+      exp1When:'<span class="now">Sekarang</span><br>Jakarta Selatan',
+      exp1Org:'Komisi Pemberantasan Korupsi (KPK RI)',
+      exp1Desc:'Magang sebagai Junior Developer di KPK, lembaga antikorupsi Republik Indonesia yang berkantor pusat di Kuningan, Jakarta Selatan.',
+      exp2Org:'Bangkit Academy by Google, GoTo, dan Traveloka',
+      exp2Desc:'Backend API Developer pada proyek FishGenius: merancang, membangun, dan mengelola API beserta endpoint fitur dan integrasi basis data untuk arus data spesies ikan, nutrisi, dan teknik budidaya. Berkolaborasi dengan tim frontend dan machine learning membangun fondasi yang aman dan skalabel bagi petani ikan, akademisi, dan komunitas akuakultur.',
+      exp3Title:'Pengalaman di Lembaga Pemilu',
+      exp3Org:'Komisi Pemilihan Umum Republik Indonesia (KPU RI)',
+      exp3Desc:'Pengalaman bekerja di lingkungan KPU RI, lembaga penyelenggara pemilihan umum Republik Indonesia.',
+      exp4When:'Des 2023 – Jan 2024<br>Singapura',
+      exp4Desc:'Community Assistant sekaligus admin kanal Telegram REPUBLIK: memoderasi konten, menyambut anggota baru, memfasilitasi diskusi, menyampaikan pengumuman, dan menjawab pertanyaan anggota.',
+      exp5When:'Jan 2020 – sekarang', exp5Title:'Anggota, Pengalaman Sukarela',
+      exp5Desc:'Aktif lebih dari enam tahun dalam pengembangan pemuda dan kegiatan sosial kemasyarakatan melalui Karang Taruna.',
+      projH:'Proyek', projIntro:'Empat proyek Chainly di ranah Web 3.0, plus situs portofolio ini.',
+      proj1Cat:'Media Sosial Web 3.0',
+      proj1Desc:'Platform media sosial Web 3.0 dengan fitur posting, like, dan komentar, dilengkapi tipping melalui smart contract di jaringan Ethereum Sepolia testnet. Dibangun dengan MongoDB, PHP, HTML, dan JavaScript.',
+      proj2Cat:'Keuangan Web3',
+      proj2Desc:'Proof-of-concept aplikasi perbankan Web3 dengan jaringan finansial yang Sybil-resistant. Autentikasi memakai World ID untuk memastikan setiap pengguna adalah manusia unik, bebas bot dan akun duplikat.',
+      proj3Cat:'Forum dan DAO',
+      proj3Desc:'Forum terdesentralisasi yang terintegrasi DAO untuk diskusi dan tata kelola komunitas, dengan verifikasi World ID pada polling dan voting agar setiap suara berasal dari manusia unik.',
+      proj4Cat:'Penyimpanan Terdesentralisasi',
+      proj4Desc:'Proof-of-concept penyimpanan terdesentralisasi berbasis IPFS: unggah dan ambil file melalui CID, dengan integritas data terjaga dan tahan sensor tanpa server pusat.',
+      tagAnti:'Anti-Sensor', proj5Cat:'Situs Portofolio', proj5Title:'Portofolio Website',
+      proj5Desc:'Situs portofolio pribadi statis berisi profil, portofolio, dan kontak. Versi yang sedang Anda buka ini memakai template iOS dengan warna navy, responsif di mobile dan desktop.',
+      tagResp:'Responsif',
+      skillH:'Keahlian', skillIntro:'Bahasa, tools, dan kompetensi yang saya pakai di pekerjaan dan proyek di atas.',
+      skill1H:'Bahasa Pemrograman', skill1P:'Dari backend dan web sampai smart contract.',
+      skill2H:'Tools dan Teknologi', skill2P:'Perangkat kerja harian untuk membangun dan menguji aplikasi.',
+      skill3H:'Fokus Pengembangan', skill3P:'Arah yang sedang saya dalami saat ini.',
+      chipWeb:'Pengembangan Aplikasi Web', compTitle:'Kompetensi Inti',
+      comp1:'Technical Leadership<small>Memimpin arah teknis dalam pengerjaan proyek</small>',
+      comp2:'Problem-Solving<small>Mengurai masalah dan menemukan solusi yang bekerja</small>',
+      comp3:'Agile Development<small>Sprint planning, code review, dan continuous integration</small>',
+      comp4:'Quality Assurance<small>Pengujian dan dokumentasi agar hasil terjaga mutunya</small>',
+      comp5:'Client Communication<small>Berkomunikasi jelas dengan klien dan pemangku kepentingan</small>',
+      comp6:'Team Collaboration<small>Bekerja lintas peran dengan UI/UX, backend, dan product manager</small>',
+      edu1K:'Pendidikan',
+      edu1P:'<strong>Sarjana Sistem Informasi, 2021–2025, lulus dengan IPK 3.75/4.00.</strong> Mata kuliah terkait antara lain Manajemen Basis Data dan Pemrograman Web.',
+      edu2K:'Pendidikan Menengah',
+      edu2P:'<strong>Ilmu Pengetahuan Sosial (IPS), 2019–2020,</strong> dengan nilai akhir 89.5.',
+      certH:'Sertifikasi dan Pelatihan', certIntro:'Sertifikat dan pelatihan yang pernah saya selesaikan.',
+      certBangkit:'Sertifikat Bangkit Academy<small>Cloud Computing</small>',
+      certAI:'Belajar Dasar AI<small>Dicoding</small>',
+      certML:'Belajar Implementasi Machine Learning dengan Google Cloud<small>Dicoding</small>',
+      certBackend:'Belajar Membuat Aplikasi Back-End untuk Pemula dengan Google Cloud<small>Dicoding</small>',
+      certProgH:'Programming dan Web',
+      contactH:'Kontak', contactTitle:'Mari<br>terhubung<span class="hl">.</span>',
+      contactIntro:'Terbuka untuk diskusi proyek web, peluang kolaborasi, dan kesempatan pengembangan berikutnya. Cara tercepat menghubungi saya adalah lewat LinkedIn.',
+      websiteProj:'Website proyek', backTop:'Kembali ke atas ↑'
+    },
+    en: {
+      docTitle:'Zico Marchellino Sinaga, Portfolio',
+      metaDesc:'Portfolio of Zico Marchellino Sinaga, Information Systems graduate of Universitas Gunadarma (2021-2025, GPA 3.75) and Junior Developer Intern at KPK RI. Focused on web application development, cloud computing, blockchain, and Web 3.0.',
+      ogTitle:'Zico Marchellino Sinaga, Portfolio',
+      ogDesc:'Information Systems graduate of Universitas Gunadarma. Junior Developer Intern at KPK RI. Web application development, cloud, blockchain, and Web 3.0.',
+      skip:'Skip to content', navAria:'Main navigation', langAria:'Choose language',
+      navAbout:'About', navExp:'Experience', navProj:'Projects', navSkills:'Skills', navCert:'Certifications', navContact:'Contact',
+      themeAria:'Switch between light and dark theme', themeDark:'Dark', themeLight:'Light',
+      menuOpen:'Open navigation menu', menuClose:'Close navigation menu',
+      kicker:'Portfolio, 2026',
+      role:'Full Stack Developer. Information Systems graduate of Universitas Gunadarma. Junior Developer Intern at KPK RI.',
+      lede:'I am an Information Systems graduate of Universitas Gunadarma (2021–2025, GPA 3.75) with a strong interest in application development, blockchain technology, and Web 3.0. I work well both independently and in a team, with a commitment to optimal, on-time results. I am currently a Junior Developer Intern at the Corruption Eradication Commission (KPK) in Jakarta.',
+      ctaProj:'View projects', ctaContact:'Contact me',
+      imgAlt:'Photo of Zico Marchellino Sinaga wearing a navy blazer and white shirt',
+      caption:'Zico Marchellino Sinaga. Bekasi, working in South Jakarta.',
+      infoBasedK:'Based in', infoBasedV:'Bekasi<small>working in South Jakarta</small>',
+      infoNowK:'Currently', infoNowV:'Junior Developer Intern<small>Corruption Eradication Commission (KPK RI)</small>',
+      infoEduK:'Education', infoEduV:'BSc in Information Systems<small>Universitas Gunadarma, 2021–2025, GPA 3.75</small>',
+      infoFocusK:'Focus', infoFocusV:'Web Development<small>Cloud, blockchain, and Web 3.0</small>',
+      aboutH:'About',
+      aboutLead:'Hi, I am Zico. An Information Systems graduate of Universitas Gunadarma who loves building applications from the ground up into products people can actually use.',
+      aboutP1:'I completed my <strong>Bachelor of Information Systems at Universitas Gunadarma (2021–2025)</strong> with a GPA of <strong>3.75 out of 4.00</strong>, including coursework in Database Management and Web Programming. My foundation covers server-side logic, backend APIs, and both relational <strong>MySQL</strong> and NoSQL <strong>MongoDB</strong> databases.',
+      aboutP2:'I have a strong interest in <strong>application development, blockchain technology, and Web 3.0</strong>: Ethereum smart contracts, decentralized IPFS storage, and unique-human verification with World ID. The Chainly projects below are the result of that exploration, complemented by <strong>cloud computing</strong> experience from Bangkit Academy.',
+      aboutP3:'Outside of coding, I have been active in <strong>Karang Taruna</strong> (youth community organization) since 2020, contributing to youth development in my community.',
+      focusTitle:'What I am working on',
+      focus1:'Junior Developer Intern at KPK RI<small>Internal application development in Jakarta</small>',
+      focus2:'Chainly projects<small>Social media, finance, DAO forum, and Web 3.0 storage</small>',
+      focus3:'Cloud and Web 3.0<small>Google Cloud, Ethereum smart contracts, and IPFS</small>',
+      expH:'Experience', expIntro:'Work and organizational experience, most recent first.',
+      exp1When:'<span class="now">Present</span><br>South Jakarta',
+      exp1Org:'Corruption Eradication Commission (KPK RI)',
+      exp1Desc:'Junior Developer Intern at KPK, the Republic of Indonesia anti-corruption agency headquartered in Kuningan, South Jakarta.',
+      exp2Org:'Bangkit Academy by Google, GoTo, and Traveloka',
+      exp2Desc:'Backend API Developer on the FishGenius project: designing, building, and managing APIs, feature endpoints, and database integration for data flows covering fish species, nutrition, and aquaculture techniques. Collaborated with the frontend and machine learning teams to build a secure, scalable foundation for fish farmers, academics, and the aquaculture community.',
+      exp3Title:'Experience at the Election Commission',
+      exp3Org:'General Elections Commission of the Republic of Indonesia (KPU RI)',
+      exp3Desc:'Worked within KPU RI, the institution that organizes general elections in the Republic of Indonesia.',
+      exp4When:'Dec 2023 – Jan 2024<br>Singapore',
+      exp4Desc:'Community Assistant and admin of the REPUBLIK Telegram channel: moderating content, welcoming new members, facilitating discussions, posting announcements, and answering member questions.',
+      exp5When:'Jan 2020 – present', exp5Title:'Member, Volunteer Experience',
+      exp5Desc:'Active for more than six years in youth development and community social activities through Karang Taruna.',
+      projH:'Projects', projIntro:'Four Chainly projects in the Web 3.0 space, plus this portfolio site.',
+      proj1Cat:'Web 3.0 Social Media',
+      proj1Desc:'A Web 3.0 social media platform with posting, liking, and commenting, plus tipping through a smart contract on the Ethereum Sepolia testnet. Built with MongoDB, PHP, HTML, and JavaScript.',
+      proj2Cat:'Web3 Finance',
+      proj2Desc:'A proof-of-concept Web3 banking application with a Sybil-resistant financial network. Authentication uses World ID to ensure every user is a unique human, free of bots and duplicate accounts.',
+      proj3Cat:'Forum and DAO',
+      proj3Desc:'A decentralized forum integrated with a DAO for community discussion and governance, with World ID verification on polls and voting so every vote comes from a unique human.',
+      proj4Cat:'Decentralized Storage',
+      proj4Desc:'A proof-of-concept decentralized storage system based on IPFS: upload and retrieve files via CID, with data integrity preserved and censorship resistance without a central server.',
+      tagAnti:'Anti-Censorship', proj5Cat:'Portfolio Site', proj5Title:'Portfolio Website',
+      proj5Desc:'A static personal portfolio site covering profile, portfolio, and contact. The version you are viewing uses an iOS template in navy, responsive on mobile and desktop.',
+      tagResp:'Responsive',
+      skillH:'Skills', skillIntro:'Languages, tools, and competencies I use in the work and projects above.',
+      skill1H:'Programming Languages', skill1P:'From backend and web to smart contracts.',
+      skill2H:'Tools and Technologies', skill2P:'Everyday tools for building and testing applications.',
+      skill3H:'Development Focus', skill3P:'The direction I am currently deepening.',
+      chipWeb:'Web Application Development', compTitle:'Core Competencies',
+      comp1:'Technical Leadership<small>Leading the technical direction of project work</small>',
+      comp2:'Problem-Solving<small>Breaking down problems and finding solutions that work</small>',
+      comp3:'Agile Development<small>Sprint planning, code review, and continuous integration</small>',
+      comp4:'Quality Assurance<small>Testing and documentation to keep quality high</small>',
+      comp5:'Client Communication<small>Communicating clearly with clients and stakeholders</small>',
+      comp6:'Team Collaboration<small>Working across UI/UX, backend, and product manager roles</small>',
+      edu1K:'Education',
+      edu1P:'<strong>Bachelor of Information Systems, 2021–2025, graduated with a GPA of 3.75/4.00.</strong> Relevant coursework includes Database Management and Web Programming.',
+      edu2K:'Secondary Education',
+      edu2P:'<strong>Social Sciences (IPS), 2019–2020,</strong> with a final score of 89.5.',
+      certH:'Certifications and Training', certIntro:'Certificates and training I have completed.',
+      certBangkit:'Bangkit Academy Certificate<small>Cloud Computing</small>',
+      certAI:'Learning Basic AI<small>Dicoding</small>',
+      certML:'Learning Machine Learning Implementation with Google Cloud<small>Dicoding</small>',
+      certBackend:'Learning to Build Back-End Applications for Beginners with Google Cloud<small>Dicoding</small>',
+      certProgH:'Programming and Web',
+      contactH:'Contact', contactTitle:'Let’s<br>connect<span class="hl">.</span>',
+      contactIntro:'Open to discussions about web projects, collaboration opportunities, and future growth. The fastest way to reach me is through LinkedIn.',
+      websiteProj:'Project website', backTop:'Back to top ↑'
+    }
+  };
+  var currentLang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'id';
+  function t(key){ return (I18N[currentLang] && I18N[currentLang][key]) || I18N.id[key] || key; }
+  function applyLang(lang){
+    currentLang = lang === 'en' ? 'en' : 'id';
+    document.documentElement.setAttribute('lang', currentLang);
+    document.documentElement.setAttribute('data-lang', currentLang);
+    try { localStorage.setItem('lang', currentLang); } catch(e){}
+    document.title = t('docTitle');
+    document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n-html]').forEach(function(el){ el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    document.querySelectorAll('[data-i18n-alt]').forEach(function(el){ el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
+    document.querySelectorAll('[data-i18n-content]').forEach(function(el){ el.setAttribute('content', t(el.getAttribute('data-i18n-content'))); });
+    var bId = document.getElementById('langId'), bEn = document.getElementById('langEn');
+    if (bId) bId.setAttribute('aria-pressed', currentLang === 'id' ? 'true' : 'false');
+    if (bEn) bEn.setAttribute('aria-pressed', currentLang === 'en' ? 'true' : 'false');
+    if (typeof syncThemeBtn === 'function') syncThemeBtn();
+    var navT = document.getElementById('navToggle');
+    var navH = document.querySelector('header.nav');
+    if (navT && navH) navT.setAttribute('aria-label', navH.classList.contains('menu-open') ? t('menuClose') : t('menuOpen'));
+  }
+  document.getElementById('langId').addEventListener('click', function(){ applyLang('id'); });
+  document.getElementById('langEn').addEventListener('click', function(){ applyLang('en'); });
+
   // Theme toggle (both modes fully styled, choice persisted)
   var themeBtn = document.getElementById('themeToggle');
   function syncThemeBtn(){
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    themeBtn.textContent = dark ? 'Terang' : 'Gelap';
+    themeBtn.textContent = dark ? t('themeLight') : t('themeDark');
     themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
   }
   syncThemeBtn();
+  applyLang(currentLang);
   themeBtn.addEventListener('click', function(){
     var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
@@ -743,13 +956,13 @@ footer a{color:var(--accent);font-weight:600}
   function closeMenu(){
     navHeader.classList.remove('menu-open');
     navToggle.setAttribute('aria-expanded', 'false');
-    navToggle.setAttribute('aria-label', 'Buka menu navigasi');
+    navToggle.setAttribute('aria-label', t('menuOpen'));
   }
   if (navToggle && navHeader) {
     navToggle.addEventListener('click', function(){
       var open = navHeader.classList.toggle('menu-open');
       navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      navToggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+      navToggle.setAttribute('aria-label', open ? t('menuClose') : t('menuOpen'));
     });
     navHeader.querySelectorAll('nav.links a').forEach(function(link){
       link.addEventListener('click', closeMenu);
