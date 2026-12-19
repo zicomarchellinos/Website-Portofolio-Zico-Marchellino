@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ChainlyBank — Bank Digital Chainly</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
+<meta name="description" content="ChainlyBank: demo aplikasi bank digital bergaya MyBCA biru dengan login ChainlyID SSO, verifikasi KYC, pilihan cabang, Face ID, PIN transaksi, transfer, QRIS, dan pembayaran.">
+<style>
+:root{
+  --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
+  --ink:#10233B; --muted:#5B718C; --line:#D9E6F3; --bg:#EEF4FB; --card:#fff;
+  --green:#0E9F6E; --red:#D64545; --amber:#B7791F; --radius:18px;
+  --shadow:0 10px 30px rgba(0,62,126,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(1000px 600px at 20% 0%,#0A7BD6 0%,transparent 55%),linear-gradient(150deg,#06294F,#003E7E 55%,#005BAC);color:var(--ink);min-height:100dvh;display:grid;place-items:center}
+.phone{position:relative;width:min(430px,100vw);height:min(932px,100dvh);background:var(--bg);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.phone::-webkit-scrollbar{display:none}
+@media(min-width:521px){.phone{border-radius:46px;border:11px solid #0B1526;box-shadow:0 40px 90px rgba(0,0,0,.5),inset 0 0 0 2px #2A3B57;height:min(900px,96dvh)}
+.phone::before{content:"";position:sticky;top:9px;left:50%;transform:translateX(-50%);display:block;width:112px;height:26px;background:#0B1526;border-radius:99px;z-index:70;margin-bottom:-35px;pointer-events:none}}
+.statusbar{display:flex;justify-content:space-between;padding:12px 24px 2px;font-size:.78rem;font-weight:700;color:var(--blue2);background:transparent}
+@media(max-width:520px){.statusbar{display:none}}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(10,123,214,.18)}
+label{font-size:.82rem;font-weight:600;color:var(--muted);display:block;margin:14px 0 6px}
+a{color:var(--blue)}
+.wrap{max-width:430px;margin:0 auto;padding:0 16px}
+.demo-bar{background:#FFF7E0;color:#7A5A00;font-size:.83rem;padding:10px 16px;text-align:center;border-bottom:1px solid #F0DF9E}
+.demo-bar b{color:#5C4400}
+.topbar{background:linear-gradient(120deg,var(--blue2),var(--blue) 55%,var(--blue3));color:#fff;position:sticky;top:0;z-index:40;box-shadow:0 4px 18px rgba(0,62,126,.25)}
+.topbar-in{display:flex;align-items:center;gap:10px;padding:11px 16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;color:#fff;text-decoration:none}
+.logo-mark{width:38px;height:38px;border-radius:11px;background:#fff;color:var(--blue);display:grid;place-items:center;font-size:1.25rem;font-weight:900;box-shadow:inset 0 -3px 0 var(--sky2)}
+.logo small{display:block;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lang-toggle{display:flex;background:rgba(255,255,255,.18);border-radius:999px;padding:3px}
+.lang-toggle button{padding:5px 13px;border-radius:999px;color:#fff;font-weight:700;font-size:.82rem}
+.lang-toggle button.on{background:#fff;color:var(--blue)}
+.chip span{display:none}.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);padding:5px 12px 5px 5px;border-radius:999px;font-size:.85rem;font-weight:600;max-width:230px}
+.chip img,.chip .ava{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:800;flex:none}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:#fff;font-weight:700;padding:13px 22px;border-radius:14px;transition:.15s;text-decoration:none}
+.btn:hover{background:var(--blue2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--sky2)}
+.btn.ghost:hover{border-color:var(--blue3)}
+.btn.block{width:100%}
+.btn.small{padding:9px 16px;border-radius:11px;font-size:.9rem}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.err{background:#FDECEC;color:#9B2C2C;border:1px solid #F5C6C6;padding:11px 14px;border-radius:12px;font-size:.88rem;margin-top:14px}
+.okbox{background:#E7F8F0;color:#06714C;border:1px solid #B9E9D2;padding:11px 14px;border-radius:12px;font-size:.88rem;margin-top:14px}
+/* Login */
+.login-hero{background:linear-gradient(135deg,var(--blue2) 0%,var(--blue) 52%,var(--blue3) 100%);color:#fff;border-radius:0 0 34px 34px;padding:44px 0 90px;position:relative;overflow:hidden}
+.login-hero::after{content:"";position:absolute;right:-120px;top:-120px;width:380px;height:380px;border-radius:50%;background:rgba(255,255,255,.10)}
+.login-hero::before{content:"";position:absolute;right:60px;bottom:-180px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.07)}
+.login-hero h1{font-size:clamp(1.9rem,5vw,3rem);letter-spacing:-.03em;line-height:1.08;max-width:560px;position:relative;z-index:1}
+.login-hero p{margin-top:14px;max-width:520px;opacity:.92;line-height:1.55;position:relative;z-index:1}
+.login-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:-58px;position:relative;z-index:2;padding-bottom:40px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.feature{background:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.feature .ic{font-size:1.6rem}
+.feature h3{margin:8px 0 5px;font-size:1rem}
+.feature p{font-size:.87rem;color:var(--muted);line-height:1.5}
+.sso-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(120deg,#0B1F4A,#14337A);color:#fff;font-weight:700;padding:15px;border-radius:14px;font-size:1rem}
+.sso-btn:hover{filter:brightness(1.15)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.8rem;margin:18px 0 4px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+/* Wizard */
+.wiz{max-width:760px;margin:0 auto;padding:28px 16px 70px}
+.steps{display:flex;gap:6px;margin:18px 0 22px}
+.steps i{flex:1;height:6px;border-radius:99px;background:var(--sky2)}
+.steps i.done{background:var(--blue)}
+.step-meta{color:var(--blue);font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+.wiz h2{font-size:1.55rem;letter-spacing:-.02em;margin:6px 0 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.wiz-nav{display:flex;gap:12px;margin-top:26px}
+.wiz-nav .btn{flex:1}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.choice{border:1.5px solid var(--line);border-radius:14px;padding:15px;text-align:left;background:#fff;transition:.15s}
+.choice:hover{border-color:var(--blue3)}
+.choice.on{border-color:var(--blue);background:var(--sky);box-shadow:0 0 0 3px rgba(0,91,172,.14)}
+.choice b{display:block;margin-bottom:3px}
+.choice span{font-size:.84rem;color:var(--muted)}
+.branch-list{display:grid;gap:10px;margin-top:14px;max-height:380px;overflow:auto;padding-right:2px}
+.branch{display:flex;gap:13px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;background:#fff;width:100%}
+.branch.on{border-color:var(--blue);background:var(--sky);box-shadow:0 0 0 3px rgba(0,91,172,.14)}
+.branch .code{background:var(--blue);color:#fff;font-weight:800;border-radius:10px;padding:8px 10px;font-size:.85rem;flex:none}
+.branch small{display:block;color:var(--muted);margin-top:2px}
+.upload{border:2px dashed var(--sky2);border-radius:16px;padding:22px;text-align:center;background:#F7FBFF}
+.upload img{max-width:100%;max-height:230px;border-radius:12px;box-shadow:var(--shadow)}
+.face-stage{position:relative;max-width:340px;margin:16px auto;aspect-ratio:3/3.6;border-radius:24px;background:linear-gradient(160deg,#0B2A52,#005BAC);overflow:hidden;display:grid;place-items:center;color:#fff}
+.face-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.face-oval{width:62%;aspect-ratio:3/4;border:3px dashed rgba(255,255,255,.9);border-radius:50%;position:relative;z-index:2;display:grid;place-items:center;font-size:3.4rem;transition:.3s}
+.face-stage.scanning .face-oval{border-color:#7BD8FF;animation:pulse 1.1s ease-in-out infinite}
+.face-stage.success .face-oval{border-color:var(--green);border-style:solid}
+@keyframes pulse{50%{transform:scale(1.045);box-shadow:0 0 0 14px rgba(123,216,255,.18)}}
+.face-prompt{text-align:center;font-weight:700;min-height:1.5em}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:22px 0}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue3);transition:.15s}
+.pin-dots i.fill{background:var(--blue);border-color:var(--blue)}
+.keypad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}
+.keypad button{height:64px;border-radius:50%;background:#fff;box-shadow:var(--shadow);font-size:1.45rem;font-weight:700;color:var(--blue2)}
+.keypad button:active{background:var(--sky)}
+.review-table{width:100%;border-collapse:collapse;margin-top:8px}
+.review-table td{padding:10px 4px;border-bottom:1px solid var(--line);font-size:.93rem;vertical-align:top}
+.review-table td:first-child{color:var(--muted);width:42%}
+.review-table td:last-child{font-weight:600;text-align:right}
+.progress-ring{width:110px;height:110px;margin:10px auto}
+.spin{animation:rot 1.2s linear infinite;transform-origin:center}
+@keyframes rot{to{transform:rotate(360deg)}}
+.acct-big{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:900;letter-spacing:.14em;color:var(--blue2);text-align:center;font-variant-numeric:tabular-nums}
+/* App */
+.app-shell{display:block;padding:16px 16px 96px}
+.side-nav{display:none}
+.side-nav button{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:12px 13px;border-radius:12px;font-weight:600;color:var(--muted)}
+.side-nav button.on{background:var(--sky);color:var(--blue2)}
+.balance-card{background:linear-gradient(125deg,var(--blue2),var(--blue) 55%,var(--blue3));color:#fff;border-radius:24px;padding:26px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.balance-card::after{content:"";position:absolute;right:-70px;top:-90px;width:250px;height:250px;border-radius:50%;background:rgba(255,255,255,.12)}
+.balance-card .amt{font-size:clamp(1.8rem,5vw,2.5rem);font-weight:900;letter-spacing:-.02em;margin:6px 0}
+.balance-card .row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;position:relative;z-index:1}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.quick button{background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:17px 6px;font-weight:700;font-size:.86rem;color:var(--blue2)}
+.quick button span{display:block;font-size:1.55rem;margin-bottom:7px}
+.tx{display:flex;gap:13px;align-items:center;padding:14px 2px;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx .ic{width:44px;height:44px;border-radius:14px;background:var(--sky);display:grid;place-items:center;font-size:1.25rem;flex:none}
+.tx b{display:block;font-size:.94rem}
+.tx small{color:var(--muted)}
+.tx .val{margin-left:auto;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.tx .val small{display:block;font-weight:500}
+.pos{color:var(--green)} .neg{color:var(--ink)}
+.vcard{background:linear-gradient(125deg,#0B1F4A,var(--blue) 60%,var(--blue3));color:#fff;border-radius:22px;padding:24px;aspect-ratio:1.586;max-width:430px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.vcard::after{content:"";position:absolute;right:-60px;bottom:-90px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14)}
+.vcard .num{font-size:clamp(1.05rem,4vw,1.35rem);letter-spacing:.16em;font-weight:700}
+.bottom-nav{display:flex;position:sticky;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:50;padding:6px 4px calc(8px + env(safe-area-inset-bottom));margin-top:-76px}
+.bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;font-weight:700;color:var(--muted);padding:6px 0;border-radius:12px}
+.bottom-nav button span{font-size:1.28rem;line-height:1}
+.bottom-nav button.on{color:var(--blue)}
+.modal-bg{position:absolute;inset:0;background:rgba(6,28,54,.55);z-index:60;display:grid;place-items:end center;padding:0}
+.modal{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:520px;padding:26px 24px 34px;max-height:92vh;overflow:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(min-width:700px){.modal-bg{place-items:center;padding:20px}.modal{border-radius:24px}}
+.toast{position:absolute;left:50%;bottom:96px;white-space:nowrap;transform:translateX(-50%);background:#0B2A52;color:#fff;padding:13px 20px;border-radius:999px;font-weight:600;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.qr-box{width:210px;height:210px;margin:14px auto;background:#fff;border:1.5px solid var(--line);border-radius:18px;display:grid;place-items:center}
+footer{color:var(--muted);font-size:.8rem;text-align:center;padding:22px 20px 104px;line-height:1.6}
+@media(max-width:860px){
+  .login-grid{grid-template-columns:1fr}
+  .app-shell{grid-template-columns:1fr;padding-top:16px}
+  .side-nav{display:none}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:50;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;font-weight:700;color:var(--muted);padding:6px 0;border-radius:12px}
+  .bottom-nav button span{font-size:1.3rem}
+  .bottom-nav button.on{color:var(--blue)}
+  .grid2,.choice-grid,.feature-grid{grid-template-columns:1fr}
+  .quick{grid-template-columns:repeat(4,1fr)}
+  .chip span{display:none}
+  .chip{padding:5px}
+}
+
+/* Reference redesign: blue-white */
+.phone{background:#fff}
+.topbar{background:#fff;color:var(--blue2);box-shadow:none;border-bottom:1px solid var(--line)}
+.logo{color:var(--blue2)} .logo-mark{background:var(--blue);color:#fff;box-shadow:none}
+.lang-toggle{background:var(--sky)} .lang-toggle button{color:var(--muted)} .lang-toggle button.on{background:var(--blue);color:#fff}
+.chip{background:var(--sky);color:var(--blue2)}
+.app-shell{padding:0 0 96px;background:#fff}
+.hero-card{background:linear-gradient(160deg,#DCEBFF 0%,#EAF3FF 45%,#FFFFFF 100%);border-radius:0 0 34px 34px;padding:22px 22px 26px;color:#0B2A52}
+.greet-row{display:flex;align-items:center;gap:12px}
+.greet-row .ava,.greet-row img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.greet-small{font-size:.82rem;color:#5B718C}
+.greet-name{font-weight:800;font-size:1.02rem;color:#0B2A52}
+.bell{margin-left:auto;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center;font-size:1.15rem;position:relative;box-shadow:0 4px 14px rgba(0,62,126,.10)}
+.bell i{position:absolute;top:9px;right:11px;width:8px;height:8px;border-radius:50%;background:#FF7A45}
+.hero-bal-label{margin-top:26px;font-size:.85rem;color:#5B718C}
+.hero-bal{font-size:2.55rem;font-weight:900;letter-spacing:-.03em;color:#0B2A52;line-height:1.1;font-variant-numeric:tabular-nums}
+.hero-acct{font-size:.82rem;color:#5B718C;margin-top:4px}
+.hero-actions{display:flex;gap:10px;margin-top:20px}
+.pill{flex:1;padding:15px;border-radius:999px;font-weight:800;font-size:1rem;text-align:center}
+.pill.fill{background:#0B2A52;color:#fff}
+.pill.light{background:rgba(255,255,255,.85);color:#0B2A52;border:1.5px solid #C9DFF5}
+.pill.dots{flex:0 0 54px;background:rgba(255,255,255,.85);color:#0B2A52;border:1.5px solid #C9DFF5}
+.section{padding:22px 22px 4px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-head h3{font-size:1.08rem;color:#0B2A52}
+.section-head button{color:var(--blue);font-size:.82rem;font-weight:700}
+.quick-send{display:flex;gap:16px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.quick-send::-webkit-scrollbar{display:none}
+.qs{display:flex;flex-direction:column;align-items:center;gap:7px;flex:none;width:58px}
+.qs .ava{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:.95rem}
+.qs.plus .ava{background:#EEF4FB;color:#0B2A52;border:1.5px dashed #B9D2EC;font-size:1.3rem}
+.qs small{font-size:.72rem;color:#5B718C;max-width:58px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.income-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.income-row::-webkit-scrollbar{display:none}
+.income-card{flex:0 0 138px;background:#EEF4FB;border-radius:18px;padding:16px}
+.income-card .ic{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;margin-bottom:22px}
+.income-card small{color:#5B718C;display:block}
+.income-card b{color:#0B2A52;font-size:.98rem}
+.tx-flat .tx{border-bottom:1px solid #EEF4FB;padding:13px 0}
+.tx-flat .tx .ic{border-radius:50%;background:#EEF4FB;width:46px;height:46px}
+.pad{padding:18px 22px 96px}
+.send-screen{padding:18px 22px 30px;background:linear-gradient(180deg,#F4F9FF,#fff 40%);min-height:100%}
+.back-row{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+.back-row button{font-size:1.35rem;color:#0B2A52;width:40px;height:40px;border-radius:50%;background:#EEF4FB}
+.back-row h2{font-size:1.15rem;color:#0B2A52}
+.recipient{display:flex;align-items:center;gap:13px;background:#fff;border:1.5px solid #E3EEF9;border-radius:999px;padding:10px 18px 10px 10px;box-shadow:0 8px 24px rgba(0,62,126,.07);width:100%;text-align:left}
+.recipient .ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.recipient b{color:#0B2A52;display:block}
+.recipient small{color:#5B718C}
+.recipient .chev{margin-left:auto;color:#9DB6CF;font-size:1.2rem}
+.send-amt{text-align:center;margin:38px 0 6px;font-size:2.7rem;font-weight:900;color:#0B2A52;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.send-bal{text-align:center;color:#5B718C;font-size:.85rem;margin-bottom:30px}
+.amt-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 18px;max-width:320px;margin:0 auto}
+.amt-keypad button{height:64px;border-radius:50%;font-size:1.55rem;font-weight:600;color:#0B2A52}
+.amt-keypad button:active{background:#E8F2FC}
+.transfer-pill{width:100%;margin-top:30px;background:var(--blue);color:#fff;padding:18px;border-radius:999px;font-weight:800;font-size:1.05rem;box-shadow:0 14px 30px rgba(0,91,172,.30)}
+.transfer-pill:disabled{opacity:.4;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+<div class="statusbar"><span id="clock">09.41</span><span>▂▄▆ 📶 🔋</span></div>
+<div class="demo-bar" id="demoBar"></div>
+<header class="topbar"><div class="topbar-in">
+  <a class="logo" href="./"><span class="logo-mark">C</span><span>Chainly<em style="font-style:normal;color:#9FD3FF">Bank</em><small>Bank Digital Chainly</small></span></a>
+  <div class="top-actions">
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button id="langId" onclick="setLang('id')">ID</button><button id="langEn" onclick="setLang('en')">EN</button>
+    </div>
+    <div id="topChip"></div>
+  </div>
+</div></header>
+<main id="app"></main>
+<footer id="foot"></footer>
+<div id="overlay"></div>
+</div>
+<script>
+"use strict";
+/* ChainlyBank demo — data hanya di localStorage browser ini. */
+var BRANCHES=[
+ {code:"101",name:"Jakarta Sudirman",city:"Jakarta",addr:"Jl. Jenderal Sudirman Kav. 21, Jakarta Selatan"},
+ {code:"102",name:"Jakarta Thamrin",city:"Jakarta",addr:"Jl. M.H. Thamrin No. 8, Jakarta Pusat"},
+ {code:"201",name:"Bekasi Galaxy",city:"Bekasi",addr:"Ruko Galaxy Blok A No. 5, Bekasi Selatan"},
+ {code:"301",name:"Bandung Dago",city:"Bandung",addr:"Jl. Ir. H. Juanda No. 112, Bandung"},
+ {code:"401",name:"Surabaya Tunjungan",city:"Surabaya",addr:"Jl. Tunjungan No. 45, Surabaya"},
+ {code:"501",name:"Semarang Pemuda",city:"Semarang",addr:"Jl. Pemuda No. 88, Semarang"},
+ {code:"502",name:"Yogyakarta Malioboro",city:"Yogyakarta",addr:"Jl. Malioboro No. 120, Yogyakarta"},
+ {code:"601",name:"Medan Merdeka",city:"Medan",addr:"Jl. Putri Hijau No. 10, Medan"},
+ {code:"602",name:"Palembang Sudirman",city:"Palembang",addr:"Jl. Jenderal Sudirman No. 300, Palembang"},
+ {code:"701",name:"Makassar Pettarani",city:"Makassar",addr:"Jl. A.P. Pettarani No. 25, Makassar"},
+ {code:"801",name:"Denpasar Renon",city:"Denpasar",addr:"Jl. Raya Puputan No. 16, Denpasar"},
+ {code:"802",name:"Balikpapan MT Haryono",city:"Balikpapan",addr:"Jl. MT Haryono No. 77, Balikpapan"}
+];
+var BANKS=["ChainlyBank","BCA","BRI","BNI","Mandiri","BSI","CIMB Niaga","Danamon","Permata","Jenius","SeaBank","GoPay","DANA","OVO","ShopeePay"];
+var I18N={
+id:{
+ demoBar:"<b>Demo portofolio.</b> Jangan masukkan NIK / foto KTP asli. Semua data hanya tersimpan di browser ini, bukan bank sungguhan.",
+ foot:"ChainlyBank adalah demo portofolio oleh Zico Marchellino Sinaga — bukan bank berizin, tidak ada uang sungguhan. Terhubung dengan ekosistem Chainly & ChainlyID SSO.",
+ heroT:"Buka rekening, cukup dari HP.",
+ heroS:"Login dengan ChainlyID, verifikasi data diri, pilih cabang, Face ID, buat PIN — nomor rekening langsung jadi.",
+ f1t:"Verifikasi KYC lengkap",f1s:"Data diri, alamat, NIK, foto KTP, penghasilan, dan tujuan rekening.",
+ f2t:"Pilih cabang pembuka",f2s:"12 cabang ChainlyBank di kota-kota Indonesia, kode cabang jadi awalan nomor rekeningmu.",
+ f3t:"Face ID + PIN",f3s:"Verifikasi wajah simulasi dan PIN 6 digit untuk setiap transaksi.",
+ f4t:"Kartu virtual & fisik",f4s:"Kartu debit virtual langsung aktif, kartu fisik bisa diminta dan dilacak.",
+ loginT:"Selamat datang",loginS:"Masuk untuk membuka atau mengakses rekening ChainlyBank kamu.",
+ sso:"Masuk dengan ChainlyID",orDemo:"atau akun demo",email:"Email",password:"Kata sandi",
+ loginBtn:"Masuk",demoHint:"Akun demo (sudah punya rekening): demo@chainlybank.id / chainlybank-demo",
+ loginErr:"Email atau kata sandi salah. Coba akun demo di bawah.",
+ connected:"Terhubung via ChainlyID",logout:"Keluar",
+ stepOf:"Langkah",of:"dari",back:"Kembali",next:"Lanjut",submit:"Kirim Verifikasi",
+ s1t:"Data Diri",s1s:"Sesuai KTP kamu. Nama terisi otomatis dari ChainlyID.",
+ fullName:"Nama lengkap",birth:"Tanggal lahir",phone:"Nomor HP (WhatsApp)",
+ s2t:"Data Alamat",s2s:"Alamat domisili saat ini.",
+ street:"Jalan / alamat lengkap",rtrw:"RT / RW",kel:"Kelurahan",kec:"Kecamatan",city:"Kota / Kabupaten",prov:"Provinsi",postal:"Kode pos",
+ s3t:"NIK KTP",s3s:"16 digit Nomor Induk Kependudukan. Di demo ini NIK hanya disimpan ter-masking + hash.",
+ nik:"NIK (16 digit)",nikErr:"NIK harus tepat 16 digit angka.",
+ s4t:"Foto KTP",s4s:"Unggah foto KTP yang jelas. Demo: jangan pakai KTP asli — gunakan contoh demo saja.",
+ uploadBtn:"Pilih Foto KTP",sampleBtn:"Gunakan Contoh Demo",ktpOk:"Foto KTP terunggah",
+ s5t:"Data Penghasilan",s5s:"Membantu kami memahami profil keuanganmu.",
+ job:"Pekerjaan",incomeSrc:"Sumber penghasilan",incomeRange:"Penghasilan per bulan",
+ s6t:"Tujuan Rekening",s6s:"Rekening ini akan dipakai buat apa?",
+ s7t:"Pilih Cabang",s7s:"Cabang pembuka rekeningmu. Kode cabang menjadi 3 digit pertama nomor rekening.",
+ branchSearch:"Cari cabang atau kota…",
+ s8t:"Face ID",s8s:"Verifikasi wajah simulasi demo — tidak ada data biometrik yang disimpan atau dikirim.",
+ faceStart:"Mulai Verifikasi Wajah",faceOk:"Wajah terverifikasi ✓",faceRetry:"Ulangi",
+ faceLook:"Lihat ke kamera…",faceBlink:"Kedipkan mata…",faceTurn:"Tolehkan kepala sedikit…",faceDone:"Verifikasi wajah berhasil",
+ s9t:"Buat PIN Transaksi",s9s:"PIN 6 digit untuk transfer & pembayaran. Jangan gunakan PIN asli.",
+ pinCreate:"Buat PIN",pinConfirm:"Ulangi PIN",pinMismatch:"PIN tidak sama, coba lagi.",
+ s10t:"Tinjau Data",s10s:"Periksa kembali sebelum mengirim verifikasi.",
+ agree:"Saya menyatakan data di atas benar (data demo) dan menyetujui syarat pembukaan rekening ChainlyBank.",
+ verifying:"Memverifikasi data kamu…",verifyingS:"Memeriksa KTP, wajah, dan data cabang. Sebentar ya.",
+ successT:"Rekening Berhasil Dibuka! 🎉",successS:"Selamat, verifikasi berhasil. Ini nomor rekening kamu:",
+ acctNo:"Nomor Rekening",copy:"Salin",copied:"Nomor rekening disalin ✓",
+ branchLbl:"Cabang pembuka",balanceLbl:"Saldo awal demo",enterApp:"Masuk ke ChainlyBank",
+ hello:"Halo",balance:"Saldo Rekening",showBal:"Tampilkan saldo",hideBal:"Sembunyikan saldo",
+ transfer:"Transfer",topup:"Top Up",pay:"Pembayaran",qris:"QRIS",history:"Mutasi",home:"Beranda",card:"Kartu",profile:"Profil",
+ recent:"Transaksi Terakhir",seeAll:"Lihat semua",noTx:"Belum ada transaksi.",
+ destBank:"Bank / e-wallet tujuan",destAcct:"Nomor rekening / HP tujuan",destName:"Nama penerima",amount:"Nominal (Rp)",
+ feeNote:"Biaya transfer antarbank Rp6.500, sesama ChainlyBank gratis.",
+ sendNow:"Transfer Sekarang",enterPin:"Masukkan PIN Transaksi",pinWrong:"PIN salah. Coba lagi.",
+ insufficient:"Saldo tidak mencukupi.",invalidAmt:"Nominal tidak valid.",
+ txSuccess:"Transaksi Berhasil ✓",done:"Selesai",refNo:"No. Referensi",
+ topupVia:"Metode top up",topupBtn:"Top Up Sekarang",
+ payType:"Jenis pembayaran",custId:"Nomor pelanggan / HP",payBtn:"Bayar Sekarang",
+ pulsa:"Pulsa",listrik:"Token Listrik",bpjs:"BPJS Kesehatan",internet:"Internet / TV",
+ qrisPay:"Bayar QRIS",merchant:"Nama merchant",scanSim:"Pindai QR (simulasi)",
+ myQr:"QR Saya",myQrS:"Tunjukkan untuk menerima pembayaran ke rekeningmu.",
+ allTx:"Semua",inTx:"Masuk",outTx:"Keluar",
+ vcard:"Kartu Virtual",physical:"Kartu Fisik",cardHolder:"Nama di kartu",expiry:"Berlaku s/d",
+ reveal:"Lihat nomor & CVV",freeze:"Bekukan kartu",unfreeze:"Aktifkan kartu",frozen:"Kartu dibekukan ❄️",
+ limits:"Limit kartu",dailyLimit:"Limit transaksi harian (Rp)",onlineLimit:"Limit online (Rp)",saveLimits:"Simpan Limit",limitsSaved:"Limit tersimpan ✓",
+ reqPhysical:"Minta Kartu Fisik",design:"Pilih desain kartu",delivery:"Metode pengiriman",
+ courier:"Kurir ke alamat",pickup:"Ambil di cabang",delivAddr:"Alamat pengiriman",
+ submitReq:"Ajukan Kartu Fisik",trackT:"Status Kartu Fisik",
+ st1:"Diajukan",st2:"Dicetak",st3:"Dikirim",st4:"Diterima",st5:"Aktif",
+ advanceSim:"Simulasikan tahap berikutnya",activateCard:"Aktifkan Kartu Fisik",
+ cardActive:"Kartu fisik aktif ✓",
+ profileT:"Profil & Rekening",kycStatus:"Status verifikasi",verified:"Terverifikasi ✓",
+ settings:"Pengaturan",resetDemo:"Reset Demo ChainlyBank",resetOk:"Data demo direset.",
+ langLbl:"Bahasa",accountInfo:"Info Rekening",openDate:"Tanggal buka",
+ required:"Lengkapi dulu kolom yang wajib diisi.",agreeErr:"Centang persetujuan dulu ya.",
+ purpose1:"Tabungan",purpose1s:"Menyimpan dana & target keuangan",
+ purpose2:"Transaksi Harian",purpose2s:"Gaji, belanja, dan pembayaran rutin",
+ purpose3:"Bisnis / Usaha",purpose3s:"Operasional dan penerimaan usaha",
+ purpose4:"Investasi",purpose4s:"Dana untuk reksa dana / saham / kripto",
+ purpose5:"Pendidikan",purpose5s:"Biaya kuliah dan kursus",
+ purpose6:"Lainnya",purpose6s:"Kebutuhan lainnya",
+ design1:"Biru Klasik",design2:"Biru Gradasi",design3:"Hitam Premium",totalBalance:"Total Saldo",request:"Minta",send:"Kirim",quickSend:"Kirim Cepat",viewAll:"Lihat Semua",myIncome:"Pemasukan Saya",transactions:"Transaksi",sendMoney:"Kirim Uang",availBal:"Saldo kamu",available:"tersedia",salary:"Gaji",otherIncome:"Lainnya",morning:"Selamat pagi",afternoon:"Selamat siang",evening:"Selamat sore",night:"Selamat malam",requestT:"Minta Uang",requestS:"Bagikan nomor rekening ChainlyBank kamu untuk menerima transfer.",moreMenu:"Menu Lainnya"
+},
+en:{
+ demoBar:"<b>Portfolio demo.</b> Do not enter a real NIK / ID card photo. All data stays in this browser only — not a real bank.",
+ foot:"ChainlyBank is a portfolio demo by Zico Marchellino Sinaga — not a licensed bank, no real money. Connected to the Chainly ecosystem & ChainlyID SSO.",
+ heroT:"Open an account, right from your phone.",
+ heroS:"Sign in with ChainlyID, verify your identity, pick a branch, Face ID, create a PIN — your account number is ready instantly.",
+ f1t:"Complete KYC verification",f1s:"Identity, address, NIK, ID photo, income, and account purpose.",
+ f2t:"Choose your opening branch",f2s:"12 ChainlyBank branches across Indonesian cities; the branch code prefixes your account number.",
+ f3t:"Face ID + PIN",f3s:"Simulated face verification and a 6-digit PIN for every transaction.",
+ f4t:"Virtual & physical cards",f4s:"Virtual debit card active instantly; request and track a physical card.",
+ loginT:"Welcome",loginS:"Sign in to open or access your ChainlyBank account.",
+ sso:"Sign in with ChainlyID",orDemo:"or demo account",email:"Email",password:"Password",
+ loginBtn:"Sign In",demoHint:"Demo account (account ready): demo@chainlybank.id / chainlybank-demo",
+ loginErr:"Wrong email or password. Try the demo account below.",
+ connected:"Connected via ChainlyID",logout:"Sign Out",
+ stepOf:"Step",of:"of",back:"Back",next:"Continue",submit:"Submit Verification",
+ s1t:"Personal Data",s1s:"As on your ID card. Name is prefilled from ChainlyID.",
+ fullName:"Full name",birth:"Date of birth",phone:"Mobile number (WhatsApp)",
+ s2t:"Address",s2s:"Your current residential address.",
+ street:"Street / full address",rtrw:"RT / RW",kel:"Village (Kelurahan)",kec:"District (Kecamatan)",city:"City / Regency",prov:"Province",postal:"Postal code",
+ s3t:"NIK (ID Number)",s3s:"16-digit national ID number. In this demo the NIK is stored masked + hashed only.",
+ nik:"NIK (16 digits)",nikErr:"NIK must be exactly 16 digits.",
+ s4t:"ID Card Photo",s4s:"Upload a clear ID photo. Demo: never use a real ID — use the demo sample instead.",
+ uploadBtn:"Choose ID Photo",sampleBtn:"Use Demo Sample",ktpOk:"ID photo uploaded",
+ s5t:"Income Data",s5s:"Helps us understand your financial profile.",
+ job:"Occupation",incomeSrc:"Income source",incomeRange:"Monthly income",
+ s6t:"Account Purpose",s6s:"What will this account be used for?",
+ s7t:"Choose a Branch",s7s:"Your account-opening branch. The branch code becomes the first 3 digits of your account number.",
+ branchSearch:"Search branch or city…",
+ s8t:"Face ID",s8s:"Simulated demo face verification — no biometric data is stored or sent.",
+ faceStart:"Start Face Verification",faceOk:"Face verified ✓",faceRetry:"Retry",
+ faceLook:"Look at the camera…",faceBlink:"Blink your eyes…",faceTurn:"Turn your head slightly…",faceDone:"Face verification successful",
+ s9t:"Create Transaction PIN",s9s:"6-digit PIN for transfers & payments. Do not use a real PIN.",
+ pinCreate:"Create PIN",pinConfirm:"Repeat PIN",pinMismatch:"PINs do not match, try again.",
+ s10t:"Review",s10s:"Please check everything before submitting.",
+ agree:"I declare the data above is correct (demo data) and agree to ChainlyBank account terms.",
+ verifying:"Verifying your data…",verifyingS:"Checking ID, face, and branch data. One moment.",
+ successT:"Account Opened Successfully! 🎉",successS:"Congratulations, verification passed. This is your account number:",
+ acctNo:"Account Number",copy:"Copy",copied:"Account number copied ✓",
+ branchLbl:"Opening branch",balanceLbl:"Demo opening balance",enterApp:"Enter ChainlyBank",
+ hello:"Hello",balance:"Account Balance",showBal:"Show balance",hideBal:"Hide balance",
+ transfer:"Transfer",topup:"Top Up",pay:"Payments",qris:"QRIS",history:"History",home:"Home",card:"Card",profile:"Profile",
+ recent:"Recent Transactions",seeAll:"See all",noTx:"No transactions yet.",
+ destBank:"Destination bank / e-wallet",destAcct:"Destination account / mobile",destName:"Recipient name",amount:"Amount (Rp)",
+ feeNote:"Interbank transfer fee Rp6,500; ChainlyBank-to-ChainlyBank is free.",
+ sendNow:"Transfer Now",enterPin:"Enter Transaction PIN",pinWrong:"Wrong PIN. Try again.",
+ insufficient:"Insufficient balance.",invalidAmt:"Invalid amount.",
+ txSuccess:"Transaction Successful ✓",done:"Done",refNo:"Reference No.",
+ topupVia:"Top-up method",topupBtn:"Top Up Now",
+ payType:"Payment type",custId:"Customer / mobile number",payBtn:"Pay Now",
+ pulsa:"Mobile Credit",listrik:"Electricity Token",bpjs:"BPJS Health",internet:"Internet / TV",
+ qrisPay:"Pay QRIS",merchant:"Merchant name",scanSim:"Scan QR (simulation)",
+ myQr:"My QR",myQrS:"Show this to receive payments to your account.",
+ allTx:"All",inTx:"In",outTx:"Out",
+ vcard:"Virtual Card",physical:"Physical Card",cardHolder:"Cardholder name",expiry:"Valid thru",
+ reveal:"Show number & CVV",freeze:"Freeze card",unfreeze:"Unfreeze card",frozen:"Card frozen ❄️",
+ limits:"Card limits",dailyLimit:"Daily transaction limit (Rp)",onlineLimit:"Online limit (Rp)",saveLimits:"Save Limits",limitsSaved:"Limits saved ✓",
+ reqPhysical:"Request Physical Card",design:"Choose card design",delivery:"Delivery method",
+ courier:"Courier to address",pickup:"Pick up at branch",delivAddr:"Delivery address",
+ submitReq:"Request Physical Card",trackT:"Physical Card Status",
+ st1:"Submitted",st2:"Printed",st3:"Shipped",st4:"Received",st5:"Active",
+ advanceSim:"Simulate next stage",activateCard:"Activate Physical Card",
+ cardActive:"Physical card active ✓",
+ profileT:"Profile & Account",kycStatus:"Verification status",verified:"Verified ✓",
+ settings:"Settings",resetDemo:"Reset ChainlyBank Demo",resetOk:"Demo data reset.",
+ langLbl:"Language",accountInfo:"Account Info",openDate:"Opened on",
+ required:"Please complete the required fields.",agreeErr:"Please tick the agreement first.",
+ purpose1:"Savings",purpose1s:"Saving funds & financial goals",
+ purpose2:"Daily Transactions",purpose2s:"Salary, shopping, routine payments",
+ purpose3:"Business",purpose3s:"Operations and business receipts",
+ purpose4:"Investment",purpose4s:"Funds for mutual funds / stocks / crypto",
+ purpose5:"Education",purpose5s:"Tuition and courses",
+ purpose6:"Other",purpose6s:"Other needs",
+ design1:"Classic Blue",design2:"Gradient Blue",design3:"Premium Black",totalBalance:"Total Balance",request:"Request",send:"Send",quickSend:"Quick Send",viewAll:"View All",myIncome:"My Income",transactions:"Transactions",sendMoney:"Send Money",availBal:"Your Balance",available:"Available",salary:"Salary",otherIncome:"Other",morning:"Good morning",afternoon:"Good afternoon",evening:"Good evening",night:"Good night",requestT:"Request Money",requestS:"Share your ChainlyBank account number to receive transfers.",moreMenu:"More Menu"
+}};
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+function djb2(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
+function luhnCheckDigit(prefix){
+  var sum=0,alt=true;
+  for(var i=prefix.length-1;i>=0;i--){var d=+prefix[i];if(alt){d*=2;if(d>9)d-=9}sum+=d;alt=!alt}
+  return String((10-(sum%10))%10);
+}
+function genAccountNumber(branchCode){
+  var used=lsGet("chainlybank_used_numbers",[]);
+  for(var t=0;t<200;t++){
+    var mid="";for(var i=0;i<6;i++)mid+=Math.floor(Math.random()*10);
+    var base=branchCode+mid, num=base+luhnCheckDigit(base);
+    if(used.indexOf(num)<0){used.push(num);lsSet("chainlybank_used_numbers",used);return num}
+  }
+  return branchCode+"000001"+luhnCheckDigit(branchCode+"000001");
+}
+function genCardNumber(){
+  var base="4021";for(var i=0;i<11;i++)base+=Math.floor(Math.random()*10);
+  return base+luhnCheckDigit(base);
+}
+function fmtCard(n){return n.replace(/(.{4})/g,"$1 ").trim()}
+function branchByCode(code){return BRANCHES.filter(function(b){return b.code===code})[0]||BRANCHES[0]}
+
+var S=lsGet("chainlybank_state",null)||{lang:"id",session:null,kyc:null,account:null,txs:[],tab:"home",showBal:true};
+function save(){lsSet("chainlybank_state",S)}
+function t(k){return (I18N[S.lang]&&I18N[S.lang][k])||I18N.id[k]||k}
+function setLang(l){S.lang=l;save();render()}
+function identity(){
+  var sess=lsGet("chainlyid_session",null),rev=lsGet("chainlyid_revoked",[]);
+  if(sess&&sess.email&&rev.indexOf("chainlybank")<0&&rev.indexOf("/chainlybank/")<0){
+    var prof=lsGet("chainlyid_profile",null),photo=null;
+    if(prof&&prof.photoDataUrl&&Array.isArray(prof.appliedApps)&&prof.appliedApps.some(function(a){return a==="/chainlybank/"||a==="chainlybank"}))photo=prof.photoDataUrl;
+    return {name:sess.name||sess.email,email:sess.email,photo:photo,via:"ChainlyID"};
+  }
+  return S.session;
+}
+function toast(msg){
+  var o=document.getElementById("overlay");
+  var d=document.createElement("div");d.className="toast";d.textContent=msg;o.appendChild(d);
+  setTimeout(function(){d.remove()},2600);
+}
+function avatarHtml(id,size){
+  if(id&&id.photo)return '<img src="'+id.photo+'" alt="" style="width:'+size+'px;height:'+size+'px;border-radius:50%;object-fit:cover">';
+  var ini=((id&&id.name)||"C").trim().split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase();
+  return '<span class="ava" style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:var(--sky);color:var(--blue);display:inline-grid;place-items:center;font-weight:800">'+esc(ini)+'</span>';
+}
+</script>
+<script>
+"use strict";
+/* ---------- Login ---------- */
+function renderLogin(err){
+  document.getElementById("app").innerHTML=
+  '<section class="login-hero"><div class="wrap"><h1>'+t("heroT")+'</h1><p>'+t("heroS")+'</p></div></section>'+
+  '<div class="wrap login-grid">'+
+    '<div class="card"><h2 style="font-size:1.35rem">'+t("loginT")+'</h2><p class="muted small" style="margin:6px 0 18px">'+t("loginS")+'</p>'+
+    '<button class="sso-btn" onclick="ssoLogin()">🔗 '+t("sso")+'</button>'+
+    '<div class="divider">'+t("orDemo")+'</div>'+
+    (err?'<div class="err">'+esc(err)+'</div>':'')+
+    '<label>'+t("email")+'</label><input id="liEmail" type="email" value="demo@chainlybank.id" autocomplete="email">'+
+    '<label>'+t("password")+'</label><input id="liPass" type="password" value="chainlybank-demo" autocomplete="current-password">'+
+    '<div style="height:16px"></div><button class="btn block" onclick="demoLogin()">'+t("loginBtn")+'</button>'+
+    '<p class="muted small" style="margin-top:14px;text-align:center">'+t("demoHint")+'</p></div>'+
+    '<div class="feature-grid">'+
+      [["🪪","f1t","f1s"],["🏦","f2t","f2s"],["🙂","f3t","f3s"],["💳","f4t","f4s"]].map(function(f){
+        return '<div class="feature"><div class="ic">'+f[0]+'</div><h3>'+t(f[1])+'</h3><p>'+t(f[2])+'</p></div>';
+      }).join("")+
+    '</div></div>';
+}
+function ssoLogin(){
+  location.href="/chainlyid/?authorize=chainlybank&redirect=%2Fchainlybank%2F&scope=openid%20profile%20email";
+}
+function demoLogin(){
+  var e=document.getElementById("liEmail").value.trim().toLowerCase();
+  var p=document.getElementById("liPass").value;
+  if(e!=="demo@chainlybank.id"||p!=="chainlybank-demo"){renderLogin(t("loginErr"));return}
+  S.session={name:"Pengguna Demo",email:e,via:"demo"};
+  if(!S.account||S.account.owner!==e){
+    var num=genAccountNumber("101");
+    S.kyc={fullName:"Pengguna Demo",branchCode:"101",purpose:t("purpose2"),nikMasked:"••••••••••••1234",job:"Karyawan Swasta",incomeRange:"Rp5–10 juta",address:{street:"Jl. Demo No. 1",city:"Jakarta",prov:"DKI Jakarta"}};
+    S.account=makeAccount(num,"101","Pengguna Demo",e,"123456");
+    S.txs=seedTxs();
+  }
+  save();render();
+}
+function makeAccount(num,branchCode,holder,owner,pin){
+  var exp=new Date();exp.setFullYear(exp.getFullYear()+4);
+  return {number:num,branchCode:branchCode,holder:holder,owner:owner,balance:5000000,
+    pinHash:djb2("pin:"+pin),openedAt:new Date().toISOString(),
+    vcard:{number:genCardNumber(),expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
+      cvv:String(Math.floor(100+Math.random()*900)),frozen:false,dailyLimit:25000000,onlineLimit:10000000},
+    physical:null};
+}
+function seedTxs(){
+  var now=Date.now();
+  return [
+    {id:"TX"+now+"1",at:new Date(now-864e5*2).toISOString(),icon:"💼",title:"Gaji — PT Chainly Teknologi",type:"in",amount:8500000,balance:5000000},
+    {id:"TX"+now+"2",at:new Date(now-864e5).toISOString(),icon:"📱",title:"Pulsa 0812••••7890",type:"out",amount:-50000,balance:4950000},
+    {id:"TX"+now+"3",at:new Date(now-36e5*5).toISOString(),icon:"🔁",title:"Transfer ke BCA ••••5678",type:"out",amount:-250000,balance:4700000}
+  ].map(function(x,i,arr){return x});
+}
+function logout(){
+  S.session=null;save();
+  var rev=lsGet("chainlyid_revoked",[]);
+  if(rev.indexOf("chainlybank")<0){rev.push("chainlybank");lsSet("chainlyid_revoked",rev)}
+  render();
+}
+
+/* ---------- KYC Wizard ---------- */
+var W=null;
+function startWizard(id){
+  W={step:1,data:{
+    fullName:id?id.name:"",birth:"",phone:"",
+    street:"",rtrw:"",kel:"",kec:"",city:"",prov:"",postal:"",
+    nik:"",ktpName:"",ktpThumb:"",job:"",incomeSrc:"",incomeRange:"",
+    purpose:"",branchCode:"",faceVerified:false,pin:"",agree:false
+  },err:""};
+  renderWizard();
+}
+var WSTEPS=10;
+function wizHead(title,sub){
+  var bars="";for(var i=1;i<=WSTEPS;i++)bars+='<i class="'+(i<=W.step?"done":"")+'"></i>';
+  return '<div class="wiz"><div class="step-meta">'+t("stepOf")+" "+W.step+" "+t("of")+" "+WSTEPS+'</div>'+
+  '<div class="steps">'+bars+'</div><h2>'+title+'</h2><p class="muted">'+sub+'</p>'+
+  (W.err?'<div class="err">'+esc(W.err)+'</div>':'');
+}
+function wizNav(nextLabel){
+  return '<div class="wiz-nav">'+(W.step>1?'<button class="btn ghost" onclick="wizBack()">'+t("back")+'</button>':"")+
+  '<button class="btn" id="wizNext" onclick="wizNext()">'+(nextLabel||t("next"))+'</button></div></div>';
+}
+function field(id,label,val,type,ph){
+  return '<label>'+label+'</label><input id="f_'+id+'" type="'+(type||"text")+'" value="'+esc(val||"")+'" placeholder="'+esc(ph||"")+'">';
+}
+function selField(id,label,val,opts){
+  return '<label>'+label+'</label><select id="f_'+id+'"><option value="">—</option>'+opts.map(function(o){
+    return '<option '+(o===val?"selected":"")+'>'+esc(o)+'</option>'}).join("")+'</select>';
+}
+function renderWizard(){
+  var d=W.data,html="";
+  if(W.step===1){
+    html=wizHead(t("s1t"),t("s1s"))+'<div class="card">'+
+      field("fullName",t("fullName"),d.fullName)+
+      '<div class="grid2"><div>'+field("birth",t("birth"),d.birth,"date")+'</div><div>'+field("phone",t("phone"),d.phone,"tel","08xxxxxxxxxx")+'</div></div>'+
+      '</div>'+wizNav();
+  }else if(W.step===2){
+    html=wizHead(t("s2t"),t("s2s"))+'<div class="card">'+
+      field("street",t("street"),d.street)+
+      '<div class="grid2"><div>'+field("rtrw",t("rtrw"),d.rtrw,"text","001/002")+'</div><div>'+field("postal",t("postal"),d.postal,"text","17141")+'</div></div>'+
+      '<div class="grid2"><div>'+field("kel",t("kel"),d.kel)+'</div><div>'+field("kec",t("kec"),d.kec)+'</div></div>'+
+      '<div class="grid2"><div>'+field("city",t("city"),d.city)+'</div><div>'+field("prov",t("prov"),d.prov)+'</div></div>'+
+      '</div>'+wizNav();
+  }else if(W.step===3){
+    html=wizHead(t("s3t"),t("s3s"))+'<div class="card">'+
+      field("nik",t("nik"),d.nik,"text","3201xxxxxxxxxxxx")+
+      '<p class="muted small" style="margin-top:10px">🔒 Demo: NIK tidak disimpan utuh — hanya 4 digit terakhir + hash.</p>'+
+      '</div>'+wizNav();
+  }else if(W.step===4){
+    html=wizHead(t("s4t"),t("s4s"))+'<div class="card"><div class="upload" id="ktpBox">'+
+      (d.ktpThumb?'<img src="'+d.ktpThumb+'" alt="KTP"><p class="small" style="margin-top:10px">✅ '+t("ktpOk")+" — "+esc(d.ktpName)+'</p>'
+        :'<div style="font-size:3rem">🪪</div><p class="muted small">JPG/PNG, maks 5 MB</p>')+
+      '</div><input type="file" id="ktpFile" accept="image/*" style="display:none" onchange="ktpChosen(this)">'+
+      '<div style="height:14px"></div><button class="btn ghost block" onclick="document.getElementById(\'ktpFile\').click()">📷 '+t("uploadBtn")+'</button>'+
+      '<div style="height:10px"></div><button class="btn block" onclick="ktpSample()">'+t("sampleBtn")+'</button>'+
+      '</div>'+wizNav();
+  }else if(W.step===5){
+    html=wizHead(t("s5t"),t("s5s"))+'<div class="card">'+
+      selField("job",t("job"),d.job,["Karyawan Swasta","PNS / ASN","Wiraswasta","Profesional","Mahasiswa","Ibu Rumah Tangga","Lainnya"])+
+      selField("incomeSrc",t("incomeSrc"),d.incomeSrc,["Gaji","Usaha / Bisnis","Freelance","Investasi","Orang Tua / Keluarga","Lainnya"])+
+      selField("incomeRange",t("incomeRange"),d.incomeRange,["< Rp3 juta","Rp3–5 juta","Rp5–10 juta","Rp10–25 juta","Rp25–50 juta","> Rp50 juta"])+
+      '</div>'+wizNav();
+  }else if(W.step===6){
+    var ps=[[1,"💰"],[2,"🛍️"],[3,"🏪"],[4,"📈"],[5,"🎓"],[6,"✨"]];
+    html=wizHead(t("s6t"),t("s6s"))+'<div class="choice-grid">'+ps.map(function(p){
+      var name=t("purpose"+p[0]);
+      return '<button class="choice '+(d.purpose===name?"on":"")+'" onclick="pickPurpose(\''+name.replace(/'/g,"")+'\')"><b>'+p[1]+" "+name+'</b><span>'+t("purpose"+p[0]+"s")+'</span></button>';
+    }).join("")+'</div>'+wizNav();
+  }else if(W.step===7){
+    html=wizHead(t("s7t"),t("s7s"))+
+      '<input id="branchQ" placeholder="🔍 '+t("branchSearch")+'" oninput="filterBranches(this.value)">'+
+      '<div class="branch-list" id="branchList">'+branchListHtml("")+'</div>'+wizNav();
+  }else if(W.step===8){
+    html=wizHead(t("s8t"),t("s8s"))+'<div class="card">'+
+      '<div class="face-stage" id="faceStage"><div class="face-oval" id="faceOval">🙂</div></div>'+
+      '<p class="face-prompt" id="facePrompt">'+(d.faceVerified?t("faceOk"):"")+'</p>'+
+      '<div style="height:12px"></div>'+
+      (d.faceVerified?'<button class="btn ghost block" onclick="faceStart()">'+t("faceRetry")+'</button>'
+                     :'<button class="btn block" id="faceBtn" onclick="faceStart()">🙂 '+t("faceStart")+'</button>')+
+      '</div>'+wizNav();
+  }else if(W.step===9){
+    html=wizHead(t("s9t"),t("s9s"))+'<div class="card">'+pinPadHtml("wizPin")+'</div>'+wizNav();
+    setTimeout(function(){initPinPad("wizPin",function(pin){W.pinTemp=pin;toast("PIN •••••• ✓")})},0);
+  }else if(W.step===10){
+    var b=branchByCode(d.branchCode);
+    var rows=[
+      [t("fullName"),d.fullName],[t("birth"),d.birth],[t("phone"),d.phone],
+      [t("street"),d.street+", "+d.kel+", "+d.kec+", "+d.city+", "+d.prov+" "+d.postal],
+      ["NIK","••••••••••••"+d.nik.slice(-4)],
+      [t("s4t"),d.ktpName||"✓"],
+      [t("job"),d.job],[t("incomeSrc"),d.incomeSrc],[t("incomeRange"),d.incomeRange],
+      [t("s6t"),d.purpose],
+      [t("branchLbl"),"ChainlyBank "+b.name+" ("+b.code+") — "+b.city],
+      ["Face ID","✓"],[t("s9t"),"••••••"]
+    ];
+    html=wizHead(t("s10t"),t("s10s"))+'<div class="card"><table class="review-table">'+
+      rows.map(function(r){return "<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>"}).join("")+
+      '</table><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink);margin-top:18px">'+
+      '<input type="checkbox" id="agree" style="width:auto;margin-top:3px" '+(d.agree?"checked":"")+'> <span>'+t("agree")+'</span></label>'+
+      '</div>'+wizNav(t("submit"));
+  }
+  document.getElementById("app").innerHTML=html;
+  window.scrollTo(0,0);document.getElementById("phone").scrollTop=0;
+}
+function branchListHtml(q){
+  q=(q||"").toLowerCase();
+  return BRANCHES.filter(function(b){return (b.name+" "+b.city+" "+b.code).toLowerCase().indexOf(q)>=0}).map(function(b){
+    return '<button class="branch '+(W.data.branchCode===b.code?"on":"")+'" onclick="pickBranch(\''+b.code+'\')">'+
+      '<span class="code">'+b.code+'</span><span><b>ChainlyBank '+esc(b.name)+'</b><small>'+esc(b.addr)+'</small></span>'+
+      (W.data.branchCode===b.code?'<span style="margin-left:auto">✅</span>':"")+'</button>';
+  }).join("")||'<p class="muted">—</p>';
+}
+function filterBranches(q){document.getElementById("branchList").innerHTML=branchListHtml(q)}
+function pickBranch(code){W.data.branchCode=code;W.err="";renderWizard()}
+function pickPurpose(name){W.data.purpose=name;W.err="";renderWizard()}
+function ktpChosen(input){
+  var f=input.files&&input.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)||f.size>5*1024*1024){W.err="File harus gambar maks 5 MB.";renderWizard();return}
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var c=document.createElement("canvas"),scale=Math.min(1,640/img.width);
+      c.width=img.width*scale;c.height=img.height*scale;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      W.data.ktpThumb=c.toDataURL("image/jpeg",0.72);W.data.ktpName=f.name;W.err="";renderWizard();
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+function ktpSample(){
+  var c=document.createElement("canvas");c.width=640;c.height=400;var x=c.getContext("2d");
+  x.fillStyle="#BFE0F5";x.fillRect(0,0,640,400);
+  x.fillStyle="#005BAC";x.fillRect(0,0,640,64);
+  x.fillStyle="#fff";x.font="bold 26px sans-serif";x.fillText("KTP DEMO — BUKAN ASLI",28,42);
+  x.fillStyle="#10233B";x.font="20px sans-serif";
+  x.fillText("Nama: "+(W.data.fullName||"PENGGUNA DEMO").toUpperCase(),28,120);
+  x.fillText("NIK: 3201 •••• •••• "+(W.data.nik?W.data.nik.slice(-4):"0000"),28,162);
+  x.fillText("Alamat: "+(W.data.city||"Bekasi"),28,204);
+  x.fillStyle="#8FBFDF";x.fillRect(470,100,130,165);
+  x.font="64px sans-serif";x.fillText("🙂",495,205);
+  W.data.ktpThumb=c.toDataURL("image/jpeg",0.8);W.data.ktpName="ktp-demo.jpg";W.err="";renderWizard();
+}
+var faceStream=null;
+function faceStart(){
+  var stage=document.getElementById("faceStage"),prompt=document.getElementById("facePrompt"),btn=document.getElementById("faceBtn");
+  if(btn)btn.disabled=true;
+  stage.classList.remove("success");stage.classList.add("scanning");
+  var prompts=[t("faceLook"),t("faceBlink"),t("faceTurn")],i=0;
+  prompt.textContent=prompts[0];
+  function begin(){
+    var iv=setInterval(function(){
+      i++;
+      if(i<prompts.length){prompt.textContent=prompts[i]}
+      else{
+        clearInterval(iv);
+        stage.classList.remove("scanning");stage.classList.add("success");
+        document.getElementById("faceOval").textContent="✅";
+        prompt.textContent=t("faceDone");
+        W.data.faceVerified=true;W.err="";
+        if(faceStream){faceStream.getTracks().forEach(function(tr){tr.stop()});faceStream=null}
+        setTimeout(renderWizard,700);
+      }
+    },1100);
+  }
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(function(stream){
+      faceStream=stream;
+      var v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.srcObject=stream;
+      stage.insertBefore(v,stage.firstChild);begin();
+    }).catch(function(){begin()});
+  }else begin();
+}
+function pinPadHtml(id){
+  return '<div id="'+id+'"><p class="face-prompt" data-pinlabel>'+t("pinCreate")+'</p>'+
+  '<div class="pin-dots">'+("<i></i>".repeat(6))+'</div><div class="keypad">'+
+  [1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(function(k){
+    return k===""?"<span></span>":'<button type="button" data-key="'+k+'">'+k+'</button>';
+  }).join("")+'</div></div>';
+}
+function initPinPad(id,onDone,confirmMode){
+  var root=document.getElementById(id);if(!root)return;
+  var dots=root.querySelectorAll(".pin-dots i"),label=root.querySelector("[data-pinlabel]");
+  var first="",cur="",phase=confirmMode===false?"single":"create";
+  if(label)label.textContent=phase==="single"?t("enterPin"):t("pinCreate");
+  function paint(){dots.forEach(function(d,i){d.classList.toggle("fill",i<cur.length)})}
+  root.querySelectorAll("[data-key]").forEach(function(b){
+    b.onclick=function(){
+      var k=b.getAttribute("data-key");
+      if(k==="⌫")cur=cur.slice(0,-1);
+      else if(cur.length<6)cur+=k;
+      paint();
+      if(cur.length===6){
+        if(phase==="create"){first=cur;cur="";phase="confirm";if(label)label.textContent=t("pinConfirm");setTimeout(paint,180)}
+        else if(phase==="confirm"){
+          if(cur===first){onDone(cur)}
+          else{first="";cur="";phase="create";if(label)label.textContent=t("pinMismatch")+" "+t("pinCreate");paint()}
+        }
+        else onDone(cur);
+      }
+    };
+  });
+}
+function readFields(ids){
+  ids.forEach(function(id){var el=document.getElementById("f_"+id);if(el)W.data[id]=el.value.trim()});
+}
+function wizBack(){W.err="";W.step=Math.max(1,W.step-1);renderWizard()}
+function wizNext(){
+  var d=W.data;W.err="";
+  if(W.step===1){readFields(["fullName","birth","phone"]);
+    if(!d.fullName||!d.birth||d.phone.replace(/\D/g,"").length<9){W.err=t("required");return renderWizard()}}
+  if(W.step===2){readFields(["street","rtrw","kel","kec","city","prov","postal"]);
+    if(!d.street||!d.kel||!d.kec||!d.city||!d.prov||!/^\d{5}$/.test(d.postal)){W.err=t("required");return renderWizard()}}
+  if(W.step===3){readFields(["nik"]);d.nik=d.nik.replace(/\D/g,"");
+    if(!/^\d{16}$/.test(d.nik)){W.err=t("nikErr");return renderWizard()}}
+  if(W.step===4&&!d.ktpThumb){W.err=t("required");return renderWizard()}
+  if(W.step===5){readFields(["job","incomeSrc","incomeRange"]);
+    if(!d.job||!d.incomeSrc||!d.incomeRange){W.err=t("required");return renderWizard()}}
+  if(W.step===6&&!d.purpose){W.err=t("required");return renderWizard()}
+  if(W.step===7&&!d.branchCode){W.err=t("required");return renderWizard()}
+  if(W.step===8&&!d.faceVerified){W.err=t("required");return renderWizard()}
+  if(W.step===9){
+    if(!W.pinTemp){W.err=t("required");return renderWizard()}
+    d.pin=W.pinTemp;
+  }
+  if(W.step===10){
+    d.agree=document.getElementById("agree").checked;
+    if(!d.agree){W.err=t("agreeErr");return renderWizard()}
+    return submitKyc();
+  }
+  W.step++;renderWizard();
+}
+function submitKyc(){
+  var d=W.data,id=identity();
+  document.getElementById("app").innerHTML='<div class="wiz"><div class="card" style="text-align:center;padding:44px 24px">'+
+    '<svg class="progress-ring spin" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#D6E9FA" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#005BAC" stroke-width="10" stroke-linecap="round" stroke-dasharray="90 180"/></svg>'+
+    '<h2>'+t("verifying")+'</h2><p class="muted">'+t("verifyingS")+'</p></div></div>';
+  setTimeout(function(){
+    var num=genAccountNumber(d.branchCode);
+    S.kyc={fullName:d.fullName,birth:d.birth,phone:d.phone,
+      address:{street:d.street,rtrw:d.rtrw,kel:d.kel,kec:d.kec,city:d.city,prov:d.prov,postal:d.postal},
+      nikMasked:"••••••••••••"+d.nik.slice(-4),nikHash:djb2("nik:"+d.nik),ktpName:d.ktpName,
+      job:d.job,incomeSrc:d.incomeSrc,incomeRange:d.incomeRange,purpose:d.purpose,branchCode:d.branchCode};
+    S.account=makeAccount(num,d.branchCode,d.fullName,id?id.email:"",d.pin);
+    S.txs=[{id:"TX"+Date.now(),at:new Date().toISOString(),icon:"🎉",title:"Saldo awal demo — pembukaan rekening",type:"in",amount:5000000,balance:5000000}];
+    S.tab="home";save();renderSuccess();
+  },2200);
+}
+function renderSuccess(){
+  var a=S.account,b=branchByCode(a.branchCode);
+  document.getElementById("app").innerHTML='<div class="wiz"><div class="card" style="text-align:center;padding:36px 24px">'+
+    '<div style="font-size:3.4rem">🎉</div><h2>'+t("successT")+'</h2><p class="muted">'+t("successS")+'</p>'+
+    '<p class="muted small" style="margin-top:20px">'+t("acctNo")+'</p>'+
+    '<div class="acct-big" id="acctNum">'+a.number+'</div>'+
+    '<button class="btn ghost small" style="margin-top:10px" onclick="copyAcct()">📋 '+t("copy")+'</button>'+
+    '<table class="review-table" style="text-align:left;margin-top:22px">'+
+    '<tr><td>'+t("fullName")+'</td><td>'+esc(a.holder)+'</td></tr>'+
+    '<tr><td>'+t("branchLbl")+'</td><td>ChainlyBank '+esc(b.name)+" ("+b.code+")</td></tr>"+
+    '<tr><td>'+t("balanceLbl")+'</td><td>'+rp(a.balance)+'</td></tr></table>'+
+    '<div style="height:20px"></div><button class="btn block" onclick="render()">'+t("enterApp")+' →</button>'+
+    '</div></div>';
+}
+function copyAcct(){
+  var n=S.account.number;
+  if(navigator.clipboard)navigator.clipboard.writeText(n).then(function(){toast(t("copied"))});
+  else toast(n);
+}
+</script>
+<script>
+"use strict";
+/* ---------- Banking app (mobile) ---------- */
+var TABS=[["home","🏠"],["transfer","🔁"],["qris","▦"],["card","💳"],["profile","👤"]];
+function tabLabel(k){return t(k==="home"?"home":k==="transfer"?"transfer":k==="qris"?"qris":k==="card"?"card":"profile")}
+function go(tab){if(tab!=="transfer")SEND=null;S.tab=tab;save();render()}
+function txHtml(x){
+  var d=new Date(x.at);
+  return '<div class="tx"><div class="ic">'+x.icon+'</div><div><b>'+esc(x.title)+'</b><small>'+
+    d.toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",year:"numeric"})+" • "+
+    d.toLocaleTimeString(S.lang==="id"?"id-ID":"en-GB",{hour:"2-digit",minute:"2-digit"})+'</small></div>'+
+    '<div class="val '+(x.amount>0?"pos":"neg")+'">'+(x.amount>0?"+":"−")+rp(Math.abs(x.amount))+
+    '<small class="muted">'+rp(x.balance)+'</small></div></div>';
+}
+function balanceCard(id){
+  var a=S.account,b=branchByCode(a.branchCode);
+  return '<div class="balance-card"><div class="row"><div><div class="small" style="opacity:.85">'+t("hello")+", "+esc((id&&id.name)||a.holder)+'</div>'+
+  '<div class="small" style="opacity:.85;margin-top:8px">'+t("balance")+'</div>'+
+  '<div class="amt">'+(S.showBal?rp(a.balance):"Rp ••••••••")+'</div></div>'+
+  '<button onclick="toggleBal()" aria-label="toggle balance" style="font-size:1.4rem;color:#fff">'+(S.showBal?"👁️":"🙈")+'</button></div>'+
+  '<div class="row" style="margin-top:14px"><div><div class="small" style="opacity:.85">'+t("acctNo")+'</div><div class="mono" style="font-weight:800;font-size:1.12rem">'+a.number+'</div></div>'+
+  '<div style="text-align:right"><div class="small" style="opacity:.85">'+t("branchLbl")+'</div><div style="font-weight:700">'+esc(b.name)+" ("+b.code+")</div></div></div></div>";
+}
+function toggleBal(){S.showBal=!S.showBal;save();render()}
+var CONTACTS=[
+ {name:"Anna",full:"Anna Danielle",bank:"BCA",acct:"081223564444",color:"#0A7BD6"},
+ {name:"Budi",full:"Budi Santoso",bank:"ChainlyBank",acct:"2012932626",color:"#35B6FF"},
+ {name:"Citra",full:"Citra Lestari",bank:"BRI",acct:"081355501122",color:"#005BAC"},
+ {name:"Dimas",full:"Dimas Pratama",bank:"GoPay",acct:"081298765432",color:"#7FB8E8"},
+ {name:"Eka",full:"Eka Putri",bank:"DANA",acct:"085711223344",color:"#14337A"}
+];
+function greeting(){
+  var h=new Date().getHours();
+  return t(h<11?"morning":h<15?"afternoon":h<19?"evening":"night");
+}
+function quickSendTo(i){
+  var c=CONTACTS[i];S.tfPrefill={bank:c.bank,acct:c.acct,name:c.full};save();go("transfer");
+}
+function requestMoney(){
+  document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="text-align:center">'+
+  '<div style="font-size:2.6rem">💸</div><h2>'+t("requestT")+'</h2><p class="muted small" style="margin:8px 0 16px">'+t("requestS")+'</p>'+
+  '<div class="acct-big">'+S.account.number+'</div><p class="muted small">'+esc(S.account.holder)+' • ChainlyBank '+esc(branchByCode(S.account.branchCode).name)+'</p>'+
+  '<div style="height:18px"></div><button class="btn block" onclick="copyAcct()">📋 '+t("copy")+'</button>'+
+  '<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+t("done")+'</button></div></div>';
+}
+function moreMenu(){
+  document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+
+  '<h2 style="margin-bottom:16px">'+t("moreMenu")+'</h2>'+
+  [["topup","➕"],["pay","🧾"],["qris","▦"],["history","🧾"],["card","💳"]].map(function(m){
+    return '<button class="btn ghost block" style="margin-bottom:10px;justify-content:flex-start" onclick="closeModal();go(\''+m[0]+'\')">'+m[1]+" "+t(m[0]==="history"?"history":m[0])+'</button>';
+  }).join("")+
+  '<button class="btn block" onclick="closeModal()">'+t("done")+'</button></div></div>';
+}
+function viewHome(id){
+  var a=S.account,b=branchByCode(a.branchCode);
+  var gaji=0,top=0,other=0;
+  S.txs.forEach(function(x){if(x.amount<=0)return;
+    if(/gaji|salary/i.test(x.title))gaji+=x.amount;
+    else if(/top up/i.test(x.title))top+=x.amount;
+    else other+=x.amount;});
+  if(!gaji&&!top&&!other){gaji=8500000;other=5000000}
+  var income=[[t("salary"),gaji,"💼"],[t("topup"),top,"➕"],[t("otherIncome"),other,"✨"]];
+  return '<div class="hero-card">'+
+    '<div class="greet-row">'+avatarHtml(id,46)+
+      '<div><div class="greet-small">'+greeting()+'</div><div class="greet-name">'+esc((id&&id.name)||a.holder)+'</div></div>'+
+      '<button class="bell" onclick="go(\'history\')" aria-label="notifications">🔔<i></i></button></div>'+
+    '<div class="hero-bal-label">'+t("totalBalance")+'</div>'+
+    '<div class="hero-bal">'+(S.showBal?rp(a.balance):"Rp ••••••••")+
+      ' <button onclick="toggleBal()" style="font-size:1.1rem;vertical-align:middle" aria-label="toggle balance">'+(S.showBal?"👁️":"🙈")+'</button></div>'+
+    '<div class="hero-acct">'+t("acctNo")+' <b class="mono">'+a.number+'</b> • '+esc(b.name)+'</div>'+
+    '<div class="hero-actions">'+
+      '<button class="pill fill" onclick="requestMoney()">'+t("request")+'</button>'+
+      '<button class="pill light" onclick="go(\'transfer\')">'+t("send")+'</button>'+
+      '<button class="pill dots" onclick="moreMenu()" aria-label="more">•••</button>'+
+    '</div></div>'+
+  '<div class="section"><div class="section-head"><h3>'+t("quickSend")+'</h3><button onclick="go(\'transfer\')">'+t("viewAll")+'</button></div>'+
+    '<div class="quick-send"><button class="qs plus" onclick="go(\'transfer\')"><span class="ava">+</span><small>'+t("send")+'</small></button>'+
+    CONTACTS.map(function(c,i){
+      var ini=c.full.split(" ").map(function(w){return w[0]}).join("");
+      return '<button class="qs" onclick="quickSendTo('+i+')"><span class="ava" style="background:'+c.color+'">'+ini+'</span><small>'+esc(c.name)+'</small></button>';
+    }).join("")+'</div></div>'+
+  '<div class="section"><div class="section-head"><h3>'+t("myIncome")+'</h3><button onclick="go(\'history\')">'+t("viewAll")+'</button></div>'+
+    '<div class="income-row">'+income.map(function(x){
+      return '<div class="income-card"><div class="ic">'+x[2]+'</div><small>'+x[0]+'</small><b>'+rp(x[1])+'</b></div>';
+    }).join("")+'</div></div>'+
+  '<div class="section"><div class="section-head"><h3>'+t("transactions")+'</h3><button onclick="go(\'history\')">'+t("viewAll")+'</button></div>'+
+    '<div class="tx-flat">'+(S.txs.length?S.txs.slice(0,5).map(txHtml).join(""):'<p class="muted">'+t("noTx")+'</p>')+'</div></div>';
+}
+var SEND=null;
+function viewTransfer(){
+  if(SEND)return viewSendMoney();
+  var pre=S.tfPrefill||{};
+  return '<div class="pad"><div class="back-row"><button onclick="go(\'home\')">←</button><h2>'+t("sendMoney")+'</h2></div>'+
+  '<label>'+t("destBank")+'</label><select id="tfBank">'+BANKS.map(function(b){return "<option"+(b===pre.bank?" selected":"")+">"+b+"</option>"}).join("")+'</select>'+
+  field("tfAcct",t("destAcct"),pre.acct||"","text","1234567890")+
+  field("tfName",t("destName"),pre.name||"","text","Nama penerima")+
+  '<p class="muted small" style="margin-top:10px">'+t("feeNote")+'</p>'+
+  '<div id="tfErr"></div><div style="height:16px"></div>'+
+  '<button class="transfer-pill" onclick="toSendMoney()">'+t("next")+' →</button></div>';
+}
+function toSendMoney(){
+  var bank=document.getElementById("tfBank").value;
+  var dest=document.getElementById("f_tfAcct").value.trim();
+  var name=document.getElementById("f_tfName").value.trim();
+  var err=document.getElementById("tfErr");
+  if(!dest||!name){err.innerHTML='<div class="err">'+t("required")+'</div>';return}
+  SEND={bank:bank,dest:dest,name:name,amt:""};
+  S.tfPrefill=null;save();render();
+}
+function sendKey(k){
+  if(!SEND)return;
+  if(k==="⌫")SEND.amt=SEND.amt.slice(0,-1);
+  else if(k===".")return;
+  else if(SEND.amt.replace(/^0/,"").length<12)SEND.amt=(SEND.amt==="0"?"":SEND.amt)+k;
+  var el=document.getElementById("sendAmt");
+  if(el)el.textContent=rp(+SEND.amt||0);
+  var btn=document.getElementById("sendGo");
+  if(btn)btn.disabled=!(+SEND.amt>0);
+}
+function viewSendMoney(){
+  var ini=SEND.name.split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+  return '<div class="send-screen"><div class="back-row"><button onclick="SEND=null;render()">←</button><h2>'+t("sendMoney")+'</h2></div>'+
+  '<button class="recipient" onclick="SEND=null;render()"><span class="ava" style="background:var(--blue)">'+esc(ini)+'</span>'+
+    '<span><b>'+esc(SEND.name)+'</b><small>'+esc(SEND.bank)+' •••• '+esc(SEND.dest.slice(-4))+'</small></span><span class="chev">›</span></button>'+
+  '<div class="send-amt" id="sendAmt">'+rp(+SEND.amt||0)+'</div>'+
+  '<div class="send-bal">'+t("availBal")+' '+rp(S.account.balance)+' ('+t("available")+')</div>'+
+  '<div id="tfErr"></div>'+
+  '<div class="amt-keypad">'+[1,2,3,4,5,6,7,8,9,".",0,"⌫"].map(function(k){
+    return '<button onclick="sendKey(\''+k+'\')">'+k+'</button>';
+  }).join("")+'</div>'+
+  '<button class="transfer-pill" id="sendGo" '+(+SEND.amt>0?"":"disabled")+' onclick="doTransfer()">'+t("transfer")+'</button></div>';
+}
+function viewTopup(){
+  return '<div class="pad"><h2 style="margin-bottom:14px">➕ '+t("topup")+'</h2><div class="card">'+
+  '<p class="muted small">Virtual Account ChainlyBank kamu:</p>'+
+  '<div class="acct-big" style="font-size:1.5rem;margin:10px 0">8808'+S.account.number+'</div>'+
+  '<label>'+t("topupVia")+'</label><select id="tuMethod"><option>Transfer Bank</option><option>e-Wallet</option><option>Minimarket</option><option>ATM</option></select>'+
+  field("tuAmt",t("amount"),"","number","200000")+
+  '<div style="height:16px"></div><button class="btn block" onclick="doTopup()">'+t("topupBtn")+'</button></div>';
+}
+function viewPay(){
+  var types=[["pulsa","📱"],["listrik","⚡"],["bpjs","🏥"],["internet","🌐"]];
+  return '<div class="pad"><h2 style="margin-bottom:14px">🧾 '+t("pay")+'</h2>'+
+  '<div class="choice-grid" style="margin-bottom:16px">'+types.map(function(x){
+    return '<button class="choice '+(S.payType===x[0]?"on":"")+'" onclick="S.payType=\''+x[0]+'\';save();render()"><b>'+x[1]+" "+t(x[0])+'</b></button>';
+  }).join("")+'</div><div class="card">'+
+  field("payCust",t("custId"),"","text","08xxxxxxxxxx")+
+  field("payAmt",t("amount"),"","number","50000")+
+  '<div id="payErr"></div><div style="height:16px"></div>'+
+  '<button class="btn block" onclick="doPay()">'+t("payBtn")+'</button></div></div>';
+}
+function viewQris(){
+  return '<div class="pad"><h2 style="margin-bottom:14px">▦ '+t("qris")+'</h2><div class="card" style="text-align:center">'+
+  '<h3>'+t("myQr")+'</h3><p class="muted small">'+t("myQrS")+'</p>'+
+  '<div class="qr-box"><canvas id="qrCanvas" width="180" height="180"></canvas></div>'+
+  '<div class="mono" style="font-weight:800">'+S.account.number+'</div><div class="muted small">'+esc(S.account.holder)+'</div></div>'+
+  '<div class="card" style="margin-top:16px"><h3>'+t("qrisPay")+'</h3>'+
+  field("qrMerchant",t("merchant"),"","text","Warung Kopi Chainly")+
+  field("qrAmt",t("amount"),"","number","25000")+
+  '<div style="height:16px"></div><button class="btn block" onclick="doQris()">📷 '+t("scanSim")+" & "+t("payBtn")+'</button></div></div>';
+}
+function drawQr(){
+  var c=document.getElementById("qrCanvas");if(!c)return;
+  var x=c.getContext("2d"),n=25,cell=180/n,seed=0,str=S.account.number;
+  for(var i=0;i<str.length;i++)seed=(seed*31+str.charCodeAt(i))>>>0;
+  function rnd(){seed=(seed*1103515245+12345)>>>0;return seed/4294967296}
+  x.fillStyle="#fff";x.fillRect(0,0,180,180);x.fillStyle="#0B2A52";
+  for(var r=0;r<n;r++)for(var col=0;col<n;col++)if(rnd()>0.52)x.fillRect(col*cell,r*cell,cell,cell);
+  [[0,0],[n-7,0],[0,n-7]].forEach(function(p){
+    x.fillStyle="#0B2A52";x.fillRect(p[0]*cell,p[1]*cell,7*cell,7*cell);
+    x.fillStyle="#fff";x.fillRect((p[0]+1)*cell,(p[1]+1)*cell,5*cell,5*cell);
+    x.fillStyle="#005BAC";x.fillRect((p[0]+2)*cell,(p[1]+2)*cell,3*cell,3*cell);
+  });
+}
+function viewHistory(){
+  var f=S.histFilter||"all";
+  var list=S.txs.filter(function(x){return f==="all"||x.type===f});
+  return '<div class="pad"><h2 style="margin-bottom:14px">🧾 '+t("history")+'</h2>'+
+  '<div style="display:flex;gap:8px;margin-bottom:14px">'+[["all",t("allTx")],["in",t("inTx")],["out",t("outTx")]].map(function(x){
+    return '<button class="btn small '+(f===x[0]?"":"ghost")+'" onclick="S.histFilter=\''+x[0]+'\';save();render()">'+x[1]+'</button>';
+  }).join("")+'</div><div class="card">'+(list.length?list.map(txHtml).join(""):'<p class="muted">'+t("noTx")+'</p>')+'</div></div>';
+}
+function cardDesignStyle(design){
+  if(design==="biru-gradasi")return "background:linear-gradient(125deg,#003E7E,#0A7BD6 55%,#35B6FF)";
+  if(design==="hitam-premium")return "background:linear-gradient(125deg,#10151F,#2A3448 60%,#46536E)";
+  return "";
+}
+function vcardHtml(revealed){
+  var a=S.account,v=a.vcard;
+  var num=revealed?fmtCard(v.number):"•••• •••• •••• "+v.number.slice(-4);
+  return '<div class="vcard" style="'+cardDesignStyle(v.design)+'">'+
+  '<div style="display:flex;justify-content:space-between;position:relative;z-index:1"><b style="font-size:1.15rem">ChainlyBank</b><span style="font-weight:800;letter-spacing:.1em">DEBIT</span></div>'+
+  '<div style="position:relative;z-index:1"><div style="font-size:1.7rem">▦</div><div class="num mono">'+num+'</div></div>'+
+  '<div style="display:flex;justify-content:space-between;position:relative;z-index:1"><div><div class="small" style="opacity:.8">'+t("cardHolder")+'</div><b>'+esc(a.holder.toUpperCase())+'</b></div>'+
+  '<div><div class="small" style="opacity:.8">'+t("expiry")+'</div><b>'+v.expiry+'</b></div>'+
+  '<div><div class="small" style="opacity:.8">CVV</div><b>'+(revealed?v.cvv:"•••")+'</b></div></div></div>';
+}
+function viewCard(){
+  var v=S.account.vcard,p=S.account.physical;
+  var html='<div class="pad"><h2 style="margin-bottom:14px">💳 '+t("card")+'</h2><h3 style="margin-bottom:10px">'+t("vcard")+'</h3>'+
+  vcardHtml(S.cardRevealed)+
+  (v.frozen?'<div class="err">'+t("frozen")+'</div>':"")+
+  '<div style="display:flex;gap:10px;margin-top:16px">'+
+  '<button class="btn ghost" style="flex:1" onclick="revealCard()">👁️ '+t("reveal")+'</button>'+
+  '<button class="btn '+(v.frozen?"":"ghost")+'" style="flex:1" onclick="toggleFreeze()">'+(v.frozen?"▶️ "+t("unfreeze"):"❄️ "+t("freeze"))+'</button></div>'+
+  '<div class="card" style="margin-top:18px"><h3>'+t("limits")+'</h3>'+
+  field("limDaily",t("dailyLimit"),v.dailyLimit,"number")+
+  field("limOnline",t("onlineLimit"),v.onlineLimit,"number")+
+  '<div style="height:14px"></div><button class="btn block" onclick="saveLimits()">'+t("saveLimits")+'</button></div>';
+  html+='<h3 style="margin:24px 0 10px">'+t("physical")+'</h3>';
+  if(!p){
+    var addr=S.kyc&&S.kyc.address?S.kyc.address.street+", "+S.kyc.address.city+" "+(S.kyc.address.postal||""):"";
+    html+='<div class="card"><label style="margin-top:0">'+t("design")+'</label><div class="choice-grid">'+
+      [["biru-klasik","design1"],["biru-gradasi","design2"],["hitam-premium","design3"]].map(function(d){
+        return '<button class="choice '+((S.cardDesign||"biru-klasik")===d[0]?"on":"")+'" onclick="S.cardDesign=\''+d[0]+'\';save();render()"><b>💳 '+t(d[1])+'</b></button>';
+      }).join("")+'</div>'+
+      '<label>'+t("delivery")+'</label><div class="choice-grid">'+
+      '<button class="choice '+((S.cardDelivery||"kurir")==="kurir"?"on":"")+'" onclick="S.cardDelivery=\'kurir\';save();render()"><b>🚚 '+t("courier")+'</b></button>'+
+      '<button class="choice '+(S.cardDelivery==="cabang"?"on":"")+'" onclick="S.cardDelivery=\'cabang\';save();render()"><b>🏦 '+t("pickup")+'</b></button></div>'+
+      ((S.cardDelivery||"kurir")==="kurir"
+        ? field("cardAddr",t("delivAddr"),addr)
+        : '<p class="muted small" style="margin-top:12px">🏦 ChainlyBank '+esc(branchByCode(S.account.branchCode).name)+'</p>')+
+      '<div style="height:16px"></div><button class="btn block" onclick="requestPhysical()">'+t("reqPhysical")+'</button></div>';
+  }else{
+    var stages=[t("st1"),t("st2"),t("st3"),t("st4"),t("st5")];
+    html+='<div class="card"><h3>'+t("trackT")+'</h3>'+
+      '<p class="muted small" style="margin:6px 0 14px">'+esc(p.designLabel)+" • "+(p.delivery==="kurir"?"🚚 "+esc(p.address):"🏦 "+esc(branchByCode(S.account.branchCode).name))+'</p>'+
+      stages.map(function(s,i){
+        var done=i<p.stage,cur=i===p.stage;
+        return '<div style="display:flex;gap:12px;align-items:center;padding:8px 0">'+
+        '<span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:'+(done||cur?"var(--blue)":"var(--sky2)")+';color:#fff;font-weight:800">'+(done?"✓":i+1)+'</span>'+
+        '<b style="'+(cur?"color:var(--blue)":done?"":"color:var(--muted)")+'">'+s+'</b>'+
+        (p.at&&p.at[i]?'<small class="muted" style="margin-left:auto">'+new Date(p.at[i]).toLocaleDateString(S.lang==="id"?"id-ID":"en-GB")+'</small>':"")+'</div>';
+      }).join("")+
+      (p.stage<3?'<div style="height:12px"></div><button class="btn ghost block" onclick="advancePhysical()">⏩ '+t("advanceSim")+'</button>':"")+
+      (p.stage===3?'<div style="height:12px"></div><button class="btn block" onclick="activatePhysical()">🔐 '+t("activateCard")+'</button>':"")+
+      (p.stage===4?'<div class="okbox">'+t("cardActive")+'</div>':"")+
+      '</div>';
+  }
+  return html+'</div>';
+}
+function revealCard(){
+  if(S.cardRevealed){S.cardRevealed=false;save();render();return}
+  askPin(function(){S.cardRevealed=true;save();render()});
+}
+function toggleFreeze(){S.account.vcard.frozen=!S.account.vcard.frozen;save();render();toast(S.account.vcard.frozen?t("frozen"):t("unfreeze")+" ✓")}
+function saveLimits(){
+  var d=+document.getElementById("f_limDaily").value,o=+document.getElementById("f_limOnline").value;
+  if(!(d>=100000&&d<=200000000)||!(o>=0&&o<=100000000)){toast(t("invalidAmt"));return}
+  S.account.vcard.dailyLimit=d;S.account.vcard.onlineLimit=o;save();toast(t("limitsSaved"));
+}
+function requestPhysical(){
+  var delivery=S.cardDelivery||"kurir";
+  var addr=delivery==="kurir"?document.getElementById("f_cardAddr").value.trim():"";
+  if(delivery==="kurir"&&!addr){toast(t("required"));return}
+  var design=S.cardDesign||"biru-klasik";
+  var labels={"biru-klasik":t("design1"),"biru-gradasi":t("design2"),"hitam-premium":t("design3")};
+  S.account.physical={design:design,designLabel:labels[design],delivery:delivery,address:addr,stage:0,at:[new Date().toISOString()]};
+  S.account.vcard.design=design;save();render();
+}
+function advancePhysical(){
+  var p=S.account.physical;if(!p||p.stage>=3)return;
+  p.stage++;p.at[p.stage]=new Date().toISOString();save();render();
+}
+function activatePhysical(){
+  askPin(function(){
+    var p=S.account.physical;p.stage=4;p.at[4]=new Date().toISOString();save();render();toast(t("cardActive"));
+  });
+}
+function viewProfile(id){
+  var a=S.account,b=branchByCode(a.branchCode),k=S.kyc||{};
+  return '<div class="pad"><h2 style="margin-bottom:14px">👤 '+t("profileT")+'</h2>'+
+  '<div class="card" style="text-align:center">'+avatarHtml(id,84)+
+  '<h3 style="margin-top:12px">'+esc((id&&id.name)||a.holder)+'</h3><p class="muted small">'+esc((id&&id.email)||"")+'</p>'+
+  (id&&id.via==="ChainlyID"?'<p style="margin-top:10px"><span style="background:#0B1F4A;color:#fff;padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:700">🔗 '+t("connected")+'</span></p>':"")+
+  '</div><div class="card" style="margin-top:16px"><h3>'+t("accountInfo")+'</h3><table class="review-table">'+
+  '<tr><td>'+t("acctNo")+'</td><td class="mono">'+a.number+'</td></tr>'+
+  '<tr><td>'+t("branchLbl")+'</td><td>ChainlyBank '+esc(b.name)+" ("+b.code+")</td></tr>"+
+  '<tr><td>'+t("kycStatus")+'</td><td>'+t("verified")+'</td></tr>'+
+  (k.nikMasked?'<tr><td>NIK</td><td>'+esc(k.nikMasked)+'</td></tr>':"")+
+  (k.purpose?'<tr><td>'+t("s6t")+'</td><td>'+esc(k.purpose)+'</td></tr>':"")+
+  '<tr><td>'+t("openDate")+'</td><td>'+new Date(a.openedAt).toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"long",year:"numeric"})+'</td></tr>'+
+  '</table></div>'+
+  '<div class="card" style="margin-top:16px"><h3>'+t("settings")+'</h3>'+
+  '<label>'+t("langLbl")+'</label><div style="display:flex;gap:8px"><button class="btn small '+(S.lang==="id"?"":"ghost")+'" onclick="setLang(\'id\')">Indonesia</button>'+
+  '<button class="btn small '+(S.lang==="en"?"":"ghost")+'" onclick="setLang(\'en\')">English</button></div>'+
+  '<div style="height:18px"></div><button class="btn ghost block" onclick="resetDemo()">↺ '+t("resetDemo")+'</button>'+
+  '<div style="height:10px"></div><button class="btn block" style="background:var(--red)" onclick="logout()">'+t("logout")+'</button></div></div>';
+}
+function resetDemo(){
+  var lang=S.lang;
+  S={lang:lang,session:null,kyc:null,account:null,txs:[],tab:"home",showBal:true};
+  save();render();toast(t("resetOk"));
+}
+/* ---------- Transactions ---------- */
+function askPin(onOk){
+  var o=document.getElementById("overlay");
+  o.innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+
+  pinPadHtml("txPin")+'<p class="err" id="pinErr" style="display:none"></p>'+
+  '<div style="height:14px"></div><button class="btn ghost block" onclick="closeModal()">'+t("back")+'</button></div></div>';
+  initPinPad("txPin",function(pin){
+    if(djb2("pin:"+pin)===S.account.pinHash){closeModal();onOk()}
+    else{
+      var e=document.getElementById("pinErr");e.style.display="block";e.textContent=t("pinWrong");
+      setTimeout(function(){askPin(onOk)},600);
+    }
+  },false);
+}
+function closeModal(){document.getElementById("overlay").innerHTML=""}
+function pushTx(icon,title,amount){
+  S.account.balance+=amount;
+  var tx={id:"TX"+Date.now(),at:new Date().toISOString(),icon:icon,title:title,
+    type:amount>0?"in":"out",amount:amount,balance:S.account.balance};
+  S.txs.unshift(tx);save();return tx;
+}
+function receipt(tx,extra){
+  document.getElementById("overlay").innerHTML='<div class="modal-bg"><div class="modal" style="text-align:center">'+
+  '<div style="font-size:3rem">✅</div><h2>'+t("txSuccess")+'</h2>'+
+  '<div class="amt" style="font-size:1.8rem;font-weight:900;margin:12px 0">'+(tx.amount>0?"+":"−")+rp(Math.abs(tx.amount))+'</div>'+
+  '<p class="muted">'+esc(tx.title)+'</p>'+
+  '<table class="review-table" style="text-align:left;margin-top:16px">'+
+  '<tr><td>'+t("refNo")+'</td><td class="mono">'+tx.id+'</td></tr>'+
+  (extra||"")+
+  '<tr><td>'+t("balance")+'</td><td>'+rp(S.account.balance)+'</td></tr></table>'+
+  '<div style="height:18px"></div><button class="btn block" onclick="closeModal();render()">'+t("done")+'</button></div></div>';
+}
+function amtOf(id){return Math.floor(+document.getElementById("f_"+id).value||0)}
+function doTransfer(){
+  if(!SEND)return;
+  var bank=SEND.bank,dest=SEND.dest,name=SEND.name;
+  var amt=+SEND.amt||0,fee=bank==="ChainlyBank"?0:6500;
+  var err=document.getElementById("tfErr");
+  if(amt<=0){if(err)err.innerHTML='<div class="err">'+t("invalidAmt")+'</div>';return}
+  if(amt+fee>S.account.balance){if(err)err.innerHTML='<div class="err">'+t("insufficient")+'</div>';return}
+  if(S.account.vcard.frozen){if(err)err.innerHTML='<div class="err">'+t("frozen")+'</div>';return}
+  askPin(function(){
+    var tx=pushTx("🔁",t("transfer")+" "+bank+" ••••"+dest.slice(-4)+" a.n. "+name,-(amt+fee));
+    SEND=null;
+    receipt(tx,'<tr><td>Nominal</td><td>'+rp(amt)+'</td></tr><tr><td>Biaya</td><td>'+rp(fee)+'</td></tr>');
+  });
+}
+function doTopup(){
+  var amt=amtOf("tuAmt"),method=document.getElementById("tuMethod").value;
+  if(amt<=0){toast(t("invalidAmt"));return}
+  var tx=pushTx("➕",t("topup")+" via "+method,amt);
+  receipt(tx);
+}
+function doPay(){
+  var type=S.payType||"pulsa",cust=document.getElementById("f_payCust").value.trim(),amt=amtOf("payAmt");
+  var err=document.getElementById("payErr");
+  if(!cust||amt<=0){err.innerHTML='<div class="err">'+t("required")+'</div>';return}
+  if(amt>S.account.balance){err.innerHTML='<div class="err">'+t("insufficient")+'</div>';return}
+  var icons={pulsa:"📱",listrik:"⚡",bpjs:"🏥",internet:"🌐"};
+  askPin(function(){
+    var tx=pushTx(icons[type],t(type)+" "+cust,-amt);
+    receipt(tx);
+  });
+}
+function doQris(){
+  var merchant=document.getElementById("f_qrMerchant").value.trim()||"Merchant QRIS",amt=amtOf("qrAmt");
+  if(amt<=0){toast(t("invalidAmt"));return}
+  if(amt>S.account.balance){toast(t("insufficient"));return}
+  askPin(function(){
+    var tx=pushTx("▦","QRIS — "+merchant,-amt);
+    receipt(tx);
+  });
+}
+/* ---------- Render ---------- */
+function render(){
+  document.documentElement.lang=S.lang;
+  document.getElementById("demoBar").innerHTML=t("demoBar");
+  document.getElementById("foot").textContent=t("foot");
+  document.getElementById("langId").className=S.lang==="id"?"on":"";
+  document.getElementById("langEn").className=S.lang==="en"?"on":"";
+  var clock=document.getElementById("clock");
+  if(clock)clock.textContent=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(":",".");
+  var id=identity();
+  document.getElementById("topChip").innerHTML=id?
+    '<div class="chip">'+avatarHtml(id,30)+'<span>'+esc(id.name)+'</span></div>':"";
+  var params=new URLSearchParams(location.search);
+  if(params.get("chainlyid")==="approved"){
+    history.replaceState(null,"",location.pathname);
+    var rev=lsGet("chainlyid_revoked",[]).filter(function(x){return x!=="chainlybank"&&x!=="/chainlybank/"});
+    lsSet("chainlyid_revoked",rev);id=identity();
+    setTimeout(function(){toast("✓ "+t("connected"))},300);
+  }
+  if(params.get("chainlyid")==="denied"){
+    history.replaceState(null,"",location.pathname);
+    setTimeout(function(){toast("Akses ChainlyID ditolak")},300);
+  }
+  if(!id){renderLogin();return}
+  if(!S.account||S.account.owner!==id.email){
+    if(S.account&&S.account.owner&&S.account.owner!==id.email){
+      /* akun milik identitas lain: mulai onboarding untuk identitas ini */
+    }
+    startWizard(id);return;
+  }
+  var views={home:viewHome,transfer:viewTransfer,topup:viewTopup,pay:viewPay,qris:viewQris,
+    history:viewHistory,card:viewCard,profile:viewProfile};
+  var tab=S.tab||"home";
+  document.getElementById("app").innerHTML='<div class="app-shell">'+(views[tab]||viewHome)(id)+'</div>'+
+  '<nav class="bottom-nav">'+TABS.map(function(x){
+    var on=tab===x[0]||(x[0]==="home"&&["topup","pay","history"].indexOf(tab)>=0);
+    return '<button class="'+(on?"on":"")+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+tabLabel(x[0])+'</button>';
+  }).join("")+'</nav>';
+  if(tab==="qris")drawQr();
+  document.getElementById("phone").scrollTop=0;
+}
+window.addEventListener("storage",function(e){
+  if(["chainlyid_session","chainlyid_profile","chainlyid_revoked"].indexOf(e.key)>=0)render();
+});
+render();
+</script>
+<script>
+/* chainlyid-activity v1 */
+(function(){try{
+var s=JSON.parse(localStorage.getItem("chainlyid_session")||"null");
+if(!s||!s.email)return;
+var app="ChainlyBank",path=location.pathname,now=Date.now();
+var log=[];try{log=JSON.parse(localStorage.getItem("chainlyid_activity")||"[]")}catch(e){}
+if(!Array.isArray(log))log=[];
+var dup=log.some(function(e){return e&&e.app===app&&e.email===s.email&&e.type==="visit"&&
+(now-Date.parse(e.at))>=0&&(now-Date.parse(e.at))<60000});
+if(dup)return;
+log.push({app:app,path:path,at:new Date(now).toISOString(),email:s.email,type:"visit"});
+if(log.length>100)log=log.slice(log.length-100);
+localStorage.setItem("chainlyid_activity",JSON.stringify(log));
+}catch(e){}})();
+</script>
+</body>
+</html>
