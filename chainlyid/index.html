@@ -739,6 +739,7 @@ function renderApps(){
       }else{
         var rev=getRevoked();if(rev.indexOf(path)<0)rev.push(path);
         lsSet("chainlyid_revoked",rev);
+        var cons=lsGet("chainlyid_consents",{});if(cons&&typeof cons==="object"){delete cons[path.replace(/\//g,"")];lsSet("chainlyid_consents",cons)}
         logActivity(name,path,sess.email,"revoke");
       }
       render();
@@ -1265,5 +1266,378 @@ window.addEventListener("storage",function(e){
 seed().then(function(){recordPortalVisit();render()});
 render();
 </script>
+
+<!-- chainlyid-authorize v2: layar otorisasi SSO (Setujui/Tolak) -->
+<style>
+#cidAuthOverlay{position:fixed;inset:0;background:linear-gradient(160deg,#081736,#0B1F4A 55%,#16336e);z-index:20000;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;font-family:inherit}
+#cidAuthCard{background:#fff;color:#14213d;width:100%;max-width:440px;border-radius:26px;overflow:hidden;box-shadow:0 34px 90px rgba(0,0,0,.5);margin:auto}
+#cidAuthCard .ah{background:linear-gradient(135deg,#0B1F4A,#16336e);color:#fff;padding:26px 28px 20px;text-align:center}
+#cidAuthCard .alogo{font-size:30px;font-weight:900;letter-spacing:-.02em}
+#cidAuthCard .alogo span{color:#C9A227}
+#cidAuthCard .asub{font-size:13px;color:#c6d3ee;margin-top:5px}
+#cidAuthCard .ab{padding:24px 28px 28px}
+#cidAuthCard .appreq{display:flex;align-items:center;gap:14px;background:#EEF2F7;border-radius:18px;padding:14px 16px;margin-bottom:16px}
+#cidAuthCard .appicon{width:52px;height:52px;border-radius:15px;background:#0B1F4A;color:#C9A227;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;flex:none}
+#cidAuthCard .appname{font-weight:800;font-size:17px}
+#cidAuthCard .appurl{color:#5a6a8a;font-size:12.5px}
+#cidAuthCard h2{font-size:19px;margin:0 0 6px;line-height:1.35}
+#cidAuthCard .who{display:flex;align-items:center;gap:11px;border:1.5px solid #d8e0ee;border-radius:16px;padding:11px 14px;margin:14px 0}
+#cidAuthCard .whoava{width:40px;height:40px;border-radius:50%;background:#C9A227;color:#0B1F4A;display:flex;align-items:center;justify-content:center;font-weight:900;overflow:hidden;flex:none}
+#cidAuthCard .whoava img{width:100%;height:100%;object-fit:cover}
+#cidAuthCard .whoname{font-weight:800;font-size:14.5px}
+#cidAuthCard .whoemail{color:#5a6a8a;font-size:12.5px;word-break:break-all}
+#cidAuthCard .switch{margin-left:auto;background:none;border:0;color:#0B3D91;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}
+#cidAuthCard ul.scopes{list-style:none;margin:10px 0 4px;padding:0}
+#cidAuthCard ul.scopes li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #eef2f7;font-size:14px}
+#cidAuthCard ul.scopes li:last-child{border-bottom:0}
+#cidAuthCard .tick{color:#12805c;font-weight:900;flex:none}
+#cidAuthCard .scopesub{color:#5a6a8a;font-size:12.5px}
+#cidAuthCard label{display:block;font-size:12.5px;font-weight:700;margin:12px 0 5px}
+#cidAuthCard input{width:100%;box-sizing:border-box;border:1.5px solid #d8e0ee;border-radius:12px;padding:12px 14px;font-size:15px}
+#cidAuthCard input:focus{outline:2px solid #C9A227;border-color:#0B1F4A}
+#cidAuthErr{display:none;background:#fdecea;color:#b3261e;border-radius:10px;padding:10px 13px;font-size:13.5px;margin-top:14px}
+#cidAuthCard .btnrow{display:flex;gap:11px;margin-top:20px}
+#cidApprove{flex:1.4;background:#0B1F4A;color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
+#cidApprove:hover{background:#16336e}
+#cidReject{flex:1;background:#fff;color:#b3261e;border:1.5px solid #e3b3ae;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
+#cidReject:hover{background:#fdecea}
+#cidAuthSubmit{width:100%;margin-top:18px;background:#0B1F4A;color:#fff;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer}
+#cidAuthCard .tabs{display:flex;background:#EEF2F7;border-radius:999px;padding:3px;margin-bottom:8px}
+#cidAuthCard .tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px;font-weight:700;color:#5a6a8a;cursor:pointer;font-size:14px}
+#cidAuthCard .tabs button.on{background:#0B1F4A;color:#fff}
+#cidAuthCard .demo{background:#FFF7E0;border:1px dashed #C9A227;border-radius:10px;padding:9px 12px;font-size:12.5px;text-align:center;margin-top:14px;color:#6b5510}
+#cidAuthCard .note{font-size:12px;color:#5a6a8a;line-height:1.6;margin-top:16px;text-align:center}
+#cidAuthCard .spin{width:44px;height:44px;border:4px solid #d8e0ee;border-top-color:#C9A227;border-radius:50%;margin:26px auto 14px;animation:cidspin .8s linear infinite}
+@keyframes cidspin{to{transform:rotate(360deg)}}
+#cidAuthCard .center{text-align:center}
+@media(max-width:520px){#cidAuthCard .ab{padding:20px}#cidAuthCard .btnrow{flex-direction:column-reverse}}
+</style>
+<script>
+(function(){
+"use strict";
+var q=new URLSearchParams(location.search);
+var slug=q.get("authorize");
+if(!slug)return;
+var APPS={
+ "lacakaduan":{name:"LacakAduan",path:"/lacakaduan/",icon:"LA"},
+ "chainly-superapp":{name:"Chainly SuperApp",path:"/chainly-superapp/",icon:"CS"},
+ "chainlyverify":{name:"ChainlyVerify",path:"/chainlyverify/",icon:"CV"},
+ "kampusku":{name:"KampusKu",path:"/kampusku/",icon:"KK"},
+ "layananpublik":{name:"LayananPublik",path:"/layananpublik/",icon:"LP"},
+ "tokoku":{name:"Tokoku",path:"/tokoku/",icon:"TK"},
+ "social-feed":{name:"Social Feed",path:"/social-feed/",icon:"SF"},
+ "solpump":{name:"SolPump",path:"/solpump/",icon:"SP"},
+ "belajarku":{name:"BelajarKu",path:"/belajarku/",icon:"BK"},
+ "ecosystem":{name:"Chainly Ecosystem",path:"/ecosystem/",icon:"CE"}
+};
+var app=APPS[slug];
+var redirect=q.get("redirect")||"";
+var scopes=(q.get("scope")||"openid profile email").split(/\s+/).filter(Boolean);
+var mode=q.get("mode")==="register"?"register":"login";
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function djb2(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
+function hashPw(pw,algo){
+  if(algo==="djb2"||!(window.crypto&&crypto.subtle))return Promise.resolve({hash:djb2(pw),algo:"djb2"});
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(pw)).then(function(buf){
+    return{hash:Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join(""),algo:"sha256"};
+  }).catch(function(){return{hash:djb2(pw),algo:"djb2"}});
+}
+function seed(){
+  if(lsGet("chainlyid_account",null))return Promise.resolve();
+  return hashPw("chainly-demo").then(function(r){
+    if(!lsGet("chainlyid_account",null))lsSet("chainlyid_account",{name:"Pengguna Chainly",email:"chainly@chainly.id",passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()});
+  });
+}
+var overlay,card;
+function build(){
+  overlay=document.createElement("div");overlay.id="cidAuthOverlay";
+  overlay.innerHTML='<div id="cidAuthCard" role="dialog" aria-modal="true" aria-label="Otorisasi ChainlyID">'
+    +'<div class="ah"><div class="alogo">Chainly<span>ID</span></div><div class="asub">Satu akun untuk semua aplikasi Chainly</div></div>'
+    +'<div class="ab" id="cidAuthBody"></div></div>';
+  document.body.appendChild(overlay);
+  card=document.getElementById("cidAuthBody");
+}
+function validRedirect(){
+  if(!app)return false;
+  return redirect===app.path||redirect===app.path+"index.html";
+}
+function showError(msg){
+  card.innerHTML='<h2>Permintaan otorisasi tidak valid</h2><p style="color:#5a6a8a;line-height:1.6">'+esc(msg)+'</p>'
+    +'<p class="note">Demi keamanan, ChainlyID hanya mengarahkan kembali ke aplikasi Chainly yang terdaftar.</p>'
+    +'<button id="cidAuthSubmit" type="button">Kembali ke Portal ChainlyID</button>';
+  document.getElementById("cidAuthSubmit").onclick=function(){location.href="/chainlyid/"};
+}
+function appHead(){
+  return '<div class="appreq"><div class="appicon">'+esc(app.icon)+'</div><div>'
+    +'<div class="appname">'+esc(app.name)+'</div><div class="appurl">zmsg.my.id'+esc(app.path)+'</div></div></div>';
+}
+function scopeList(){
+  var prof=lsGet("chainlyid_profile",null);
+  var photoApplied=prof&&prof.photoDataUrl&&Array.isArray(prof.appliedApps)&&prof.appliedApps.indexOf(app.path)>=0;
+  var items=[
+    ["Profil dasar","Nama tampilan kamu di "+app.name],
+    ["Alamat email","Untuk identitas akun dan notifikasi"]
+  ];
+  if(photoApplied)items.push(["Foto profil","Foto yang kamu terapkan untuk aplikasi ini"]);
+  items.push(["Poin & dompet Chainly","Saldo Chainly Points dan ChainlyPay (demo)"]);
+  return '<ul class="scopes">'+items.map(function(i){
+    return '<li><span class="tick">✓</span><span><b>'+esc(i[0])+'</b><br><span class="scopesub">'+esc(i[1])+'</span></span></li>';
+  }).join("")+'</ul>';
+}
+function showLogin(){
+  card.innerHTML=appHead()
+    +'<h2>Masuk untuk melanjutkan ke '+esc(app.name)+'</h2>'
+    +'<div class="tabs"><button type="button" id="cidTabL">Masuk</button><button type="button" id="cidTabR">Daftar</button></div>'
+    +'<form id="cidAuthForm"><div id="cidNameRow"><label for="cidAName">Nama</label><input id="cidAName" autocomplete="name" placeholder="Nama kamu"></div>'
+    +'<label for="cidAEmail">Email ChainlyID</label><input id="cidAEmail" type="email" autocomplete="username" placeholder="nama@email.com" required>'
+    +'<label for="cidAPw">Kata sandi</label><input id="cidAPw" type="password" autocomplete="current-password" placeholder="••••••••" required>'
+    +'<div id="cidAuthErr" role="alert"></div>'
+    +'<button id="cidAuthSubmit" type="submit"></button></form>'
+    +'<div class="demo">Akun demo: <b>chainly@chainly.id</b> / <b>chainly-demo</b></div>'
+    +'<p class="note">Setelah masuk, kamu akan diminta menyetujui atau menolak akses '+esc(app.name)+' ke akun ChainlyID kamu.</p>';
+  function setMode(m){mode=m;
+    document.getElementById("cidTabL").classList.toggle("on",m==="login");
+    document.getElementById("cidTabR").classList.toggle("on",m==="register");
+    document.getElementById("cidNameRow").style.display=m==="register"?"block":"none";
+    document.getElementById("cidAuthSubmit").textContent=m==="register"?"Buat akun & lanjutkan":"Masuk & lanjutkan";
+  }
+  document.getElementById("cidTabL").onclick=function(){setMode("login")};
+  document.getElementById("cidTabR").onclick=function(){setMode("register")};
+  setMode(mode);
+  document.getElementById("cidAuthForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var email=document.getElementById("cidAEmail").value.trim().toLowerCase();
+    var pw=document.getElementById("cidAPw").value;
+    var name=document.getElementById("cidAName").value.trim();
+    var err=document.getElementById("cidAuthErr");
+    function fail(m){err.textContent=m;err.style.display="block";
+      var log=lsGet("chainlyid_activity",[]);if(!Array.isArray(log))log=[];
+      log.push({app:"ChainlyID",path:"/chainlyid/",at:new Date().toISOString(),email:email,type:"login_failed"});
+      lsSet("chainlyid_activity",log.slice(-100));}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail("Format email tidak valid.");
+    if(pw.length<6)return fail("Kata sandi minimal 6 karakter.");
+    seed().then(function(){
+      var acc=lsGet("chainlyid_account",null);
+      if(mode==="register"){
+        if(!name)return fail("Nama wajib diisi.");
+        if(acc&&acc.email===email)return fail("Email ini sudah terdaftar di ChainlyID. Silakan masuk.");
+        return hashPw(pw).then(function(r){
+          var na={name:name,email:email,passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()};
+          lsSet("chainlyid_account",na);
+          lsSet("chainlyid_session",{email:na.email,name:na.name,loginAt:new Date().toISOString(),via:"ChainlyID"});
+          showConsent();
+        });
+      }
+      if(!acc||acc.email!==email)return fail("Akun ChainlyID tidak ditemukan. Daftar dulu, atau pakai akun demo.");
+      return hashPw(pw,acc.hashAlgo).then(function(r){
+        if(r.hash!==acc.passwordHash)return fail("Kata sandi salah. Coba lagi.");
+        lsSet("chainlyid_session",{email:acc.email,name:acc.name,loginAt:new Date().toISOString(),via:"ChainlyID"});
+        showConsent();
+      });
+    });
+  });
+  setTimeout(function(){var e=document.getElementById("cidAEmail");if(e)e.focus()},60);
+}
+function showConsent(){
+  var s=lsGet("chainlyid_session",null);
+  if(!s){showLogin();return}
+  var prof=lsGet("chainlyid_profile",null);
+  var ava=(prof&&prof.photoDataUrl)
+    ?'<div class="whoava"><img src="'+esc(prof.photoDataUrl)+'" alt=""></div>'
+    :'<div class="whoava">'+esc((s.name||s.email||"C").trim().charAt(0).toUpperCase())+'</div>';
+  card.innerHTML=appHead()
+    +'<h2>Izinkan '+esc(app.name)+' mengakses akun ChainlyID kamu?</h2>'
+    +'<div class="who">'+ava+'<div><div class="whoname">'+esc(s.name||"")+'</div><div class="whoemail">'+esc(s.email)+'</div></div>'
+    +'<button type="button" class="switch" id="cidSwitch">Bukan akun ini?<br>Ganti akun</button></div>'
+    +'<p style="margin:0;color:#5a6a8a;font-size:13.5px">'+esc(app.name)+' akan dapat melihat:</p>'
+    +scopeList()
+    +'<div class="btnrow"><button type="button" id="cidReject">Tolak</button>'
+    +'<button type="button" id="cidApprove">Setujui</button></div>'
+    +'<p class="note">Kamu bisa mencabut akses ini kapan pun dari portal ChainlyID, menu Aplikasi terhubung.</p>';
+  document.getElementById("cidApprove").onclick=function(){startVerification()};
+  document.getElementById("cidReject").onclick=reject;
+  document.getElementById("cidSwitch").onclick=function(){
+    localStorage.removeItem("chainlyid_session");mode="login";showLogin();
+  };
+}
+function recordActivity(type){
+  var s=lsGet("chainlyid_session",null);
+  var log=lsGet("chainlyid_activity",[]);if(!Array.isArray(log))log=[];
+  log.push({app:app.name,path:app.path,at:new Date().toISOString(),email:s?s.email:"",type:type});
+  lsSet("chainlyid_activity",log.slice(-100));
+}
+
+/* ---- Verification gate before approve: passkey or email code (Firebase) ---- */
+var FIREBASE_CONFIG={"apiKey": "AIzaSyBSKhIU_FVrtNdJDKW8EoMSiaAtZE7p0tc", "authDomain": "match-friends-516902.firebaseapp.com", "projectId": "match-friends-516902"};
+function trustedDevice(email){
+  var t=lsGet("chainlyid_trusted_device",null);
+  return !!(t&&t.email===email&&Date.parse(t.until)>Date.now());
+}
+function setTrusted(email){
+  lsSet("chainlyid_trusted_device",{email:email,until:new Date(Date.now()+30*864e5).toISOString()});
+}
+function b64urlDecodeV(str){
+  var s=String(str).replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length%4)s+="=";
+  var bin=atob(s),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function startVerification(){
+  var s=lsGet("chainlyid_session",null);
+  if(!s){showLogin();return}
+  if(trustedDevice(s.email)){approve(false);return}
+  var passkeys=lsGet("chainlyid_passkeys",[]);
+  if(Array.isArray(passkeys)&&passkeys.length)showPasskeyVerify(s,passkeys);
+  else showEmailVerify(s);
+}
+function verifyShell(title,sub,inner){
+  card.innerHTML=appHead()+'<h2>'+esc(title)+'</h2><p style="color:#5a6a8a;line-height:1.6;margin:0 0 6px">'+esc(sub)+'</p>'
+    +inner
+    +'<label style="display:flex;gap:9px;align-items:center;font-weight:600;margin-top:16px"><input type="checkbox" id="cidTrust" style="width:auto"> Percayai perangkat ini selama 30 hari</label>'
+    +'<div id="cidAuthErr" role="alert"></div>'
+    +'<p class="note">Verifikasi ini memastikan hanya kamu yang bisa menyetujui akses '+esc(app.name)+'.</p>';
+}
+function vErr(m){var e=document.getElementById("cidAuthErr");if(e){e.textContent=m;e.style.display="block"}}
+function trustChecked(){var c=document.getElementById("cidTrust");return !!(c&&c.checked)}
+function finishVerify(s){
+  if(trustChecked())setTrusted(s.email);
+  recordActivity("authorize_verified");
+  approve(false);
+}
+function showPasskeyVerify(s,passkeys){
+  verifyShell("Verifikasi dengan passkey",
+    "Akun kamu punya passkey terdaftar. Verifikasi sidik jari / Face ID / PIN perangkat untuk menyetujui akses "+app.name+".",
+    '<button type="button" id="cidAuthSubmit">Verifikasi dengan Passkey</button>'
+    +'<button type="button" id="cidUseEmail" style="width:100%;margin-top:11px;background:#fff;border:1.5px solid #d8e0ee;border-radius:14px;padding:13px;font-weight:800;cursor:pointer;color:#0B1F4A">Gunakan kode email saja</button>'
+    +'<button type="button" id="cidBackConsent" style="width:100%;margin-top:9px;background:none;border:0;font-weight:700;cursor:pointer;color:#5a6a8a">Kembali</button>');
+  document.getElementById("cidUseEmail").onclick=function(){showEmailVerify(s)};
+  document.getElementById("cidBackConsent").onclick=showConsent;
+  document.getElementById("cidAuthSubmit").onclick=function(){
+    if(!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials)){
+      vErr("Passkey tidak didukung di browser ini. Gunakan kode email.");return;
+    }
+    var challenge=new Uint8Array(32);crypto.getRandomValues(challenge);
+    navigator.credentials.get({publicKey:{
+      challenge:challenge,rpId:location.hostname,timeout:60000,userVerification:"preferred",
+      allowCredentials:passkeys.map(function(pk){return{type:"public-key",id:b64urlDecodeV(pk.id),transports:["internal"]}})
+    }}).then(function(cred){
+      if(!cred)throw new Error("no credential");
+      var now=new Date().toISOString();
+      lsSet("chainlyid_passkeys",passkeys.map(function(pk){if(pk.id===cred.id)pk.lastUsed=now;return pk}));
+      finishVerify(s);
+    }).catch(function(){
+      vErr("Verifikasi passkey dibatalkan atau gagal. Persetujuan diblokir — coba lagi, atau gunakan kode email.");
+    });
+  };
+}
+function loadScript(src){
+  return new Promise(function(resolve,reject){
+    var sc=document.createElement("script");sc.src=src;sc.onload=resolve;sc.onerror=reject;
+    document.head.appendChild(sc);
+  });
+}
+function attemptFirebaseEmail(email){
+  var continueUrl=location.origin+"/chainlyid/?authorize="+encodeURIComponent(slug)
+    +"&redirect="+encodeURIComponent(app.path)+"&scope="+encodeURIComponent(scopes.join(" "));
+  return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+    .then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js")})
+    .then(function(){
+      if(!window.firebase)throw new Error("sdk");
+      var fbApp;
+      try{fbApp=firebase.app("chainlyid")}catch(e){fbApp=firebase.initializeApp(FIREBASE_CONFIG,"chainlyid")}
+      return fbApp.auth().sendSignInLinkToEmail(email,{url:continueUrl,handleCodeInApp:true});
+    });
+}
+function showEmailVerify(s){
+  var code=String(Math.floor(100000+Math.random()*900000));
+  var state={code:code,exp:Date.now()+10*60*1000,attempts:0,sentAt:Date.now()};
+  try{sessionStorage.setItem("chainlyid_verify",JSON.stringify({exp:state.exp,email:s.email,slug:slug}))}catch(e){}
+  verifyShell("Verifikasi kode email",
+    "Kami mengirim tautan verifikasi ke "+s.email+" lewat Firebase. Masukkan juga kode 6 digit di bawah untuk menyetujui akses "+app.name+".",
+    '<div id="cidFbStatus" class="demo">Mengirim email verifikasi via Firebase…</div>'
+    +'<label for="cidCode">Kode verifikasi 6 digit</label>'
+    +'<input id="cidCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="letter-spacing:.35em;text-align:center;font-size:20px;font-weight:800">'
+    +'<button type="button" id="cidAuthSubmit">Verifikasi & Setujui</button>'
+    +'<button type="button" id="cidResend" style="width:100%;margin-top:11px;background:#fff;border:1.5px solid #d8e0ee;border-radius:14px;padding:13px;font-weight:800;cursor:pointer;color:#0B1F4A">Kirim ulang kode</button>'
+    +'<button type="button" id="cidBackConsent" style="width:100%;margin-top:9px;background:none;border:0;font-weight:700;cursor:pointer;color:#5a6a8a">Kembali</button>');
+  document.getElementById("cidBackConsent").onclick=showConsent;
+  var statusEl=document.getElementById("cidFbStatus");
+  attemptFirebaseEmail(s.email).then(function(){
+    statusEl.innerHTML="Tautan verifikasi terkirim ke <b>"+esc(s.email)+"</b> via Firebase. Klik tautan di email, atau masukkan kode demo di bawah: <b>"+code+"</b>";
+  }).catch(function(err){
+    var codeErr=(err&&err.code)||"tidak diketahui";
+    statusEl.innerHTML="<b>Mode demo:</b> email Firebase belum terkirim ("+esc(codeErr)+"). "
+      +"Aktifkan Email Link di Firebase Console agar email sungguhan terkirim. Untuk mencoba alur ini, kode verifikasi demo kamu: <b>"+code+"</b>";
+  });
+  document.getElementById("cidResend").onclick=function(){
+    var wait=60-Math.floor((Date.now()-state.sentAt)/1000);
+    if(wait>0){vErr("Tunggu "+wait+" detik sebelum mengirim ulang.");return}
+    showEmailVerify(s);
+  };
+  document.getElementById("cidAuthSubmit").onclick=function(){
+    var input=document.getElementById("cidCode").value.trim();
+    if(Date.now()>state.exp){vErr("Kode sudah kedaluwarsa (10 menit). Kirim ulang kode.");return}
+    if(state.attempts>=5){vErr("Terlalu banyak percobaan. Kirim ulang kode baru.");return}
+    if(input!==state.code){
+      state.attempts++;
+      vErr("Kode salah. Sisa percobaan: "+(5-state.attempts)+".");
+      recordActivity("authorize_verify_failed");
+      return;
+    }
+    finishVerify(s);
+  };
+  setTimeout(function(){var e=document.getElementById("cidCode");if(e)e.focus()},60);
+}
+
+function approve(auto){
+  var s=lsGet("chainlyid_session",null);
+  if(!s){showLogin();return}
+  lsSet("chainlyid_session",{email:s.email,name:s.name,loginAt:new Date().toISOString(),via:"ChainlyID"});
+  var consents=lsGet("chainlyid_consents",{});if(!consents||typeof consents!=="object")consents={};
+  consents[slug]={scopes:scopes,at:new Date().toISOString(),email:s.email};
+  lsSet("chainlyid_consents",consents);
+  var rev=lsGet("chainlyid_revoked",[]);if(!Array.isArray(rev))rev=[];
+  lsSet("chainlyid_revoked",rev.filter(function(x){return x!==app.path&&x!==app.name&&x!==slug}));
+  recordActivity(auto?"authorize_auto":"authorize_approved");
+  var code=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+  location.href=app.path+"?chainlyid=approved&code="+encodeURIComponent(code);
+}
+function reject(){
+  var rev=lsGet("chainlyid_revoked",[]);if(!Array.isArray(rev))rev=[];
+  if(rev.indexOf(app.path)<0)rev.push(app.path);
+  lsSet("chainlyid_revoked",rev);
+  var consents=lsGet("chainlyid_consents",{});if(consents&&typeof consents==="object"){delete consents[slug];lsSet("chainlyid_consents",consents)}
+  recordActivity("authorize_denied");
+  location.href=app.path+"?chainlyid=denied";
+}
+function init(){
+  build();
+  if(!app){showError("Aplikasi \""+slug+"\" tidak terdaftar di ChainlyID.");return}
+  if(!validRedirect()){showError("Alamat kembali (redirect) tidak cocok dengan aplikasi "+app.name+".");return}
+  seed().then(function(){
+    var s=lsGet("chainlyid_session",null);
+    if(q.get("oobCode")&&s){recordActivity("authorize_verified_email_link");approve(false);return}
+    if(!s){showLogin();return}
+    var consents=lsGet("chainlyid_consents",{});
+    var rev=lsGet("chainlyid_revoked",[]);
+    var remembered=consents&&consents[slug]&&consents[slug].email===s.email;
+    var isRev=Array.isArray(rev)&&(rev.indexOf(app.path)>=0||rev.indexOf(app.name)>=0);
+    if(remembered&&!isRev&&trustedDevice(s.email)){
+      card.innerHTML=appHead()+'<div class="center"><div class="spin"></div>'
+        +'<h2>Menghubungkan ke '+esc(app.name)+'...</h2>'
+        +'<p style="color:#5a6a8a">Kamu sudah pernah menyetujui akses ini.</p></div>';
+      setTimeout(function(){approve(true)},750);
+      return;
+    }
+    showConsent();
+  });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
 </body>
 </html>
