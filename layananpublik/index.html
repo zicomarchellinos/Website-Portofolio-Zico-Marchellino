@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LayananPublik — Portal E-Government Kota Arunika</title>
+<meta name="description" content="Demo portofolio portal e-government fiktif Pemerintah Kota Arunika: katalog layanan, pengajuan online, lacak status, antrian, transparansi APBD, PPID.">
+<style>
+:root{--blue:#0B3D91;--blue2:#06265C;--blue3:#1256c4;--sky:#e8eff9;--sky2:#d4e2f4;--gold:#C9A227;--red:#CE1126;--ink:#1a2433;--mut:#5a6a7f;--line:#d8e0ec;--bg:#f2f5fa;--ok:#137a3f;--warn:#9a6a00;--fs:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Arial,Helvetica,sans-serif;font-size:var(--fs);color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+.disclaimer{background:#fff3cd;color:#664d03;border-bottom:1px solid #e6cf7a;text-align:center;font-size:.85em;padding:8px 14px;font-weight:600}
+.utility{background:var(--blue2);color:#cfe0f7;font-size:.86em}
+.utility .wrap{display:flex;align-items:center;gap:18px;min-height:38px;flex-wrap:wrap;padding-top:4px;padding-bottom:4px}
+.utility a{color:#fff}
+.utility .sp{flex:1}
+.lang button,.fsize button{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;padding:2px 10px;cursor:pointer;font-size:.92em}
+.lang button.on{background:#fff;color:var(--blue2);font-weight:700}
+.lang button:first-child{border-radius:4px 0 0 4px}.lang button:last-child{border-radius:0 4px 4px 0}
+.fsize{display:flex;gap:4px}.fsize button{border-radius:4px}
+.modebtn{background:var(--gold);border:0;color:#241c00;font-weight:700;padding:4px 12px;border-radius:4px;cursor:pointer}
+header.site{background:#fff;border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex;align-items:center;gap:16px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+.emblem{width:64px;height:72px;flex:0 0 auto}
+.inst small{display:block;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-size:.72em;font-weight:700}
+.inst h1{font-size:1.55em;line-height:1.15;color:var(--blue2);font-family:Georgia,"Times New Roman",serif}
+.inst p{color:var(--mut);font-size:.9em}
+.hsearch{margin-left:auto;display:flex;max-width:380px;width:100%}
+.hsearch input{flex:1;border:1.5px solid var(--blue);border-right:0;border-radius:6px 0 0 6px;padding:10px 12px;min-width:0}
+.hsearch button{background:var(--blue);color:#fff;border:0;border-radius:0 6px 6px 0;padding:10px 18px;cursor:pointer;font-weight:700}
+nav.main{background:var(--blue);position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(6,38,92,.25)}
+nav.main .wrap{display:flex;flex-wrap:wrap}
+nav.main button{background:none;border:0;color:#fff;padding:13px 15px;cursor:pointer;font-weight:600;font-size:.95em;border-bottom:3px solid transparent}
+nav.main button:hover{background:rgba(255,255,255,.12)}
+nav.main button.on{border-bottom-color:var(--gold);background:rgba(255,255,255,.1)}
+.strip{height:6px;background:linear-gradient(90deg,var(--red) 0 50%,#fff 50% 100%);border-bottom:1px solid var(--line)}
+.hero{background:linear-gradient(135deg,var(--blue2),var(--blue) 60%,var(--blue3));color:#fff;padding:44px 0 38px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-70px;top:-70px;width:300px;height:300px;border:36px solid rgba(255,255,255,.07);border-radius:50%}
+.hero h2{font-family:Georgia,serif;font-size:2.15em;line-height:1.2;max-width:720px;position:relative;z-index:1}
+.hero p{color:#d6e4f8;max-width:680px;margin:10px 0 20px;position:relative;z-index:1}
+.herosearch{display:flex;max-width:640px;position:relative;z-index:1}
+.herosearch input{flex:1;border:0;border-radius:8px 0 0 8px;padding:14px 16px;min-width:0}
+.herosearch button{background:var(--gold);border:0;color:#241c00;font-weight:800;padding:14px 24px;border-radius:0 8px 8px 0;cursor:pointer}
+.qstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px;position:relative;z-index:1}
+.qstat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:14px}
+.qstat b{font-size:1.5em;display:block}.qstat span{color:#cfe0f7;font-size:.86em}
+.crumb{font-size:.86em;color:var(--mut);padding:14px 0 4px}
+.crumb b{color:var(--blue2)}
+section.block{padding:26px 0 8px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:3px solid var(--blue);padding-bottom:8px;margin-bottom:18px;flex-wrap:wrap}
+.sec-head h2{font-family:Georgia,serif;color:var(--blue2);font-size:1.45em}
+.sec-head span{color:var(--mut);font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card:hover{box-shadow:0 6px 18px rgba(11,61,145,.12)}
+.card .ico{width:46px;height:46px;border-radius:10px;background:var(--sky);display:grid;place-items:center;font-size:1.35em}
+.card h3{color:var(--blue2);font-size:1.08em;line-height:1.3}
+.card p{color:var(--mut);font-size:.92em;flex:1}
+.meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.8em}
+.tag{background:var(--sky);color:var(--blue2);border-radius:20px;padding:2px 10px;font-weight:600}
+.tag.free{background:#e2f3e8;color:var(--ok)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:10px 18px;cursor:pointer;font-weight:700;display:inline-block;text-align:center}
+.btn:hover{background:var(--blue3);text-decoration:none}
+.btn.gold{background:var(--gold);color:#241c00}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.red{background:var(--red)}
+.btn.sm{padding:6px 12px;font-size:.9em}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start;padding-bottom:30px}
+aside.side{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;position:sticky;top:64px}
+aside.side h3{background:var(--blue);color:#fff;padding:12px 16px;font-size:.98em}
+aside.side button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 16px;cursor:pointer;color:var(--ink)}
+aside.side button:hover{background:var(--sky)}
+aside.side button.on{background:var(--sky);font-weight:700;color:var(--blue2);border-left:4px solid var(--gold)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:24px}
+.panel h2{font-family:Georgia,serif;color:var(--blue2);margin-bottom:6px}
+.panel h3{color:var(--blue2);margin:20px 0 8px}
+.panel ul{padding-left:20px}.panel li{margin:4px 0}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.kv div{background:var(--sky);border-radius:8px;padding:12px}
+.kv small{display:block;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-size:.7em;font-weight:700}
+.kv b{color:var(--blue2)}
+.steps{counter-reset:s;list-style:none;padding:0!important}
+.steps li{counter-increment:s;padding:8px 0 8px 44px;position:relative;border-bottom:1px dashed var(--line)}
+.steps li:before{content:counter(s);position:absolute;left:0;top:7px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:.9em;margin-bottom:5px;color:var(--blue2)}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--sky2);border-color:var(--blue)}
+.notice{border-radius:8px;padding:14px 16px;margin:14px 0}
+.notice.ok{background:#e2f3e8;border:1px solid #9fd3ae;color:#0d5a2c}
+.notice.info{background:var(--sky);border:1px solid var(--sky2);color:var(--blue2)}
+.notice.warn{background:#fff3cd;border:1px solid #e6cf7a;color:#664d03}
+.bigcode{font-size:1.5em;font-weight:800;letter-spacing:.06em;color:var(--blue2)}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:var(--blue);color:#fff;text-align:left;padding:10px 12px;font-size:.9em}
+td{border-bottom:1px solid var(--line);padding:10px 12px;vertical-align:top}
+tr:hover td{background:#f7faff}
+.badge{display:inline-block;border-radius:20px;padding:2px 11px;font-size:.8em;font-weight:700}
+.b-diterima{background:var(--sky);color:var(--blue2)}.b-verifikasi{background:#fff3cd;color:var(--warn)}
+.b-proses{background:#e3dcff;color:#4a2fb5}.b-selesai{background:#e2f3e8;color:var(--ok)}.b-ditolak{background:#fde3e6;color:var(--red)}
+.timeline{list-style:none;padding:0!important;margin-top:10px}
+.timeline li{position:relative;padding:0 0 22px 36px;border-left:2px solid var(--sky2);margin-left:9px}
+.timeline li:before{content:"";position:absolute;left:-9px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--sky2)}
+.timeline li.done:before{background:var(--ok);border-color:var(--ok)}
+.timeline li.now:before{background:var(--gold);border-color:var(--gold)}
+.timeline small{color:var(--mut);display:block}
+.bar-row{display:grid;grid-template-columns:200px 1fr 130px;gap:12px;align-items:center;margin:10px 0;font-size:.93em}
+.bar{height:20px;background:var(--sky);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--blue3));border-radius:4px}
+.bar i.gold{background:linear-gradient(90deg,#a8841a,var(--gold))}
+.news-card{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.news-img{height:130px;background:linear-gradient(135deg,var(--blue),var(--blue3));color:#fff;display:grid;place-items:center;font-size:2.4em;position:relative}
+.news-img span{position:absolute;left:12px;bottom:10px;background:var(--red);font-size:.32em;font-weight:700;padding:3px 10px;border-radius:4px;letter-spacing:.06em}
+.news-body{padding:16px;display:flex;flex-direction:column;gap:7px;flex:1}
+.news-body small{color:var(--mut)}
+.news-body h3{color:var(--blue2);line-height:1.35}
+.news-body p{color:var(--mut);font-size:.92em;flex:1}
+.slotgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
+.slot{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:11px;cursor:pointer;text-align:center}
+.slot b{display:block;color:var(--blue2)}.slot small{color:var(--mut)}
+.slot.on{border-color:var(--blue);background:var(--sky)}
+.slot.full{opacity:.45;cursor:not-allowed}
+details.faq{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;padding:14px 18px}
+details.faq summary{cursor:pointer;font-weight:700;color:var(--blue2)}
+details.faq p{color:var(--mut);margin-top:8px}
+footer.site{background:var(--blue2);color:#cfe0f7;margin-top:44px}
+footer.site .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:26px;padding:38px 0 26px}
+footer.site h4{color:#fff;margin-bottom:12px;font-size:1em}
+footer.site a{color:#cfe0f7;display:block;margin:6px 0}
+footer.site p{font-size:.92em}
+.copy{border-top:1px solid rgba(255,255,255,.18);padding:14px 0;font-size:.86em;display:flex;gap:14px;flex-wrap:wrap}
+.copy .sp{flex:1}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--blue2);color:#fff;padding:13px 22px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:99;transition:.3s;max-width:92vw;text-align:center;font-weight:600}
+.toast.show{transform:translateX(-50%)}
+.adminbar{background:#241c00;color:#ffe9a8;text-align:center;padding:8px;font-size:.9em;font-weight:700}
+.hidden{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.qstats{grid-template-columns:repeat(2,1fr)}footer.site .cols{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}aside.side{position:static}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.kv{grid-template-columns:1fr}form .row{grid-template-columns:1fr}.hero h2{font-size:1.55em}.bar-row{grid-template-columns:1fr}.slotgrid{grid-template-columns:repeat(2,1fr)}.inst h1{font-size:1.2em}.hsearch{margin-left:0}nav.main .wrap{overflow-x:auto;flex-wrap:nowrap}nav.main button{white-space:nowrap}footer.site .cols{grid-template-columns:1fr}.tblwrap{overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="disclaimer" id="disclaimer"></div>
+<div class="adminbar hidden" id="adminBar"></div>
+<div class="utility"><div class="wrap">
+  <a href="#" data-nav="home" data-i18n="u_home"></a>
+  <a href="#" data-nav="ppid">PPID</a>
+  <a href="#" data-nav="kontak" data-i18n="u_contact"></a>
+  <span class="sp"></span>
+  <span class="fsize" aria-label="Font size">
+    <button id="fsMinus" title="A-">A-</button><button id="fsReset" title="A">A</button><button id="fsPlus" title="A+">A+</button>
+  </span>
+  <span class="lang"><button id="langID">ID</button><button id="langEN">EN</button></span>
+  <button class="modebtn" id="modeBtn"></button>
+</div></div>
+<header class="site"><div class="wrap">
+  <svg class="emblem" viewBox="0 0 64 72" role="img" aria-label="Lambang Kota Arunika">
+    <path d="M32 3 L58 10 V34 C58 52 47 63 32 69 C17 63 6 52 6 34 V10 Z" fill="#0B3D91" stroke="#C9A227" stroke-width="3"/>
+    <path d="M32 9 L52 14.5 V34 C52 48 43.5 57.5 32 62.5 C20.5 57.5 12 48 12 34 V14.5 Z" fill="none" stroke="#fff" stroke-width="1.4" opacity=".7"/>
+    <polygon points="32,16 35.2,25.2 44.9,25.4 37.2,31.3 40,40.6 32,35 24,40.6 26.8,31.3 19.1,25.4 28.8,25.2" fill="#C9A227"/>
+    <path d="M15 48 Q23.5 43 32 48 T49 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M18 55 Q25 51 32 55 T46 55" fill="none" stroke="#7fb0ec" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div class="inst">
+    <small data-i18n="inst_small"></small>
+    <h1 data-i18n="inst_name"></h1>
+    <p data-i18n="inst_sub"></p>
+  </div>
+  <form class="hsearch" id="headerSearch"><input id="headerSearchInput" type="search"><button type="submit" data-i18n="search"></button></form>
+</div></header>
+<nav class="main"><div class="wrap" id="mainNav"></div></nav>
+<div class="strip"></div>
+<main id="app" class="wrap"></main>
+<footer class="site"><div class="wrap">
+  <div class="cols" id="footerCols"></div>
+  <div class="copy"><span id="copyText"></span><span class="sp"></span>
+    <a href="https://github.com/zicomarchellinos/layananpublik-egovernment-platform" target="_blank" rel="noopener">GitHub Repo</a>
+    <a href="https://zmsg.my.id/" target="_blank" rel="noopener">zmsg.my.id</a>
+  </div>
+</div></footer>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ i18n ============ */
+const I18N={
+id:{disclaimer:"⚠ Demo portofolio, bukan situs resmi pemerintah. Kota Arunika adalah kota fiktif; seluruh data adalah simulasi di peramban Anda.",
+u_home:"Beranda",u_contact:"Kontak",search:"Cari",inst_small:"Pemerintah Kota Arunika",inst_name:"LayananPublik",inst_sub:"Portal E-Government — satu pintu layanan warga",
+mode_admin:"Mode Admin",mode_citizen:"Mode Warga",admin_bar:"MODE ADMIN (demo, tanpa kata sandi) — perubahan tersimpan di localStorage peramban ini.",
+nav_home:"Beranda",nav_layanan:"Layanan",nav_lacak:"Lacak Permohonan",nav_antrian:"Antrian Online",nav_berita:"Berita",nav_transparansi:"Transparansi",nav_ppid:"PPID",nav_faq:"FAQ",nav_admin:"Admin",
+hero_h:"Seluruh layanan publik Kota Arunika, dalam satu portal.",hero_p:"Ajukan KTP-el, KK, akta, perizinan, cek pajak kendaraan dan bansos, ambil antrian, serta lacak permohonan Anda — tanpa antre berjam-jam di kantor.",
+hero_ph:"Cari layanan… mis. KTP, paspor, pajak",hero_btn:"Cari Layanan",
+qs_services:"Layanan online",qs_apps:"Permohonan tercatat",qs_done:"Selesai diproses",qs_satis:"Indeks kepuasan",
+home_services:"Katalog Layanan",home_services_sub:"12 layanan kependudukan, perizinan, pajak & sosial",
+home_news:"Berita & Pengumuman",home_news_sub:"Informasi resmi Pemerintah Kota Arunika (fiktif)",
+home_apbd:"Transparansi APBD 2026",home_apbd_sub:"Realisasi belanja per bidang — data simulasi",
+home_sched:"Jadwal Layanan Keliling",home_sched_sub:"Mobil layanan mendatangi kelurahan Anda",
+home_stats:"Statistik Layanan",home_stats_sub:"Ringkasan kinerja portal (simulasi)",
+crumb_home:"Beranda",detail:"Lihat Detail",apply_now:"Ajukan Sekarang",free:"Gratis",days:"hari kerja",
+req:"Persyaratan",fee:"Biaya",est:"Estimasi selesai",flow:"Alur pengajuan",agency:"Instansi pelaksana",
+form_title:"Formulir Pengajuan Online",f_name:"Nama lengkap",f_nik:"NIK (16 digit)",f_phone:"No. HP / WhatsApp",f_email:"Email",f_addr:"Alamat domisili",f_notes:"Keterangan tambahan",f_submit:"Kirim Pengajuan",
+f_name_ph:"Sesuai KTP",f_notes_ph:"Jelaskan kebutuhan Anda (opsional)",
+success_title:"Pengajuan berhasil diterima!",success_p:"Simpan nomor registrasi berikut untuk melacak status permohonan Anda:",track_now:"Lacak Status",back_catalog:"Kembali ke Katalog",
+track_title:"Lacak Status Permohonan",track_p:"Masukkan nomor registrasi (format LP-2026-XXXXXX) yang Anda terima saat pengajuan.",
+track_ph:"LP-2026-000001",track_btn:"Lacak",track_notfound:"Nomor registrasi tidak ditemukan. Periksa kembali nomor Anda.",
+track_applicant:"Pemohon",track_service:"Layanan",track_date:"Tanggal pengajuan",track_note:"Catatan petugas",
+st_diterima:"Diterima",st_verifikasi:"Verifikasi berkas",st_proses:"Dalam proses",st_selesai:"Selesai",st_ditolak:"Ditolak / perlu perbaikan",
+st_diterima_d:"Permohonan masuk ke sistem dan menunggu verifikasi.",st_verifikasi_d:"Petugas memeriksa kelengkapan berkas Anda.",st_proses_d:"Dokumen sedang diterbitkan / diproses instansi terkait.",st_selesai_d:"Dokumen siap diambil / layanan selesai.",st_ditolak_d:"Permohonan perlu diperbaiki, lihat catatan petugas.",
+queue_title:"Antrian Online",queue_p:"Pilih layanan, tanggal, dan slot waktu. Kapasitas tiap slot terbatas — nomor antrian diterbitkan seketika.",
+q_service:"Layanan / loket",q_date:"Tanggal kunjungan",q_slot:"Slot waktu",q_name:"Nama pengunjung",q_book:"Ambil Nomor Antrian",
+q_left:"sisa",q_full:"Penuh",q_success:"Nomor antrian Anda:",q_show:"Tunjukkan nomor ini di loket sesuai slot waktu Anda.",
+sched_day:"Hari",sched_place:"Lokasi",sched_time:"Waktu",sched_svc:"Layanan",
+news_read:"Baca selengkapnya",news_back:"← Kembali ke berita",news_date:"Diterbitkan",
+apbd_total:"Total APBD 2026 (simulasi)",apbd_real:"Realisasi",apbd_note:"Data fiktif untuk demo portofolio. Persentase menunjukkan realisasi terhadap pagu bidang.",
+ppid_title:"PPID — Permohonan Informasi Publik",ppid_p:"Berdasarkan UU Keterbukaan Informasi Publik, setiap warga berhak meminta informasi publik. Isi formulir berikut (simulasi).",
+ppid_info:"Informasi yang diminta",ppid_purpose:"Tujuan penggunaan",ppid_submit:"Kirim Permohonan PPID",ppid_ok:"Permohonan informasi diterima. Nomor registrasi PPID Anda:",
+faq_title:"Pertanyaan yang Sering Diajukan",
+tax_title:"Cek & Bayar Pajak Kendaraan (Simulasi)",tax_plate:"Nomor polisi (mis. B 1234 ABC)",tax_check:"Cek Tagihan",tax_owner:"Pemilik",tax_vehicle:"Kendaraan",tax_due:"Jatuh tempo",tax_amount:"Total tagihan",tax_pay:"Bayar Sekarang (Simulasi)",tax_paid:"Pembayaran berhasil! Bukti bayar simulasi:",tax_notfound:"Data kendaraan tidak ditemukan. Coba plat contoh: B 1234 ABC, D 5678 XY, atau F 9012 ZZ.",
+bansos_title:"Cek & Daftar Bantuan Sosial",bansos_check:"Cek Status Penerima",bansos_result_yes:"Terdaftar sebagai penerima bansos Kota Arunika.",bansos_result_no:"Belum terdaftar sebagai penerima. Anda dapat mendaftar melalui formulir pengajuan di bawah.",
+bansos_prog:"Program",bansos_period:"Periode penyaluran",
+admin_title:"Panel Admin",admin_p:"Ubah status permohonan dan kelola berita. Mode demo tanpa kata sandi.",
+admin_apps:"Permohonan masuk",admin_news:"Kelola berita",admin_status:"Status",admin_note:"Catatan untuk warga",admin_save:"Simpan",admin_saved:"Perubahan tersimpan.",
+admin_add_news:"Tambah berita",admin_news_title:"Judul berita",admin_news_cat:"Kategori",admin_news_body:"Isi berita",admin_publish:"Terbitkan",admin_delete:"Hapus",
+admin_no_apps:"Belum ada permohonan.",reset:"Reset data demo",reset_done:"Data demo direset ke awal.",
+contact_title:"Kontak & Alamat Kantor",contact_p:"Mal Pelayanan Publik Kota Arunika (fiktif), Jl. Merdeka Raya No. 1, Arunika. Senin–Jumat 08.00–15.00 WIB. Call center 1500-000 (simulasi).",
+foot_about:"Portal layanan publik satu pintu Pemerintah Kota Arunika — demo portofolio e-government dengan simulasi localStorage.",
+foot_services:"Layanan Populer",foot_links:"Tautan",foot_contact:"Kontak",copy:"© 2026 Pemerintah Kota Arunika (fiktif) — LayananPublik demo portofolio.",
+err_fill:"Mohon lengkapi nama, NIK 16 digit, dan nomor HP.",err_queue:"Pilih tanggal, slot waktu, dan isi nama terlebih dahulu.",err_ppid:"Mohon lengkapi nama, email, dan informasi yang diminta.",
+search_none:"Tidak ada layanan yang cocok dengan pencarian Anda.",all_services:"Semua Layanan",sidebar:"Daftar Layanan",
+stat_by_status:"Permohonan per status",stat_by_service:"Layanan terpopuler",stat_total:"Total permohonan",stat_queue:"Antrian terbit",stat_ppid:"Permohonan PPID",stat_tax:"Pajak terbayar (simulasi)",
+cat_all:"Semua",view_all:"Lihat semua →"},
+en:{disclaimer:"⚠ Portfolio demo, not an official government website. Arunika City is fictional; all data is simulated in your browser.",
+u_home:"Home",u_contact:"Contact",search:"Search",inst_small:"Arunika City Government",inst_name:"LayananPublik",inst_sub:"E-Government Portal — one door for citizen services",
+mode_admin:"Admin Mode",mode_citizen:"Citizen Mode",admin_bar:"ADMIN MODE (demo, no password) — changes are saved in this browser's localStorage.",
+nav_home:"Home",nav_layanan:"Services",nav_lacak:"Track Application",nav_antrian:"Online Queue",nav_berita:"News",nav_transparansi:"Transparency",nav_ppid:"PPID",nav_faq:"FAQ",nav_admin:"Admin",
+hero_h:"All Arunika City public services, in one portal.",hero_p:"Apply for ID cards, family cards, certificates and permits, check vehicle tax and social aid, book a queue number, and track your application — without hours of waiting at the office.",
+hero_ph:"Search services… e.g. ID card, passport, tax",hero_btn:"Search Services",
+qs_services:"Online services",qs_apps:"Applications recorded",qs_done:"Completed",qs_satis:"Satisfaction index",
+home_services:"Service Catalog",home_services_sub:"12 civil, licensing, tax & social services",
+home_news:"News & Announcements",home_news_sub:"Official information from Arunika City Government (fictional)",
+home_apbd:"2026 Budget (APBD) Transparency",home_apbd_sub:"Spending realization by sector — simulated data",
+home_sched:"Mobile Service Schedule",home_sched_sub:"Our service van visits your neighborhood",
+home_stats:"Service Statistics",home_stats_sub:"Portal performance summary (simulated)",
+crumb_home:"Home",detail:"View Details",apply_now:"Apply Now",free:"Free",days:"working days",
+req:"Requirements",fee:"Fee",est:"Estimated completion",flow:"Application flow",agency:"Implementing agency",
+form_title:"Online Application Form",f_name:"Full name",f_nik:"NIK / National ID (16 digits)",f_phone:"Mobile / WhatsApp number",f_email:"Email",f_addr:"Residential address",f_notes:"Additional notes",f_submit:"Submit Application",
+f_name_ph:"As printed on ID card",f_notes_ph:"Describe your needs (optional)",
+success_title:"Application received successfully!",success_p:"Save the following registration number to track your application status:",track_now:"Track Status",back_catalog:"Back to Catalog",
+track_title:"Track Application Status",track_p:"Enter the registration number (format LP-2026-XXXXXX) you received when applying.",
+track_ph:"LP-2026-000001",track_btn:"Track",track_notfound:"Registration number not found. Please check your number again.",
+track_applicant:"Applicant",track_service:"Service",track_date:"Submission date",track_note:"Officer note",
+st_diterima:"Received",st_verifikasi:"Document verification",st_proses:"In process",st_selesai:"Completed",st_ditolak:"Rejected / needs correction",
+st_diterima_d:"Your application entered the system and awaits verification.",st_verifikasi_d:"An officer is checking your document completeness.",st_proses_d:"Your document is being issued / processed by the agency.",st_selesai_d:"Your document is ready for pickup / service completed.",st_ditolak_d:"Your application needs correction; see the officer note.",
+queue_title:"Online Queue",queue_p:"Choose a service, date, and time slot. Each slot has limited capacity — your queue number is issued instantly.",
+q_service:"Service / counter",q_date:"Visit date",q_slot:"Time slot",q_name:"Visitor name",q_book:"Get Queue Number",
+q_left:"left",q_full:"Full",q_success:"Your queue number:",q_show:"Show this number at the counter during your time slot.",
+sched_day:"Day",sched_place:"Location",sched_time:"Time",sched_svc:"Services",
+news_read:"Read more",news_back:"← Back to news",news_date:"Published",
+apbd_total:"Total 2026 Budget (simulated)",apbd_real:"Realization",apbd_note:"Fictional data for a portfolio demo. Percentages show realization against each sector's ceiling.",
+ppid_title:"PPID — Public Information Request",ppid_p:"Under the Public Information Disclosure Act, every citizen may request public information. Complete the form below (simulation).",
+ppid_info:"Information requested",ppid_purpose:"Purpose of use",ppid_submit:"Submit PPID Request",ppid_ok:"Information request received. Your PPID registration number:",
+faq_title:"Frequently Asked Questions",
+tax_title:"Vehicle Tax Check & Pay (Simulation)",tax_plate:"License plate (e.g. B 1234 ABC)",tax_check:"Check Bill",tax_owner:"Owner",tax_vehicle:"Vehicle",tax_due:"Due date",tax_amount:"Total bill",tax_pay:"Pay Now (Simulation)",tax_paid:"Payment successful! Simulated payment receipt:",tax_notfound:"Vehicle data not found. Try sample plates: B 1234 ABC, D 5678 XY, or F 9012 ZZ.",
+bansos_title:"Check & Register for Social Aid",bansos_check:"Check Recipient Status",bansos_result_yes:"Registered as an Arunika City social aid recipient.",bansos_result_no:"Not yet registered as a recipient. You can register using the application form below.",
+bansos_prog:"Program",bansos_period:"Distribution period",
+admin_title:"Admin Panel",admin_p:"Change application statuses and manage news. Demo mode without a password.",
+admin_apps:"Incoming applications",admin_news:"Manage news",admin_status:"Status",admin_note:"Note for the citizen",admin_save:"Save",admin_saved:"Changes saved.",
+admin_add_news:"Add news",admin_news_title:"News title",admin_news_cat:"Category",admin_news_body:"News content",admin_publish:"Publish",admin_delete:"Delete",
+admin_no_apps:"No applications yet.",reset:"Reset demo data",reset_done:"Demo data has been reset.",
+contact_title:"Contact & Office Address",contact_p:"Arunika City Public Service Mall (fictional), Jl. Merdeka Raya No. 1, Arunika. Monday–Friday 08.00–15.00 WIB. Call center 1500-000 (simulation).",
+foot_about:"One-door public service portal of the Arunika City Government — an e-government portfolio demo with localStorage simulation.",
+foot_services:"Popular Services",foot_links:"Links",foot_contact:"Contact",copy:"© 2026 Arunika City Government (fictional) — LayananPublik portfolio demo.",
+err_fill:"Please complete your name, 16-digit NIK, and mobile number.",err_queue:"Please choose a date, time slot, and enter your name first.",err_ppid:"Please complete your name, email, and the requested information.",
+search_none:"No services match your search.",all_services:"All Services",sidebar:"Service List",
+stat_by_status:"Applications by status",stat_by_service:"Most popular services",stat_total:"Total applications",stat_queue:"Queue numbers issued",stat_ppid:"PPID requests",stat_tax:"Tax paid (simulated)",
+cat_all:"All",view_all:"View all →"}
+};
+
+/* ============ Data: 12 layanan ============ */
+const B=(id,en)=>({id,en});
+const SERVICES=[
+{id:"ktp",ico:"🪪",name:B("KTP-el (Kartu Tanda Penduduk)","ID Card (KTP-el)"),cat:B("Kependudukan","Civil Registry"),agency:B("Disdukcapil Kota Arunika","Arunika Civil Registry Office"),
+ desc:B("Perekaman dan penerbitan KTP elektronik bagi warga berusia 17 tahun atau sudah menikah, termasuk penggantian rusak/hilang.","Recording and issuance of electronic ID cards for residents aged 17 or married, including damaged/lost replacements."),
+ req:[B("Kartu Keluarga (KK) asli","Original Family Card"),B("Surat pengantar RT/RW","Neighborhood (RT/RW) cover letter"),B("KTP lama (untuk penggantian) atau surat keterangan hilang dari kepolisian","Old ID card (for replacement) or police loss report")],
+ fee:B("Gratis","Free"),est:5,flow:[B("Isi formulir pengajuan online","Complete the online application form"),B("Verifikasi berkas oleh petugas Disdukcapil","Document verification by registry officers"),B("Perekaman foto, sidik jari, dan iris di kecamatan","Photo, fingerprint, and iris recording at the district office"),B("KTP-el dicetak dan siap diambil / dikirim","ID card printed and ready for pickup / delivery")]},
+{id:"kk",ico:"👨‍👩‍👧",name:B("Kartu Keluarga (KK)","Family Card (KK)"),cat:B("Kependudukan","Civil Registry"),agency:B("Disdukcapil Kota Arunika","Arunika Civil Registry Office"),
+ desc:B("Pembuatan KK baru, penambahan anggota keluarga (kelahiran/perkawinan), dan perubahan data keluarga.","New family cards, adding family members (birth/marriage), and family data changes."),
+ req:[B("KK lama (untuk perubahan data)","Old Family Card (for data changes)"),B("Buku nikah / akta perkawinan","Marriage book / certificate"),B("Surat keterangan lahir dari RS/bidan (untuk bayi)","Birth letter from hospital/midwife (for newborns)"),B("KTP-el kepala keluarga","Head of family's ID card")],
+ fee:B("Gratis","Free"),est:5,flow:[B("Isi formulir pengajuan online","Complete the online application form"),B("Unggah / serahkan berkas pendukung","Upload / submit supporting documents"),B("Verifikasi dan pemutakhiran database kependudukan","Verification and population database update"),B("KK baru diterbitkan (barcode elektronik)","New Family Card issued (electronic barcode)")]},
+{id:"akta",ico:"📜",name:B("Akta Kelahiran","Birth Certificate"),cat:B("Kependudukan","Civil Registry"),agency:B("Disdukcapil Kota Arunika","Arunika Civil Registry Office"),
+ desc:B("Penerbitan akta kelahiran anak sebagai dokumen dasar identitas, pendidikan, dan paspor.","Issuance of a child's birth certificate as a foundational document for identity, education, and passports."),
+ req:[B("Surat Keterangan Lahir (SKL) dari RS/puskesmas/bidan","Birth letter from hospital/clinic/midwife"),B("KK dan KTP-el kedua orang tua","Family Card and both parents' ID cards"),B("Buku nikah / akta perkawinan orang tua","Parents' marriage book / certificate")],
+ fee:B("Gratis","Free"),est:3,flow:[B("Isi formulir pengajuan online","Complete the online application form"),B("Verifikasi SKL dan data orang tua","Verification of birth letter and parent data"),B("Akta diterbitkan dan nama anak masuk KK","Certificate issued and child added to Family Card")]},
+{id:"sim",ico:"🚗",name:B("SIM (Surat Izin Mengemudi)","Driving License (SIM)"),cat:B("Lalu Lintas","Traffic"),agency:B("Satlantas Polres Arunika","Arunika Police Traffic Unit"),
+ desc:B("Permohonan SIM A/C baru dan perpanjangan. Ujian teori & praktik dilakukan di Satpas.","New and renewal applications for class A/C driving licenses. Theory & practical tests at the licensing office."),
+ req:[B("KTP-el asli dan fotokopi","Original ID card and copy"),B("Surat keterangan sehat dari dokter","Medical certificate"),B("SIM lama (untuk perpanjangan)","Old license (for renewal)"),B("Lulus ujian teori dan praktik (SIM baru)","Pass theory and practical tests (new license)")],
+ fee:B("Rp100.000 (SIM C) / Rp120.000 (SIM A) — PNBP simulasi","IDR 100,000 (class C) / 120,000 (class A) — simulated fee"),est:1,flow:[B("Daftar online dan pilih jadwal ujian","Register online and pick a test schedule"),B("Pemeriksaan kesehatan dan psikologi","Health and psychology checks"),B("Ujian teori dan praktik (SIM baru)","Theory and practical tests (new license)"),B("Foto dan SIM diterbitkan di hari yang sama","Photo taken and license issued the same day")]},
+{id:"paspor",ico:"🛂",name:B("Paspor","Passport"),cat:B("Keimigrasian","Immigration"),agency:B("Kantor Imigrasi Kelas I Arunika","Arunika Immigration Office"),
+ desc:B("Permohonan paspor baru dan penggantian. Wawancara dan foto dilakukan di Kantor Imigrasi.","New passport applications and replacements. Interview and photo at the Immigration Office."),
+ req:[B("KTP-el dan KK asli","Original ID card and Family Card"),B("Akta kelahiran / ijazah / buku nikah","Birth certificate / diploma / marriage book"),B("Paspor lama (untuk penggantian)","Old passport (for replacement)")],
+ fee:B("Rp350.000 (48 hal.) — PNBP simulasi","IDR 350,000 (48 pages) — simulated fee"),est:4,flow:[B("Daftar online dan bayar PNBP","Register online and pay the fee"),B("Datang sesuai jadwal: wawancara dan foto","Attend on schedule: interview and photo"),B("Paspor selesai 3–4 hari kerja setelah wawancara","Passport ready 3–4 working days after interview")]},
+{id:"npwp",ico:"🧾",name:B("NPWP","Tax ID (NPWP)"),cat:B("Perpajakan","Taxation"),agency:B("KPP Pratama Arunika","Arunika Tax Office"),
+ desc:B("Pendaftaran Nomor Pokok Wajib Pajak bagi orang pribadi yang memiliki penghasilan.","Registration of a Taxpayer Identification Number for individuals with income."),
+ req:[B("KTP-el dan KK","ID card and Family Card"),B("Surat keterangan kerja / usaha (bila ada)","Employment / business letter (if any)")],
+ fee:B("Gratis","Free"),est:1,flow:[B("Isi formulir pendaftaran online","Complete the online registration form"),B("Verifikasi data kependudukan","Civil data verification"),B("NPWP elektronik dikirim ke email","Electronic tax ID sent by email")]},
+{id:"bpjs",ico:"🏥",name:B("BPJS Kesehatan","BPJS Health Insurance"),cat:B("Kesehatan","Health"),agency:B("BPJS Kesehatan Cabang Arunika","Arunika BPJS Health Branch"),
+ desc:B("Pendaftaran peserta Jaminan Kesehatan Nasional, perubahan kelas rawat, dan penambahan anggota keluarga.","National Health Insurance registration, ward class changes, and adding family members."),
+ req:[B("KTP-el dan KK","ID card and Family Card"),B("Buku tabungan / rekening autodebet","Bank account for auto-debit"),B("Pas foto (untuk kartu fisik)","Photo (for physical card)")],
+ fee:B("Iuran kelas 1 Rp150.000 / kelas 2 Rp100.000 / kelas 3 Rp35.000 per bulan (simulasi)","Monthly premium class 1 IDR 150,000 / class 2 IDR 100,000 / class 3 IDR 35,000 (simulated)"),est:1,flow:[B("Isi formulir pendaftaran online","Complete the online registration form"),B("Pilih kelas rawat dan fasilitas kesehatan","Choose ward class and health facility"),B("Kartu digital aktif setelah iuran pertama","Digital card active after first premium")]},
+{id:"nib",ico:"🏪",name:B("NIB (Nomor Induk Berusaha)","Business ID (NIB)"),cat:B("Perizinan Usaha","Business Licensing"),agency:B("DPMPTSP Kota Arunika","Arunika Investment & Licensing Office"),
+ desc:B("Perizinan berusaha berbasis risiko melalui OSS untuk UMKM dan perusahaan di Kota Arunika.","Risk-based business licensing via OSS for MSMEs and companies in Arunika City."),
+ req:[B("KTP-el dan NPWP penanggung jawab","ID card and tax ID of the person in charge"),B("Data usaha: nama, alamat, KBLI, modal","Business data: name, address, business code, capital"),B("Akta pendirian (untuk badan usaha)","Deed of establishment (for legal entities)")],
+ fee:B("Gratis (usaha mikro-kecil)","Free (micro-small businesses)"),est:1,flow:[B("Isi data usaha pada formulir online","Enter business data in the online form"),B("Sistem memvalidasi KBLI dan tingkat risiko","System validates business code and risk level"),B("NIB terbit otomatis untuk risiko rendah","Business ID auto-issued for low risk")]},
+{id:"pbg",ico:"🏗️",name:B("PBG (Persetujuan Bangunan Gedung)","Building Approval (PBG)"),cat:B("Perizinan","Licensing"),agency:B("DPMPTSP & Dinas PUPR Arunika","Arunika Licensing & Public Works Offices"),
+ desc:B("Persetujuan mendirikan/mengubah bangunan gedung, pengganti IMB, melalui sistem SIMBG.","Approval to construct/alter buildings, replacing the former IMB permit, via the SIMBG system."),
+ req:[B("Sertifikat tanah / bukti kepemilikan lahan","Land certificate / proof of land ownership"),B("Gambar teknis arsitektur dan struktur","Architectural and structural technical drawings"),B("Persetujuan tetangga (untuk bangunan tertentu)","Neighbor consent (for certain buildings)"),B("KTP-el dan NPWP pemohon","Applicant's ID card and tax ID")],
+ fee:B("Retribusi sesuai luas & fungsi bangunan (simulasi)","Levy based on building area & function (simulated)"),est:14,flow:[B("Konsultasi dan pengajuan dokumen teknis","Consultation and technical document submission"),B("Pemeriksaan oleh tim profesi ahli","Review by a professional expert team"),B("Pembayaran retribusi","Levy payment"),B("PBG diterbitkan","Building approval issued")]},
+{id:"pajak",ico:"💳",name:B("Pajak Kendaraan Bermotor","Motor Vehicle Tax"),cat:B("Perpajakan","Taxation"),agency:B("Samsat Kota Arunika","Arunika Samsat Office"),
+ desc:B("Cek tagihan dan bayar pajak kendaraan tahunan secara online (simulasi), tanpa antre di Samsat.","Check and pay your annual vehicle tax online (simulation), without queuing at Samsat."),
+ req:[B("Nomor polisi kendaraan","Vehicle license plate number"),B("NIK pemilik sesuai STNK","Owner's national ID as on the registration")],
+ fee:B("Sesuai NJKB kendaraan (simulasi)","Based on vehicle value (simulated)"),est:1,flow:[B("Masukkan nomor polisi untuk cek tagihan","Enter the plate number to check the bill"),B("Periksa rincian PKB dan SWDKLLJ","Review tax and insurance components"),B("Bayar dan simpan bukti bayar elektronik","Pay and save the electronic receipt")]},
+{id:"bansos",ico:"🤝",name:B("Bantuan Sosial (Bansos)","Social Aid (Bansos)"),cat:B("Sosial","Social"),agency:B("Dinas Sosial Kota Arunika","Arunika Social Affairs Office"),
+ desc:B("Cek status penerima dan daftar usulan bantuan sosial: PKH, BPNT, dan bantuan daerah Arunika Sejahtera.","Check recipient status and register for social aid proposals: PKH, BPNT, and the Arunika Sejahtera regional aid."),
+ req:[B("KTP-el dan KK","ID card and Family Card"),B("Surat keterangan tidak mampu dari kelurahan (untuk usulan baru)","Certificate of need from the village office (for new proposals)")],
+ fee:B("Gratis","Free"),est:30,flow:[B("Cek status dengan NIK","Check status with your national ID"),B("Ajukan usulan melalui formulir / kelurahan","Submit a proposal via the form / village office"),B("Verifikasi dan validasi DTKS oleh pendamping","DTKS verification by social facilitators"),B("Penyaluran melalui bank / agen penyalur","Disbursement via bank / distribution agents")]},
+{id:"pengaduan",ico:"📣",name:B("Pengaduan Masyarakat","Public Complaints"),cat:B("Pengaduan","Complaints"),agency:B("Diskominfo Kota Arunika","Arunika Communication & IT Office"),
+ desc:B("Sampaikan pengaduan layanan publik: jalan rusak, lampu jalan mati, sampah, dan lainnya. Terhubung ke SP4N-LAPOR! (simulasi).","Report public service issues: damaged roads, broken street lights, waste, and more. Connected to SP4N-LAPOR! (simulation)."),
+ req:[B("Identitas pelapor (dapat anonim untuk laporan tertentu)","Reporter identity (anonymous allowed for certain reports)"),B("Lokasi kejadian dan foto pendukung bila ada","Incident location and supporting photos if any")],
+ fee:B("Gratis","Free"),est:5,flow:[B("Tulis laporan melalui formulir online","Write your report via the online form"),B("Laporan diteruskan ke OPD terkait","Report forwarded to the relevant agency"),B("Tindak lanjut dan balasan melalui portal","Follow-up and reply via the portal")]}
+];
+const SCHEDULE=[
+{day:B("Senin","Monday"),place:B("Kelurahan Arunika Tengah — Balai Warga RW 05","Central Arunika Village — RW 05 Hall"),time:"08.00–12.00",svc:"KTP-el, KK, Akta"},
+{day:B("Selasa","Tuesday"),place:B("Pasar Sentral Arunika — Area Parkir Timur","Arunika Central Market — East Parking"),time:"08.00–12.00",svc:"NIB, NPWP, BPJS"},
+{day:B("Rabu","Wednesday"),place:B("Kelurahan Pesisir — Kantor Kelurahan","Coastal Village — Village Office"),time:"09.00–13.00",svc:"KTP-el, KK, Bansos"},
+{day:B("Kamis","Thursday"),place:B("Kampus Universitas Arunika — Gedung Rektorat","Arunika University — Rectorate Building"),time:"09.00–14.00",svc:"KTP-el, SIM, Paspor (info)"},
+{day:B("Jumat","Friday"),place:B("Alun-Alun Arunika — Sisi Barat","Arunika Town Square — West Side"),time:"08.00–11.00",svc:"Semua layanan (info & pengajuan)"},
+{day:B("Sabtu","Saturday"),place:B("Mal Pelayanan Publik — Layanan Akhir Pekan","Public Service Mall — Weekend Service"),time:"09.00–13.00",svc:"KTP-el, KK, Pajak Kendaraan"}];
+const APBD=[
+{name:B("Pendidikan","Education"),pagu:412,real:78},{name:B("Kesehatan","Health"),pagu:358,real:82},
+{name:B("Infrastruktur & PUPR","Infrastructure & Public Works"),pagu:521,real:64},{name:B("Perlindungan Sosial","Social Protection"),pagu:196,real:88},
+{name:B("Ketenteraman & Ketertiban","Public Order"),pagu:118,real:71},{name:B("Lingkungan Hidup","Environment"),pagu:94,real:59},
+{name:B("Administrasi Pemerintahan","Government Administration"),pagu:247,real:73}];
+const FAQ=[
+{q:B("Apakah layanan di portal ini benar-benar resmi?","Are the services on this portal actually official?"),a:B("Tidak. Ini demo portofolio: Kota Arunika fiktif dan seluruh data hanya simulasi di peramban Anda (localStorage). Untuk layanan nyata, kunjungi situs resmi instansi terkait (mis. dukcapil, imigrasi, atau samsat daerah Anda).","No. This is a portfolio demo: Arunika City is fictional and all data is simulated in your browser (localStorage). For real services, visit the official agency websites (e.g. civil registry, immigration, or your regional Samsat).")},
+{q:B("Bagaimana cara melacak permohonan saya?","How do I track my application?"),a:B("Setelah mengajukan, Anda menerima nomor registrasi LP-2026-XXXXXX. Masukkan nomor itu di menu Lacak Permohonan untuk melihat garis waktu statusnya.","After applying, you receive a registration number LP-2026-XXXXXX. Enter it in the Track Application menu to see its status timeline.")},
+{q:B("Berapa lama KTP-el selesai?","How long does an ID card take?"),a:B("Estimasi demo ini 5 hari kerja sejak perekaman. KTP-el dan dokumen kependudukan dasar tidak dipungut biaya.","This demo estimates 5 working days from recording. ID cards and basic civil documents are free of charge.")},
+{q:B("Apakah antrian online menjamin saya langsung dilayani?","Does the online queue guarantee immediate service?"),a:B("Nomor antrian menjamin slot waktu Anda di loket. Datanglah 15 menit sebelum slot dan tunjukkan nomor antrian kepada petugas.","Your queue number secures your counter time slot. Arrive 15 minutes early and show the number to the officer.")},
+{q:B("Data saya disimpan di mana?","Where is my data stored?"),a:B("Hanya di localStorage peramban ini. Tidak ada server, tidak ada data yang dikirim ke mana pun. Gunakan tombol Reset data demo di panel Admin / footer untuk menghapusnya.","Only in this browser's localStorage. There is no server and nothing is sent anywhere. Use the Reset demo data button in the Admin panel / footer to erase it.")},
+{q:B("Bagaimana mengajukan permohonan informasi publik (PPID)?","How do I submit a public information request (PPID)?"),a:B("Buka menu PPID, isi formulir permohonan informasi, dan simpan nomor registrasinya. Dalam demo ini permohonan hanya tercatat lokal.","Open the PPID menu, complete the information request form, and save its registration number. In this demo the request is only recorded locally.")}];
+const TAXDB={
+"B1234ABC":{owner:"Budi Santoso (fiktif)",vehicle:"Toyota Avanza 1.5 G (2021)",pkb:2450000,swdkllj:143000,due:"2026-08-14"},
+"D5678XY":{owner:"Sari Wulandari (fiktif)",vehicle:"Honda Vario 160 (2023)",pkb:385000,swdkllj:35000,due:"2026-09-02"},
+"F9012ZZ":{owner:"Andi Pratama (fiktif)",vehicle:"Mitsubishi Pajero Sport (2020)",pkb:6850000,swdkllj:143000,due:"2026-07-21"}};
+const BANSOSDB={"3201234567890001":{prog:"PKH + BPNT",period:"Triwulan III 2026"},"3201234567890002":{prog:"Arunika Sejahtera",period:"Triwulan III 2026"}};
+function seedNews(){return[
+{id:"n1",ico:"🏛️",cat:B("Pemerintahan","Government"),date:"2026-12-15",title:B("Mal Pelayanan Publik Arunika Resmi Beroperasi Penuh","Arunika Public Service Mall Now Fully Operational"),body:B("Mal Pelayanan Publik (MPP) Kota Arunika kini melayani 12 layanan dalam satu gedung, termasuk Disdukcapil, DPMPTSP, Samsat, dan BPJS. Jam layanan Senin–Jumat pukul 08.00–15.00 WIB, ditambah layanan akhir pekan Sabtu pukul 09.00–13.00. Warga dianjurkan mengambil antrian online melalui portal LayananPublik agar tidak menunggu lama.\n\nWali Kota Arunika (fiktif) menyampaikan bahwa integrasi layanan ini memangkas rata-rata waktu tunggu warga dari dua jam menjadi di bawah 30 menit.","The Arunika Public Service Mall (MPP) now hosts 12 services under one roof, including civil registry, licensing, Samsat, and BPJS. Hours are Monday–Friday 08.00–15.00 WIB, plus Saturday weekend service 09.00–13.00. Residents are encouraged to book an online queue via the LayananPublik portal to avoid long waits.\n\nThe (fictional) Mayor of Arunika said the integration cuts average waiting time from two hours to under 30 minutes.")},
+{id:"n2",ico:"🪪",cat:B("Kependudukan","Civil Registry"),date:"2026-12-10",title:B("Perekaman KTP-el Keliling untuk Siswa SMA/SMK","Mobile ID Card Recording for High School Students"),body:B("Disdukcapil Kota Arunika menggelar perekaman KTP-el keliling ke 24 SMA/SMK selama Desember 2026 bagi siswa yang berusia 17 tahun. Siswa cukup membawa KK dan surat pengantar sekolah.\n\nHasil perekaman dapat dilacak melalui menu Lacak Permohonan dengan nomor registrasi yang diberikan petugas.","The Arunika Civil Registry is running mobile ID card recording at 24 high schools throughout December 2026 for students turning 17. Students only need their Family Card and a school cover letter.\n\nRecording results can be tracked via the Track Application menu using the registration number given by officers.")},
+{id:"n3",ico:"💳",cat:B("Perpajakan","Taxation"),date:"2026-12-05",title:B("Program Pemutihan Denda Pajak Kendaraan hingga Akhir Tahun","Vehicle Tax Penalty Waiver Program Until Year End"),body:B("Pemerintah Kota Arunika bersama Samsat memberikan pemutihan denda pajak kendaraan bermotor hingga 31 Desember 2026 (simulasi). Wajib pajak cukup membayar pokok PKB dan SWDKLLJ.\n\nCek tagihan Anda melalui menu Pajak Kendaraan di portal ini sebelum datang ke Samsat.","The Arunika City Government with Samsat is waiving motor vehicle tax penalties until 31 December 2026 (simulation). Taxpayers only pay the principal tax and insurance.\n\nCheck your bill via the Vehicle Tax menu on this portal before visiting Samsat.")},
+{id:"n4",ico:"🤝",cat:B("Sosial","Social"),date:"2026-11-28",title:B("Penyaluran Bansos Triwulan III Capai 96 Persen","Q3 Social Aid Distribution Reaches 96 Percent"),body:B("Dinas Sosial Kota Arunika melaporkan penyaluran bantuan sosial triwulan III 2026 telah mencapai 96 persen dari 18.420 keluarga penerima manfaat. Sisa penyaluran ditargetkan selesai sebelum akhir Desember.\n\nWarga dapat memeriksa status penerima melalui menu Bantuan Sosial dengan memasukkan NIK.","The Arunika Social Affairs Office reports Q3 2026 social aid distribution has reached 96 percent of 18,420 beneficiary families. The remainder is targeted for completion before end of December.\n\nResidents can check recipient status via the Social Aid menu by entering their national ID.")}]}
+function seedState(){return{
+ seq:1007,qseq:41,ppidSeq:12,
+ apps:[
+  {no:"LP-2026-001001",svc:"ktp",name:"Dewi Lestari (fiktif)",nik:"3201234567890003",phone:"081200000003",email:"dewi@example.id",addr:"Jl. Kenanga 3, Arunika",notes:"",status:"selesai",note:"KTP-el siap diambil di loket 2 MPP.",date:"2026-12-08"},
+  {no:"LP-2026-001002",svc:"kk",name:"Rudi Hartono (fiktif)",nik:"3201234567890004",phone:"081200000004",email:"rudi@example.id",addr:"Jl. Melati 8, Arunika",notes:"Penambahan anggota keluarga bayi",status:"proses",note:"",date:"2026-12-14"},
+  {no:"LP-2026-001003",svc:"nib",name:"Maya Putri (fiktif)",nik:"3201234567890005",phone:"081200000005",email:"maya@example.id",addr:"Jl. Anggrek 21, Arunika",notes:"Usaha kuliner rumahan",status:"verifikasi",note:"",date:"2026-12-16"},
+  {no:"LP-2026-001004",svc:"pengaduan",name:"Joko Prasetyo (fiktif)",nik:"3201234567890006",phone:"081200000006",email:"joko@example.id",addr:"Jl. Cendana 5, Arunika",notes:"Lampu jalan mati di Jl. Cendana",status:"diterima",note:"",date:"2026-12-18"}],
+ queue:[{no:"A-038",svc:"ktp",date:"2026-12-21",slot:"08.00–09.00",name:"Warga Contoh"},{no:"A-039",svc:"kk",date:"2026-12-21",slot:"08.00–09.00",name:"Warga Contoh 2"},{no:"A-040",svc:"ktp",date:"2026-12-21",slot:"09.00–10.00",name:"Warga Contoh 3"}],
+ news:seedNews(),ppid:[],taxPaid:[]}}
+
+/* ============ State ============ */
+const KEY="layananpublik_v1";
+let lang=localStorage.getItem(KEY+"_lang")||"id";
+let fontPx=parseInt(localStorage.getItem(KEY+"_fs")||"16",10);
+let admin=false,view="home",viewArg=null,searchQ="",selSlot=null;
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||seedState()}catch(e){S=seedState()}
+if(!S.apps||!S.news)S=seedState();
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.id[k]||k}
+function L(o){return o?(o[lang]||o.id):""}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function svc(id){return SERVICES.find(s=>s.id===id)}
+function rp(n){return "Rp"+Number(n).toLocaleString(lang==="id"?"id-ID":"en-US")}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),3200)}
+const STATUSES=["diterima","verifikasi","proses","selesai","ditolak"];
+function badge(st){return '<span class="badge b-'+st+'">'+t("st_"+st)+"</span>"}
+function today(){return new Date().toISOString().slice(0,10)}
+/* ============ Chrome (header/nav/footer) ============ */
+const NAV=[["home","nav_home"],["layanan","nav_layanan"],["lacak","nav_lacak"],["antrian","nav_antrian"],["berita","nav_berita"],["transparansi","nav_transparansi"],["ppid","nav_ppid"],["faq","nav_faq"]];
+function renderChrome(){
+ document.documentElement.lang=lang;
+ document.getElementById("disclaimer").textContent=t("disclaimer");
+ document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+ document.getElementById("headerSearchInput").placeholder=t("hero_ph");
+ document.getElementById("langID").classList.toggle("on",lang==="id");
+ document.getElementById("langEN").classList.toggle("on",lang==="en");
+ document.getElementById("modeBtn").textContent=admin?t("mode_citizen"):t("mode_admin");
+ const ab=document.getElementById("adminBar");ab.textContent=t("admin_bar");ab.classList.toggle("hidden",!admin);
+ const nav=NAV.concat(admin?[["admin","nav_admin"]]:[]);
+ document.getElementById("mainNav").innerHTML=nav.map(n=>'<button data-nav="'+n[0]+'" class="'+(view===n[0]||(n[0]==="layanan"&&view==="detail")?"on":"")+'">'+t(n[1])+"</button>").join("");
+ document.getElementById("footerCols").innerHTML=
+  '<div><h4>LayananPublik — '+t("inst_small")+"</h4><p>"+t("foot_about")+"</p><p style='margin-top:10px'>Jl. Merdeka Raya No. 1, Arunika<br>Call center 1500-000 (simulasi)<br>layanan@arunika.example.id</p></div>"+
+  "<div><h4>"+t("foot_services")+"</h4>"+SERVICES.slice(0,6).map(s=>'<a href="#" data-svc="'+s.id+'">'+L(s.name)+"</a>").join("")+"</div>"+
+  "<div><h4>"+t("foot_links")+'</h4><a href="#" data-nav="lacak">'+t("nav_lacak")+'</a><a href="#" data-nav="antrian">'+t("nav_antrian")+'</a><a href="#" data-nav="transparansi">'+t("nav_transparansi")+'</a><a href="#" data-nav="ppid">PPID</a><a href="#" data-nav="faq">FAQ</a><a href="https://github.com/zicomarchellinos/layananpublik-egovernment-platform" target="_blank" rel="noopener">GitHub Repo</a><a href="https://zmsg.my.id/" target="_blank" rel="noopener">zmsg.my.id</a></div>'+
+  "<div><h4>"+t("foot_contact")+"</h4><p>"+t("contact_p")+'</p><p style="margin-top:12px"><button class="btn ghost sm" id="resetBtn">'+t("reset")+"</button></p></div>";
+ document.getElementById("copyText").textContent=t("copy");
+ const rb=document.getElementById("resetBtn");if(rb)rb.onclick=resetData;
+}
+function resetData(){S=seedState();save();toast(t("reset_done"));render()}
+function crumb(label){return '<div class="crumb"><a href="#" data-nav="home">'+t("crumb_home")+"</a> &rsaquo; <b>"+esc(label)+"</b></div>"}
+function secHead(h,sub){return '<div class="sec-head"><h2>'+h+"</h2><span>"+sub+"</span></div>"}
+function svcCard(s){return '<article class="card"><div class="ico">'+s.ico+"</div><h3>"+L(s.name)+"</h3><p>"+L(s.desc)+'</p><div class="meta"><span class="tag">'+L(s.cat)+'</span><span class="tag '+(s.fee.id==="Gratis"?"free":"")+'">'+L(s.fee).split("—")[0].split("(")[0].trim()+'</span><span class="tag">±'+s.est+" "+t("days")+'</span></div><button class="btn" data-svc="'+s.id+'">'+t("detail")+" →</button></article>"}
+/* ============ Views ============ */
+function vHome(){
+ const done=S.apps.filter(a=>a.status==="selesai").length;
+ const filtered=searchQ?SERVICES.filter(s=>(L(s.name)+" "+L(s.desc)+" "+L(s.cat)).toLowerCase().includes(searchQ.toLowerCase())):SERVICES;
+ let h='<div class="hero" style="margin:0 -18px;padding-left:18px;padding-right:18px"><h2>'+t("hero_h")+"</h2><p>"+t("hero_p")+'</p>'+
+  '<form class="herosearch" id="heroSearch"><input id="heroSearchInput" type="search" placeholder="'+t("hero_ph")+'" value="'+esc(searchQ)+'"><button type="submit">'+t("hero_btn")+"</button></form>"+
+  '<div class="qstats"><div class="qstat"><b>12</b><span>'+t("qs_services")+'</span></div><div class="qstat"><b>'+(12840+S.apps.length)+'</b><span>'+t("qs_apps")+'</span></div><div class="qstat"><b>'+(11902+done)+'</b><span>'+t("qs_done")+'</span></div><div class="qstat"><b>89,4</b><span>'+t("qs_satis")+"</span></div></div></div>";
+ h+='<section class="block">'+secHead(t("home_services"),t("home_services_sub"))+
+  (filtered.length?'<div class="grid">'+filtered.map(svcCard).join("")+"</div>":'<div class="notice warn">'+t("search_none")+"</div>")+"</section>";
+ h+='<section class="block">'+secHead(t("home_sched"),t("home_sched_sub"))+'<div class="tblwrap"><table><tr><th>'+t("sched_day")+"</th><th>"+t("sched_place")+"</th><th>"+t("sched_time")+"</th><th>"+t("sched_svc")+"</th></tr>"+
+  SCHEDULE.map(r=>"<tr><td><b>"+L(r.day)+"</b></td><td>"+L(r.place)+"</td><td>"+r.time+" WIB</td><td>"+esc(r.svc)+"</td></tr>").join("")+"</table></div></section>";
+ h+='<section class="block">'+secHead(t("home_news"),t("home_news_sub"))+'<div class="grid">'+S.news.slice(0,3).map(newsCard).join("")+'</div><p style="margin-top:14px"><a href="#" data-nav="berita">'+t("view_all")+"</a></p></section>";
+ h+='<section class="block">'+secHead(t("home_apbd"),t("home_apbd_sub"))+apbdHtml()+'<p style="margin-top:10px"><a href="#" data-nav="transparansi">'+t("view_all")+"</a></p></section>";
+ h+='<section class="block">'+secHead(t("home_stats"),t("home_stats_sub"))+statsHtml()+"</section>";
+ return h;
+}
+function newsCard(n){return '<article class="news-card"><div class="news-img">'+(n.ico||"📰")+"<span>"+esc(L(n.cat))+'</span></div><div class="news-body"><small>'+t("news_date")+": "+n.date+"</small><h3>"+esc(L(n.title))+"</h3><p>"+esc(L(n.body).split("\n")[0].slice(0,140))+'…</p><button class="btn ghost sm" data-news="'+n.id+'">'+t("news_read")+"</button></div></article>"}
+function apbdHtml(){
+ const total=APBD.reduce((a,b)=>a+b.pagu,0);
+ return '<div class="panel"><div class="kv" style="margin-top:0"><div><small>'+t("apbd_total")+"</small><b>Rp"+total.toLocaleString("id-ID")+' M</b></div><div><small>'+t("apbd_real")+' (rata-rata)</small><b>'+Math.round(APBD.reduce((a,b)=>a+b.real*b.pagu,0)/total)+'%</b></div><div><small>2026</small><b>Kota Arunika</b></div></div>'+
+ APBD.map((r,i)=>'<div class="bar-row"><span>'+L(r.name)+'</span><div class="bar"><i class="'+(i%2?"gold":"")+'" style="width:'+r.real+'%"></i></div><span><b>'+r.real+"%</b> · Rp"+r.pagu+" M</span></div>").join("")+
+ '<p style="color:var(--mut);font-size:.88em;margin-top:10px">'+t("apbd_note")+"</p></div>";
+}
+function statsHtml(){
+ const byStatus=STATUSES.map(st=>[st,S.apps.filter(a=>a.status===st).length]);
+ const maxS=Math.max(1,...byStatus.map(x=>x[1]));
+ const counts={};S.apps.forEach(a=>counts[a.svc]=(counts[a.svc]||0)+1);
+ const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,4);const maxT=Math.max(1,...top.map(x=>x[1]));
+ const taxTotal=S.taxPaid.reduce((a,b)=>a+b.amount,0);
+ return '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">'+
+  '<div class="panel"><h3 style="margin-top:0">'+t("stat_by_status")+"</h3>"+byStatus.map(x=>'<div class="bar-row" style="grid-template-columns:110px 1fr 34px"><span>'+t("st_"+x[0])+'</span><div class="bar"><i style="width:'+Math.round(x[1]/maxS*100)+'%"></i></div><b>'+x[1]+"</b></div>").join("")+"</div>"+
+  '<div class="panel"><h3 style="margin-top:0">'+t("stat_by_service")+"</h3>"+(top.length?top.map(x=>'<div class="bar-row" style="grid-template-columns:110px 1fr 34px"><span>'+esc(L(svc(x[0]).name).split("(")[0])+'</span><div class="bar"><i class="gold" style="width:'+Math.round(x[1]/maxT*100)+'%"></i></div><b>'+x[1]+"</b></div>").join(""):"—")+"</div>"+
+  '<div class="panel"><h3 style="margin-top:0">'+t("home_stats")+'</h3><p>'+t("stat_total")+": <b>"+S.apps.length+"</b><br>"+t("stat_queue")+": <b>"+S.queue.length+"</b><br>"+t("stat_ppid")+": <b>"+S.ppid.length+"</b><br>"+t("stat_tax")+": <b>"+rp(taxTotal)+"</b></p></div></div>";
+}
+function sidebar(active){return '<aside class="side"><h3>'+t("sidebar")+'</h3><button data-nav="layanan" class="'+(!active?"on":"")+'">'+t("all_services")+"</button>"+
+ SERVICES.map(s=>'<button data-svc="'+s.id+'" class="'+(active===s.id?"on":"")+'">'+s.ico+" "+L(s.name)+"</button>").join("")+"</aside>"}
+function vLayanan(){
+ const filtered=searchQ?SERVICES.filter(s=>(L(s.name)+" "+L(s.desc)+" "+L(s.cat)).toLowerCase().includes(searchQ.toLowerCase())):SERVICES;
+ return crumb(t("nav_layanan"))+'<section class="block">'+secHead(t("home_services"),t("home_services_sub"))+
+ '<div class="layout">'+sidebar(null)+"<div>"+(filtered.length?'<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">'+filtered.map(svcCard).join("")+"</div>":'<div class="notice warn">'+t("search_none")+"</div>")+"</div></div></section>";
+}
+function applyForm(s){
+ return '<h3>'+t("form_title")+'</h3><form id="applyForm" data-service="'+s.id+'"><div class="row">'+
+ '<div class="field"><label>'+t("f_name")+' *</label><input name="name" id="af-name" placeholder="'+t("f_name_ph")+'" required></div>'+
+ '<div class="field"><label>'+t("f_nik")+' *</label><input name="nik" id="af-nik" inputmode="numeric" maxlength="16" placeholder="3201xxxxxxxxxxxx" required></div>'+
+ '<div class="field"><label>'+t("f_phone")+' *</label><input name="phone" id="af-phone" placeholder="08xxxxxxxxxx" required></div>'+
+ '<div class="field"><label>'+t("f_email")+'</label><input name="email" id="af-email" type="email" placeholder="nama@email.id"></div></div>'+
+ '<div class="field"><label>'+t("f_addr")+'</label><input name="addr" id="af-addr"></div>'+
+ '<div class="field"><label>'+t("f_notes")+'</label><textarea name="notes" id="af-notes" rows="3" placeholder="'+t("f_notes_ph")+'"></textarea></div>'+
+ '<button class="btn gold" type="submit" id="af-submit">'+t("f_submit")+"</button></form><div id=\"applyResult\"></div>";
+}
+function vDetail(id){
+ const s=svc(id)||SERVICES[0];
+ let extra="";
+ if(s.id==="pajak")extra='<div class="notice info"><h3 style="margin-top:0">'+t("tax_title")+'</h3><form id="taxForm"><div class="row"><div class="field"><label>'+t("tax_plate")+'</label><input id="taxPlate" placeholder="B 1234 ABC"></div><div class="field"><label>&nbsp;</label><button class="btn" type="submit" id="taxCheckBtn">'+t("tax_check")+'</button></div></div></form><div id="taxResult"></div></div>';
+ if(s.id==="bansos")extra='<div class="notice info"><h3 style="margin-top:0">'+t("bansos_title")+'</h3><form id="bansosForm"><div class="row"><div class="field"><label>'+t("f_nik")+'</label><input id="bansosNik" maxlength="16" placeholder="3201234567890001"></div><div class="field"><label>&nbsp;</label><button class="btn" type="submit" id="bansosCheckBtn">'+t("bansos_check")+'</button></div></div></form><div id="bansosResult"></div></div>';
+ return crumb(L(s.name))+'<section class="block"><div class="layout">'+sidebar(s.id)+
+ '<div class="panel"><div style="font-size:2.2em">'+s.ico+"</div><h2>"+L(s.name)+"</h2><p style='color:var(--mut)'>"+L(s.desc)+"</p>"+
+ '<div class="kv"><div><small>'+t("fee")+"</small><b>"+L(s.fee)+'</b></div><div><small>'+t("est")+"</small><b>±"+s.est+" "+t("days")+'</b></div><div><small>'+t("agency")+"</small><b>"+L(s.agency)+"</b></div></div>"+
+ "<h3>"+t("req")+"</h3><ul>"+s.req.map(r=>"<li>"+L(r)+"</li>").join("")+"</ul>"+
+ "<h3>"+t("flow")+'</h3><ol class="steps">'+s.flow.map(r=>"<li>"+L(r)+"</li>").join("")+"</ol>"+extra+applyForm(s)+"</div></div></section>";
+}
+function timelineHtml(app){
+ const order=["diterima","verifikasi","proses","selesai"];
+ const idx=app.status==="ditolak"?-1:order.indexOf(app.status);
+ let items=order.map((st,i)=>{
+  const cls=app.status==="selesai"?"done":(i<idx?"done":(i===idx?"now":""));
+  return '<li class="'+cls+'"><b>'+t("st_"+st)+"</b><small>"+t("st_"+st+"_d")+"</small></li>"}).join("");
+ if(app.status==="ditolak")items='<li class="now"><b>'+t("st_ditolak")+"</b><small>"+t("st_ditolak_d")+"</small></li>"+items;
+ return '<ul class="timeline">'+items+"</ul>";
+}
+function trackResultHtml(app){
+ return '<div class="panel" style="margin-top:18px"><div class="bigcode">'+app.no+"</div>"+
+ '<p>'+t("track_service")+": <b>"+L(svc(app.svc).name)+"</b> · "+t("track_applicant")+": <b>"+esc(app.name)+"</b> · "+t("track_date")+": "+app.date+" · "+badge(app.status)+"</p>"+
+ (app.note?'<div class="notice warn"><b>'+t("track_note")+":</b> "+esc(app.note)+"</div>":"")+timelineHtml(app)+"</div>";
+}
+function vLacak(){
+ return crumb(t("nav_lacak"))+'<section class="block"><div class="panel" style="max-width:760px;margin:0 auto"><h2>'+t("track_title")+"</h2><p style='color:var(--mut)'>"+t("track_p")+'</p>'+
+ '<form id="trackForm" style="margin-top:16px"><div class="herosearch" style="max-width:none"><input id="trackInput" placeholder="'+t("track_ph")+'" style="border:1.5px solid var(--blue);text-transform:uppercase"><button type="submit" id="trackBtn" style="background:var(--blue);color:#fff">'+t("track_btn")+'</button></div></form><div id="trackResult"></div>'+
+ '<div class="notice info" style="margin-top:16px">Demo: LP-2026-001001 · LP-2026-001002 · LP-2026-001003</div></div></section>';
+}
+const SLOTS=["08.00–09.00","09.00–10.00","10.00–11.00","11.00–12.00","13.00–14.00","14.00–15.00"];
+const SLOT_CAP=20;
+function slotTaken(date,slot,svcId){return S.queue.filter(q=>q.date===date&&q.slot===slot&&q.svc===svcId).length + ((date.charCodeAt(9)+slot.charCodeAt(0)+svcId.length)%9)}
+function vAntrian(){
+ const d=today();
+ return crumb(t("nav_antrian"))+'<section class="block"><div class="panel" style="max-width:820px;margin:0 auto"><h2>'+t("queue_title")+"</h2><p style='color:var(--mut)'>"+t("queue_p")+'</p>'+
+ '<form id="queueForm" style="margin-top:16px"><div class="row">'+
+ '<div class="field"><label>'+t("q_service")+'</label><select id="qSvc">'+SERVICES.map(s=>'<option value="'+s.id+'">'+L(s.name)+"</option>").join("")+"</select></div>"+
+ '<div class="field"><label>'+t("q_date")+'</label><input type="date" id="qDate" value="'+d+'" min="'+d+'"></div></div>'+
+ '<div class="field"><label>'+t("q_slot")+'</label><div class="slotgrid" id="slotGrid"></div></div>'+
+ '<div class="field"><label>'+t("q_name")+' *</label><input id="qName" placeholder="'+t("f_name_ph")+'"></div>'+
+ '<button class="btn gold" type="submit" id="qBookBtn">'+t("q_book")+'</button></form><div id="queueResult"></div></div></section>';
+}
+function renderSlots(){
+ const g=document.getElementById("slotGrid");if(!g)return;
+ const date=document.getElementById("qDate").value||today(),svcId=document.getElementById("qSvc").value;
+ g.innerHTML=SLOTS.map(sl=>{const left=SLOT_CAP-slotTaken(date,sl,svcId);
+  return '<button type="button" class="slot'+(selSlot===sl?" on":"")+(left<=0?" full":"")+'" data-slot="'+sl+'" '+(left<=0?"disabled":"")+'><b>'+sl+" WIB</b><small>"+(left<=0?t("q_full"):left+" "+t("q_left")+" / "+SLOT_CAP)+"</small></button>"}).join("");
+ g.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{selSlot=b.dataset.slot;renderSlots()});
+}
+function vBerita(){
+ if(viewArg){const n=S.news.find(x=>x.id===viewArg);if(n)return crumb(t("nav_berita"))+'<section class="block"><div class="panel" style="max-width:820px;margin:0 auto"><a href="#" data-nav="berita">'+t("news_back")+'</a><div style="font-size:2.6em;margin-top:12px">'+(n.ico||"📰")+"</div><h2>"+esc(L(n.title))+'</h2><p style="color:var(--mut)"><span class="tag">'+esc(L(n.cat))+"</span> "+t("news_date")+": "+n.date+"</p>"+
+  L(n.body).split("\n\n").map(p=>"<p style='margin-top:14px'>"+esc(p)+"</p>").join("")+"</div></section>";}
+ return crumb(t("nav_berita"))+'<section class="block">'+secHead(t("home_news"),t("home_news_sub"))+'<div class="grid">'+S.news.map(newsCard).join("")+"</div></section>";
+}
+function vTransparansi(){return crumb(t("nav_transparansi"))+'<section class="block">'+secHead(t("home_apbd"),t("home_apbd_sub"))+apbdHtml()+
+ '<section class="block">'+secHead(t("home_stats"),t("home_stats_sub"))+statsHtml()+"</section></section>"}
+function vPpid(){
+ return crumb("PPID")+'<section class="block"><div class="panel" style="max-width:760px;margin:0 auto"><h2>'+t("ppid_title")+"</h2><p style='color:var(--mut)'>"+t("ppid_p")+'</p>'+
+ '<form id="ppidForm" style="margin-top:16px"><div class="row">'+
+ '<div class="field"><label>'+t("f_name")+' *</label><input id="pp-name"></div>'+
+ '<div class="field"><label>'+t("f_email")+' *</label><input id="pp-email" type="email"></div></div>'+
+ '<div class="field"><label>'+t("ppid_info")+' *</label><textarea id="pp-info" rows="3"></textarea></div>'+
+ '<div class="field"><label>'+t("ppid_purpose")+'</label><textarea id="pp-purpose" rows="2"></textarea></div>'+
+ '<button class="btn gold" type="submit" id="ppidSubmit">'+t("ppid_submit")+'</button></form><div id="ppidResult"></div></div></section>';
+}
+function vFaq(){return crumb("FAQ")+'<section class="block" style="max-width:820px;margin:0 auto">'+secHead(t("faq_title"),"")+
+ FAQ.map(f=>'<details class="faq"><summary>'+L(f.q)+"</summary><p>"+L(f.a)+"</p></details>").join("")+"</section>"}
+function vKontak(){return crumb(t("u_contact"))+'<section class="block"><div class="panel" style="max-width:760px;margin:0 auto"><h2>'+t("contact_title")+"</h2><p>"+t("contact_p")+'</p><div class="kv"><div><small>Call Center</small><b>1500-000</b></div><div><small>Email</small><b>layanan@arunika.example.id</b></div><div><small>WhatsApp</small><b>0812-0000-0000</b></div></div></div></section>'}
+function vAdmin(){
+ if(!admin)return vHome();
+ const rows=S.apps.slice().reverse().map(a=>"<tr><td><b>"+a.no+"</b><br><small>"+a.date+"</small></td><td>"+L(svc(a.svc).name)+"<br><small>"+esc(a.name)+"</small></td>"+
+  '<td><select id="adm-st-'+a.no+'">'+STATUSES.map(st=>'<option value="'+st+'"'+(a.status===st?" selected":"")+">"+t("st_"+st)+"</option>").join("")+"</select></td>"+
+  '<td><input id="adm-note-'+a.no+'" value="'+esc(a.note||"")+'" placeholder="'+t("admin_note")+'" style="width:100%;padding:7px;border:1.5px solid var(--line);border-radius:6px"></td>'+
+  '<td><button class="btn sm" data-admsave="'+a.no+'">'+t("admin_save")+"</button></td></tr>").join("");
+ const newsRows=S.news.map(n=>"<tr><td>"+n.date+"</td><td><b>"+esc(L(n.title))+"</b><br><small>"+esc(L(n.cat))+'</small></td><td><button class="btn red sm" data-delnews="'+n.id+'">'+t("admin_delete")+"</button></td></tr>").join("");
+ return crumb(t("nav_admin"))+'<section class="block"><div class="panel"><h2>'+t("admin_title")+"</h2><p style='color:var(--mut)'>"+t("admin_p")+'</p>'+
+ '<p style="margin-top:12px"><button class="btn ghost sm" id="resetBtn2">'+t("reset")+"</button></p>"+
+ "<h3>"+t("admin_apps")+" ("+S.apps.length+')</h3><div class="tblwrap"><table><tr><th>No.</th><th>'+t("track_service")+" / "+t("track_applicant")+"</th><th>"+t("admin_status")+"</th><th>"+t("admin_note")+"</th><th></th></tr>"+
+ (rows||'<tr><td colspan="5">'+t("admin_no_apps")+"</td></tr>")+"</table></div>"+
+ "<h3>"+t("admin_news")+'</h3><div class="tblwrap"><table><tr><th>'+t("news_date")+"</th><th>"+t("admin_news_title")+"</th><th></th></tr>"+newsRows+"</table></div>"+
+ "<h3>"+t("admin_add_news")+'</h3><form id="newsForm"><div class="row"><div class="field"><label>'+t("admin_news_title")+' *</label><input id="nw-title"></div>'+
+ '<div class="field"><label>'+t("admin_news_cat")+'</label><input id="nw-cat" value="Pemerintahan"></div></div>'+
+ '<div class="field"><label>'+t("admin_news_body")+' *</label><textarea id="nw-body" rows="4"></textarea></div>'+
+ '<button class="btn gold" type="submit" id="nwPublish">'+t("admin_publish")+"</button></form></div></section>";
+}
+
+/* ============ Render + events ============ */
+function render(){
+ renderChrome();
+ const app=document.getElementById("app");
+ const views={home:vHome,layanan:vLayanan,lacak:vLacak,antrian:vAntrian,berita:vBerita,transparansi:vTransparansi,ppid:vPpid,faq:vFaq,kontak:vKontak,admin:vAdmin};
+ app.innerHTML=view==="detail"?vDetail(viewArg):(views[view]||vHome)();
+ bindView();
+ window.scrollTo(0,0);
+}
+function go(v,arg){view=v;viewArg=arg||null;if(v!=="home"&&v!=="layanan")searchQ="";render()}
+function bindView(){
+ const hs=document.getElementById("heroSearch");
+ if(hs)hs.onsubmit=e=>{e.preventDefault();searchQ=document.getElementById("heroSearchInput").value.trim();render()};
+ const af=document.getElementById("applyForm");
+ if(af)af.onsubmit=e=>{e.preventDefault();
+  const name=document.getElementById("af-name").value.trim(),nik=document.getElementById("af-nik").value.trim(),phone=document.getElementById("af-phone").value.trim();
+  if(!name||!/^\d{16}$/.test(nik)||phone.length<9){toast(t("err_fill"));return}
+  const no="LP-2026-"+String(S.seq++).padStart(6,"0");
+  S.apps.push({no,svc:af.dataset.service,name,nik,phone,email:document.getElementById("af-email").value.trim(),addr:document.getElementById("af-addr").value.trim(),notes:document.getElementById("af-notes").value.trim(),status:"diterima",note:"",date:today()});
+  save();
+  document.getElementById("applyResult").innerHTML='<div class="notice ok" id="applySuccess"><b>'+t("success_title")+"</b><br>"+t("success_p")+'<div class="bigcode" id="applyNo">'+no+'</div><button class="btn sm" data-track="'+no+'">'+t("track_now")+'</button> <button class="btn ghost sm" data-nav="layanan">'+t("back_catalog")+"</button></div>";
+  af.reset();toast(t("success_title")+" "+no);
+ };
+ const tf=document.getElementById("trackForm");
+ if(tf)tf.onsubmit=e=>{e.preventDefault();doTrack(document.getElementById("trackInput").value)};
+ const qf=document.getElementById("queueForm");
+ if(qf){renderSlots();
+  document.getElementById("qDate").onchange=()=>{selSlot=null;renderSlots()};
+  document.getElementById("qSvc").onchange=()=>{selSlot=null;renderSlots()};
+  qf.onsubmit=e=>{e.preventDefault();
+   const name=document.getElementById("qName").value.trim(),date=document.getElementById("qDate").value,svcId=document.getElementById("qSvc").value;
+   if(!name||!date||!selSlot){toast(t("err_queue"));return}
+   const no="A-"+String(S.qseq++).padStart(3,"0");
+   S.queue.push({no,svc:svcId,date,slot:selSlot,name});save();
+   document.getElementById("queueResult").innerHTML='<div class="notice ok" id="queueSuccess">'+t("q_success")+'<div class="bigcode" id="queueNo">'+no+"</div><b>"+L(svc(svcId).name)+"</b> · "+date+" · "+selSlot+" WIB<br>"+esc(name)+"<br>"+t("q_show")+"</div>";
+   selSlot=null;renderSlots();toast(t("q_success")+" "+no);
+  };
+ }
+ const tax=document.getElementById("taxForm");
+ if(tax)tax.onsubmit=e=>{e.preventDefault();
+  const plate=document.getElementById("taxPlate").value.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const d=TAXDB[plate],box=document.getElementById("taxResult");
+  if(!d){box.innerHTML='<div class="notice warn" id="taxNotFound">'+t("tax_notfound")+"</div>";return}
+  const total=d.pkb+d.swdkllj,paid=S.taxPaid.some(p=>p.plate===plate);
+  box.innerHTML='<div class="panel" id="taxBill" style="margin-top:12px"><p>'+t("tax_owner")+": <b>"+d.owner+"</b><br>"+t("tax_vehicle")+": <b>"+d.vehicle+"</b><br>PKB: "+rp(d.pkb)+" · SWDKLLJ: "+rp(d.swdkllj)+"<br>"+t("tax_due")+": "+d.due+'</p><p style="font-size:1.2em;margin:10px 0">'+t("tax_amount")+': <b class="bigcode" style="font-size:1.15em">'+rp(total)+"</b></p>"+
+   (paid?'<div class="notice ok" id="taxPaidMsg">'+t("tax_paid")+" <b>SIM-"+plate+"</b></div>":'<button class="btn gold" id="taxPayBtn" data-plate="'+plate+'" data-amount="'+total+'">'+t("tax_pay")+"</button>")+"</div>";
+  const pb=document.getElementById("taxPayBtn");
+  if(pb)pb.onclick=()=>{S.taxPaid.push({plate,amount:total,date:today()});save();
+   document.getElementById("taxResult").innerHTML='<div class="notice ok" id="taxPaidMsg">'+t("tax_paid")+'<div class="bigcode">SIM-'+plate+"-"+today().replace(/-/g,"")+"</div>"+rp(total)+" · "+d.vehicle+"</div>";toast(t("tax_paid"))};
+ };
+ const bf=document.getElementById("bansosForm");
+ if(bf)bf.onsubmit=e=>{e.preventDefault();
+  const nik=document.getElementById("bansosNik").value.trim(),d=BANSOSDB[nik];
+  document.getElementById("bansosResult").innerHTML=d
+   ?'<div class="notice ok" id="bansosYes"><b>'+t("bansos_result_yes")+"</b><br>"+t("bansos_prog")+": "+d.prog+" · "+t("bansos_period")+": "+d.period+"</div>"
+   :'<div class="notice warn" id="bansosNo">'+t("bansos_result_no")+"</div>";
+ };
+ const pf=document.getElementById("ppidForm");
+ if(pf)pf.onsubmit=e=>{e.preventDefault();
+  const name=document.getElementById("pp-name").value.trim(),email=document.getElementById("pp-email").value.trim(),info=document.getElementById("pp-info").value.trim();
+  if(!name||!email||!info){toast(t("err_ppid"));return}
+  const no="PPID-2026-"+String(S.ppidSeq++).padStart(4,"0");
+  S.ppid.push({no,name,email,info,purpose:document.getElementById("pp-purpose").value.trim(),date:today()});save();
+  document.getElementById("ppidResult").innerHTML='<div class="notice ok" id="ppidSuccess">'+t("ppid_ok")+'<div class="bigcode" id="ppidNo">'+no+"</div></div>";
+  pf.reset();toast(t("ppid_ok")+" "+no);
+ };
+ document.querySelectorAll("[data-admsave]").forEach(b=>b.onclick=()=>{
+  const a=S.apps.find(x=>x.no===b.dataset.admsave);if(!a)return;
+  a.status=document.getElementById("adm-st-"+a.no).value;
+  a.note=document.getElementById("adm-note-"+a.no).value.trim();save();toast(t("admin_saved")+" "+a.no+" → "+t("st_"+a.status));
+ });
+ document.querySelectorAll("[data-delnews]").forEach(b=>b.onclick=()=>{S.news=S.news.filter(n=>n.id!==b.dataset.delnews);save();render()});
+ const nf=document.getElementById("newsForm");
+ if(nf)nf.onsubmit=e=>{e.preventDefault();
+  const title=document.getElementById("nw-title").value.trim(),body=document.getElementById("nw-body").value.trim(),cat=document.getElementById("nw-cat").value.trim()||"Pemerintahan";
+  if(!title||!body){toast(t("err_fill"));return}
+  S.news.unshift({id:"n"+Date.now(),ico:"📰",cat:B(cat,cat),date:today(),title:B(title,title),body:B(body,body)});save();toast(t("admin_saved"));render();
+ };
+ const r2=document.getElementById("resetBtn2");if(r2)r2.onclick=resetData;
+}
+function doTrack(raw){
+ const no=String(raw||"").trim().toUpperCase();
+ const app=S.apps.find(a=>a.no===no),box=document.getElementById("trackResult");
+ if(!box)return;
+ box.innerHTML=app?trackResultHtml(app):'<div class="notice warn" id="trackNotFound" style="margin-top:16px">'+t("track_notfound")+"</div>";
+}
+document.addEventListener("click",e=>{
+ const nav=e.target.closest("a[data-nav],button[data-nav]");if(nav){e.preventDefault();go(nav.dataset.nav);return}
+ const sv=e.target.closest("a[data-svc],button[data-svc]");if(sv){e.preventDefault();go("detail",sv.dataset.svc);return}
+ const nw=e.target.closest("a[data-news],button[data-news]");if(nw){e.preventDefault();go("berita",nw.dataset.news);return}
+ const tr=e.target.closest("a[data-track],button[data-track]");if(tr){e.preventDefault();go("lacak");document.getElementById("trackInput").value=tr.dataset.track;doTrack(tr.dataset.track);return}
+});
+document.getElementById("headerSearch").onsubmit=e=>{e.preventDefault();searchQ=document.getElementById("headerSearchInput").value.trim();go("layanan")};
+function setLang(l){lang=l;localStorage.setItem(KEY+"_lang",l);render()}
+document.getElementById("langID").onclick=()=>setLang("id");
+document.getElementById("langEN").onclick=()=>setLang("en");
+function setFs(px){fontPx=Math.min(20,Math.max(13,px));document.documentElement.style.setProperty("--fs",fontPx+"px");localStorage.setItem(KEY+"_fs",String(fontPx))}
+document.getElementById("fsMinus").onclick=()=>setFs(fontPx-1);
+document.getElementById("fsReset").onclick=()=>setFs(16);
+document.getElementById("fsPlus").onclick=()=>setFs(fontPx+1);
+document.getElementById("modeBtn").onclick=()=>{admin=!admin;go(admin?"admin":"home")};
+setFs(fontPx);save();render();
+window.LP={get state(){return S},go,setLang,doTrack,SERVICES};
+</script>
+</body>
+</html>
