@@ -1431,7 +1431,17 @@ function render(){
     return;
   }
   var initial=(s.name||s.email||"C").trim().charAt(0).toUpperCase();
-  wrap.innerHTML='<button type="button" id="cidChip" aria-haspopup="true"><span class="cid-ava">'+esc(initial)+'</span><span class="cid-name">'+esc(s.name||s.email)+'</span><span class="cid-badge">ChainlyID</span></button>'
+  var cidPhoto=null;
+  try{var cidProf=JSON.parse(localStorage.getItem("chainlyid_profile")||"null");
+    var cidPath=location.pathname.replace(/index\.html$/,"");
+    if(cidPath.slice(-1)!=="/")cidPath+="/";
+    if(cidProf&&cidProf.photoDataUrl&&Array.isArray(cidProf.appliedApps)&&
+       cidProf.appliedApps.indexOf(cidPath)>=0)cidPhoto=cidProf.photoDataUrl;
+  }catch(e){}
+  var cidAva=cidPhoto
+    ?'<span class="cid-ava" style="overflow:hidden;padding:0"><img class="cid-photo" src="'+esc(cidPhoto)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%"></span>'
+    :'<span class="cid-ava">'+esc(initial)+'</span>';
+  wrap.innerHTML='<button type="button" id="cidChip" aria-haspopup="true">'+cidAva+'<span class="cid-name">'+esc(s.name||s.email)+'</span><span class="cid-badge">ChainlyID</span></button>'
     +'<div id="cidMenu"><div class="cid-mname">'+esc(s.name||"")+'</div><div class="cid-memail">'+esc(s.email)+'</div>'
     +'<h4>Aplikasi terhubung</h4><div class="cid-apps">'+APPS.map(function(a){return '<a href="'+a[1]+'">'+a[0]+'</a>'}).join("")+'</div>'
     +'<button type="button" id="cidOut">Keluar dari ChainlyID</button></div>';
@@ -1439,9 +1449,69 @@ function render(){
   document.getElementById("cidOut").onclick=function(){localStorage.removeItem("chainlyid_session");render()};
 }
 function init(){build();seed().then(render);render();
-  window.addEventListener("storage",function(e){if(e.key==="chainlyid_session")render()});
+  window.addEventListener("storage",function(e){if(e.key==="chainlyid_session"||e.key==="chainlyid_profile")render()});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+<script>
+/* chainlyid-activity v1 */
+(function(){try{
+var s=JSON.parse(localStorage.getItem("chainlyid_session")||"null");
+if(!s||!s.email)return;
+var app="Chainly SuperApp",path=location.pathname,now=Date.now();
+var log=[];try{log=JSON.parse(localStorage.getItem("chainlyid_activity")||"[]")}catch(e){}
+if(!Array.isArray(log))log=[];
+try{var rev=JSON.parse(localStorage.getItem("chainlyid_revoked")||"[]");
+if(Array.isArray(rev)){var nr=rev.filter(function(x){return x!==path&&x!==app});
+if(nr.length!==rev.length)localStorage.setItem("chainlyid_revoked",JSON.stringify(nr))}}catch(e){}
+var dup=log.some(function(e){return e&&e.app===app&&e.email===s.email&&e.type==="visit"&&
+(now-Date.parse(e.at))>=0&&(now-Date.parse(e.at))<60000});
+if(dup)return;
+log.push({app:app,path:path,at:new Date(now).toISOString(),email:s.email,type:"visit"});
+if(log.length>100)log=log.slice(log.length-100);
+localStorage.setItem("chainlyid_activity",JSON.stringify(log));
+}catch(e){}})();
+</script>
+
+<!-- Ekosistem Chainly: pintu masuk hub + shortcut aplikasi saudara (appended, non-invasif) -->
+<style>
+#chainlyEco{margin:26px 0 8px;background:linear-gradient(135deg,#0B1F4A,#12306E);border-radius:24px;padding:22px;color:#fff;box-shadow:0 14px 34px rgba(11,31,74,.25)}
+#chainlyEco h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+#chainlyEco h2 .g{color:#F5B301}
+#chainlyEco p{margin:0 0 16px;color:#C6D3EE;font-size:14px;max-width:640px}
+#chainlyEco .eco-main{display:inline-block;background:linear-gradient(135deg,#F5B301,#C9A227);color:#0B1F4A;font-weight:900;text-decoration:none;padding:12px 20px;border-radius:999px;margin-bottom:14px}
+#chainlyEco .eco-short{display:flex;gap:10px;flex-wrap:wrap}
+#chainlyEco .eco-short a{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font-weight:800;font-size:13.5px;padding:10px 15px;border-radius:999px}
+#chainlyEco .eco-short a:hover{background:rgba(255,255,255,.2)}
+</style>
+<script>
+/* chainly-ecosystem-entry v1: tampil hanya di home (ditandai #homeBalance), ikut render ulang app */
+(function(){
+  function build(){
+    var app=document.getElementById('app');
+    if(!app||!document.getElementById('homeBalance'))return;
+    if(document.getElementById('chainlyEco'))return;
+    var en=localStorage.getItem('chainly-lang')==='en';
+    var sec=document.createElement('section');
+    sec.id='chainlyEco';
+    sec.innerHTML='<h2>'+(en?'Chainly <span class="g">Ecosystem</span>':'Ekosistem <span class="g">Chainly</span>')+'</h2>'
+      +'<p>'+(en?'One ChainlyID account for every Chainly app — learning, shopping, public reports, and more, with a shared wallet & points.'
+                 :'Satu akun ChainlyID untuk semua aplikasi Chainly — belajar, belanja, laporan publik, dan lainnya, dengan dompet & poin bersama.')+'</p>'
+      +'<a class="eco-main" href="/ecosystem/">'+(en?'Open Ecosystem Hub \u2192':'Buka Hub Ekosistem \u2192')+'</a>'
+      +'<div class="eco-short">'
+      +'<a href="/belajarku/">BelajarKu</a><a href="/tokoku/">Tokoku</a>'
+      +'<a href="/lacakaduan/">LacakAduan</a><a href="/chainlyid/">ChainlyID</a>'
+      +'</div>';
+    app.appendChild(sec);
+  }
+  function init(){
+    build();
+    var app=document.getElementById('app');
+    if(app&&window.MutationObserver)new MutationObserver(build).observe(app,{childList:true});
+    ['langId','langEn'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){setTimeout(build,0)})});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 </body>
