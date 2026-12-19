@@ -330,6 +330,10 @@ html[data-theme="dark"] .exp-when .now{color:#32D583;background:rgba(50,213,131,
   background:var(--tint);color:var(--accent);
 }
 .proj-feature .tag{background:rgba(255,255,255,.14);color:#fff}
+.proj-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.proj-links a{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none}
+.proj-links a.primary{background:#fff;color:#0B1F4A}
+.proj-links a.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 
 /* Keahlian */
 .skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -565,17 +569,21 @@ footer a{color:var(--accent);font-weight:600}
         <span class="sec-num" aria-hidden="true">03</span>
         <div>
           <h2 data-i18n="projH">Proyek</h2>
-          <p data-i18n="projIntro">Empat proyek Chainly di ranah Web 3.0, plus situs portofolio ini.</p>
+          <p data-i18n="projIntro">LacakAduan, empat proyek Chainly di ranah Web 3.0, plus situs portofolio ini.</p>
         </div>
       </div>
 
       <article class="proj-feature reveal">
         <div class="proj-num" aria-hidden="true">1</div>
         <div>
-          <span class="proj-cat" data-i18n="proj1Cat">Media Sosial Web 3.0</span>
-          <h3>ChainlySocial</h3>
-          <p data-i18n="proj1Desc">Platform media sosial Web 3.0 dengan fitur posting, like, dan komentar, dilengkapi tipping melalui smart contract di jaringan Ethereum Sepolia testnet. Dibangun dengan MongoDB, PHP, HTML, dan JavaScript.</p>
-          <div class="tags"><span class="tag">Ethereum Sepolia</span><span class="tag">Smart Contract</span><span class="tag">MongoDB</span><span class="tag">PHP</span><span class="tag">JavaScript</span></div>
+          <span class="proj-cat" data-i18n="proj0Cat">Platform Pengaduan Publik</span>
+          <h3>LacakAduan</h3>
+          <p data-i18n="proj0Desc">Platform pengaduan publik transparan: warga mengirim laporan dan melacak statusnya dengan kode tiket, statistik terbuka untuk publik, dan admin memverifikasi serta memperbarui status laporan. Versi full-stack dibangun dengan Express dan SQLite, lengkap dengan demo live yang bisa langsung dicoba.</p>
+          <div class="tags"><span class="tag">Express</span><span class="tag">SQLite</span><span class="tag">REST API</span><span class="tag" data-i18n="tagTicket">Lacak Tiket</span></div>
+          <div class="proj-links">
+            <a class="primary" href="/lacakaduan/" data-i18n="projDemo">Demo Live ↗</a>
+            <a class="ghost" href="https://github.com/zicomarchellinos/lacakaduan-public-reporting-platform" target="_blank" rel="noopener" data-i18n="projGithub">Repo GitHub ↗</a>
+          </div>
         </div>
       </article>
 
@@ -583,20 +591,20 @@ footer a{color:var(--accent);font-weight:600}
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">2</div>
           <div>
-            <span class="proj-cat" data-i18n="proj2Cat">Keuangan Web3</span>
-            <h3>ChainlyFinance</h3>
-            <p data-i18n="proj2Desc">Proof-of-concept aplikasi perbankan Web3 dengan jaringan finansial yang Sybil-resistant. Autentikasi memakai World ID untuk memastikan setiap pengguna adalah manusia unik, bebas bot dan akun duplikat.</p>
-            <div class="tags"><span class="tag">Web3 Banking</span><span class="tag">World ID</span><span class="tag">Sybil Resistance</span></div>
+            <span class="proj-cat" data-i18n="proj1Cat">Media Sosial Web 3.0</span>
+            <h3>ChainlySocial</h3>
+            <p data-i18n="proj1Desc">Platform media sosial Web 3.0 dengan fitur posting, like, dan komentar, dilengkapi tipping melalui smart contract di jaringan Ethereum Sepolia testnet. Dibangun dengan MongoDB, PHP, HTML, dan JavaScript.</p>
+            <div class="tags"><span class="tag">Ethereum Sepolia</span><span class="tag">Smart Contract</span><span class="tag">MongoDB</span><span class="tag">PHP</span><span class="tag">JavaScript</span></div>
           </div>
         </article>
 
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">3</div>
           <div>
-            <span class="proj-cat" data-i18n="proj3Cat">Forum dan DAO</span>
-            <h3>ChainlyHumanitas</h3>
-            <p data-i18n="proj3Desc">Forum terdesentralisasi yang terintegrasi DAO untuk diskusi dan tata kelola komunitas, dengan verifikasi World ID pada polling dan voting agar setiap suara berasal dari manusia unik.</p>
-            <div class="tags"><span class="tag">DAO</span><span class="tag">World ID</span><span class="tag">Voting</span></div>
+            <span class="proj-cat" data-i18n="proj2Cat">Keuangan Web3</span>
+            <h3>ChainlyFinance</h3>
+            <p data-i18n="proj2Desc">Proof-of-concept aplikasi perbankan Web3 dengan jaringan finansial yang Sybil-resistant. Autentikasi memakai World ID untuk memastikan setiap pengguna adalah manusia unik, bebas bot dan akun duplikat.</p>
+            <div class="tags"><span class="tag">Web3 Banking</span><span class="tag">World ID</span><span class="tag">Sybil Resistance</span></div>
           </div>
         </article>
       </div>
@@ -605,23 +613,33 @@ footer a{color:var(--accent);font-weight:600}
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">4</div>
           <div>
-            <span class="proj-cat" data-i18n="proj4Cat">Penyimpanan Terdesentralisasi</span>
-            <h3>ChainlyCloud</h3>
-            <p data-i18n="proj4Desc">Proof-of-concept penyimpanan terdesentralisasi berbasis IPFS: unggah dan ambil file melalui CID, dengan integritas data terjaga dan tahan sensor tanpa server pusat.</p>
-            <div class="tags"><span class="tag">IPFS</span><span class="tag">CID</span><span class="tag" data-i18n="tagAnti">Anti-Sensor</span></div>
+            <span class="proj-cat" data-i18n="proj3Cat">Forum dan DAO</span>
+            <h3>ChainlyHumanitas</h3>
+            <p data-i18n="proj3Desc">Forum terdesentralisasi yang terintegrasi DAO untuk diskusi dan tata kelola komunitas, dengan verifikasi World ID pada polling dan voting agar setiap suara berasal dari manusia unik.</p>
+            <div class="tags"><span class="tag">DAO</span><span class="tag">World ID</span><span class="tag">Voting</span></div>
           </div>
         </article>
 
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">5</div>
           <div>
+            <span class="proj-cat" data-i18n="proj4Cat">Penyimpanan Terdesentralisasi</span>
+            <h3>ChainlyCloud</h3>
+            <p data-i18n="proj4Desc">Proof-of-concept penyimpanan terdesentralisasi berbasis IPFS: unggah dan ambil file melalui CID, dengan integritas data terjaga dan tahan sensor tanpa server pusat.</p>
+            <div class="tags"><span class="tag">IPFS</span><span class="tag">CID</span><span class="tag" data-i18n="tagAnti">Anti-Sensor</span></div>
+          </div>
+        </article>
+      </div>
+
+      <article class="proj reveal">
+        <div class="proj-num" aria-hidden="true">6</div>
+        <div>
             <span class="proj-cat" data-i18n="proj5Cat">Situs Portofolio</span>
             <h3 data-i18n="proj5Title">Portofolio Website</h3>
             <p data-i18n="proj5Desc">Situs portofolio pribadi statis berisi profil, portofolio, dan kontak. Versi yang sedang Anda buka ini memakai template iOS dengan warna navy, responsif di mobile dan desktop.</p>
             <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag" data-i18n="tagResp">Responsif</span></div>
           </div>
-        </article>
-      </div>
+      </article>
     </div>
   </section>
 
@@ -794,7 +812,10 @@ footer a{color:var(--accent);font-weight:600}
       exp4Desc:'Community Assistant sekaligus admin kanal Telegram REPUBLIK: memoderasi konten, menyambut anggota baru, memfasilitasi diskusi, menyampaikan pengumuman, dan menjawab pertanyaan anggota.',
       exp5When:'Jan 2020 – sekarang', exp5Title:'Anggota, Pengalaman Sukarela',
       exp5Desc:'Aktif lebih dari enam tahun dalam pengembangan pemuda dan kegiatan sosial kemasyarakatan melalui Karang Taruna.',
-      projH:'Proyek', projIntro:'Empat proyek Chainly di ranah Web 3.0, plus situs portofolio ini.',
+      projH:'Proyek', projIntro:'LacakAduan, empat proyek Chainly di ranah Web 3.0, plus situs portofolio ini.',
+      proj0Cat:'Platform Pengaduan Publik',
+      proj0Desc:'Platform pengaduan publik transparan: warga mengirim laporan dan melacak statusnya dengan kode tiket, statistik terbuka untuk publik, dan admin memverifikasi serta memperbarui status laporan. Versi full-stack dibangun dengan Express dan SQLite, lengkap dengan demo live yang bisa langsung dicoba.',
+      tagTicket:'Lacak Tiket', projDemo:'Demo Live ↗', projGithub:'Repo GitHub ↗',
       proj1Cat:'Media Sosial Web 3.0',
       proj1Desc:'Platform media sosial Web 3.0 dengan fitur posting, like, dan komentar, dilengkapi tipping melalui smart contract di jaringan Ethereum Sepolia testnet. Dibangun dengan MongoDB, PHP, HTML, dan JavaScript.',
       proj2Cat:'Keuangan Web3',
@@ -872,7 +893,10 @@ footer a{color:var(--accent);font-weight:600}
       exp4Desc:'Community Assistant and admin of the REPUBLIK Telegram channel: moderating content, welcoming new members, facilitating discussions, posting announcements, and answering member questions.',
       exp5When:'Jan 2020 – present', exp5Title:'Member, Volunteer Experience',
       exp5Desc:'Active for more than six years in youth development and community social activities through Karang Taruna.',
-      projH:'Projects', projIntro:'Four Chainly projects in the Web 3.0 space, plus this portfolio site.',
+      projH:'Projects', projIntro:'LacakAduan, four Chainly projects in the Web 3.0 space, plus this portfolio site.',
+      proj0Cat:'Public Reporting Platform',
+      proj0Desc:'A transparent public reporting platform: citizens submit reports and track their status with a ticket code, statistics are open to the public, and admins verify and update report statuses. The full-stack version is built with Express and SQLite, with a live demo you can try right away.',
+      tagTicket:'Ticket Tracking', projDemo:'Live Demo ↗', projGithub:'GitHub Repo ↗',
       proj1Cat:'Web 3.0 Social Media',
       proj1Desc:'A Web 3.0 social media platform with posting, liking, and commenting, plus tipping through a smart contract on the Ethereum Sepolia testnet. Built with MongoDB, PHP, HTML, and JavaScript.',
       proj2Cat:'Web3 Finance',
