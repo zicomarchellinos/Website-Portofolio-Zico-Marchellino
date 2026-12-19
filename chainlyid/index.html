@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ChainlyID — portal SSO demo: satu akun untuk semua aplikasi Chainly. Pantau aplikasi terhubung, aktivitas, sesi, dan keamanan akun.">
+<meta property="og:title" content="ChainlyID — Satu akun untuk semua aplikasi Chainly">
+<meta property="og:description" content="Portal SSO ChainlyID: aplikasi terhubung, aktivitas, sesi, dan keamanan (2FA, passkey) dalam satu tempat. Demo localStorage di zmsg.my.id.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zmsg.my.id/chainlyid/">
+<meta name="theme-color" content="#0B1F4A">
+<link rel="canonical" href="https://zmsg.my.id/chainlyid/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1F4A'/%3E%3Ccircle cx='32' cy='26' r='11' fill='none' stroke='%23C9A227' stroke-width='5'/%3E%3Cpath d='M32 37v14M32 44h9' stroke='%23C9A227' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>ChainlyID — Portal SSO</title>
+<style>
+:root{
+  --navy:#0B1F4A; --navy2:#12306E; --gold:#C9A227; --gold2:#F5B301;
+  --bg:#EEF2F7; --card:#fff; --ink:#14213d; --muted:#5a6a8a; --line:#d8e0ee;
+  --ok:#137333; --ok-bg:#e6f4ea; --bad:#b3261e; --bad-bg:#fdecea;
+  --shadow:0 10px 30px rgba(11,31,74,.10),0 2px 8px rgba(11,31,74,.06);
+  --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.55}
+a{color:var(--navy2)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;position:sticky;top:0;z-index:50;
+  box-shadow:0 6px 24px rgba(11,31,74,.35)}
+.top-in{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:900;letter-spacing:-.02em;color:#fff;text-decoration:none}
+.logo .id{color:var(--gold2)}
+.logo svg{flex:none}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top nav a{color:#c6d3ee;text-decoration:none;font-size:13.5px;font-weight:600}
+.top nav a:hover{color:#fff}
+.lang{display:flex;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:#c6d3ee;border-radius:999px;padding:5px 13px;font-weight:800;cursor:pointer;font-size:13px}
+.lang button.on{background:var(--gold);color:var(--navy)}
+.banner{background:#FFF7E0;border-bottom:1px dashed var(--gold);color:#6b5510;font-size:13px}
+.banner .wrap{padding-top:10px;padding-bottom:10px}
+.hero{padding:30px 0 6px}
+.hero h1{font-size:clamp(28px,4.5vw,42px);margin:0 0 6px;letter-spacing:-.02em;color:var(--navy)}
+.hero h1 .id{color:var(--gold)}
+.hero p.sub{margin:0;color:var(--muted);max-width:720px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
+.stat .k{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-size:28px;font-weight:900;color:var(--navy);line-height:1.2}
+.stat .s{font-size:12.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:19px;color:var(--navy);letter-spacing:-.01em}
+.card h3{margin:0 0 6px;font-size:15.5px;color:var(--navy)}
+.card .desc{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+section{margin-top:26px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sec-head h2{margin:0;font-size:23px;color:var(--navy);letter-spacing:-.01em}
+.sec-head p{margin:0;color:var(--muted);font-size:13.5px}
+.sec-head .spacer{margin-left:auto}
+.account{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ava{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;flex:none;
+  border:3px solid var(--navy)}
+.account .nm{font-size:21px;font-weight:900;color:var(--navy);line-height:1.25}
+.account .em{color:var(--muted);font-size:14px;word-break:break-all}
+.account .since{font-size:12.5px;color:var(--muted)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;letter-spacing:.03em}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.off{background:#eef2f7;color:var(--muted)}
+.pill.gold{background:rgba(201,162,39,.2);color:#7a5f08}
+.tabs{display:flex;background:#EEF2F7;border-radius:999px;padding:3px;margin-bottom:14px;max-width:380px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px;font-weight:800;color:var(--muted);cursor:pointer;font-size:14px}
+.tabs button.on{background:var(--navy);color:#fff}
+label{display:block;font-size:12.5px;font-weight:800;margin:12px 0 5px;color:var(--ink)}
+input,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14.5px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--gold);border-color:var(--navy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid var(--navy);
+  background:var(--navy);color:#fff;border-radius:12px;padding:11px 18px;font-size:14.5px;font-weight:800;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn:hover{background:var(--navy2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.btn.gold:hover{background:var(--gold2)}
+.btn.ghost{background:#fff;color:var(--navy);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--navy)}
+.btn.danger{background:#fff;color:var(--bad);border-color:#f0c6c3}
+.btn.danger:hover{background:var(--bad-bg)}
+.btn.sm{padding:7px 13px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.block{width:100%;margin-top:16px}
+.msg{display:none;border-radius:10px;padding:10px 13px;font-size:13.5px;margin-top:12px}
+.msg.err{display:block;background:var(--bad-bg);color:var(--bad)}
+.msg.okm{display:block;background:var(--ok-bg);color:var(--ok)}
+.demo-box{background:#FFF7E0;border:1px dashed var(--gold);border-radius:12px;padding:10px 14px;font-size:13px;color:#6b5510;margin-top:14px;text-align:center}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+.app .head{display:flex;align-items:center;gap:12px}
+.app .ico{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--navy),var(--navy2));
+  color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;flex:none;border:1.5px solid var(--gold)}
+.app .nm{font-weight:900;color:var(--navy);font-size:16px;line-height:1.25}
+.app .path{font-size:12px;color:var(--muted)}
+.app .meta{font-size:12.5px;color:var(--muted)}
+.app .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #e8edf5;align-items:flex-start}
+.timeline li:last-child{border-bottom:0}
+.timeline .dot{width:10px;height:10px;border-radius:50%;background:var(--gold);flex:none;margin-top:6px;border:2px solid var(--navy)}
+.timeline .what{font-size:14px}
+.timeline .when{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:14px 0}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:14px;margin:10px 0}
+.kv dt{color:var(--muted);font-weight:700}
+.kv dd{margin:0;word-break:break-all}
+.sub{border-top:1px solid #e8edf5;padding-top:18px;margin-top:18px}
+.sub:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.meter{height:8px;background:#e8edf5;border-radius:999px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;width:0;background:var(--bad);border-radius:999px;transition:width .25s,background .25s}
+.meter-label{font-size:12px;color:var(--muted);margin-top:4px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;font-size:13px;
+  background:#f4f7fc;border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.codes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.codes span{font-family:ui-monospace,Menlo,Consolas,monospace;background:#FFF7E0;border:1px dashed var(--gold);
+  border-radius:9px;padding:7px 10px;text-align:center;font-weight:700;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  padding:8px 8px;border-bottom:2px solid var(--line)}
+td{padding:8px;border-bottom:1px solid #e8edf5;vertical-align:top}
+.table-scroll{overflow-x:auto}
+.row-flex{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row-flex>div{flex:1;min-width:160px}
+.pk-item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);
+  border-radius:12px;padding:11px 14px;margin-bottom:9px}
+.pk-item .grow{flex:1;min-width:150px}
+.pk-item .nm{font-weight:800;color:var(--navy)}
+.pk-item .mt{font-size:12px;color:var(--muted)}
+footer{margin:44px 0 30px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}
+.ava{overflow:hidden}.ava img{width:100%;height:100%;object-fit:cover;display:block}
+#headerAvatar{display:inline-flex}
+#headerAvatar img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);display:block}
+.photo-flex{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.photo-preview{width:112px;height:112px;border-radius:50%;overflow:hidden;flex:none;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);
+  display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;border:3px solid var(--navy)}
+.photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.preset-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:8px}
+.preset{width:46px;height:46px;border-radius:50%;border:2px solid var(--line);color:#fff;
+  font-size:19px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.preset:hover{border-color:var(--gold)}
+.check-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;margin-top:8px}
+.check-grid label,.check-all{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin:0;cursor:pointer}
+.check-grid input,.check-all input{width:17px;height:17px;accent-color:var(--navy);flex:none}
+@media(max-width:600px){.check-grid{grid-template-columns:1fr 1fr}}
+.totp-flex{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+#totpCanvas{border:1px solid var(--line);border-radius:12px;background:#fff}
+.big-code{font-size:32px;font-weight:900;letter-spacing:.18em;color:var(--navy);font-variant-numeric:tabular-nums}
+@media(max-width:900px){.apps{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){
+  .apps{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}
+  .stat:last-child{grid-column:1/-1}
+  .kv{grid-template-columns:110px 1fr}
+  .top nav a.hide-sm{display:none}
+  .codes{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="/chainlyid/" aria-label="ChainlyID">
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="rgba(255,255,255,.10)"/><circle cx="32" cy="26" r="11" fill="none" stroke="#F5B301" stroke-width="5"/><path d="M32 37v14M32 44h9" stroke="#F5B301" stroke-width="5" stroke-linecap="round"/></svg>
+      <span>Chainly<span class="id">ID</span></span>
+    </a>
+    <nav>
+      <a href="#aplikasi" data-i18n="navApps">Aplikasi</a>
+      <a href="#aktivitas" data-i18n="navActivity">Aktivitas</a>
+      <a href="#keamanan" data-i18n="navSecurity">Keamanan</a>
+      <a class="hide-sm" href="https://zmsg.my.id/" data-i18n="navPortfolio">Portofolio</a>
+      <a class="hide-sm" href="https://github.com/zicomarchellinos/chainlyid-sso-platform" target="_blank" rel="noopener">GitHub</a>
+      <span id="headerAvatar" aria-hidden="true"></span>
+      <span class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="id" id="langId">ID</button>
+        <button type="button" data-lang="en" id="langEn">EN</button>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<div class="banner"><div class="wrap" id="demoBanner"></div></div>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Chainly<span class="id">ID</span> <span data-i18n="heroTitle">Portal SSO</span></h1>
+    <p class="sub" data-i18n="heroSub">Satu akun untuk semua aplikasi Chainly. Portal ini memantau aplikasi yang terhubung, aktivitas, sesi, dan keamanan akunmu di seluruh demo zmsg.my.id.</p>
+    <div class="stats">
+      <div class="stat"><div class="k" data-i18n="statApps">Aplikasi terhubung</div><div class="v" id="statConnected">0/9</div><div class="s" data-i18n="statAppsSub">dari 9 aplikasi Chainly</div></div>
+      <div class="stat"><div class="k" data-i18n="statVisits">Total kunjungan</div><div class="v" id="statVisits">0</div><div class="s" data-i18n="statVisitsSub">tercatat di browser ini</div></div>
+      <div class="stat"><div class="k" data-i18n="statLastLogin">Login terakhir</div><div class="v" id="statLastLogin" style="font-size:19px;padding-top:6px">—</div><div class="s" id="statLastLoginSub"></div></div>
+    </div>
+  </div>
+
+  <section id="akun" style="margin-top:6px">
+    <div class="card" id="accountCard"></div>
+  </section>
+
+  <section id="aplikasi">
+    <div class="sec-head">
+      <h2 data-i18n="appsH">Aplikasi Terhubung</h2>
+      <p data-i18n="appsSub">Status berasal dari log aktivitas bersama — kunjungi aplikasi saat login untuk menghubungkannya.</p>
+      <span class="spacer"><button type="button" class="btn ghost sm" id="refreshBtn" data-i18n="refresh">Muat ulang status</button></span>
+    </div>
+    <div class="apps" id="appsGrid"></div>
+  </section>
+
+  <section id="aktivitas">
+    <div class="grid2">
+      <div class="card">
+        <div class="sec-head" style="margin-bottom:6px">
+          <h2 style="font-size:19px" data-i18n="activityH">Aktivitas Terbaru</h2>
+          <span class="spacer"><button type="button" class="btn danger sm" id="clearLog" data-i18n="clearLog">Hapus log</button></span>
+        </div>
+        <p class="desc" data-i18n="activitySub">Kunjungan, koneksi, login, dan perubahan akun yang tercatat di localStorage bersama.</p>
+        <ul class="timeline" id="activityList"></ul>
+      </div>
+      <div class="card" id="sessionCard"></div>
+    </div>
+  </section>
+
+  <section id="keamanan">
+    <div class="sec-head">
+      <h2 data-i18n="securityH">Keamanan Akun</h2>
+      <p data-i18n="securitySub">Email, kata sandi, PIN, verifikasi 2 langkah (TOTP), passkey, sesi, dan riwayat login.</p>
+    </div>
+    <div class="card" id="securityCard"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ChainlyID · <span data-i18n="footNote">Demo SSO localStorage — bukan layanan produksi.</span></span>
+    <a href="https://zmsg.my.id/" data-i18n="navPortfolio">Portofolio</a>
+    <a href="https://github.com/zicomarchellinos/chainlyid-sso-platform" target="_blank" rel="noopener" data-i18n="footRepo">Repo GitHub (full-stack)</a>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ChainlyID Portal (demo statis).
+   Kontrak bersama semua demo zmsg.my.id (localStorage same-origin):
+   chainlyid_account  {name,email,passwordHash,hashAlgo?,createdAt} — SHA-256 hex via Web Crypto,
+                      fallback djb2 hex bila Web Crypto tidak tersedia (hashAlgo menandai metode).
+   chainlyid_session  {email,name,loginAt,via:"ChainlyID"}
+   chainlyid_activity [{app,path,at,email,type}] type: visit|connect|login|logout|revoke|
+                      login-failed|email-change|password-change
+   chainlyid_revoked  [path,...] aplikasi yang koneksinya diputuskan dari portal.
+   chainlyid_security {pinHash,totpEnabled,totpSecret,backupCodeHashes[]}
+   chainlyid_passkeys [{id,name,createdAt,lastUsed}] (metadata saja) */
+var APPS=[
+  {name:"LacakAduan",path:"/lacakaduan/",ini:"LA"},
+  {name:"Chainly SuperApp",path:"/chainly-superapp/",ini:"CS"},
+  {name:"ChainlyVerify",path:"/chainlyverify/",ini:"CV"},
+  {name:"KampusKu",path:"/kampusku/",ini:"KK"},
+  {name:"LayananPublik",path:"/layananpublik/",ini:"LP"},
+  {name:"Tokoku",path:"/tokoku/",ini:"TK"},
+  {name:"Social Feed",path:"/social-feed/",ini:"SF"},
+  {name:"SolPump",path:"/solpump/",ini:"SP"},
+  {name:"BelajarKu",path:"/belajarku/",ini:"BK"}
+];
+var PORTAL={name:"ChainlyID Portal",path:"/chainlyid/"};
+var I18N={
+id:{
+  navApps:"Aplikasi",navActivity:"Aktivitas",navSecurity:"Keamanan",navPortfolio:"Portofolio",
+  heroTitle:"Portal SSO",
+  heroSub:"Satu akun untuk semua aplikasi Chainly. Portal ini memantau aplikasi yang terhubung, aktivitas, sesi, dan keamanan akunmu di seluruh demo zmsg.my.id.",
+  banner:"<strong>Mode demo.</strong> Portal ini benar-benar memantau 9 demo Chainly di domain ini lewat <b>localStorage bersama</b> (same-origin): login di sini dikenali semua aplikasi, dan kunjunganmu ke tiap aplikasi tercatat di bawah. Tidak ada server — data hanya di browser ini, jangan pakai kata sandi sungguhan.",
+  statApps:"Aplikasi terhubung",statAppsSub:"dari 9 aplikasi Chainly",
+  statVisits:"Total kunjungan",statVisitsSub:"tercatat di browser ini",
+  statLastLogin:"Login terakhir",
+  appsH:"Aplikasi Terhubung",
+  appsSub:"Status berasal dari log aktivitas bersama — kunjungi aplikasi saat login untuk menghubungkannya.",
+  refresh:"Muat ulang status",
+  activityH:"Aktivitas Terbaru",clearLog:"Hapus log",
+  activitySub:"Kunjungan, koneksi, login, dan perubahan akun yang tercatat di localStorage bersama.",
+  securityH:"Keamanan Akun",
+  securitySub:"Email, kata sandi, PIN, verifikasi 2 langkah (TOTP), passkey, sesi, dan riwayat login.",
+  footNote:"Demo SSO localStorage — bukan layanan produksi.",footRepo:"Repo GitHub (full-stack)",
+  memberSince:"Anggota sejak",signedIn:"Masuk sebagai",logout:"Keluar dari ChainlyID",
+  loginTab:"Masuk",registerTab:"Daftar",name:"Nama",email:"Email ChainlyID",password:"Kata sandi",
+  loginBtn:"Masuk dengan ChainlyID",registerBtn:"Buat akun ChainlyID",passkeyLogin:"Masuk dengan Passkey",
+  demoCred:"Akun demo: <b>chainly@chainly.id</b> / <b>chainly-demo</b>",
+  authIntro:"Masuk untuk melihat aplikasi terhubung, aktivitas, dan pengaturan keamanan akunmu.",
+  errEmail:"Format email tidak valid.",errPwShort:"Kata sandi minimal 6 karakter.",
+  errName:"Nama wajib diisi.",errDup:"Email ini sudah terdaftar di ChainlyID. Silakan masuk.",
+  errNoAccount:"Akun ChainlyID tidak ditemukan. Daftar dulu, atau pakai akun demo.",
+  errWrongPw:"Kata sandi salah. Coba lagi.",
+  connected:"Terhubung",notConnected:"Belum terhubung",connect:"Hubungkan",revoke:"Putuskan",open:"Buka aplikasi",
+  lastAccess:"Akses terakhir",never:"belum pernah",visits:"kunjungan",
+  loginToConnect:"Masuk dulu untuk menghubungkan aplikasi.",
+  noActivity:"Belum ada aktivitas tercatat. Masuk, lalu kunjungi salah satu aplikasi Chainly.",
+  clearConfirm:"Hapus seluruh log aktivitas ChainlyID di browser ini? Status terhubung aplikasi akan ikut ter-reset.",
+  sessionH:"Sesi Saat Ini",sessionSub:"Sesi ChainlyID yang aktif di browser ini dan dikenali semua aplikasi.",
+  noSession:"Tidak ada sesi aktif. Masuk untuk memulai sesi ChainlyID.",
+  sessEmail:"Email",sessSince:"Masuk sejak",sessVia:"Metode",sessDevice:"Perangkat (demo)",
+  actVisit:"mengunjungi",actConnect:"menghubungkan",actLogin:"masuk ke",actLogout:"keluar dari",
+  actRevoke:"memutuskan koneksi",actLoginFailed:"gagal masuk ke",actEmailChange:"mengganti email di",
+  actPasswordChange:"mengganti kata sandi di",actTotp:"mengubah 2FA di",actPasskey:"mengubah passkey di",
+  justNow:"baru saja",minAgo:"menit lalu",hourAgo:"jam lalu",dayAgo:"hari lalu",
+  loginFirst:"Masuk dulu untuk mengelola keamanan akun.",
+  profileH:"Profil",displayName:"Nama tampilan",saveName:"Simpan nama",nameSaved:"Nama tampilan diperbarui di semua aplikasi.",
+  emailH:"Ganti Email",emailSub:"Email baru langsung dikenali semua aplikasi Chainly (sesi diperbarui).",
+  newEmail:"Email baru",confirmPw:"Konfirmasi kata sandi saat ini",changeEmail:"Ganti email",
+  emailSame:"Email baru sama dengan email saat ini.",emailChanged:"Email berhasil diganti. Semua aplikasi kini mengenali email baru.",
+  pwH:"Ganti Kata Sandi",pwSub:"Kata sandi lama berhenti berlaku; sesi lain dianggap dicabut (demo — hanya sesi browser ini yang dipertahankan).",
+  curPw:"Kata sandi saat ini",newPw:"Kata sandi baru",confirmNewPw:"Ulangi kata sandi baru",
+  changePw:"Ganti kata sandi",pwMismatch:"Kata sandi baru dan ulangannya tidak sama.",
+  pwChanged:"Kata sandi berhasil diganti. Kata sandi lama tidak bisa dipakai lagi.",
+  strength:"Kekuatan",weak:"Lemah",fair:"Cukup",good:"Baik",strong:"Kuat",
+  pinH:"PIN Keamanan",pinSet:"PIN 6 digit sudah diatur.",pinNotSet:"PIN belum diatur.",
+  pinLabel:"PIN 6 digit",pinBtn:"Simpan PIN",pinErr:"PIN harus tepat 6 digit angka.",pinSaved:"PIN tersimpan (hash SHA-256).",
+  totpH:"Verifikasi 2 Langkah (TOTP)",
+  totpSub:"Kode 6 digit berganti tiap 30 detik (RFC 6238), kompatibel aplikasi authenticator. Demo: secret tersimpan di localStorage browser ini.",
+  totpOn:"2FA aktif — login portal meminta kode TOTP atau kode pemulihan.",
+  totpOff:"2FA belum aktif.",totpSetup:"Siapkan 2FA",totpSecretLabel:"Kunci manual (secret)",
+  totpUriLabel:"URI otpauth",totpQrNote:"Pola QR demo (deterministik dari secret) — untuk aplikasi authenticator sungguhan, masukkan kunci manual di atas.",
+  totpNow:"Kode saat ini",totpVerifyLabel:"Masukkan kode dari authenticator untuk mengaktifkan",
+  totpEnable:"Verifikasi & aktifkan",totpBadCode:"Kode tidak cocok. Coba kode yang sedang berlaku.",
+  backupH:"Kode pemulihan — simpan sekarang, hanya ditampilkan sekali",
+  backupSub:"Setiap kode hanya bisa dipakai sekali saat login bila authenticator tidak tersedia. Yang tersimpan hanya hash-nya.",
+  totpDisableH:"Nonaktifkan 2FA",totpDisablePw:"Kata sandi",totpDisableCode:"Kode TOTP saat ini",
+  totpDisable:"Nonaktifkan 2FA",totpDisabled:"2FA dinonaktifkan.",
+  totpEnabledMsg:"2FA aktif. Simpan kode pemulihan di tempat aman.",
+  totpStepH:"Verifikasi 2 langkah",totpStepSub:"Masukkan kode 6 digit dari authenticator, atau satu kode pemulihan.",
+  totpStepLabel:"Kode TOTP / pemulihan",totpStepBtn:"Verifikasi & masuk",totpStepCancel:"Batal",
+  totpStepBad:"Kode salah atau kode pemulihan sudah terpakai.",
+  pkH:"Passkey",pkSub:"Masuk tanpa kata sandi memakai autentikator platform perangkat ini (sidik jari / wajah / PIN perangkat) via WebAuthn.",
+  pkUnsupported:"Passkey tidak didukung di browser/konteks ini (butuh konteks aman HTTPS atau localhost dan autentikator platform). Tombol passkey dinonaktifkan; login kata sandi tetap bisa dipakai.",
+  pkSupported:"Browser ini mendukung WebAuthn. Buat passkey untuk masuk tanpa kata sandi di perangkat ini.",
+  pkCreate:"Buat passkey di perangkat ini",pkNone:"Belum ada passkey terdaftar.",
+  pkCreated:"Dibuat",pkLastUsed:"Terakhir dipakai",pkNever:"belum pernah",
+  pkRename:"Ganti nama",pkDelete:"Hapus",pkRenamePrompt:"Nama passkey baru:",
+  pkCreatedMsg:"Passkey terdaftar. Kamu bisa masuk dengan tombol “Masuk dengan Passkey”.",
+  pkFailed:"Pembuatan/penggunaan passkey gagal atau dibatalkan: ",
+  pkNoCred:"Belum ada passkey di browser ini. Masuk dengan kata sandi, lalu buat passkey di bagian Keamanan.",
+  pkNameDefault:"Passkey perangkat ini",
+  photoH:"Foto Profil",photoSub:"Unggah foto (dipotong persegi di tengah, diperkecil maks 256×256 JPEG) atau pilih avatar preset, lalu tentukan aplikasi mana saja yang menampilkannya.",
+  uploadPhoto:"Unggah foto",presetPhoto:"Atau pilih avatar preset",removePhoto:"Hapus foto",
+  applyTo:"Terapkan foto ke aplikasi",allApps:"Semua aplikasi",savePhoto:"Simpan foto & pilihan",
+  photoSaved:"Foto profil dan pilihan aplikasi tersimpan. Aplikasi terpilih kini menampilkan foto ini.",
+  photoRemoved:"Foto profil dihapus. Semua aplikasi kembali ke avatar inisial.",
+  photoBadFile:"File harus berupa gambar.",photoReady:"Foto siap — pilih aplikasi lalu klik Simpan.",
+  histH:"Riwayat Login",histSub:"Login berhasil, percobaan gagal, dan kunjungan aplikasi dari log aktivitas bersama.",
+  histFilter:"Filter aplikasi",histAll:"Semua aplikasi",histExport:"Ekspor CSV",
+  histTime:"Waktu",histApp:"Aplikasi",histPath:"Path",histStatus:"Status",
+  stSuccess:"Berhasil",stFailed:"Gagal",stVisit:"Kunjungan",
+  histEmpty:"Belum ada riwayat login/kunjungan untuk filter ini."
+},
+en:{
+  navApps:"Apps",navActivity:"Activity",navSecurity:"Security",navPortfolio:"Portfolio",
+  heroTitle:"SSO Portal",
+  heroSub:"One account for every Chainly app. This portal monitors your connected apps, activity, sessions, and account security across the zmsg.my.id demos.",
+  banner:"<strong>Demo mode.</strong> This portal really monitors the 9 Chainly demos on this domain through <b>shared localStorage</b> (same-origin): signing in here is recognized by every app, and your visits to each app are recorded below. There is no server — data stays in this browser, so never use a real password.",
+  statApps:"Connected apps",statAppsSub:"of 9 Chainly apps",
+  statVisits:"Total visits",statVisitsSub:"recorded in this browser",
+  statLastLogin:"Last login",
+  appsH:"Connected Apps",
+  appsSub:"Status comes from the shared activity log — visit an app while signed in to connect it.",
+  refresh:"Refresh status",
+  activityH:"Recent Activity",clearLog:"Clear log",
+  activitySub:"Visits, connections, logins, and account changes recorded in shared localStorage.",
+  securityH:"Account Security",
+  securitySub:"Email, password, PIN, two-step verification (TOTP), passkeys, sessions, and login history.",
+  footNote:"localStorage SSO demo — not a production service.",footRepo:"GitHub repo (full-stack)",
+  memberSince:"Member since",signedIn:"Signed in as",logout:"Sign out of ChainlyID",
+  loginTab:"Log in",registerTab:"Register",name:"Name",email:"ChainlyID email",password:"Password",
+  loginBtn:"Log in with ChainlyID",registerBtn:"Create ChainlyID account",passkeyLogin:"Log in with Passkey",
+  demoCred:"Demo account: <b>chainly@chainly.id</b> / <b>chainly-demo</b>",
+  authIntro:"Log in to see your connected apps, activity, and account security settings.",
+  errEmail:"Invalid email format.",errPwShort:"Password must be at least 6 characters.",
+  errName:"Name is required.",errDup:"This email is already registered with ChainlyID. Please log in.",
+  errNoAccount:"ChainlyID account not found. Register first, or use the demo account.",
+  errWrongPw:"Wrong password. Try again.",
+  connected:"Connected",notConnected:"Not connected",connect:"Connect",revoke:"Disconnect",open:"Open app",
+  lastAccess:"Last access",never:"never",visits:"visits",
+  loginToConnect:"Log in first to connect apps.",
+  noActivity:"No activity recorded yet. Log in, then visit one of the Chainly apps.",
+  clearConfirm:"Clear the whole ChainlyID activity log in this browser? Connected-app status will reset too.",
+  sessionH:"Current Session",sessionSub:"The ChainlyID session active in this browser, recognized by every app.",
+  noSession:"No active session. Log in to start a ChainlyID session.",
+  sessEmail:"Email",sessSince:"Signed in since",sessVia:"Method",sessDevice:"Device (demo)",
+  actVisit:"visited",actConnect:"connected",actLogin:"logged in to",actLogout:"logged out of",
+  actRevoke:"disconnected",actLoginFailed:"failed to log in to",actEmailChange:"changed email in",
+  actPasswordChange:"changed password in",actTotp:"changed 2FA in",actPasskey:"changed passkeys in",
+  justNow:"just now",minAgo:"min ago",hourAgo:"h ago",dayAgo:"d ago",
+  loginFirst:"Log in first to manage account security.",
+  profileH:"Profile",displayName:"Display name",saveName:"Save name",nameSaved:"Display name updated across all apps.",
+  emailH:"Change Email",emailSub:"The new email is recognized by every Chainly app right away (session updated).",
+  newEmail:"New email",confirmPw:"Confirm current password",changeEmail:"Change email",
+  emailSame:"The new email is the same as the current one.",emailChanged:"Email changed. Every app now recognizes the new email.",
+  pwH:"Change Password",pwSub:"The old password stops working; other sessions are considered revoked (demo — only this browser session is kept).",
+  curPw:"Current password",newPw:"New password",confirmNewPw:"Repeat new password",
+  changePw:"Change password",pwMismatch:"New password and its confirmation do not match.",
+  pwChanged:"Password changed. The old password no longer works.",
+  strength:"Strength",weak:"Weak",fair:"Fair",good:"Good",strong:"Strong",
+  pinH:"Security PIN",pinSet:"A 6-digit PIN is set.",pinNotSet:"No PIN set yet.",
+  pinLabel:"6-digit PIN",pinBtn:"Save PIN",pinErr:"PIN must be exactly 6 digits.",pinSaved:"PIN saved (SHA-256 hash).",
+  totpH:"Two-Step Verification (TOTP)",
+  totpSub:"A 6-digit code rotating every 30 seconds (RFC 6238), compatible with authenticator apps. Demo: the secret is stored in this browser's localStorage.",
+  totpOn:"2FA is on — portal login asks for a TOTP or recovery code.",
+  totpOff:"2FA is not on yet.",totpSetup:"Set up 2FA",totpSecretLabel:"Manual key (secret)",
+  totpUriLabel:"otpauth URI",totpQrNote:"Demo QR-style pattern (deterministic from the secret) — for a real authenticator app, enter the manual key above.",
+  totpNow:"Current code",totpVerifyLabel:"Enter the code from your authenticator to enable",
+  totpEnable:"Verify & enable",totpBadCode:"Code does not match. Try the currently valid code.",
+  backupH:"Recovery codes — save them now, shown only once",
+  backupSub:"Each code works once at login when your authenticator is unavailable. Only hashes are stored.",
+  totpDisableH:"Disable 2FA",totpDisablePw:"Password",totpDisableCode:"Current TOTP code",
+  totpDisable:"Disable 2FA",totpDisabled:"2FA disabled.",
+  totpEnabledMsg:"2FA is on. Keep the recovery codes somewhere safe.",
+  totpStepH:"Two-step verification",totpStepSub:"Enter the 6-digit code from your authenticator, or one recovery code.",
+  totpStepLabel:"TOTP / recovery code",totpStepBtn:"Verify & log in",totpStepCancel:"Cancel",
+  totpStepBad:"Wrong code, or that recovery code was already used.",
+  pkH:"Passkeys",pkSub:"Log in without a password using this device's platform authenticator (fingerprint / face / device PIN) via WebAuthn.",
+  pkUnsupported:"Passkeys are not supported in this browser/context (needs a secure HTTPS or localhost context and a platform authenticator). Passkey buttons are disabled; password login still works.",
+  pkSupported:"This browser supports WebAuthn. Create a passkey to log in without a password on this device.",
+  pkCreate:"Create passkey on this device",pkNone:"No passkeys registered yet.",
+  pkCreated:"Created",pkLastUsed:"Last used",pkNever:"never",
+  pkRename:"Rename",pkDelete:"Delete",pkRenamePrompt:"New passkey name:",
+  pkCreatedMsg:"Passkey registered. You can log in with the “Log in with Passkey” button.",
+  pkFailed:"Passkey creation/use failed or was cancelled: ",
+  pkNoCred:"No passkey in this browser yet. Log in with your password, then create one under Security.",
+  pkNameDefault:"This device's passkey",
+  photoH:"Profile Photo",photoSub:"Upload a photo (center square-cropped, resized to max 256×256 JPEG) or pick a preset avatar, then choose which apps display it.",
+  uploadPhoto:"Upload photo",presetPhoto:"Or pick a preset avatar",removePhoto:"Remove photo",
+  applyTo:"Apply photo to apps",allApps:"All apps",savePhoto:"Save photo & selection",
+  photoSaved:"Profile photo and app selection saved. Selected apps now show this photo.",
+  photoRemoved:"Profile photo removed. Every app is back to the initial avatar.",
+  photoBadFile:"The file must be an image.",photoReady:"Photo ready — choose apps, then click Save.",
+  histH:"Login History",histSub:"Successful logins, failed attempts, and app visits from the shared activity log.",
+  histFilter:"Filter by app",histAll:"All apps",histExport:"Export CSV",
+  histTime:"Time",histApp:"App",histPath:"Path",histStatus:"Status",
+  stSuccess:"Success",stFailed:"Failed",stVisit:"Visit",
+  histEmpty:"No login/visit history for this filter yet."
+}};
+var lang="id";
+try{var savedLang=localStorage.getItem("chainlyid_lang");if(savedLang==="en"||savedLang==="id")lang=savedLang;}catch(e){}
+function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.id[k]||k}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function $(id){return document.getElementById(id)}
+function lsGet(k,fallback){try{var v=JSON.parse(localStorage.getItem(k));return v==null?fallback:v}catch(e){return fallback}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function getAccount(){return lsGet("chainlyid_account",null)}
+function getSession(){return lsGet("chainlyid_session",null)}
+function getActivity(){var a=lsGet("chainlyid_activity",[]);return Array.isArray(a)?a:[]}
+function getRevoked(){var r=lsGet("chainlyid_revoked",[]);return Array.isArray(r)?r:[]}
+function getSecurity(){var s=lsGet("chainlyid_security",null)||{};
+  return {pinHash:s.pinHash||null,totpEnabled:!!s.totpEnabled,totpSecret:s.totpSecret||null,
+          backupCodeHashes:Array.isArray(s.backupCodeHashes)?s.backupCodeHashes:[]};}
+function getPasskeys(){var p=lsGet("chainlyid_passkeys",[]);return Array.isArray(p)?p:[]}
+function getProfile(){var p=lsGet("chainlyid_profile",null)||{};
+  return {photoDataUrl:p.photoDataUrl||null,
+    appliedApps:Array.isArray(p.appliedApps)?p.appliedApps:[],updatedAt:p.updatedAt||null};}
+
+function djb2(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
+function sha256Hex(str){
+  if(!(window.crypto&&crypto.subtle))return Promise.resolve(null);
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(str)).then(function(buf){
+    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+  }).catch(function(){return null});
+}
+function hashPw(pw,algo){
+  if(algo==="djb2")return Promise.resolve({hash:djb2(pw),algo:"djb2"});
+  return sha256Hex(pw).then(function(hex){
+    if(hex)return{hash:hex,algo:"sha256"};
+    return{hash:djb2(pw),algo:"djb2"};
+  });
+}
+function seed(){
+  if(getAccount())return Promise.resolve();
+  return hashPw("chainly-demo").then(function(r){
+    if(!getAccount())lsSet("chainlyid_account",{name:"Pengguna Chainly",email:"chainly@chainly.id",
+      passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()});
+  });
+}
+function logActivity(app,path,email,type){
+  var log=getActivity();
+  log.push({app:app,path:path,at:new Date().toISOString(),email:email,type:type});
+  if(log.length>100)log=log.slice(log.length-100);
+  lsSet("chainlyid_activity",log);
+}
+function recordPortalVisit(){
+  var s=getSession();if(!s||!s.email)return;
+  var now=Date.now(),log=getActivity();
+  var dup=log.some(function(e){return e&&e.app===PORTAL.name&&e.email===s.email&&e.type==="visit"&&
+    (now-Date.parse(e.at))>=0&&(now-Date.parse(e.at))<60000});
+  if(!dup)logActivity(PORTAL.name,PORTAL.path,s.email,"visit");
+}
+function fmtDate(iso){
+  if(!iso)return "—";var d=new Date(iso);if(isNaN(d))return "—";
+  return d.toLocaleString(lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function fmtDay(iso){
+  if(!iso)return "—";var d=new Date(iso);if(isNaN(d))return "—";
+  return d.toLocaleDateString(lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"long",year:"numeric"});
+}
+function relTime(iso){
+  var diff=Date.now()-Date.parse(iso);if(isNaN(diff))return "";
+  var m=Math.floor(diff/60000);
+  if(m<1)return t("justNow");
+  if(m<60)return m+" "+t("minAgo");
+  var h=Math.floor(m/60);if(h<24)return h+" "+t("hourAgo");
+  return Math.floor(h/24)+" "+t("dayAgo");
+}
+
+/* ---------- TOTP (RFC 6238, HMAC-SHA1 via Web Crypto) ---------- */
+var B32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function base32Encode(bytes){
+  var out="",bits=0,val=0;
+  for(var i=0;i<bytes.length;i++){val=(val<<8)|bytes[i];bits+=8;
+    while(bits>=5){out+=B32[(val>>>(bits-5))&31];bits-=5;}}
+  if(bits>0)out+=B32[(val<<(5-bits))&31];
+  return out;
+}
+function base32Decode(str){
+  var clean=String(str||"").toUpperCase().replace(/[^A-Z2-7]/g,""),out=[],bits=0,val=0;
+  for(var i=0;i<clean.length;i++){val=(val<<5)|B32.indexOf(clean[i]);bits+=5;
+    if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;}}
+  return new Uint8Array(out);
+}
+function newTotpSecret(){
+  var b=new Uint8Array(20);crypto.getRandomValues(b);return base32Encode(b);
+}
+function totpCode(secret,atMs){
+  var counter=Math.floor((atMs||Date.now())/30000);
+  var msg=new ArrayBuffer(8),view=new DataView(msg);
+  view.setUint32(0,Math.floor(counter/4294967296));view.setUint32(4,counter>>>0);
+  return crypto.subtle.importKey("raw",base32Decode(secret),{name:"HMAC",hash:"SHA-1"},false,["sign"])
+    .then(function(key){return crypto.subtle.sign("HMAC",key,msg)})
+    .then(function(sig){
+      var h=new Uint8Array(sig),off=h[h.length-1]&15;
+      var code=((h[off]&127)<<24)|((h[off+1]&255)<<16)|((h[off+2]&255)<<8)|(h[off+3]&255);
+      return String(code%1000000).padStart(6,"0");
+    });
+}
+function verifyTotp(secret,code){
+  code=String(code||"").replace(/\s/g,"");
+  if(!/^\d{6}$/.test(code)||!secret)return Promise.resolve(false);
+  var now=Date.now();
+  return Promise.all([totpCode(secret,now-30000),totpCode(secret,now),totpCode(secret,now+30000)])
+    .then(function(codes){return codes.indexOf(code)>=0})
+    .catch(function(){return false});
+}
+function drawQrStyle(canvas,seedStr){
+  /* Pola QR-style deterministik dari secret (demo visual; kunci manual tetap cara
+     yang benar untuk authenticator sungguhan). */
+  var ctx=canvas.getContext("2d"),n=25,cell=canvas.width/n;
+  var h=2166136261;
+  function rnd(){h^=h<<13;h^=h>>>17;h^=h<<5;return (h>>>0)/4294967296}
+  for(var i=0;i<seedStr.length;i++){h^=seedStr.charCodeAt(i);h=Math.imul(h,16777619)}
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#0B1F4A";
+  function finder(x,y){
+    ctx.fillRect(x*cell,y*cell,7*cell,7*cell);
+    ctx.fillStyle="#fff";ctx.fillRect((x+1)*cell,(y+1)*cell,5*cell,5*cell);
+    ctx.fillStyle="#0B1F4A";ctx.fillRect((x+2)*cell,(y+2)*cell,3*cell,3*cell);
+  }
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    var inFinder=(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);
+    if(!inFinder&&rnd()>0.52)ctx.fillRect(x*cell,y*cell,cell,cell);
+  }
+  finder(0,0);finder(n-7,0);finder(0,n-7);
+}
+function genBackupCodes(){
+  var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",codes=[];
+  for(var i=0;i<8;i++){
+    var b=new Uint8Array(8);crypto.getRandomValues(b);
+    var s=Array.from(b).map(function(x){return chars[x%chars.length]}).join("");
+    codes.push(s.slice(0,4)+"-"+s.slice(4));
+  }
+  return codes;
+}
+
+/* ---------- Passkeys (WebAuthn) ---------- */
+function passkeySupported(){
+  return !!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&
+    typeof navigator.credentials.create==="function"&&typeof navigator.credentials.get==="function");
+}
+function b64urlEncode(buf){
+  var bytes=new Uint8Array(buf),s="";
+  bytes.forEach(function(b){s+=String.fromCharCode(b)});
+  return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecode(str){
+  var s=String(str).replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length%4)s+="=";
+  var bin=atob(s),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function createPasskey(acc){
+  var challenge=new Uint8Array(32);crypto.getRandomValues(challenge);
+  return navigator.credentials.create({publicKey:{
+    challenge:challenge,
+    rp:{name:"ChainlyID",id:location.hostname},
+    user:{id:new TextEncoder().encode(acc.email),name:acc.email,displayName:acc.name||acc.email},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"preferred",
+      requireResidentKey:false,userVerification:"preferred"},
+    timeout:60000,attestation:"none"
+  }}).then(function(cred){
+    if(!cred)throw new Error("no credential");
+    var list=getPasskeys();
+    var entry={id:cred.id,name:t("pkNameDefault"),createdAt:new Date().toISOString(),lastUsed:null};
+    list.push(entry);lsSet("chainlyid_passkeys",list);
+    return entry;
+  });
+}
+function loginWithPasskey(){
+  var list=getPasskeys();
+  if(!list.length)return Promise.reject(new Error(t("pkNoCred")));
+  var challenge=new Uint8Array(32);crypto.getRandomValues(challenge);
+  return navigator.credentials.get({publicKey:{
+    challenge:challenge,rpId:location.hostname,timeout:60000,userVerification:"preferred",
+    allowCredentials:list.map(function(p){return{type:"public-key",id:b64urlDecode(p.id),transports:["internal"]}})
+  }}).then(function(cred){
+    if(!cred)throw new Error("no credential");
+    var now=new Date().toISOString();
+    lsSet("chainlyid_passkeys",list.map(function(p){
+      if(p.id===cred.id)p.lastUsed=now;return p;}));
+    return cred;
+  });
+}
+
+/* ---------- State UI ---------- */
+var authMode="login",pendingTotp=null,totpSetupSecret=null,shownBackupCodes=null,histFilter="all",profileDraft=null;
+function showMsg(id,text,ok){
+  var el=$(id);if(!el)return;
+  el.textContent=text||"";el.className="msg"+(text?(ok?" okm":" err"):"");
+}
+function appStats(email){
+  var log=getActivity(),revoked=getRevoked();
+  return APPS.map(function(app){
+    var mine=email?log.filter(function(e){return e&&e.email===email&&
+      (e.app===app.name||e.path===app.path)}):[];
+    var visits=mine.filter(function(e){return e.type==="visit"});
+    var connects=mine.filter(function(e){return e.type==="visit"||e.type==="connect"});
+    var last=connects.length?connects.map(function(e){return e.at}).sort().pop():null;
+    var isRevoked=revoked.indexOf(app.path)>=0||revoked.indexOf(app.name)>=0;
+    return {app:app,connected:!!email&&connects.length>0&&!isRevoked,
+      visitCount:visits.length,lastAccess:last};
+  });
+}
+function renderStats(){
+  var s=getSession(),email=s&&s.email,log=getActivity();
+  var stats=appStats(email);
+  $("statConnected").textContent=stats.filter(function(x){return x.connected}).length+"/9";
+  $("statVisits").textContent=email?log.filter(function(e){
+    return e&&e.email===email&&e.type==="visit"}).length:0;
+  var logins=email?log.filter(function(e){return e&&e.email===email&&e.type==="login"}):[];
+  var lastLogin=logins.length?logins.map(function(e){return e.at}).sort().pop():(s&&s.loginAt);
+  $("statLastLogin").textContent=lastLogin?fmtDate(lastLogin):"—";
+  $("statLastLoginSub").textContent=lastLogin?relTime(lastLogin):"";
+}
+function renderAccount(){
+  var s=getSession(),acc=getAccount(),card=$("accountCard");
+  if(s&&s.email){
+    var initial=(s.name||s.email||"C").trim().charAt(0).toUpperCase();
+    var since=acc&&acc.email===s.email?acc.createdAt:null;
+    var prof=getProfile();
+    var avaHtml=prof.photoDataUrl
+      ?'<div class="ava"><img class="cid-photo" src="'+esc(prof.photoDataUrl)+'" alt=""></div>'
+      :'<div class="ava" aria-hidden="true">'+esc(initial)+'</div>';
+    card.innerHTML='<div class="account">'+avaHtml
+      +'<div style="flex:1;min-width:200px"><div class="nm" id="accountName">'+esc(s.name||"")+'</div>'
+      +'<div class="em" id="accountEmail">'+esc(s.email)+'</div>'
+      +'<div class="since">'+esc(t("memberSince"))+" "+esc(fmtDay(since))
+      +' · <span class="pill gold">ChainlyID</span> <span class="pill ok">'+esc(t("signedIn"))+'</span></div></div>'
+      +'<button type="button" class="btn danger" id="logoutBtn">'+esc(t("logout"))+'</button></div>';
+    $("logoutBtn").onclick=doLogout;
+    return;
+  }
+  if(pendingTotp){
+    card.innerHTML='<h2>'+esc(t("totpStepH"))+'</h2><p class="desc">'+esc(t("totpStepSub"))+'</p>'
+      +'<form id="totpStepForm"><label for="loginTotpCode">'+esc(t("totpStepLabel"))+'</label>'
+      +'<input id="loginTotpCode" inputmode="text" autocomplete="one-time-code" placeholder="123456">'
+      +'<div class="msg" id="totpStepMsg" role="alert"></div>'
+      +'<button class="btn gold block" type="submit" id="loginTotpBtn">'+esc(t("totpStepBtn"))+'</button>'
+      +'<button class="btn ghost block" type="button" id="totpStepCancel">'+esc(t("totpStepCancel"))+'</button></form>';
+    $("totpStepForm").addEventListener("submit",onTotpStep);
+    $("totpStepCancel").onclick=function(){pendingTotp=null;render()};
+    setTimeout(function(){var i=$("loginTotpCode");if(i)i.focus()},30);
+    return;
+  }
+  var reg=authMode==="register";
+  card.innerHTML='<h2>'+esc(reg?t("registerBtn"):t("loginBtn"))+'</h2>'
+    +'<p class="desc">'+esc(t("authIntro"))+'</p>'
+    +'<div class="tabs"><button type="button" id="tabLogin" class="'+(reg?"":"on")+'">'+esc(t("loginTab"))+'</button>'
+    +'<button type="button" id="tabReg" class="'+(reg?"on":"")+'">'+esc(t("registerTab"))+'</button></div>'
+    +'<form id="authForm">'
+    +(reg?'<label for="regName">'+esc(t("name"))+'</label><input id="regName" autocomplete="name" placeholder="'+esc(t("name"))+'">':"")
+    +'<label for="loginEmail">'+esc(t("email"))+'</label>'
+    +'<input id="loginEmail" type="email" autocomplete="username" placeholder="nama@email.com" required>'
+    +'<label for="loginPw">'+esc(t("password"))+'</label>'
+    +'<input id="loginPw" type="password" autocomplete="'+(reg?"new-password":"current-password")+'" placeholder="••••••••" required>'
+    +'<div class="msg" id="authMsg" role="alert"></div>'
+    +'<button class="btn gold block" type="submit" id="authSubmit">'+esc(reg?t("registerBtn"):t("loginBtn"))+'</button>'
+    +'</form>'
+    +'<button class="btn ghost block" type="button" id="passkeyLoginBtn"'+(passkeySupported()?"":" disabled")+'>'+esc(t("passkeyLogin"))+'</button>'
+    +(passkeySupported()?"":'<p class="desc" style="margin-top:8px">'+esc(t("pkUnsupported"))+'</p>')
+    +'<div class="demo-box">'+t("demoCred")+'</div>';
+  $("tabLogin").onclick=function(){authMode="login";render()};
+  $("tabReg").onclick=function(){authMode="register";render()};
+  $("authForm").addEventListener("submit",onAuthSubmit);
+  $("passkeyLoginBtn").onclick=onPasskeyLogin;
+}
+function renderApps(){
+  var s=getSession(),email=s&&s.email;
+  $("appsGrid").innerHTML=appStats(email).map(function(x){
+    var a=x.app;
+    return '<article class="app" data-path="'+esc(a.path)+'" data-app="'+esc(a.name)+'">'
+      +'<div class="head"><div class="ico" aria-hidden="true">'+esc(a.ini)+'</div>'
+      +'<div><div class="nm">'+esc(a.name)+'</div><div class="path">zmsg.my.id'+esc(a.path)+'</div></div></div>'
+      +'<div><span class="pill '+(x.connected?"ok":"off")+'" data-role="status">'
+      +esc(x.connected?t("connected"):t("notConnected"))+'</span></div>'
+      +'<div class="meta">'+esc(t("lastAccess"))+": "+(x.lastAccess?esc(fmtDate(x.lastAccess))+" ("+esc(relTime(x.lastAccess))+")":esc(t("never")))
+      +' · '+x.visitCount+" "+esc(t("visits"))+'</div>'
+      +'<div class="acts"><a class="btn sm" href="'+esc(a.path)+'">'+esc(t("open"))+'</a>'
+      +(x.connected
+        ?'<button type="button" class="btn danger sm" data-action="revoke" data-path="'+esc(a.path)+'" data-name="'+esc(a.name)+'">'+esc(t("revoke"))+'</button>'
+        :'<button type="button" class="btn gold sm" data-action="connect" data-path="'+esc(a.path)+'" data-name="'+esc(a.name)+'"'+(email?"":" disabled")+'>'+esc(t("connect"))+'</button>')
+      +'</div>'+(email?"":'<div class="meta">'+esc(t("loginToConnect"))+'</div>')+'</article>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-action]"),function(btn){
+    btn.onclick=function(){
+      var sess=getSession();if(!sess||!sess.email)return;
+      var path=btn.getAttribute("data-path"),name=btn.getAttribute("data-name");
+      if(btn.getAttribute("data-action")==="connect"){
+        lsSet("chainlyid_revoked",getRevoked().filter(function(x){return x!==path&&x!==name}));
+        logActivity(name,path,sess.email,"connect");
+      }else{
+        var rev=getRevoked();if(rev.indexOf(path)<0)rev.push(path);
+        lsSet("chainlyid_revoked",rev);
+        logActivity(name,path,sess.email,"revoke");
+      }
+      render();
+    };
+  });
+}
+var ACT_KEYS={visit:"actVisit",connect:"actConnect",login:"actLogin",logout:"actLogout",
+  revoke:"actRevoke","login-failed":"actLoginFailed","email-change":"actEmailChange",
+  "password-change":"actPasswordChange","totp-change":"actTotp","passkey-change":"actPasskey"};
+function renderActivity(){
+  var s=getSession(),email=s&&s.email,log=getActivity().slice().reverse();
+  if(email)log=log.filter(function(e){return e&&e.email===email});
+  log=log.slice(0,30);
+  $("activityList").innerHTML=log.length?log.map(function(e){
+    return '<li><span class="dot" aria-hidden="true"></span><div>'
+      +'<div class="what"><b>'+esc(e.email||"")+'</b> '+esc(t(ACT_KEYS[e.type]||"actVisit"))
+      +' <b>'+esc(e.app||"")+'</b></div>'
+      +'<div class="when" title="'+esc(e.at||"")+'">'+esc(relTime(e.at))+" · "+esc(fmtDate(e.at))
+      +" · "+esc(e.type||"")+'</div></div></li>';
+  }).join(""):'<li class="empty">'+esc(t("noActivity"))+"</li>";
+}
+function renderSession(){
+  var s=getSession(),card=$("sessionCard");
+  var head='<h2>'+esc(t("sessionH"))+'</h2><p class="desc">'+esc(t("sessionSub"))+'</p>';
+  if(!s||!s.email){card.innerHTML=head+'<p class="empty">'+esc(t("noSession"))+"</p>";return}
+  card.innerHTML=head+'<dl class="kv">'
+    +"<dt>"+esc(t("sessEmail"))+"</dt><dd>"+esc(s.email)+"</dd>"
+    +"<dt>"+esc(t("sessSince"))+"</dt><dd>"+esc(fmtDate(s.loginAt))+" ("+esc(relTime(s.loginAt))+")</dd>"
+    +"<dt>"+esc(t("sessVia"))+"</dt><dd>"+esc(s.via||"ChainlyID")+"</dd>"
+    +"<dt>"+esc(t("sessDevice"))+"</dt><dd>"+esc(navigator.userAgent.slice(0,90))+"</dd></dl>"
+    +'<button type="button" class="btn danger sm" id="logoutBtn2">'+esc(t("logout"))+"</button>";
+  $("logoutBtn2").onclick=doLogout;
+}
+
+function historyRows(){
+  var s=getSession(),email=s&&s.email;
+  var rows=getActivity().filter(function(e){
+    return e&&(e.type==="login"||e.type==="login-failed"||e.type==="visit")&&
+      (!email||e.email===email)&&(histFilter==="all"||e.app===histFilter);
+  }).slice().reverse();
+  return rows;
+}
+function renderSecurity(){
+  var s=getSession(),acc=getAccount(),card=$("securityCard");
+  if(!s||!s.email||!acc){
+    card.innerHTML='<p class="empty">'+esc(t("loginFirst"))+"</p>"+historyHtml();
+    bindHistory();return;
+  }
+  var sec=getSecurity(),pks=getPasskeys(),supported=passkeySupported();
+  var uri=totpSetupSecret?("otpauth://totp/ChainlyID:"+encodeURIComponent(acc.email)+
+    "?secret="+totpSetupSecret+"&issuer=ChainlyID&digits=6&period=30"):"";
+  card.innerHTML=
+  /* Profil + email */
+  '<div class="sub"><h3>'+esc(t("profileH"))+'</h3>'
+  +'<div class="row-flex"><div><label for="displayName">'+esc(t("displayName"))+'</label>'
+  +'<input id="displayName" value="'+esc(acc.name||"")+'"></div>'
+  +'<button type="button" class="btn ghost" id="nameBtn">'+esc(t("saveName"))+'</button></div>'
+  +'<div class="msg" id="nameMsg"></div>'
+  +photoEditorHtml(acc)+'</div>'
+
+  +'<div class="sub"><h3>'+esc(t("emailH"))+'</h3><p class="desc">'+esc(t("emailSub"))+'</p>'
+  +'<form id="emailForm"><div class="row-flex">'
+  +'<div><label for="newEmail">'+esc(t("newEmail"))+'</label><input id="newEmail" type="email" placeholder="nama@email.com" required></div>'
+  +'<div><label for="emailPw">'+esc(t("confirmPw"))+'</label><input id="emailPw" type="password" autocomplete="current-password" required></div>'
+  +'<button class="btn" type="submit" id="emailChangeBtn">'+esc(t("changeEmail"))+'</button></div>'
+  +'<div class="msg" id="emailMsg" role="alert"></div></form></div>'
+
+  /* Password */
+  +'<div class="sub"><h3>'+esc(t("pwH"))+'</h3><p class="desc">'+esc(t("pwSub"))+'</p>'
+  +'<form id="pwForm"><div class="row-flex">'
+  +'<div><label for="curPw">'+esc(t("curPw"))+'</label><input id="curPw" type="password" autocomplete="current-password" required></div>'
+  +'<div><label for="newPw">'+esc(t("newPw"))+'</label><input id="newPw" type="password" autocomplete="new-password" required>'
+  +'<div class="meter"><i id="pwStrengthBar"></i></div><div class="meter-label" id="pwStrengthLabel"></div></div>'
+  +'<div><label for="confirmPw2">'+esc(t("confirmNewPw"))+'</label><input id="confirmPw2" type="password" autocomplete="new-password" required></div>'
+  +'</div><button class="btn" type="submit" id="pwChangeBtn" style="margin-top:14px">'+esc(t("changePw"))+'</button>'
+  +'<div class="msg" id="pwMsg" role="alert"></div></form></div>'
+
+  /* PIN */
+  +'<div class="sub"><h3>'+esc(t("pinH"))+'</h3>'
+  +'<p class="desc" id="pinStatus">'+esc(sec.pinHash?t("pinSet"):t("pinNotSet"))+'</p>'
+  +'<form id="pinForm"><div class="row-flex">'
+  +'<div><label for="pinInput">'+esc(t("pinLabel"))+'</label>'
+  +'<input id="pinInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="••••••"></div>'
+  +'<button class="btn ghost" type="submit" id="pinBtn">'+esc(t("pinBtn"))+'</button></div>'
+  +'<div class="msg" id="pinMsg"></div></form></div>'
+
+  /* TOTP */
+  +'<div class="sub"><h3>'+esc(t("totpH"))+'</h3><p class="desc">'+esc(t("totpSub"))+'</p>'
+  +'<p id="totpStatus"><span class="pill '+(sec.totpEnabled?"ok":"off")+'">'
+  +esc(sec.totpEnabled?t("totpOn"):t("totpOff"))+'</span></p>'
+  +(shownBackupCodes?'<h3 style="margin-top:14px">'+esc(t("backupH"))+'</h3><p class="desc">'+esc(t("backupSub"))+'</p>'
+    +'<div class="codes" id="backupCodes">'+shownBackupCodes.map(function(c){
+      return "<span>"+esc(c)+"</span>"}).join("")+"</div>":"")
+  +(!sec.totpEnabled&&!totpSetupSecret
+    ?'<button type="button" class="btn gold" id="totpSetupBtn">'+esc(t("totpSetup"))+"</button>":"")
+  +(totpSetupSecret&&!sec.totpEnabled
+    ?'<div class="totp-flex"><div><canvas id="totpCanvas" width="175" height="175" aria-label="QR"></canvas>'
+     +'<p class="desc" style="max-width:240px;margin-top:8px">'+esc(t("totpQrNote"))+"</p></div>"
+     +'<div style="flex:1;min-width:240px">'
+     +'<label>'+esc(t("totpSecretLabel"))+'</label><div class="mono" id="totpSecret">'+esc(totpSetupSecret)+"</div>"
+     +'<label>'+esc(t("totpUriLabel"))+'</label><div class="mono" id="totpUri">'+esc(uri)+"</div>"
+     +'<label>'+esc(t("totpNow"))+' (<span id="totpCountdown">30</span>s)</label>'
+     +'<div class="big-code" id="totpCodeNow">------</div>'
+     +'<form id="totpEnableForm"><label for="totpVerifyInput">'+esc(t("totpVerifyLabel"))+'</label>'
+     +'<input id="totpVerifyInput" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">'
+     +'<div class="msg" id="totpMsg" role="alert"></div>'
+     +'<button class="btn gold" type="submit" id="totpEnableBtn" style="margin-top:12px">'+esc(t("totpEnable"))+"</button>"
+     +"</form></div></div>":"")
+  +(sec.totpEnabled
+    ?'<h3 style="margin-top:16px">'+esc(t("totpDisableH"))+'</h3>'
+     +'<form id="totpDisableForm"><div class="row-flex">'
+     +'<div><label for="totpDisablePw">'+esc(t("totpDisablePw"))+'</label><input id="totpDisablePw" type="password" autocomplete="current-password" required></div>'
+     +'<div><label for="totpDisableCode">'+esc(t("totpDisableCode"))+'</label><input id="totpDisableCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" required></div>'
+     +'<button class="btn danger" type="submit" id="totpDisableBtn">'+esc(t("totpDisable"))+"</button></div>"
+     +'<div class="msg" id="totpDisableMsg" role="alert"></div></form>':"")
+  +'<div class="msg" id="totpDoneMsg"></div></div>'
+
+  /* Passkeys */
+  +'<div class="sub"><h3>'+esc(t("pkH"))+'</h3><p class="desc">'+esc(t("pkSub"))+'</p>'
+  +'<p class="desc" id="passkeyStatus">'+esc(supported?t("pkSupported"):t("pkUnsupported"))+"</p>"
+  +'<div id="passkeyList">'
+  +(pks.length?pks.map(function(p,i){
+      return '<div class="pk-item"><div class="grow"><div class="nm">'+esc(p.name)+"</div>"
+        +'<div class="mt">'+esc(t("pkCreated"))+" "+esc(fmtDate(p.createdAt))+" · "
+        +esc(t("pkLastUsed"))+": "+esc(p.lastUsed?fmtDate(p.lastUsed):t("pkNever"))+"</div></div>"
+        +'<button type="button" class="btn ghost sm" data-pk-rename="'+i+'">'+esc(t("pkRename"))+"</button>"
+        +'<button type="button" class="btn danger sm" data-pk-delete="'+i+'">'+esc(t("pkDelete"))+"</button></div>";
+    }).join(""):'<p class="empty">'+esc(t("pkNone"))+"</p>")
+  +"</div>"
+  +'<button type="button" class="btn gold" id="passkeyCreateBtn"'+(supported?"":" disabled")+">"+esc(t("pkCreate"))+"</button>"
+  +'<div class="msg" id="passkeyMsg" role="alert"></div></div>'
+
+  /* Riwayat login */
+  +'<div class="sub">'+historyHtml()+"</div>";
+
+  bindSecurity(acc);bindHistory();
+  if(totpSetupSecret&&!sec.totpEnabled){
+    var cv=$("totpCanvas");if(cv)drawQrStyle(cv,totpSetupSecret);
+    tickTotp();
+  }
+}
+function historyHtml(){
+  var apps=[PORTAL.name].concat(APPS.map(function(a){return a.name}));
+  var rows=historyRows();
+  return '<h3>'+esc(t("histH"))+'</h3><p class="desc">'+esc(t("histSub"))+'</p>'
+  +'<div class="row-flex"><div><label for="historyFilter">'+esc(t("histFilter"))+'</label>'
+  +'<select id="historyFilter"><option value="all"'+(histFilter==="all"?" selected":"")+">"+esc(t("histAll"))+"</option>"
+  +apps.map(function(n){return '<option value="'+esc(n)+'"'+(histFilter===n?" selected":"")+">"+esc(n)+"</option>"}).join("")
+  +'</select></div><button type="button" class="btn ghost" id="exportCsvBtn">'+esc(t("histExport"))+"</button></div>"
+  +'<div class="table-scroll"><table id="historyTable"><thead><tr><th>'+esc(t("histTime"))+"</th><th>"
+  +esc(t("histApp"))+"</th><th>"+esc(t("histPath"))+"</th><th>"+esc(t("histStatus"))+"</th></tr></thead><tbody>"
+  +(rows.length?rows.map(function(e){
+      var st=e.type==="login"?t("stSuccess"):e.type==="login-failed"?t("stFailed"):t("stVisit");
+      var cls=e.type==="login"?"ok":e.type==="login-failed"?"":"off";
+      return "<tr><td>"+esc(fmtDate(e.at))+"</td><td>"+esc(e.app)+"</td><td>"+esc(e.path||"")
+        +'</td><td><span class="pill '+cls+'"'+(e.type==="login-failed"?' style="background:var(--bad-bg);color:var(--bad)"':"")
+        +">"+esc(st)+"</span></td></tr>";
+    }).join(""):'<tr><td colspan="4" class="empty">'+esc(t("histEmpty"))+"</td></tr>")
+  +"</tbody></table></div>";
+}
+function bindHistory(){
+  var f=$("historyFilter");
+  if(f)f.onchange=function(){histFilter=f.value;render()};
+  var ex=$("exportCsvBtn");
+  if(ex)ex.onclick=function(){
+    var rows=historyRows();
+    var csv="time,app,path,status,email\n"+rows.map(function(e){
+      var st=e.type==="login"?"success":e.type==="login-failed"?"failed":"visit";
+      return [e.at,e.app,e.path||"",st,e.email||""].map(function(v){
+        return '"'+String(v).replace(/"/g,'""')+'"'}).join(",");
+    }).join("\n");
+    var blob=new Blob([csv],{type:"text/csv"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download="chainlyid-login-history.csv";document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+  };
+}
+function tickTotp(){
+  var el=$("totpCodeNow");if(!el||!totpSetupSecret)return;
+  totpCode(totpSetupSecret).then(function(code){
+    var e2=$("totpCodeNow");if(e2)e2.textContent=code;
+  }).catch(function(){});
+  var cd=$("totpCountdown");
+  if(cd)cd.textContent=String(30-Math.floor(Date.now()/1000)%30);
+}
+setInterval(tickTotp,1000);
+
+var PRESETS=[["#0B1F4A","#C9A227"],["#0f766e","#2dd4bf"],["#6d28d9","#c084fc"],
+  ["#be123c","#fb923c"],["#166534","#4ade80"],["#111827","#9ca3af"]];
+function ensureProfileDraft(){
+  if(!profileDraft){var p=getProfile();
+    profileDraft={photoDataUrl:p.photoDataUrl,appliedApps:p.appliedApps.slice()};}
+  return profileDraft;
+}
+function photoEditorHtml(acc){
+  var d=ensureProfileDraft();
+  var initial=(acc.name||acc.email||"C").trim().charAt(0).toUpperCase();
+  var allChecked=d.appliedApps.length===APPS.length;
+  return '<h3 style="margin-top:20px">'+esc(t("photoH"))+'</h3>'
+  +'<p class="desc">'+esc(t("photoSub"))+'</p>'
+  +'<div class="photo-flex"><div class="photo-preview" id="photoPreview">'
+  +(d.photoDataUrl?'<img class="cid-photo" src="'+esc(d.photoDataUrl)+'" alt="">':esc(initial))
+  +'</div><div style="flex:1;min-width:240px">'
+  +'<label for="photoFile">'+esc(t("uploadPhoto"))+'</label>'
+  +'<input id="photoFile" type="file" accept="image/*">'
+  +'<label>'+esc(t("presetPhoto"))+'</label><div class="preset-row">'
+  +PRESETS.map(function(c,i){
+      return '<button type="button" class="preset" data-preset="'+i+'" aria-label="Preset '+(i+1)+'" '
+        +'style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')">'+esc(initial)+"</button>";
+    }).join("")
+  +'</div></div></div>'
+  +'<label style="margin-top:16px">'+esc(t("applyTo"))+'</label>'
+  +'<label class="check-all"><input type="checkbox" id="photoAllApps"'+(allChecked?" checked":"")+"> "
+  +esc(t("allApps"))+"</label>"
+  +'<div class="check-grid" id="photoApps">'
+  +APPS.map(function(a){
+      return '<label><input type="checkbox" class="photo-app" value="'+esc(a.path)+'"'
+        +(d.appliedApps.indexOf(a.path)>=0?" checked":"")+"> "+esc(a.name)+"</label>";
+    }).join("")
+  +'</div><div class="row-flex" style="margin-top:16px">'
+  +'<button type="button" class="btn gold" id="photoSaveBtn">'+esc(t("savePhoto"))+"</button>"
+  +'<button type="button" class="btn danger" id="photoRemoveBtn">'+esc(t("removePhoto"))+"</button></div>"
+  +'<div class="msg" id="photoMsg" role="alert"></div>';
+}
+function processPhotoFile(file){
+  return new Promise(function(resolve,reject){
+    if(!file||!/^image\//.test(file.type))return reject(new Error("type"));
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var side=Math.min(img.naturalWidth,img.naturalHeight);
+      var sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;
+      var sizes=[256,256,192,128],qualities=[0.85,0.7,0.55,0.4],out=null;
+      for(var i=0;i<sizes.length;i++){
+        var cv=document.createElement("canvas");cv.width=cv.height=sizes[i];
+        cv.getContext("2d").drawImage(img,sx,sy,side,side,0,0,sizes[i],sizes[i]);
+        out=cv.toDataURL("image/jpeg",qualities[i]);
+        if(out.length<61440)break;
+      }
+      resolve(out);
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("load"))};
+    img.src=url;
+  });
+}
+function makePresetPhoto(idx,acc){
+  var c=PRESETS[idx],cv=document.createElement("canvas");cv.width=cv.height=256;
+  var ctx=cv.getContext("2d");
+  var g=ctx.createLinearGradient(0,0,256,256);g.addColorStop(0,c[0]);g.addColorStop(1,c[1]);
+  ctx.fillStyle=g;ctx.fillRect(0,0,256,256);
+  ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=10;
+  ctx.beginPath();ctx.arc(128,128,104,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="900 128px -apple-system,Segoe UI,Roboto,Arial,sans-serif";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText((acc.name||acc.email||"C").trim().charAt(0).toUpperCase(),128,134);
+  return cv.toDataURL("image/jpeg",0.85);
+}
+function bindPhotoEditor(acc){
+  var d=ensureProfileDraft();
+  $("photoFile").addEventListener("change",function(ev){
+    var file=ev.target.files&&ev.target.files[0];if(!file)return;
+    processPhotoFile(file).then(function(dataUrl){
+      d.photoDataUrl=dataUrl;render();showMsg("photoMsg",t("photoReady"),true);
+    }).catch(function(){showMsg("photoMsg",t("photoBadFile"))});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"),function(btn){
+    btn.onclick=function(){
+      d.photoDataUrl=makePresetPhoto(+btn.getAttribute("data-preset"),getAccount());
+      render();showMsg("photoMsg",t("photoReady"),true);
+    };
+  });
+  function syncAllToggle(){
+    $("photoAllApps").checked=d.appliedApps.length===APPS.length;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".photo-app"),function(cb){
+    cb.onchange=function(){
+      if(cb.checked){if(d.appliedApps.indexOf(cb.value)<0)d.appliedApps.push(cb.value)}
+      else d.appliedApps=d.appliedApps.filter(function(x){return x!==cb.value});
+      syncAllToggle();
+    };
+  });
+  $("photoAllApps").onchange=function(){
+    d.appliedApps=this.checked?APPS.map(function(a){return a.path}):[];
+    Array.prototype.forEach.call(document.querySelectorAll(".photo-app"),function(cb){
+      cb.checked=d.appliedApps.indexOf(cb.value)>=0;
+    });
+  };
+  $("photoSaveBtn").onclick=function(){
+    lsSet("chainlyid_profile",{photoDataUrl:d.photoDataUrl,
+      appliedApps:d.appliedApps.slice(),updatedAt:new Date().toISOString()});
+    render();showMsg("photoMsg",t("photoSaved"),true);
+  };
+  $("photoRemoveBtn").onclick=function(){
+    d.photoDataUrl=null;
+    lsSet("chainlyid_profile",{photoDataUrl:null,
+      appliedApps:d.appliedApps.slice(),updatedAt:new Date().toISOString()});
+    render();showMsg("photoMsg",t("photoRemoved"),true);
+  };
+}
+function verifyPassword(acc,pw){
+  return hashPw(pw,acc.hashAlgo).then(function(r){return r.hash===acc.passwordHash});
+}
+function bindSecurity(acc){
+  bindPhotoEditor(acc);
+  $("nameBtn").onclick=function(){
+    var name=$("displayName").value.trim();
+    if(!name)return showMsg("nameMsg",t("errName"));
+    var a=getAccount();a.name=name;lsSet("chainlyid_account",a);
+    var s=getSession();if(s){s.name=name;lsSet("chainlyid_session",s)}
+    render();showMsg("nameMsg",t("nameSaved"),true);
+  };
+  $("emailForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var email=$("newEmail").value.trim().toLowerCase(),pw=$("emailPw").value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return showMsg("emailMsg",t("errEmail"));
+    var a=getAccount();
+    if(email===a.email)return showMsg("emailMsg",t("emailSame"));
+    verifyPassword(a,pw).then(function(ok){
+      if(!ok)return showMsg("emailMsg",t("errWrongPw"));
+      var oldEmail=a.email;a.email=email;lsSet("chainlyid_account",a);
+      lsSet("chainlyid_activity",getActivity().map(function(e){
+        if(e&&e.email===oldEmail)e.email=email;return e;}));
+      var s=getSession();if(s){s.email=email;lsSet("chainlyid_session",s)}
+      logActivity(PORTAL.name,PORTAL.path,email,"email-change");
+      render();showMsg("emailMsg",t("emailChanged"),true);
+    });
+  });
+  var newPwEl=$("newPw");
+  newPwEl.addEventListener("input",function(){
+    var pw=newPwEl.value,score=0;
+    if(pw.length>=6)score++;if(pw.length>=10)score++;
+    if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))score++;
+    if(/\d/.test(pw))score++;if(/[^A-Za-z0-9]/.test(pw))score++;
+    var pct=[0,20,40,60,80,100][score];
+    var label=[t("weak"),t("weak"),t("fair"),t("good"),t("strong"),t("strong")][score];
+    var color=score<=1?"var(--bad)":score===2?"#e8710a":score===3?"var(--gold)":"var(--ok)";
+    var bar=$("pwStrengthBar");bar.style.width=pct+"%";bar.style.background=color;
+    $("pwStrengthLabel").textContent=pw?t("strength")+": "+label+" ("+score+"/5)":"";
+  });
+  $("pwForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var cur=$("curPw").value,next=$("newPw").value,conf=$("confirmPw2").value;
+    if(next.length<6)return showMsg("pwMsg",t("errPwShort"));
+    if(next!==conf)return showMsg("pwMsg",t("pwMismatch"));
+    var a=getAccount();
+    verifyPassword(a,cur).then(function(ok){
+      if(!ok)return showMsg("pwMsg",t("errWrongPw"));
+      return hashPw(next).then(function(r){
+        a.passwordHash=r.hash;a.hashAlgo=r.algo;lsSet("chainlyid_account",a);
+        logActivity(PORTAL.name,PORTAL.path,a.email,"password-change");
+        render();showMsg("pwMsg",t("pwChanged"),true);
+      });
+    });
+  });
+  $("pinForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var pin=$("pinInput").value.trim();
+    if(!/^\d{6}$/.test(pin))return showMsg("pinMsg",t("pinErr"));
+    hashPw(pin).then(function(r){
+      var sec=getSecurity();sec.pinHash=r.hash;lsSet("chainlyid_security",sec);
+      render();showMsg("pinMsg",t("pinSaved"),true);
+    });
+  });
+  var setupBtn=$("totpSetupBtn");
+  if(setupBtn)setupBtn.onclick=function(){totpSetupSecret=newTotpSecret();shownBackupCodes=null;render()};
+  var enableForm=$("totpEnableForm");
+  if(enableForm)enableForm.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    verifyTotp(totpSetupSecret,$("totpVerifyInput").value).then(function(ok){
+      if(!ok)return showMsg("totpMsg",t("totpBadCode"));
+      var codes=genBackupCodes();
+      Promise.all(codes.map(function(c){return sha256Hex(c.replace("-",""))})).then(function(hashes){
+        var sec=getSecurity();
+        sec.totpEnabled=true;sec.totpSecret=totpSetupSecret;sec.backupCodeHashes=hashes;
+        lsSet("chainlyid_security",sec);
+        totpSetupSecret=null;shownBackupCodes=codes;
+        logActivity(PORTAL.name,PORTAL.path,getAccount().email,"totp-change");
+        render();showMsg("totpDoneMsg",t("totpEnabledMsg"),true);
+      });
+    });
+  });
+  var disableForm=$("totpDisableForm");
+  if(disableForm)disableForm.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var a=getAccount(),sec=getSecurity();
+    verifyPassword(a,$("totpDisablePw").value).then(function(pwOk){
+      if(!pwOk)return showMsg("totpDisableMsg",t("errWrongPw"));
+      return verifyTotp(sec.totpSecret,$("totpDisableCode").value).then(function(codeOk){
+        if(!codeOk)return showMsg("totpDisableMsg",t("totpBadCode"));
+        sec.totpEnabled=false;sec.totpSecret=null;sec.backupCodeHashes=[];
+        lsSet("chainlyid_security",sec);shownBackupCodes=null;
+        logActivity(PORTAL.name,PORTAL.path,a.email,"totp-change");
+        render();showMsg("totpDoneMsg",t("totpDisabled"),true);
+      });
+    });
+  });
+  var pkBtn=$("passkeyCreateBtn");
+  if(pkBtn)pkBtn.onclick=function(){
+    pkBtn.disabled=true;
+    createPasskey(getAccount()).then(function(){
+      logActivity(PORTAL.name,PORTAL.path,getAccount().email,"passkey-change");
+      render();showMsg("passkeyMsg",t("pkCreatedMsg"),true);
+    }).catch(function(err){
+      pkBtn.disabled=false;
+      showMsg("passkeyMsg",t("pkFailed")+(err&&err.message?err.message:err));
+    });
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pk-rename]"),function(btn){
+    btn.onclick=function(){
+      var list=getPasskeys(),i=+btn.getAttribute("data-pk-rename");
+      var name=prompt(t("pkRenamePrompt"),list[i].name);
+      if(name&&name.trim()){list[i].name=name.trim();lsSet("chainlyid_passkeys",list);render()}
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pk-delete]"),function(btn){
+    btn.onclick=function(){
+      var list=getPasskeys();list.splice(+btn.getAttribute("data-pk-delete"),1);
+      lsSet("chainlyid_passkeys",list);render();
+    };
+  });
+}
+
+/* ---------- Auth ---------- */
+function startSession(acc,via){
+  lsSet("chainlyid_session",{email:acc.email,name:acc.name,
+    loginAt:new Date().toISOString(),via:via||"ChainlyID"});
+  logActivity(PORTAL.name,PORTAL.path,acc.email,"login");
+  recordPortalVisit();
+  pendingTotp=null;authMode="login";render();
+}
+function doLogout(){
+  var s=getSession();
+  if(s&&s.email)logActivity(PORTAL.name,PORTAL.path,s.email,"logout");
+  localStorage.removeItem("chainlyid_session");
+  shownBackupCodes=null;totpSetupSecret=null;render();
+}
+function onAuthSubmit(ev){
+  ev.preventDefault();
+  var email=$("loginEmail").value.trim().toLowerCase(),pw=$("loginPw").value;
+  var nameEl=$("regName"),name=nameEl?nameEl.value.trim():"";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return showMsg("authMsg",t("errEmail"));
+  if(pw.length<6)return showMsg("authMsg",t("errPwShort"));
+  seed().then(function(){
+    var acc=getAccount();
+    if(authMode==="register"){
+      if(!name)return showMsg("authMsg",t("errName"));
+      if(acc&&acc.email===email)return showMsg("authMsg",t("errDup"));
+      return hashPw(pw).then(function(r){
+        var na={name:name,email:email,passwordHash:r.hash,hashAlgo:r.algo,
+          createdAt:new Date().toISOString()};
+        lsSet("chainlyid_account",na);startSession(na);
+      });
+    }
+    if(!acc||acc.email!==email){
+      logActivity(PORTAL.name,PORTAL.path,email,"login-failed");renderActivity();
+      return showMsg("authMsg",t("errNoAccount"));
+    }
+    return verifyPassword(acc,pw).then(function(ok){
+      if(!ok){
+        logActivity(PORTAL.name,PORTAL.path,email,"login-failed");renderActivity();
+        return showMsg("authMsg",t("errWrongPw"));
+      }
+      var sec=getSecurity();
+      if(sec.totpEnabled&&sec.totpSecret){pendingTotp=acc;render();return}
+      startSession(acc);
+    });
+  });
+}
+function onTotpStep(ev){
+  ev.preventDefault();
+  var code=$("loginTotpCode").value.trim(),sec=getSecurity(),acc=pendingTotp;
+  if(!acc){pendingTotp=null;render();return}
+  verifyTotp(sec.totpSecret,code).then(function(ok){
+    if(ok)return startSession(acc);
+    var normalized=code.toUpperCase().replace(/[^A-Z0-9]/g,"");
+    return sha256Hex(normalized).then(function(hash){
+      var idx=hash?sec.backupCodeHashes.indexOf(hash):-1;
+      if(idx>=0){
+        sec.backupCodeHashes.splice(idx,1);lsSet("chainlyid_security",sec);
+        return startSession(acc);
+      }
+      logActivity(PORTAL.name,PORTAL.path,acc.email,"login-failed");renderActivity();
+      showMsg("totpStepMsg",t("totpStepBad"));
+    });
+  });
+}
+function onPasskeyLogin(){
+  seed().then(function(){
+    var acc=getAccount();
+    if(!getPasskeys().length)return showMsg("authMsg",t("pkNoCred"));
+    loginWithPasskey().then(function(){
+      startSession(acc,"ChainlyID Passkey");
+    }).catch(function(err){
+      showMsg("authMsg",t("pkFailed")+(err&&err.message?err.message:err));
+    });
+  });
+}
+
+/* ---------- Render utama + init ---------- */
+function render(){
+  document.documentElement.lang=lang;
+  $("langId").className=lang==="id"?"on":"";
+  $("langEn").className=lang==="en"?"on":"";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"),function(el){
+    el.textContent=t(el.getAttribute("data-i18n"));
+  });
+  $("demoBanner").innerHTML=t("banner");
+  var hp=getProfile(),hs=getSession();
+  $("headerAvatar").innerHTML=(hs&&hs.email&&hp.photoDataUrl)
+    ?'<img class="cid-photo" src="'+esc(hp.photoDataUrl)+'" alt="">':"";
+  renderStats();renderAccount();renderApps();renderActivity();renderSession();renderSecurity();
+}
+$("langId").onclick=function(){lang="id";try{localStorage.setItem("chainlyid_lang","id")}catch(e){}render()};
+$("langEn").onclick=function(){lang="en";try{localStorage.setItem("chainlyid_lang","en")}catch(e){}render()};
+$("refreshBtn").onclick=function(){render()};
+$("clearLog").onclick=function(){
+  if(confirm(t("clearConfirm"))){localStorage.removeItem("chainlyid_activity");render()}
+};
+window.addEventListener("storage",function(e){
+  if(e.key==="chainlyid_profile")profileDraft=null;
+  if(["chainlyid_session","chainlyid_activity","chainlyid_account",
+      "chainlyid_revoked","chainlyid_security","chainlyid_passkeys","chainlyid_profile"].indexOf(e.key)>=0)render();
+});
+seed().then(function(){recordPortalVisit();render()});
+render();
+</script>
+</body>
+</html>
