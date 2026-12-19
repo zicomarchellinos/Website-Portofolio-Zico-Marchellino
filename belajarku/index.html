@@ -1785,7 +1785,7 @@ function viewPoints(){
     +'🧪 '+t("totpHelper")+': <b id="totpHelper2" style="letter-spacing:.15em">······</b></p>'
     +'<h3 style="margin-top:20px">🔗 '+t("profileSecurity")+' — ChainlyID</h3>'
     +(S.chainly
-      ? '<p><span class="pill pill-free">✓ '+t("linkedChainly")+'</span> <b>'+esc(S.chainly.name)+'</b> · '+esc(S.chainly.email)+'</p>'
+      ? '<p>'+chainlyAvatarHtml()+' <span class="pill pill-free">✓ '+t("linkedChainly")+'</span> <b>'+esc(S.chainly.name)+'</b> · '+esc(S.chainly.email)+'</p>'
         +'<div class="small muted">'+t("connectedApps")+':</div><ul class="small" style="margin:6px 0 12px;padding-left:18px">'
         +'<li>BelajarKu ✓</li><li>Chainly SuperApp ✓</li><li>ChainlyVerify ✓</li></ul>'
         +'<button class="btn btn-ghost btn-sm" id="revokeChainlyBtn" type="button">'+t("revoke")+'</button>'
@@ -1904,6 +1904,22 @@ function bindPoints(app){
   };
 }
 
+/* Avatar ChainlyID bersama: foto hanya bila /belajarku/ ada di appliedApps chainlyid_profile. */
+function chainlyAvatarHtml(){
+  var name=(S.chainly&&S.chainly.name)||"C";
+  var initial=String(name).trim().charAt(0).toUpperCase();
+  var photo=null;
+  try{var prof=JSON.parse(localStorage.getItem("chainlyid_profile")||"null");
+    if(prof&&prof.photoDataUrl&&Array.isArray(prof.appliedApps)&&
+       prof.appliedApps.indexOf("/belajarku/")>=0)photo=prof.photoDataUrl;
+  }catch(e){}
+  return photo
+    ?'<img class="cid-photo" src="'+esc(photo)+'" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid #C9A227">'
+    :'<span class="cid-ava-initial" style="display:inline-flex;width:34px;height:34px;border-radius:50%;background:#C9A227;color:#0B1F4A;align-items:center;justify-content:center;font-weight:800;vertical-align:middle">'+esc(initial)+'</span>';
+}
+window.addEventListener("storage",function(e){
+  if(e.key==="chainlyid_profile")render(true);
+});
 /* ===== SSO ChainlyID (simulasi OAuth2/OIDC + PKCE) ===== */
 var ssoState={mode:"login",email:"",name:"",error:"",loginMsg:"",
   code:"",token:"",state:"",verifier:"",challenge:""};
@@ -2237,6 +2253,25 @@ function render(keepScroll){
   if(!keepScroll) window.scrollTo(0,0);
 }
 render();
+</script>
+<script>
+/* chainlyid-activity v1 */
+(function(){try{
+var s=JSON.parse(localStorage.getItem("chainlyid_session")||"null");
+if(!s||!s.email)return;
+var app="BelajarKu",path=location.pathname,now=Date.now();
+var log=[];try{log=JSON.parse(localStorage.getItem("chainlyid_activity")||"[]")}catch(e){}
+if(!Array.isArray(log))log=[];
+try{var rev=JSON.parse(localStorage.getItem("chainlyid_revoked")||"[]");
+if(Array.isArray(rev)){var nr=rev.filter(function(x){return x!==path&&x!==app});
+if(nr.length!==rev.length)localStorage.setItem("chainlyid_revoked",JSON.stringify(nr))}}catch(e){}
+var dup=log.some(function(e){return e&&e.app===app&&e.email===s.email&&e.type==="visit"&&
+(now-Date.parse(e.at))>=0&&(now-Date.parse(e.at))<60000});
+if(dup)return;
+log.push({app:app,path:path,at:new Date(now).toISOString(),email:s.email,type:"visit"});
+if(log.length>100)log=log.slice(log.length-100);
+localStorage.setItem("chainlyid_activity",JSON.stringify(log));
+}catch(e){}})();
 </script>
 </body>
 </html>
