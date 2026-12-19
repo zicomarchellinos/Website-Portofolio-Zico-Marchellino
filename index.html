@@ -334,6 +334,11 @@ html[data-theme="dark"] .exp-when .now{color:#32D583;background:rgba(50,213,131,
 .proj-links a{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none}
 .proj-links a.primary{background:#fff;color:#0B1F4A}
 .proj-links a.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.proj .proj-links a.primary{background:#0B1F4A;color:#fff}
+.proj .proj-links a.ghost{color:#0B1F4A;box-shadow:inset 0 0 0 1.5px rgba(11,31,74,.35)}
+html[data-theme="dark"] .proj .proj-links a.primary{background:#fff;color:#0B1F4A}
+html[data-theme="dark"] .proj .proj-links a.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)}
+.tag.tag-concept{background:#FFF3D6;color:#8A6400}
 
 /* Keahlian */
 .skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -569,7 +574,7 @@ footer a{color:var(--accent);font-weight:600}
         <span class="sec-num" aria-hidden="true">03</span>
         <div>
           <h2 data-i18n="projH">Proyek</h2>
-          <p data-i18n="projIntro">LacakAduan, Chainly SuperApp, ChainlyVerify, KampusKu, empat proyek Chainly di ranah Web 3.0, plus situs portofolio ini.</p>
+          <p data-i18n="projIntro">Semua repository GitHub saya dengan demo live: LacakAduan, Chainly SuperApp, ChainlyVerify, KampusKu, Tokoku, FPS Shooter, Match Friends, Social Feed, dan SolPump — plus eksplorasi konsep Chainly Web 3.0 dan situs portofolio ini.</p>
         </div>
       </div>
 
@@ -633,20 +638,27 @@ footer a{color:var(--accent);font-weight:600}
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">5</div>
           <div>
-            <span class="proj-cat" data-i18n="proj1Cat">Media Sosial Web 3.0</span>
-            <h3>ChainlySocial</h3>
-            <p data-i18n="proj1Desc">Platform media sosial Web 3.0 dengan fitur posting, like, dan komentar, dilengkapi tipping melalui smart contract di jaringan Ethereum Sepolia testnet. Dibangun dengan MongoDB, PHP, HTML, dan JavaScript.</p>
-            <div class="tags"><span class="tag">Ethereum Sepolia</span><span class="tag">Smart Contract</span><span class="tag">MongoDB</span><span class="tag">PHP</span><span class="tag">JavaScript</span></div>
+            <span class="proj-cat" data-i18n="projTokokuCat">E-Commerce</span>
+            <h3>Tokoku</h3>
+            <p data-i18n="projTokokuDesc">Platform e-commerce dengan katalog produk, pencarian dan filter kategori, keranjang, checkout dengan kode promo, serta pelacakan pengiriman bergaya GPS sampai pesanan tiba. Versi full-stack dibangun dengan Express dan SQLite, lengkap dengan demo live yang bisa langsung dicoba.</p>
+            <div class="tags"><span class="tag">E-Commerce</span><span class="tag">Cart &amp; Checkout</span><span class="tag">GPS Tracking</span><span class="tag">Express</span></div>
+            <div class="proj-links">
+              <a class="primary" href="/tokoku/" target="_blank" rel="noopener" data-i18n="projDemo">Demo Live ↗</a>
+              <a class="ghost" href="https://github.com/zicomarchellinos/tokoku-ecommerce-platform" target="_blank" rel="noopener" data-i18n="projGithub">Repo GitHub ↗</a>
+            </div>
           </div>
         </article>
-
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">6</div>
           <div>
-            <span class="proj-cat" data-i18n="proj2Cat">Keuangan Web3</span>
-            <h3>ChainlyFinance</h3>
-            <p data-i18n="proj2Desc">Proof-of-concept aplikasi perbankan Web3 dengan jaringan finansial yang Sybil-resistant. Autentikasi memakai World ID untuk memastikan setiap pengguna adalah manusia unik, bebas bot dan akun duplikat.</p>
-            <div class="tags"><span class="tag">Web3 Banking</span><span class="tag">World ID</span><span class="tag">Sybil Resistance</span></div>
+            <span class="proj-cat" data-i18n="projFpsCat">Game FPS Browser</span>
+            <h3>FPS Shooter — Operation Blackout</h3>
+            <p data-i18n="projFpsDesc">Game FPS 3D di browser dengan mode Survival dan Creative, kontrol sentuh mobile, peta kota yang bisa dijelajahi, misi cerita, dan multiplayer berbasis room code. Dibangun dengan JavaScript modular dan Three.js, langsung bisa dimainkan dari demo live.</p>
+            <div class="tags"><span class="tag">Three.js</span><span class="tag">Multiplayer</span><span class="tag">Mobile Controls</span><span class="tag">Web Game</span></div>
+            <div class="proj-links">
+              <a class="primary" href="https://zicomarchellinos.github.io/fps-shooter/" target="_blank" rel="noopener" data-i18n="projDemo">Demo Live ↗</a>
+              <a class="ghost" href="https://github.com/zicomarchellinos/fps-shooter" target="_blank" rel="noopener" data-i18n="projGithub">Repo GitHub ↗</a>
+            </div>
           </div>
         </article>
       </div>
@@ -655,31 +667,125 @@ footer a{color:var(--accent);font-weight:600}
         <article class="proj reveal">
           <div class="proj-num" aria-hidden="true">7</div>
           <div>
-            <span class="proj-cat" data-i18n="proj3Cat">Forum dan DAO</span>
-            <h3>ChainlyHumanitas</h3>
-            <p data-i18n="proj3Desc">Forum terdesentralisasi yang terintegrasi DAO untuk diskusi dan tata kelola komunitas, dengan verifikasi World ID pada polling dan voting agar setiap suara berasal dari manusia unik.</p>
-            <div class="tags"><span class="tag">DAO</span><span class="tag">World ID</span><span class="tag">Voting</span></div>
+            <span class="proj-cat" data-i18n="projMatchCat">Aplikasi Sosial</span>
+            <h3>Match Friends</h3>
+            <p data-i18n="projMatchDesc">Aplikasi sosial untuk menemukan teman dengan profil, skor kecocokan, daftar teman, chat, panggilan, mini-games, dan leaderboard. Dibangun di atas Firebase dengan autentikasi dan data real-time, dan sudah live sebagai aplikasi web.</p>
+            <div class="tags"><span class="tag">Firebase</span><span class="tag">Realtime</span><span class="tag">Chat</span><span class="tag">Social App</span></div>
+            <div class="proj-links">
+              <a class="primary" href="https://match-friends-516902.firebaseapp.com/" target="_blank" rel="noopener" data-i18n="projDemo">Demo Live ↗</a>
+              <a class="ghost" href="https://github.com/zicomarchellinos/match-friends-social-app" target="_blank" rel="noopener" data-i18n="projGithub">Repo GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+        <article class="proj reveal">
+          <div class="proj-num" aria-hidden="true">8</div>
+          <div>
+            <span class="proj-cat" data-i18n="projFeedCat">Platform Media Sosial</span>
+            <h3>Social Feed</h3>
+            <p data-i18n="projFeedDesc">Platform media sosial gaya Instagram: feed postingan dengan like dan komentar, stories, buat postingan, profil, pesan, notifikasi, dan komunitas. Versi full-stack dibangun dengan Express dan SQLite, lengkap dengan demo live yang bisa langsung dicoba.</p>
+            <div class="tags"><span class="tag">Social Feed</span><span class="tag">Stories</span><span class="tag">Messaging</span><span class="tag">Express</span></div>
+            <div class="proj-links">
+              <a class="primary" href="/social-feed/" target="_blank" rel="noopener" data-i18n="projDemo">Demo Live ↗</a>
+              <a class="ghost" href="https://github.com/zicomarchellinos/social-feed-platform" target="_blank" rel="noopener" data-i18n="projGithub">Repo GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="proj-grid">
+        <article class="proj reveal">
+          <div class="proj-num" aria-hidden="true">9</div>
+          <div>
+            <span class="proj-cat" data-i18n="projSolCat">Web3 · Solana</span>
+            <h3>SolPump</h3>
+            <p data-i18n="projSolDesc">Platform pembuatan koin gaya pump.fun di Solana devnet: buat koin sendiri, kurva bonding yang bergerak mengikuti transaksi, simulasi jual-beli, dan pelacakan PnL portofolio. Demo live-nya simulasi penuh di browser, tanpa wallet sungguhan.</p>
+            <div class="tags"><span class="tag">Solana</span><span class="tag">Bonding Curve</span><span class="tag">Web3</span><span class="tag">Trading Sim</span></div>
+            <div class="proj-links">
+              <a class="primary" href="/solpump/" target="_blank" rel="noopener" data-i18n="projDemo">Demo Live ↗</a>
+              <a class="ghost" href="https://github.com/zicomarchellinos/solpump-solana-coin-creator" target="_blank" rel="noopener" data-i18n="projGithub">Repo GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+        <article class="proj reveal">
+          <div class="proj-num" aria-hidden="true">§</div>
+          <div>
+            <span class="proj-cat" data-i18n="projConceptCat">Konsep Web 3.0</span>
+            <h3 data-i18n="projConceptTitle">Eksplorasi Chainly</h3>
+            <p data-i18n="projConceptDesc">Empat konsep Chainly berikut adalah eksplorasi dan proof-of-concept Web 3.0, bukan produk live. Ditampilkan sebagai catatan arah riset saya di blockchain, World ID, dan IPFS.</p>
+            <div class="tags"><span class="tag tag-concept" data-i18n="tagConcept">Konsep</span><span class="tag">Web 3.0</span></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="proj-grid">
+        <article class="proj reveal">
+          <div class="proj-num" aria-hidden="true">10</div>
+          <div>
+            <span class="proj-cat" data-i18n="proj1Cat">Media Sosial Web 3.0</span>
+            <h3>ChainlySocial</h3>
+            <p data-i18n="proj1Desc">Platform media sosial Web 3.0 dengan fitur posting, like, dan komentar, dilengkapi tipping melalui smart contract di jaringan Ethereum Sepolia testnet. Dibangun dengan MongoDB, PHP, HTML, dan JavaScript.</p>
+            <div class="tags"><span class="tag tag-concept" data-i18n="tagConcept">Konsep</span><span class="tag">Ethereum Sepolia</span><span class="tag">Smart Contract</span><span class="tag">MongoDB</span><span class="tag">PHP</span><span class="tag">JavaScript</span></div>
           </div>
         </article>
 
         <article class="proj reveal">
-          <div class="proj-num" aria-hidden="true">8</div>
+          <div class="proj-num" aria-hidden="true">11</div>
+          <div>
+            <span class="proj-cat" data-i18n="proj2Cat">Keuangan Web3</span>
+            <h3>ChainlyFinance</h3>
+            <p data-i18n="proj2Desc">Proof-of-concept aplikasi perbankan Web3 dengan jaringan finansial yang Sybil-resistant. Autentikasi memakai World ID untuk memastikan setiap pengguna adalah manusia unik, bebas bot dan akun duplikat.</p>
+            <div class="tags"><span class="tag tag-concept" data-i18n="tagConcept">Konsep</span><span class="tag">Web3 Banking</span><span class="tag">World ID</span><span class="tag">Sybil Resistance</span></div>
+          </div>
+        </article>
+      </div>
+
+      <div class="proj-grid">
+        <article class="proj reveal">
+          <div class="proj-num" aria-hidden="true">12</div>
+          <div>
+            <span class="proj-cat" data-i18n="proj3Cat">Forum dan DAO</span>
+            <h3>ChainlyHumanitas</h3>
+            <p data-i18n="proj3Desc">Forum terdesentralisasi yang terintegrasi DAO untuk diskusi dan tata kelola komunitas, dengan verifikasi World ID pada polling dan voting agar setiap suara berasal dari manusia unik.</p>
+            <div class="tags"><span class="tag tag-concept" data-i18n="tagConcept">Konsep</span><span class="tag">DAO</span><span class="tag">World ID</span><span class="tag">Voting</span></div>
+          </div>
+        </article>
+
+        <article class="proj reveal">
+          <div class="proj-num" aria-hidden="true">13</div>
           <div>
             <span class="proj-cat" data-i18n="proj4Cat">Penyimpanan Terdesentralisasi</span>
             <h3>ChainlyCloud</h3>
             <p data-i18n="proj4Desc">Proof-of-concept penyimpanan terdesentralisasi berbasis IPFS: unggah dan ambil file melalui CID, dengan integritas data terjaga dan tahan sensor tanpa server pusat.</p>
-            <div class="tags"><span class="tag">IPFS</span><span class="tag">CID</span><span class="tag" data-i18n="tagAnti">Anti-Sensor</span></div>
+            <div class="tags"><span class="tag tag-concept" data-i18n="tagConcept">Konsep</span><span class="tag">IPFS</span><span class="tag">CID</span><span class="tag" data-i18n="tagAnti">Anti-Sensor</span></div>
           </div>
         </article>
       </div>
 
       <article class="proj reveal">
-        <div class="proj-num" aria-hidden="true">9</div>
+        <div class="proj-num" aria-hidden="true">14</div>
         <div>
             <span class="proj-cat" data-i18n="proj5Cat">Situs Portofolio</span>
             <h3 data-i18n="proj5Title">Portofolio Website</h3>
             <p data-i18n="proj5Desc">Situs portofolio pribadi statis berisi profil, portofolio, dan kontak. Versi yang sedang Anda buka ini memakai template iOS dengan warna navy, responsif di mobile dan desktop.</p>
             <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag" data-i18n="tagResp">Responsif</span></div>
+            <div class="proj-links">
+              <a class="primary" href="https://zmsg.my.id/" data-i18n="projDemo">Demo Live ↗</a>
+              <a class="ghost" href="https://github.com/zicomarchellinos/Website-Portofolio-Zico-Marchellino" target="_blank" rel="noopener" data-i18n="projGithub">Repo GitHub ↗</a>
+            </div>
+          </div>
+      </article>
+
+      <article class="proj reveal">
+        <div class="proj-num" aria-hidden="true">15</div>
+        <div>
+            <span class="proj-cat" data-i18n="projReadmeCat">Profil GitHub</span>
+            <h3>GitHub Profile README</h3>
+            <p data-i18n="projReadmeDesc">README profil GitHub dwibahasa yang merangkum stack, proyek unggulan, dan sertifikasi saya, tampil di halaman profil github.com/zicomarchellinos.</p>
+            <div class="tags"><span class="tag">Markdown</span><span class="tag">GitHub</span><span class="tag">ID | EN</span></div>
+            <div class="proj-links">
+              <a class="primary" href="https://github.com/zicomarchellinos" target="_blank" rel="noopener" data-i18n="projDemo">Demo Live ↗</a>
+              <a class="ghost" href="https://github.com/zicomarchellinos/zicomarchellinos" target="_blank" rel="noopener" data-i18n="projGithub">Repo GitHub ↗</a>
+            </div>
           </div>
       </article>
     </div>
@@ -854,7 +960,7 @@ footer a{color:var(--accent);font-weight:600}
       exp4Desc:'Community Assistant sekaligus admin kanal Telegram REPUBLIK: memoderasi konten, menyambut anggota baru, memfasilitasi diskusi, menyampaikan pengumuman, dan menjawab pertanyaan anggota.',
       exp5When:'Jan 2020 – sekarang', exp5Title:'Anggota, Pengalaman Sukarela',
       exp5Desc:'Aktif lebih dari enam tahun dalam pengembangan pemuda dan kegiatan sosial kemasyarakatan melalui Karang Taruna.',
-      projH:'Proyek', projIntro:'LacakAduan, Chainly SuperApp, ChainlyVerify, KampusKu, empat proyek Chainly di ranah Web 3.0, plus situs portofolio ini.',
+      projH:'Proyek', projIntro:'Semua repository GitHub saya dengan demo live: LacakAduan, Chainly SuperApp, ChainlyVerify, KampusKu, Tokoku, FPS Shooter, Match Friends, Social Feed, dan SolPump — plus eksplorasi konsep Chainly Web 3.0 dan situs portofolio ini.',
       proj0Cat:'Platform Pengaduan Publik',
       proj0Desc:'Platform pengaduan publik transparan: warga mengirim laporan dan melacak statusnya dengan kode tiket, statistik terbuka untuk publik, dan admin memverifikasi serta memperbarui status laporan. Versi full-stack dibangun dengan Express dan SQLite, lengkap dengan demo live yang bisa langsung dicoba.',
       tagTicket:'Lacak Tiket', projDemo:'Demo Live ↗', projGithub:'Repo GitHub ↗',
@@ -865,6 +971,21 @@ footer a{color:var(--accent);font-weight:600}
       projKampusCat:'Aplikasi Universitas',
       projKampusDesc:'Aplikasi universitas lengkap untuk mahasiswa, dosen, dan admin: pengisian KRS dengan validasi bentrok jadwal, batas SKS, dan kuota kelas; jadwal mingguan; nilai, transkrip, dan IPK yang terhitung otomatis; e-learning dengan materi dan pengumpulan tugas; presensi; pembayaran UKT via Virtual Account dan QRIS; serta perpustakaan dengan peminjaman, perpanjangan, dan denda. Versi full-stack dibangun dengan Express dan SQLite, lengkap dengan demo live yang bisa langsung dicoba.',
       tagKrs:'KRS & Transkrip',
+      projTokokuCat:'E-Commerce',
+      projTokokuDesc:'Platform e-commerce dengan katalog produk, pencarian dan filter kategori, keranjang, checkout dengan kode promo, serta pelacakan pengiriman bergaya GPS sampai pesanan tiba. Versi full-stack dibangun dengan Express dan SQLite, lengkap dengan demo live yang bisa langsung dicoba.',
+      projFpsCat:'Game FPS Browser',
+      projFpsDesc:'Game FPS 3D di browser dengan mode Survival dan Creative, kontrol sentuh mobile, peta kota yang bisa dijelajahi, misi cerita, dan multiplayer berbasis room code. Dibangun dengan JavaScript modular dan Three.js, langsung bisa dimainkan dari demo live.',
+      projMatchCat:'Aplikasi Sosial',
+      projMatchDesc:'Aplikasi sosial untuk menemukan teman dengan profil, skor kecocokan, daftar teman, chat, panggilan, mini-games, dan leaderboard. Dibangun di atas Firebase dengan autentikasi dan data real-time, dan sudah live sebagai aplikasi web.',
+      projFeedCat:'Platform Media Sosial',
+      projFeedDesc:'Platform media sosial gaya Instagram: feed postingan dengan like dan komentar, stories, buat postingan, profil, pesan, notifikasi, dan komunitas. Versi full-stack dibangun dengan Express dan SQLite, lengkap dengan demo live yang bisa langsung dicoba.',
+      projSolCat:'Web3 · Solana',
+      projSolDesc:'Platform pembuatan koin gaya pump.fun di Solana devnet: buat koin sendiri, kurva bonding yang bergerak mengikuti transaksi, simulasi jual-beli, dan pelacakan PnL portofolio. Demo live-nya simulasi penuh di browser, tanpa wallet sungguhan.',
+      projConceptCat:'Konsep Web 3.0', projConceptTitle:'Eksplorasi Chainly',
+      projConceptDesc:'Empat konsep Chainly berikut adalah eksplorasi dan proof-of-concept Web 3.0, bukan produk live. Ditampilkan sebagai catatan arah riset saya di blockchain, World ID, dan IPFS.',
+      tagConcept:'Konsep',
+      projReadmeCat:'Profil GitHub',
+      projReadmeDesc:'README profil GitHub dwibahasa yang merangkum stack, proyek unggulan, dan sertifikasi saya, tampil di halaman profil github.com/zicomarchellinos.',
       proj1Cat:'Media Sosial Web 3.0',
       proj1Desc:'Platform media sosial Web 3.0 dengan fitur posting, like, dan komentar, dilengkapi tipping melalui smart contract di jaringan Ethereum Sepolia testnet. Dibangun dengan MongoDB, PHP, HTML, dan JavaScript.',
       proj2Cat:'Keuangan Web3',
@@ -942,7 +1063,7 @@ footer a{color:var(--accent);font-weight:600}
       exp4Desc:'Community Assistant and admin of the REPUBLIK Telegram channel: moderating content, welcoming new members, facilitating discussions, posting announcements, and answering member questions.',
       exp5When:'Jan 2020 – present', exp5Title:'Member, Volunteer Experience',
       exp5Desc:'Active for more than six years in youth development and community social activities through Karang Taruna.',
-      projH:'Projects', projIntro:'LacakAduan, Chainly SuperApp, ChainlyVerify, KampusKu, four Chainly projects in the Web 3.0 space, plus this portfolio site.',
+      projH:'Projects', projIntro:'Every GitHub repository of mine with a live demo: LacakAduan, Chainly SuperApp, ChainlyVerify, KampusKu, Tokoku, FPS Shooter, Match Friends, Social Feed, and SolPump — plus Chainly Web 3.0 concept explorations and this portfolio site.',
       proj0Cat:'Public Reporting Platform',
       proj0Desc:'A transparent public reporting platform: citizens submit reports and track their status with a ticket code, statistics are open to the public, and admins verify and update report statuses. The full-stack version is built with Express and SQLite, with a live demo you can try right away.',
       tagTicket:'Ticket Tracking', projDemo:'Live Demo ↗', projGithub:'GitHub Repo ↗',
@@ -953,6 +1074,21 @@ footer a{color:var(--accent);font-weight:600}
       projKampusCat:'University App',
       projKampusDesc:'A complete university app for students, lecturers, and admins: course registration (KRS) with schedule-clash, credit-limit, and class-quota validation; weekly schedules; grades, transcripts, and automatically computed GPA; e-learning with materials and assignment submission; attendance; tuition (UKT) payment via Virtual Account and QRIS; and a library with borrowing, renewal, and fines. The full-stack version is built with Express and SQLite, with a live demo you can try right away.',
       tagKrs:'Registration & Transcript',
+      projTokokuCat:'E-Commerce',
+      projTokokuDesc:'An e-commerce platform with a product catalog, search and category filters, cart, checkout with promo codes, and GPS-style delivery tracking until the order arrives. The full-stack version is built with Express and SQLite, with a live demo you can try right away.',
+      projFpsCat:'Browser FPS Game',
+      projFpsDesc:'A 3D FPS game in the browser with Survival and Creative modes, mobile touch controls, an explorable city map, story missions, and room-code multiplayer. Built with modular JavaScript and Three.js, playable straight from the live demo.',
+      projMatchCat:'Social App',
+      projMatchDesc:'A social app for finding friends with profiles, match scores, friend lists, chat, calls, mini-games, and a leaderboard. Built on Firebase with authentication and real-time data, already live as a web app.',
+      projFeedCat:'Social Media Platform',
+      projFeedDesc:'An Instagram-style social media platform: a post feed with likes and comments, stories, post creation, profiles, messages, notifications, and communities. The full-stack version is built with Express and SQLite, with a live demo you can try right away.',
+      projSolCat:'Web3 · Solana',
+      projSolDesc:'A pump.fun-style coin creator platform on Solana devnet: launch your own coin, a bonding curve that moves with every trade, simulated buying and selling, and portfolio PnL tracking. The live demo is a full in-browser simulation, no real wallet involved.',
+      projConceptCat:'Web 3.0 Concepts', projConceptTitle:'Chainly Explorations',
+      projConceptDesc:'The four Chainly concepts below are Web 3.0 explorations and proofs of concept, not live products. They are shown as a record of my research direction in blockchain, World ID, and IPFS.',
+      tagConcept:'Concept',
+      projReadmeCat:'GitHub Profile',
+      projReadmeDesc:'A bilingual GitHub profile README summarizing my stack, featured projects, and certifications, shown on my github.com/zicomarchellinos profile page.',
       proj1Cat:'Web 3.0 Social Media',
       proj1Desc:'A Web 3.0 social media platform with posting, liking, and commenting, plus tipping through a smart contract on the Ethereum Sepolia testnet. Built with MongoDB, PHP, HTML, and JavaScript.',
       proj2Cat:'Web3 Finance',
