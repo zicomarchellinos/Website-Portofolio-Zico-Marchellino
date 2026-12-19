@@ -1325,9 +1325,6 @@ if(!s||!s.email)return;
 var app="ChainlyVerify",path=location.pathname,now=Date.now();
 var log=[];try{log=JSON.parse(localStorage.getItem("chainlyid_activity")||"[]")}catch(e){}
 if(!Array.isArray(log))log=[];
-try{var rev=JSON.parse(localStorage.getItem("chainlyid_revoked")||"[]");
-if(Array.isArray(rev)){var nr=rev.filter(function(x){return x!==path&&x!==app});
-if(nr.length!==rev.length)localStorage.setItem("chainlyid_revoked",JSON.stringify(nr))}}catch(e){}
 var dup=log.some(function(e){return e&&e.app===app&&e.email===s.email&&e.type==="visit"&&
 (now-Date.parse(e.at))>=0&&(now-Date.parse(e.at))<60000});
 if(dup)return;
@@ -1336,5 +1333,88 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
+
+<!-- ChainlyID SSO redirect v2: login diarahkan ke portal /chainlyid/ untuk otorisasi -->
+<style>
+#cidToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0B1F4A;color:#fff;border:1px solid #C9A227;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 18px 44px rgba(11,31,74,.35);z-index:10001;opacity:0;pointer-events:none;transition:.35s;max-width:92vw;text-align:center}
+#cidToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#cidToast.err{background:#7a1f1a;border-color:#e8a09a}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__chainlySSORedirect)return;window.__chainlySSORedirect=true;
+var NAMES={"lacakaduan":"LacakAduan","chainly-superapp":"Chainly SuperApp","chainlyverify":"ChainlyVerify","kampusku":"KampusKu","layananpublik":"LayananPublik","tokoku":"Tokoku","social-feed":"Social Feed","solpump":"SolPump","belajarku":"BelajarKu","ecosystem":"Chainly Ecosystem"};
+var parts=location.pathname.split("/").filter(Boolean);
+var slug=parts[parts.length-1]==="index.html"?parts[parts.length-2]:parts[parts.length-1];
+if(!NAMES[slug])return;
+var appPath="/"+slug+"/";
+function toast(msg,err){
+  var t=document.createElement("div");t.id="cidToast";if(err)t.className="err";t.textContent=msg;
+  document.body.appendChild(t);
+  requestAnimationFrame(function(){t.classList.add("show")});
+  setTimeout(function(){t.classList.remove("show");setTimeout(function(){t.remove()},400)},4200);
+}
+function goAuthorize(mode){
+  var url="/chainlyid/?authorize="+encodeURIComponent(slug)
+    +"&redirect="+encodeURIComponent(appPath)
+    +"&scope="+encodeURIComponent("openid profile email");
+  if(mode==="register")url+="&mode=register";
+  location.href=url;
+}
+// Return handling: ?chainlyid=approved|denied
+try{
+  var q=new URLSearchParams(location.search);
+  var res=q.get("chainlyid");
+  if(res==="approved"||res==="denied"){
+    q.delete("chainlyid");q.delete("code");
+    var clean=location.pathname+(q.toString()?"?"+q.toString():"")+location.hash;
+    history.replaceState(null,"",clean);
+    var show=function(){
+      if(res==="approved")toast("✓ Terhubung dengan ChainlyID");
+      else toast("Akses ditolak — "+NAMES[slug]+" tidak terhubung ke ChainlyID.",true);
+    };
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(show,350)});
+    else setTimeout(show,350);
+  }
+}catch(e){}
+// If this app was revoked/denied, show login button instead of chip
+function fixRevoked(){
+  try{
+    var rev=JSON.parse(localStorage.getItem("chainlyid_revoked")||"[]");
+    if(!Array.isArray(rev))return;
+    var isRev=rev.indexOf(appPath)>=0||rev.indexOf(NAMES[slug])>=0||rev.indexOf(slug)>=0;
+    if(!isRev)return;
+    var chip=document.getElementById("cidChip");
+    if(chip&&chip.parentNode){
+      var b=document.createElement("button");b.type="button";b.id="cidBtn";
+      b.innerHTML='<span class="cid-dot"></span><span class="cid-long">Masuk dengan&nbsp;</span>ChainlyID';
+      chip.parentNode.replaceChild(b,chip);
+      var menu=document.getElementById("cidMenu");if(menu)menu.remove();
+    }
+  }catch(e){}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(fixRevoked,60)});
+else setTimeout(fixRevoked,60);
+// Intercept ChainlyID login/register clicks -> redirect to portal authorize
+document.addEventListener("click",function(e){
+  var el=e.target.closest?e.target.closest("button,a"):null;
+  if(!el)return;
+  if(el.id==="cidChip"||el.id==="cidOut"||el.closest("#cidMenu"))return;
+  var txt=(el.textContent||"").trim();
+  var isLogin=el.id==="cidBtn"||el.id==="heroLogin"||
+    (/ChainlyID/.test(txt)&&/(Masuk|Daftar|Log in|Sign in|Register)/i.test(txt)&&!/Keluar|Logout|Sign out|Kelola|Manage/i.test(txt));
+  if(!isLogin)return;
+  // Ecosystem hero button when already logged in links to portal management - keep
+  try{
+    var s=JSON.parse(localStorage.getItem("chainlyid_session")||"null");
+    if(el.id==="heroLogin"&&s&&s.email)return;
+  }catch(err){}
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  goAuthorize(/(Daftar|Register)/i.test(txt)?"register":"login");
+},true);
+})();
+</script>
+
 </body>
 </html>
