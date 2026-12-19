@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Chainly Ecosystem — satu akun ChainlyID untuk semua layanan: SuperApp, BelajarKu, Tokoku, LacakAduan, dan lainnya. Dompet & poin terpadu (demo).">
+<meta property="og:title" content="Chainly Ecosystem — Satu akun. Semua layanan.">
+<meta property="og:description" content="Hub ekosistem Chainly: 12 aplikasi, satu ChainlyID, dompet & poin terpadu. Demo localStorage di zmsg.my.id.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zmsg.my.id/ecosystem/">
+<meta name="theme-color" content="#0B1F4A">
+<link rel="canonical" href="https://zmsg.my.id/ecosystem/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1F4A'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23C9A227'/%3E%3Ccircle cx='32' cy='10' r='5' fill='%23F5B301'/%3E%3Ccircle cx='52' cy='44' r='5' fill='%23F5B301'/%3E%3Ccircle cx='12' cy='44' r='5' fill='%23F5B301'/%3E%3C/svg%3E">
+<title>Chainly Ecosystem — Satu akun. Semua layanan.</title>
+<style>
+:root{--navy:#0B1F4A;--navy2:#12306E;--gold:#C9A227;--gold2:#F5B301;--bg:#EEF2F7;--card:#fff;--ink:#14213D;--muted:#5A6A8A;--line:#D8E0EE;--ok:#137333;--okbg:#E6F4EA;--r:18px;--shadow:0 10px 30px rgba(11,31,74,.10),0 2px 8px rgba(11,31,74,.06)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--navy2)}button,input{font:inherit}:focus-visible{outline:3px solid rgba(201,162,39,.6);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+header.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 6px 24px rgba(11,31,74,.35)}
+.top-in{display:flex;align-items:center;gap:12px;padding:11px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:900;letter-spacing:-.02em;color:#fff;text-decoration:none;min-width:0}
+.logo .eco{color:var(--gold2);font-weight:700;font-size:15px;letter-spacing:.02em}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.top nav a{color:#C6D3EE;text-decoration:none;font-size:13.5px;font-weight:600}.top nav a:hover{color:#fff}
+.lang{display:flex;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;color:#C6D3EE;border-radius:999px;padding:5px 12px;font-weight:800;cursor:pointer;font-size:13px}
+.lang button.on{background:var(--gold);color:var(--navy)}
+#sessionArea{position:relative}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:5px 12px 5px 5px;cursor:pointer;font-weight:700;font-size:13.5px;max-width:240px}
+.chip .ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:900;overflow:hidden;flex:none}
+.chip .ava img{width:100%;height:100%;object-fit:cover;display:block}
+.chip .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .badge{background:var(--gold);color:var(--navy);font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;flex:none}
+.login-btn{background:var(--gold);color:var(--navy);border:0;border-radius:999px;padding:9px 16px;font-weight:900;cursor:pointer;font-size:13.5px}
+.menu{position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 18px 44px rgba(11,31,74,.28);padding:14px;width:min(280px,86vw);display:none;z-index:60}
+.menu.open{display:block}.menu .mn{font-weight:900;color:var(--navy)}.menu .me{color:var(--muted);font-size:13px;word-break:break-all}
+.menu a,.menu button{display:block;width:100%;text-align:left;margin-top:9px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:700;text-decoration:none;cursor:pointer;font-size:13.5px}
+.banner{background:#FFF7E0;border-bottom:1px dashed var(--gold);color:#6B5510;font-size:13px}.banner .wrap{padding-top:9px;padding-bottom:9px}
+.hero{background:radial-gradient(720px 360px at 85% -60px,rgba(245,179,1,.35),transparent 60%),linear-gradient(135deg,var(--navy) 0%,var(--navy2) 70%,#1B4390 100%);color:#fff;padding:52px 0 40px}
+.hero .kicker{color:var(--gold2);font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.hero h1{font-size:clamp(30px,5.4vw,52px);line-height:1.12;margin:10px 0 12px;letter-spacing:-.025em;max-width:820px}
+.hero h1 .g{color:var(--gold2)}
+.hero p.sub{color:#C6D3EE;max-width:700px;margin:0 0 24px;font-size:16.5px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.cta a,.cta button{border-radius:999px;padding:13px 22px;font-weight:900;text-decoration:none;cursor:pointer;font-size:15px;border:0}
+.cta .primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy)}
+.cta .ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:var(--r);padding:16px}
+.stat .v{font-size:30px;font-weight:900;color:#fff;line-height:1.15}.stat .v span{color:var(--gold2)}
+.stat .k{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#AFC3E8}
+section{padding:38px 0 6px}
+.sec-head h2{font-size:clamp(22px,3.4vw,30px);color:var(--navy);margin:0 0 6px;letter-spacing:-.02em}
+.sec-head p{color:var(--muted);margin:0 0 20px;max-width:740px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wallet-card{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;border:0;position:relative;overflow:hidden}
+.wallet-card::after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(245,179,1,.4),transparent 65%);right:-70px;top:-90px}
+.wallet-card .lbl{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#AFC3E8}
+.wallet-card .bal{font-size:clamp(28px,4.6vw,40px);font-weight:900;margin:6px 0 2px;position:relative;z-index:1}
+.wallet-card .note{color:#C6D3EE;font-size:13.5px;position:relative;z-index:1}
+.demo-tag{display:inline-block;background:var(--gold);color:var(--navy);font-size:11px;font-weight:900;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase;vertical-align:middle}
+.points-bal{font-size:clamp(28px,4.6vw,40px);font-weight:900;color:var(--navy);margin:6px 0 2px}.points-bal small{font-size:15px;color:var(--gold)}
+.ledger{list-style:none;margin:14px 0 0;padding:0}
+.ledger li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.ledger .amt{font-weight:900;color:var(--ok);white-space:nowrap}.ledger .amt.neg{color:#B3261E}
+.ledger .when{color:var(--muted);font-size:12px}
+.earn{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.earn .card h3{margin:0 0 6px;color:var(--navy);font-size:16px}.earn .card p{margin:0;color:var(--muted);font-size:13.5px}
+.earn .big{font-size:24px;font-weight:900;color:var(--gold);display:block;margin-bottom:4px}
+.activity{margin-top:16px}.activity h3{margin:0 0 4px;color:var(--navy)}
+.activity ul{list-style:none;margin:10px 0 0;padding:0}
+.activity li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;flex-wrap:wrap}
+.activity .app{font-weight:800;color:var(--navy)}.activity .when{color:var(--muted);font-size:12px;margin-left:auto}
+.empty{color:var(--muted);font-size:13.5px;background:#F5F8FD;border:1px dashed var(--line);border-radius:12px;padding:14px;margin-top:10px}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 16px;box-shadow:var(--shadow)}
+.search input{border:0;outline:0;flex:1;min-width:0;background:transparent}
+.cats{display:flex;gap:8px;flex-wrap:wrap}
+.cats button{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:13px}
+.cats button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.app-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,box-shadow .15s}
+.app-card:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(11,31,74,.16)}
+.app-top{display:flex;align-items:center;gap:12px}
+.app-ico{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;flex:none}
+.app-card h3{margin:0;color:var(--navy);font-size:17px;line-height:1.25}
+.cat{font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+.app-card p{margin:0;color:var(--muted);font-size:13.5px;flex:1}
+.app-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.status{font-size:11.5px;font-weight:900;color:var(--ok);background:var(--okbg);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.open{background:var(--navy);color:#fff;text-decoration:none;font-weight:900;font-size:13.5px;padding:9px 16px;border-radius:999px;white-space:nowrap}
+.open:hover{background:var(--navy2)}
+.map-card{padding:10px 10px 4px}
+.map-card svg{width:100%;height:auto;display:block}
+.services{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+.services .card h3{margin:0 0 5px;color:var(--navy);font-size:15.5px}.services .card p{margin:0;color:var(--muted);font-size:13px}
+.services .dot{width:12px;height:12px;border-radius:50%;background:var(--gold);display:inline-block;margin-bottom:8px}
+.promos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.promo{border-radius:var(--r);padding:22px;color:#fff;text-decoration:none;display:block;box-shadow:var(--shadow)}
+.promo h3{margin:0 0 6px;font-size:18px}.promo p{margin:0;font-size:13.5px;opacity:.92}
+.promo .go{font-weight:900;margin-top:12px;display:inline-block}
+.p1{background:linear-gradient(135deg,#0B1F4A,#1B4390)}.p2{background:linear-gradient(135deg,#7A5C00,#C9A227);color:#1A1400}.p3{background:linear-gradient(135deg,#12306E,#0A84FF)}
+footer{margin-top:44px;background:var(--navy);color:#C6D3EE;padding:30px 0 38px;font-size:13.5px}
+footer a{color:var(--gold2);font-weight:700}
+.foot-in{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.overlay{position:fixed;inset:0;background:rgba(7,17,40,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:20px;max-width:420px;width:100%;padding:26px;box-shadow:0 28px 70px rgba(0,0,0,.35);max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 4px;color:var(--navy);font-size:22px}.modal .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.tabs{display:flex;background:var(--bg);border-radius:999px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:9px;font-weight:900;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--navy);color:#fff}
+.modal label{display:block;font-size:13px;font-weight:800;color:var(--navy);margin:12px 0 5px}
+.modal input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.err{display:none;background:#FDECEA;color:#B3261E;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px;font-weight:600}
+.err.show{display:block}
+.submit{width:100%;margin-top:18px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:var(--navy);border:0;border-radius:999px;padding:14px;font-weight:900;cursor:pointer;font-size:15px}
+.demo-hint{background:#FFF7E0;border:1px dashed var(--gold);border-radius:12px;padding:11px 13px;font-size:13px;color:#6B5510;margin-top:14px}
+.close-x{float:right;border:0;background:var(--bg);width:34px;height:34px;border-radius:50%;cursor:pointer;font-weight:900;color:var(--navy)}
+@media(max-width:900px){.apps{grid-template-columns:repeat(2,1fr)}.services{grid-template-columns:repeat(2,1fr)}.promos,.earn{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.apps{grid-template-columns:1fr}.top nav a{display:none}.hero{padding:38px 0 30px}.services{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <a class="logo" href="/ecosystem/" aria-label="Chainly Ecosystem">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff" fill-opacity=".12"/><circle cx="32" cy="32" r="9" fill="#C9A227"/><circle cx="32" cy="10" r="5" fill="#F5B301"/><circle cx="52" cy="44" r="5" fill="#F5B301"/><circle cx="12" cy="44" r="5" fill="#F5B301"/><path d="M32 23V15M39 37l8 5M25 37l-8 5" stroke="#F5B301" stroke-width="3"/></svg>
+    Chainly <span class="eco">ECOSYSTEM</span></a>
+  <nav>
+    <a href="#apps" data-i="nav_apps">Aplikasi</a>
+    <a href="#wallet" data-i="nav_wallet">Dompet &amp; Poin</a>
+    <a href="#map" data-i="nav_map">Peta Ekosistem</a>
+    <div class="lang" role="group" aria-label="Bahasa / Language">
+      <button type="button" id="langId">ID</button><button type="button" id="langEn">EN</button>
+    </div>
+    <div id="sessionArea"></div>
+  </nav>
+</div></header>
+<div class="banner"><div class="wrap" data-i="banner">Demo ekosistem: akun, dompet, dan poin tersimpan hanya di browser Anda (localStorage same-origin zmsg.my.id) — bukan server, bukan uang sungguhan.</div></div>
+
+<div class="hero"><div class="wrap">
+  <div class="kicker" data-i="kicker">Chainly Ecosystem</div>
+  <h1><span data-i="h1a">Satu akun.</span> <span class="g" data-i="h1b">Semua layanan.</span></h1>
+  <p class="sub" data-i="hero_sub">Masuk sekali dengan ChainlyID, lalu jelajahi 12 aplikasi Chainly — transportasi, belajar, belanja, layanan publik, sampai game — dengan dompet dan poin yang terhubung.</p>
+  <div class="cta">
+    <a class="primary" href="#apps" data-i="cta_apps">Jelajahi Aplikasi</a>
+    <button type="button" class="ghost" id="heroLogin" data-i="cta_login">Masuk dengan ChainlyID</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v">12</div><div class="k" data-i="st_apps">Aplikasi terhubung</div></div>
+    <div class="stat"><div class="v">1<span>×</span></div><div class="k" data-i="st_account">Akun ChainlyID</div></div>
+    <div class="stat"><div class="v">4</div><div class="k" data-i="st_services">Layanan bersama</div></div>
+    <div class="stat"><div class="v">500<span>+</span></div><div class="k" data-i="st_points">Poin per kursus</div></div>
+  </div>
+</div></div>
+
+<main class="wrap">
+<section id="wallet">
+  <div class="sec-head"><h2 data-i="wallet_h">Dompet &amp; poin terpadu</h2>
+  <p data-i="wallet_p">Satu saldo ChainlyPay dan satu kantong Chainly Points untuk seluruh ekosistem. Nilai awal di bawah adalah saldo demo.</p></div>
+  <div class="grid2">
+    <div class="card wallet-card">
+      <div class="lbl">ChainlyPay <span class="demo-tag">Demo</span></div>
+      <div class="bal" id="walletBal">Rp0</div>
+      <div class="note" data-i="wallet_note">Dipakai di SuperApp (ride, food, send) dan Tokoku. Saldo demo — bukan uang sungguhan.</div>
+    </div>
+    <div class="card">
+      <div class="lbl" style="font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Chainly Points <span class="demo-tag">Demo</span></div>
+      <div class="points-bal"><span id="pointsBal">0</span> <small data-i="points_unit">poin</small></div>
+      <ul class="ledger" id="pointsLedger"></ul>
+    </div>
+  </div>
+  <div class="earn">
+    <div class="card"><span class="big">+500</span><h3 data-i="earn1_h">Selesaikan kursus BelajarKu</h3><p data-i="earn1_p">Setiap kursus yang tamat di BelajarKu memberi 500 poin ke kantong Chainly Points Anda.</p></div>
+    <div class="card"><span class="big">GoPay · DANA · OVO</span><h3 data-i="earn2_h">Tukar jadi voucher e-wallet</h3><p data-i="earn2_p">Poin bisa ditukar dengan voucher GoPay, DANA, dan OVO langsung dari halaman BelajarKu.</p></div>
+    <div class="card"><span class="big">1 ID</span><h3 data-i="earn3_h">Berlaku di semua aplikasi</h3><p data-i="earn3_p">Karena semua aplikasi berbagi ChainlyID, saldo dan poin yang sama dikenali di mana pun Anda masuk.</p></div>
+  </div>
+  <div class="card activity">
+    <h3 data-i="activity_h">Aktivitas terakhir</h3>
+    <div id="activityBox"></div>
+  </div>
+</section>
+
+<section id="apps">
+  <div class="sec-head"><h2 data-i="apps_h">Semua aplikasi Chainly</h2>
+  <p data-i="apps_p">Cari atau saring berdasarkan kategori, lalu buka aplikasinya. Sesi ChainlyID Anda ikut terbawa.</p></div>
+  <div class="tools">
+    <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" data-i-ph="search_ph" placeholder="Cari aplikasi…"></label>
+    <div class="cats" id="cats"></div>
+  </div>
+  <div class="apps" id="appGrid"></div>
+  <div class="empty" id="noResults" hidden data-i="no_results">Tidak ada aplikasi yang cocok. Coba kata kunci atau kategori lain.</div>
+</section>
+
+<section id="map">
+  <div class="sec-head"><h2 data-i="map_h">Peta ekosistem</h2>
+  <p data-i="map_p">ChainlyID di tengah menghubungkan semua aplikasi ke empat layanan bersama.</p></div>
+  <div class="card map-card"><svg viewBox="0 0 900 470" role="img" aria-label="Peta ekosistem Chainly: ChainlyID di tengah terhubung ke aplikasi-aplikasi">
+    <g stroke="#C9A227" stroke-width="2" stroke-opacity=".55">
+      <path d="M450 235 L140 80"/><path d="M450 235 L330 62"/><path d="M450 235 L570 62"/><path d="M450 235 L760 80"/>
+      <path d="M450 235 L105 235"/><path d="M450 235 L795 235"/>
+      <path d="M450 235 L140 390"/><path d="M450 235 L330 408"/><path d="M450 235 L570 408"/><path d="M450 235 L760 390"/>
+    </g>
+    <g font-family="inherit" font-size="15" font-weight="800" fill="#0B1F4A" text-anchor="middle">
+      <g><rect x="55" y="52" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="140" y="86">SuperApp</text></g>
+      <g><rect x="245" y="34" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="330" y="68">BelajarKu</text></g>
+      <g><rect x="485" y="34" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="570" y="68">Tokoku</text></g>
+      <g><rect x="675" y="52" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="760" y="86">LacakAduan</text></g>
+      <g><rect x="20" y="207" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="105" y="241">KampusKu</text></g>
+      <g><rect x="710" y="207" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="795" y="241">LayananPublik</text></g>
+      <g><rect x="55" y="362" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="140" y="396">ChainlyVerify</text></g>
+      <g><rect x="245" y="380" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="330" y="414">Social Feed</text></g>
+      <g><rect x="485" y="380" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="570" y="414">SolPump</text></g>
+      <g><rect x="675" y="362" width="170" height="56" rx="16" fill="#EEF2F7" stroke="#D8E0EE"/><text x="760" y="396">FPS · Match Friends</text></g>
+    </g>
+    <circle cx="450" cy="235" r="74" fill="#0B1F4A"/><circle cx="450" cy="235" r="74" fill="none" stroke="#C9A227" stroke-width="4"/>
+    <text x="450" y="228" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">Chainly<tspan fill="#F5B301">ID</tspan></text>
+    <text x="450" y="254" text-anchor="middle" font-size="12.5" font-weight="700" fill="#C6D3EE">SSO · satu akun</text>
+  </svg></div>
+  <div class="services">
+    <div class="card"><span class="dot"></span><h3>Identity</h3><p data-i="svc_id">ChainlyID: satu login, profil, dan foto yang sama di semua aplikasi.</p></div>
+    <div class="card"><span class="dot"></span><h3>Wallet</h3><p data-i="svc_wallet">ChainlyPay: satu saldo demo untuk ride, food, send, dan belanja.</p></div>
+    <div class="card"><span class="dot"></span><h3>Points</h3><p data-i="svc_points">Chainly Points: kumpulkan dari BelajarKu, tukar jadi voucher e-wallet.</p></div>
+    <div class="card"><span class="dot"></span><h3>Notifications</h3><p data-i="svc_notif">Aktivitas &amp; pemberitahuan lintas aplikasi dalam satu riwayat.</p></div>
+  </div>
+</section>
+
+<section id="promo">
+  <div class="sec-head"><h2 data-i="promo_h">Promo lintas aplikasi</h2></div>
+  <div class="promos">
+    <a class="promo p1" href="/belajarku/"><h3 data-i="pr1_h">Belajar dapat poin</h3><p data-i="pr1_p">Tamatkan kursus di BelajarKu, dapat 500 poin, tukar jadi voucher GoPay/DANA/OVO.</p><span class="go" data-i="pr_go">Buka BelajarKu →</span></a>
+    <a class="promo p2" href="/chainly-superapp/"><h3 data-i="pr2_h">Pergi &amp; makan, satu dompet</h3><p data-i="pr2_p">Ride, Food, dan Send di SuperApp dibayar dari saldo ChainlyPay yang sama.</p><span class="go" data-i="pr_go2">Buka SuperApp →</span></a>
+    <a class="promo p3" href="/lacakaduan/"><h3 data-i="pr3_h">Lapor, lalu lacak</h3><p data-i="pr3_p">Buat laporan publik di LacakAduan dan pantau statusnya dengan kode tiket.</p><span class="go" data-i="pr_go3">Buka LacakAduan →</span></a>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap foot-in">
+  <span data-i="footer">Chainly Ecosystem — demo portofolio. Semua saldo, poin, dan transaksi bersifat fiktif untuk simulasi.</span>
+  <span><a href="/chainlyid/">ChainlyID</a> · <a href="https://zmsg.my.id/" data-i="back_portfolio">Kembali ke zmsg.my.id</a></span>
+</div></footer>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button type="button" class="close-x" id="closeModal" aria-label="Tutup">✕</button>
+    <h2 id="modalTitle">ChainlyID</h2>
+    <p class="sub" data-i="modal_sub">Satu akun untuk semua aplikasi Chainly di zmsg.my.id.</p>
+    <div class="tabs">
+      <button type="button" id="tabLogin" class="on" data-i="tab_login">Masuk</button>
+      <button type="button" id="tabReg" data-i="tab_reg">Daftar</button>
+    </div>
+    <form id="authForm">
+      <div id="nameRow" hidden><label for="fName" data-i="f_name">Nama</label><input id="fName" type="text" autocomplete="name" placeholder="Nama Anda"></div>
+      <label for="fEmail">Email ChainlyID</label><input id="fEmail" type="email" autocomplete="username" placeholder="nama@email.com" required>
+      <label for="fPw" data-i="f_pw">Kata sandi</label><input id="fPw" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      <div class="err" id="authErr" role="alert"></div>
+      <button type="submit" class="submit" id="authSubmit" data-i="submit_login">Masuk dengan ChainlyID</button>
+    </form>
+    <div class="demo-hint" data-i="demo_hint">Akun demo: chainly@chainly.id · kata sandi chainly-demo</div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* Chainly Ecosystem hub — kontrak bersama same-origin zmsg.my.id:
+   chainlyid_account {name,email,passwordHash,createdAt} (SHA-256 hex via Web Crypto),
+   chainlyid_session {email,name,loginAt,via:"ChainlyID"},
+   chainlyid_profile {photoDataUrl,appliedApps}, chainlyid_activity [..],
+   chainly_wallet {balance}, chainly_points {balance,ledger}. */
+var I18N={
+id:{nav_apps:"Aplikasi",nav_wallet:"Dompet & Poin",nav_map:"Peta Ekosistem",banner:"Demo ekosistem: akun, dompet, dan poin tersimpan hanya di browser Anda (localStorage same-origin zmsg.my.id) — bukan server, bukan uang sungguhan.",kicker:"Chainly Ecosystem",h1a:"Satu akun.",h1b:"Semua layanan.",hero_sub:"Masuk sekali dengan ChainlyID, lalu jelajahi 12 aplikasi Chainly — transportasi, belajar, belanja, layanan publik, sampai game — dengan dompet dan poin yang terhubung.",cta_apps:"Jelajahi Aplikasi",cta_login:"Masuk dengan ChainlyID",st_apps:"Aplikasi terhubung",st_account:"Akun ChainlyID",st_services:"Layanan bersama",st_points:"Poin per kursus",wallet_h:"Dompet & poin terpadu",wallet_p:"Satu saldo ChainlyPay dan satu kantong Chainly Points untuk seluruh ekosistem. Nilai awal di bawah adalah saldo demo.",wallet_note:"Dipakai di SuperApp (ride, food, send) dan Tokoku. Saldo demo — bukan uang sungguhan.",points_unit:"poin",earn1_h:"Selesaikan kursus BelajarKu",earn1_p:"Setiap kursus yang tamat di BelajarKu memberi 500 poin ke kantong Chainly Points Anda.",earn2_h:"Tukar jadi voucher e-wallet",earn2_p:"Poin bisa ditukar dengan voucher GoPay, DANA, dan OVO langsung dari halaman BelajarKu.",earn3_h:"Berlaku di semua aplikasi",earn3_p:"Karena semua aplikasi berbagi ChainlyID, saldo dan poin yang sama dikenali di mana pun Anda masuk.",activity_h:"Aktivitas terakhir",activity_empty:"Belum ada aktivitas tercatat. Masuk dengan ChainlyID lalu buka aplikasi Chainly mana pun — kunjungannya akan muncul di sini.",apps_h:"Semua aplikasi Chainly",apps_p:"Cari atau saring berdasarkan kategori, lalu buka aplikasinya. Sesi ChainlyID Anda ikut terbawa.",search_ph:"Cari aplikasi…",no_results:"Tidak ada aplikasi yang cocok. Coba kata kunci atau kategori lain.",map_h:"Peta ekosistem",map_p:"ChainlyID di tengah menghubungkan semua aplikasi ke empat layanan bersama.",svc_id:"ChainlyID: satu login, profil, dan foto yang sama di semua aplikasi.",svc_wallet:"ChainlyPay: satu saldo demo untuk ride, food, send, dan belanja.",svc_points:"Chainly Points: kumpulkan dari BelajarKu, tukar jadi voucher e-wallet.",svc_notif:"Aktivitas & pemberitahuan lintas aplikasi dalam satu riwayat.",promo_h:"Promo lintas aplikasi",pr1_h:"Belajar dapat poin",pr1_p:"Tamatkan kursus di BelajarKu, dapat 500 poin, tukar jadi voucher GoPay/DANA/OVO.",pr_go:"Buka BelajarKu →",pr2_h:"Pergi & makan, satu dompet",pr2_p:"Ride, Food, dan Send di SuperApp dibayar dari saldo ChainlyPay yang sama.",pr_go2:"Buka SuperApp →",pr3_h:"Lapor, lalu lacak",pr3_p:"Buat laporan publik di LacakAduan dan pantau statusnya dengan kode tiket.",pr_go3:"Buka LacakAduan →",footer:"Chainly Ecosystem — demo portofolio. Semua saldo, poin, dan transaksi bersifat fiktif untuk simulasi.",back_portfolio:"Kembali ke zmsg.my.id",modal_sub:"Satu akun untuk semua aplikasi Chainly di zmsg.my.id.",tab_login:"Masuk",tab_reg:"Daftar",f_name:"Nama",f_pw:"Kata sandi",submit_login:"Masuk dengan ChainlyID",submit_reg:"Buat akun ChainlyID",demo_hint:"Akun demo: chainly@chainly.id · kata sandi chainly-demo",login:"Masuk dengan ChainlyID",logout:"Keluar dari ChainlyID",manage:"Kelola akun di ChainlyID",open:"Buka →",live:"● Live Demo",all:"Semua",err_notfound:"Akun ChainlyID tidak ditemukan. Daftar dulu, atau pakai akun demo.",err_wrong:"Kata sandi salah. Coba lagi.",err_exists:"Email ini sudah terdaftar di ChainlyID. Silakan masuk.",err_name:"Isi nama Anda untuk mendaftar.",err_short:"Kata sandi minimal 6 karakter.",visit:"Kunjungan",welcome_points:"Bonus selamat datang (demo)",course_points:"Kursus BelajarKu selesai (demo)"},
+en:{nav_apps:"Apps",nav_wallet:"Wallet & Points",nav_map:"Ecosystem Map",banner:"Ecosystem demo: account, wallet, and points live only in your browser (same-origin localStorage on zmsg.my.id) — no server, no real money.",kicker:"Chainly Ecosystem",h1a:"One account.",h1b:"Every service.",hero_sub:"Sign in once with ChainlyID, then explore 12 Chainly apps — transport, learning, shopping, public services, even games — with a connected wallet and points.",cta_apps:"Explore Apps",cta_login:"Sign in with ChainlyID",st_apps:"Connected apps",st_account:"ChainlyID account",st_services:"Shared services",st_points:"Points per course",wallet_h:"Unified wallet & points",wallet_p:"One ChainlyPay balance and one Chainly Points pocket for the whole ecosystem. Starting values below are demo balances.",wallet_note:"Used in SuperApp (ride, food, send) and Tokoku. Demo balance — not real money.",points_unit:"points",earn1_h:"Finish a BelajarKu course",earn1_p:"Every completed BelajarKu course earns 500 points into your Chainly Points pocket.",earn2_h:"Redeem for e-wallet vouchers",earn2_p:"Points can be redeemed for GoPay, DANA, and OVO vouchers right from the BelajarKu page.",earn3_h:"Works across every app",earn3_p:"Because all apps share ChainlyID, the same balance and points are recognised wherever you sign in.",activity_h:"Recent activity",activity_empty:"No activity recorded yet. Sign in with ChainlyID and open any Chainly app — the visit will show up here.",apps_h:"All Chainly apps",apps_p:"Search or filter by category, then open the app. Your ChainlyID session comes with you.",search_ph:"Search apps…",no_results:"No apps match. Try another keyword or category.",map_h:"Ecosystem map",map_p:"ChainlyID at the centre connects every app to four shared services.",svc_id:"ChainlyID: one login, profile, and photo across all apps.",svc_wallet:"ChainlyPay: one demo balance for ride, food, send, and shopping.",svc_points:"Chainly Points: earn from BelajarKu, redeem for e-wallet vouchers.",svc_notif:"Cross-app activity & notifications in a single history.",promo_h:"Cross-app promos",pr1_h:"Learn, earn points",pr1_p:"Finish a BelajarKu course, earn 500 points, redeem for GoPay/DANA/OVO vouchers.",pr_go:"Open BelajarKu →",pr2_h:"Ride & eat, one wallet",pr2_p:"Ride, Food, and Send in SuperApp are paid from the same ChainlyPay balance.",pr_go2:"Open SuperApp →",pr3_h:"Report, then track",pr3_p:"File a public report on LacakAduan and track its status with a ticket code.",pr_go3:"Open LacakAduan →",footer:"Chainly Ecosystem — portfolio demo. All balances, points, and transactions are fictional, for simulation.",back_portfolio:"Back to zmsg.my.id",modal_sub:"One account for every Chainly app on zmsg.my.id.",tab_login:"Sign in",tab_reg:"Register",f_name:"Name",f_pw:"Password",submit_login:"Sign in with ChainlyID",submit_reg:"Create ChainlyID account",demo_hint:"Demo account: chainly@chainly.id · password chainly-demo",login:"Sign in with ChainlyID",logout:"Sign out of ChainlyID",manage:"Manage account in ChainlyID",open:"Open →",live:"● Live Demo",all:"All",err_notfound:"ChainlyID account not found. Register first, or use the demo account.",err_wrong:"Wrong password. Try again.",err_exists:"This email is already registered with ChainlyID. Please sign in.",err_name:"Enter your name to register.",err_short:"Password must be at least 6 characters.",visit:"Visit",welcome_points:"Welcome bonus (demo)",course_points:"BelajarKu course completed (demo)"}};
+var APPS=[
+{name:"Chainly SuperApp",icon:"S",cat:{id:"Mobilitas & Dompet",en:"Mobility & Wallet"},url:"/chainly-superapp/",desc:{id:"Ride, Food, Send, dan dompet ChainlyPay dalam satu super app.",en:"Ride, Food, Send, and the ChainlyPay wallet in one super app."}},
+{name:"BelajarKu",icon:"B",cat:{id:"Pendidikan",en:"Education"},url:"/belajarku/",desc:{id:"Kursus online — tamat dapat 500 poin, tukar voucher GoPay/DANA/OVO.",en:"Online courses — finish one for 500 points, redeem GoPay/DANA/OVO vouchers."}},
+{name:"Tokoku",icon:"T",cat:{id:"Belanja",en:"Shopping"},url:"/tokoku/",desc:{id:"Toko online Chainly: katalog, keranjang, dan checkout demo.",en:"Chainly's online store: catalog, cart, and demo checkout."}},
+{name:"LacakAduan",icon:"L",cat:{id:"Layanan Publik",en:"Public Services"},url:"/lacakaduan/",desc:{id:"Laporan publik transparan dengan kode tiket dan pelacakan status.",en:"Transparent public reports with ticket codes and status tracking."}},
+{name:"LayananPublik",icon:"LP",cat:{id:"Layanan Publik",en:"Public Services"},url:"/layananpublik/",desc:{id:"Portal e-government: layanan, antrean, dan transparansi APBD.",en:"E-government portal: services, queues, and budget transparency."}},
+{name:"KampusKu",icon:"K",cat:{id:"Pendidikan",en:"Education"},url:"/kampusku/",desc:{id:"Aplikasi kampus: KRS, jadwal, transkrip/IPK, presensi, dan UKT.",en:"University app: course plan, schedule, transcript/GPA, attendance, tuition."}},
+{name:"ChainlyVerify",icon:"V",cat:{id:"Kepercayaan",en:"Trust"},url:"/chainlyverify/",desc:{id:"Verifikasi dokumen SHA-256 dengan jangkar blockchain simulasi.",en:"SHA-256 document verification with simulated blockchain anchoring."}},
+{name:"ChainlyID",icon:"ID",cat:{id:"Identitas",en:"Identity"},url:"/chainlyid/",desc:{id:"Portal SSO: aplikasi terhubung, aktivitas, sesi, dan keamanan akun.",en:"SSO portal: connected apps, activity, sessions, and account security."}},
+{name:"Social Feed",icon:"SF",cat:{id:"Sosial",en:"Social"},url:"/social-feed/",desc:{id:"Umpan sosial Chainly: posting, reaksi, dan profil pengguna.",en:"Chainly social feed: posts, reactions, and user profiles."}},
+{name:"SolPump",icon:"SP",cat:{id:"Web3",en:"Web3"},url:"/solpump/",desc:{id:"Pembuat koin Solana demo dengan kurva bonding simulasi.",en:"Solana coin creator demo with a simulated bonding curve."}},
+{name:"FPS Shooter",icon:"FPS",cat:{id:"Game",en:"Games"},url:"https://zicomarchellinos.github.io/fps-shooter/",desc:{id:"Game FPS browser: kampanye cerita, multiplayer room-code, dan bot.",en:"Browser FPS game: story campaign, room-code multiplayer, and bots."}},
+{name:"Match Friends",icon:"MF",cat:{id:"Sosial",en:"Social"},url:"https://match-friends-516902.firebaseapp.com/",desc:{id:"Aplikasi sosial/match dengan pembayaran simulasi.",en:"Social/match app with simulated payments."}}];
+var lang=localStorage.getItem("chainly_ecosystem_lang")||"id";
+var activeCat="all",query="";
+function t(k){return (I18N[lang]&&I18N[lang][k])||I18N.id[k]||k}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+function parse(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+/* ---- auth (shared contract) ---- */
+function hashPw(pw){
+  if(window.crypto&&crypto.subtle&&window.TextEncoder){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(pw)).then(function(buf){
+      return{hash:Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join(""),algo:"sha256"}});
+  }
+  var h=5381;for(var i=0;i<pw.length;i++)h=((h<<5)+h+pw.charCodeAt(i))>>>0;
+  return Promise.resolve({hash:h.toString(16),algo:"djb2"});
+}
+function seedAccount(){
+  if(parse("chainlyid_account"))return Promise.resolve();
+  return hashPw("chainly-demo").then(function(r){
+    if(!parse("chainlyid_account"))localStorage.setItem("chainlyid_account",JSON.stringify({name:"Pengguna Chainly",email:"chainly@chainly.id",passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()}));
+  });
+}
+function photoFor(){
+  var p=parse("chainlyid_profile");
+  if(p&&p.photoDataUrl&&Array.isArray(p.appliedApps)&&(p.appliedApps.indexOf("/ecosystem/")>=0||p.appliedApps.indexOf("all")>=0))return p.photoDataUrl;
+  return null;
+}
+function renderSession(){
+  var s=parse("chainlyid_session"),box=document.getElementById("sessionArea");
+  var hero=document.getElementById("heroLogin");
+  if(!s||!s.email){
+    box.innerHTML='<button type="button" class="login-btn" id="loginBtn">'+esc(t("login"))+"</button>";
+    document.getElementById("loginBtn").onclick=openModal;
+    if(hero){hero.textContent=t("cta_login");hero.onclick=openModal}
+    return;
+  }
+  var initial=(s.name||s.email||"C").trim().charAt(0).toUpperCase(),photo=photoFor();
+  var ava=photo?'<span class="ava"><img src="'+esc(photo)+'" alt=""></span>':'<span class="ava">'+esc(initial)+"</span>";
+  box.innerHTML='<button type="button" class="chip" id="chip" aria-haspopup="true">'+ava+'<span class="nm">'+esc(s.name||s.email)+'</span><span class="badge">ChainlyID</span></button>'
+    +'<div class="menu" id="chipMenu"><div class="mn">'+esc(s.name||"")+'</div><div class="me">'+esc(s.email)+'</div>'
+    +'<a href="/chainlyid/">'+esc(t("manage"))+'</a>'
+    +'<button type="button" id="logoutBtn">'+esc(t("logout"))+"</button></div>";
+  document.getElementById("chip").onclick=function(e){e.stopPropagation();document.getElementById("chipMenu").classList.toggle("open")};
+  document.getElementById("logoutBtn").onclick=function(){localStorage.removeItem("chainlyid_session");renderAll()};
+  if(hero){hero.textContent=(s.name||s.email)+" · ChainlyID ✓";hero.onclick=function(){location.href="/chainlyid/"}}
+}
+document.addEventListener("click",function(){var m=document.getElementById("chipMenu");if(m)m.classList.remove("open")});
+/* ---- modal ---- */
+var mode="login";
+function setMode(m){mode=m;
+  document.getElementById("tabLogin").classList.toggle("on",m==="login");
+  document.getElementById("tabReg").classList.toggle("on",m==="register");
+  document.getElementById("nameRow").hidden=m!=="register";
+  document.getElementById("authSubmit").textContent=m==="register"?t("submit_reg"):t("submit_login");
+  document.getElementById("authErr").classList.remove("show");
+}
+function openModal(){document.getElementById("overlay").classList.add("open");setMode("login");setTimeout(function(){document.getElementById("fEmail").focus()},50)}
+function closeModal(){document.getElementById("overlay").classList.remove("open")}
+function showErr(msg){var e=document.getElementById("authErr");e.textContent=msg;e.classList.add("show")}
+document.getElementById("closeModal").onclick=closeModal;
+document.getElementById("overlay").addEventListener("click",function(e){if(e.target===this)closeModal()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+document.getElementById("tabLogin").onclick=function(){setMode("login")};
+document.getElementById("tabReg").onclick=function(){setMode("register")};
+document.getElementById("authForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var email=document.getElementById("fEmail").value.trim().toLowerCase();
+  var pw=document.getElementById("fPw").value;
+  var name=document.getElementById("fName").value.trim();
+  if(pw.length<6)return showErr(t("err_short"));
+  hashPw(pw).then(function(r){
+    var acc=parse("chainlyid_account");
+    if(mode==="register"){
+      if(!name)return showErr(t("err_name"));
+      if(acc&&acc.email===email)return showErr(t("err_exists"));
+      acc={name:name,email:email,passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()};
+      localStorage.setItem("chainlyid_account",JSON.stringify(acc));
+    }else{
+      if(!acc||acc.email!==email)return showErr(t("err_notfound"));
+      if(acc.passwordHash!==r.hash)return showErr(t("err_wrong"));
+    }
+    localStorage.setItem("chainlyid_session",JSON.stringify({email:acc.email,name:acc.name,loginAt:new Date().toISOString(),via:"ChainlyID"}));
+    closeModal();logVisit();renderAll();
+  });
+});
+/* ---- wallet & points (seed demo if absent) ---- */
+function seedWalletPoints(){
+  if(!parse("chainly_wallet"))localStorage.setItem("chainly_wallet",JSON.stringify({balance:500000,currency:"IDR",demo:true,updatedAt:new Date().toISOString()}));
+  if(!parse("chainly_points")){
+    var now=new Date(),d1=new Date(now-864e5*6),d2=new Date(now-864e5*2);
+    localStorage.setItem("chainly_points",JSON.stringify({balance:1500,demo:true,ledger:[
+      {label:I18N.id.welcome_points,labelEn:I18N.en.welcome_points,amount:1000,at:d1.toISOString(),source:"ChainlyID"},
+      {label:I18N.id.course_points,labelEn:I18N.en.course_points,amount:500,at:d2.toISOString(),source:"BelajarKu"}]}));
+  }
+}
+function renderWallet(){
+  var w=parse("chainly_wallet")||{balance:0},p=parse("chainly_points")||{balance:0,ledger:[]};
+  document.getElementById("walletBal").textContent=rp(w.balance);
+  document.getElementById("pointsBal").textContent=Number(p.balance||0).toLocaleString(lang==="en"?"en-US":"id-ID");
+  var ledger=Array.isArray(p.ledger)?p.ledger.slice().reverse():[];
+  document.getElementById("pointsLedger").innerHTML=ledger.slice(0,5).map(function(e){
+    var label=(lang==="en"&&e.labelEn)?e.labelEn:(e.label||e.source||"Points");
+    var when=e.at?new Date(e.at).toLocaleDateString(lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"short",year:"numeric"}):"";
+    return "<li><span>"+esc(label)+'<br><span class="when">'+esc(when)+'</span></span><span class="amt'+(e.amount<0?" neg":"")+'">'+(e.amount>0?"+":"")+Number(e.amount||0).toLocaleString("id-ID")+"</span></li>";
+  }).join("");
+}
+function renderActivity(){
+  var log=parse("chainlyid_activity"),box=document.getElementById("activityBox");
+  if(!Array.isArray(log)||!log.length){box.innerHTML='<div class="empty">'+esc(t("activity_empty"))+"</div>";return}
+  box.innerHTML="<ul>"+log.slice().reverse().slice(0,6).map(function(e){
+    var when=e.at?new Date(e.at).toLocaleString(lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+    return '<li><span class="app">'+esc(e.app||e.path||"Chainly")+"</span><span>"+esc(t("visit"))+'</span><span class="when">'+esc(when)+"</span></li>";
+  }).join("")+"</ul>";
+}
+function logVisit(){
+  try{var s=parse("chainlyid_session");if(!s||!s.email)return;
+    var log=parse("chainlyid_activity");if(!Array.isArray(log))log=[];
+    var now=Date.now();
+    if(log.some(function(e){return e&&e.app==="Chainly Ecosystem"&&e.email===s.email&&e.type==="visit"&&(now-Date.parse(e.at))>=0&&(now-Date.parse(e.at))<60000}))return;
+    log.push({app:"Chainly Ecosystem",path:location.pathname,at:new Date(now).toISOString(),email:s.email,type:"visit"});
+    if(log.length>100)log=log.slice(log.length-100);
+    localStorage.setItem("chainlyid_activity",JSON.stringify(log));
+  }catch(e){}
+}
+/* ---- launcher ---- */
+function cats(){var seen=[],out=[];APPS.forEach(function(a){var c=a.cat[lang]||a.cat.id;if(seen.indexOf(c)<0){seen.push(c);out.push(c)}});return out}
+function renderCats(){
+  var box=document.getElementById("cats");
+  var list=["all"].concat(cats());
+  if(activeCat!=="all"&&list.indexOf(activeCat)<0)activeCat="all";
+  box.innerHTML=list.map(function(c){return '<button type="button" data-cat="'+esc(c)+'" class="'+(c===activeCat?"on":"")+'">'+esc(c==="all"?t("all"):c)+"</button>"}).join("");
+  Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){b.onclick=function(){activeCat=b.getAttribute("data-cat");renderCats();renderApps()}});
+}
+function renderApps(){
+  var q=query.trim().toLowerCase();
+  var list=APPS.filter(function(a){
+    var cat=a.cat[lang]||a.cat.id;
+    if(activeCat!=="all"&&cat!==activeCat)return false;
+    if(!q)return true;
+    return (a.name+" "+cat+" "+(a.desc[lang]||a.desc.id)).toLowerCase().indexOf(q)>=0;
+  });
+  document.getElementById("appGrid").innerHTML=list.map(function(a){
+    var ext=a.url.indexOf("http")===0;
+    return '<article class="app-card"><div class="app-top"><div class="app-ico">'+esc(a.icon)+'</div><div><div class="cat">'+esc(a.cat[lang]||a.cat.id)+"</div><h3>"+esc(a.name)+'</h3></div></div><p>'+esc(a.desc[lang]||a.desc.id)+'</p><div class="app-foot"><span class="status">'+esc(t("live"))+'</span><a class="open" href="'+esc(a.url)+'"'+(ext?' target="_blank" rel="noopener"':"")+">"+esc(t("open"))+"</a></div></article>";
+  }).join("");
+  document.getElementById("noResults").hidden=list.length>0;
+}
+document.getElementById("search").addEventListener("input",function(){query=this.value;renderApps()});
+/* ---- language ---- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i]"),function(el){el.textContent=t(el.getAttribute("data-i"))});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-i-ph]"),function(el){el.placeholder=t(el.getAttribute("data-i-ph"))});
+  document.getElementById("langId").classList.toggle("on",lang==="id");
+  document.getElementById("langEn").classList.toggle("on",lang==="en");
+  setMode(mode);
+}
+function setLang(l){lang=l;localStorage.setItem("chainly_ecosystem_lang",l);renderAll()}
+document.getElementById("langId").onclick=function(){setLang("id")};
+document.getElementById("langEn").onclick=function(){setLang("en")};
+function renderAll(){applyLang();renderSession();renderWallet();renderActivity();renderCats();renderApps()}
+seedWalletPoints();
+seedAccount().then(function(){logVisit();renderAll()});
+renderAll();
+window.addEventListener("storage",function(e){
+  if(["chainlyid_session","chainlyid_profile","chainly_wallet","chainly_points","chainlyid_activity"].indexOf(e.key)>=0)renderAll();
+});
+</script>
+</body>
+</html>
