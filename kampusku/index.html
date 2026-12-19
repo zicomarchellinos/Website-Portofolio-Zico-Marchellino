@@ -1,0 +1,1659 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="KampusKu — demo aplikasi universitas: KRS, jadwal, nilai/IPK, e-learning, presensi, UKT, dan perpustakaan untuk mahasiswa, dosen, dan admin. Data simulasi di browser.">
+<meta name="theme-color" content="#0B1F4A">
+<title>KampusKu — Aplikasi Universitas (Demo Live)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1F4A'/%3E%3Cpath d='M32 14 56 25 32 36 8 25Z' fill='%23C9A227'/%3E%3Cpath d='M18 31v11c0 4 6 8 14 8s14-4 14-8V31L32 38Z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#0B1F4A; --navy2:#14306B; --gold:#C9A227; --gold-soft:#F7EFD2;
+  --bg:#EEF2F8; --card:#fff; --ink:#101828; --muted:#5B6B82;
+  --line:rgba(11,31,74,.11); --green:#14804A; --green-bg:#E6F6EC;
+  --amber:#9A6200; --amber-bg:#FFF3D6; --red:#C81E1E; --red-bg:#FDECEC;
+  --blue:#0A5FD7; --blue-bg:#E7F0FE; --radius:20px;
+  --shadow:0 10px 30px rgba(11,31,74,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--navy2)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid rgba(201,162,39,.65);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted)} .small{font-size:.88rem} .gold{color:var(--gold)}
+h1,h2,h3{color:var(--navy);letter-spacing:-.02em}
+h2{font-size:1.55rem;margin:0 0 6px}
+h3{font-size:1.08rem;margin:0 0 8px}
+
+/* Frosted nav */
+header.nav{position:sticky;top:0;z-index:60;background:rgba(238,242,248,.85);
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:12px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:800;font-size:1.12rem;letter-spacing:-.01em}
+.brand .mark{width:38px;height:38px;border-radius:11px;background:var(--navy);display:grid;place-items:center;flex:none}
+.brand small{display:block;font-size:.7rem;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--gold-soft);color:#7A5E00;
+  font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;text-transform:uppercase}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nav-right a{color:var(--navy);text-decoration:none;font-weight:600;font-size:.92rem;padding:7px 11px;border-radius:999px}
+.nav-right a:hover{background:rgba(11,31,74,.07)}
+.seg{display:flex;background:rgba(11,31,74,.09);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--navy);font-weight:700;font-size:.85rem;
+  padding:5px 13px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 5px rgba(11,31,74,.18)}
+
+/* Demo banner */
+.banner{background:var(--navy);color:#D9E4F7}
+.banner .wrap{display:flex;gap:12px;align-items:flex-start;padding-top:13px;padding-bottom:13px;font-size:.92rem}
+.banner strong{color:#fff}
+.banner .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--gold);margin-top:7px}
+.banner button{margin-left:auto;flex:none}
+
+/* Hero + role switch */
+.hero{padding:34px 0 6px}
+.eyebrow{color:#8A6D00;font-weight:800;letter-spacing:.09em;text-transform:uppercase;font-size:.78rem;margin:0 0 8px}
+h1{font-size:clamp(1.9rem,4.4vw,2.9rem);line-height:1.12;margin:0 0 10px}
+.lede{font-size:1.05rem;color:#33465F;margin:0 0 22px;max-width:46em}
+.role-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px;margin-bottom:20px}
+.role-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.role-seg button{border:1.5px solid var(--line);background:#F6F8FC;border-radius:16px;padding:14px 10px;
+  cursor:pointer;text-align:center;color:var(--navy)}
+.role-seg button .ric{display:block;font-size:1.35rem;line-height:1;margin-bottom:6px}
+.role-seg button .rname{display:block;font-weight:800}
+.role-seg button .rmail{display:block;font-size:.78rem;color:var(--muted);word-break:break-all}
+.role-seg button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.role-seg button[aria-pressed="true"] .rmail{color:#C7D5EF}
+.role-note{margin:12px 2px 0;font-size:.88rem;color:var(--muted)}
+@media(max-width:560px){.role-seg button .rmail{display:none}}
+
+/* Layout: sidebar desktop, bottom tab bar mobile */
+.layout{display:grid;grid-template-columns:228px 1fr;gap:20px;align-items:start;padding-bottom:48px}
+.side{position:sticky;top:84px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:12px}
+.side .who{padding:8px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.side .who .avatar{width:46px;height:46px;border-radius:50%;background:var(--navy);color:var(--gold);
+  display:grid;place-items:center;font-weight:800;font-size:1.05rem;margin-bottom:8px}
+.side .who .wname{font-weight:800;color:var(--navy);line-height:1.3}
+.side .who .wsub{font-size:.82rem;color:var(--muted)}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav button{display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;
+  padding:10px 12px;border-radius:12px;font-weight:600;color:var(--ink);cursor:pointer;font-size:.95rem}
+.side nav button .ic{width:22px;text-align:center;flex:none}
+.side nav button:hover{background:rgba(11,31,74,.06)}
+.side nav button[aria-current="page"]{background:var(--navy);color:#fff}
+main{min-width:0}
+.view-head{margin:4px 0 16px}
+.view-head p{margin:0;color:var(--muted)}
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr;padding-bottom:110px}
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:55;border-radius:0;
+    border-left:0;border-right:0;border-bottom:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.92);backdrop-filter:blur(18px) saturate(1.6);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6)}
+  .side .who{display:none}
+  .side nav{flex-direction:row;overflow-x:auto;gap:4px;scrollbar-width:none}
+  .side nav::-webkit-scrollbar{display:none}
+  .side nav button{flex-direction:column;gap:2px;padding:7px 12px;font-size:.72rem;white-space:nowrap;border-radius:14px}
+  .side nav button .ic{font-size:1.15rem;width:auto}
+}
+
+/* Cards & grids */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:900px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.stat .k{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-size:2rem;font-weight:800;color:var(--navy);line-height:1.15;margin:4px 0 2px}
+.stat .v .unit{font-size:.95rem;color:var(--muted);font-weight:600}
+.stat .sub{font-size:.88rem;color:var(--muted)}
+.profile-hero{background:linear-gradient(145deg,#14306B 0%,#0B1F4A 60%,#081736 100%);color:#fff;
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin-bottom:16px;
+  display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.profile-hero .avatar{width:72px;height:72px;border-radius:50%;background:rgba(201,162,39,.2);
+  border:2px solid var(--gold);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.5rem;flex:none}
+.profile-hero h2{color:#fff;margin:0 0 2px}
+.profile-hero .meta{color:#C7D5EF;font-size:.93rem}
+.profile-hero .meta b{color:#fff}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:700;
+  padding:3px 10px;border-radius:999px;background:var(--blue-bg);color:var(--blue)}
+.chip.green{background:var(--green-bg);color:var(--green)}
+.chip.amber{background:var(--amber-bg);color:var(--amber)}
+.chip.red{background:var(--red-bg);color:var(--red)}
+.chip.gold{background:var(--gold-soft);color:#7A5E00}
+.chip.gray{background:#EDF1F7;color:var(--muted)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0}
+.list li + li{border-top:1px solid var(--line)}
+.list .grow{flex:1;min-width:0}
+.list .t{font-weight:700;color:var(--navy)}
+.list .s{font-size:.88rem;color:var(--muted)}
+.empty{color:var(--muted);padding:14px 0;text-align:center}
+
+/* Buttons & forms */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;cursor:pointer;
+  font-weight:700;font-size:.93rem;padding:10px 18px;border-radius:999px;text-decoration:none;
+  background:var(--navy);color:#fff;min-height:42px}
+.btn:hover{background:var(--navy2)}
+.btn.gold{background:var(--gold);color:#231A00}
+.btn.gold:hover{background:#D9B53A}
+.btn.ghost{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.5px rgba(11,31,74,.3)}
+.btn.ghost:hover{background:rgba(11,31,74,.06)}
+.btn.danger{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px rgba(200,30,30,.4)}
+.btn.small{padding:7px 14px;min-height:36px;font-size:.87rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:.9rem;color:var(--navy);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);
+  border-radius:13px;background:#F8FAFD;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(201,162,39,.25);background:#fff}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar .search{flex:1;min-width:200px}
+.toolbar input[type="search"],.toolbar select{padding:11px 14px;border:1.5px solid var(--line);
+  border-radius:13px;background:#fff;color:var(--ink)}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.93rem;min-width:520px}
+th{text-align:left;font-size:.76rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  padding:9px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td .t{font-weight:700;color:var(--navy)}
+td input[type="number"]{width:84px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px}
+
+/* Course cards / schedule / bars */
+.course{border:1px solid var(--line);border-radius:16px;padding:16px;background:#FBFCFE}
+.course .code{font-size:.78rem;font-weight:800;letter-spacing:.07em;color:#8A6D00}
+.course h3{margin:2px 0 6px;font-size:1.02rem}
+.course .meta{font-size:.88rem;color:var(--muted);display:grid;gap:2px;margin-bottom:12px}
+.course .foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.quota{flex:1;min-width:110px}
+.bar{height:8px;border-radius:99px;background:#E4EAF3;overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.bar.navy > i{background:var(--navy)}
+.bar.green > i{background:var(--green)}
+.sched-day{margin-bottom:14px}
+.sched-day h3{display:flex;align-items:center;gap:8px}
+.sched-item{display:flex;gap:14px;padding:12px 14px;border:1px solid var(--line);
+  border-left:4px solid var(--gold);border-radius:13px;margin-bottom:8px;background:#FBFCFE;flex-wrap:wrap}
+.sched-item .time{font-weight:800;color:var(--navy);white-space:nowrap}
+.chart{display:flex;align-items:flex-end;gap:14px;height:170px;padding:18px 6px 0;
+  border-bottom:2px solid var(--line)}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.chart .col .cv{font-weight:800;color:var(--navy);font-size:.9rem}
+.chart .col .cb{width:min(52px,80%);background:linear-gradient(180deg,#1B3E7E,var(--navy));
+  border-radius:9px 9px 0 0;min-height:6px}
+.chart .col:last-child .cb{background:linear-gradient(180deg,#D9B53A,var(--gold))}
+.chart-labels{display:flex;gap:14px;padding:8px 6px 0}
+.chart-labels span{flex:1;text-align:center;font-size:.82rem;color:var(--muted);font-weight:600}
+.progress-note{font-size:.88rem;color:var(--muted);margin-top:8px}
+
+/* UKT / QR / receipt */
+.qr{width:168px;height:168px;margin:10px auto;display:grid;grid-template-columns:repeat(12,1fr);
+  gap:2px;background:#fff;padding:10px;border:1.5px solid var(--line);border-radius:14px}
+.qr i{background:#fff;border-radius:1px}
+.qr i.on{background:var(--navy)}
+.receipt{border:1.5px dashed rgba(20,128,74,.5);background:#F4FBF7;border-radius:16px;padding:18px}
+.receipt .row{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:.94rem}
+.receipt .row b{color:var(--navy);text-align:right}
+.va-num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.25rem;
+  font-weight:800;color:var(--navy);letter-spacing:.04em;text-align:center;padding:14px;
+  background:#F6F8FC;border-radius:13px;word-break:break-all}
+.method-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.method-row label{border:1.5px solid var(--line);border-radius:14px;padding:13px;cursor:pointer;
+  display:flex;gap:9px;align-items:flex-start;background:#FBFCFE}
+.method-row label:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+@media(max-width:560px){.method-row{grid-template-columns:1fr}}
+
+/* Toast + footer */
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);z-index:80;
+  background:var(--navy);color:#fff;font-weight:600;font-size:.93rem;padding:13px 20px;border-radius:15px;
+  box-shadow:0 16px 40px rgba(11,31,74,.35);opacity:0;pointer-events:none;transition:.25s;
+  max-width:min(92vw,560px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:#8F1414}
+@media(min-width:861px){#toast{bottom:28px}}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+footer nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+footer a{font-weight:600;text-decoration:none}
+@media(max-width:860px){footer{padding-bottom:120px}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#" data-action="go-home">
+      <span class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 64 64"><path d="M32 12 58 24 32 36 6 24Z" fill="#C9A227"/><path d="M17 30v12c0 4.5 6.7 9 15 9s15-4.5 15-9V30L32 37Z" fill="#fff"/></svg></span>
+      <span>KampusKu<small data-i18n="brandSub">Aplikasi Universitas</small></span>
+    </a>
+    <span class="badge" data-i18n="demoBadge">Demo Live</span>
+    <div class="nav-right">
+      <a href="https://zmsg.my.id/" data-i18n="backPortfolio">← Portofolio</a>
+      <a href="https://github.com/zicomarchellinos/kampusku-university-platform" target="_blank" rel="noopener">GitHub ↗</a>
+      <div class="seg" role="group" aria-label="Bahasa / Language">
+        <button type="button" id="langId" aria-pressed="true">ID</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="banner">
+  <div class="wrap">
+    <span class="dot" aria-hidden="true"></span>
+    <div><strong data-i18n="bannerStrong">Demo Live — data simulasi di browser.</strong>
+    <span data-i18n="bannerText">Semua data fiktif dan tersimpan hanya di localStorage perangkat ini. Versi full-stack dibangun dengan Express + SQLite.</span></div>
+    <button type="button" class="btn small gold" data-action="reset" data-i18n="resetDemo">Reset Demo</button>
+  </div>
+</div>
+
+<div class="wrap hero">
+  <p class="eyebrow" data-i18n="eyebrow">Sistem Informasi Akademik</p>
+  <h1 data-i18n="heroTitle">Satu aplikasi untuk kehidupan kampus.</h1>
+  <p class="lede" data-i18n="heroLede">KRS, jadwal, nilai &amp; IPK, e-learning, presensi, pembayaran UKT, dan perpustakaan — untuk mahasiswa, dosen, dan admin. Coba ganti peran di bawah, tanpa kata sandi.</p>
+  <div class="role-card">
+    <div class="role-seg" id="roleSeg" role="group" aria-label="Peran / Role"></div>
+    <p class="role-note" id="roleNote"></p>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <aside class="side" id="side"></aside>
+  <main id="main" aria-live="polite"></main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="footerText">KampusKu — proyek portofolio. Universitas, nama, dan seluruh data di demo ini fiktif.</span>
+    <nav>
+      <a href="https://zmsg.my.id/" data-i18n="backPortfolio">← Portofolio</a>
+      <a href="https://github.com/zicomarchellinos/kampusku-university-platform" target="_blank" rel="noopener" data-i18n="repoLink">Repo GitHub ↗</a>
+    </nav>
+  </div>
+</footer>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= i18n ================= */
+var I18N = {
+id:{
+  brandSub:"Aplikasi Universitas", demoBadge:"Demo Live", backPortfolio:"← Portofolio",
+  bannerStrong:"Demo Live — data simulasi di browser.",
+  bannerText:"Semua data fiktif dan tersimpan hanya di localStorage perangkat ini. Versi full-stack dibangun dengan Express + SQLite.",
+  resetDemo:"Reset Demo", resetConfirm:"Reset semua data demo ke kondisi awal?",
+  resetDone:"Data demo direset ke kondisi awal.",
+  eyebrow:"Sistem Informasi Akademik",
+  heroTitle:"Satu aplikasi untuk kehidupan kampus.",
+  heroLede:"KRS, jadwal, nilai & IPK, e-learning, presensi, pembayaran UKT, dan perpustakaan — untuk mahasiswa, dosen, dan admin. Coba ganti peran di bawah, tanpa kata sandi.",
+  footerText:"KampusKu — proyek portofolio. Universitas, nama, dan seluruh data di demo ini fiktif.",
+  repoLink:"Repo GitHub ↗",
+  roleStudent:"Mahasiswa", roleLecturer:"Dosen", roleAdmin:"Admin",
+  roleNote:"Mode demo: klik peran untuk masuk sebagai akun contoh di atas — tanpa kata sandi. Perubahan tersimpan di browser ini.",
+  navDashboard:"Dashboard", navKrs:"KRS", navSchedule:"Jadwal", navGrades:"Nilai & Transkrip",
+  navElearning:"E-Learning", navAttendance:"Presensi", navUkt:"UKT", navLibrary:"Perpustakaan",
+  navInfo:"Info Kampus", navMyClasses:"Kelas Saya", navGradeInput:"Input Nilai",
+  navTeach:"Tugas & Pengumuman", navAttRecap:"Rekap Presensi", navStats:"Statistik",
+  navManageCourses:"Kelola Mata Kuliah", navManageAnn:"Kelola Pengumuman",
+  semester:"Semester", studyProgram:"Program Studi", nim:"NIM", nidn:"NIDN",
+  advisor:"Dosen Wali", activeStudent:"Mahasiswa Aktif", lecturer:"Dosen", adminUnit:"Bagian Akademik",
+  hello:"Halo", ipk:"IPK", lastIp:"IP Semester Lalu", creditsTaken:"SKS Diambil",
+  creditsPassed:"SKS Lulus", maxCredits:"Batas SKS", ofMax:"dari maks.",
+  todaySchedule:"Jadwal Hari Ini", upcomingTasks:"Tugas Terdekat", announcements:"Pengumuman",
+  uktStatus:"Status UKT", viewAll:"Lihat semua", noClassToday:"Tidak ada kelas hari ini.",
+  nextClassDay:"Kelas berikutnya", due:"Tenggat", unpaid:"Belum Dibayar", paid:"Lunas",
+  payNow:"Bayar Sekarang", deadline:"Batas bayar", quickAccess:"Akses Cepat",
+  krsTitle:"Kartu Rencana Studi (KRS)",
+  krsSub:"Pilih mata kuliah semester ini. Sistem memvalidasi bentrok jadwal, batas SKS, dan kuota kelas.",
+  krsSummary:"Ringkasan KRS", coursesSelected:"mata kuliah dipilih",
+  searchCourse:"Cari kode / nama mata kuliah…", allDays:"Semua Hari",
+  take:"Ambil", cancelCourse:"Batalkan", taken:"Sudah Diambil", quotaFull:"Kuota Penuh",
+  quota:"Kuota", seatsLeft:"kursi tersisa", credits:"SKS", room:"Ruang",
+  msgCourseTaken:"Mata kuliah berhasil diambil dan masuk ke jadwal & e-learning Anda.",
+  msgCourseDropped:"Mata kuliah dibatalkan dari KRS Anda.",
+  errAlready:"Mata kuliah ini sudah ada di KRS Anda.",
+  errQuota:"Kuota kelas penuh — mata kuliah tidak dapat diambil.",
+  errClash:"Jadwal bentrok dengan mata kuliah yang sudah Anda ambil",
+  errSksLimit:"Melebihi batas SKS semester ini",
+  scheduleTitle:"Jadwal Mingguan", scheduleSub:"Jadwal kuliah dari KRS Anda, Senin–Jumat.",
+  noSchedule:"Belum ada mata kuliah di KRS. Ambil mata kuliah di menu KRS.",
+  gradesTitle:"Nilai & Transkrip",
+  gradesSub:"Transkrip 5 semester. IP dan IPK dihitung otomatis dari nilai dan SKS.",
+  ipPerSemester:"IP per Semester", course:"Mata Kuliah", grade:"Nilai", points:"Bobot",
+  totalCreditsPassed:"Total SKS lulus", cumulative:"Kumulatif",
+  elearningTitle:"E-Learning",
+  elearningSub:"Kelas dari KRS Anda: materi, tugas, pengumpulan, dan nilai tugas.",
+  materials:"Materi", assignments:"Tugas", noAssignments:"Belum ada tugas di kelas ini.",
+  submitTask:"Kumpulkan Tugas", answerText:"Jawaban (teks)", answerLink:"Tautan (link) jawaban",
+  answerPlaceholder:"Tulis jawaban atau ringkasan pengerjaan Anda…",
+  linkPlaceholder:"https://… (opsional)",
+  statusPending:"Belum Dikumpulkan", statusSubmitted:"Terkumpul — Menunggu Nilai",
+  statusGraded:"Sudah Dinilai", taskScore:"Nilai tugas",
+  msgTaskSubmitted:"Tugas berhasil dikumpulkan.",
+  errTaskEmpty:"Isi jawaban teks atau tautan terlebih dahulu.",
+  openClass:"Buka Kelas", backToClasses:"← Semua Kelas",
+  attendanceTitle:"Presensi",
+  attendanceSub:"Riwayat kehadiran per mata kuliah dan check-in kelas dengan kode dari dosen.",
+  attendancePct:"Persentase Kehadiran", meetings:"pertemuan", present:"Hadir",
+  sick:"Sakit", excused:"Izin", absent:"Alpa", history:"Riwayat Terakhir",
+  checkin:"Check-in Kelas", checkinCourse:"Mata Kuliah", checkinCode:"Kode Presensi",
+  checkinHint:"Kode demo untuk semua kelas:", checkinBtn:"Check-in Sekarang",
+  msgCheckinOk:"Check-in berhasil. Kehadiran hari ini tercatat.",
+  errCheckinCode:"Kode presensi salah. Periksa kode dari dosen.",
+  errCheckinDup:"Anda sudah check-in untuk mata kuliah ini hari ini.",
+  uktTitle:"Pembayaran UKT",
+  uktSub:"Tagihan Uang Kuliah Tunggal per semester. Pembayaran di demo ini simulasi — tidak ada uang sungguhan.",
+  billSemester:"Tagihan Semester", amount:"Nominal", method:"Metode Pembayaran",
+  vaTitle:"Virtual Account", vaDesc:"Transfer ke nomor VA berikut dari bank / e-wallet apa pun.",
+  qrisTitle:"QRIS", qrisDesc:"Pindai kode QR berikut dengan aplikasi pembayaran apa pun.",
+  confirmPaid:"Saya Sudah Bayar (Simulasi)", cancel:"Batal",
+  receipt:"Kwitansi Pembayaran", receiptNo:"Nomor Kwitansi", paidAt:"Tanggal Bayar",
+  paidVia:"Metode", payer:"Pembayar", msgUktPaid:"Pembayaran UKT berhasil. Status: LUNAS.",
+  billHistory:"Riwayat Tagihan", status:"Status",
+  libraryTitle:"Perpustakaan",
+  librarySub:"Katalog buku, peminjaman, perpanjangan, pengembalian, dan denda keterlambatan (simulasi).",
+  searchBook:"Cari judul / penulis…", allCategories:"Semua Kategori",
+  available:"Tersedia", copies:"eksemplar", borrow:"Pinjam", borrowed:"Sedang Dipinjam",
+  myLoans:"Pinjaman Saya", borrowDate:"Dipinjam", dueDate:"Jatuh Tempo",
+  extend:"Perpanjang", returnBook:"Kembalikan", extended:"Sudah Diperpanjang",
+  fine:"Denda", overdueDays:"hari terlambat", noLoans:"Tidak ada pinjaman aktif.",
+  msgBorrowed:"Buku berhasil dipinjam. Selamat membaca!",
+  msgReturned:"Buku dikembalikan. Terima kasih!",
+  msgReturnedFine:"Buku dikembalikan. Denda keterlambatan tercatat",
+  msgExtended:"Masa pinjam diperpanjang 7 hari.",
+  errNoCopies:"Semua eksemplar sedang dipinjam.",
+  errAlreadyBorrowed:"Anda sudah meminjam buku ini.",
+  errLoanLimit:"Batas pinjaman aktif tercapai (maks. 3 buku).",
+  errExtendOnce:"Pinjaman ini sudah pernah diperpanjang.",
+  infoTitle:"Info Kampus",
+  infoSub:"Pengumuman resmi, kalender akademik, dan beasiswa yang sedang dibuka.",
+  academicCalendar:"Kalender Akademik", scholarships:"Beasiswa",
+  apply:"Daftar", applied:"Sudah Terdaftar", quotaScholarship:"Kuota penerima",
+  msgApplied:"Pendaftaran beasiswa terkirim (simulasi). Pantau pengumuman seleksi.",
+  myClassesTitle:"Kelas yang Saya Ampu",
+  myClassesSub:"Mata kuliah yang Anda ajar semester ini beserta jumlah mahasiswa.",
+  students:"mahasiswa", gradeInputTitle:"Input Nilai Mahasiswa",
+  gradeInputSub:"Masukkan nilai akhir 0–100; huruf mutu terhitung otomatis dan tersimpan di browser.",
+  selectCourse:"Pilih Mata Kuliah", studentName:"Mahasiswa", finalScore:"Nilai Akhir",
+  letter:"Huruf", saveGrades:"Simpan Nilai", msgGradesSaved:"Nilai mahasiswa berhasil disimpan.",
+  teachTitle:"Buat Tugas & Pengumuman",
+  teachSub:"Tugas yang dibuat muncul di e-learning mahasiswa kelas tersebut; pengumuman tampil di dashboard.",
+  newAssignment:"Tugas Baru", taskTitle:"Judul Tugas", taskDesc:"Deskripsi",
+  taskDeadline:"Tenggat", createTask:"Buat Tugas", msgTaskCreated:"Tugas berhasil dibuat untuk kelas ini.",
+  newAnnouncement:"Pengumuman Baru", annTitle:"Judul", annBody:"Isi Pengumuman",
+  publishAnn:"Terbitkan Pengumuman", msgAnnCreated:"Pengumuman berhasil diterbitkan.",
+  errFillAll:"Lengkapi semua kolom terlebih dahulu.",
+  attRecapTitle:"Rekap Presensi Kelas",
+  attRecapSub:"Rata-rata kehadiran mahasiswa per kelas yang Anda ampu semester ini.",
+  avgAttendance:"Rata-rata Kehadiran", sessionsHeld:"Pertemuan Terlaksana",
+  statsTitle:"Statistik Kampus",
+  statsSub:"Ringkasan data akademik Universitas KampusKu (data fiktif untuk demo).",
+  totalStudents:"Total Mahasiswa", totalLecturers:"Total Dosen",
+  totalCourses:"Mata Kuliah Ditawarkan", uktPaidPct:"UKT Semester Ini Lunas",
+  studentsByProgram:"Mahasiswa per Program Studi", recentAnnouncements:"Pengumuman Terakhir",
+  manageCoursesTitle:"Kelola Mata Kuliah",
+  manageCoursesSub:"Tambah atau hapus penawaran mata kuliah. Perubahan langsung tampil di KRS mahasiswa.",
+  addCourse:"Tambah Mata Kuliah", courseCode:"Kode", courseName:"Nama Mata Kuliah",
+  courseNameEn:"Nama (Inggris)", lecturerName:"Dosen Pengampu", day:"Hari",
+  startTime:"Mulai", endTime:"Selesai", delete:"Hapus", add:"Tambah",
+  msgCourseAdded:"Mata kuliah berhasil ditambahkan ke katalog KRS.",
+  msgCourseDeleted:"Mata kuliah dihapus dari katalog.",
+  manageAnnTitle:"Kelola Pengumuman",
+  manageAnnSub:"Terbitkan pengumuman untuk seluruh mahasiswa, atau hapus pengumuman lama.",
+  msgAnnDeleted:"Pengumuman dihapus.",
+  days:["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"]
+},
+en:{
+  brandSub:"University App", demoBadge:"Live Demo", backPortfolio:"← Portfolio",
+  bannerStrong:"Live Demo — simulated data in your browser.",
+  bannerText:"All data is fictional and stored only in this device's localStorage. The full-stack version is built with Express + SQLite.",
+  resetDemo:"Reset Demo", resetConfirm:"Reset all demo data to its initial state?",
+  resetDone:"Demo data has been reset.",
+  eyebrow:"Academic Information System",
+  heroTitle:"One app for campus life.",
+  heroLede:"Course registration (KRS), schedules, grades & GPA, e-learning, attendance, tuition (UKT) payment, and the library — for students, lecturers, and admins. Switch roles below, no password needed.",
+  footerText:"KampusKu — a portfolio project. The university, names, and all data in this demo are fictional.",
+  repoLink:"GitHub Repo ↗",
+  roleStudent:"Student", roleLecturer:"Lecturer", roleAdmin:"Admin",
+  roleNote:"Demo mode: click a role to sign in as the sample account above — no password needed. Changes are saved in this browser.",
+  navDashboard:"Dashboard", navKrs:"Course Registration", navSchedule:"Schedule", navGrades:"Grades & Transcript",
+  navElearning:"E-Learning", navAttendance:"Attendance", navUkt:"Tuition (UKT)", navLibrary:"Library",
+  navInfo:"Campus Info", navMyClasses:"My Classes", navGradeInput:"Grade Input",
+  navTeach:"Assignments & Announcements", navAttRecap:"Attendance Recap", navStats:"Statistics",
+  navManageCourses:"Manage Courses", navManageAnn:"Manage Announcements",
+  semester:"Semester", studyProgram:"Study Program", nim:"Student ID", nidn:"Lecturer ID",
+  advisor:"Academic Advisor", activeStudent:"Active Student", lecturer:"Lecturer", adminUnit:"Academic Office",
+  hello:"Hello", ipk:"Cumulative GPA", lastIp:"Last Semester GPA", creditsTaken:"Credits Taken",
+  creditsPassed:"Credits Passed", maxCredits:"Credit Limit", ofMax:"of max.",
+  todaySchedule:"Today's Schedule", upcomingTasks:"Upcoming Assignments", announcements:"Announcements",
+  uktStatus:"Tuition Status", viewAll:"View all", noClassToday:"No classes today.",
+  nextClassDay:"Next class day", due:"Due", unpaid:"Unpaid", paid:"Paid",
+  payNow:"Pay Now", deadline:"Payment deadline", quickAccess:"Quick Access",
+  krsTitle:"Course Registration (KRS)",
+  krsSub:"Pick this semester's courses. The system validates schedule clashes, the credit limit, and class quota.",
+  krsSummary:"Registration Summary", coursesSelected:"courses selected",
+  searchCourse:"Search course code / name…", allDays:"All Days",
+  take:"Enroll", cancelCourse:"Drop", taken:"Enrolled", quotaFull:"Quota Full",
+  quota:"Quota", seatsLeft:"seats left", credits:"credits", room:"Room",
+  msgCourseTaken:"Course enrolled — it now appears in your schedule and e-learning.",
+  msgCourseDropped:"Course dropped from your registration.",
+  errAlready:"This course is already in your registration.",
+  errQuota:"Class quota is full — this course cannot be taken.",
+  errClash:"Schedule clash with a course you already enrolled in",
+  errSksLimit:"Exceeds this semester's credit limit",
+  scheduleTitle:"Weekly Schedule", scheduleSub:"Your class schedule from your registration, Monday–Friday.",
+  noSchedule:"No courses enrolled yet. Enroll from the Course Registration menu.",
+  gradesTitle:"Grades & Transcript",
+  gradesSub:"Five-semester transcript. Semester GPA and cumulative GPA are computed from grades and credits.",
+  ipPerSemester:"GPA per Semester", course:"Course", grade:"Grade", points:"Points",
+  totalCreditsPassed:"Total credits passed", cumulative:"Cumulative",
+  elearningTitle:"E-Learning",
+  elearningSub:"Classes from your registration: materials, assignments, submissions, and assignment scores.",
+  materials:"Materials", assignments:"Assignments", noAssignments:"No assignments in this class yet.",
+  submitTask:"Submit Assignment", answerText:"Answer (text)", answerLink:"Answer link",
+  answerPlaceholder:"Write your answer or a summary of your work…",
+  linkPlaceholder:"https://… (optional)",
+  statusPending:"Not Submitted", statusSubmitted:"Submitted — Awaiting Score",
+  statusGraded:"Graded", taskScore:"Assignment score",
+  msgTaskSubmitted:"Assignment submitted successfully.",
+  errTaskEmpty:"Fill in a text answer or a link first.",
+  openClass:"Open Class", backToClasses:"← All Classes",
+  attendanceTitle:"Attendance",
+  attendanceSub:"Attendance history per course and class check-in with the lecturer's code.",
+  attendancePct:"Attendance Rate", meetings:"meetings", present:"Present",
+  sick:"Sick", excused:"Excused", absent:"Absent", history:"Recent History",
+  checkin:"Class Check-in", checkinCourse:"Course", checkinCode:"Attendance Code",
+  checkinHint:"Demo code for all classes:", checkinBtn:"Check In Now",
+  msgCheckinOk:"Check-in successful. Today's attendance is recorded.",
+  errCheckinCode:"Wrong attendance code. Check the code from your lecturer.",
+  errCheckinDup:"You already checked in for this course today.",
+  uktTitle:"Tuition (UKT) Payment",
+  uktSub:"Single tuition bill per semester. Payment in this demo is simulated — no real money moves.",
+  billSemester:"Semester Bill", amount:"Amount", method:"Payment Method",
+  vaTitle:"Virtual Account", vaDesc:"Transfer to this VA number from any bank / e-wallet.",
+  qrisTitle:"QRIS", qrisDesc:"Scan this QR code with any payment app.",
+  confirmPaid:"I Have Paid (Simulation)", cancel:"Cancel",
+  receipt:"Payment Receipt", receiptNo:"Receipt Number", paidAt:"Payment Date",
+  paidVia:"Method", payer:"Payer", msgUktPaid:"Tuition payment successful. Status: PAID.",
+  billHistory:"Bill History", status:"Status",
+  libraryTitle:"Library",
+  librarySub:"Book catalog, borrowing, renewal, returns, and late fines (simulated).",
+  searchBook:"Search title / author…", allCategories:"All Categories",
+  available:"Available", copies:"copies", borrow:"Borrow", borrowed:"On Loan",
+  myLoans:"My Loans", borrowDate:"Borrowed", dueDate:"Due Date",
+  extend:"Renew", returnBook:"Return", extended:"Renewed",
+  fine:"Fine", overdueDays:"days overdue", noLoans:"No active loans.",
+  msgBorrowed:"Book borrowed successfully. Happy reading!",
+  msgReturned:"Book returned. Thank you!",
+  msgReturnedFine:"Book returned. Late fine recorded",
+  msgExtended:"Loan renewed for 7 more days.",
+  errNoCopies:"All copies are currently on loan.",
+  errAlreadyBorrowed:"You already borrowed this book.",
+  errLoanLimit:"Active loan limit reached (max. 3 books).",
+  errExtendOnce:"This loan has already been renewed.",
+  infoTitle:"Campus Info",
+  infoSub:"Official announcements, the academic calendar, and open scholarships.",
+  academicCalendar:"Academic Calendar", scholarships:"Scholarships",
+  apply:"Apply", applied:"Applied", quotaScholarship:"Recipient quota",
+  msgApplied:"Scholarship application submitted (simulation). Watch for selection announcements.",
+  myClassesTitle:"Classes I Teach",
+  myClassesSub:"Courses you teach this semester and their student counts.",
+  students:"students", gradeInputTitle:"Student Grade Input",
+  gradeInputSub:"Enter final scores 0–100; letter grades are computed automatically and saved in the browser.",
+  selectCourse:"Select Course", studentName:"Student", finalScore:"Final Score",
+  letter:"Letter", saveGrades:"Save Grades", msgGradesSaved:"Student grades saved successfully.",
+  teachTitle:"Create Assignments & Announcements",
+  teachSub:"New assignments appear in that class's student e-learning; announcements show on dashboards.",
+  newAssignment:"New Assignment", taskTitle:"Assignment Title", taskDesc:"Description",
+  taskDeadline:"Deadline", createTask:"Create Assignment", msgTaskCreated:"Assignment created for this class.",
+  newAnnouncement:"New Announcement", annTitle:"Title", annBody:"Announcement Body",
+  publishAnn:"Publish Announcement", msgAnnCreated:"Announcement published successfully.",
+  errFillAll:"Please complete all fields first.",
+  attRecapTitle:"Class Attendance Recap",
+  attRecapSub:"Average student attendance for each class you teach this semester.",
+  avgAttendance:"Average Attendance", sessionsHeld:"Sessions Held",
+  statsTitle:"Campus Statistics",
+  statsSub:"Academic data summary for KampusKu University (fictional demo data).",
+  totalStudents:"Total Students", totalLecturers:"Total Lecturers",
+  totalCourses:"Courses Offered", uktPaidPct:"This Semester's Tuition Paid",
+  studentsByProgram:"Students by Study Program", recentAnnouncements:"Latest Announcements",
+  manageCoursesTitle:"Manage Courses",
+  manageCoursesSub:"Add or remove course offerings. Changes appear immediately in student registration.",
+  addCourse:"Add Course", courseCode:"Code", courseName:"Course Name",
+  courseNameEn:"Name (English)", lecturerName:"Lecturer", day:"Day",
+  startTime:"Start", endTime:"End", delete:"Delete", add:"Add",
+  msgCourseAdded:"Course added to the registration catalog.",
+  msgCourseDeleted:"Course removed from the catalog.",
+  manageAnnTitle:"Manage Announcements",
+  manageAnnSub:"Publish announcements for all students, or delete old ones.",
+  msgAnnDeleted:"Announcement deleted.",
+  days:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]
+}
+};
+var lang = localStorage.getItem("kampusku_lang") || "id";
+function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.id[k] || k; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function pick(obj, base){ return lang==="en" && obj[base+"En"] ? obj[base+"En"] : obj[base]; }
+function fmtRp(n){ return "Rp" + Number(n).toLocaleString("id-ID"); }
+function fmtDate(iso){
+  var d = new Date(iso + (iso.length===10 ? "T00:00:00" : ""));
+  return d.toLocaleDateString(lang==="en" ? "en-GB" : "id-ID",
+    {day:"numeric", month:"short", year:"numeric"});
+}
+function isoOffset(days){
+  var d = new Date(); d.setDate(d.getDate()+days);
+  return d.toISOString().slice(0,10);
+}
+function todayIso(){ return isoOffset(0); }
+
+/* ================= Seed data (all fictional) ================= */
+var LS_KEY = "kampusku_demo_v1";
+var GRADE_POINTS = {A:4, AB:3.5, B:3, BC:2.5, C:2, D:1, E:0};
+var CHECKIN_CODE = "HADIR6";
+
+function seedState(){
+  var courses = [
+    {id:"c1", code:"SI601", name:"Manajemen Proyek TI", nameEn:"IT Project Management", sks:3, lecturer:"Dr. Bima Aditya, M.Kom.", day:0, start:"08:00", end:"09:40", room:"R.301", quota:40, taken:32},
+    {id:"c2", code:"SI602", name:"Pemrograman Web Lanjut", nameEn:"Advanced Web Programming", sks:3, lecturer:"Dr. Bima Aditya, M.Kom.", day:0, start:"10:00", end:"11:40", room:"Lab Komputer 2", quota:40, taken:35},
+    {id:"c3", code:"SI603", name:"Basis Data Terdistribusi", nameEn:"Distributed Databases", sks:3, lecturer:"Dr. Sari Wulandari, M.T.", day:1, start:"08:00", end:"09:40", room:"R.302", quota:40, taken:28},
+    {id:"c4", code:"SI604", name:"Kecerdasan Bisnis", nameEn:"Business Intelligence", sks:3, lecturer:"Prof. Andi Pratama, Ph.D.", day:2, start:"10:00", end:"11:40", room:"R.305", quota:40, taken:31},
+    {id:"c5", code:"SI605", name:"Keamanan Sistem Informasi", nameEn:"Information Systems Security", sks:2, lecturer:"Dr. Maya Kusuma, M.Kom.", day:3, start:"13:00", end:"14:40", room:"R.303", quota:40, taken:26},
+    {id:"c6", code:"SI606", name:"Data Mining", nameEn:"Data Mining", sks:3, lecturer:"Dr. Sari Wulandari, M.T.", day:0, start:"08:30", end:"10:10", room:"R.304", quota:40, taken:30},
+    {id:"c7", code:"SI607", name:"Komputasi Awan", nameEn:"Cloud Computing", sks:3, lecturer:"Dr. Bima Aditya, M.Kom.", day:0, start:"13:00", end:"14:40", room:"Lab Cloud", quota:40, taken:40},
+    {id:"c8", code:"SI608", name:"Desain UI/UX", nameEn:"UI/UX Design", sks:2, lecturer:"Dr. Maya Kusuma, M.Kom.", day:1, start:"10:00", end:"11:40", room:"Studio Desain", quota:36, taken:24},
+    {id:"c9", code:"SI609", name:"Arsitektur Enterprise", nameEn:"Enterprise Architecture", sks:3, lecturer:"Prof. Andi Pratama, Ph.D.", day:1, start:"13:00", end:"14:40", room:"R.306", quota:40, taken:22},
+    {id:"c10", code:"SI610", name:"Pemrograman Mobile", nameEn:"Mobile Programming", sks:3, lecturer:"Dr. Bima Aditya, M.Kom.", day:2, start:"08:00", end:"09:40", room:"Lab Komputer 1", quota:40, taken:33},
+    {id:"c11", code:"SI611", name:"Analitik Big Data", nameEn:"Big Data Analytics", sks:3, lecturer:"Dr. Sari Wulandari, M.T.", day:2, start:"13:00", end:"14:40", room:"Lab Data", quota:40, taken:27},
+    {id:"c12", code:"SI612", name:"Sistem E-Commerce", nameEn:"E-Commerce Systems", sks:2, lecturer:"Dr. Maya Kusuma, M.Kom.", day:3, start:"08:00", end:"09:40", room:"R.307", quota:40, taken:20},
+    {id:"c13", code:"SI613", name:"Tata Kelola TI", nameEn:"IT Governance", sks:2, lecturer:"Prof. Andi Pratama, Ph.D.", day:3, start:"10:00", end:"11:40", room:"R.308", quota:40, taken:18},
+    {id:"c14", code:"SI614", name:"Machine Learning Terapan", nameEn:"Applied Machine Learning", sks:3, lecturer:"Dr. Sari Wulandari, M.T.", day:4, start:"08:00", end:"09:40", room:"Lab AI", quota:40, taken:38},
+    {id:"c15", code:"SI615", name:"Blockchain untuk Bisnis", nameEn:"Blockchain for Business", sks:2, lecturer:"Dr. Bima Aditya, M.Kom.", day:4, start:"10:00", end:"11:40", room:"R.309", quota:36, taken:21},
+    {id:"c16", code:"SI616", name:"Metodologi Penelitian", nameEn:"Research Methodology", sks:2, lecturer:"Prof. Andi Pratama, Ph.D.", day:4, start:"13:00", end:"14:40", room:"R.310", quota:40, taken:25}
+  ];
+
+  function sem(n, items){ return {semester:n, items:items.map(function(x){
+    return {code:x[0], name:x[1], nameEn:x[2], sks:x[3], grade:x[4]}; })}; }
+  var grades = [
+    sem(1,[
+      ["SI101","Pengantar Sistem Informasi","Introduction to Information Systems",3,"A"],
+      ["SI102","Algoritma dan Pemrograman","Algorithms and Programming",3,"AB"],
+      ["SI103","Matematika Diskrit","Discrete Mathematics",2,"B"],
+      ["SI104","Bahasa Inggris Akademik","Academic English",3,"A"],
+      ["SI105","Pengantar Bisnis","Introduction to Business",2,"AB"],
+      ["SI106","Sistem Operasi","Operating Systems",3,"B"],
+      ["SI107","Pancasila dan Kewarganegaraan","Pancasila and Civics",2,"A"]]),
+    sem(2,[
+      ["SI201","Struktur Data","Data Structures",3,"AB"],
+      ["SI202","Basis Data","Databases",3,"A"],
+      ["SI203","Statistika","Statistics",3,"B"],
+      ["SI204","Akuntansi Dasar","Basic Accounting",2,"A"],
+      ["SI205","Jaringan Komputer","Computer Networks",3,"AB"],
+      ["SI206","Etika Profesi TI","IT Professional Ethics",2,"B"],
+      ["SI207","Bahasa Indonesia Akademik","Academic Indonesian",2,"AB"]]),
+    sem(3,[
+      ["SI301","Analisis dan Perancangan SI","IS Analysis and Design",3,"A"],
+      ["SI302","Pemrograman Web","Web Programming",3,"A"],
+      ["SI303","Manajemen Basis Data","Database Management",3,"AB"],
+      ["SI304","Riset Operasi","Operations Research",2,"B"],
+      ["SI305","Sistem Informasi Manajemen","Management Information Systems",3,"A"],
+      ["SI306","Interaksi Manusia dan Komputer","Human-Computer Interaction",2,"AB"],
+      ["SI307","Kewirausahaan","Entrepreneurship",2,"A"]]),
+    sem(4,[
+      ["SI401","Rekayasa Perangkat Lunak","Software Engineering",3,"AB"],
+      ["SI402","Pemrograman Berorientasi Objek","Object-Oriented Programming",3,"B"],
+      ["SI403","Audit Sistem Informasi","Information Systems Audit",3,"A"],
+      ["SI404","Manajemen Layanan TI","IT Service Management",3,"AB"],
+      ["SI405","Visualisasi Data","Data Visualization",2,"A"],
+      ["SI406","Hukum dan Regulasi TI","IT Law and Regulation",2,"B"],
+      ["SI407","Bahasa Inggris Bisnis","Business English",2,"AB"]]),
+    sem(5,[
+      ["SI501","Perencanaan Strategis SI","Strategic IS Planning",3,"A"],
+      ["SI502","Pengembangan Aplikasi Enterprise","Enterprise Application Development",3,"AB"],
+      ["SI503","Business Process Management","Business Process Management",3,"A"],
+      ["SI504","Manajemen Risiko TI","IT Risk Management",2,"AB"],
+      ["SI505","Pengantar Data Science","Introduction to Data Science",3,"B"],
+      ["SI506","Komunikasi Bisnis","Business Communication",2,"A"],
+      ["SI507","Seminar Proposal","Proposal Seminar",2,"A"]])
+  ];
+
+  var assignments = [
+    {id:"a1", courseId:"c1", title:"Dokumen Charter Proyek", titleEn:"Project Charter Document",
+     desc:"Susun project charter untuk studi kasus sistem antrean klinik: tujuan, ruang lingkup, stakeholder, dan milestone.",
+     descEn:"Write a project charter for a clinic queue system case study: goals, scope, stakeholders, and milestones.",
+     deadline:isoOffset(3), submission:null},
+    {id:"a2", courseId:"c1", title:"WBS dan Estimasi Biaya", titleEn:"WBS and Cost Estimation",
+     desc:"Buat Work Breakdown Structure dan estimasi biaya proyek kelompok Anda.",
+     descEn:"Create a Work Breakdown Structure and cost estimate for your group project.",
+     deadline:isoOffset(-6), submission:{text:"WBS 3 level + estimasi bottom-up terlampir di tautan.", link:"https://example.com/wbs-kelompok-3", at:isoOffset(-7), score:88}},
+    {id:"a3", courseId:"c2", title:"REST API dengan Autentikasi JWT", titleEn:"REST API with JWT Authentication",
+     desc:"Bangun REST API CRUD dengan login JWT dan proteksi route. Kumpulkan tautan repositori.",
+     descEn:"Build a CRUD REST API with JWT login and protected routes. Submit your repository link.",
+     deadline:isoOffset(5), submission:null},
+    {id:"a4", courseId:"c2", title:"Quiz: HTTP & REST", titleEn:"Quiz: HTTP & REST",
+     desc:"Quiz daring 20 soal tentang metode HTTP, status code, dan prinsip REST.",
+     descEn:"20-question online quiz on HTTP methods, status codes, and REST principles.",
+     deadline:isoOffset(-3), submission:{text:"Selesai dikerjakan di LMS.", link:"", at:isoOffset(-3), score:92}},
+    {id:"a5", courseId:"c3", title:"Desain Replikasi Basis Data", titleEn:"Database Replication Design",
+     desc:"Rancang skema replikasi master-slave untuk aplikasi e-commerce dan jelaskan strategi failover-nya.",
+     descEn:"Design a master-slave replication scheme for an e-commerce app and explain the failover strategy.",
+     deadline:isoOffset(7), submission:null},
+    {id:"a6", courseId:"c4", title:"Dashboard KPI Penjualan", titleEn:"Sales KPI Dashboard",
+     desc:"Buat dashboard KPI dari dataset penjualan yang disediakan: tren, top produk, dan segmentasi pelanggan.",
+     descEn:"Build a KPI dashboard from the provided sales dataset: trends, top products, and customer segments.",
+     deadline:isoOffset(2), submission:{text:"Dashboard selesai, tautan publik di bawah.", link:"https://example.com/dashboard-kpi", at:isoOffset(-1), score:null}},
+    {id:"a7", courseId:"c5", title:"Analisis Risiko Keamanan", titleEn:"Security Risk Analysis",
+     desc:"Identifikasi 5 risiko keamanan pada studi kasus portal akademik dan usulkan mitigasinya.",
+     descEn:"Identify 5 security risks in the academic portal case study and propose mitigations.",
+     deadline:isoOffset(9), submission:null},
+    {id:"a8", courseId:"c8", title:"Prototype Aplikasi Perpustakaan", titleEn:"Library App Prototype",
+     desc:"Buat prototype high-fidelity alur peminjaman buku (min. 5 layar).",
+     descEn:"Create a high-fidelity prototype of the book borrowing flow (min. 5 screens).",
+     deadline:isoOffset(6), submission:null},
+    {id:"a9", courseId:"c10", title:"Aplikasi Catatan dengan Penyimpanan Lokal", titleEn:"Notes App with Local Storage",
+     desc:"Bangun aplikasi catatan mobile dengan CRUD dan penyimpanan lokal.",
+     descEn:"Build a mobile notes app with CRUD and local storage.",
+     deadline:isoOffset(8), submission:null},
+    {id:"a10", courseId:"c14", title:"Klasifikasi dengan Random Forest", titleEn:"Classification with Random Forest",
+     desc:"Latih model Random Forest pada dataset yang disediakan dan laporkan akurasi serta confusion matrix.",
+     descEn:"Train a Random Forest model on the provided dataset and report accuracy and the confusion matrix.",
+     deadline:isoOffset(10), submission:null}
+  ];
+
+  /* Attendance: 8 past meetings per enrolled course */
+  var attPattern = {
+    c1:["present","present","present","present","present","excused","present","present"],
+    c2:["present","present","present","present","present","present","present","present"],
+    c3:["present","present","sick","present","present","present","present","present"],
+    c4:["present","absent","present","present","present","present","excused","present"],
+    c5:["present","present","present","present","present","present","present","present"]
+  };
+  var attendance = [];
+  Object.keys(attPattern).forEach(function(cid){
+    attPattern[cid].forEach(function(st, i){
+      attendance.push({courseId:cid, date:isoOffset(-7*(8-i)), status:st});
+    });
+  });
+
+  var books = [
+    {id:"b1", title:"Database System Concepts", author:"Silberschatz, Korth & Sudarshan", category:"Basis Data", categoryEn:"Databases", year:2020, total:5, available:3},
+    {id:"b2", title:"Clean Code", author:"Robert C. Martin", category:"Pemrograman", categoryEn:"Programming", year:2008, total:4, available:2},
+    {id:"b3", title:"Sistem Informasi Manajemen", author:"Kenneth C. Laudon & Jane P. Laudon", category:"Sistem Informasi", categoryEn:"Information Systems", year:2022, total:6, available:4},
+    {id:"b4", title:"Introduction to Machine Learning", author:"Ethem Alpaydin", category:"Data & AI", categoryEn:"Data & AI", year:2020, total:3, available:1},
+    {id:"b5", title:"Don't Make Me Think", author:"Steve Krug", category:"Desain UI/UX", categoryEn:"UI/UX Design", year:2014, total:3, available:3},
+    {id:"b6", title:"Computer Networking: A Top-Down Approach", author:"Kurose & Ross", category:"Jaringan", categoryEn:"Networking", year:2021, total:4, available:0},
+    {id:"b7", title:"Project Management Body of Knowledge (PMBOK)", author:"Project Management Institute", category:"Manajemen Proyek", categoryEn:"Project Management", year:2021, total:5, available:5},
+    {id:"b8", title:"The Lean Startup", author:"Eric Ries", category:"Bisnis", categoryEn:"Business", year:2011, total:4, available:2},
+    {id:"b9", title:"Designing Data-Intensive Applications", author:"Martin Kleppmann", category:"Basis Data", categoryEn:"Databases", year:2017, total:3, available:2},
+    {id:"b10", title:"Business Intelligence Guidebook", author:"Rick Sherman", category:"Data & AI", categoryEn:"Data & AI", year:2015, total:2, available:1}
+  ];
+
+  var students = [
+    {id:"s0", nim:"51423001", name:"Nadia Prameswari"},
+    {id:"s1", nim:"51423002", name:"Raka Aditya Nugraha"},
+    {id:"s2", nim:"51423003", name:"Sinta Dewi Lestari"},
+    {id:"s3", nim:"51423004", name:"Fajar Ramadhan"},
+    {id:"s4", nim:"51423005", name:"Intan Permata Sari"},
+    {id:"s5", nim:"51423006", name:"Galih Prasetyo"},
+    {id:"s6", nim:"51423007", name:"Tania Maharani"},
+    {id:"s7", nim:"51423008", name:"Yoga Saputra"}
+  ];
+  var classGrades = {
+    c1:{s0:88, s1:82, s2:91, s3:76, s4:85, s5:79, s6:90, s7:73},
+    c2:{s0:92, s1:84, s2:89, s3:78, s4:87, s5:81, s6:86, s7:75},
+    c10:{s1:80, s2:88, s3:72, s4:84, s5:77, s6:91, s7:70},
+    c15:{s1:85, s2:90, s3:74, s4:82, s6:88}
+  };
+
+  return {
+    student:{name:"Nadia Prameswari", nim:"51423001", email:"nadia@student.kampusku.ac.id",
+      program:"Sistem Informasi", programEn:"Information Systems", semester:6, cohort:2023,
+      advisor:"Dr. Maya Kusuma, M.Kom."},
+    lecturer:{name:"Dr. Bima Aditya, M.Kom.", nidn:"0312048501", email:"bima@kampusku.ac.id"},
+    admin:{name:"Admin Akademik", email:"admin@kampusku.ac.id"},
+    courses:courses,
+    krs:["c1","c2","c3","c4","c5"],
+    grades:grades,
+    assignments:assignments,
+    attendance:attendance,
+    bills:[
+      {id:"bill6", semester:6, amount:5250000, due:isoOffset(14), status:"unpaid", method:null, receiptNo:null, paidAt:null},
+      {id:"bill5", semester:5, amount:5250000, due:isoOffset(-150), status:"paid", method:"VA", receiptNo:"KW-2025-0514", paidAt:isoOffset(-158)},
+      {id:"bill4", semester:4, amount:5000000, due:isoOffset(-330), status:"paid", method:"QRIS", receiptNo:"KW-2025-0411", paidAt:isoOffset(-340)}
+    ],
+    books:books,
+    loans:[
+      {id:"loan1", bookId:"b1", borrowedAt:isoOffset(-10), dueAt:isoOffset(4), extended:false},
+      {id:"loan2", bookId:"b2", borrowedAt:isoOffset(-17), dueAt:isoOffset(-3), extended:false}
+    ],
+    announcements:[
+      {id:"n1", title:"Pengisian KRS Semester Genap Dibuka", titleEn:"Even Semester Course Registration Is Open",
+       body:"Pengisian KRS dibuka sampai akhir minggu ini. Konsultasikan rencana studi dengan dosen wali sebelum finalisasi.",
+       bodyEn:"Course registration is open until the end of this week. Consult your academic advisor before finalizing.",
+       date:isoOffset(-2), from:"Bagian Akademik", fromEn:"Academic Office"},
+      {id:"n2", title:"Jadwal Ujian Tengah Semester", titleEn:"Midterm Exam Schedule",
+       body:"UTS dilaksanakan dua minggu lagi sesuai jadwal mata kuliah. Kartu ujian dapat diunduh setelah UKT lunas.",
+       bodyEn:"Midterms will be held in two weeks following the course schedule. Exam cards can be downloaded after tuition is paid.",
+       date:isoOffset(-4), from:"Bagian Akademik", fromEn:"Academic Office"},
+      {id:"n3", title:"Seminar Karier: Data Analyst di Industri Fintech", titleEn:"Career Seminar: Data Analysts in Fintech",
+       body:"Seminar gratis untuk mahasiswa semester 5 ke atas di Aula Utama, Sabtu pagi. Kuota 200 peserta.",
+       bodyEn:"Free seminar for students in semester 5 and above at the Main Hall, Saturday morning. Quota: 200 seats.",
+       date:isoOffset(-6), from:"Pusat Karier", fromEn:"Career Center"},
+      {id:"n4", title:"Perpustakaan Buka Sampai 21.00 Selama Pekan Ujian", titleEn:"Library Open Until 21:00 During Exam Week",
+       body:"Selama pekan ujian, perpustakaan pusat buka pukul 08.00–21.00 termasuk akhir pekan.",
+       bodyEn:"During exam week, the central library opens 08:00–21:00 including weekends.",
+       date:isoOffset(-8), from:"Perpustakaan", fromEn:"Library"},
+      {id:"n5", title:"Pendaftaran Program Magang Bersertifikat", titleEn:"Certified Internship Program Registration",
+       body:"Mahasiswa semester 6 dapat mendaftar program magang bersertifikat mitra industri melalui portal karier kampus.",
+       bodyEn:"Semester 6 students can register for the industry-partner certified internship program via the campus career portal.",
+       date:isoOffset(-11), from:"Pusat Karier", fromEn:"Career Center"}
+    ],
+    calendar:[
+      {id:"cal1", title:"Pengisian KRS", titleEn:"Course Registration Period", date:isoOffset(-3)},
+      {id:"cal2", title:"Awal Perkuliahan Semester Genap", titleEn:"Even Semester Classes Begin", date:isoOffset(7)},
+      {id:"cal3", title:"Batas Pembayaran UKT", titleEn:"Tuition Payment Deadline", date:isoOffset(14)},
+      {id:"cal4", title:"Ujian Tengah Semester (UTS)", titleEn:"Midterm Exams", date:isoOffset(56)},
+      {id:"cal5", title:"Ujian Akhir Semester (UAS)", titleEn:"Final Exams", date:isoOffset(112)},
+      {id:"cal6", title:"Pengumuman Nilai & KHS", titleEn:"Grades & Report Cards Released", date:isoOffset(126)}
+    ],
+    scholarships:[
+      {id:"sch1", name:"Beasiswa Prestasi Akademik", nameEn:"Academic Achievement Scholarship",
+       desc:"Untuk mahasiswa dengan IPK ≥ 3,50. Potongan UKT 50% selama satu semester.",
+       descEn:"For students with a GPA of 3.50 or higher. 50% tuition discount for one semester.",
+       quota:25, deadline:isoOffset(21), applied:false},
+      {id:"sch2", name:"Beasiswa Bantuan UKT", nameEn:"Tuition Assistance Scholarship",
+       desc:"Bantuan pembayaran UKT bagi mahasiswa dari keluarga kurang mampu, dibuktikan dengan dokumen pendukung.",
+       descEn:"Tuition assistance for students from low-income families, supported by documents.",
+       quota:40, deadline:isoOffset(28), applied:false},
+      {id:"sch3", name:"Beasiswa Riset & Inovasi", nameEn:"Research & Innovation Scholarship",
+       desc:"Pendanaan riset mahasiswa hingga Rp5.000.000 per tim untuk proposal terpilih.",
+       descEn:"Student research funding up to Rp5,000,000 per team for selected proposals.",
+       quota:10, deadline:isoOffset(35), applied:false}
+    ],
+    students:students,
+    classGrades:classGrades,
+    attendanceRecap:{c1:{sessions:8, avg:93}, c2:{sessions:8, avg:97}, c7:{sessions:8, avg:90}, c10:{sessions:8, avg:91}, c15:{sessions:8, avg:95}},
+    stats:{totalStudents:4286, totalLecturers:214, uktPaidPct:78,
+      byProgram:[
+        {name:"Sistem Informasi", nameEn:"Information Systems", count:1120},
+        {name:"Teknik Informatika", nameEn:"Informatics Engineering", count:1345},
+        {name:"Manajemen", nameEn:"Management", count:980},
+        {name:"Akuntansi", nameEn:"Accounting", count:841}
+      ]}
+  };
+}
+
+var state;
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ state = JSON.parse(raw); return; }
+  }catch(e){}
+  state = seedState(); saveState();
+}
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ================= Derived academic data ================= */
+function courseById(id){ return state.courses.find(function(c){return c.id===id;}); }
+function krsCourses(){ return state.krs.map(courseById).filter(Boolean); }
+function krsSks(){ return krsCourses().reduce(function(a,c){return a+c.sks;},0); }
+function semesterIp(items){
+  var pts=0, sks=0;
+  items.forEach(function(i){ pts += GRADE_POINTS[i.grade]*i.sks; sks += i.sks; });
+  return sks ? pts/sks : 0;
+}
+function ipk(){
+  var pts=0, sks=0;
+  state.grades.forEach(function(s){ s.items.forEach(function(i){
+    pts += GRADE_POINTS[i.grade]*i.sks; sks += i.sks; }); });
+  return sks ? pts/sks : 0;
+}
+function lastIp(){ return semesterIp(state.grades[state.grades.length-1].items); }
+function creditsPassed(){
+  var n=0;
+  state.grades.forEach(function(s){ s.items.forEach(function(i){
+    if(GRADE_POINTS[i.grade] >= 2) n += i.sks; }); });
+  return n;
+}
+function maxSks(){
+  var ip = lastIp();
+  if(ip >= 3.5) return 24;
+  if(ip >= 3.0) return 21;
+  if(ip >= 2.5) return 18;
+  return 15;
+}
+function toMin(hhmm){ var p=hhmm.split(":"); return (+p[0])*60 + (+p[1]); }
+function clashes(a, b){
+  return a.day===b.day && toMin(a.start) < toMin(b.end) && toMin(b.start) < toMin(a.end);
+}
+function currentBill(){ return state.bills.find(function(b){return b.semester===state.student.semester;}); }
+function letterFor(score){
+  if(score>=85) return "A"; if(score>=80) return "AB"; if(score>=75) return "B";
+  if(score>=70) return "BC"; if(score>=60) return "C"; if(score>=50) return "D"; return "E";
+}
+function initials(name){
+  return name.replace(/^(Dr\.|Prof\.)\s*/,"").split(/\s+/).slice(0,2)
+    .map(function(w){return w[0];}).join("").toUpperCase();
+}
+
+/* ================= UI state & shell ================= */
+var ui = { role:"student", tab:"dashboard", krsQuery:"", krsDay:"all",
+  bookQuery:"", bookCat:"all", openCourse:null, payOpen:false, payMethod:"VA",
+  gradeCourse:null, teachCourse:null };
+var NAV = {
+  student:[["dashboard","🏠","navDashboard"],["krs","📝","navKrs"],["schedule","🗓️","navSchedule"],
+    ["grades","🎓","navGrades"],["elearning","💻","navElearning"],["attendance","✅","navAttendance"],
+    ["ukt","💳","navUkt"],["library","📚","navLibrary"],["info","📣","navInfo"]],
+  lecturer:[["myclasses","🏫","navMyClasses"],["gradeinput","✏️","navGradeInput"],
+    ["teach","📋","navTeach"],["attrecap","✅","navAttRecap"]],
+  admin:[["stats","📊","navStats"],["managecourses","📝","navManageCourses"],["manageann","📣","navManageAnn"]]
+};
+var ROLES = [["student","🎓","roleStudent"],["lecturer","👨‍🏫","roleLecturer"],["admin","🛠️","roleAdmin"]];
+
+function toast(msg, isErr){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = "show" + (isErr ? " err" : "");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(function(){ el.className=""; }, 3600);
+}
+function roleEmail(role){
+  return role==="student" ? state.student.email :
+         role==="lecturer" ? state.lecturer.email : state.admin.email;
+}
+function renderShell(){
+  document.documentElement.lang = lang;
+  document.getElementById("langId").setAttribute("aria-pressed", lang==="id");
+  document.getElementById("langEn").setAttribute("aria-pressed", lang==="en");
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.getElementById("roleSeg").innerHTML = ROLES.map(function(r){
+    return '<button type="button" data-action="role" data-role="'+r[0]+'" aria-pressed="'+(ui.role===r[0])+'">' +
+      '<span class="ric" aria-hidden="true">'+r[1]+'</span>' +
+      '<span class="rname">'+esc(t(r[2]))+'</span>' +
+      '<span class="rmail">'+esc(roleEmail(r[0]))+'</span></button>';
+  }).join("");
+  document.getElementById("roleNote").textContent = t("roleNote");
+  var who = ui.role==="student"
+    ? {name:state.student.name, sub:t("studyProgram")+" · "+t("semester")+" "+state.student.semester}
+    : ui.role==="lecturer"
+    ? {name:state.lecturer.name, sub:t("lecturer")+" · "+t("studyProgram")}
+    : {name:state.admin.name, sub:t("adminUnit")};
+  document.getElementById("side").innerHTML =
+    '<div class="who"><div class="avatar" aria-hidden="true">'+esc(initials(who.name))+'</div>' +
+    '<div class="wname">'+esc(who.name)+'</div><div class="wsub">'+esc(who.sub)+'</div>' +
+    '<div class="wsub">'+esc(roleEmail(ui.role))+'</div></div>' +
+    '<nav aria-label="Menu">' + NAV[ui.role].map(function(n){
+      return '<button type="button" data-action="tab" data-tab="'+n[0]+'"' +
+        (ui.tab===n[0] ? ' aria-current="page"' : '') + '>' +
+        '<span class="ic" aria-hidden="true">'+n[1]+'</span>'+esc(t(n[2]))+'</button>';
+    }).join("") + '</nav>';
+}
+function viewHead(titleKey, subKey){
+  return '<div class="view-head"><h2>'+esc(t(titleKey))+'</h2><p>'+esc(t(subKey))+'</p></div>';
+}
+function courseMeta(c){
+  return esc(t("days")[c.day])+" · "+c.start+"–"+c.end+" · "+esc(t("room"))+" "+esc(c.room);
+}
+function render(){
+  renderShell();
+  var main = document.getElementById("main");
+  var views = {dashboard:vDashboard, krs:vKrs, schedule:vSchedule, grades:vGrades,
+    elearning:vElearning, attendance:vAttendance, ukt:vUkt, library:vLibrary, info:vInfo,
+    myclasses:vMyClasses, gradeinput:vGradeInput, teach:vTeach, attrecap:vAttRecap,
+    stats:vStats, managecourses:vManageCourses, manageann:vManageAnn};
+  main.innerHTML = (views[ui.tab] || vDashboard)();
+}
+
+/* ================= Mahasiswa: Dashboard ================= */
+function vDashboard(){
+  var s = state.student, bill = currentBill();
+  var jsDay = (new Date().getDay() + 6) % 7; /* Mon=0 */
+  var todayCourses = krsCourses().filter(function(c){return c.day===jsDay;})
+    .sort(function(a,b){return toMin(a.start)-toMin(b.start);});
+  var schedTitle = t("todaySchedule") + " · " + t("days")[jsDay];
+  if(!todayCourses.length && jsDay >= 5){
+    todayCourses = krsCourses().filter(function(c){return c.day===0;})
+      .sort(function(a,b){return toMin(a.start)-toMin(b.start);});
+    schedTitle = t("nextClassDay") + " · " + t("days")[0];
+  }
+  var upcoming = state.assignments
+    .filter(function(a){ return state.krs.indexOf(a.courseId)>=0 && !a.submission && a.deadline >= todayIso(); })
+    .sort(function(a,b){return a.deadline < b.deadline ? -1 : 1;}).slice(0,4);
+  var anns = state.announcements.slice().sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,3);
+  return '' +
+  '<div class="profile-hero"><div class="avatar" aria-hidden="true">'+esc(initials(s.name))+'</div>' +
+    '<div><h2>'+esc(t("hello"))+', '+esc(s.name)+'</h2>' +
+    '<div class="meta"><b>'+esc(pick(s,"program"))+'</b> · '+esc(t("semester"))+' '+s.semester+
+    ' · '+esc(t("nim"))+' '+esc(s.nim)+'<br>'+esc(t("advisor"))+': <b>'+esc(s.advisor)+'</b> · '+
+    '<span class="chip gold">'+esc(t("activeStudent"))+'</span></div></div></div>' +
+  '<div class="grid4">' +
+    '<div class="card stat"><div class="k">'+esc(t("ipk"))+'</div><div class="v" id="statIpk">'+ipk().toFixed(2)+'</div><div class="sub">'+esc(t("cumulative"))+' · 5 '+esc(t("semester").toLowerCase())+'</div></div>' +
+    '<div class="card stat"><div class="k">'+esc(t("lastIp"))+'</div><div class="v" id="statLastIp">'+lastIp().toFixed(2)+'</div><div class="sub">'+esc(t("maxCredits"))+': '+maxSks()+' '+esc(t("credits"))+'</div></div>' +
+    '<div class="card stat"><div class="k">'+esc(t("creditsTaken"))+'</div><div class="v" id="statSks">'+krsSks()+' <span class="unit">/ '+maxSks()+' '+esc(t("credits"))+'</span></div><div class="sub">'+state.krs.length+' '+esc(t("coursesSelected"))+'</div></div>' +
+    '<div class="card stat"><div class="k">'+esc(t("creditsPassed"))+'</div><div class="v">'+creditsPassed()+' <span class="unit">'+esc(t("credits"))+'</span></div><div class="sub">144 '+esc(t("credits"))+' · S1</div></div>' +
+  '</div>' +
+  '<div class="grid2">' +
+    '<section class="card"><h3>'+esc(schedTitle)+'</h3>' +
+      (todayCourses.length ? '<ul class="list">'+todayCourses.map(function(c){
+        return '<li><div class="grow"><div class="t">'+esc(pick(c,"name"))+'</div>' +
+          '<div class="s">'+esc(c.code)+' · '+esc(c.lecturer)+'</div></div>' +
+          '<span class="chip">'+c.start+'–'+c.end+'</span></li>'; }).join("")+'</ul>'
+        : '<p class="empty">'+esc(t("noClassToday"))+'</p>') +
+      '<p style="margin:12px 0 0"><button type="button" class="btn small ghost" data-action="tab" data-tab="schedule">'+esc(t("viewAll"))+'</button></p></section>' +
+    '<section class="card"><h3>'+esc(t("upcomingTasks"))+'</h3>' +
+      (upcoming.length ? '<ul class="list">'+upcoming.map(function(a){
+        var c = courseById(a.courseId);
+        return '<li><div class="grow"><div class="t">'+esc(pick(a,"title"))+'</div>' +
+          '<div class="s">'+esc(c?pick(c,"name"):"")+'</div></div>' +
+          '<span class="chip amber">'+esc(t("due"))+' '+esc(fmtDate(a.deadline))+'</span></li>'; }).join("")+'</ul>'
+        : '<p class="empty">—</p>') +
+      '<p style="margin:12px 0 0"><button type="button" class="btn small ghost" data-action="tab" data-tab="elearning">'+esc(t("viewAll"))+'</button></p></section>' +
+  '</div>' +
+  '<div class="grid2">' +
+    '<section class="card"><h3>'+esc(t("uktStatus"))+' · '+esc(t("semester"))+' '+bill.semester+'</h3>' +
+      '<p style="font-size:1.5rem;font-weight:800;color:var(--navy);margin:6px 0">'+fmtRp(bill.amount)+'</p>' +
+      (bill.status==="paid"
+        ? '<span class="chip green">✓ '+esc(t("paid"))+'</span>'
+        : '<span class="chip red">'+esc(t("unpaid"))+'</span> <span class="muted small">'+esc(t("deadline"))+': '+esc(fmtDate(bill.due))+'</span>' +
+          '<p style="margin:14px 0 0"><button type="button" class="btn gold" data-action="tab" data-tab="ukt">'+esc(t("payNow"))+'</button></p>') +
+    '</section>' +
+    '<section class="card"><h3>'+esc(t("announcements"))+'</h3><ul class="list">' +
+      anns.map(function(n){
+        return '<li><div class="grow"><div class="t">'+esc(pick(n,"title"))+'</div>' +
+          '<div class="s">'+esc(pick(n,"from"))+' · '+esc(fmtDate(n.date))+'</div></div></li>';
+      }).join("") + '</ul>' +
+      '<p style="margin:12px 0 0"><button type="button" class="btn small ghost" data-action="tab" data-tab="info">'+esc(t("viewAll"))+'</button></p></section>' +
+  '</div>';
+}
+
+/* ================= Mahasiswa: KRS ================= */
+function vKrs(){
+  var q = ui.krsQuery.toLowerCase();
+  var list = state.courses.filter(function(c){
+    var matchQ = !q || c.code.toLowerCase().indexOf(q)>=0 ||
+      c.name.toLowerCase().indexOf(q)>=0 || c.nameEn.toLowerCase().indexOf(q)>=0;
+    var matchD = ui.krsDay==="all" || c.day === +ui.krsDay;
+    return matchQ && matchD;
+  });
+  var pct = Math.min(100, Math.round(krsSks()/maxSks()*100));
+  return viewHead("krsTitle","krsSub") +
+  '<section class="card"><h3>'+esc(t("krsSummary"))+'</h3>' +
+    '<div class="bar navy"><i style="width:'+pct+'%"></i></div>' +
+    '<p class="progress-note" id="krsSummaryText"><b id="krsSksNow">'+krsSks()+'</b> / '+maxSks()+' '+esc(t("credits"))+
+    ' · '+state.krs.length+' '+esc(t("coursesSelected"))+' · '+esc(t("maxCredits"))+' '+maxSks()+
+    ' ('+esc(t("lastIp"))+' '+lastIp().toFixed(2)+')</p></section>' +
+  '<div class="toolbar">' +
+    '<input type="search" class="search" id="krsSearch" placeholder="'+esc(t("searchCourse"))+'" value="'+esc(ui.krsQuery)+'" aria-label="'+esc(t("searchCourse"))+'">' +
+    '<select id="krsDay" aria-label="'+esc(t("day"))+'"><option value="all">'+esc(t("allDays"))+'</option>' +
+    t("days").slice(0,5).map(function(d,i){
+      return '<option value="'+i+'"'+(String(ui.krsDay)===String(i)?" selected":"")+'>'+esc(d)+'</option>';
+    }).join("") + '</select></div>' +
+  '<div class="grid2" id="krsList">' + list.map(krsCard).join("") + '</div>' +
+  (list.length ? "" : '<p class="empty">—</p>');
+}
+function krsCard(c){
+  var inKrs = state.krs.indexOf(c.id) >= 0;
+  var full = c.taken >= c.quota;
+  var pct = Math.min(100, Math.round(c.taken/c.quota*100));
+  return '<article class="course"><div class="code">'+esc(c.code)+' · '+c.sks+' '+esc(t("credits"))+'</div>' +
+    '<h3>'+esc(pick(c,"name"))+'</h3>' +
+    '<div class="meta"><span>👨‍🏫 '+esc(c.lecturer)+'</span><span>🗓️ '+courseMeta(c)+'</span></div>' +
+    '<div class="foot"><div class="quota"><div class="bar"><i style="width:'+pct+'%"></i></div>' +
+    '<div class="small muted">'+esc(t("quota"))+' '+c.taken+'/'+c.quota+
+    (full ? ' · <b style="color:var(--red)">'+esc(t("quotaFull"))+'</b>'
+          : ' · '+(c.quota-c.taken)+' '+esc(t("seatsLeft")))+'</div></div>' +
+    (inKrs
+      ? '<span class="chip green">✓ '+esc(t("taken"))+'</span>' +
+        '<button type="button" class="btn small danger" data-action="drop" data-id="'+c.id+'">'+esc(t("cancelCourse"))+'</button>'
+      : '<button type="button" class="btn small" data-action="take" data-id="'+c.id+'">'+esc(t("take"))+'</button>') +
+    '</div></article>';
+}
+function takeCourse(id){
+  var c = courseById(id); if(!c) return;
+  if(state.krs.indexOf(id) >= 0){ toast(t("errAlready"), true); return; }
+  if(c.taken >= c.quota){ toast(t("errQuota"), true); return; }
+  var clash = krsCourses().find(function(o){ return clashes(c,o); });
+  if(clash){ toast(t("errClash")+" ("+pick(clash,"name")+", "+t("days")[clash.day]+" "+clash.start+"–"+clash.end+").", true); return; }
+  if(krsSks() + c.sks > maxSks()){
+    toast(t("errSksLimit")+" ("+krsSks()+" + "+c.sks+" > "+maxSks()+" "+t("credits")+").", true); return;
+  }
+  state.krs.push(id); c.taken += 1; saveState(); render(); toast(t("msgCourseTaken"));
+}
+function dropCourse(id){
+  var c = courseById(id);
+  state.krs = state.krs.filter(function(x){return x!==id;});
+  if(c && c.taken > 0) c.taken -= 1;
+  saveState(); render(); toast(t("msgCourseDropped"));
+}
+
+/* ================= Mahasiswa: Jadwal ================= */
+function vSchedule(){
+  var courses = krsCourses();
+  if(!courses.length) return viewHead("scheduleTitle","scheduleSub") +
+    '<section class="card"><p class="empty">'+esc(t("noSchedule"))+'</p></section>';
+  var html = viewHead("scheduleTitle","scheduleSub");
+  for(var d=0; d<5; d++){
+    var dayCourses = courses.filter(function(c){return c.day===d;})
+      .sort(function(a,b){return toMin(a.start)-toMin(b.start);});
+    html += '<section class="card sched-day"><h3>'+esc(t("days")[d])+'</h3>' +
+      (dayCourses.length ? dayCourses.map(function(c){
+        return '<div class="sched-item"><span class="time">'+c.start+'–'+c.end+'</span>' +
+          '<div class="grow" style="flex:1;min-width:180px"><b style="color:var(--navy)">'+esc(pick(c,"name"))+'</b>' +
+          '<div class="small muted">'+esc(c.code)+' · '+c.sks+' '+esc(t("credits"))+' · '+esc(c.lecturer)+'</div></div>' +
+          '<span class="chip">'+esc(t("room"))+' '+esc(c.room)+'</span></div>';
+      }).join("") : '<p class="empty" style="text-align:left;padding:4px 0">'+esc(t("noClassToday"))+'</p>') +
+      '</section>';
+  }
+  return html;
+}
+
+/* ================= Mahasiswa: Nilai ================= */
+function vGrades(){
+  var ips = state.grades.map(function(s){ return semesterIp(s.items); });
+  var maxIp = 4;
+  var chart = '<section class="card"><h3>'+esc(t("ipPerSemester"))+'</h3><div class="chart">' +
+    ips.map(function(ip){ return '<div class="col"><span class="cv">'+ip.toFixed(2)+'</span>' +
+      '<div class="cb" style="height:'+Math.round(ip/maxIp*118)+'px"></div></div>'; }).join("") +
+    '</div><div class="chart-labels">' +
+    state.grades.map(function(s){ return '<span>'+esc(t("semester"))+' '+s.semester+'</span>'; }).join("") +
+    '</div><p class="progress-note">'+esc(t("ipk"))+': <b id="gradesIpk">'+ipk().toFixed(2)+'</b> · '+
+    esc(t("totalCreditsPassed"))+': <b>'+creditsPassed()+' '+esc(t("credits"))+'</b></p></section>';
+  var tables = state.grades.map(function(s){
+    return '<section class="card"><h3>'+esc(t("semester"))+' '+s.semester+
+      ' <span class="chip gold">IP '+semesterIp(s.items).toFixed(2)+'</span></h3>' +
+      '<div class="tbl-wrap"><table><thead><tr><th>'+esc(t("courseCode"))+'</th><th>'+esc(t("course"))+
+      '</th><th>'+esc(t("credits"))+'</th><th>'+esc(t("grade"))+'</th><th>'+esc(t("points"))+'</th></tr></thead><tbody>' +
+      s.items.map(function(i){
+        return '<tr><td>'+esc(i.code)+'</td><td><span class="t">'+esc(pick(i,"name"))+'</span></td>' +
+          '<td>'+i.sks+'</td><td><span class="chip '+(GRADE_POINTS[i.grade]>=3.5?"green":"")+'">'+i.grade+'</span></td>' +
+          '<td>'+GRADE_POINTS[i.grade].toFixed(1)+'</td></tr>';
+      }).join("") + '</tbody></table></div></section>';
+  }).join("");
+  return viewHead("gradesTitle","gradesSub") +
+    '<div class="grid3"><div class="card stat"><div class="k">'+esc(t("ipk"))+'</div><div class="v">'+ipk().toFixed(2)+'</div></div>' +
+    '<div class="card stat"><div class="k">'+esc(t("lastIp"))+'</div><div class="v">'+lastIp().toFixed(2)+'</div></div>' +
+    '<div class="card stat"><div class="k">'+esc(t("creditsPassed"))+'</div><div class="v">'+creditsPassed()+' <span class="unit">'+esc(t("credits"))+'</span></div></div></div>' +
+    chart + tables;
+}
+
+/* ================= Mahasiswa: E-Learning ================= */
+function materialsFor(c){
+  var topics = lang==="en"
+    ? ["Introduction & Course Overview","Core Concepts","Case Study & Discussion","Midterm Review"]
+    : ["Pengantar & Gambaran Mata Kuliah","Konsep Inti","Studi Kasus & Diskusi","Review UTS"];
+  var kinds = ["PDF","Slide","Video","PDF"];
+  return topics.map(function(topic,i){
+    return {title:(lang==="en"?"Meeting ":"Pertemuan ")+(i+1)+" — "+topic, kind:kinds[i]};
+  });
+}
+function taskStatusChip(a){
+  if(!a.submission) return '<span class="chip amber">'+esc(t("statusPending"))+'</span>';
+  if(a.submission.score==null) return '<span class="chip">'+esc(t("statusSubmitted"))+'</span>';
+  return '<span class="chip green">'+esc(t("statusGraded"))+' · '+esc(t("taskScore"))+' '+a.submission.score+'</span>';
+}
+function vElearning(){
+  if(ui.openCourse && courseById(ui.openCourse) && state.krs.indexOf(ui.openCourse)>=0){
+    var c = courseById(ui.openCourse);
+    var tasks = state.assignments.filter(function(a){return a.courseId===c.id;})
+      .sort(function(a,b){return a.deadline<b.deadline?-1:1;});
+    return '<div class="view-head"><p><button type="button" class="btn small ghost" data-action="close-course">'+esc(t("backToClasses"))+'</button></p>' +
+      '<h2 style="margin-top:12px">'+esc(pick(c,"name"))+'</h2>' +
+      '<p>'+esc(c.code)+' · '+esc(c.lecturer)+' · '+courseMeta(c)+'</p></div>' +
+    '<section class="card"><h3>'+esc(t("materials"))+'</h3><ul class="list">' +
+      materialsFor(c).map(function(m){
+        return '<li><span aria-hidden="true">'+(m.kind==="Video"?"🎬":"📄")+'</span>' +
+          '<div class="grow"><div class="t">'+esc(m.title)+'</div></div>' +
+          '<span class="chip gray">'+m.kind+'</span></li>';
+      }).join("") + '</ul></section>' +
+    '<section class="card"><h3>'+esc(t("assignments"))+'</h3>' +
+      (tasks.length ? tasks.map(function(a){
+        return '<article class="course" style="margin-bottom:12px">' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+          '<h3 style="flex:1;min-width:180px">'+esc(pick(a,"title"))+'</h3>'+taskStatusChip(a)+'</div>' +
+          '<p class="muted" style="margin:4px 0">'+esc(pick(a,"desc"))+'</p>' +
+          '<p class="small muted">'+esc(t("due"))+': <b>'+esc(fmtDate(a.deadline))+'</b></p>' +
+          (a.submission
+            ? '<p class="small">✓ '+esc(fmtDate(a.submission.at))+
+              (a.submission.text ? ' · “'+esc(a.submission.text)+'”' : '')+
+              (a.submission.link ? ' · <span class="muted">'+esc(a.submission.link)+'</span>' : '')+'</p>'
+            : '<form data-form="submit-task" data-id="'+a.id+'">' +
+              '<div class="field"><label for="ans-'+a.id+'">'+esc(t("answerText"))+'</label>' +
+              '<textarea id="ans-'+a.id+'" name="text" rows="3" placeholder="'+esc(t("answerPlaceholder"))+'"></textarea></div>' +
+              '<div class="field"><label for="link-'+a.id+'">'+esc(t("answerLink"))+'</label>' +
+              '<input id="link-'+a.id+'" name="link" type="url" placeholder="'+esc(t("linkPlaceholder"))+'"></div>' +
+              '<button type="submit" class="btn gold">'+esc(t("submitTask"))+'</button></form>') +
+          '</article>';
+      }).join("") : '<p class="empty">'+esc(t("noAssignments"))+'</p>') +
+    '</section>';
+  }
+  var courses = krsCourses();
+  return viewHead("elearningTitle","elearningSub") +
+    (courses.length ? '<div class="grid2">' + courses.map(function(c){
+      var tasks = state.assignments.filter(function(a){return a.courseId===c.id;});
+      var pending = tasks.filter(function(a){return !a.submission;}).length;
+      return '<article class="course"><div class="code">'+esc(c.code)+'</div>' +
+        '<h3>'+esc(pick(c,"name"))+'</h3>' +
+        '<div class="meta"><span>👨‍🏫 '+esc(c.lecturer)+'</span><span>🗓️ '+courseMeta(c)+'</span></div>' +
+        '<div class="foot"><span class="chip '+(pending?"amber":"green")+'">'+tasks.length+' '+esc(t("assignments").toLowerCase())+
+        (pending ? ' · '+pending+' '+esc(t("statusPending").toLowerCase()) : '')+'</span>' +
+        '<button type="button" class="btn small" data-action="open-course" data-id="'+c.id+'">'+esc(t("openClass"))+'</button></div></article>';
+    }).join("") + '</div>'
+    : '<section class="card"><p class="empty">'+esc(t("noSchedule"))+'</p></section>');
+}
+
+/* ================= Mahasiswa: Presensi ================= */
+function attFor(courseId){
+  return state.attendance.filter(function(a){return a.courseId===courseId;})
+    .sort(function(a,b){return a.date<b.date?1:-1;});
+}
+function attPct(courseId){
+  var recs = attFor(courseId);
+  if(!recs.length) return 100;
+  var present = recs.filter(function(r){return r.status==="present";}).length;
+  return Math.round(present/recs.length*100);
+}
+function vAttendance(){
+  var courses = krsCourses();
+  var history = state.attendance.slice()
+    .sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,10);
+  var statusChip = function(st){
+    var map = {present:["green","present"], sick:["amber","sick"], excused:["","excused"], absent:["red","absent"]};
+    return '<span class="chip '+map[st][0]+'">'+esc(t(map[st][1]))+'</span>';
+  };
+  return viewHead("attendanceTitle","attendanceSub") +
+  '<section class="card"><h3>'+esc(t("checkin"))+'</h3>' +
+    '<form data-form="checkin"><div class="form-grid">' +
+    '<div class="field"><label for="ciCourse">'+esc(t("checkinCourse"))+'</label>' +
+    '<select id="ciCourse" name="courseId">' + courses.map(function(c){
+      return '<option value="'+c.id+'">'+esc(pick(c,"name"))+' ('+esc(c.code)+')</option>';
+    }).join("") + '</select></div>' +
+    '<div class="field"><label for="ciCode">'+esc(t("checkinCode"))+'</label>' +
+    '<input id="ciCode" name="code" autocomplete="off" placeholder="'+CHECKIN_CODE+'"></div></div>' +
+    '<p class="small muted">'+esc(t("checkinHint"))+' <b>'+CHECKIN_CODE+'</b></p>' +
+    '<button type="submit" class="btn gold">'+esc(t("checkinBtn"))+'</button></form></section>' +
+  '<div class="grid2">' + courses.map(function(c){
+      var recs = attFor(c.id), pct = attPct(c.id);
+      var present = recs.filter(function(r){return r.status==="present";}).length;
+      return '<section class="card stat"><div class="k">'+esc(c.code)+'</div>' +
+        '<h3 style="margin:4px 0">'+esc(pick(c,"name"))+'</h3>' +
+        '<div class="v" style="font-size:1.6rem">'+pct+'%</div>' +
+        '<div class="bar green"><i style="width:'+pct+'%"></i></div>' +
+        '<p class="progress-note">'+present+'/'+recs.length+' '+esc(t("meetings"))+' · '+esc(t("attendancePct"))+'</p></section>';
+    }).join("") + '</div>' +
+  '<section class="card"><h3>'+esc(t("history"))+'</h3><ul class="list">' +
+    history.map(function(r){
+      var c = courseById(r.courseId);
+      return '<li><div class="grow"><div class="t">'+esc(c?pick(c,"name"):r.courseId)+'</div>' +
+        '<div class="s">'+esc(fmtDate(r.date))+'</div></div>'+statusChip(r.status)+'</li>';
+    }).join("") + '</ul></section>';
+}
+
+/* ================= Mahasiswa: UKT ================= */
+function qrCells(){
+  var cells = "", seed = 42;
+  for(var i=0;i<144;i++){
+    seed = (seed*1103515245 + 12345) % 2147483648;
+    var corner = (i%12<3 && Math.floor(i/12)<3) || (i%12>8 && Math.floor(i/12)<3) ||
+                 (i%12<3 && Math.floor(i/12)>8);
+    cells += '<i class="'+((corner || seed%3!==0) ? "on" : "")+'"></i>';
+  }
+  return cells;
+}
+function vUkt(){
+  var bill = currentBill();
+  var va = "8808" + state.student.nim + bill.semester;
+  var payPanel = "";
+  if(bill.status !== "paid" && ui.payOpen){
+    payPanel = '<section class="card" id="payPanel"><h3>'+esc(t("method"))+'</h3>' +
+      '<div class="method-row">' +
+      '<label><input type="radio" name="payMethod" value="VA"'+(ui.payMethod==="VA"?" checked":"")+'>' +
+        '<span><b>'+esc(t("vaTitle"))+'</b><br><span class="small muted">'+esc(t("vaDesc"))+'</span></span></label>' +
+      '<label><input type="radio" name="payMethod" value="QRIS"'+(ui.payMethod==="QRIS"?" checked":"")+'>' +
+        '<span><b>'+esc(t("qrisTitle"))+'</b><br><span class="small muted">'+esc(t("qrisDesc"))+'</span></span></label>' +
+      '</div>' +
+      (ui.payMethod==="VA"
+        ? '<div class="va-num" id="vaNumber">'+va+'</div>'
+        : '<div class="qr" aria-label="QRIS (simulasi)" role="img">'+qrCells()+'</div>') +
+      '<p style="text-align:center;font-weight:800;color:var(--navy);font-size:1.2rem">'+fmtRp(bill.amount)+'</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+      '<button type="button" class="btn gold" data-action="confirm-pay">'+esc(t("confirmPaid"))+'</button>' +
+      '<button type="button" class="btn ghost" data-action="cancel-pay">'+esc(t("cancel"))+'</button></div></section>';
+  }
+  var receipt = "";
+  if(bill.status === "paid"){
+    receipt = '<section class="card"><div class="receipt"><h3>🧾 '+esc(t("receipt"))+'</h3>' +
+      '<div class="row"><span>'+esc(t("receiptNo"))+'</span><b>'+esc(bill.receiptNo||"-")+'</b></div>' +
+      '<div class="row"><span>'+esc(t("payer"))+'</span><b>'+esc(state.student.name)+' ('+esc(state.student.nim)+')</b></div>' +
+      '<div class="row"><span>'+esc(t("billSemester"))+'</span><b>'+bill.semester+'</b></div>' +
+      '<div class="row"><span>'+esc(t("amount"))+'</span><b>'+fmtRp(bill.amount)+'</b></div>' +
+      '<div class="row"><span>'+esc(t("paidVia"))+'</span><b>'+esc(bill.method||"-")+'</b></div>' +
+      '<div class="row"><span>'+esc(t("paidAt"))+'</span><b>'+esc(fmtDate(bill.paidAt))+'</b></div>' +
+      '<div class="row"><span>'+esc(t("status"))+'</span><b style="color:var(--green)">✓ '+esc(t("paid"))+'</b></div>' +
+      '</div></section>';
+  }
+  return viewHead("uktTitle","uktSub") +
+  '<section class="card"><h3>'+esc(t("billSemester"))+' '+bill.semester+'</h3>' +
+    '<p style="font-size:2rem;font-weight:800;color:var(--navy);margin:6px 0">'+fmtRp(bill.amount)+'</p>' +
+    (bill.status==="paid"
+      ? '<span class="chip green" id="uktStatusChip">✓ '+esc(t("paid"))+'</span>'
+      : '<span class="chip red" id="uktStatusChip">'+esc(t("unpaid"))+'</span> ' +
+        '<span class="muted small">'+esc(t("deadline"))+': '+esc(fmtDate(bill.due))+'</span>' +
+        (ui.payOpen ? "" : '<p style="margin:14px 0 0"><button type="button" class="btn gold" data-action="open-pay">'+esc(t("payNow"))+'</button></p>')) +
+  '</section>' + payPanel + receipt +
+  '<section class="card"><h3>'+esc(t("billHistory"))+'</h3><div class="tbl-wrap"><table>' +
+    '<thead><tr><th>'+esc(t("semester"))+'</th><th>'+esc(t("amount"))+'</th><th>'+esc(t("deadline"))+
+    '</th><th>'+esc(t("status"))+'</th><th>'+esc(t("receiptNo"))+'</th></tr></thead><tbody>' +
+    state.bills.map(function(b){
+      return '<tr><td>'+b.semester+'</td><td>'+fmtRp(b.amount)+'</td><td>'+esc(fmtDate(b.due))+'</td>' +
+        '<td>'+(b.status==="paid" ? '<span class="chip green">✓ '+esc(t("paid"))+'</span>'
+                                  : '<span class="chip red">'+esc(t("unpaid"))+'</span>')+'</td>' +
+        '<td>'+esc(b.receiptNo||"—")+'</td></tr>';
+    }).join("") + '</tbody></table></div></section>';
+}
+
+/* ================= Mahasiswa: Perpustakaan ================= */
+function loanFine(loan){
+  var overdue = Math.floor((new Date(todayIso()) - new Date(loan.dueAt)) / 86400000);
+  return overdue > 0 ? {days:overdue, amount:overdue*1000} : {days:0, amount:0};
+}
+function bookById(id){ return state.books.find(function(b){return b.id===id;}); }
+function vLibrary(){
+  var cats = [];
+  state.books.forEach(function(b){ var c = pick(b,"category"); if(cats.indexOf(c)<0) cats.push(c); });
+  var q = ui.bookQuery.toLowerCase();
+  var list = state.books.filter(function(b){
+    var matchQ = !q || b.title.toLowerCase().indexOf(q)>=0 || b.author.toLowerCase().indexOf(q)>=0;
+    var matchC = ui.bookCat==="all" || pick(b,"category")===ui.bookCat;
+    return matchQ && matchC;
+  });
+  var loanBookIds = state.loans.map(function(l){return l.bookId;});
+  return viewHead("libraryTitle","librarySub") +
+  '<section class="card"><h3>'+esc(t("myLoans"))+' ('+state.loans.length+'/3)</h3>' +
+    (state.loans.length ? '<ul class="list">' + state.loans.map(function(l){
+      var b = bookById(l.bookId), fine = loanFine(l);
+      return '<li><div class="grow"><div class="t">'+esc(b?b.title:l.bookId)+'</div>' +
+        '<div class="s">'+esc(t("borrowDate"))+': '+esc(fmtDate(l.borrowedAt))+' · '+
+        esc(t("dueDate"))+': <b>'+esc(fmtDate(l.dueAt))+'</b>' +
+        (fine.days ? ' · <span style="color:var(--red);font-weight:700">'+fine.days+' '+esc(t("overdueDays"))+
+          ' · '+esc(t("fine"))+' '+fmtRp(fine.amount)+'</span>' : '') +
+        (l.extended ? ' · '+esc(t("extended")) : '') + '</div></div>' +
+        '<button type="button" class="btn small ghost" data-action="extend" data-id="'+l.id+'">'+esc(t("extend"))+'</button>' +
+        '<button type="button" class="btn small" data-action="return" data-id="'+l.id+'">'+esc(t("returnBook"))+'</button></li>';
+    }).join("") + '</ul>' : '<p class="empty">'+esc(t("noLoans"))+'</p>') + '</section>' +
+  '<div class="toolbar">' +
+    '<input type="search" class="search" id="bookSearch" placeholder="'+esc(t("searchBook"))+'" value="'+esc(ui.bookQuery)+'" aria-label="'+esc(t("searchBook"))+'">' +
+    '<select id="bookCat" aria-label="'+esc(t("allCategories"))+'"><option value="all">'+esc(t("allCategories"))+'</option>' +
+    cats.map(function(c){ return '<option'+(ui.bookCat===c?" selected":"")+'>'+esc(c)+'</option>'; }).join("") +
+    '</select></div>' +
+  '<div class="grid2">' + list.map(function(b){
+      var mine = loanBookIds.indexOf(b.id) >= 0;
+      return '<article class="course"><div class="code">'+esc(pick(b,"category"))+' · '+b.year+'</div>' +
+        '<h3>'+esc(b.title)+'</h3><div class="meta"><span>✍️ '+esc(b.author)+'</span></div>' +
+        '<div class="foot"><span class="chip '+(b.available>0?"green":"red")+'">'+esc(t("available"))+': '+
+        b.available+'/'+b.total+' '+esc(t("copies"))+'</span>' +
+        (mine ? '<span class="chip gold">'+esc(t("borrowed"))+'</span>'
+              : '<button type="button" class="btn small" data-action="borrow" data-id="'+b.id+'">'+esc(t("borrow"))+'</button>') +
+        '</div></article>';
+    }).join("") + '</div>' + (list.length ? "" : '<p class="empty">—</p>');
+}
+
+/* ================= Mahasiswa: Info Kampus ================= */
+function vInfo(){
+  var anns = state.announcements.slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  return viewHead("infoTitle","infoSub") +
+  '<section class="card"><h3>📣 '+esc(t("announcements"))+'</h3><ul class="list">' +
+    anns.map(function(n){
+      return '<li><div class="grow"><div class="t">'+esc(pick(n,"title"))+'</div>' +
+        '<div class="s">'+esc(pick(n,"body"))+'</div>' +
+        '<div class="s">'+esc(pick(n,"from"))+' · '+esc(fmtDate(n.date))+'</div></div></li>';
+    }).join("") + '</ul></section>' +
+  '<div class="grid2">' +
+  '<section class="card"><h3>🗓️ '+esc(t("academicCalendar"))+'</h3><ul class="list">' +
+    state.calendar.map(function(ev){
+      return '<li><div class="grow"><div class="t">'+esc(pick(ev,"title"))+'</div></div>' +
+        '<span class="chip">'+esc(fmtDate(ev.date))+'</span></li>';
+    }).join("") + '</ul></section>' +
+  '<section class="card"><h3>🎓 '+esc(t("scholarships"))+'</h3><ul class="list">' +
+    state.scholarships.map(function(sch){
+      return '<li><div class="grow"><div class="t">'+esc(pick(sch,"name"))+'</div>' +
+        '<div class="s">'+esc(pick(sch,"desc"))+'</div>' +
+        '<div class="s">'+esc(t("quotaScholarship"))+': '+sch.quota+' · '+esc(t("due"))+': '+esc(fmtDate(sch.deadline))+'</div></div>' +
+        (sch.applied ? '<span class="chip green">✓ '+esc(t("applied"))+'</span>'
+                     : '<button type="button" class="btn small gold" data-action="apply-sch" data-id="'+sch.id+'">'+esc(t("apply"))+'</button>') +
+        '</li>';
+    }).join("") + '</ul></section></div>';
+}
+
+/* ================= Dosen ================= */
+function lecturerCourses(){
+  return state.courses.filter(function(c){ return c.lecturer === state.lecturer.name; });
+}
+function vMyClasses(){
+  var l = state.lecturer;
+  return '<div class="profile-hero"><div class="avatar" aria-hidden="true">'+esc(initials(l.name))+'</div>' +
+    '<div><h2>'+esc(l.name)+'</h2><div class="meta">'+esc(t("lecturer"))+' · '+esc(t("studyProgram"))+
+    ' '+esc(pick(state.student,"program"))+'<br>'+esc(t("nidn"))+' '+esc(l.nidn)+' · '+esc(l.email)+'</div></div></div>' +
+  viewHead("myClassesTitle","myClassesSub") +
+  '<div class="grid2">' + lecturerCourses().map(function(c){
+      return '<article class="course"><div class="code">'+esc(c.code)+' · '+c.sks+' '+esc(t("credits"))+'</div>' +
+        '<h3>'+esc(pick(c,"name"))+'</h3>' +
+        '<div class="meta"><span>🗓️ '+courseMeta(c)+'</span></div>' +
+        '<div class="foot"><span class="chip">'+c.taken+' '+esc(t("students"))+'</span>' +
+        '<span class="chip gray">'+esc(t("quota"))+' '+c.quota+'</span>' +
+        '<button type="button" class="btn small ghost" data-action="goto-grade" data-id="'+c.id+'">'+esc(t("navGradeInput"))+'</button></div></article>';
+    }).join("") + '</div>';
+}
+function vGradeInput(){
+  var courses = lecturerCourses().filter(function(c){ return state.classGrades[c.id]; });
+  if(!ui.gradeCourse || !state.classGrades[ui.gradeCourse]) ui.gradeCourse = courses[0] && courses[0].id;
+  var cid = ui.gradeCourse;
+  var grades = state.classGrades[cid] || {};
+  var rows = state.students.filter(function(s){ return grades[s.id] != null; });
+  return viewHead("gradeInputTitle","gradeInputSub") +
+  '<section class="card"><form data-form="save-grades">' +
+    '<div class="field"><label for="gradeCourseSel">'+esc(t("selectCourse"))+'</label>' +
+    '<select id="gradeCourseSel">' + courses.map(function(c){
+      return '<option value="'+c.id+'"'+(c.id===cid?" selected":"")+'>'+esc(c.code)+' — '+esc(pick(c,"name"))+'</option>';
+    }).join("") + '</select></div>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>'+esc(t("nim"))+'</th><th>'+esc(t("studentName"))+
+    '</th><th>'+esc(t("finalScore"))+'</th><th>'+esc(t("letter"))+'</th></tr></thead><tbody>' +
+    rows.map(function(s){
+      return '<tr><td>'+esc(s.nim)+'</td><td><span class="t">'+esc(s.name)+'</span></td>' +
+        '<td><input type="number" min="0" max="100" name="score-'+s.id+'" value="'+grades[s.id]+'" aria-label="'+esc(t("finalScore"))+' '+esc(s.name)+'"></td>' +
+        '<td><span class="chip '+(grades[s.id]>=80?"green":"")+'">'+letterFor(grades[s.id])+'</span></td></tr>';
+    }).join("") +
+    '</tbody></table></div>' +
+    '<p style="margin:16px 0 0"><button type="submit" class="btn gold">'+esc(t("saveGrades"))+'</button></p>' +
+  '</form></section>';
+}
+function vTeach(){
+  var courses = lecturerCourses();
+  if(!ui.teachCourse) ui.teachCourse = courses[0] && courses[0].id;
+  return viewHead("teachTitle","teachSub") +
+  '<div class="grid2">' +
+  '<section class="card"><h3>'+esc(t("newAssignment"))+'</h3><form data-form="create-task">' +
+    '<div class="field"><label for="tcCourse">'+esc(t("selectCourse"))+'</label>' +
+    '<select id="tcCourse" name="courseId">' + courses.map(function(c){
+      return '<option value="'+c.id+'"'+(c.id===ui.teachCourse?" selected":"")+'>'+esc(c.code)+' — '+esc(pick(c,"name"))+'</option>';
+    }).join("") + '</select></div>' +
+    '<div class="field"><label for="tcTitle">'+esc(t("taskTitle"))+'</label>' +
+    '<input id="tcTitle" name="title" required></div>' +
+    '<div class="field"><label for="tcDesc">'+esc(t("taskDesc"))+'</label>' +
+    '<textarea id="tcDesc" name="desc" rows="3" required></textarea></div>' +
+    '<div class="field"><label for="tcDeadline">'+esc(t("taskDeadline"))+'</label>' +
+    '<input id="tcDeadline" name="deadline" type="date" value="'+isoOffset(7)+'" required></div>' +
+    '<button type="submit" class="btn gold">'+esc(t("createTask"))+'</button></form></section>' +
+  '<section class="card"><h3>'+esc(t("newAnnouncement"))+'</h3><form data-form="create-ann">' +
+    '<div class="field"><label for="anTitle">'+esc(t("annTitle"))+'</label>' +
+    '<input id="anTitle" name="title" required></div>' +
+    '<div class="field"><label for="anBody">'+esc(t("annBody"))+'</label>' +
+    '<textarea id="anBody" name="body" rows="4" required></textarea></div>' +
+    '<button type="submit" class="btn">'+esc(t("publishAnn"))+'</button></form></section>' +
+  '</div>';
+}
+function vAttRecap(){
+  return viewHead("attRecapTitle","attRecapSub") +
+  '<div class="grid2">' + lecturerCourses().map(function(c){
+      var recap = state.attendanceRecap[c.id] || {sessions:8, avg:90};
+      return '<section class="card stat"><div class="k">'+esc(c.code)+'</div>' +
+        '<h3 style="margin:4px 0">'+esc(pick(c,"name"))+'</h3>' +
+        '<div class="v" style="font-size:1.6rem">'+recap.avg+'%</div>' +
+        '<div class="bar green"><i style="width:'+recap.avg+'%"></i></div>' +
+        '<p class="progress-note">'+esc(t("avgAttendance"))+' · '+recap.sessions+' '+esc(t("sessionsHeld").toLowerCase())+
+        ' · '+c.taken+' '+esc(t("students"))+'</p></section>';
+    }).join("") + '</div>';
+}
+
+/* ================= Admin ================= */
+function vStats(){
+  var st = state.stats;
+  var maxCount = Math.max.apply(null, st.byProgram.map(function(p){return p.count;}));
+  var anns = state.announcements.slice().sort(function(a,b){return a.date<b.date?1:-1;}).slice(0,3);
+  return viewHead("statsTitle","statsSub") +
+  '<div class="grid4">' +
+    '<div class="card stat"><div class="k">'+esc(t("totalStudents"))+'</div><div class="v">'+st.totalStudents.toLocaleString("id-ID")+'</div></div>' +
+    '<div class="card stat"><div class="k">'+esc(t("totalLecturers"))+'</div><div class="v">'+st.totalLecturers+'</div></div>' +
+    '<div class="card stat"><div class="k">'+esc(t("totalCourses"))+'</div><div class="v">'+state.courses.length+'</div><div class="sub">'+esc(t("semester"))+' '+state.student.semester+'</div></div>' +
+    '<div class="card stat"><div class="k">'+esc(t("uktPaidPct"))+'</div><div class="v">'+st.uktPaidPct+'%</div></div>' +
+  '</div>' +
+  '<div class="grid2">' +
+  '<section class="card"><h3>'+esc(t("studentsByProgram"))+'</h3>' +
+    st.byProgram.map(function(p){
+      return '<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:10px">' +
+        '<b style="color:var(--navy)">'+esc(pick(p,"name"))+'</b><span class="muted">'+p.count.toLocaleString("id-ID")+'</span></div>' +
+        '<div class="bar navy" style="margin-top:6px"><i style="width:'+Math.round(p.count/maxCount*100)+'%"></i></div></div>';
+    }).join("") + '</section>' +
+  '<section class="card"><h3>'+esc(t("recentAnnouncements"))+'</h3><ul class="list">' +
+    anns.map(function(n){
+      return '<li><div class="grow"><div class="t">'+esc(pick(n,"title"))+'</div>' +
+        '<div class="s">'+esc(pick(n,"from"))+' · '+esc(fmtDate(n.date))+'</div></div></li>';
+    }).join("") + '</ul></section></div>';
+}
+function vManageCourses(){
+  return viewHead("manageCoursesTitle","manageCoursesSub") +
+  '<section class="card"><h3>'+esc(t("addCourse"))+'</h3><form data-form="add-course">' +
+    '<div class="form-grid">' +
+    '<div class="field"><label for="mcCode">'+esc(t("courseCode"))+'</label><input id="mcCode" name="code" placeholder="SI617" required></div>' +
+    '<div class="field"><label for="mcName">'+esc(t("courseName"))+'</label><input id="mcName" name="name" required></div>' +
+    '<div class="field"><label for="mcNameEn">'+esc(t("courseNameEn"))+'</label><input id="mcNameEn" name="nameEn"></div>' +
+    '<div class="field"><label for="mcLecturer">'+esc(t("lecturerName"))+'</label><input id="mcLecturer" name="lecturer" required></div>' +
+    '<div class="field"><label for="mcSks">'+esc(t("credits"))+'</label><select id="mcSks" name="sks"><option>2</option><option selected>3</option><option>4</option></select></div>' +
+    '<div class="field"><label for="mcDay">'+esc(t("day"))+'</label><select id="mcDay" name="day">' +
+      t("days").slice(0,5).map(function(d,i){return '<option value="'+i+'">'+esc(d)+'</option>';}).join("") + '</select></div>' +
+    '<div class="field"><label for="mcStart">'+esc(t("startTime"))+'</label><input id="mcStart" name="start" type="time" value="08:00" required></div>' +
+    '<div class="field"><label for="mcEnd">'+esc(t("endTime"))+'</label><input id="mcEnd" name="end" type="time" value="09:40" required></div>' +
+    '<div class="field"><label for="mcRoom">'+esc(t("room"))+'</label><input id="mcRoom" name="room" placeholder="R.311" required></div>' +
+    '<div class="field"><label for="mcQuota">'+esc(t("quota"))+'</label><input id="mcQuota" name="quota" type="number" min="1" value="40" required></div>' +
+    '</div><button type="submit" class="btn gold">'+esc(t("add"))+'</button></form></section>' +
+  '<section class="card"><div class="tbl-wrap"><table><thead><tr><th>'+esc(t("courseCode"))+'</th><th>'+
+    esc(t("course"))+'</th><th>'+esc(t("credits"))+'</th><th>'+esc(t("lecturerName"))+'</th><th>'+
+    esc(t("navSchedule"))+'</th><th>'+esc(t("quota"))+'</th><th></th></tr></thead><tbody>' +
+    state.courses.map(function(c){
+      return '<tr><td>'+esc(c.code)+'</td><td><span class="t">'+esc(pick(c,"name"))+'</span></td>' +
+        '<td>'+c.sks+'</td><td>'+esc(c.lecturer)+'</td><td>'+courseMeta(c)+'</td>' +
+        '<td>'+c.taken+'/'+c.quota+'</td>' +
+        '<td><button type="button" class="btn small danger" data-action="delete-course" data-id="'+c.id+'">'+esc(t("delete"))+'</button></td></tr>';
+    }).join("") + '</tbody></table></div></section>';
+}
+function vManageAnn(){
+  var anns = state.announcements.slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  return viewHead("manageAnnTitle","manageAnnSub") +
+  '<section class="card"><h3>'+esc(t("newAnnouncement"))+'</h3><form data-form="create-ann">' +
+    '<div class="field"><label for="maTitle">'+esc(t("annTitle"))+'</label><input id="maTitle" name="title" required></div>' +
+    '<div class="field"><label for="maBody">'+esc(t("annBody"))+'</label><textarea id="maBody" name="body" rows="3" required></textarea></div>' +
+    '<button type="submit" class="btn gold">'+esc(t("publishAnn"))+'</button></form></section>' +
+  '<section class="card"><ul class="list">' +
+    anns.map(function(n){
+      return '<li><div class="grow"><div class="t">'+esc(pick(n,"title"))+'</div>' +
+        '<div class="s">'+esc(pick(n,"body"))+'</div>' +
+        '<div class="s">'+esc(pick(n,"from"))+' · '+esc(fmtDate(n.date))+'</div></div>' +
+        '<button type="button" class="btn small danger" data-action="delete-ann" data-id="'+n.id+'">'+esc(t("delete"))+'</button></li>';
+    }).join("") + '</ul></section>';
+}
+
+/* ================= Actions ================= */
+document.addEventListener("click", function(e){
+  var el = e.target.closest("[data-action]");
+  if(!el) return;
+  var action = el.getAttribute("data-action"), id = el.getAttribute("data-id");
+  if(action === "go-home"){ e.preventDefault(); ui.tab = NAV[ui.role][0][0]; ui.openCourse = null; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  else if(action === "role"){
+    ui.role = el.getAttribute("data-role");
+    ui.tab = NAV[ui.role][0][0]; ui.openCourse = null; ui.payOpen = false;
+    render();
+  }
+  else if(action === "tab"){ ui.tab = el.getAttribute("data-tab"); ui.openCourse = null; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  else if(action === "reset"){
+    if(confirm(t("resetConfirm"))){
+      localStorage.removeItem(LS_KEY); loadState();
+      ui.tab = NAV[ui.role][0][0]; ui.openCourse = null; ui.payOpen = false;
+      ui.krsQuery = ""; ui.bookQuery = ""; render(); toast(t("resetDone"));
+    }
+  }
+  else if(action === "take") takeCourse(id);
+  else if(action === "drop") dropCourse(id);
+  else if(action === "open-course"){ ui.openCourse = id; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  else if(action === "close-course"){ ui.openCourse = null; render(); }
+  else if(action === "open-pay"){ ui.payOpen = true; render(); }
+  else if(action === "cancel-pay"){ ui.payOpen = false; render(); }
+  else if(action === "confirm-pay"){
+    var bill = currentBill();
+    bill.status = "paid"; bill.method = ui.payMethod; bill.paidAt = todayIso();
+    bill.receiptNo = "KW-" + new Date().getFullYear() + "-" +
+      String(Math.floor(1000 + Math.random()*9000));
+    ui.payOpen = false; saveState(); render(); toast(t("msgUktPaid"));
+  }
+  else if(action === "borrow"){
+    var book = bookById(id); if(!book) return;
+    if(state.loans.some(function(l){return l.bookId===id;})){ toast(t("errAlreadyBorrowed"), true); return; }
+    if(state.loans.length >= 3){ toast(t("errLoanLimit"), true); return; }
+    if(book.available <= 0){ toast(t("errNoCopies"), true); return; }
+    book.available -= 1;
+    state.loans.push({id:"loan"+Date.now(), bookId:id, borrowedAt:todayIso(), dueAt:isoOffset(14), extended:false});
+    saveState(); render(); toast(t("msgBorrowed"));
+  }
+  else if(action === "return"){
+    var idx = state.loans.findIndex(function(l){return l.id===id;});
+    if(idx < 0) return;
+    var loan = state.loans[idx], fine = loanFine(loan), bk = bookById(loan.bookId);
+    if(bk) bk.available = Math.min(bk.total, bk.available + 1);
+    state.loans.splice(idx,1); saveState(); render();
+    toast(fine.amount ? t("msgReturnedFine") + ": " + fmtRp(fine.amount) + "." : t("msgReturned"));
+  }
+  else if(action === "extend"){
+    var ln = state.loans.find(function(l){return l.id===id;}); if(!ln) return;
+    if(ln.extended){ toast(t("errExtendOnce"), true); return; }
+    var d = new Date(ln.dueAt); d.setDate(d.getDate()+7);
+    ln.dueAt = d.toISOString().slice(0,10); ln.extended = true;
+    saveState(); render(); toast(t("msgExtended"));
+  }
+  else if(action === "apply-sch"){
+    var sch = state.scholarships.find(function(s){return s.id===id;});
+    if(sch){ sch.applied = true; saveState(); render(); toast(t("msgApplied")); }
+  }
+  else if(action === "goto-grade"){ ui.gradeCourse = id; ui.tab = "gradeinput"; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+  else if(action === "delete-course"){
+    state.courses = state.courses.filter(function(c){return c.id!==id;});
+    state.krs = state.krs.filter(function(x){return x!==id;});
+    saveState(); render(); toast(t("msgCourseDeleted"));
+  }
+  else if(action === "delete-ann"){
+    state.announcements = state.announcements.filter(function(n){return n.id!==id;});
+    saveState(); render(); toast(t("msgAnnDeleted"));
+  }
+});
+
+document.addEventListener("change", function(e){
+  if(e.target.name === "payMethod"){ ui.payMethod = e.target.value; render(); }
+  else if(e.target.id === "krsDay"){ ui.krsDay = e.target.value; render(); }
+  else if(e.target.id === "bookCat"){ ui.bookCat = e.target.value; render(); }
+  else if(e.target.id === "gradeCourseSel"){ ui.gradeCourse = e.target.value; render(); }
+});
+
+document.addEventListener("input", function(e){
+  if(e.target.id === "krsSearch" || e.target.id === "bookSearch"){
+    var isKrs = e.target.id === "krsSearch";
+    if(isKrs) ui.krsQuery = e.target.value; else ui.bookQuery = e.target.value;
+    var pos = e.target.selectionStart;
+    render();
+    var el = document.getElementById(e.target.id);
+    if(el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(err){} }
+  }
+});
+
+document.addEventListener("submit", function(e){
+  var form = e.target.closest("[data-form]");
+  if(!form) return;
+  e.preventDefault();
+  var kind = form.getAttribute("data-form");
+  var fd = new FormData(form);
+  if(kind === "submit-task"){
+    var text = (fd.get("text")||"").toString().trim();
+    var link = (fd.get("link")||"").toString().trim();
+    if(!text && !link){ toast(t("errTaskEmpty"), true); return; }
+    var a = state.assignments.find(function(x){return x.id===form.getAttribute("data-id");});
+    if(a){ a.submission = {text:text, link:link, at:todayIso(), score:null};
+      saveState(); render(); toast(t("msgTaskSubmitted")); }
+  }
+  else if(kind === "checkin"){
+    var cid = fd.get("courseId"), code = (fd.get("code")||"").toString().trim().toUpperCase();
+    if(code !== CHECKIN_CODE){ toast(t("errCheckinCode"), true); return; }
+    var dup = state.attendance.some(function(r){
+      return r.courseId===cid && r.date===todayIso() && r.status==="present"; });
+    if(dup){ toast(t("errCheckinDup"), true); return; }
+    state.attendance.push({courseId:cid, date:todayIso(), status:"present"});
+    saveState(); render(); toast(t("msgCheckinOk"));
+  }
+  else if(kind === "save-grades"){
+    var cid2 = ui.gradeCourse, saved = 0;
+    Object.keys(state.classGrades[cid2] || {}).forEach(function(sid){
+      var v = fd.get("score-"+sid);
+      if(v !== null && v !== ""){
+        state.classGrades[cid2][sid] = Math.max(0, Math.min(100, +v)); saved++;
+      }
+    });
+    saveState(); render(); toast(t("msgGradesSaved"));
+  }
+  else if(kind === "create-task"){
+    var title = (fd.get("title")||"").toString().trim();
+    var desc = (fd.get("desc")||"").toString().trim();
+    var deadline = (fd.get("deadline")||"").toString();
+    if(!title || !desc || !deadline){ toast(t("errFillAll"), true); return; }
+    state.assignments.push({id:"a"+Date.now(), courseId:fd.get("courseId"),
+      title:title, titleEn:title, desc:desc, descEn:desc, deadline:deadline, submission:null});
+    saveState(); form.reset(); toast(t("msgTaskCreated"));
+  }
+  else if(kind === "create-ann"){
+    var at = (fd.get("title")||"").toString().trim();
+    var ab = (fd.get("body")||"").toString().trim();
+    if(!at || !ab){ toast(t("errFillAll"), true); return; }
+    var from = ui.role==="lecturer" ? state.lecturer.name : state.admin.name;
+    state.announcements.unshift({id:"n"+Date.now(), title:at, titleEn:at, body:ab, bodyEn:ab,
+      date:todayIso(), from:from, fromEn:from});
+    saveState(); render(); toast(t("msgAnnCreated"));
+  }
+  else if(kind === "add-course"){
+    var code = (fd.get("code")||"").toString().trim().toUpperCase();
+    var name = (fd.get("name")||"").toString().trim();
+    var nameEn = (fd.get("nameEn")||"").toString().trim() || name;
+    var lecturer = (fd.get("lecturer")||"").toString().trim();
+    var room = (fd.get("room")||"").toString().trim();
+    if(!code || !name || !lecturer || !room){ toast(t("errFillAll"), true); return; }
+    state.courses.push({id:"c"+Date.now(), code:code, name:name, nameEn:nameEn,
+      sks:+fd.get("sks"), lecturer:lecturer, day:+fd.get("day"),
+      start:fd.get("start"), end:fd.get("end"), room:room,
+      quota:Math.max(1,+fd.get("quota")||40), taken:0});
+    saveState(); render(); toast(t("msgCourseAdded"));
+  }
+});
+
+document.getElementById("langId").addEventListener("click", function(){
+  lang = "id"; localStorage.setItem("kampusku_lang","id"); render();
+});
+document.getElementById("langEn").addEventListener("click", function(){
+  lang = "en"; localStorage.setItem("kampusku_lang","en"); render();
+});
+
+/* ================= Init ================= */
+loadState();
+render();
+</script>
+</body>
+</html>
