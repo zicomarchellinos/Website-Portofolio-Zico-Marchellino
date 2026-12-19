@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Tokoku — demo live platform e-commerce: katalog produk, keranjang, checkout, dan pelacakan pengiriman simulasi. Semua berjalan lokal di browser.">
+<meta name="theme-color" content="#0B1F4A">
+<title>Tokoku — Demo Live E-Commerce</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1F4A'/%3E%3Cpath d='M14 22h36l-3 26a4 4 0 0 1-4 3H21a4 4 0 0 1-4-3z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M24 22a8 8 0 0 1 16 0' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#0B1F4A; --navy2:#123B7A; --blue:#0A84FF; --bg:#EEF2F7; --bg2:#E3EBF5;
+  --card:#fff; --ink:#101828; --muted:#5B6B82; --line:rgba(11,31,74,.11);
+  --green:#14804A; --green-bg:#E6F6EC; --amber:#9A6200; --amber-bg:#FFF3D6;
+  --red:#C81E1E; --red-bg:#FDECEC; --radius:22px; --shadow:0 10px 30px rgba(11,31,74,.08);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--navy2)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid rgba(10,132,255,.55);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+h1,h2,h3{color:var(--navy);letter-spacing:-.02em;line-height:1.15;margin:0}
+section{scroll-margin-top:84px}
+
+/* Frosted sticky nav */
+header.nav{position:sticky;top:0;z-index:60;background:rgba(238,242,247,.84);
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:10px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:800;font-size:1.12rem;letter-spacing:-.01em}
+.brand .mark{width:36px;height:36px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex:none}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--amber-bg);color:var(--amber);
+  font-size:.7rem;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:#E8A100;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.nav-links{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.nav-links a{color:var(--navy);text-decoration:none;font-weight:600;font-size:.92rem;padding:7px 11px;border-radius:999px}
+.nav-links a:hover{background:rgba(11,31,74,.07)}
+.seg{display:flex;background:rgba(11,31,74,.09);border-radius:999px;padding:3px;flex:none}
+.seg button{border:0;background:transparent;color:var(--navy);font-weight:700;font-size:.82rem;
+  padding:4px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;box-shadow:0 2px 8px rgba(11,31,74,.16)}
+.cart-btn{position:relative;border:0;background:var(--navy);color:#fff;font-weight:700;cursor:pointer;
+  border-radius:999px;padding:8px 16px 8px 13px;display:inline-flex;align-items:center;gap:7px;font-size:.92rem}
+.cart-btn:hover{background:var(--navy2)}
+.cart-count{background:#FF9500;color:#fff;font-size:.74rem;font-weight:800;min-width:20px;height:20px;
+  border-radius:999px;display:grid;place-items:center;padding:0 5px}
+
+/* Demo banner */
+.demo-banner{background:var(--navy);color:#DCE8FA}
+.demo-banner .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-top:11px;padding-bottom:11px;font-size:.9rem}
+.demo-banner strong{color:#fff}
+.demo-banner .spacer{flex:1}
+.demo-banner button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:5px 14px;font-weight:700;font-size:.84rem;cursor:pointer}
+.demo-banner button:hover{background:rgba(255,255,255,.26)}
+
+/* Hero */
+.hero{padding:44px 0 8px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:center}
+.hero h1{font-size:clamp(2rem,5.2vw,3.3rem);font-weight:800}
+.hero h1 .accent{color:var(--blue)}
+.hero p.lead{color:var(--muted);font-size:1.08rem;max-width:34rem;margin:14px 0 20px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;text-decoration:none;
+  border-radius:999px;padding:12px 22px;font-weight:700;font-size:.96rem;transition:transform .12s,background .12s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy2)}
+.btn-ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--line)}
+.btn-ghost:hover{background:var(--bg2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.hero-stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px}
+.hero-stats .num{font-size:1.35rem;font-weight:800;color:var(--navy);line-height:1.1}
+.hero-stats .lbl{font-size:.82rem;color:var(--muted)}
+.hero-card{background:linear-gradient(150deg,#123B7A,#0B1F4A 62%);border-radius:28px;color:#fff;
+  padding:24px;box-shadow:0 24px 50px rgba(11,31,74,.28);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(10,132,255,.5),transparent 68%);right:-90px;top:-90px}
+.hero-card h3{color:#fff;font-size:1.05rem;position:relative;z-index:1}
+.hero-card .promo-code{position:relative;z-index:1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  background:rgba(255,255,255,.1);border:1.5px dashed rgba(255,255,255,.45);border-radius:16px;padding:14px 16px;margin-top:14px}
+.hero-card .promo-code .code{font-size:1.4rem;font-weight:800;letter-spacing:.08em}
+.hero-card p{color:#B9CDEB;position:relative;z-index:1;margin:12px 0 0;font-size:.92rem}
+.hero-card ul{position:relative;z-index:1;margin:16px 0 0;padding:0;list-style:none;display:grid;gap:9px;font-size:.93rem}
+.hero-card li{display:flex;gap:9px;align-items:center}
+.hero-card li svg{flex:none}
+
+/* Catalog */
+.section-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:38px 0 16px}
+.section-head h2{font-size:1.65rem;font-weight:800}
+.section-head p{margin:4px 0 0;color:var(--muted)}
+.toolbar{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search-box{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--bg);
+  border-radius:999px;padding:0 16px;min-height:44px}
+.search-box input{border:0;background:transparent;flex:1;outline:none;color:var(--ink);min-width:0}
+.toolbar select{border:0;background:var(--bg);border-radius:999px;padding:11px 16px;font-weight:600;color:var(--navy);cursor:pointer;max-width:100%}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.pill{border:0;background:#fff;color:var(--navy);font-weight:650;font-size:.9rem;cursor:pointer;
+  padding:8px 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line)}
+.pill:hover{background:var(--bg2)}
+.pill[aria-pressed="true"]{background:var(--navy);color:#fff;box-shadow:none}
+.result-count{color:var(--muted);font-size:.9rem;margin:10px 2px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
+  display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(11,31,74,.14)}
+.tile{height:150px;position:relative;display:grid;place-items:center;overflow:hidden}
+.tile .initials{font-size:3rem;font-weight:800;color:rgba(255,255,255,.92);letter-spacing:.02em;
+  text-shadow:0 4px 18px rgba(0,0,0,.22);position:relative;z-index:1}
+.tile::before,.tile::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+.tile::before{width:150px;height:150px;right:-52px;top:-62px}
+.tile::after{width:96px;height:96px;left:-34px;bottom:-46px}
+.tile .tag{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.92);color:var(--navy);
+  font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+.tile .off{position:absolute;top:12px;right:12px;z-index:2;background:#FF3B30;color:#fff;
+  font-size:.74rem;font-weight:800;padding:3px 9px;border-radius:999px}
+.card-body{padding:15px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
+.card-cat{font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.card-name{font-weight:700;color:var(--ink);line-height:1.32}
+.card-meta{font-size:.84rem;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.star{color:#FF9500;font-weight:800}
+.price-row{margin-top:auto;padding-top:8px}
+.price{font-size:1.14rem;font-weight:800;color:var(--navy)}
+.old-price{font-size:.86rem;color:var(--muted);text-decoration:line-through;margin-left:7px}
+.card-foot{display:flex;gap:8px;align-items:center;margin-top:10px}
+.stock{font-size:.8rem;color:var(--muted);flex:1}
+.stock.low{color:var(--red);font-weight:700}
+.add-btn{border:0;background:var(--navy);color:#fff;font-weight:700;font-size:.88rem;cursor:pointer;
+  border-radius:999px;padding:9px 16px;white-space:nowrap}
+.add-btn:hover{background:var(--navy2)}
+.empty{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:44px 22px;text-align:center;color:var(--muted)}
+
+/* Orders + tracking */
+.orders-grid{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
+.panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.panel h3{font-size:1.08rem;margin-bottom:12px}
+.order-item{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;
+  padding:13px 15px;cursor:pointer;margin-bottom:10px;display:block}
+.order-item:hover{background:var(--bg)}
+.order-item.selected{border-color:var(--navy);box-shadow:0 0 0 2px rgba(11,31,74,.18)}
+.order-item .row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.order-code{font-weight:800;color:var(--navy)}
+.status-chip{font-size:.74rem;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.st-packed{background:var(--bg2);color:var(--navy2)}
+.st-shipped{background:#E3F0FF;color:#0055B8}
+.st-courier{background:var(--amber-bg);color:var(--amber)}
+.st-delivered{background:var(--green-bg);color:var(--green)}
+.mini-bar{height:6px;border-radius:999px;background:var(--bg2);margin-top:10px;overflow:hidden}
+.mini-bar i{display:block;height:100%;background:var(--blue);border-radius:999px;transition:width .6s}
+.map-box{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#EAF1F8}
+.map-box svg{display:block;width:100%;height:auto}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);margin:20px 0 4px;position:relative}
+.timeline::before{content:"";position:absolute;top:15px;left:12.5%;right:12.5%;height:3px;background:var(--bg2);border-radius:99px}
+.timeline .fill{position:absolute;top:15px;left:12.5%;height:3px;background:var(--blue);border-radius:99px;transition:width .6s;max-width:75%}
+.step{text-align:center;position:relative;padding:0 4px}
+.step .dot{width:32px;height:32px;border-radius:50%;background:#fff;border:3px solid var(--bg2);
+  display:grid;place-items:center;margin:0 auto;color:var(--muted);position:relative;z-index:1}
+.step.done .dot{background:var(--blue);border-color:var(--blue);color:#fff}
+.step.now .dot{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 5px rgba(10,132,255,.18)}
+.step .lbl{font-size:.8rem;font-weight:700;color:var(--muted);margin-top:7px;line-height:1.3}
+.step.done .lbl,.step.now .lbl{color:var(--navy)}
+.track-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.meta-chip{background:var(--bg);border-radius:14px;padding:10px 14px;flex:1 1 140px}
+.meta-chip .k{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.meta-chip .v{font-weight:750;color:var(--navy);margin-top:2px;overflow-wrap:anywhere}
+.order-lines{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px;font-size:.93rem}
+.order-lines .row{display:flex;justify-content:space-between;gap:14px}
+.order-lines .row span:last-child{font-weight:650;text-align:right}
+.order-lines .grand{border-top:1px dashed var(--line);padding-top:10px;font-size:1rem}
+.order-lines .grand span:last-child{color:var(--navy);font-weight:800}
+.track-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* How it works / footer */
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.how .panel .ic{width:44px;height:44px;border-radius:13px;background:var(--bg2);display:grid;place-items:center;margin-bottom:12px}
+.how p{color:var(--muted);margin:6px 0 0;font-size:.93rem}
+footer{margin-top:52px;background:var(--navy);color:#B9CDEB}
+footer .wrap{padding-top:34px;padding-bottom:38px;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+footer .brand{color:#fff}
+footer a{color:#fff;font-weight:650}
+footer .cols{margin-left:auto;display:flex;gap:34px;flex-wrap:wrap}
+footer .col{display:grid;gap:7px;font-size:.93rem}
+footer .col strong{color:#fff}
+footer .fine{width:100%;border-top:1px solid rgba(255,255,255,.16);padding-top:16px;font-size:.86rem}
+
+/* Drawer + modals */
+.scrim{position:fixed;inset:0;background:rgba(11,31,74,.48);backdrop-filter:blur(3px);z-index:80;
+  opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,100vw);background:#fff;z-index:90;
+  transform:translateX(105%);transition:transform .28s cubic-bezier(.32,.72,.24,1);
+  display:flex;flex-direction:column;box-shadow:-18px 0 44px rgba(11,31,74,.22)}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.drawer-head h3{font-size:1.15rem;flex:1}
+.icon-btn{border:0;background:var(--bg);width:36px;height:36px;border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;color:var(--navy);flex:none}
+.drawer-body{flex:1;overflow-y:auto;padding:16px 20px}
+.drawer-foot{border-top:1px solid var(--line);padding:16px 20px 20px;background:#FBFCFE}
+.cart-line{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cart-thumb{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;color:#fff;
+  font-weight:800;flex:none;font-size:1.05rem}
+.cart-line .info{flex:1}
+.cart-line .nm{font-weight:700;line-height:1.3;font-size:.94rem}
+.qty{display:inline-flex;align-items:center;gap:2px;background:var(--bg);border-radius:999px;padding:3px}
+.qty button{border:0;background:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-weight:800;color:var(--navy);display:grid;place-items:center}
+.qty .n{min-width:28px;text-align:center;font-weight:750}
+.remove-btn{border:0;background:none;color:var(--red);font-weight:650;font-size:.84rem;cursor:pointer;padding:2px 0}
+.promo-row{display:flex;gap:8px;margin-bottom:14px}
+.promo-row input{flex:1;border:1px solid var(--line);border-radius:999px;padding:10px 16px;outline:none;text-transform:uppercase;min-width:0}
+.promo-row input:focus{border-color:var(--blue)}
+.promo-msg{font-size:.86rem;margin:-6px 2px 12px;display:none}
+.promo-msg.ok{display:block;color:var(--green);font-weight:650}
+.promo-msg.err{display:block;color:var(--red);font-weight:650}
+.sum-rows{display:grid;gap:7px;font-size:.94rem;margin-bottom:14px}
+.sum-rows .row{display:flex;justify-content:space-between;gap:14px}
+.sum-rows .row span:last-child{font-weight:650;text-align:right}
+.sum-rows .disc span:last-child{color:var(--green)}
+.sum-rows .grand{border-top:1px dashed var(--line);padding-top:10px;font-size:1.05rem}
+.sum-rows .grand span:last-child{color:var(--navy);font-weight:800}
+.modal-wrap{position:fixed;inset:0;z-index:95;display:none;place-items:center;padding:16px}
+.modal-wrap.open{display:grid}
+.modal{background:#fff;border-radius:26px;width:min(680px,100%);max-height:92dvh;overflow-y:auto;
+  box-shadow:0 30px 70px rgba(11,31,74,.35);position:relative}
+.modal-pad{padding:24px}
+.modal .close-x{position:absolute;top:14px;right:14px;z-index:3}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.detail-tile{height:100%;min-height:280px;border-radius:20px;position:relative;display:grid;place-items:center;overflow:hidden}
+.detail-tile .initials{font-size:4.6rem;font-weight:800;color:rgba(255,255,255,.94);text-shadow:0 6px 24px rgba(0,0,0,.22);position:relative;z-index:1}
+.detail-tile::before,.detail-tile::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+.detail-tile::before{width:220px;height:220px;right:-80px;top:-90px}
+.detail-tile::after{width:140px;height:140px;left:-50px;bottom:-66px}
+.detail-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:.9rem;color:var(--navy);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:14px;
+  padding:11px 14px;outline:none;background:#fff;color:var(--ink)}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(10,132,255,.16)}
+.field .err-msg{display:none;color:var(--red);font-size:.84rem;font-weight:650;margin-top:5px}
+.field.invalid input,.field.invalid textarea{border-color:var(--red)}
+.field.invalid .err-msg{display:block}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.radio-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.radio-card{border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;display:block}
+.radio-card input{accent-color:var(--navy);margin-right:7px}
+.radio-card:has(input:checked){border-color:var(--navy);background:var(--bg);box-shadow:0 0 0 2px rgba(11,31,74,.15)}
+.radio-card .t{font-weight:750;color:var(--navy)}
+.radio-card .d{font-size:.83rem;color:var(--muted);margin-top:2px}
+.success-ic{width:74px;height:74px;border-radius:50%;background:var(--green-bg);display:grid;place-items:center;margin:6px auto 16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);z-index:120;background:var(--navy);
+  color:#fff;font-weight:650;padding:13px 22px;border-radius:999px;box-shadow:0 16px 40px rgba(11,31,74,.4);
+  transition:transform .3s cubic-bezier(.32,.72,.24,1);max-width:calc(100vw - 32px);text-align:center;font-size:.93rem}
+.toast.show{transform:translate(-50%,0)}
+
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr}
+  .orders-grid{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .detail-tile{min-height:200px}
+  .nav-links a.hide-sm{display:none}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  .hero{padding-top:28px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:11px}
+  .tile{height:104px}
+  .tile .initials{font-size:2.1rem}
+  .card-body{padding:12px}
+  .price{font-size:.98rem}
+  .old-price{display:block;margin-left:0}
+  .card-foot{flex-direction:column;align-items:stretch}
+  .add-btn{width:100%}
+  .form-grid{grid-template-columns:1fr}
+  .step .lbl{font-size:.7rem}
+  .modal-pad{padding:18px}
+  .brand{font-size:1.02rem}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Tokoku">
+      <span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></span>
+      Tokoku
+    </a>
+    <span class="badge"><span class="dot"></span><span data-i18n="demoLive">Demo Live</span></span>
+    <nav class="nav-links" aria-label="Utama">
+      <a href="#katalog" data-i18n="navCatalog">Katalog</a>
+      <a href="#pesanan" data-i18n="navOrders">Pesanan</a>
+      <a href="#cara" class="hide-sm" data-i18n="navHow">Cara Kerja</a>
+      <a href="https://github.com/zicomarchellinos/tokoku-ecommerce-platform" target="_blank" rel="noopener" class="hide-sm">GitHub</a>
+      <div class="seg" role="group" aria-label="Language / Bahasa">
+        <button type="button" id="langId" aria-pressed="true">ID</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="cart-btn" id="openCart">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.3L20.5 7H6"/></svg>
+        <span data-i18n="cart">Keranjang</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<div class="demo-banner">
+  <div class="wrap">
+    <span><strong data-i18n="bannerTitle">Mode demo.</strong> <span data-i18n="bannerText">Ini simulasi interaktif: katalog, keranjang, checkout, dan pelacakan kurir berjalan lokal di browser Anda (localStorage). Tidak ada pembayaran atau pengiriman sungguhan.</span></span>
+    <span class="spacer"></span>
+    <button type="button" id="resetDemo" data-i18n="resetDemo">Atur Ulang Demo</button>
+  </div>
+</div>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <span class="badge"><span class="dot"></span><span data-i18n="heroBadge">Platform E-Commerce Indonesia</span></span>
+          <h1 style="margin-top:14px"><span data-i18n="heroTitleA">Belanja produk lokal,</span> <span class="accent" data-i18n="heroTitleB">dilacak sampai pintu.</span></h1>
+          <p class="lead" data-i18n="heroLead">Tokoku adalah demo platform e-commerce lengkap: jelajahi katalog, masukkan ke keranjang, pakai kode promo, checkout, lalu pantau kurir bergerak di peta secara real-time — semuanya simulasi di browser.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#katalog" data-i18n="heroCtaShop">Mulai Belanja</a>
+            <a class="btn btn-ghost" href="#pesanan" data-i18n="heroCtaTrack">Lacak Pesanan</a>
+          </div>
+          <div class="hero-stats">
+            <div><div class="num">16</div><div class="lbl" data-i18n="statProducts">Produk pilihan</div></div>
+            <div><div class="num">6</div><div class="lbl" data-i18n="statCats">Kategori</div></div>
+            <div><div class="num">4,8/5</div><div class="lbl" data-i18n="statRating">Rating pembeli</div></div>
+            <div><div class="num">100%</div><div class="lbl" data-i18n="statLocal">Simulasi lokal</div></div>
+          </div>
+        </div>
+        <aside class="hero-card">
+          <h3 data-i18n="promoTitle">Promo demo minggu ini</h3>
+          <div class="promo-code">
+            <span class="code mono">TOKOKU10</span>
+            <span data-i18n="promoDesc">Diskon 10% untuk semua produk, tanpa minimum belanja.</span>
+          </div>
+          <ul>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="perk1">Gratis ongkir reguler untuk belanja Rp500.000+</span></li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="perk2">Pelacakan kurir simulasi bergaya GPS</span></li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="perk3">Riwayat pesanan tersimpan di browser</span></li>
+          </ul>
+          <p data-i18n="promoNote">Masukkan kode di keranjang sebelum checkout untuk melihat potongannya.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="katalog">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="catalogTitle">Katalog Produk</h2>
+          <p data-i18n="catalogSub">Produk pilihan dari UMKM dan brand lokal Indonesia.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <label class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B6B82" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="searchInput" data-i18n-ph="searchPh" placeholder="Cari produk, mis. kopi, batik, headphone…">
+        </label>
+        <select id="sortSelect" aria-label="Sort">
+          <option value="featured" data-i18n="sortFeatured">Urutkan: Unggulan</option>
+          <option value="price-asc" data-i18n="sortPriceAsc">Harga: Terendah</option>
+          <option value="price-desc" data-i18n="sortPriceDesc">Harga: Tertinggi</option>
+          <option value="rating" data-i18n="sortRating">Rating Tertinggi</option>
+          <option value="sold" data-i18n="sortSold">Paling Laris</option>
+        </select>
+      </div>
+      <div class="pills" id="catPills"></div>
+      <p class="result-count" id="resultCount"></p>
+      <div class="grid" id="productGrid"></div>
+      <div class="empty" id="emptyState" hidden>
+        <h3 data-i18n="emptyTitle">Tidak ada produk yang cocok</h3>
+        <p data-i18n="emptyText">Coba kata kunci lain atau pilih kategori Semua.</p>
+      </div>
+    </section>
+
+    <section id="pesanan">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="ordersTitle">Pesanan &amp; Pelacakan</h2>
+          <p data-i18n="ordersSub">Pilih pesanan untuk melihat posisi kurir simulasi di peta. Status maju otomatis — atau majukan manual untuk demo.</p>
+        </div>
+      </div>
+      <div class="orders-grid">
+        <div class="panel">
+          <h3 data-i18n="orderHistory">Riwayat Pesanan</h3>
+          <div id="orderList"></div>
+        </div>
+        <div class="panel" id="trackingPanel"></div>
+      </div>
+    </section>
+
+    <section id="cara">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="howTitle">Cara Kerja Demo Ini</h2>
+          <p data-i18n="howSub">Satu file HTML statis, tanpa server dan tanpa dependensi eksternal.</p>
+        </div>
+      </div>
+      <div class="how">
+        <div class="panel">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.3L20.5 7H6"/></svg></div>
+          <h3 data-i18n="how1Title">1. Belanja &amp; Checkout</h3>
+          <p data-i18n="how1Text">Cari dan saring katalog, atur jumlah di keranjang, terapkan promo TOKOKU10, lalu isi formulir checkout dengan validasi.</p>
+        </div>
+        <div class="panel">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div>
+          <h3 data-i18n="how2Title">2. Pesanan Dibuat</h3>
+          <p data-i18n="how2Text">Setiap checkout menghasilkan kode pesanan dan tersimpan di localStorage, jadi riwayat tetap ada setelah halaman dimuat ulang.</p>
+        </div>
+        <div class="panel">
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B1F4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
+          <h3 data-i18n="how3Title">3. Kurir Dilacak</h3>
+          <p data-i18n="how3Text">Status bergerak dari Dikemas, Dikirim, Kurir di Jalan, hingga Sampai, dengan titik kurir yang berjalan menyusuri rute di peta SVG.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top">
+        <span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></svg></span>
+        Tokoku
+      </a>
+      <p style="max-width:22rem" data-i18n="footerText">Demo live platform e-commerce. Semua data contoh dan tersimpan hanya di browser Anda.</p>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <strong data-i18n="footerProject">Proyek</strong>
+        <a href="https://github.com/zicomarchellinos/tokoku-ecommerce-platform" target="_blank" rel="noopener" data-i18n="footerRepo">Repositori GitHub</a>
+        <a href="https://zmsg.my.id/" target="_blank" rel="noopener" data-i18n="footerPortfolio">Portofolio</a>
+      </div>
+      <div class="col">
+        <strong data-i18n="footerExplore">Jelajahi</strong>
+        <a href="#katalog" data-i18n="navCatalog">Katalog</a>
+        <a href="#pesanan" data-i18n="navOrders">Pesanan</a>
+        <a href="#cara" data-i18n="navHow">Cara Kerja</a>
+      </div>
+    </div>
+    <div class="fine"><span data-i18n="footerFine">Tokoku Demo — simulasi front-end satu file. Harga, produk, dan kurir adalah data contoh; tidak ada transaksi sungguhan.</span></div>
+  </div>
+</footer>
+
+<!-- Cart drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="cartDrawer" aria-hidden="true" aria-label="Cart">
+  <div class="drawer-head">
+    <h3 data-i18n="cartTitle">Keranjang Belanja</h3>
+    <button type="button" class="icon-btn" id="closeCart" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot"></div>
+</aside>
+
+<!-- Product detail modal -->
+<div class="modal-wrap" id="detailModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button type="button" class="icon-btn close-x" data-close="detailModal" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <div class="modal-pad" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- Checkout modal -->
+<div class="modal-wrap" id="checkoutModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button type="button" class="icon-btn close-x" data-close="checkoutModal" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <div class="modal-pad">
+      <h2 style="font-size:1.45rem" data-i18n="checkoutTitle">Checkout</h2>
+      <p class="muted small" style="margin:6px 0 18px" data-i18n="checkoutSub">Data contoh saja — tidak dikirim ke mana pun, hanya disimpan lokal sebagai pesanan demo.</p>
+      <form id="checkoutForm" novalidate>
+        <div class="form-grid">
+          <div class="field" id="f-name">
+            <label for="inName" data-i18n="fieldName">Nama penerima</label>
+            <input id="inName" type="text" autocomplete="name" data-i18n-ph="phName" placeholder="cth. Sari Dewi">
+            <div class="err-msg" data-i18n="errName">Nama minimal 3 karakter.</div>
+          </div>
+          <div class="field" id="f-phone">
+            <label for="inPhone" data-i18n="fieldPhone">Nomor WhatsApp / HP</label>
+            <input id="inPhone" type="tel" autocomplete="tel" data-i18n-ph="phPhone" placeholder="cth. 08xxxxxxxxxx">
+            <div class="err-msg" data-i18n="errPhone">Nomor harus 9–15 digit angka.</div>
+          </div>
+        </div>
+        <div class="field" id="f-address">
+          <label for="inAddress" data-i18n="fieldAddress">Alamat lengkap</label>
+          <textarea id="inAddress" rows="2" data-i18n-ph="phAddress" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan"></textarea>
+          <div class="err-msg" data-i18n="errAddress">Alamat minimal 12 karakter agar kurir mudah menemukan lokasi.</div>
+        </div>
+        <div class="form-grid">
+          <div class="field" id="f-city">
+            <label for="inCity" data-i18n="fieldCity">Kota / Kabupaten</label>
+            <input id="inCity" type="text" data-i18n-ph="phCity" placeholder="cth. Jakarta Selatan">
+            <div class="err-msg" data-i18n="errCity">Kota wajib diisi.</div>
+          </div>
+          <div class="field" id="f-postal">
+            <label for="inPostal" data-i18n="fieldPostal">Kode pos</label>
+            <input id="inPostal" type="text" inputmode="numeric" data-i18n-ph="phPostal" placeholder="cth. 12110">
+            <div class="err-msg" data-i18n="errPostal">Kode pos harus 5 digit angka.</div>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="fieldCourier">Layanan pengiriman</label>
+          <div class="radio-cards" id="courierCards"></div>
+        </div>
+        <div class="field">
+          <label data-i18n="fieldPayment">Metode pembayaran (simulasi)</label>
+          <div class="radio-cards" id="paymentCards"></div>
+        </div>
+        <div class="sum-rows" id="checkoutSummary" style="margin-top:18px"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%" id="placeOrderBtn" data-i18n="placeOrder">Buat Pesanan</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Success modal -->
+<div class="modal-wrap" id="successModal" role="dialog" aria-modal="true">
+  <div class="modal" style="width:min(460px,100%)">
+    <div class="modal-pad" style="text-align:center">
+      <div class="success-ic">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#14804A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h2 style="font-size:1.4rem" data-i18n="successTitle">Pesanan berhasil dibuat!</h2>
+      <p class="muted" id="successText" style="margin:10px 0 4px"></p>
+      <p class="mono" id="successCode" style="font-size:1.15rem;font-weight:800;color:var(--navy);margin:6px 0 18px"></p>
+      <button type="button" class="btn btn-primary" style="width:100%" id="successTrackBtn" data-i18n="successTrack">Lacak Pengiriman</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ Data ============ */
+const CATS = {
+  all:{id:"Semua",en:"All"},
+  elektronik:{id:"Elektronik",en:"Electronics"},
+  fashion:{id:"Fashion",en:"Fashion"},
+  rumah:{id:"Rumah & Dapur",en:"Home & Kitchen"},
+  kuliner:{id:"Kuliner",en:"Food & Drink"},
+  kecantikan:{id:"Kecantikan",en:"Beauty"},
+  olahraga:{id:"Olahraga",en:"Sports"}
+};
+const PRODUCTS = [
+ {id:"p01",cat:"elektronik",price:749000,old:999000,rating:4.8,sold:2314,stock:42,c1:"#123B7A",c2:"#0A84FF",ini:"AR",tag:"best",
+  name:{id:"Headphone Nirkabel Arunika Pro",en:"Arunika Pro Wireless Headphones"},
+  desc:{id:"Peredam bising aktif, baterai 40 jam, dan bantalan telinga empuk untuk kerja maupun perjalanan jauh. Bluetooth 5.3 dengan koneksi dua perangkat sekaligus.",en:"Active noise cancelling, 40-hour battery, and plush ear cushions for work and long trips. Bluetooth 5.3 with dual-device connection."}},
+ {id:"p02",cat:"elektronik",price:1299000,old:1599000,rating:4.7,sold:1180,stock:25,c1:"#0B1F4A",c2:"#5E5CE6",ini:"GF",tag:"new",
+  name:{id:"Jam Tangan Pintar Garuda Fit S2",en:"Garuda Fit S2 Smartwatch"},
+  desc:{id:"Layar AMOLED 1,43 inci, pemantau detak jantung dan SpO2, GPS bawaan, serta tahan air 5 ATM untuk lari dan berenang.",en:"1.43-inch AMOLED display, heart-rate and SpO2 tracking, built-in GPS, and 5 ATM water resistance for running and swimming."}},
+ {id:"p03",cat:"elektronik",price:589000,old:749000,rating:4.9,sold:3421,stock:67,c1:"#7A3B12",c2:"#FF9500",ini:"KS",tag:"best",
+  name:{id:"Keyboard Mekanik Senja 75",en:"Senja 75 Mechanical Keyboard"},
+  desc:{id:"Layout 75% dengan switch hot-swap, keycap PBT, dan koneksi tri-mode (kabel, 2,4 GHz, Bluetooth). Suara ketik empuk khas thock.",en:"75% layout with hot-swap switches, PBT keycaps, and tri-mode connection (wired, 2.4 GHz, Bluetooth). Deep, satisfying thock sound."}},
+ {id:"p04",cat:"olahraga",price:899000,old:1199000,rating:4.8,sold:1965,stock:38,c1:"#0A5C36",c2:"#30D158",ini:"NA",tag:"best",
+  name:{id:"Sepatu Lari Nusantara Air",en:"Nusantara Air Running Shoes"},
+  desc:{id:"Midsole busa nitrogen ringan dan upper mesh bernapas, dirancang untuk lari harian 5–21 km di jalanan tropis.",en:"Light nitrogen-foam midsole and breathable mesh upper, built for daily 5–21 km runs on tropical roads."}},
+ {id:"p05",cat:"fashion",price:425000,old:550000,rating:4.9,sold:864,stock:19,c1:"#5C3317",c2:"#C68642",ini:"TJ",tag:"local",
+  name:{id:"Tas Selempang Kulit Jogja",en:"Jogja Leather Sling Bag"},
+  desc:{id:"Kulit sapi asli disamak nabati oleh pengrajin Yogyakarta, jahitan tangan, dan kompartemen khusus tablet 11 inci.",en:"Genuine vegetable-tanned leather handcrafted in Yogyakarta, hand-stitched, with a dedicated 11-inch tablet compartment."}},
+ {id:"p06",cat:"fashion",price:349000,old:449000,rating:4.8,sold:1522,stock:54,c1:"#123B7A",c2:"#64D2FF",ini:"MM",tag:"local",
+  name:{id:"Batik Mega Mendung Premium",en:"Premium Mega Mendung Batik Shirt"},
+  desc:{id:"Kemeja batik tulis motif Mega Mendung khas Cirebon di atas katun primisima yang adem, potongan regular fit.",en:"Hand-drawn Mega Mendung batik from Cirebon on cool primisima cotton, regular fit cut."}},
+ {id:"p07",cat:"fashion",price:299000,old:399000,rating:4.6,sold:2103,stock:88,c1:"#1C3A2E",c2:"#2E7D5B",ini:"HP",tag:null,
+  name:{id:"Hoodie Gunung Prau",en:"Mount Prau Hoodie"},
+  desc:{id:"Fleece 330 gsm yang hangat namun ringan, kantong kanguru beritsleting, dan bordir siluet Gunung Prau di dada.",en:"Warm yet light 330 gsm fleece, zippered kangaroo pocket, and an embroidered Mount Prau silhouette on the chest."}},
+ {id:"p08",cat:"rumah",price:279000,old:359000,rating:4.7,sold:743,stock:31,c1:"#8A5A12",c2:"#FFCC02",ini:"LR",tag:"local",
+  name:{id:"Lampu Meja Rotan Bali",en:"Bali Rattan Table Lamp"},
+  desc:{id:"Anyaman rotan alami dari pengrajin Bali dengan cahaya hangat 2700K dan peredup sentuh tiga tingkat.",en:"Natural rattan weave by Balinese artisans with warm 2700K light and three-level touch dimming."}},
+ {id:"p09",cat:"rumah",price:459000,old:599000,rating:4.8,sold:1290,stock:46,c1:"#3A3A3C",c2:"#8E8E93",ini:"PD",tag:null,
+  name:{id:"Set Pisau Dapur Baja 6-in-1",en:"6-in-1 Steel Kitchen Knife Set"},
+  desc:{id:"Enam pisau baja tahan karat dengan blok kayu akasia, gagang ergonomis anti-slip, dan pengasah bawaan.",en:"Six stainless-steel knives with an acacia wood block, ergonomic anti-slip handles, and a built-in sharpener."}},
+ {id:"p10",cat:"rumah",price:189000,old:249000,rating:4.6,sold:980,stock:72,c1:"#7A1F3D",c2:"#FF6482",ini:"SA",tag:null,
+  name:{id:"Set Sprei Katun Adem",en:"Cool Cotton Bed Sheet Set"},
+  desc:{id:"Katun 200 thread count yang lembut dan tidak panas, sudah termasuk dua sarung bantal dan satu sarung guling.",en:"Soft, breathable 200 thread-count cotton, including two pillowcases and one bolster case."}},
+ {id:"p11",cat:"kuliner",price:98000,old:125000,rating:4.9,sold:5210,stock:140,c1:"#3B2314",c2:"#A9713F",ini:"KG",tag:"best",
+  name:{id:"Kopi Arabika Gayo 200 g",en:"Gayo Arabica Coffee 200 g"},
+  desc:{id:"Biji arabika dataran tinggi Gayo, sangrai medium dengan catatan cokelat, karamel, dan jeruk. Dipanggang saat dipesan.",en:"Highland Gayo arabica beans, medium roast with notes of chocolate, caramel, and citrus. Roasted to order."}},
+ {id:"p12",cat:"kuliner",price:185000,old:230000,rating:4.8,sold:1675,stock:59,c1:"#8A5A12",c2:"#FF9500",ini:"MS",tag:"local",
+  name:{id:"Madu Hutan Sumbawa 500 ml",en:"Sumbawa Forest Honey 500 ml"},
+  desc:{id:"Madu murni dari hutan Sumbawa, dipanen lestari oleh kelompok tani lokal tanpa pemanasan dan tanpa campuran.",en:"Pure honey from the Sumbawa forest, sustainably harvested by local farmer groups, never heated or blended."}},
+ {id:"p13",cat:"kuliner",price:89000,old:110000,rating:4.7,sold:2980,stock:95,c1:"#7A1616",c2:"#FF453A",ini:"RP",tag:null,
+  name:{id:"Rendang Padang Siap Saji 250 g",en:"Ready-to-Eat Padang Rendang 250 g"},
+  desc:{id:"Rendang daging sapi dimasak perlahan 8 jam dengan rempah Minang asli, dikemas vakum dan tahan 30 hari.",en:"Beef rendang slow-cooked for 8 hours with authentic Minang spices, vacuum-packed and shelf-stable for 30 days."}},
+ {id:"p14",cat:"kecantikan",price:159000,old:210000,rating:4.7,sold:3412,stock:77,c1:"#0E5A5A",c2:"#40C8C0",ini:"SV",tag:"new",
+  name:{id:"Serum Wajah Vitamin C 30 ml",en:"Vitamin C Face Serum 30 ml"},
+  desc:{id:"Vitamin C 15% plus niacinamide untuk kulit lebih cerah dan merata, tekstur ringan yang cepat meresap.",en:"15% vitamin C plus niacinamide for brighter, more even skin, in a light fast-absorbing texture."}},
+ {id:"p15",cat:"kecantikan",price:99000,old:135000,rating:4.6,sold:4105,stock:110,c1:"#B85C12",c2:"#FFB340",ini:"SP",tag:null,
+  name:{id:"Sunscreen SPF 50 PA++++ 50 ml",en:"Sunscreen SPF 50 PA++++ 50 ml"},
+  desc:{id:"Perlindungan UVA/UVB tanpa whitecast, finish satin yang nyaman di iklim tropis dan aman untuk kulit sensitif.",en:"UVA/UVB protection with no white cast and a satin finish made for tropical climates and sensitive skin."}},
+ {id:"p16",cat:"olahraga",price:249000,old:329000,rating:4.8,sold:1344,stock:63,c1:"#3D2C8D",c2:"#7D7AFF",ini:"MY",tag:null,
+  name:{id:"Matras Yoga Anti-Slip 6 mm",en:"Anti-Slip Yoga Mat 6 mm"},
+  desc:{id:"Ketebalan 6 mm yang empuk untuk sendi, permukaan anti-slip dua sisi, dan tali pembawa untuk dibawa ke studio.",en:"Joint-friendly 6 mm cushioning, dual-side anti-slip surface, and a carry strap for studio sessions."}}
+];
+const COURIERS = [
+ {id:"reguler",price:15000,freeOver:500000,name:{id:"Reguler",en:"Regular"},desc:{id:"2–4 hari kerja",en:"2–4 business days"}},
+ {id:"ekspres",price:25000,freeOver:0,name:{id:"Ekspres",en:"Express"},desc:{id:"Besok sampai",en:"Next day"}},
+ {id:"instan",price:45000,freeOver:0,name:{id:"Instan",en:"Instant"},desc:{id:"2–3 jam (simulasi dipercepat)",en:"2–3 hours (sped-up simulation)"}}
+];
+const PAYMENTS = [
+ {id:"ewallet",name:{id:"E-Wallet",en:"E-Wallet"},desc:{id:"OVO / DANA / GoPay (simulasi)",en:"OVO / DANA / GoPay (simulated)"}},
+ {id:"transfer",name:{id:"Transfer Bank",en:"Bank Transfer"},desc:{id:"Virtual account (simulasi)",en:"Virtual account (simulated)"}},
+ {id:"kartu",name:{id:"Kartu Kredit/Debit",en:"Credit/Debit Card"},desc:{id:"Visa / Mastercard (simulasi)",en:"Visa / Mastercard (simulated)"}},
+ {id:"cod",name:{id:"COD",en:"Cash on Delivery"},desc:{id:"Bayar saat barang sampai",en:"Pay when it arrives"}}
+];
+
+/* ============ i18n ============ */
+const STR = {
+ id:{demoLive:"Demo Live",navCatalog:"Katalog",navOrders:"Pesanan",navHow:"Cara Kerja",cart:"Keranjang",
+  bannerTitle:"Mode demo.",bannerText:"Ini simulasi interaktif: katalog, keranjang, checkout, dan pelacakan kurir berjalan lokal di browser Anda (localStorage). Tidak ada pembayaran atau pengiriman sungguhan.",
+  resetDemo:"Atur Ulang Demo",heroBadge:"Platform E-Commerce Indonesia",
+  heroTitleA:"Belanja produk lokal,",heroTitleB:"dilacak sampai pintu.",
+  heroLead:"Tokoku adalah demo platform e-commerce lengkap: jelajahi katalog, masukkan ke keranjang, pakai kode promo, checkout, lalu pantau kurir bergerak di peta secara real-time — semuanya simulasi di browser.",
+  heroCtaShop:"Mulai Belanja",heroCtaTrack:"Lacak Pesanan",
+  statProducts:"Produk pilihan",statCats:"Kategori",statRating:"Rating pembeli",statLocal:"Simulasi lokal",
+  promoTitle:"Promo demo minggu ini",promoDesc:"Diskon 10% untuk semua produk, tanpa minimum belanja.",
+  perk1:"Gratis ongkir reguler untuk belanja Rp500.000+",perk2:"Pelacakan kurir simulasi bergaya GPS",perk3:"Riwayat pesanan tersimpan di browser",
+  promoNote:"Masukkan kode di keranjang sebelum checkout untuk melihat potongannya.",
+  catalogTitle:"Katalog Produk",catalogSub:"Produk pilihan dari UMKM dan brand lokal Indonesia.",
+  searchPh:"Cari produk, mis. kopi, batik, headphone…",
+  sortFeatured:"Urutkan: Unggulan",sortPriceAsc:"Harga: Terendah",sortPriceDesc:"Harga: Tertinggi",sortRating:"Rating Tertinggi",sortSold:"Paling Laris",
+  emptyTitle:"Tidak ada produk yang cocok",emptyText:"Coba kata kunci lain atau pilih kategori Semua.",
+  ordersTitle:"Pesanan & Pelacakan",ordersSub:"Pilih pesanan untuk melihat posisi kurir simulasi di peta. Status maju otomatis — atau majukan manual untuk demo.",
+  orderHistory:"Riwayat Pesanan",
+  howTitle:"Cara Kerja Demo Ini",howSub:"Satu file HTML statis, tanpa server dan tanpa dependensi eksternal.",
+  how1Title:"1. Belanja & Checkout",how1Text:"Cari dan saring katalog, atur jumlah di keranjang, terapkan promo TOKOKU10, lalu isi formulir checkout dengan validasi.",
+  how2Title:"2. Pesanan Dibuat",how2Text:"Setiap checkout menghasilkan kode pesanan dan tersimpan di localStorage, jadi riwayat tetap ada setelah halaman dimuat ulang.",
+  how3Title:"3. Kurir Dilacak",how3Text:"Status bergerak dari Dikemas, Dikirim, Kurir di Jalan, hingga Sampai, dengan titik kurir yang berjalan menyusuri rute di peta SVG.",
+  footerText:"Demo live platform e-commerce. Semua data contoh dan tersimpan hanya di browser Anda.",
+  footerProject:"Proyek",footerRepo:"Repositori GitHub",footerPortfolio:"Portofolio",footerExplore:"Jelajahi",
+  footerFine:"Tokoku Demo — simulasi front-end satu file. Harga, produk, dan kurir adalah data contoh; tidak ada transaksi sungguhan.",
+  cartTitle:"Keranjang Belanja",checkoutTitle:"Checkout",
+  checkoutSub:"Data contoh saja — tidak dikirim ke mana pun, hanya disimpan lokal sebagai pesanan demo.",
+  fieldName:"Nama penerima",phName:"cth. Sari Dewi",errName:"Nama minimal 3 karakter.",
+  fieldPhone:"Nomor WhatsApp / HP",phPhone:"cth. 08xxxxxxxxxx",errPhone:"Nomor harus 9–15 digit angka.",
+  fieldAddress:"Alamat lengkap",phAddress:"Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan",errAddress:"Alamat minimal 12 karakter agar kurir mudah menemukan lokasi.",
+  fieldCity:"Kota / Kabupaten",phCity:"cth. Jakarta Selatan",errCity:"Kota wajib diisi.",
+  fieldPostal:"Kode pos",phPostal:"cth. 12110",errPostal:"Kode pos harus 5 digit angka.",
+  fieldCourier:"Layanan pengiriman",fieldPayment:"Metode pembayaran (simulasi)",placeOrder:"Buat Pesanan",
+  successTitle:"Pesanan berhasil dibuat!",successTrack:"Lacak Pengiriman",
+  results:(n)=>n+" produk ditampilkan",sold:(n)=>"Terjual "+n,stockLeft:(n)=>"Stok "+n,stockLow:(n)=>"Sisa "+n+"!",
+  add:"Tambah",addToCart:"Tambah ke Keranjang",buyNow:"Beli Sekarang",
+  tagBest:"Terlaris",tagNew:"Baru",tagLocal:"Produk Lokal",
+  cartEmptyTitle:"Keranjang masih kosong",cartEmptyText:"Tambahkan produk dari katalog untuk mulai checkout.",
+  cartEmptyBtn:"Lihat Katalog",promoPh:"Kode promo (coba TOKOKU10)",promoApply:"Pakai",
+  promoOk:"Promo TOKOKU10 aktif: diskon 10% diterapkan.",promoBad:"Kode promo tidak dikenal. Coba TOKOKU10.",
+  promoActive:"Promo aktif",removePromo:"Hapus promo",
+  subtotal:"Subtotal",discount:"Diskon promo (10%)",shipping:"Ongkos kirim",shippingEst:"Ongkir (estimasi reguler)",
+  free:"GRATIS",total:"Total bayar",checkoutBtn:"Checkout",remove:"Hapus",
+  freeShipHint:(n)=>"Belanja "+n+" lagi untuk gratis ongkir reguler.",
+  freeShipGot:"Anda mendapat gratis ongkir reguler.",
+  addedToast:(n)=>n+" ditambahkan ke keranjang.",
+  detailStock:"Stok tersedia",detailSold:"Terjual",detailRating:"Rating",detailShip:"Pengiriman dari Gudang Tokoku, Jakarta",
+  detailGuarantee:"Garansi demo 7 hari — pengembalian simulasi tanpa ribet.",
+  qtyLabel:"Jumlah",
+  stPacked:"Dikemas",stShipped:"Dikirim",stCourier:"Kurir di Jalan",stDelivered:"Sampai",
+  trackingTitle:"Pelacakan Pengiriman",orderCode:"Kode pesanan",etaLabel:"Estimasi tiba",etaDone:"Sudah diterima",
+  etaMin:(m)=>"± "+m+" menit lagi (simulasi)",courierName:"Kurir",courierVal:"Andi — Tokoku Express",
+  destLabel:"Tujuan",paymentLabel:"Pembayaran",courierSvc:"Layanan",placedAt:"Dipesan",
+  advanceBtn:"Simulasi: Majukan Pengiriman",advanceDone:"Pengiriman selesai",
+  itemsLabel:"Rincian barang",warehouse:"Gudang Tokoku",homePin:"Alamat Anda",
+  progressLabel:(p)=>p+"% perjalanan",
+  noOrders:"Belum ada pesanan. Checkout pertama Anda akan muncul di sini.",
+  sampleBadge:"Contoh",
+  successText:(c)=>"Pesanan Anda sedang dikemas. Pantau kurirnya bergerak di peta pelacakan.",
+  resetToast:"Demo diatur ulang: keranjang dikosongkan dan pesanan contoh dipulihkan.",
+  formErrorToast:"Periksa kembali kolom yang ditandai merah.",
+  seedName:"Pelanggan Demo",seedAddress:"Jl. Contoh Raya No. 8, Kebayoran Baru",seedCity:"Jakarta Selatan",
+  mapCaption:"Peta simulasi — posisi kurir diperbarui otomatis setiap beberapa detik."
+ },
+ en:{demoLive:"Live Demo",navCatalog:"Catalog",navOrders:"Orders",navHow:"How It Works",cart:"Cart",
+  bannerTitle:"Demo mode.",bannerText:"This is an interactive simulation: catalog, cart, checkout, and courier tracking all run locally in your browser (localStorage). No real payment or delivery happens.",
+  resetDemo:"Reset Demo",heroBadge:"Indonesian E-Commerce Platform",
+  heroTitleA:"Shop local products,",heroTitleB:"tracked to your door.",
+  heroLead:"Tokoku is a complete e-commerce platform demo: browse the catalog, fill your cart, apply a promo code, check out, then watch the courier move on the map in real time — all simulated in your browser.",
+  heroCtaShop:"Start Shopping",heroCtaTrack:"Track an Order",
+  statProducts:"Curated products",statCats:"Categories",statRating:"Buyer rating",statLocal:"Local simulation",
+  promoTitle:"This week's demo promo",promoDesc:"10% off every product, no minimum spend.",
+  perk1:"Free regular shipping on orders of Rp500,000+",perk2:"GPS-style simulated courier tracking",perk3:"Order history saved in your browser",
+  promoNote:"Enter the code in your cart before checkout to see the discount.",
+  catalogTitle:"Product Catalog",catalogSub:"Curated products from Indonesian small businesses and local brands.",
+  searchPh:"Search products, e.g. coffee, batik, headphones…",
+  sortFeatured:"Sort: Featured",sortPriceAsc:"Price: Low to High",sortPriceDesc:"Price: High to Low",sortRating:"Highest Rating",sortSold:"Best Selling",
+  emptyTitle:"No matching products",emptyText:"Try a different keyword or pick the All category.",
+  ordersTitle:"Orders & Tracking",ordersSub:"Pick an order to see the simulated courier on the map. Status advances automatically — or step it forward manually for the demo.",
+  orderHistory:"Order History",
+  howTitle:"How This Demo Works",howSub:"One static HTML file, no server and no external dependencies.",
+  how1Title:"1. Shop & Check Out",how1Text:"Search and filter the catalog, adjust quantities in the cart, apply the TOKOKU10 promo, then complete the validated checkout form.",
+  how2Title:"2. Order Created",how2Text:"Every checkout generates an order code and is stored in localStorage, so your history survives page reloads.",
+  how3Title:"3. Courier Tracked",how3Text:"Status moves from Packed to Shipped to Courier on the Way to Delivered, with the courier dot travelling the route on an SVG map.",
+  footerText:"Live demo of an e-commerce platform. All data is sample data stored only in your browser.",
+  footerProject:"Project",footerRepo:"GitHub Repository",footerPortfolio:"Portfolio",footerExplore:"Explore",
+  footerFine:"Tokoku Demo — a single-file front-end simulation. Prices, products, and couriers are sample data; no real transactions occur.",
+  cartTitle:"Shopping Cart",checkoutTitle:"Checkout",
+  checkoutSub:"Sample data only — it is not sent anywhere, just stored locally as a demo order.",
+  fieldName:"Recipient name",phName:"e.g. Sari Dewi",errName:"Name must be at least 3 characters.",
+  fieldPhone:"WhatsApp / mobile number",phPhone:"e.g. 08xxxxxxxxxx",errPhone:"Number must be 9–15 digits.",
+  fieldAddress:"Full address",phAddress:"Street, house number, neighbourhood, district",errAddress:"Address must be at least 12 characters so the courier can find you.",
+  fieldCity:"City / Regency",phCity:"e.g. South Jakarta",errCity:"City is required.",
+  fieldPostal:"Postal code",phPostal:"e.g. 12110",errPostal:"Postal code must be 5 digits.",
+  fieldCourier:"Delivery service",fieldPayment:"Payment method (simulated)",placeOrder:"Place Order",
+  successTitle:"Order placed successfully!",successTrack:"Track Delivery",
+  results:(n)=>n+" products shown",sold:(n)=>n+" sold",stockLeft:(n)=>"Stock "+n,stockLow:(n)=>"Only "+n+" left!",
+  add:"Add",addToCart:"Add to Cart",buyNow:"Buy Now",
+  tagBest:"Best Seller",tagNew:"New",tagLocal:"Local Product",
+  cartEmptyTitle:"Your cart is empty",cartEmptyText:"Add products from the catalog to start checkout.",
+  cartEmptyBtn:"Browse Catalog",promoPh:"Promo code (try TOKOKU10)",promoApply:"Apply",
+  promoOk:"Promo TOKOKU10 active: 10% discount applied.",promoBad:"Unknown promo code. Try TOKOKU10.",
+  promoActive:"Promo active",removePromo:"Remove promo",
+  subtotal:"Subtotal",discount:"Promo discount (10%)",shipping:"Shipping",shippingEst:"Shipping (regular estimate)",
+  free:"FREE",total:"Total to pay",checkoutBtn:"Checkout",remove:"Remove",
+  freeShipHint:(n)=>"Add "+n+" more for free regular shipping.",
+  freeShipGot:"You unlocked free regular shipping.",
+  addedToast:(n)=>n+" added to your cart.",
+  detailStock:"In stock",detailSold:"Sold",detailRating:"Rating",detailShip:"Ships from Tokoku Warehouse, Jakarta",
+  detailGuarantee:"7-day demo guarantee — hassle-free simulated returns.",
+  qtyLabel:"Quantity",
+  stPacked:"Packed",stShipped:"Shipped",stCourier:"Courier on the Way",stDelivered:"Delivered",
+  trackingTitle:"Delivery Tracking",orderCode:"Order code",etaLabel:"Estimated arrival",etaDone:"Delivered",
+  etaMin:(m)=>"about "+m+" min away (simulated)",courierName:"Courier",courierVal:"Andi — Tokoku Express",
+  destLabel:"Destination",paymentLabel:"Payment",courierSvc:"Service",placedAt:"Placed",
+  advanceBtn:"Simulate: Advance Delivery",advanceDone:"Delivery complete",
+  itemsLabel:"Items",warehouse:"Tokoku Warehouse",homePin:"Your Address",
+  progressLabel:(p)=>p+"% of the journey",
+  noOrders:"No orders yet. Your first checkout will appear here.",
+  sampleBadge:"Sample",
+  successText:(c)=>"Your order is being packed. Watch the courier move on the tracking map.",
+  resetToast:"Demo reset: cart cleared and the sample order restored.",
+  formErrorToast:"Please check the fields marked in red.",
+  seedName:"Demo Customer",seedAddress:"Jl. Contoh Raya No. 8, Kebayoran Baru",seedCity:"South Jakarta",
+  mapCaption:"Simulated map — the courier position updates automatically every few seconds."
+ }
+};
+
+/* ============ State ============ */
+const LS_KEY = "tokoku-demo-v1";
+let state = loadState();
+let ui = {cat:"all", query:"", sort:"featured", selectedOrder:null, detailId:null, detailQty:1, promoMsg:null};
+
+function seedOrder(){
+  const items=[{id:"p11",qty:2,price:98000},{id:"p01",qty:1,price:749000}];
+  const subtotal=items.reduce((s,i)=>s+i.price*i.qty,0);
+  return {code:"TK-2026-DEMO01",seed:true,createdAt:Date.now()-1000*60*95,progress:62,
+    customer:"__seed__",address:"__seed__",city:"__seed__",postal:"12110",
+    courier:"reguler",payment:"ewallet",items,subtotal,discount:0,shipping:0,total:subtotal};
+}
+function defaultState(){return {lang:"id",cart:{},promo:false,orders:[seedOrder()]};}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    const s=JSON.parse(raw);
+    if(!s||typeof s!=="object"||!Array.isArray(s.orders)) return defaultState();
+    s.cart=s.cart||{}; s.lang=(s.lang==="en"?"en":"id"); s.promo=!!s.promo;
+    return s;
+  }catch(e){return defaultState();}
+}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function lang(){return state.lang;}
+function t(key){const v=STR[lang()][key];return v===undefined?key:v;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function idr(n){return "Rp"+Math.round(n).toLocaleString(lang()==="id"?"id-ID":"en-US");}
+function num(n){return n.toLocaleString(lang()==="id"?"id-ID":"en-US");}
+function product(id){return PRODUCTS.find(p=>p.id===id);}
+function stageOf(progress){return progress>=100?3:progress>=50?2:progress>=25?1:0;}
+function stageLabel(stage){return [t("stPacked"),t("stShipped"),t("stCourier"),t("stDelivered")][stage];}
+function stageClass(stage){return ["st-packed","st-shipped","st-courier","st-delivered"][stage];}
+
+/* ============ Cart math ============ */
+function cartEntries(){return Object.entries(state.cart).filter(([,q])=>q>0).map(([id,qty])=>({p:product(id),qty})).filter(e=>e.p);}
+function cartCount(){return cartEntries().reduce((s,e)=>s+e.qty,0);}
+function shippingFor(courierId,subtotal){
+  const c=COURIERS.find(x=>x.id===courierId)||COURIERS[0];
+  if(c.freeOver&&subtotal>=c.freeOver) return 0;
+  return c.price;
+}
+function totals(courierId){
+  const subtotal=cartEntries().reduce((s,e)=>s+e.p.price*e.qty,0);
+  const discount=state.promo?Math.round(subtotal*0.10):0;
+  const shipping=subtotal===0?0:shippingFor(courierId||"reguler",subtotal);
+  return {subtotal,discount,shipping,total:subtotal-discount+shipping};
+}
+function addToCart(id,qty){
+  state.cart[id]=Math.min((state.cart[id]||0)+(qty||1),product(id).stock);
+  save();renderCart();renderCartBadge();
+  toast(t("addedToast")(product(id).name[lang()]));
+}
+
+/* ============ Rendering ============ */
+function applyI18n(){
+  document.documentElement.lang=lang();
+  document.title=lang()==="id"?"Tokoku — Demo Live E-Commerce":"Tokoku — Live E-Commerce Demo";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.placeholder=t(el.dataset.i18nPh);});
+  document.getElementById("langId").setAttribute("aria-pressed",lang()==="id");
+  document.getElementById("langEn").setAttribute("aria-pressed",lang()==="en");
+}
+function renderPills(){
+  document.getElementById("catPills").innerHTML=Object.keys(CATS).map(c=>
+    `<button type="button" class="pill" data-cat="${c}" aria-pressed="${ui.cat===c}">${esc(CATS[c][lang()])}</button>`).join("");
+  document.querySelectorAll("#catPills .pill").forEach(b=>b.addEventListener("click",()=>{
+    ui.cat=b.dataset.cat;renderPills();renderGrid();
+  }));
+}
+function tagLabel(tag){return tag==="best"?t("tagBest"):tag==="new"?t("tagNew"):tag==="local"?t("tagLocal"):null;}
+function visibleProducts(){
+  let list=PRODUCTS.filter(p=>ui.cat==="all"||p.cat===ui.cat);
+  const q=ui.query.trim().toLowerCase();
+  if(q) list=list.filter(p=>(p.name.id+" "+p.name.en+" "+CATS[p.cat].id+" "+CATS[p.cat].en).toLowerCase().includes(q));
+  const sorted=[...list];
+  if(ui.sort==="price-asc") sorted.sort((a,b)=>a.price-b.price);
+  else if(ui.sort==="price-desc") sorted.sort((a,b)=>b.price-a.price);
+  else if(ui.sort==="rating") sorted.sort((a,b)=>b.rating-a.rating);
+  else if(ui.sort==="sold") sorted.sort((a,b)=>b.sold-a.sold);
+  return sorted;
+}
+function renderGrid(){
+  const list=visibleProducts();
+  document.getElementById("resultCount").textContent=t("results")(list.length);
+  document.getElementById("emptyState").hidden=list.length>0;
+  document.getElementById("productGrid").innerHTML=list.map(p=>{
+    const off=Math.round((1-p.price/p.old)*100);
+    const tag=tagLabel(p.tag);
+    return `<article class="card" data-open="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name[lang()])}">
+      <div class="tile" style="background:linear-gradient(140deg,${p.c1},${p.c2})">
+        ${tag?`<span class="tag">${esc(tag)}</span>`:""}
+        <span class="off">-${off}%</span>
+        <span class="initials">${p.ini}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${esc(CATS[p.cat][lang()])}</div>
+        <div class="card-name">${esc(p.name[lang()])}</div>
+        <div class="card-meta"><span class="star">★ ${String(p.rating).replace(".",lang()==="id"?",":".")}</span><span>·</span><span>${esc(t("sold")(num(p.sold)))}</span></div>
+        <div class="price-row"><span class="price">${idr(p.price)}</span><span class="old-price">${idr(p.old)}</span></div>
+        <div class="card-foot">
+          <span class="stock ${p.stock<=20?"low":""}">${esc(p.stock<=20?t("stockLow")(p.stock):t("stockLeft")(p.stock))}</span>
+          <button type="button" class="add-btn" data-add="${p.id}">+ ${esc(t("add"))}</button>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+  document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();addToCart(b.dataset.add,1);
+  }));
+  document.querySelectorAll("[data-open]").forEach(card=>{
+    card.addEventListener("click",()=>openDetail(card.dataset.open));
+    card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetail(card.dataset.open);}});
+  });
+}
+function renderCartBadge(){document.getElementById("cartCount").textContent=cartCount();}
+function summaryRows(tot,shippingLabel){
+  return `<div class="row"><span>${esc(t("subtotal"))}</span><span>${idr(tot.subtotal)}</span></div>
+    ${tot.discount?`<div class="row disc"><span>${esc(t("discount"))}</span><span>−${idr(tot.discount)}</span></div>`:""}
+    <div class="row"><span>${esc(shippingLabel)}</span><span>${tot.shipping===0?esc(t("free")):idr(tot.shipping)}</span></div>
+    <div class="row grand"><span>${esc(t("total"))}</span><span>${idr(tot.total)}</span></div>`;
+}
+function renderCart(){
+  const body=document.getElementById("cartBody"),foot=document.getElementById("cartFoot");
+  const entries=cartEntries();
+  if(!entries.length){
+    body.innerHTML=`<div style="text-align:center;padding:36px 8px">
+      <h3 style="margin-bottom:8px">${esc(t("cartEmptyTitle"))}</h3>
+      <p class="muted" style="margin:0 0 18px">${esc(t("cartEmptyText"))}</p>
+      <button type="button" class="btn btn-primary" id="cartBrowse">${esc(t("cartEmptyBtn"))}</button></div>`;
+    foot.innerHTML="";
+    const b=document.getElementById("cartBrowse");
+    if(b) b.addEventListener("click",()=>{closeCart();document.getElementById("katalog").scrollIntoView({behavior:"smooth"});});
+    return;
+  }
+  body.innerHTML=entries.map(({p,qty})=>`
+    <div class="cart-line">
+      <div class="cart-thumb" style="background:linear-gradient(140deg,${p.c1},${p.c2})">${p.ini}</div>
+      <div class="info">
+        <div class="nm">${esc(p.name[lang()])}</div>
+        <div class="muted small">${idr(p.price)}</div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap">
+          <span class="qty">
+            <button type="button" data-dec="${p.id}" aria-label="-">−</button>
+            <span class="n">${qty}</span>
+            <button type="button" data-inc="${p.id}" aria-label="+">+</button>
+          </span>
+          <button type="button" class="remove-btn" data-remove="${p.id}">${esc(t("remove"))}</button>
+        </div>
+      </div>
+      <div style="font-weight:800;color:var(--navy)">${idr(p.price*qty)}</div>
+    </div>`).join("");
+  const tot=totals("reguler");
+  const hint=tot.subtotal>=500000?t("freeShipGot"):t("freeShipHint")(idr(500000-tot.subtotal));
+  foot.innerHTML=`
+    ${state.promo
+      ? `<div class="promo-msg ok" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px">
+           <span>${esc(t("promoActive"))}: <span class="mono">TOKOKU10</span></span>
+           <button type="button" class="remove-btn" id="removePromo">${esc(t("removePromo"))}</button></div>`
+      : `<div class="promo-row">
+           <input type="text" id="promoInput" placeholder="${esc(t("promoPh"))}" aria-label="Promo">
+           <button type="button" class="btn btn-ghost" id="applyPromo" style="padding:10px 18px">${esc(t("promoApply"))}</button>
+         </div>
+         <div class="promo-msg ${ui.promoMsg?"err":""}" id="promoMsg">${ui.promoMsg?esc(ui.promoMsg):""}</div>`}
+    <p class="small muted" style="margin:0 0 10px">${esc(hint)}</p>
+    <div class="sum-rows">${summaryRows(tot,t("shippingEst"))}</div>
+    <button type="button" class="btn btn-primary" style="width:100%" id="goCheckout">${esc(t("checkoutBtn"))} · ${idr(tot.total)}</button>`;
+  body.querySelectorAll("[data-inc]").forEach(b=>b.addEventListener("click",()=>{
+    const p=product(b.dataset.inc);state.cart[p.id]=Math.min((state.cart[p.id]||0)+1,p.stock);save();renderCart();renderCartBadge();
+  }));
+  body.querySelectorAll("[data-dec]").forEach(b=>b.addEventListener("click",()=>{
+    const id=b.dataset.dec;state.cart[id]=(state.cart[id]||0)-1;if(state.cart[id]<=0)delete state.cart[id];
+    save();renderCart();renderCartBadge();
+  }));
+  body.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{
+    delete state.cart[b.dataset.remove];save();renderCart();renderCartBadge();
+  }));
+  const apply=document.getElementById("applyPromo");
+  if(apply) apply.addEventListener("click",()=>{
+    const code=document.getElementById("promoInput").value.trim().toUpperCase();
+    if(code==="TOKOKU10"){state.promo=true;ui.promoMsg=null;save();renderCart();toast(t("promoOk"));}
+    else{ui.promoMsg=t("promoBad");renderCart();}
+  });
+  const rp=document.getElementById("removePromo");
+  if(rp) rp.addEventListener("click",()=>{state.promo=false;save();renderCart();});
+  document.getElementById("goCheckout").addEventListener("click",openCheckout);
+}
+
+/* ---- Detail modal ---- */
+function openDetail(id){
+  const p=product(id);if(!p)return;
+  ui.detailId=id;ui.detailQty=1;
+  const off=Math.round((1-p.price/p.old)*100);
+  document.getElementById("detailBody").innerHTML=`
+    <div class="detail-grid">
+      <div class="detail-tile" style="background:linear-gradient(140deg,${p.c1},${p.c2})">
+        <span class="initials">${p.ini}</span>
+      </div>
+      <div>
+        <div class="card-cat">${esc(CATS[p.cat][lang()])}</div>
+        <h2 style="font-size:1.5rem;margin:6px 0 8px">${esc(p.name[lang()])}</h2>
+        <div class="card-meta"><span class="star">★ ${String(p.rating).replace(".",lang()==="id"?",":".")}</span><span>·</span><span>${esc(t("sold")(num(p.sold)))}</span></div>
+        <div class="price-row" style="margin-top:12px"><span class="price" style="font-size:1.5rem">${idr(p.price)}</span>
+          <span class="old-price">${idr(p.old)}</span> <span class="status-chip" style="background:var(--red-bg);color:var(--red)">-${off}%</span></div>
+        <p class="muted" style="margin:14px 0">${esc(p.desc[lang()])}</p>
+        <div class="track-meta" style="margin:0">
+          <div class="meta-chip"><div class="k">${esc(t("detailStock"))}</div><div class="v">${p.stock}</div></div>
+          <div class="meta-chip"><div class="k">${esc(t("detailSold"))}</div><div class="v">${num(p.sold)}</div></div>
+          <div class="meta-chip"><div class="k">${esc(t("detailRating"))}</div><div class="v">${String(p.rating).replace(".",lang()==="id"?",":".")}/5</div></div>
+        </div>
+        <p class="small muted" style="margin:14px 0 0">${esc(t("detailShip"))}<br>${esc(t("detailGuarantee"))}</p>
+        <div class="detail-actions">
+          <span class="qty">
+            <button type="button" id="dqDec" aria-label="-">−</button>
+            <span class="n" id="dqNum">1</span>
+            <button type="button" id="dqInc" aria-label="+">+</button>
+          </span>
+          <button type="button" class="btn btn-primary" id="detailAdd" style="flex:1">${esc(t("addToCart"))}</button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="detailBuy" style="width:100%;margin-top:10px">${esc(t("buyNow"))}</button>
+      </div>
+    </div>`;
+  document.getElementById("dqDec").addEventListener("click",()=>{
+    ui.detailQty=Math.max(1,ui.detailQty-1);document.getElementById("dqNum").textContent=ui.detailQty;
+  });
+  document.getElementById("dqInc").addEventListener("click",()=>{
+    ui.detailQty=Math.min(p.stock,ui.detailQty+1);document.getElementById("dqNum").textContent=ui.detailQty;
+  });
+  document.getElementById("detailAdd").addEventListener("click",()=>{
+    addToCart(p.id,ui.detailQty);closeModal("detailModal");openCart();
+  });
+  document.getElementById("detailBuy").addEventListener("click",()=>{
+    state.cart[p.id]=Math.min((state.cart[p.id]||0)+ui.detailQty,p.stock);save();renderCart();renderCartBadge();
+    closeModal("detailModal");openCheckout();
+  });
+  openModal("detailModal");
+}
+
+/* ---- Checkout ---- */
+function renderCheckoutOptions(){
+  document.getElementById("courierCards").innerHTML=COURIERS.map((c,i)=>`
+    <label class="radio-card">
+      <input type="radio" name="courier" value="${c.id}" ${i===0?"checked":""}>
+      <span class="t">${esc(c.name[lang()])}</span>
+      <div class="d">${esc(c.desc[lang()])} · ${c.price===0?esc(t("free")):idr(c.price)}${c.freeOver?" · "+esc(t("free"))+" ≥ "+idr(c.freeOver):""}</div>
+    </label>`).join("");
+  document.getElementById("paymentCards").innerHTML=PAYMENTS.map((p,i)=>`
+    <label class="radio-card">
+      <input type="radio" name="payment" value="${p.id}" ${i===0?"checked":""}>
+      <span class="t">${esc(p.name[lang()])}</span>
+      <div class="d">${esc(p.desc[lang()])}</div>
+    </label>`).join("");
+  document.querySelectorAll('input[name="courier"]').forEach(r=>r.addEventListener("change",renderCheckoutSummary));
+}
+function selectedCourier(){
+  const r=document.querySelector('input[name="courier"]:checked');
+  return r?r.value:"reguler";
+}
+function renderCheckoutSummary(){
+  document.getElementById("checkoutSummary").innerHTML=summaryRows(totals(selectedCourier()),t("shipping"));
+}
+function openCheckout(){
+  if(!cartEntries().length)return;
+  closeCart();renderCheckoutOptions();renderCheckoutSummary();openModal("checkoutModal");
+}
+function setFieldError(id,bad){
+  document.getElementById(id).classList.toggle("invalid",bad);
+  return !bad;
+}
+function submitCheckout(e){
+  e.preventDefault();
+  const name=document.getElementById("inName").value.trim();
+  const phone=document.getElementById("inPhone").value.replace(/[\s\-()]/g,"");
+  const address=document.getElementById("inAddress").value.trim();
+  const city=document.getElementById("inCity").value.trim();
+  const postal=document.getElementById("inPostal").value.trim();
+  let ok=true;
+  ok=setFieldError("f-name",name.length<3)&&ok;
+  ok=setFieldError("f-phone",!/^\+?\d{9,15}$/.test(phone))&&ok;
+  ok=setFieldError("f-address",address.length<12)&&ok;
+  ok=setFieldError("f-city",city.length<2)&&ok;
+  ok=setFieldError("f-postal",!/^\d{5}$/.test(postal))&&ok;
+  if(!ok){toast(t("formErrorToast"));return;}
+  const courier=selectedCourier();
+  const pay=document.querySelector('input[name="payment"]:checked');
+  const tot=totals(courier);
+  const code="TK-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  const order={code,seed:false,createdAt:Date.now(),progress:8,
+    customer:name,address,city,postal,courier,payment:pay?pay.value:"ewallet",
+    items:cartEntries().map(({p,qty})=>({id:p.id,qty,price:p.price})),
+    subtotal:tot.subtotal,discount:tot.discount,shipping:tot.shipping,total:tot.total};
+  state.orders.unshift(order);
+  state.cart={};state.promo=false;ui.promoMsg=null;
+  ui.selectedOrder=code;
+  save();renderCart();renderCartBadge();renderOrders();
+  closeModal("checkoutModal");
+  document.getElementById("successText").textContent=t("successText")(code);
+  document.getElementById("successCode").textContent=code;
+  openModal("successModal");
+}
+
+/* ---- Orders + tracking ---- */
+function orderCustomer(o){return o.customer==="__seed__"?t("seedName"):o.customer;}
+function orderAddress(o){
+  const a=o.address==="__seed__"?t("seedAddress"):o.address;
+  const c=o.city==="__seed__"?t("seedCity"):o.city;
+  return a+", "+c+" "+o.postal;
+}
+function fmtDate(ts){
+  return new Date(ts).toLocaleString(lang()==="id"?"id-ID":"en-GB",
+    {day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function renderOrders(){
+  const list=document.getElementById("orderList");
+  if(!state.orders.length){
+    list.innerHTML=`<p class="muted" style="margin:0">${esc(t("noOrders"))}</p>`;
+    document.getElementById("trackingPanel").innerHTML=`<p class="muted" style="margin:0">${esc(t("noOrders"))}</p>`;
+    return;
+  }
+  if(!ui.selectedOrder||!state.orders.some(o=>o.code===ui.selectedOrder))
+    ui.selectedOrder=state.orders[0].code;
+  list.innerHTML=state.orders.map(o=>{
+    const st=stageOf(o.progress);
+    return `<button type="button" class="order-item ${o.code===ui.selectedOrder?"selected":""}" data-order="${esc(o.code)}">
+      <span class="row">
+        <span class="order-code mono">${esc(o.code)}${o.seed?` <span class="status-chip st-shipped">${esc(t("sampleBadge"))}</span>`:""}</span>
+        <span class="status-chip ${stageClass(st)}">${esc(stageLabel(st))}</span>
+      </span>
+      <span class="row small muted" style="margin-top:5px">
+        <span>${esc(fmtDate(o.createdAt))} · ${o.items.reduce((s,i)=>s+i.qty,0)} item</span>
+        <span style="font-weight:750;color:var(--navy)">${idr(o.total)}</span>
+      </span>
+      <span class="mini-bar"><i style="width:${o.progress}%"></i></span>
+    </button>`;
+  }).join("");
+  list.querySelectorAll("[data-order]").forEach(b=>b.addEventListener("click",()=>{
+    ui.selectedOrder=b.dataset.order;renderOrders();
+  }));
+  renderTracking(state.orders.find(o=>o.code===ui.selectedOrder));
+}
+function mapSvg(o){
+  const p=o.progress;
+  return `<div class="map-box">
+  <svg viewBox="0 0 640 320" role="img" aria-label="${esc(t("trackingTitle"))}">
+    <rect width="640" height="320" fill="#EAF1F8"/>
+    <g stroke="#FFFFFF" stroke-width="16" stroke-linecap="round">
+      <path d="M-10 70 H650"/><path d="M-10 170 H650"/><path d="M-10 265 H650"/>
+      <path d="M90 -10 V330"/><path d="M240 -10 V330"/><path d="M400 -10 V330"/><path d="M540 -10 V330"/>
+    </g>
+    <g stroke="#D7E3F0" stroke-width="2">
+      <path d="M-10 70 H650"/><path d="M-10 170 H650"/><path d="M-10 265 H650"/>
+      <path d="M90 -10 V330"/><path d="M240 -10 V330"/><path d="M400 -10 V330"/><path d="M540 -10 V330"/>
+    </g>
+    <rect x="112" y="88" width="104" height="62" rx="10" fill="#CFE3CF"/>
+    <rect x="422" y="188" width="94" height="56" rx="10" fill="#CFE3CF"/>
+    <rect x="262" y="18" width="112" height="34" rx="8" fill="#DCE8FA"/>
+    <path id="routePath" d="M70 262 C 170 262, 180 170, 255 168 S 400 170, 430 108 S 530 62, 572 60"
+      fill="none" stroke="#B9CDEB" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 14"/>
+    <path id="routeDone" d="M70 262 C 170 262, 180 170, 255 168 S 400 170, 430 108 S 530 62, 572 60"
+      fill="none" stroke="#0A84FF" stroke-width="5" stroke-linecap="round"/>
+    <g>
+      <circle cx="70" cy="262" r="17" fill="#0B1F4A"/>
+      <path d="M61 262l9-7 9 7v8h-6v-6h-6v6h-6z" fill="#fff"/>
+      <text x="70" y="300" text-anchor="middle" font-size="13" font-weight="700" fill="#0B1F4A">${esc(t("warehouse"))}</text>
+    </g>
+    <g>
+      <path d="M572 34a15 15 0 0 1 15 15c0 11-15 24-15 24s-15-13-15-24a15 15 0 0 1 15-15z" fill="#FF3B30"/>
+      <circle cx="572" cy="49" r="6" fill="#fff"/>
+      <text x="572" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#0B1F4A">${esc(t("homePin"))}</text>
+    </g>
+    <g id="courierDot">
+      <circle r="21" fill="rgba(10,132,255,.22)"/>
+      <circle r="13" fill="#0A84FF" stroke="#fff" stroke-width="3.5"/>
+      <path d="M-6 3h7l2-5h4l1 5h3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3,-2)"/>
+      <circle cx="-4" cy="5" r="2.2" fill="#fff"/><circle cx="6" cy="5" r="2.2" fill="#fff"/>
+    </g>
+  </svg></div>
+  <p class="small muted" style="margin:9px 2px 0">${esc(t("mapCaption"))} · ${esc(t("progressLabel")(Math.round(p)))}</p>`;
+}
+function positionCourier(progress){
+  const path=document.getElementById("routePath");
+  const done=document.getElementById("routeDone");
+  const dot=document.getElementById("courierDot");
+  if(!path||!dot)return;
+  const len=path.getTotalLength();
+  const pt=path.getPointAtLength(len*Math.min(100,Math.max(0,progress))/100);
+  dot.setAttribute("transform",`translate(${pt.x},${pt.y})`);
+  if(done){
+    done.style.strokeDasharray=len;
+    done.style.strokeDashoffset=len*(1-Math.min(100,Math.max(0,progress))/100);
+  }
+}
+const STEP_ICONS=[
+ '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ '<path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/>',
+ '<path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+ '<path d="M20 6L9 17l-5-5"/>'
+];
+function renderTracking(o){
+  const panel=document.getElementById("trackingPanel");
+  if(!o){panel.innerHTML="";return;}
+  const st=stageOf(o.progress);
+  const courier=COURIERS.find(c=>c.id===o.courier)||COURIERS[0];
+  const payment=PAYMENTS.find(p=>p.id===o.payment)||PAYMENTS[0];
+  const eta=o.progress>=100?t("etaDone"):t("etaMin")(Math.max(2,Math.round((100-o.progress)*0.9)));
+  panel.innerHTML=`
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+      <h3 style="margin:0;flex:1">${esc(t("trackingTitle"))}</h3>
+      <span class="status-chip ${stageClass(st)}">${esc(stageLabel(st))}</span>
+    </div>
+    ${mapSvg(o)}
+    <div class="timeline">
+      <span class="fill" style="width:${st/3*75}%"></span>
+      ${[0,1,2,3].map(i=>`
+        <div class="step ${i<st||o.progress>=100?"done":i===st?"now":""}">
+          <span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${STEP_ICONS[i]}</svg></span>
+          <div class="lbl">${esc(stageLabel(i))}</div>
+        </div>`).join("")}
+    </div>
+    <div class="track-meta">
+      <div class="meta-chip"><div class="k">${esc(t("orderCode"))}</div><div class="v mono">${esc(o.code)}</div></div>
+      <div class="meta-chip"><div class="k">${esc(t("etaLabel"))}</div><div class="v">${esc(eta)}</div></div>
+      <div class="meta-chip"><div class="k">${esc(t("courierName"))}</div><div class="v">${esc(t("courierVal"))}</div></div>
+      <div class="meta-chip"><div class="k">${esc(t("destLabel"))}</div><div class="v">${esc(orderCustomer(o))}<br><span class="small muted" style="font-weight:500">${esc(orderAddress(o))}</span></div></div>
+      <div class="meta-chip"><div class="k">${esc(t("courierSvc"))} · ${esc(t("paymentLabel"))}</div><div class="v">${esc(courier.name[lang()])} · ${esc(payment.name[lang()])}</div></div>
+      <div class="meta-chip"><div class="k">${esc(t("placedAt"))}</div><div class="v">${esc(fmtDate(o.createdAt))}</div></div>
+    </div>
+    <div class="order-lines">
+      <div style="font-weight:800;color:var(--navy)">${esc(t("itemsLabel"))}</div>
+      ${o.items.map(i=>{const p=product(i.id);return `<div class="row"><span>${esc(p?p.name[lang()]:i.id)} × ${i.qty}</span><span>${idr(i.price*i.qty)}</span></div>`;}).join("")}
+      <div class="row"><span class="muted">${esc(t("subtotal"))}</span><span>${idr(o.subtotal)}</span></div>
+      ${o.discount?`<div class="row"><span class="muted">${esc(t("discount"))}</span><span style="color:var(--green)">−${idr(o.discount)}</span></div>`:""}
+      <div class="row"><span class="muted">${esc(t("shipping"))}</span><span>${o.shipping===0?esc(t("free")):idr(o.shipping)}</span></div>
+      <div class="row grand"><span>${esc(t("total"))}</span><span>${idr(o.total)}</span></div>
+    </div>
+    <div class="track-actions">
+      <button type="button" class="btn btn-primary" id="advanceBtn" ${o.progress>=100?"disabled":""}>
+        ${esc(o.progress>=100?t("advanceDone"):t("advanceBtn"))}
+      </button>
+    </div>`;
+  positionCourier(o.progress);
+  const btn=document.getElementById("advanceBtn");
+  if(btn) btn.addEventListener("click",()=>advanceOrder(o.code,18));
+}
+function advanceOrder(code,amount){
+  const o=state.orders.find(x=>x.code===code);
+  if(!o||o.progress>=100)return;
+  o.progress=Math.min(100,o.progress+amount);
+  save();renderOrders();
+}
+
+/* ============ Overlays / toast ============ */
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove("show"),3200);
+}
+function openCart(){
+  renderCart();
+  document.getElementById("cartDrawer").classList.add("open");
+  document.getElementById("cartDrawer").setAttribute("aria-hidden","false");
+  document.getElementById("scrim").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closeCart(){
+  document.getElementById("cartDrawer").classList.remove("open");
+  document.getElementById("cartDrawer").setAttribute("aria-hidden","true");
+  if(!document.querySelector(".modal-wrap.open")){
+    document.getElementById("scrim").classList.remove("open");
+    document.body.style.overflow="";
+  }
+}
+function openModal(id){
+  document.getElementById(id).classList.add("open");
+  document.getElementById("scrim").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closeModal(id){
+  document.getElementById(id).classList.remove("open");
+  if(!document.querySelector(".modal-wrap.open")&&!document.getElementById("cartDrawer").classList.contains("open")){
+    document.getElementById("scrim").classList.remove("open");
+    document.body.style.overflow="";
+  }
+}
+function renderAll(){
+  applyI18n();renderPills();renderGrid();renderCartBadge();renderCart();renderOrders();
+  if(document.getElementById("checkoutModal").classList.contains("open")){
+    renderCheckoutOptions();renderCheckoutSummary();
+  }
+}
+
+/* ============ Wiring ============ */
+document.getElementById("langId").addEventListener("click",()=>{state.lang="id";save();renderAll();});
+document.getElementById("langEn").addEventListener("click",()=>{state.lang="en";save();renderAll();});
+document.getElementById("openCart").addEventListener("click",openCart);
+document.getElementById("closeCart").addEventListener("click",closeCart);
+document.getElementById("scrim").addEventListener("click",()=>{
+  closeCart();
+  document.querySelectorAll(".modal-wrap.open").forEach(m=>closeModal(m.id));
+});
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+document.querySelectorAll(".modal-wrap").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id);}));
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){closeCart();document.querySelectorAll(".modal-wrap.open").forEach(m=>closeModal(m.id));}
+});
+document.getElementById("searchInput").addEventListener("input",e=>{ui.query=e.target.value;renderGrid();});
+document.getElementById("sortSelect").addEventListener("change",e=>{ui.sort=e.target.value;renderGrid();});
+document.getElementById("checkoutForm").addEventListener("submit",submitCheckout);
+document.getElementById("successTrackBtn").addEventListener("click",()=>{
+  closeModal("successModal");
+  document.getElementById("pesanan").scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("resetDemo").addEventListener("click",()=>{
+  const keepLang=state.lang;
+  state=defaultState();state.lang=keepLang;ui.selectedOrder=null;ui.promoMsg=null;
+  save();renderAll();toast(t("resetToast"));
+});
+
+/* Simulated GPS: nudge every in-transit order forward a little. */
+setInterval(()=>{
+  let changed=false;
+  state.orders.forEach(o=>{
+    if(o.progress<100){o.progress=Math.min(100,o.progress+1);changed=true;}
+  });
+  if(changed){save();renderOrders();}
+},5000);
+
+save();
+renderAll();
+</script>
+</body>
+</html>
