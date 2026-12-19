@@ -1655,5 +1655,152 @@ document.getElementById("langEn").addEventListener("click", function(){
 loadState();
 render();
 </script>
+<!-- ChainlyID SSO bersama: satu akun untuk semua aplikasi Chainly (localStorage same-origin zmsg.my.id).
+     Kontrak: chainlyid_account {name,email,passwordHash,createdAt} — passwordHash = SHA-256 hex via Web Crypto;
+     fallback djb2 hex bila Web Crypto tidak tersedia (field hashAlgo menandai metode). chainlyid_session {email,name,loginAt,via:"ChainlyID"}. -->
+<style>
+#cidWrap{position:relative;display:inline-flex;align-items:center;margin-left:10px;flex:none;font-family:inherit}
+#cidBtn{display:inline-flex;align-items:center;gap:7px;background:#0B1F4A;color:#fff;border:1px solid #C9A227;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+#cidBtn:hover{background:#122c66}
+#cidBtn .cid-dot{width:8px;height:8px;border-radius:50%;background:#C9A227;flex:none}
+#cidChip{display:inline-flex;align-items:center;gap:8px;background:#0B1F4A;color:#fff;border:1px solid #C9A227;border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+#cidChip .cid-ava{width:26px;height:26px;border-radius:50%;background:#C9A227;color:#0B1F4A;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+#cidChip .cid-name{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+#cidChip .cid-badge{background:rgba(201,162,39,.25);color:#f3d98b;border-radius:999px;padding:2px 7px;font-size:10px;letter-spacing:.04em}
+#cidMenu{position:absolute;right:0;top:calc(100% + 8px);width:260px;background:#fff;color:#14213d;border:1px solid #d8e0ee;border-radius:16px;box-shadow:0 18px 44px rgba(11,31,74,.28);padding:14px;z-index:9999;display:none;text-align:left}
+#cidMenu.open{display:block}
+#cidMenu .cid-mname{font-weight:800;font-size:15px}
+#cidMenu .cid-memail{color:#5a6a8a;font-size:12px;word-break:break-all;margin:2px 0 10px}
+#cidMenu h4{margin:8px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a97b5}
+#cidMenu .cid-apps{display:flex;flex-wrap:wrap;gap:5px}
+#cidMenu .cid-apps a{background:#EEF2F7;color:#0B1F4A;border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:600;text-decoration:none}
+#cidMenu .cid-apps a:hover{background:#dfe8f5}
+#cidOut{margin-top:12px;width:100%;background:#fff;border:1px solid #d8e0ee;color:#b3261e;border-radius:10px;padding:8px;font-weight:700;cursor:pointer}
+#cidOverlay{position:fixed;inset:0;background:rgba(6,16,40,.62);backdrop-filter:blur(3px);z-index:10000;display:none;align-items:center;justify-content:center;padding:16px}
+#cidOverlay.open{display:flex}
+#cidModal{background:#fff;color:#14213d;width:100%;max-width:400px;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.4);font-family:inherit}
+#cidModal .cid-head{background:linear-gradient(135deg,#0B1F4A,#16336e);color:#fff;padding:22px 24px 18px;text-align:center}
+#cidModal .cid-logo{font-size:26px;font-weight:900;letter-spacing:-.02em}
+#cidModal .cid-logo span{color:#C9A227}
+#cidModal .cid-sub{font-size:12.5px;color:#c6d3ee;margin-top:4px}
+#cidModal .cid-body{padding:18px 24px 22px}
+#cidModal .cid-tabs{display:flex;background:#EEF2F7;border-radius:999px;padding:3px;margin-bottom:14px}
+#cidModal .cid-tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px;font-weight:700;color:#5a6a8a;cursor:pointer;font-size:13.5px}
+#cidModal .cid-tabs button.on{background:#0B1F4A;color:#fff}
+#cidModal label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 5px}
+#cidModal input{width:100%;box-sizing:border-box;border:1.5px solid #d8e0ee;border-radius:12px;padding:11px 13px;font-size:14.5px}
+#cidModal input:focus{outline:2px solid #C9A227;border-color:#0B1F4A}
+#cidErr{display:none;background:#fdecea;color:#b3261e;border-radius:10px;padding:9px 12px;font-size:13px;margin-top:12px}
+#cidSubmit{width:100%;margin-top:16px;background:#0B1F4A;color:#fff;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:800;cursor:pointer}
+#cidSubmit:hover{background:#16336e}
+#cidModal .cid-consent{font-size:11.5px;color:#5a6a8a;line-height:1.55;margin-top:12px;text-align:center}
+#cidModal .cid-demo{background:#FFF7E0;border:1px dashed #C9A227;border-radius:10px;padding:8px 12px;font-size:12px;text-align:center;margin-top:10px;color:#6b5510}
+#cidClose{position:absolute}
+@media(max-width:640px){#cidBtn .cid-long{display:none}#cidChip .cid-name{max-width:70px}#cidChip .cid-badge{display:none}}
+</style>
+<script>
+(function(){
+"use strict";
+if(window.__chainlyID)return;window.__chainlyID=true;
+var APPS=[["LacakAduan","/lacakaduan/"],["Chainly SuperApp","/chainly-superapp/"],["ChainlyVerify","/chainlyverify/"],["KampusKu","/kampusku/"],["LayananPublik","/layananpublik/"],["Tokoku","/tokoku/"],["Social Feed","/social-feed/"],["SolPump","/solpump/"],["BelajarKu","/belajarku/"]];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function djb2(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
+function hashPw(pw,algo){
+  if(algo==="djb2"||!(window.crypto&&crypto.subtle))return Promise.resolve({hash:djb2(pw),algo:"djb2"});
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode(pw)).then(function(buf){
+    var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+    return{hash:hex,algo:"sha256"};
+  }).catch(function(){return{hash:djb2(pw),algo:"djb2"}});
+}
+function getAccount(){try{return JSON.parse(localStorage.getItem("chainlyid_account"))}catch(e){return null}}
+function getSession(){try{return JSON.parse(localStorage.getItem("chainlyid_session"))}catch(e){return null}}
+function seed(){
+  if(getAccount())return Promise.resolve();
+  return hashPw("chainly-demo").then(function(r){
+    if(!getAccount())localStorage.setItem("chainlyid_account",JSON.stringify({name:"Pengguna Chainly",email:"chainly@chainly.id",passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()}));
+  });
+}
+function setSession(acc){localStorage.setItem("chainlyid_session",JSON.stringify({email:acc.email,name:acc.name,loginAt:new Date().toISOString(),via:"ChainlyID"}));render()}
+var wrap,overlay,mode="login";
+function build(){
+  wrap=document.createElement("span");wrap.id="cidWrap";
+  var host=document.querySelector("header .nav-in")||document.querySelector("header .wrap")||document.querySelector("header")||document.body;
+  host.appendChild(wrap);
+  overlay=document.createElement("div");overlay.id="cidOverlay";
+  overlay.innerHTML='<div id="cidModal" role="dialog" aria-modal="true" aria-label="ChainlyID">'
+    +'<div class="cid-head"><div class="cid-logo">Chainly<span>ID</span></div><div class="cid-sub">Satu akun untuk semua aplikasi Chainly</div></div>'
+    +'<div class="cid-body"><div class="cid-tabs"><button type="button" id="cidTabLogin" class="on">Masuk</button><button type="button" id="cidTabReg">Daftar</button></div>'
+    +'<form id="cidForm"><div id="cidNameRow" style="display:none"><label for="cidName">Nama</label><input id="cidName" autocomplete="name" placeholder="Nama kamu"></div>'
+    +'<label for="cidEmail">Email ChainlyID</label><input id="cidEmail" type="email" autocomplete="username" placeholder="nama@email.com" required>'
+    +'<label for="cidPw">Kata sandi</label><input id="cidPw" type="password" autocomplete="current-password" placeholder="••••••••" required>'
+    +'<div id="cidErr" role="alert"></div><button id="cidSubmit" type="submit">Masuk dengan ChainlyID</button></form>'
+    +'<div class="cid-demo">Akun demo: <b>chainly@chainly.id</b> / <b>chainly-demo</b></div>'
+    +'<p class="cid-consent">Dengan melanjutkan, aplikasi ini menerima profil dasar (nama &amp; email) dari ChainlyID. Sesi yang sama dikenali di semua aplikasi Chainly di zmsg.my.id.</p>'
+    +'</div></div>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal();var m=document.getElementById("cidMenu");if(m)m.classList.remove("open")}});
+  document.getElementById("cidTabLogin").onclick=function(){setMode("login")};
+  document.getElementById("cidTabReg").onclick=function(){setMode("register")};
+  document.getElementById("cidForm").addEventListener("submit",onSubmit);
+  document.addEventListener("click",function(e){var m=document.getElementById("cidMenu");if(m&&!wrap.contains(e.target))m.classList.remove("open")});
+}
+function setMode(m){mode=m;
+  document.getElementById("cidTabLogin").classList.toggle("on",m==="login");
+  document.getElementById("cidTabReg").classList.toggle("on",m==="register");
+  document.getElementById("cidNameRow").style.display=m==="register"?"block":"none";
+  document.getElementById("cidSubmit").textContent=m==="register"?"Buat akun ChainlyID":"Masuk dengan ChainlyID";
+  showErr("");
+}
+function showErr(msg){var e=document.getElementById("cidErr");e.textContent=msg;e.style.display=msg?"block":"none"}
+function openModal(){overlay.classList.add("open");setTimeout(function(){document.getElementById("cidEmail").focus()},50)}
+function closeModal(){overlay.classList.remove("open");showErr("")}
+function onSubmit(ev){
+  ev.preventDefault();
+  var email=document.getElementById("cidEmail").value.trim().toLowerCase();
+  var pw=document.getElementById("cidPw").value;
+  var name=document.getElementById("cidName").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return showErr("Format email tidak valid.");
+  if(pw.length<6)return showErr("Kata sandi minimal 6 karakter.");
+  seed().then(function(){
+    var acc=getAccount();
+    if(mode==="register"){
+      if(!name)return showErr("Nama wajib diisi.");
+      if(acc&&acc.email===email)return showErr("Email ini sudah terdaftar di ChainlyID. Silakan masuk.");
+      return hashPw(pw).then(function(r){
+        var na={name:name,email:email,passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()};
+        localStorage.setItem("chainlyid_account",JSON.stringify(na));
+        closeModal();setSession(na);
+      });
+    }
+    if(!acc||acc.email!==email)return showErr("Akun ChainlyID tidak ditemukan. Daftar dulu, atau pakai akun demo.");
+    return hashPw(pw,acc.hashAlgo).then(function(r){
+      if(r.hash!==acc.passwordHash)return showErr("Kata sandi salah. Coba lagi.");
+      closeModal();setSession(acc);
+    });
+  });
+}
+function render(){
+  if(!wrap)return;
+  var s=getSession();
+  if(!s){
+    wrap.innerHTML='<button type="button" id="cidBtn"><span class="cid-dot"></span><span class="cid-long">Masuk dengan&nbsp;</span>ChainlyID</button>';
+    document.getElementById("cidBtn").onclick=openModal;
+    return;
+  }
+  var initial=(s.name||s.email||"C").trim().charAt(0).toUpperCase();
+  wrap.innerHTML='<button type="button" id="cidChip" aria-haspopup="true"><span class="cid-ava">'+esc(initial)+'</span><span class="cid-name">'+esc(s.name||s.email)+'</span><span class="cid-badge">ChainlyID</span></button>'
+    +'<div id="cidMenu"><div class="cid-mname">'+esc(s.name||"")+'</div><div class="cid-memail">'+esc(s.email)+'</div>'
+    +'<h4>Aplikasi terhubung</h4><div class="cid-apps">'+APPS.map(function(a){return '<a href="'+a[1]+'">'+a[0]+'</a>'}).join("")+'</div>'
+    +'<button type="button" id="cidOut">Keluar dari ChainlyID</button></div>';
+  document.getElementById("cidChip").onclick=function(e){e.stopPropagation();document.getElementById("cidMenu").classList.toggle("open")};
+  document.getElementById("cidOut").onclick=function(){localStorage.removeItem("chainlyid_session");render()};
+}
+function init(){build();seed().then(render);render();
+  window.addEventListener("storage",function(e){if(e.key==="chainlyid_session")render()});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
 </body>
 </html>
