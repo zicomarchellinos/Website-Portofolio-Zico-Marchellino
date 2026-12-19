@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="SolPump — demo live simulasi peluncuran koin meme Solana dengan bonding curve. Tanpa wallet asli, tanpa SOL asli.">
+<meta name="theme-color" content="#0b1f4a">
+<title>SolPump — Demo Simulasi Bonding Curve Solana</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4a'/%3E%3Cpath d='M14 44c10 0 12-24 24-24h12l-6 10H34c-6 0-8 14-14 14z' fill='%2314f195'/%3E%3Cpath d='M14 52h36l-6-8H20z' fill='%239945ff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#0b1f4a; --navy2:#123b7a; --blue:#0a84ff; --bg:#eef2f7; --bg2:#e3ebf5;
+  --card:#fff; --ink:#101828; --muted:#5b6b82; --line:rgba(11,31,74,.11);
+  --green:#14804a; --green-bg:#e6f6ec; --red:#c81e1e; --red-bg:#fdecec;
+  --amber:#9a6200; --amber-bg:#fff3d6;
+  --sol-green:#14f195; --sol-purple:#9945ff;
+  --radius:22px; --shadow:0 10px 30px rgba(11,31,74,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--navy2)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid rgba(10,132,255,.55);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.pos{color:var(--green);font-weight:700} .neg{color:var(--red);font-weight:700}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* Nav */
+header.nav{position:sticky;top:0;z-index:50;background:rgba(238,242,247,.85);
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:10px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:800;font-size:1.1rem;letter-spacing:-.01em}
+.brand .mark{width:36px;height:36px;border-radius:10px;background:var(--navy);display:grid;place-items:center;flex:none}
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--amber-bg);color:var(--amber);
+  font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:3px 9px;border-radius:999px;text-transform:uppercase;white-space:nowrap}
+.badge .pulse{width:7px;height:7px;border-radius:50%;background:#e8890c;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.nav-links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.nav-links a{color:var(--navy);text-decoration:none;font-weight:600;font-size:.92rem;padding:7px 11px;border-radius:999px}
+.nav-links a:hover{background:rgba(11,31,74,.07)}
+.seg{display:flex;background:rgba(11,31,74,.09);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--navy);font-weight:700;font-size:.85rem;
+  padding:5px 13px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 5px rgba(11,31,74,.18)}
+
+/* Banner */
+.banner{background:var(--navy);color:#dbe7fa}
+.banner .wrap{display:flex;gap:12px;align-items:flex-start;padding-top:13px;padding-bottom:13px;font-size:.92rem}
+.banner strong{color:#fff}
+.banner .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#ffb340;margin-top:7px}
+
+/* Hero + wallet */
+.hero{padding:38px 0 6px}
+.hero-grid{display:grid;grid-template-columns:1.2fr .95fr;gap:24px;align-items:stretch}
+.eyebrow{color:var(--navy2);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;margin:0 0 10px}
+h1{font-size:clamp(2rem,4.6vw,3rem);line-height:1.12;letter-spacing:-.025em;color:var(--navy);margin:0 0 14px}
+h1 .grad{background:linear-gradient(92deg,var(--sol-purple),#0a84ff 55%,#0aa86e);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:1.06rem;color:#33465f;margin:0 0 20px;max-width:35em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;
+  background:var(--navy);color:#fff;font-weight:700;text-decoration:none;
+  padding:12px 20px;border-radius:14px;font-size:.98rem;transition:background .15s,transform .1s}
+.btn:hover{background:var(--navy2)} .btn:active{transform:scale(.98)}
+.btn.secondary{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.secondary:hover{background:var(--bg2)}
+.btn.buy{background:#0aa86e}.btn.buy:hover{background:#07875a}
+.btn.sell{background:var(--red)}.btn.sell:hover{background:#a31515}
+.btn.small{padding:8px 14px;font-size:.88rem;border-radius:11px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.wallet-card{background:linear-gradient(150deg,var(--navy) 55%,#173a75);color:#e7eefb;display:flex;flex-direction:column;gap:6px}
+.wallet-card .lbl{font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9db8e4}
+.wallet-bal{font-size:2.35rem;font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1.1}
+.wallet-bal span{font-size:1.05rem;color:var(--sol-green);font-weight:800}
+.wallet-bal #walletBal{font-size:inherit;color:#fff}
+.wallet-rows{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:12px 0 4px}
+.wallet-rows .num{font-weight:800;color:#fff;font-size:1.02rem}
+.wallet-rows .cap{font-size:.78rem;color:#9db8e4;font-weight:600}
+.wallet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.wallet-actions .btn{background:rgba(255,255,255,.13);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.wallet-actions .btn:hover{background:rgba(255,255,255,.22)}
+.wallet-addr{font-size:.8rem;color:#9db8e4;overflow-wrap:break-word}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.stat{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:18px;min-width:0}
+.stat .num{font-size:1.65rem;font-weight:800;color:var(--navy);letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.stat .lbl{color:var(--muted);font-size:.87rem;font-weight:600}
+
+section.block{padding:28px 0 4px}
+.section-head{margin:6px 0 16px}
+.section-head h2{margin:0 0 4px;font-size:1.55rem;letter-spacing:-.02em;color:var(--navy)}
+.section-head p{margin:0;color:var(--muted);max-width:48em}
+
+/* Market layout */
+.market{display:grid;grid-template-columns:1fr 1.08fr;gap:18px;align-items:start}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input[type=search]{flex:1 1 160px;min-width:0}
+input[type=text],input[type=search],input[type=number],select,textarea{
+  width:100%;border:1px solid var(--line);background:var(--bg);
+  border-radius:13px;padding:11px 14px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.2)}
+.toolbar select{width:auto;flex:0 1 auto}
+.coin-list{display:grid;gap:12px}
+.coin-card{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:16px;cursor:pointer;
+  border:2px solid transparent;text-align:left;width:100%;color:inherit}
+.coin-card:hover{border-color:rgba(11,31,74,.18)}
+.coin-card.selected{border-color:var(--navy)}
+.coin-top{display:flex;gap:12px;align-items:center;min-width:0}
+.avatar{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  color:#fff;font-weight:800;font-size:.95rem;letter-spacing:.02em}
+.coin-name{font-weight:800;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
+.coin-ticker{color:var(--muted);font-size:.84rem;font-weight:700}
+.coin-price{margin-left:auto;text-align:right;flex:none}
+.coin-price .p{font-weight:800;color:var(--navy)}
+.coin-price .m{color:var(--muted);font-size:.83rem}
+.coin-desc{color:var(--muted);font-size:.9rem;margin:9px 0 12px;overflow-wrap:anywhere}
+.progress{height:9px;border-radius:999px;background:var(--bg2);overflow:hidden}
+.progress .fill{height:100%;border-radius:999px;min-width:0;
+  background:linear-gradient(90deg,var(--sol-purple),#0a84ff,var(--sol-green));transition:width .45s}
+.progress-meta{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;color:var(--muted);font-weight:600;margin-top:6px;flex-wrap:wrap}
+.tag{display:inline-flex;background:var(--bg2);color:var(--navy2);font-size:.72rem;font-weight:800;
+  letter-spacing:.04em;padding:2px 8px;border-radius:999px;text-transform:uppercase}
+.tag.grad{background:var(--green-bg);color:var(--green)}
+.tag.you{background:#f0e8ff;color:#6d28c9}
+.empty{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:26px;text-align:center;color:var(--muted)}
+
+/* Detail */
+.detail{position:sticky;top:78px}
+.detail-head{display:flex;gap:14px;align-items:center;min-width:0}
+.detail-head .avatar{width:56px;height:56px;border-radius:17px;font-size:1.1rem}
+.detail-head h3{margin:0;font-size:1.35rem;color:var(--navy);letter-spacing:-.01em;overflow-wrap:anywhere}
+.kv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.kv{background:var(--bg);border-radius:14px;padding:12px 14px;min-width:0}
+.kv .cap{font-size:.76rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.kv .val{font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.chart-box{background:var(--bg);border-radius:16px;padding:14px}
+.chart-box h4{margin:0 0 4px;color:var(--navy);font-size:.95rem}
+.chart-box p{margin:0 0 8px;color:var(--muted);font-size:.85rem}
+canvas#curveChart{width:100%;height:230px;display:block;background:#fff;border-radius:12px}
+.grad-box{margin:16px 0}
+.grad-box .progress{height:13px}
+.trade-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(11,31,74,.09);
+  border-radius:14px;padding:4px;margin:18px 0 14px}
+.trade-tabs button{border:0;background:transparent;color:var(--navy);font-weight:800;
+  padding:10px;border-radius:11px;cursor:pointer}
+.trade-tabs button[aria-pressed="true"].tab-buy{background:#0aa86e;color:#fff}
+.trade-tabs button[aria-pressed="true"].tab-sell{background:var(--red);color:#fff}
+label.field{display:block;margin-bottom:13px}
+label.field>span{display:block;font-weight:700;color:var(--navy);font-size:.92rem;margin-bottom:6px}
+label.field>span .opt{color:var(--muted);font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 13px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--navy);font-weight:700;
+  padding:6px 13px;border-radius:999px;cursor:pointer;font-size:.88rem}
+.chip:hover{background:var(--bg2)}
+.quote{background:var(--bg);border-radius:14px;padding:13px 15px;font-size:.92rem;margin-bottom:14px}
+.quote .row{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
+.quote .row span:first-child{color:var(--muted)}
+.quote .row b{color:var(--navy);text-align:right;overflow-wrap:anywhere}
+.error{display:none;background:var(--red-bg);color:var(--red);border-radius:12px;
+  padding:11px 14px;font-size:.92rem;font-weight:600;margin:12px 0}
+.error.show{display:block}
+.success{display:none;background:var(--green-bg);color:var(--green);border-radius:12px;
+  padding:11px 14px;font-size:.92rem;font-weight:600;margin:12px 0}
+.success.show{display:block}
+.trade-btn{width:100%;padding:14px;font-size:1.02rem}
+
+/* Forms / tables */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+textarea{resize:vertical;min-height:84px}
+.hint{color:var(--muted);font-size:.86rem;margin-top:5px}
+.formula{background:var(--navy);color:#dbe7fa;border-radius:16px;padding:18px;font-size:.94rem}
+.formula .mono{color:#fff;font-size:1.02rem;display:block;margin:6px 0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th{text-align:left;color:var(--muted);font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;
+  padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+td .sub{color:var(--muted);font-size:.83rem}
+.holding-coin{display:flex;gap:10px;align-items:center;min-width:150px}
+.holding-coin .avatar{width:36px;height:36px;border-radius:11px;font-size:.8rem}
+
+footer{margin-top:44px;background:var(--navy);color:#b9cbe8;padding:34px 0 40px;font-size:.92rem}
+footer a{color:#fff;font-weight:700}
+footer .cols{display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;align-items:flex-start}
+footer p{max-width:44em;margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:80;
+  background:var(--navy);color:#fff;font-weight:700;padding:13px 20px;border-radius:14px;
+  box-shadow:0 14px 36px rgba(11,31,74,.35);opacity:0;pointer-events:none;transition:.25s;
+  max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:900px){
+  .hero-grid,.market,.grid2{grid-template-columns:1fr}
+  .detail{position:static}
+  .stats{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  .card{padding:19px}
+  .kv-grid{grid-template-columns:1fr 1fr}
+  .wallet-rows{grid-template-columns:1fr 1fr}
+  .coin-price .p{font-size:.92rem}
+  .nav-links a{padding:7px 7px;font-size:.88rem}
+  .hide-sm{display:none}
+  canvas#curveChart{height:205px}
+  th,td{padding:9px 7px}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="SolPump">
+      <span class="mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 64 64"><path d="M10 42c11 0 13-26 26-26h16l-7 11H36c-7 0-9 15-16 15z" fill="#14f195"/><path d="M10 52h42l-7-9H17z" fill="#9945ff"/></svg>
+      </span>SolPump
+    </a>
+    <span class="badge"><span class="pulse"></span><span data-i18n="demoLive">Demo Live</span></span>
+    <nav class="nav-links" aria-label="Links">
+      <a class="hide-sm" href="#market" data-i18n="navMarket">Pasar</a>
+      <a class="hide-sm" href="#create" data-i18n="navCreate">Buat Koin</a>
+      <a class="hide-sm" href="#portfolio" data-i18n="navPortfolio">Portofolio</a>
+      <a href="https://github.com/zicomarchellinos/solpump-solana-coin-creator" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://zmsg.my.id/" target="_blank" rel="noopener" data-i18n="navPortfolioSite">Portofolio Zico</a>
+      <span class="seg" role="group" aria-label="Language / Bahasa">
+        <button type="button" id="langId" aria-pressed="true">ID</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<div class="banner" role="note">
+  <div class="wrap">
+    <span class="dot" aria-hidden="true"></span>
+    <div><strong data-i18n="bannerTitle">SIMULASI — bukan transaksi sungguhan.</strong>
+    <span data-i18n="bannerBody">Demo ini tidak terhubung ke wallet asli, tidak memakai SOL asli, dan tidak mengirim apa pun ke jaringan Solana. Konsepnya meniru bonding curve ala devnet untuk belajar; semua koin, harga, dan saldo di sini fiktif dan hanya tersimpan di browser kamu.</span></div>
+  </div>
+</div>
+
+<main id="top">
+  <div class="wrap hero">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">Solana coin creator · bonding curve</p>
+        <h1><span data-i18n="h1a">Luncurkan koin meme,</span> <span class="grad" data-i18n="h1b">naiki kurvanya.</span></h1>
+        <p class="lede" data-i18n="lede">Buat koin fiktif, beli dan jual di bonding curve constant-product, lalu pantau progresnya menuju target kelulusan (graduation) — persis alur peluncuran koin Solana, tanpa risiko dan tanpa SOL asli.</p>
+        <div class="cta-row">
+          <a class="btn" href="#create" data-i18n="ctaCreate">Buat koin simulasi</a>
+          <a class="btn secondary" href="#market" data-i18n="ctaMarket">Lihat pasar</a>
+          <a class="btn secondary" href="https://github.com/zicomarchellinos/solpump-solana-coin-creator" target="_blank" rel="noopener" data-i18n="ctaRepo">Kode di GitHub</a>
+        </div>
+      </div>
+      <div class="card wallet-card" aria-label="Simulated wallet">
+        <div class="lbl" data-i18n="walletLabel">Wallet simulasi</div>
+        <div class="wallet-bal"><span id="walletBal">50.00</span> <span>SOL</span></div>
+        <div class="wallet-addr mono">SimWallet…7xKz <span data-i18n="walletNote">(alamat fiktif, bukan wallet asli)</span></div>
+        <div class="wallet-rows">
+          <div><div class="num" id="walletUsd">—</div><div class="cap" data-i18n="walletUsdCap">Nilai USD simulasi</div></div>
+          <div><div class="num" id="holdingsVal">—</div><div class="cap" data-i18n="holdingsCap">Nilai kepemilikan</div></div>
+          <div><div class="num" id="totalPnl">—</div><div class="cap" data-i18n="pnlCap">PnL belum terealisasi</div></div>
+        </div>
+        <div class="wallet-actions">
+          <button type="button" class="btn small" id="faucetBtn" data-i18n="faucet">Minta 10 SOL simulasi</button>
+          <button type="button" class="btn small" id="resetBtn" data-i18n="reset">Atur ulang demo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="statCoins">—</div><div class="lbl" data-i18n="statCoins">Koin di pasar simulasi</div></div>
+      <div class="stat"><div class="num" id="statMcap">—</div><div class="lbl" data-i18n="statMcap">Total market cap (SOL simulasi)</div></div>
+      <div class="stat"><div class="num" id="statTrades">—</div><div class="lbl" data-i18n="statTrades">Transaksi kamu</div></div>
+      <div class="stat"><div class="num" id="statGrad">—</div><div class="lbl" data-i18n="statGrad">Koin lulus (graduated)</div></div>
+    </div>
+  </div>
+
+  <section class="block" id="market">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="marketTitle">Pasar koin fiktif</h2>
+        <p data-i18n="marketSub">Delapan koin contoh sudah berjalan di kurvanya masing-masing. Klik koin untuk melihat kurva, membeli, atau menjual dengan saldo simulasi.</p>
+      </div>
+      <div class="market">
+        <div>
+          <div class="toolbar">
+            <input type="search" id="searchInput" data-i18n-ph="searchPh" placeholder="Cari nama atau ticker…">
+            <select id="sortSelect" aria-label="Sort">
+              <option value="mcap" data-i18n="sortMcap">Market cap terbesar</option>
+              <option value="progress" data-i18n="sortProgress">Progres kurva tertinggi</option>
+              <option value="newest" data-i18n="sortNewest">Paling baru</option>
+              <option value="name" data-i18n="sortName">Nama A–Z</option>
+            </select>
+          </div>
+          <div class="coin-list" id="coinList"></div>
+        </div>
+        <div class="card detail" id="detailCard"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="create">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="createTitle">Buat koin baru</h2>
+        <p data-i18n="createSub">Koinmu langsung masuk pasar dengan suplai 1.000.000 token dan kurva baru. Pembelian awal bersifat opsional dan memakai saldo SOL simulasi.</p>
+      </div>
+      <div class="grid2">
+        <form class="card" id="createForm" novalidate>
+          <label class="field"><span data-i18n="fName">Nama koin</span>
+            <input type="text" id="cName" maxlength="40" data-i18n-ph="fNamePh" placeholder="mis. Rendang Rocket">
+          </label>
+          <label class="field"><span data-i18n="fTicker">Ticker</span>
+            <input type="text" id="cTicker" maxlength="10" data-i18n-ph="fTickerPh" placeholder="mis. RENDANG" style="text-transform:uppercase">
+            <div class="hint" data-i18n="fTickerHint">2–10 huruf/angka, harus unik di pasar ini.</div>
+          </label>
+          <label class="field"><span><span data-i18n="fDesc">Deskripsi</span> <span class="opt" data-i18n="optional">(opsional)</span></span>
+            <textarea id="cDesc" maxlength="180" data-i18n-ph="fDescPh" placeholder="Ceritakan koin fiktifmu dalam satu-dua kalimat…"></textarea>
+          </label>
+          <label class="field"><span><span data-i18n="fInitial">Pembelian awal (SOL simulasi)</span> <span class="opt" data-i18n="optional">(opsional)</span></span>
+            <input type="number" id="cInitial" min="0" step="0.1" value="1">
+            <div class="hint" id="initialHint"></div>
+          </label>
+          <div class="error" id="createError" role="alert"></div>
+          <div class="success" id="createSuccess" role="status"></div>
+          <button type="submit" class="btn trade-btn" data-i18n="createBtn">Luncurkan koin simulasi</button>
+        </form>
+        <div class="card">
+          <h3 style="margin:0 0 10px;color:var(--navy)" data-i18n="howTitle">Cara kurva ini bekerja</h3>
+          <p class="muted" style="margin-top:0" data-i18n="howBody1">Setiap koin memakai kurva constant-product dengan cadangan virtual, seperti model peluncuran koin meme di Solana. Harga naik setiap ada pembelian dan turun setiap ada penjualan — tidak ada order book.</p>
+          <div class="formula">
+            <span data-i18n="formulaCap">Rumus kurva</span>
+            <span class="mono">x · y = k</span>
+            <span class="mono">price = SOL<sub>virtual</sub> / token<sub>virtual</sub></span>
+            <span class="small" data-i18n="formulaNote">Awal: 10 SOL virtual × 1.000.000 token virtual. Biaya simulasi 1% per transaksi.</span>
+          </div>
+          <p class="muted" data-i18n="howBody2">Saat market cap menyentuh target 200 SOL simulasi, koin dianggap lulus (graduated) — di platform sungguhan likuiditasnya akan dipindah ke DEX. Di demo ini kurva tetap terbuka supaya kamu bisa terus bereksperimen.</p>
+          <p class="muted" style="margin-bottom:0" data-i18n="howBody3">Price impact menunjukkan seberapa jauh harga rata-rata transaksimu bergeser dari harga spot. Makin besar transaksi dibanding cadangan kurva, makin besar dampaknya.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="portfolio">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="portfolioTitle">Portofolio kamu</h2>
+        <p data-i18n="portfolioSub">Kepemilikan dari pembelian simulasi, dengan harga beli rata-rata dan PnL terhadap harga spot saat ini.</p>
+      </div>
+      <div class="card" id="holdingsCard"></div>
+    </div>
+  </section>
+
+  <section class="block" id="history">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 data-i18n="historyTitle">Riwayat transaksi</h2>
+        <p data-i18n="historySub">Semua aksi simulasi kamu di browser ini, terbaru di atas.</p>
+      </div>
+      <div class="card" id="historyCard"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap cols">
+    <div>
+      <strong style="color:#fff">SolPump</strong> · <span data-i18n="footerBy">Demo oleh Zico Marchellino Sinaga</span>
+      <p data-i18n="footerNote">Halaman ini adalah simulasi edukasi. Bukan nasihat keuangan, bukan penawaran token, dan tidak terhubung ke jaringan Solana mana pun — termasuk devnet. Harga SOL dalam USD memakai asumsi tetap $150 hanya untuk ilustrasi.</p>
+    </div>
+    <div>
+      <div><a href="https://github.com/zicomarchellinos/solpump-solana-coin-creator" target="_blank" rel="noopener" data-i18n="footerRepo">Repo SolPump di GitHub</a></div>
+      <div style="margin-top:8px"><a href="https://zmsg.my.id/" target="_blank" rel="noopener" data-i18n="footerPortfolio">Portofolio Zico — zmsg.my.id</a></div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ SolPump demo — full simulation, no chain, no wallet ============ */
+var STATE_KEY = "solpump-demo-v1";
+var LANG_KEY = "solpump-demo-lang";
+var TOTAL_SUPPLY = 1000000;          // tokens per coin
+var INIT_VSOL = 10;                  // virtual SOL reserve at launch
+var INIT_VTOK = 1000000;             // virtual token reserve at launch
+var K = INIT_VSOL * INIT_VTOK;       // constant product
+var GRAD_MCAP = 200;                 // graduation target, simulated SOL mcap
+var FEE = 0.01;                      // 1% simulated fee
+var SIM_SOL_USD = 150;               // fixed illustrative SOL price
+var START_WALLET = 50;
+
+var I18N = {
+id:{
+  demoLive:"Demo Live", navMarket:"Pasar", navCreate:"Buat Koin", navPortfolio:"Portofolio", navPortfolioSite:"Portofolio Zico",
+  bannerTitle:"SIMULASI — bukan transaksi sungguhan.",
+  bannerBody:"Demo ini tidak terhubung ke wallet asli, tidak memakai SOL asli, dan tidak mengirim apa pun ke jaringan Solana. Konsepnya meniru bonding curve ala devnet untuk belajar; semua koin, harga, dan saldo di sini fiktif dan hanya tersimpan di browser kamu.",
+  eyebrow:"Solana coin creator · bonding curve",
+  h1a:"Luncurkan koin meme,", h1b:"naiki kurvanya.",
+  lede:"Buat koin fiktif, beli dan jual di bonding curve constant-product, lalu pantau progresnya menuju target kelulusan (graduation) — persis alur peluncuran koin Solana, tanpa risiko dan tanpa SOL asli.",
+  ctaCreate:"Buat koin simulasi", ctaMarket:"Lihat pasar", ctaRepo:"Kode di GitHub",
+  walletLabel:"Wallet simulasi", walletNote:"(alamat fiktif, bukan wallet asli)",
+  walletUsdCap:"Nilai USD simulasi", holdingsCap:"Nilai kepemilikan", pnlCap:"PnL belum terealisasi",
+  faucet:"Minta 10 SOL simulasi", reset:"Atur ulang demo",
+  statCoins:"Koin di pasar simulasi", statMcap:"Total market cap (SOL simulasi)",
+  statTrades:"Transaksi kamu", statGrad:"Koin lulus (graduated)",
+  marketTitle:"Pasar koin fiktif",
+  marketSub:"Delapan koin contoh sudah berjalan di kurvanya masing-masing. Klik koin untuk melihat kurva, membeli, atau menjual dengan saldo simulasi.",
+  searchPh:"Cari nama atau ticker…", sortMcap:"Market cap terbesar", sortProgress:"Progres kurva tertinggi",
+  sortNewest:"Paling baru", sortName:"Nama A–Z",
+  createTitle:"Buat koin baru",
+  createSub:"Koinmu langsung masuk pasar dengan suplai 1.000.000 token dan kurva baru. Pembelian awal bersifat opsional dan memakai saldo SOL simulasi.",
+  fName:"Nama koin", fNamePh:"mis. Rendang Rocket", fTicker:"Ticker", fTickerPh:"mis. RENDANG",
+  fTickerHint:"2–10 huruf/angka, harus unik di pasar ini.",
+  fDesc:"Deskripsi", fDescPh:"Ceritakan koin fiktifmu dalam satu-dua kalimat…",
+  fInitial:"Pembelian awal (SOL simulasi)", optional:"(opsional)",
+  createBtn:"Luncurkan koin simulasi",
+  howTitle:"Cara kurva ini bekerja",
+  howBody1:"Setiap koin memakai kurva constant-product dengan cadangan virtual, seperti model peluncuran koin meme di Solana. Harga naik setiap ada pembelian dan turun setiap ada penjualan — tidak ada order book.",
+  formulaCap:"Rumus kurva", formulaNote:"Awal: 10 SOL virtual × 1.000.000 token virtual. Biaya simulasi 1% per transaksi.",
+  howBody2:"Saat market cap menyentuh target 200 SOL simulasi, koin dianggap lulus (graduated) — di platform sungguhan likuiditasnya akan dipindah ke DEX. Di demo ini kurva tetap terbuka supaya kamu bisa terus bereksperimen.",
+  howBody3:"Price impact menunjukkan seberapa jauh harga rata-rata transaksimu bergeser dari harga spot. Makin besar transaksi dibanding cadangan kurva, makin besar dampaknya.",
+  portfolioTitle:"Portofolio kamu",
+  portfolioSub:"Kepemilikan dari pembelian simulasi, dengan harga beli rata-rata dan PnL terhadap harga spot saat ini.",
+  historyTitle:"Riwayat transaksi", historySub:"Semua aksi simulasi kamu di browser ini, terbaru di atas.",
+  footerBy:"Demo oleh Zico Marchellino Sinaga",
+  footerNote:"Halaman ini adalah simulasi edukasi. Bukan nasihat keuangan, bukan penawaran token, dan tidak terhubung ke jaringan Solana mana pun — termasuk devnet. Harga SOL dalam USD memakai asumsi tetap $150 hanya untuk ilustrasi.",
+  footerRepo:"Repo SolPump di GitHub", footerPortfolio:"Portofolio Zico — zmsg.my.id",
+  /* dynamic */
+  perToken:"per token", mcap:"Market cap", curveProgress:"Progres bonding curve",
+  graduated:"Lulus", yourCoin:"Koin kamu", seededCoin:"Contoh fiktif",
+  noCoins:"Tidak ada koin yang cocok dengan pencarianmu.",
+  price:"Harga", supplySold:"Token terjual di kurva", reserves:"Cadangan virtual",
+  chartTitle:"Kurva harga vs suplai terjual",
+  chartSub:"Harga per 1.000 token (SOL simulasi) terhadap token yang sudah terjual dari kurva. Titik menandai posisi koin saat ini; garis putus-putus adalah target kelulusan.",
+  gradTitle:"Progres kelulusan (graduation)", gradOf:"dari target", gradDone:"Sudah lulus — di platform sungguhan likuiditasnya pindah ke DEX.",
+  buy:"Beli", sell:"Jual", amountSol:"Jumlah (SOL simulasi)", amountTokens:"Jumlah token",
+  youOwn:"Kamu punya", balance:"Saldo", slippageTol:"Toleransi slippage",
+  quoteReceive:"Kamu menerima (estimasi)", quoteAvgPrice:"Harga rata-rata eksekusi",
+  quoteImpact:"Price impact (termasuk biaya 1%)", quoteMin:"Minimum diterima (setelah slippage)",
+  quoteNewPrice:"Harga spot setelah transaksi",
+  buyBtn:"Beli dengan SOL simulasi", sellBtn:"Jual token simulasi",
+  enterAmount:"Masukkan jumlah untuk melihat estimasi.",
+  errAmount:"Masukkan jumlah yang lebih dari 0.",
+  errBalance:"Saldo SOL simulasi tidak cukup. Minta tambahan lewat tombol faucet di kartu wallet.",
+  errTokens:"Token yang kamu punya tidak cukup untuk penjualan ini.",
+  errName:"Nama koin wajib diisi (maks. 40 karakter).",
+  errTicker:"Ticker harus 2–10 huruf/angka.",
+  errTickerTaken:"Ticker itu sudah dipakai koin lain di pasar ini.",
+  errInitial:"Pembelian awal tidak boleh negatif dan tidak boleh melebihi saldo simulasi.",
+  createdOk:"Koin simulasi berhasil diluncurkan dan sudah tampil di pasar.",
+  boughtToast:"Pembelian simulasi tercatat.", soldToast:"Penjualan simulasi tercatat.",
+  faucetToast:"10 SOL simulasi ditambahkan ke wallet demo.",
+  resetConfirm:"Atur ulang demo? Semua koin buatanmu, kepemilikan, dan riwayat akan dihapus dari browser ini.",
+  resetToast:"Demo diatur ulang ke kondisi awal.",
+  initialHint:function(bal){return "Saldo kamu sekarang "+bal+" SOL simulasi. Isi 0 untuk meluncurkan tanpa membeli.";},
+  holdingsEmpty:"Belum ada kepemilikan. Beli koin fiktif dari pasar di atas untuk melihat PnL simulasi di sini.",
+  historyEmpty:"Belum ada transaksi. Pembelian, penjualan, dan peluncuran koin simulasi akan tercatat di sini.",
+  thCoin:"Koin", thTokens:"Token", thAvg:"Harga beli rata-rata", thValue:"Nilai saat ini", thPnl:"PnL",
+  thTime:"Waktu", thAction:"Aksi", thAmount:"Jumlah", thPrice:"Harga eksekusi", thImpact:"Impact",
+  actBuy:"Beli", actSell:"Jual", actCreate:"Luncurkan",
+  chartX:"token terjual", chartY:"SOL / 1rb token", chartNow:"sekarang", chartGrad:"target lulus",
+  viewCoin:"Lihat", tokensUnit:"token"
+},
+en:{
+  demoLive:"Live Demo", navMarket:"Market", navCreate:"Create Coin", navPortfolio:"Portfolio", navPortfolioSite:"Zico's Portfolio",
+  bannerTitle:"SIMULATION — not a real transaction.",
+  bannerBody:"This demo is not connected to a real wallet, uses no real SOL, and sends nothing to the Solana network. It mimics a devnet-style bonding curve for learning; every coin, price, and balance here is fictional and stored only in your browser.",
+  eyebrow:"Solana coin creator · bonding curve",
+  h1a:"Launch a meme coin,", h1b:"ride the curve.",
+  lede:"Create a fictional coin, buy and sell on a constant-product bonding curve, and watch it progress toward its graduation target — the Solana coin-launch flow, with no risk and no real SOL.",
+  ctaCreate:"Create a simulated coin", ctaMarket:"View the market", ctaRepo:"Code on GitHub",
+  walletLabel:"Simulated wallet", walletNote:"(fictional address, not a real wallet)",
+  walletUsdCap:"Simulated USD value", holdingsCap:"Holdings value", pnlCap:"Unrealized PnL",
+  faucet:"Request 10 simulated SOL", reset:"Reset demo",
+  statCoins:"Coins in the simulated market", statMcap:"Total market cap (simulated SOL)",
+  statTrades:"Your transactions", statGrad:"Graduated coins",
+  marketTitle:"Fictional coin market",
+  marketSub:"Eight example coins are already trading on their own curves. Click a coin to see its curve and buy or sell with your simulated balance.",
+  searchPh:"Search name or ticker…", sortMcap:"Largest market cap", sortProgress:"Highest curve progress",
+  sortNewest:"Newest first", sortName:"Name A–Z",
+  createTitle:"Create a new coin",
+  createSub:"Your coin enters the market immediately with a 1,000,000-token supply and a fresh curve. The initial buy is optional and uses your simulated SOL balance.",
+  fName:"Coin name", fNamePh:"e.g. Rendang Rocket", fTicker:"Ticker", fTickerPh:"e.g. RENDANG",
+  fTickerHint:"2–10 letters/numbers, must be unique in this market.",
+  fDesc:"Description", fDescPh:"Describe your fictional coin in a sentence or two…",
+  fInitial:"Initial buy (simulated SOL)", optional:"(optional)",
+  createBtn:"Launch simulated coin",
+  howTitle:"How this curve works",
+  howBody1:"Each coin uses a constant-product curve with virtual reserves, like Solana meme-coin launch models. The price rises with every buy and falls with every sell — there is no order book.",
+  formulaCap:"Curve formula", formulaNote:"Starts at 10 virtual SOL × 1,000,000 virtual tokens. Simulated fee: 1% per trade.",
+  howBody2:"When market cap reaches the 200 simulated SOL target, the coin counts as graduated — on a real platform its liquidity would move to a DEX. In this demo the curve stays open so you can keep experimenting.",
+  howBody3:"Price impact shows how far your average execution price moves from the spot price. The bigger the trade relative to the curve reserves, the bigger the impact.",
+  portfolioTitle:"Your portfolio",
+  portfolioSub:"Holdings from simulated buys, with average buy price and PnL against the current spot price.",
+  historyTitle:"Transaction history", historySub:"All your simulated actions in this browser, newest first.",
+  footerBy:"Demo by Zico Marchellino Sinaga",
+  footerNote:"This page is an educational simulation. It is not financial advice, not a token offering, and is not connected to any Solana network — devnet included. The SOL/USD rate uses a fixed $150 assumption for illustration only.",
+  footerRepo:"SolPump repo on GitHub", footerPortfolio:"Zico's portfolio — zmsg.my.id",
+  perToken:"per token", mcap:"Market cap", curveProgress:"Bonding curve progress",
+  graduated:"Graduated", yourCoin:"Your coin", seededCoin:"Fictional example",
+  noCoins:"No coins match your search.",
+  price:"Price", supplySold:"Tokens sold on curve", reserves:"Virtual reserves",
+  chartTitle:"Price vs. sold supply curve",
+  chartSub:"Price per 1,000 tokens (simulated SOL) against tokens sold from the curve. The dot marks the coin's current position; the dashed line is the graduation target.",
+  gradTitle:"Graduation progress", gradOf:"of target", gradDone:"Graduated — on a real platform its liquidity would move to a DEX.",
+  buy:"Buy", sell:"Sell", amountSol:"Amount (simulated SOL)", amountTokens:"Token amount",
+  youOwn:"You own", balance:"Balance", slippageTol:"Slippage tolerance",
+  quoteReceive:"You receive (estimate)", quoteAvgPrice:"Average execution price",
+  quoteImpact:"Price impact (incl. 1% fee)", quoteMin:"Minimum received (after slippage)",
+  quoteNewPrice:"Spot price after trade",
+  buyBtn:"Buy with simulated SOL", sellBtn:"Sell simulated tokens",
+  enterAmount:"Enter an amount to see the estimate.",
+  errAmount:"Enter an amount greater than 0.",
+  errBalance:"Not enough simulated SOL. Top up with the faucet button on the wallet card.",
+  errTokens:"You do not own enough tokens for this sale.",
+  errName:"Coin name is required (max 40 characters).",
+  errTicker:"Ticker must be 2–10 letters/numbers.",
+  errTickerTaken:"That ticker is already used by another coin in this market.",
+  errInitial:"Initial buy cannot be negative or exceed your simulated balance.",
+  createdOk:"Simulated coin launched — it is now live in the market above.",
+  boughtToast:"Simulated buy recorded.", soldToast:"Simulated sell recorded.",
+  faucetToast:"10 simulated SOL added to the demo wallet.",
+  resetConfirm:"Reset the demo? Your created coins, holdings, and history will be deleted from this browser.",
+  resetToast:"Demo reset to its starting state.",
+  initialHint:function(bal){return "Your balance is "+bal+" simulated SOL. Enter 0 to launch without buying.";},
+  holdingsEmpty:"No holdings yet. Buy a fictional coin from the market above to see simulated PnL here.",
+  historyEmpty:"No transactions yet. Simulated buys, sells, and coin launches will be recorded here.",
+  thCoin:"Coin", thTokens:"Tokens", thAvg:"Avg. buy price", thValue:"Current value", thPnl:"PnL",
+  thTime:"Time", thAction:"Action", thAmount:"Amount", thPrice:"Execution price", thImpact:"Impact",
+  actBuy:"Buy", actSell:"Sell", actCreate:"Launch",
+  chartX:"tokens sold", chartY:"SOL / 1k tokens", chartNow:"now", chartGrad:"graduation target",
+  viewCoin:"View", tokensUnit:"tokens"
+}};
+
+var lang = "id";
+try { var savedLang = localStorage.getItem(LANG_KEY); if (savedLang === "en" || savedLang === "id") lang = savedLang; } catch (e) {}
+function t(key){ return I18N[lang][key] || I18N.id[key] || key; }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ---------- Seed data: fictional coins, pre-traded on their curves ---------- */
+function seedCoin(id, name, ticker, hue, seedBuySol, descId, descEn, ageHours){
+  var vSol = INIT_VSOL + seedBuySol;
+  return { id:id, name:name, ticker:ticker, hue:hue, creator:"seed",
+    descId:descId, descEn:descEn, desc:"",
+    vSol:vSol, vTok:K / vSol, createdAt:Date.now() - ageHours * 3600000 };
+}
+function seedState(){
+  var coins = [
+    seedCoin("oren","Kucing Oren","OREN",28,28,
+      "Kucing oren legendaris yang menguasai kompleks. Komunitasnya menolak menjual sebelum jam makan.",
+      "The legendary orange cat that rules the neighbourhood. Its community refuses to sell before feeding time.", 96),
+    seedCoin("bakso","Bakso Rocket","BAKSO",4,20,
+      "Semangkuk bakso menuju bulan, lengkap dengan pangsit sebagai bahan bakar roket.",
+      "A bowl of meatballs headed for the moon, with wontons as rocket fuel.", 72),
+    seedCoin("padang","Nasi Padang Moon","PADANG",140,16,
+      "Rendang, sambal hijau, dan daun singkong dalam satu piring yang tidak pernah kosong.",
+      "Rendang, green chilli, and cassava leaves on one plate that never empties.", 60),
+    seedCoin("angkot","Angkot Turbo","ANGKOT",210,12,
+      "Angkot paling ngebut se-Jabodetabek. Berhenti hanya kalau penumpang teriak cukup keras.",
+      "The fastest minivan in Greater Jakarta. It only stops if passengers shout loud enough.", 48),
+    seedCoin("sambal","Sambal Fire","SAMBAL",0,7,
+      "Level pedasnya tidak masuk akal. Satu sendok cukup untuk membuat grafik ikut berkeringat.",
+      "Unreasonably spicy. One spoonful is enough to make the chart sweat too.", 36),
+    seedCoin("batik","Batik Wave","BATIK",265,5,
+      "Motif mega mendung yang mengalir di blockchain fiktif ini. Warisan budaya, versi meme.",
+      "Mega mendung motifs flowing across this fictional chain. Cultural heritage, meme edition.", 24),
+    seedCoin("durian","Durian King","DURIAN",95,3,
+      "Raja buah yang membelah komunitas: dicintai separuh pasar, dihindari separuhnya lagi.",
+      "The king of fruits dividing the community: loved by half the market, avoided by the rest.", 12),
+    seedCoin("kopi","Kopi Sanger","SANGER",32,0.8,
+      "Kopi susu khas Aceh untuk menemani begadang memantau kurva yang baru lahir ini.",
+      "Acehnese milk coffee to keep you company while watching this newborn curve.", 3)
+  ];
+  return { wallet:START_WALLET, coins:coins, holdings:{}, history:[], selectedId:"oren" };
+}
+
+var state;
+function loadState(){
+  try {
+    var raw = localStorage.getItem(STATE_KEY);
+    if (raw) { var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.coins) && parsed.coins.length) return parsed; }
+  } catch (e) {}
+  return seedState();
+}
+function saveState(){ try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {} }
+state = loadState();
+
+/* ---------- Curve math ---------- */
+function spotPrice(coin){ return coin.vSol / coin.vTok; }
+function marketCap(coin){ return spotPrice(coin) * TOTAL_SUPPLY; }
+function curveProgress(coin){ return Math.min(100, marketCap(coin) / GRAD_MCAP * 100); }
+function tokensSold(coin){ return INIT_VTOK - coin.vTok; }
+function isGraduated(coin){ return marketCap(coin) >= GRAD_MCAP; }
+function quoteBuy(coin, solIn){
+  var net = solIn * (1 - FEE);
+  var newVSol = coin.vSol + net;
+  var newVTok = K / newVSol;
+  var tokensOut = coin.vTok - newVTok;
+  var avg = tokensOut > 0 ? solIn / tokensOut : 0;
+  return { tokensOut:tokensOut, newVSol:newVSol, newVTok:newVTok, avgPrice:avg,
+    impact: spotPrice(coin) > 0 ? (avg / spotPrice(coin) - 1) : 0,
+    newPrice: newVSol / newVTok };
+}
+function quoteSell(coin, tokensIn){
+  var newVTok = coin.vTok + tokensIn;
+  var newVSol = K / newVTok;
+  var gross = coin.vSol - newVSol;
+  var net = gross * (1 - FEE);
+  var avg = tokensIn > 0 ? net / tokensIn : 0;
+  return { solOut:net, gross:gross, newVSol:newVSol, newVTok:newVTok, avgPrice:avg,
+    impact: spotPrice(coin) > 0 ? (1 - avg / spotPrice(coin)) : 0,
+    newPrice: newVSol / newVTok };
+}
+function selectedCoin(){
+  for (var i = 0; i < state.coins.length; i++)
+    if (state.coins[i].id === state.selectedId) return state.coins[i];
+  return state.coins[0];
+}
+function coinDesc(coin){
+  if (coin.creator === "seed") return lang === "en" ? coin.descEn : coin.descId;
+  return coin.desc || "";
+}
+
+/* ---------- Formatting ---------- */
+function fmtSol(n, dp){ return Number(n).toLocaleString(lang === "id" ? "id-ID" : "en-US",
+  { minimumFractionDigits: dp == null ? 2 : dp, maximumFractionDigits: dp == null ? 2 : dp }); }
+function fmtUsd(sol){ return "$" + Math.round(sol * SIM_SOL_USD).toLocaleString(lang === "id" ? "id-ID" : "en-US"); }
+function fmtPrice(p){ /* SOL per token, tiny numbers */
+  if (p >= 0.01) return p.toFixed(5);
+  return p.toFixed(8).replace(/0+$/, "").replace(/\.$/, ".0");
+}
+function fmtTokens(n){
+  if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(2) + "M";
+  if (Math.abs(n) >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+  return n.toFixed(n < 10 ? 2 : 0);
+}
+function fmtPct(n){ return (n >= 0 ? "+" : "") + n.toFixed(1) + "%"; }
+function avatarStyle(coin){
+  return "background:linear-gradient(135deg,hsl(" + coin.hue + ",72%,46%),hsl(" + ((coin.hue + 55) % 360) + ",78%,38%))";
+}
+function initials(coin){ return esc(coin.ticker.slice(0, 2)); }
+
+/* ---------- UI state ---------- */
+var tradeMode = "buy";       // "buy" | "sell"
+var tradeAmount = "1";
+var slippage = 0.01;
+var searchQuery = "";
+var sortMode = "mcap";
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+}
+
+/* ---------- Rendering ---------- */
+function renderWalletAndStats(){
+  var holdingsValue = 0, holdingsCost = 0;
+  state.coins.forEach(function(c){
+    var h = state.holdings[c.id];
+    if (h && h.tokens > 0) { holdingsValue += h.tokens * spotPrice(c); holdingsCost += h.cost; }
+  });
+  document.getElementById("walletBal").textContent = fmtSol(state.wallet);
+  document.getElementById("walletUsd").textContent = fmtUsd(state.wallet);
+  document.getElementById("holdingsVal").textContent = fmtSol(holdingsValue) + " SOL";
+  var pnl = holdingsValue - holdingsCost;
+  var pnlEl = document.getElementById("totalPnl");
+  pnlEl.textContent = (pnl >= 0 ? "+" : "−") + fmtSol(Math.abs(pnl)) + " SOL";
+  pnlEl.style.color = pnl >= 0 ? "#14f195" : "#ff8a8a";
+  document.getElementById("statCoins").textContent = state.coins.length;
+  var totalMcap = state.coins.reduce(function(s, c){ return s + marketCap(c); }, 0);
+  document.getElementById("statMcap").textContent = fmtSol(totalMcap, 1) + " SOL";
+  document.getElementById("statTrades").textContent = state.history.length;
+  document.getElementById("statGrad").textContent =
+    state.coins.filter(isGraduated).length + " / " + state.coins.length;
+  document.getElementById("initialHint").textContent = t("initialHint")(fmtSol(state.wallet));
+}
+
+function renderCoinList(){
+  var list = document.getElementById("coinList");
+  var coins = state.coins.filter(function(c){
+    var q = searchQuery.trim().toLowerCase();
+    return !q || c.name.toLowerCase().indexOf(q) >= 0 || c.ticker.toLowerCase().indexOf(q) >= 0;
+  }).slice();
+  coins.sort(function(a, b){
+    if (sortMode === "progress") return curveProgress(b) - curveProgress(a);
+    if (sortMode === "newest") return b.createdAt - a.createdAt;
+    if (sortMode === "name") return a.name.localeCompare(b.name);
+    return marketCap(b) - marketCap(a);
+  });
+  if (!coins.length) { list.innerHTML = '<div class="empty">' + esc(t("noCoins")) + "</div>"; return; }
+  list.innerHTML = coins.map(function(c){
+    var prog = curveProgress(c);
+    var tags = "";
+    if (isGraduated(c)) tags += ' <span class="tag grad">' + esc(t("graduated")) + "</span>";
+    if (c.creator === "you") tags += ' <span class="tag you">' + esc(t("yourCoin")) + "</span>";
+    return '<button type="button" class="coin-card' + (c.id === state.selectedId ? " selected" : "") +
+      '" data-coin="' + esc(c.id) + '" aria-pressed="' + (c.id === state.selectedId) + '">' +
+      '<span class="coin-top"><span class="avatar" style="' + avatarStyle(c) + '">' + initials(c) + "</span>" +
+      '<span style="min-width:0"><span class="coin-name">' + esc(c.name) + '</span><br>' +
+      '<span class="coin-ticker">$' + esc(c.ticker) + "</span>" + tags + "</span>" +
+      '<span class="coin-price"><span class="p">' + fmtPrice(spotPrice(c)) + ' SOL</span><br>' +
+      '<span class="m">' + esc(t("mcap")) + " " + fmtSol(marketCap(c), 1) + " SOL · " + fmtUsd(marketCap(c)) + "</span></span></span>" +
+      '<span class="coin-desc" style="display:block">' + esc(coinDesc(c)) + "</span>" +
+      '<span class="progress" style="display:block"><span class="fill" style="display:block;width:' + prog.toFixed(1) + '%"></span></span>' +
+      '<span class="progress-meta"><span>' + esc(t("curveProgress")) + '</span><span>' + prog.toFixed(1) + "%</span></span>" +
+      "</button>";
+  }).join("");
+}
+
+function renderDetail(){
+  var c = selectedCoin();
+  if (!c) return;
+  var prog = curveProgress(c);
+  var holding = state.holdings[c.id];
+  var owned = holding ? holding.tokens : 0;
+  var isBuy = tradeMode === "buy";
+  var chips = isBuy
+    ? [0.1, 0.5, 1, 5].map(function(v){
+        return '<button type="button" class="chip" data-chip="' + v + '">' + v + " SOL</button>"; }).join("")
+    : [25, 50, 100].map(function(v){
+        return '<button type="button" class="chip" data-chip-pct="' + v + '">' + v + "%</button>"; }).join("");
+  var tags = '<span class="tag">' + esc(c.creator === "you" ? t("yourCoin") : t("seededCoin")) + "</span>";
+  if (isGraduated(c)) tags += ' <span class="tag grad">' + esc(t("graduated")) + "</span>";
+
+  document.getElementById("detailCard").innerHTML =
+    '<div class="detail-head"><span class="avatar" style="' + avatarStyle(c) + '">' + initials(c) + "</span>" +
+    '<div style="min-width:0"><h3>' + esc(c.name) + ' <span class="muted" style="font-size:1rem">$' + esc(c.ticker) + "</span></h3>" +
+    '<div style="margin-top:4px">' + tags + "</div></div></div>" +
+    '<p class="muted" style="margin:12px 0 0">' + esc(coinDesc(c)) + "</p>" +
+    '<div class="kv-grid">' +
+      '<div class="kv"><div class="cap">' + esc(t("price")) + '</div><div class="val">' + fmtPrice(spotPrice(c)) + ' SOL</div><div class="small muted">' + esc(t("perToken")) + "</div></div>" +
+      '<div class="kv"><div class="cap">' + esc(t("mcap")) + '</div><div class="val">' + fmtSol(marketCap(c), 1) + ' SOL</div><div class="small muted">' + fmtUsd(marketCap(c)) + " " + (lang === "id" ? "simulasi" : "simulated") + "</div></div>" +
+      '<div class="kv"><div class="cap">' + esc(t("supplySold")) + '</div><div class="val">' + fmtTokens(Math.max(0, tokensSold(c))) + '</div><div class="small muted">/ ' + fmtTokens(TOTAL_SUPPLY) + "</div></div>" +
+      '<div class="kv"><div class="cap">' + esc(t("reserves")) + '</div><div class="val">' + fmtSol(c.vSol, 1) + " SOL</div>" +
+        '<div class="small muted">× ' + fmtTokens(c.vTok) + " " + esc(t("tokensUnit")) + "</div></div>" +
+      '<div class="kv"><div class="cap">' + esc(t("youOwn")) + '</div><div class="val">' + fmtTokens(owned) + " $" + esc(c.ticker) + "</div>" +
+        '<div class="small muted">' + fmtSol(owned * spotPrice(c)) + " SOL</div></div>" +
+      '<div class="kv"><div class="cap">' + esc(t("balance")) + '</div><div class="val">' + fmtSol(state.wallet) + ' SOL</div><div class="small muted">' + fmtUsd(state.wallet) + "</div></div>" +
+    "</div>" +
+    '<div class="chart-box"><h4>' + esc(t("chartTitle")) + "</h4><p>" + esc(t("chartSub")) + "</p>" +
+    '<canvas id="curveChart" width="640" height="230" role="img" aria-label="' + esc(t("chartTitle")) + '"></canvas></div>' +
+    '<div class="grad-box"><div class="progress-meta" style="margin:0 0 6px"><span><strong style="color:var(--navy)">' +
+      esc(t("gradTitle")) + "</strong></span><span>" + fmtSol(marketCap(c), 1) + " / " + GRAD_MCAP + " SOL · " + prog.toFixed(1) + "%</span></div>" +
+      '<div class="progress"><div class="fill" style="width:' + prog.toFixed(1) + '%"></div></div>' +
+      (isGraduated(c) ? '<div class="small pos" style="margin-top:6px">' + esc(t("gradDone")) + "</div>" : "") +
+    "</div>" +
+    '<div class="trade-tabs" role="group">' +
+      '<button type="button" class="tab-buy" data-mode="buy" aria-pressed="' + isBuy + '">' + esc(t("buy")) + "</button>" +
+      '<button type="button" class="tab-sell" data-mode="sell" aria-pressed="' + (!isBuy) + '">' + esc(t("sell")) + "</button>" +
+    "</div>" +
+    '<label class="field"><span>' + esc(isBuy ? t("amountSol") : t("amountTokens")) +
+      ' <span class="opt">· ' + esc(isBuy ? t("balance") + " " + fmtSol(state.wallet) + " SOL"
+                                           : t("youOwn") + " " + fmtTokens(owned) + " $" + esc(c.ticker)) + "</span></span>" +
+      '<input type="number" id="tradeAmount" min="0" step="any" value="' + esc(tradeAmount) + '"></label>' +
+    '<div class="chips">' + chips + "</div>" +
+    '<label class="field"><span>' + esc(t("slippageTol")) + "</span>" +
+      '<select id="slippageSelect">' +
+      [0.005, 0.01, 0.05].map(function(v){
+        return '<option value="' + v + '"' + (v === slippage ? " selected" : "") + ">" + (v * 100) + "%</option>";
+      }).join("") + "</select></label>" +
+    '<div class="quote" id="quoteBox"></div>' +
+    '<div class="error" id="tradeError" role="alert"></div>' +
+    '<button type="button" class="btn trade-btn ' + (isBuy ? "buy" : "sell") + '" id="tradeBtn">' +
+      esc(isBuy ? t("buyBtn") : t("sellBtn")) + "</button>";
+
+  drawChart(c);
+  updateQuote();
+}
+
+function currentQuote(){
+  var c = selectedCoin();
+  var amount = parseFloat(tradeAmount);
+  if (!c || !(amount > 0)) return null;
+  return tradeMode === "buy" ? quoteBuy(c, amount) : quoteSell(c, amount);
+}
+function updateQuote(){
+  var box = document.getElementById("quoteBox");
+  if (!box) return;
+  var c = selectedCoin();
+  var amount = parseFloat(tradeAmount);
+  var q = currentQuote();
+  if (!q) { box.innerHTML = '<span class="muted">' + esc(t("enterAmount")) + "</span>"; return; }
+  var receive, minReceive;
+  if (tradeMode === "buy") {
+    receive = fmtTokens(q.tokensOut) + " $" + esc(c.ticker);
+    minReceive = fmtTokens(q.tokensOut * (1 - slippage)) + " $" + esc(c.ticker);
+  } else {
+    receive = fmtSol(q.solOut, 4) + " SOL";
+    minReceive = fmtSol(q.solOut * (1 - slippage), 4) + " SOL";
+  }
+  box.innerHTML =
+    '<div class="row"><span>' + esc(t("quoteReceive")) + "</span><b>" + receive + "</b></div>" +
+    '<div class="row"><span>' + esc(t("quoteAvgPrice")) + "</span><b>" + fmtPrice(q.avgPrice) + " SOL</b></div>" +
+    '<div class="row"><span>' + esc(t("quoteImpact")) + '</span><b class="' + (q.impact > 0.05 ? "neg" : "") + '">' +
+      (q.impact * 100).toFixed(2) + "%</b></div>" +
+    '<div class="row"><span>' + esc(t("quoteMin")) + "</span><b>" + minReceive + "</b></div>" +
+    '<div class="row"><span>' + esc(t("quoteNewPrice")) + "</span><b>" + fmtPrice(q.newPrice) + " SOL</b></div>";
+}
+
+function renderHoldings(){
+  var card = document.getElementById("holdingsCard");
+  var rows = state.coins.filter(function(c){
+    var h = state.holdings[c.id]; return h && h.tokens > 0.000001;
+  });
+  if (!rows.length) { card.innerHTML = '<p class="muted" style="margin:0">' + esc(t("holdingsEmpty")) + "</p>"; return; }
+  card.innerHTML = '<div class="table-scroll"><table><thead><tr>' +
+    "<th>" + esc(t("thCoin")) + "</th><th>" + esc(t("thTokens")) + "</th><th>" + esc(t("thAvg")) +
+    "</th><th>" + esc(t("thValue")) + "</th><th>" + esc(t("thPnl")) + "</th><th></th></tr></thead><tbody>" +
+    rows.map(function(c){
+      var h = state.holdings[c.id];
+      var value = h.tokens * spotPrice(c);
+      var pnl = value - h.cost;
+      var pnlPct = h.cost > 0 ? pnl / h.cost * 100 : 0;
+      var avg = h.tokens > 0 ? h.cost / h.tokens : 0;
+      return "<tr><td><span class=\"holding-coin\"><span class=\"avatar\" style=\"" + avatarStyle(c) + '">' + initials(c) +
+        "</span><span><strong style=\"color:var(--navy)\">" + esc(c.name) + '</strong><br><span class="sub">$' + esc(c.ticker) + "</span></span></span></td>" +
+        "<td>" + fmtTokens(h.tokens) + "</td>" +
+        "<td>" + fmtPrice(avg) + ' SOL<div class="sub">' + esc(t("perToken")) + "</div></td>" +
+        "<td>" + fmtSol(value) + ' SOL<div class="sub">' + fmtUsd(value) + "</div></td>" +
+        '<td class="' + (pnl >= 0 ? "pos" : "neg") + '">' + (pnl >= 0 ? "+" : "−") + fmtSol(Math.abs(pnl)) +
+          ' SOL<div class="sub" style="color:inherit">' + fmtPct(pnlPct) + "</div></td>" +
+        '<td><button type="button" class="btn secondary small" data-view="' + esc(c.id) + '">' + esc(t("viewCoin")) + "</button></td></tr>";
+    }).join("") + "</tbody></table></div>";
+}
+
+function renderHistory(){
+  var card = document.getElementById("historyCard");
+  if (!state.history.length) {
+    card.innerHTML = '<p class="muted" style="margin:0">' + esc(t("historyEmpty")) + "</p>"; return;
+  }
+  var actLabel = { buy:t("actBuy"), sell:t("actSell"), create:t("actCreate") };
+  card.innerHTML = '<div class="table-scroll"><table><thead><tr>' +
+    "<th>" + esc(t("thTime")) + "</th><th>" + esc(t("thAction")) + "</th><th>" + esc(t("thCoin")) +
+    "</th><th>" + esc(t("thAmount")) + "</th><th>" + esc(t("thPrice")) + "</th><th>" + esc(t("thImpact")) +
+    "</th></tr></thead><tbody>" +
+    state.history.slice(0, 30).map(function(h){
+      var when = new Date(h.at).toLocaleString(lang === "id" ? "id-ID" : "en-US",
+        { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+      var amount = h.type === "create"
+        ? (h.sol > 0 ? fmtSol(h.sol) + " SOL → " + fmtTokens(h.tokens) + " $" + esc(h.ticker) : "—")
+        : fmtSol(h.sol, 4) + " SOL ↔ " + fmtTokens(h.tokens) + " $" + esc(h.ticker);
+      var cls = h.type === "sell" ? "neg" : "pos";
+      return "<tr><td style=\"white-space:nowrap\">" + esc(when) + '</td><td class="' + cls + '">' +
+        esc(actLabel[h.type] || h.type) + "</td><td><strong style=\"color:var(--navy)\">$" + esc(h.ticker) +
+        "</strong></td><td>" + amount + "</td><td>" + (h.price ? fmtPrice(h.price) + " SOL" : "—") +
+        "</td><td>" + (h.impact == null ? "—" : (h.impact * 100).toFixed(2) + "%") + "</td></tr>";
+    }).join("") + "</tbody></table></div>";
+}
+
+function renderAll(){
+  renderWalletAndStats();
+  renderCoinList();
+  renderDetail();
+  renderHoldings();
+  renderHistory();
+}
+
+/* ---------- Bonding-curve chart (canvas, price vs sold supply) ---------- */
+function priceAtSold(sold){ var vTok = INIT_VTOK - sold; return K / (vTok * vTok); }
+function drawChart(coin){
+  var canvas = document.getElementById("curveChart");
+  if (!canvas || !canvas.getContext) return;
+  var dpr = window.devicePixelRatio || 1;
+  var cssW = canvas.clientWidth || 640, cssH = canvas.clientHeight || 230;
+  canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+  var ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  var padL = 58, padR = 14, padT = 26, padB = 34;
+  var plotW = cssW - padL - padR, plotH = cssH - padT - padB;
+  var soldNow = Math.max(0, tokensSold(coin));
+  /* graduation point: mcap = GRAD_MCAP -> price = GRAD/TOTAL -> solve sold */
+  var gradPrice = GRAD_MCAP / TOTAL_SUPPLY;
+  var gradSold = INIT_VTOK - Math.sqrt(K / gradPrice);
+  var xMax = Math.min(820000, Math.max(220000, soldNow * 1.55, gradSold * 1.06));
+  var yMax = priceAtSold(xMax) * 1000 * 1.12; /* SOL per 1k tokens */
+  function X(sold){ return padL + sold / xMax * plotW; }
+  function Y(pricePer1k){ return padT + plotH - pricePer1k / yMax * plotH; }
+
+  ctx.font = "11px -apple-system, 'Segoe UI', Roboto, sans-serif";
+  /* grid + y labels */
+  for (var i = 0; i <= 4; i++) {
+    var yVal = yMax * i / 4, y = Y(yVal);
+    ctx.strokeStyle = "rgba(11,31,74,.10)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    ctx.fillStyle = "#5b6b82"; ctx.textAlign = "right";
+    ctx.fillText(yVal.toFixed(yVal < 0.1 ? 3 : 2), padL - 7, y + 4);
+  }
+  /* x labels */
+  ctx.textAlign = "center";
+  for (var j = 0; j <= 4; j++) {
+    var xVal = xMax * j / 4;
+    ctx.fillStyle = "#5b6b82";
+    ctx.fillText(fmtTokens(xVal), X(xVal), padT + plotH + 17);
+  }
+  ctx.fillStyle = "#5b6b82"; ctx.textAlign = "left";
+  ctx.fillText(t("chartY"), 2, 12);
+  ctx.textAlign = "right";
+  ctx.fillText(t("chartX"), padL + plotW, cssH - 3);
+
+  /* graduation dashed line */
+  if (gradSold <= xMax) {
+    ctx.strokeStyle = "rgba(20,128,74,.65)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(gradSold), padT); ctx.lineTo(X(gradSold), padT + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#14804a"; ctx.textAlign = X(gradSold) > padL + plotW - 90 ? "right" : "left";
+    ctx.fillText(t("chartGrad"), X(gradSold) + (ctx.textAlign === "left" ? 5 : -5), padT + 11);
+  }
+
+  /* curve area + line */
+  var steps = 90, pts = [];
+  for (var s = 0; s <= steps; s++) {
+    var sold = xMax * s / steps;
+    pts.push([X(sold), Y(priceAtSold(sold) * 1000)]);
+  }
+  ctx.beginPath();
+  pts.forEach(function(p, idx){ idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); });
+  ctx.lineTo(X(xMax), padT + plotH); ctx.lineTo(padL, padT + plotH); ctx.closePath();
+  var grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+  grad.addColorStop(0, "rgba(153,69,255,.28)"); grad.addColorStop(1, "rgba(20,241,149,.10)");
+  ctx.fillStyle = grad; ctx.fill();
+  ctx.beginPath();
+  pts.forEach(function(p, idx){ idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]); });
+  ctx.strokeStyle = "#6d28c9"; ctx.lineWidth = 2.6; ctx.lineJoin = "round"; ctx.stroke();
+
+  /* current position */
+  var cx = X(Math.min(soldNow, xMax)), cy = Y(spotPrice(coin) * 1000);
+  ctx.strokeStyle = "rgba(11,31,74,.35)"; ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, padT + plotH); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+  ctx.fillStyle = "#0b1f4a"; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = "#14f195"; ctx.stroke();
+  ctx.fillStyle = "#0b1f4a"; ctx.font = "bold 11px -apple-system, 'Segoe UI', Roboto, sans-serif";
+  ctx.textAlign = cx > padL + plotW - 70 ? "right" : "left";
+  ctx.fillText(t("chartNow") + " · " + fmtPrice(spotPrice(coin)) + " SOL",
+    cx + (ctx.textAlign === "left" ? 10 : -10), Math.max(padT + 11, cy - 9));
+}
+
+/* ---------- Trading actions ---------- */
+function recordHistory(entry){ entry.at = Date.now(); state.history.unshift(entry); }
+function applyBuy(coin, solIn){
+  var q = quoteBuy(coin, solIn);
+  coin.vSol = q.newVSol; coin.vTok = q.newVTok;
+  state.wallet -= solIn;
+  var h = state.holdings[coin.id] || { tokens:0, cost:0 };
+  h.tokens += q.tokensOut; h.cost += solIn;
+  state.holdings[coin.id] = h;
+  return q;
+}
+function doTrade(){
+  var coin = selectedCoin();
+  var amount = parseFloat(tradeAmount);
+  var err = document.getElementById("tradeError");
+  function fail(msg){ err.textContent = msg; err.classList.add("show"); }
+  err.classList.remove("show");
+  if (!(amount > 0)) return fail(t("errAmount"));
+  if (tradeMode === "buy") {
+    if (amount > state.wallet) return fail(t("errBalance"));
+    var q = applyBuy(coin, amount);
+    recordHistory({ type:"buy", coinId:coin.id, ticker:coin.ticker,
+      sol:amount, tokens:q.tokensOut, price:q.avgPrice, impact:q.impact });
+    toast(t("boughtToast"));
+  } else {
+    var h = state.holdings[coin.id];
+    var owned = h ? h.tokens : 0;
+    if (amount > owned) return fail(t("errTokens"));
+    var qs = quoteSell(coin, amount);
+    coin.vSol = qs.newVSol; coin.vTok = qs.newVTok;
+    state.wallet += qs.solOut;
+    /* reduce cost basis proportionally so avg buy price of the rest is preserved */
+    var frac = owned > 0 ? amount / owned : 0;
+    h.cost = Math.max(0, h.cost * (1 - frac));
+    h.tokens = Math.max(0, owned - amount);
+    if (h.tokens < 0.000001) { h.tokens = 0; h.cost = 0; }
+    state.holdings[coin.id] = h;
+    recordHistory({ type:"sell", coinId:coin.id, ticker:coin.ticker,
+      sol:qs.solOut, tokens:amount, price:qs.avgPrice, impact:qs.impact });
+    toast(t("soldToast"));
+  }
+  saveState(); renderAll();
+}
+
+/* ---------- Create coin ---------- */
+function doCreate(ev){
+  ev.preventDefault();
+  var name = document.getElementById("cName").value.trim();
+  var ticker = document.getElementById("cTicker").value.trim().toUpperCase();
+  var desc = document.getElementById("cDesc").value.trim();
+  var initial = parseFloat(document.getElementById("cInitial").value || "0");
+  var err = document.getElementById("createError");
+  var ok = document.getElementById("createSuccess");
+  err.classList.remove("show"); ok.classList.remove("show");
+  function fail(msg){ err.textContent = msg; err.classList.add("show"); }
+  if (!name || name.length > 40) return fail(t("errName"));
+  if (!/^[A-Z0-9]{2,10}$/.test(ticker)) return fail(t("errTicker"));
+  if (state.coins.some(function(c){ return c.ticker === ticker; })) return fail(t("errTickerTaken"));
+  if (!(initial >= 0) || initial > state.wallet) return fail(t("errInitial"));
+
+  var hue = 0;
+  for (var i = 0; i < ticker.length; i++) hue = (hue * 31 + ticker.charCodeAt(i)) % 360;
+  var coin = { id:"coin-" + Date.now().toString(36), name:name, ticker:ticker, hue:hue,
+    creator:"you", desc:desc, descId:"", descEn:"",
+    vSol:INIT_VSOL, vTok:INIT_VTOK, createdAt:Date.now() };
+  state.coins.unshift(coin);
+  state.selectedId = coin.id;
+  var bought = null;
+  if (initial > 0) bought = applyBuy(coin, initial);
+  recordHistory({ type:"create", coinId:coin.id, ticker:ticker,
+    sol:initial, tokens:bought ? bought.tokensOut : 0,
+    price:bought ? bought.avgPrice : spotPrice(coin),
+    impact:bought ? bought.impact : null });
+  saveState(); renderAll();
+  document.getElementById("cName").value = "";
+  document.getElementById("cTicker").value = "";
+  document.getElementById("cDesc").value = "";
+  ok.textContent = t("createdOk"); ok.classList.add("show");
+  toast(t("createdOk"));
+  document.getElementById("market").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+/* ---------- Language ---------- */
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var v = t(el.getAttribute("data-i18n"));
+    if (typeof v === "string") el.textContent = v;
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+  });
+  document.getElementById("langId").setAttribute("aria-pressed", lang === "id");
+  document.getElementById("langEn").setAttribute("aria-pressed", lang === "en");
+  document.title = lang === "en"
+    ? "SolPump — Solana Bonding Curve Simulation Demo"
+    : "SolPump — Demo Simulasi Bonding Curve Solana";
+  renderAll();
+}
+function setLang(next){
+  lang = next;
+  try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+  applyLang();
+}
+
+/* ---------- Events ---------- */
+document.getElementById("langId").addEventListener("click", function(){ setLang("id"); });
+document.getElementById("langEn").addEventListener("click", function(){ setLang("en"); });
+document.getElementById("faucetBtn").addEventListener("click", function(){
+  state.wallet += 10; saveState(); renderAll(); toast(t("faucetToast"));
+});
+document.getElementById("resetBtn").addEventListener("click", function(){
+  if (!window.confirm(t("resetConfirm"))) return;
+  state = seedState(); tradeMode = "buy"; tradeAmount = "1";
+  saveState(); renderAll(); toast(t("resetToast"));
+});
+document.getElementById("searchInput").addEventListener("input", function(e){
+  searchQuery = e.target.value; renderCoinList();
+});
+document.getElementById("sortSelect").addEventListener("change", function(e){
+  sortMode = e.target.value; renderCoinList();
+});
+document.getElementById("createForm").addEventListener("submit", doCreate);
+
+document.getElementById("coinList").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-coin]");
+  if (!btn) return;
+  state.selectedId = btn.getAttribute("data-coin");
+  saveState(); renderCoinList(); renderDetail();
+  if (window.innerWidth <= 900)
+    document.getElementById("detailCard").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+document.getElementById("holdingsCard").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-view]");
+  if (!btn) return;
+  state.selectedId = btn.getAttribute("data-view");
+  saveState(); renderCoinList(); renderDetail();
+  document.getElementById("market").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+document.getElementById("detailCard").addEventListener("click", function(e){
+  var modeBtn = e.target.closest("[data-mode]");
+  if (modeBtn) {
+    tradeMode = modeBtn.getAttribute("data-mode");
+    tradeAmount = tradeMode === "buy" ? "1" : "";
+    renderDetail(); return;
+  }
+  var chip = e.target.closest("[data-chip]");
+  if (chip) { tradeAmount = chip.getAttribute("data-chip"); renderDetail(); return; }
+  var chipPct = e.target.closest("[data-chip-pct]");
+  if (chipPct) {
+    var coin = selectedCoin();
+    var h = state.holdings[coin.id];
+    var owned = h ? h.tokens : 0;
+    tradeAmount = String(Math.floor(owned * Number(chipPct.getAttribute("data-chip-pct")) / 100 * 100) / 100);
+    renderDetail(); return;
+  }
+  if (e.target.closest("#tradeBtn")) doTrade();
+});
+document.getElementById("detailCard").addEventListener("input", function(e){
+  if (e.target.id === "tradeAmount") { tradeAmount = e.target.value; updateQuote(); }
+});
+document.getElementById("detailCard").addEventListener("change", function(e){
+  if (e.target.id === "slippageSelect") { slippage = parseFloat(e.target.value); updateQuote(); }
+});
+var resizeTimer = null;
+window.addEventListener("resize", function(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(function(){ drawChart(selectedCoin()); }, 160);
+});
+
+applyLang();
+</script>
+</body>
+</html>
