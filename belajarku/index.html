@@ -404,12 +404,38 @@ footer a{color:#ffd9ad}
 .q-head b{color:#1d2125}
 .detail-hero .rating-line span b{color:#fff}
 @media(max-width:1180px){.moodle-shell{grid-template-columns:228px minmax(0,1fr)}.blocks{display:none}}
+/* Sidebar hide/unhide */
+.moodle-shell{transition:grid-template-columns .3s ease}
+.drawer{transition:opacity .25s ease,transform .3s ease}
+body.sidebar-hidden .moodle-shell{grid-template-columns:0 minmax(0,1fr) 292px;gap:0 18px}
+@media(max-width:1180px){body.sidebar-hidden .moodle-shell{grid-template-columns:0 minmax(0,1fr)}}
+body.sidebar-hidden .drawer{opacity:0;transform:translateX(-16px);pointer-events:none;visibility:hidden}
+.drawer-backdrop{display:none}
+#sidebarToggle{width:42px;height:42px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  color:var(--navy);font-size:1.15rem;cursor:pointer;flex:none;display:grid;place-items:center}
+#sidebarToggle:hover{background:var(--blue-bg);color:var(--blue)}
+#sidebarToggle:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.avatar{overflow:hidden;padding:0}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.sso-badge{display:inline-flex;align-items:center;gap:6px;background:#0B1F4A;color:#F5B301;
+  border:1px solid #C9A227;border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:800}
+.profile-head{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.profile-ava{width:88px;height:88px;border-radius:50%;background:var(--blue);color:#fff;
+  display:grid;place-items:center;font-size:2rem;font-weight:800;overflow:hidden;flex:none}
+.profile-ava img{width:100%;height:100%;object-fit:cover}
 @media(max-width:820px){
   .moodle-shell{grid-template-columns:minmax(0,1fr);padding:0 12px}
-  .drawer{position:static;padding-top:12px}
-  .drawer-card .dlinks{display:flex;overflow-x:auto}
-  .drawer a,.drawer button.dlink{width:auto;white-space:nowrap}
-  .drawer .sub{display:none}
+  body.sidebar-hidden .moodle-shell{grid-template-columns:minmax(0,1fr)}
+  .drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);z-index:200;padding:16px 12px;
+    overflow-y:auto;background:#f8f9fa;box-shadow:8px 0 32px rgba(11,31,74,.25);
+    transform:translateX(0);opacity:1;visibility:visible;pointer-events:auto}
+  body.sidebar-hidden .drawer{transform:translateX(-105%);opacity:1;visibility:hidden}
+  .drawer-backdrop{display:block;position:fixed;inset:0;background:rgba(11,31,74,.5);z-index:190;
+    opacity:1;transition:opacity .25s ease}
+  body.sidebar-hidden .drawer-backdrop{opacity:0;pointer-events:none}
+  .drawer-card .dlinks{display:block;overflow:visible}
+  .drawer a,.drawer button.dlink{width:100%;white-space:normal}
+  .drawer .sub{display:block}
 }
 
 </style>
@@ -426,6 +452,7 @@ footer a{color:#ffd9ad}
 
 <header class="nav">
   <div class="wrap nav-in">
+    <button id="sidebarToggle" type="button" aria-expanded="true" aria-controls="drawer" aria-label="Sembunyikan sidebar" title="Sembunyikan sidebar">☰</button>
     <button class="brand" id="brandBtn" type="button" aria-label="BelajarKu">
       <span class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 64 64"><path d="M32 10 58 22 32 34 6 22Z" fill="#F5B301"/><path d="M18 29v11c0 4.5 6.3 8 14 8s14-3.5 14-8V29L32 36Z" fill="#fff"/><path d="M53 24v13" stroke="#C4B5FD" stroke-width="4" stroke-linecap="round"/></svg></span>
       <span>Belajar<em>Ku</em></span>
@@ -443,11 +470,13 @@ footer a{color:#ffd9ad}
       <button type="button" data-lang="id">ID</button>
       <button type="button" data-lang="en">EN</button>
     </div>
-    <button class="avatar" id="avatarEl" type="button" aria-label="Menu pengguna" title="Alya Pratama">A</button>
+    <span id="navUserName" style="font-weight:700;color:var(--navy);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+    <button class="avatar" id="avatarEl" type="button" aria-label="Profil pengguna" title="Profil">A</button>
   </div>
   <div class="catbar"><div class="wrap" id="catBar"></div></div>
 </header>
 
+<div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
 <div class="moodle-shell">
 <aside class="drawer" id="drawer" aria-label="Navigasi"></aside>
 <main id="app"></main>
@@ -726,7 +755,7 @@ id:{banner:"<strong>Mode Demo.</strong> Semua kursus, mentor, dan siswa fiktif. 
     connectedApps:"Aplikasi terhubung",revoke:"Putuskan Koneksi",revoked:"Koneksi ChainlyID diputuskan.",
     emailLoginHint:"Demo email: alya@belajarku.id / belajar-demo",
     emailLoginOk:"Berhasil masuk dengan email (simulasi).",
-    profileSecurity:"Profil & Keamanan",ssoSimNote:"SSO ChainlyID ini simulasi demo di browser — tidak ada server ChainlyID sungguhan dan kata sandi demo tidak dikirim ke mana pun."},
+    profileSecurity:"Profil & Keamanan",navProfile:"Profil",profileTitle:"Profil Saya",profileSub:"Identitas akun BelajarKu kamu.",fullName:"Nama lengkap",emailAddr:"Alamat email",saveProfile:"Simpan Profil",profileSaved:"Profil tersimpan.",ssoBadge:"Terhubung via ChainlyID",managedByChainly:"Dikelola di ChainlyID",managedNote:"Nama, email, dan foto profil dikelola di portal ChainlyID dan otomatis berlaku di BelajarKu.",openChainlyPortal:"Buka Portal ChainlyID ↗",pointsHolder:"Pemilik akun poin",hideSidebar:"Sembunyikan sidebar",showSidebar:"Tampilkan sidebar",ssoSimNote:"SSO ChainlyID ini simulasi demo di browser — tidak ada server ChainlyID sungguhan dan kata sandi demo tidak dikirim ke mana pun."},
 en:{banner:"<strong>Demo Mode.</strong> All courses, mentors, and students are fictional. Data is stored only in this browser (localStorage), with no real payments.",
  reset:"Reset Demo",demo:"Demo",searchPh:"Search courses, mentors, topics…",
  navHome:"Home",navMy:"My Courses",navDash:"Dashboard",navCert:"Certificates",navVerify:"Verify",
@@ -839,7 +868,7 @@ en:{banner:"<strong>Demo Mode.</strong> All courses, mentors, and students are f
     connectedApps:"Connected apps",revoke:"Revoke Connection",revoked:"ChainlyID connection revoked.",
     emailLoginHint:"Demo email: alya@belajarku.id / belajar-demo",
     emailLoginOk:"Logged in with email (simulated).",
-    profileSecurity:"Profile & Security",ssoSimNote:"This ChainlyID SSO is a demo simulation in your browser — there is no real ChainlyID server and the demo password is never sent anywhere."}
+    profileSecurity:"Profile & Security",navProfile:"Profile",profileTitle:"My Profile",profileSub:"Your BelajarKu account identity.",fullName:"Full name",emailAddr:"Email address",saveProfile:"Save Profile",profileSaved:"Profile saved.",ssoBadge:"Connected via ChainlyID",managedByChainly:"Managed in ChainlyID",managedNote:"Your name, email, and profile photo are managed in the ChainlyID portal and apply automatically in BelajarKu.",openChainlyPortal:"Open ChainlyID Portal ↗",pointsHolder:"Points account holder",hideSidebar:"Hide sidebar",showSidebar:"Show sidebar",ssoSimNote:"This ChainlyID SSO is a demo simulation in your browser — there is no real ChainlyID server and the demo password is never sent anywhere."}
 };
 
 function seedState(){
@@ -869,7 +898,7 @@ function seedState(){
     redemptions:[],
     security:{pinHash:null,pinSalt:null,totpSecret:null,totpEnabled:false,pinAttempts:0,lockedUntil:0},
     activityLog:[{icon:"🎁",text:"Bonus awal demo 1.500 poin",time:"2026-12-15"}],
-    chainly:null, chainlyUsers:{},
+    chainly:null, chainlyUsers:{}, profile:{name:"Alya Pratama",email:"demo@belajarku.id"},
     moderation:{}
   };
 }
@@ -885,6 +914,32 @@ if(S.chainly===undefined){ S.chainly=null; S.chainlyUsers={}; }
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
 function t(k){ return (I18N[S.lang] && I18N[S.lang][k]) || I18N.id[k] || k; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+/* Identitas aktif: ChainlyID SSO bila sesi ada, selain itu akun demo. */
+function chainlyIdentity(){
+  try{
+    var sess=JSON.parse(localStorage.getItem("chainlyid_session")||"null");
+    if(!sess||!sess.email) return null;
+    var rev=JSON.parse(localStorage.getItem("chainlyid_revoked")||"[]");
+    if(Array.isArray(rev)&&rev.some(function(r){return r==="belajarku"||r==="/belajarku/"||(r&&r.app==="belajarku");})) return null;
+    var acc=JSON.parse(localStorage.getItem("chainlyid_account")||"null");
+    var prof=JSON.parse(localStorage.getItem("chainlyid_profile")||"null");
+    var photo=null;
+    if(prof&&prof.photoDataUrl&&Array.isArray(prof.appliedApps)&&
+       prof.appliedApps.some(function(a){return a==="/belajarku/"||a==="belajarku";})) photo=prof.photoDataUrl;
+    return {sso:true,name:sess.name||(acc&&acc.name)||sess.email.split("@")[0],
+      email:sess.email,photo:photo};
+  }catch(e){ return null; }
+}
+function identity(){
+  var c=chainlyIdentity(); if(c) return c;
+  var p=S.profile||{};
+  return {sso:false,name:p.name||"Alya Pratama",email:p.email||"demo@belajarku.id",photo:null};
+}
+function identityAvatarHtml(size){
+  var idn=identity(), st='width:'+size+'px;height:'+size+'px';
+  return idn.photo?'<img src="'+esc(idn.photo)+'" alt="" style="'+st+';border-radius:50%;object-fit:cover;vertical-align:middle">'
+    :'<span style="display:inline-flex;'+st+';border-radius:50%;background:var(--blue);color:#fff;align-items:center;justify-content:center;font-weight:800;vertical-align:middle">'+esc(idn.name.trim().charAt(0).toUpperCase())+'</span>';
+}
 function rp(n){ return n===0 ? t("free") : "Rp" + n.toLocaleString("id-ID"); }
 function courses(){ return SEED_COURSES.concat(S.customCourses||[]); }
 function courseById(id){ var c=courses(); for(var i=0;i<c.length;i++) if(c[i].id===id) return c[i]; return null; }
@@ -909,7 +964,7 @@ function maybeIssueCert(id){
   if(progressOf(id)===100 && allQuizPassed(id)){
     var scores=Object.keys(e.quiz).map(function(k){return e.quiz[k];});
     var avg=scores.length?Math.round(scores.reduce(function(a,b){return a+b;},0)/scores.length):100;
-    e.cert={code:certCode(),date:new Date().toISOString().slice(0,10),name:"Alya Pratama",score:avg};
+    e.cert={code:certCode(),date:new Date().toISOString().slice(0,10),name:identity().name,score:avg};
     S.xp+=300;
     if(!S.awardedCourses[id]){ S.awardedCourses[id]=true; S.points+=500;
       S.pointsLedger.unshift({type:"earn",amount:500,
@@ -944,7 +999,7 @@ function openCertModal(id){
       +'.cert{background:#fffdf5;border:6px double #0f6cbf;border-radius:12px;padding:48px 56px;text-align:center;max-width:720px}'
       +'h1{color:#0a4d8c}.code{background:#0f6cbf;color:#fff;padding:8px 20px;border-radius:4px;font-weight:bold;letter-spacing:.08em}</style></head>'
       +'<body><div class="cert"><p>BelajarKu — Platform Kursus Online</p><h1>Sertifikat Penyelesaian</h1>'
-      +'<p>Diberikan kepada</p><h2>'+esc(e.cert.name)+'</h2><p>atas penyelesaian kursus</p><h3>'+esc(c.title)+'</h3>'
+      +'<p>Diberikan kepada</p><h2>'+esc(identity().sso?identity().name:e.cert.name)+'</h2><p>atas penyelesaian kursus</p><h3>'+esc(c.title)+'</h3>'
       +'<p>Nilai akhir: <b>'+(e.cert.score||100)+'/100</b> · Tanggal: '+esc(e.cert.date)+' · Mentor: '+esc(c.mentor)+'</p>'
       +'<p><span class="code">'+esc(e.cert.code)+'</span></p>'
       +'<p>Verifikasi kode ini di BelajarKu menu Verifikasi.</p></div></body></html>';
@@ -970,7 +1025,17 @@ function renderChrome(){
   document.getElementById("demoBadge").textContent = t("demo");
   document.getElementById("searchInput").placeholder = t("searchPh");
   document.getElementById("footerText").textContent = t("footer");
-  document.getElementById("avatarEl").textContent = S.role==="mentor"?"R":S.role==="admin"?"AD":"A";
+  var idn=identity(), av=document.getElementById("avatarEl");
+  if(S.role==="student"){
+    av.innerHTML=idn.photo?'<img src="'+esc(idn.photo)+'" alt="">':esc(idn.name.trim().charAt(0).toUpperCase());
+    av.title=idn.name+(idn.sso?" · ChainlyID":"");
+    document.getElementById("navUserName").textContent=idn.name;
+  }else{
+    av.textContent=S.role==="mentor"?"R":"AD";
+    av.title=S.role==="mentor"?"Rani Prameswari":"Admin BelajarKu";
+    document.getElementById("navUserName").textContent="";
+  }
+  syncSidebarToggle();
   var nav = S.role==="student"
     ? [["home",t("navHome")],["my",t("navMy")],["dash",t("navDash")],["points",t("navPoints")],["certs",t("navCert")],["login",t("navLogin")],["verify",t("navVerify")]]
     : S.role==="mentor" ? [["mentor",t("navDash")],["home",t("catalogTitle")],["verify",t("navVerify")]]
@@ -1013,6 +1078,7 @@ function renderDrawer(){
     + link("home","🏠",t("siteHome"))
     + '<button type="button" class="dlink" data-drawer-action="calendar"><span aria-hidden="true">📅</span>'+t("calendar")+'</button>'
     + '<button type="button" class="dlink" data-drawer-action="files"><span aria-hidden="true">🗂️</span>'+t("privateFiles")+'</button>'
+    + link("profile","👤",t("navProfile"))
     + link("login","🔑",t("navLogin"))
     + link("points","⭐",t("navPoints"))
     + link("certs","🎓",t("navCert"))
@@ -1027,9 +1093,9 @@ function renderDrawer(){
       : '<div style="padding:4px 16px 12px" class="small muted">—</div>')
     +'</div></div>';
   el.querySelectorAll("[data-drawer]").forEach(function(b){
-    b.onclick=function(){ go(b.getAttribute("data-drawer")); }; });
+    b.onclick=function(){ closeSidebarMobile(); go(b.getAttribute("data-drawer")); }; });
   el.querySelectorAll("[data-drawer-course]").forEach(function(b){
-    b.onclick=function(){ go("detail", b.getAttribute("data-drawer-course")); }; });
+    b.onclick=function(){ closeSidebarMobile(); go("detail", b.getAttribute("data-drawer-course")); }; });
   el.querySelectorAll("[data-drawer-action]").forEach(function(b){
     b.onclick=function(){ toast(t(b.getAttribute("data-drawer-action")==="calendar"?"calToast":"filesToast")); }; });
 }
@@ -1042,7 +1108,7 @@ function renderBlocks(){
     cells+='<td class="'+cls+'">'+d+"</td>";
     if((first+d)%7===0) cells+="</tr><tr>";
   }
-  var online=["Alya Pratama","Bagus Setiawan","Citra Lestari","Rani Prameswari (Mentor)"];
+  var online=[identity().name,"Bagus Setiawan","Citra Lestari","Rani Prameswari (Mentor)"];
   el.innerHTML=
     '<div class="block-card"><h3>📅 '+t("calendar")+' — '+(S.lang==="id"?"Desember 2026":"December 2026")+'</h3><div class="body">'
     +'<table class="mini-cal"><tr>'+days.map(function(d){return "<th>"+d+"</th>";}).join("")+"</tr><tr>"+cells+"</tr></table></div></div>"
@@ -1063,7 +1129,7 @@ document.getElementById("brandBtn").onclick=function(){ go(S.role==="mentor"?"me
 document.getElementById("wishBtn").onclick=function(){ go("wishlist"); };
 document.getElementById("bellBtn").onclick=function(){ go("notif"); };
 document.getElementById("msgBtn").onclick=function(){ toast(t("msgToast")); go("notif"); };
-document.getElementById("avatarEl").onclick=function(){ go(S.role==="mentor"?"mentor":S.role==="admin"?"admin":"dash"); };
+document.getElementById("avatarEl").onclick=function(){ go(S.role==="mentor"?"mentor":S.role==="admin"?"admin":"profile"); };
 document.getElementById("resetBtn").onclick=function(){
   var lang=S.lang; S=seedState(); S.lang=lang; save();
   filter={cat:"all",price:"all",level:"all",sort:"pop",q:""};
@@ -1305,7 +1371,7 @@ function viewDetail(c){
     + DEMO_STUDENTS.map(function(st,i){
         var prog=[88,64,45,100,30][i];
         return '<tr><td>'+esc(st.name)+'</td><td>'+t("roleStudent")+'</td><td>'+prog+'%</td></tr>'; }).join("")
-    +(e?'<tr><td><b>Alya Pratama ('+t("you")+')</b></td><td>'+t("roleStudent")+'</td><td>'+progressOf(c.id)+'%</td></tr>':"")
+    +(e?'<tr><td><b>'+esc(identity().name)+' ('+t("you")+')</b></td><td>'+t("roleStudent")+'</td><td>'+progressOf(c.id)+'%</td></tr>':"")
     +'</table></div></div>'
     +(e?'<div class="card panel"><h2>📊 '+t("gradebook")+'</h2><div class="table-wrap"><table>'
       +'<tr><th>'+t("actQuiz")+'</th><th>'+t("scoreLine")+'</th><th>Status</th></tr>'
@@ -1390,7 +1456,7 @@ function bindDetail(app,c){
     var txt=document.getElementById("revText").value.trim();
     if(!txt){ toast(t("taskNeed")); return; }
     if(!S.reviews[c.id]) S.reviews[c.id]=[];
-    S.reviews[c.id].unshift({name:"Alya Pratama",rating:+document.getElementById("revRating").value,text:txt,status:"pending"});
+    S.reviews[c.id].unshift({name:identity().name,rating:+document.getElementById("revRating").value,text:txt,status:"pending"});
     notify("⭐","Ulasanmu untuk "+c.title+" terkirim dan menunggu moderasi.",
                  "Your review for "+c.title+" was sent and is pending moderation.");
     save(); toast(t("reviewThanks")); render(true); };
@@ -1632,9 +1698,9 @@ function viewDash(){
   var ids=Object.keys(S.enrollments);
   var doneLessons=ids.reduce(function(a,id){return a+S.enrollments[id].done.length;},0);
   var certs=ids.filter(function(id){return S.enrollments[id].cert;}).length;
-  var board=DEMO_STUDENTS.concat([{name:"Alya Pratama",xp:S.xp,streak:S.streak,me:true}])
+  var board=DEMO_STUDENTS.concat([{name:identity().name,xp:S.xp,streak:S.streak,me:true}])
     .sort(function(a,b){return b.xp-a.xp;});
-  return pageHead(t("greeting")+" · "+t("dashTitle"),t("dashSub"))
+  return pageHead((S.lang==="id"?"Halo, ":"Hi, ")+esc(identity().name.split(" ")[0])+" 👋 · "+t("dashTitle"),t("dashSub")+(identity().sso?' <span class="sso-badge">🔗 '+t("ssoBadge")+'</span>':""))
     +'<div class="stat-grid">'
     +'<div class="card stat"><div class="k">🎒 '+t("dEnrolled")+'</div><div class="v">'+ids.length+'</div><div class="s">'+t("catalogTitle")+': '+courses().length+'</div></div>'
     +'<div class="card stat"><div class="k">✅ '+t("dDone")+'</div><div class="v">'+doneLessons+'</div><div class="s">+50 XP / lesson</div></div>'
@@ -1642,7 +1708,7 @@ function viewDash(){
     +'<div class="card stat"><div class="k">🔥 '+t("dStreak")+'</div><div class="v">'+S.streak+'</div><div class="s">'+t("dStreakS")+'</div></div>'
     +'<div class="card stat"><div class="k">🎓 '+t("dCert")+'</div><div class="v">'+certs+'</div><div class="s">BK-2026-XXXXXX</div></div>'
     +'<div class="card stat"><div class="k">⭐ '+t("pointsBalance")+'</div><div class="v">'+S.points.toLocaleString("id-ID")+'</div>'
-    +'<div class="s">'+(S.chainly?'🔗 ChainlyID: '+esc(S.chainly.email):t("notLinked"))+'</div></div>'
+    +'<div class="s">'+(identity().sso?'🔗 ChainlyID: '+esc(identity().email):t("notLinked"))+'</div></div>'
     +'</div><div class="dash-grid"><div>'
     +'<div class="card panel"><h2>▶ '+t("continueTitle")+'</h2>'
     + ids.map(function(id){ var c=courseById(id), n=nextLesson(id);
@@ -1736,6 +1802,10 @@ var redeemState={wallet:"GoPay",denom:10000,result:null,error:""};
 function viewPoints(){
   var sec=S.security, secret=ensureTotpSecret();
   var html=pageHead("⭐ "+t("pointsTitle"),t("pointsSub"))
+    +'<div class="card panel" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">'+identityAvatarHtml(44)
+    +'<div style="flex:1;min-width:180px"><div class="small muted">'+t("pointsHolder")+'</div><b>'+esc(identity().name)+'</b>'
+    +'<div class="small muted">'+esc(identity().email)+'</div></div>'
+    +(identity().sso?'<span class="sso-badge">🔗 '+t("ssoBadge")+'</span>':"")+'</div>'
     +'<div class="stat-grid">'
     +'<div class="card stat"><div class="k">⭐ '+t("pointsBalance")+'</div>'
     +'<div class="v" id="pointsBalance">'+S.points.toLocaleString("id-ID")+'</div>'
@@ -1801,8 +1871,8 @@ function viewPoints(){
     +'</div><p class="small muted" style="margin-top:10px">'+t("totpSetup")+'<br><code>'+esc(secret)+'</code><br>'
     +'🧪 '+t("totpHelper")+': <b id="totpHelper2" style="letter-spacing:.15em">······</b></p>'
     +'<h3 style="margin-top:20px">🔗 '+t("profileSecurity")+' — ChainlyID</h3>'
-    +(S.chainly
-      ? '<p>'+chainlyAvatarHtml()+' <span class="pill pill-free">✓ '+t("linkedChainly")+'</span> <b>'+esc(S.chainly.name)+'</b> · '+esc(S.chainly.email)+'</p>'
+    +(identity().sso
+      ? '<p>'+identityAvatarHtml(34)+' <span class="pill pill-free">✓ '+t("linkedChainly")+'</span> <b>'+esc(identity().name)+'</b> · '+esc(identity().email)+'</p>'
         +'<div class="small muted">'+t("connectedApps")+':</div><ul class="small" style="margin:6px 0 12px;padding-left:18px">'
         +'<li>BelajarKu ✓</li><li>Chainly SuperApp ✓</li><li>ChainlyVerify ✓</li></ul>'
         +'<button class="btn btn-ghost btn-sm" id="revokeChainlyBtn" type="button">'+t("revoke")+'</button>'
@@ -1872,7 +1942,11 @@ function bindPoints(app){
     logActivity("🔐",t("pinChanged")); save(); toast(t("pinChanged")); render(true); };
 
   var rv=document.getElementById("revokeChainlyBtn");
-  if(rv) rv.onclick=function(){ S.chainly=null; logActivity("🔗",t("revoked")); save(); toast(t("revoked")); render(true); };
+  if(rv) rv.onclick=function(){ S.chainly=null;
+    try{var rev=JSON.parse(localStorage.getItem("chainlyid_revoked")||"[]");
+      if(!Array.isArray(rev))rev=[]; if(rev.indexOf("belajarku")<0)rev.push("belajarku");
+      localStorage.setItem("chainlyid_revoked",JSON.stringify(rev));}catch(e){}
+    logActivity("🔗",t("revoked")); save(); toast(t("revoked")); render(true); };
   var lk=document.getElementById("linkChainlyBtn");
   if(lk) lk.onclick=function(){ go("login"); };
   document.getElementById("redeemBtn").onclick=async function(){
@@ -1923,7 +1997,7 @@ function bindPoints(app){
 
 /* Avatar ChainlyID bersama: foto hanya bila /belajarku/ ada di appliedApps chainlyid_profile. */
 function chainlyAvatarHtml(){
-  var name=(S.chainly&&S.chainly.name)||"C";
+  var name=identity().name||"C";
   var initial=String(name).trim().charAt(0).toUpperCase();
   var photo=null;
   try{var prof=JSON.parse(localStorage.getItem("chainlyid_profile")||"null");
@@ -1935,7 +2009,7 @@ function chainlyAvatarHtml(){
     :'<span class="cid-ava-initial" style="display:inline-flex;width:34px;height:34px;border-radius:50%;background:#C9A227;color:#0B1F4A;align-items:center;justify-content:center;font-weight:800;vertical-align:middle">'+esc(initial)+'</span>';
 }
 window.addEventListener("storage",function(e){
-  if(e.key==="chainlyid_profile")render(true);
+  if(["chainlyid_profile","chainlyid_session","chainlyid_account","chainlyid_revoked"].indexOf(e.key)>=0)render(true);
 });
 /* ===== SSO ChainlyID (simulasi OAuth2/OIDC + PKCE) ===== */
 var ssoState={mode:"login",email:"",name:"",error:"",loginMsg:"",
@@ -2086,7 +2160,7 @@ function certCard(c,e){
   return '<div class="cert" style="margin-bottom:20px"><div class="cert-in">'
     +'<div class="seal">🎓</div><p class="eyebrow" style="color:var(--violet)">BelajarKu</p>'
     +'<h2>'+t("certOf")+'</h2><p class="muted">'+t("certGiven")+'</p>'
-    +'<div style="font-size:1.7rem;font-weight:800;color:var(--navy)">'+esc(e.cert.name)+'</div>'
+    +'<div style="font-size:1.7rem;font-weight:800;color:var(--navy)">'+esc(identity().sso?identity().name:e.cert.name)+'</div>'
     +'<p class="muted">'+t("certFor")+'</p><h3 style="font-size:1.25rem">'+esc(c.title)+'</h3>'
     +'<div class="cert-code">'+esc(e.cert.code)+'</div>'
     +'<p><b>'+t("certScore")+': '+(e.cert.score||100)+'/100</b></p>'
@@ -2135,6 +2209,36 @@ function bindVerify(){
   };
 }
 
+function viewProfile(){
+  var idn=identity();
+  return pageHead("👤 "+t("profileTitle"),t("profileSub"))
+    +'<div class="card panel"><div class="profile-head"><div class="profile-ava">'
+    +(idn.photo?'<img src="'+esc(idn.photo)+'" alt="">':esc(idn.name.trim().charAt(0).toUpperCase()))+'</div>'
+    +'<div style="flex:1;min-width:200px"><h2 style="margin:0">'+esc(idn.name)+'</h2>'
+    +'<div class="muted">'+esc(idn.email)+'</div>'
+    +(idn.sso?'<div style="margin-top:8px"><span class="sso-badge">🔗 '+t("ssoBadge")+'</span></div>':"")
+    +'</div></div>'
+    +'<div class="form-grid" style="margin-top:20px">'
+    +'<div class="field"><label for="profName">'+t("fullName")+'</label>'
+    +'<input id="profName" value="'+esc(idn.name)+'"'+(idn.sso?" disabled":"")+'></div>'
+    +'<div class="field"><label for="profEmail">'+t("emailAddr")+'</label>'
+    +'<input id="profEmail" type="email" value="'+esc(idn.email)+'"'+(idn.sso?" disabled":"")+'></div></div>'
+    +(idn.sso
+      ? '<p class="small muted">🔒 <b>'+t("managedByChainly")+'</b> — '+t("managedNote")+'</p>'
+        +'<a class="btn btn-navy btn-sm" href="/chainlyid/">'+t("openChainlyPortal")+'</a>'
+      : '<button class="btn btn-primary btn-sm" id="saveProfileBtn" type="button">'+t("saveProfile")+'</button>'
+        +' <a class="btn btn-ghost btn-sm" href="/chainlyid/">'+t("ssoLogin")+' ↗</a>')
+    +'</div></section>';
+}
+function bindProfile(){
+  var b=document.getElementById("saveProfileBtn"); if(!b) return;
+  b.onclick=function(){
+    var name=document.getElementById("profName").value.trim();
+    var email=document.getElementById("profEmail").value.trim();
+    if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast(t("loginBad")); return; }
+    S.profile={name:name,email:email}; save(); toast(t("profileSaved")); render(true);
+  };
+}
 function viewMentor(){
   var mine=courses().filter(function(c){return c.mentor==="Rani Prameswari"||c.mine;});
   var students=mine.reduce(function(a,c){return a+c.students;},0);
@@ -2264,12 +2368,40 @@ function render(keepScroll){
     app.querySelectorAll("[data-cert-verify]").forEach(function(b){
       b.onclick=function(){ go("verify"); }; }); }
   else if(view.name==="verify"){ app.innerHTML=viewVerify(); bindVerify(); }
+  else if(view.name==="profile"){ app.innerHTML=viewProfile(); bindProfile(); }
   else if(view.name==="notif"){ app.innerHTML=viewNotif(); }
   else if(view.name==="mentor"){ app.innerHTML=viewMentor(); bindMentor(app); }
   else if(view.name==="admin"){ app.innerHTML=viewAdmin(); bindAdmin(app); }
   else { app.innerHTML=viewHome(); bindHome(app); }
   if(!keepScroll) window.scrollTo(0,0);
 }
+/* ===== Sidebar hide/unhide ===== */
+var SIDEBAR_KEY="belajarku_sidebar_hidden";
+function sidebarHidden(){ return document.body.classList.contains("sidebar-hidden"); }
+function syncSidebarToggle(){
+  var btn=document.getElementById("sidebarToggle"); if(!btn) return;
+  var hidden=sidebarHidden();
+  btn.setAttribute("aria-expanded",String(!hidden));
+  btn.setAttribute("aria-label",hidden?t("showSidebar"):t("hideSidebar"));
+  btn.title=hidden?t("showSidebar"):t("hideSidebar");
+  var dr=document.getElementById("drawer");
+  if(dr) dr.setAttribute("aria-hidden",String(hidden));
+}
+function setSidebarHidden(hidden,persist){
+  document.body.classList.toggle("sidebar-hidden",!!hidden);
+  if(persist!==false){ try{localStorage.setItem(SIDEBAR_KEY,hidden?"1":"0");}catch(e){} }
+  syncSidebarToggle();
+}
+function closeSidebarMobile(){ if(window.innerWidth<=820) setSidebarHidden(true); }
+(function initSidebar(){
+  var stored=null; try{stored=localStorage.getItem(SIDEBAR_KEY);}catch(e){}
+  setSidebarHidden(stored!==null?stored==="1":window.innerWidth<=820,false);
+  document.getElementById("sidebarToggle").onclick=function(){ setSidebarHidden(!sidebarHidden()); };
+  document.getElementById("drawerBackdrop").onclick=function(){ setSidebarHidden(true); };
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&window.innerWidth<=820&&!sidebarHidden()) setSidebarHidden(true);
+  });
+})();
 render();
 </script>
 <script>
