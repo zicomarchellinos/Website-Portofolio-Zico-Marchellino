@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Chainly SuperApp — demo live super app: ride-hailing, pesan-antar makanan, kirim paket, dan dompet ChainlyPay dalam satu aplikasi.">
+<meta name="theme-color" content="#0b1f4a">
+<title>Chainly SuperApp — Demo Live Ride, Food, Send &amp; ChainlyPay</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4a'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='36' font-weight='800' fill='white' text-anchor='middle'%3EC%3C/text%3E%3Ccircle cx='50' cy='44' r='5' fill='%230a84ff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#0b1f4a; --navy-2:#123b7a; --blue:#0a84ff; --bg:#eef2f7; --card:#fff;
+  --ink:#101828; --muted:#5b6b82; --line:rgba(11,31,74,.1);
+  --green:#1a9e54; --amber:#e08a00; --red:#d92d20; --radius:24px;
+  --shadow:0 10px 30px rgba(11,31,74,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;padding-bottom:96px}
+a{color:var(--navy-2)}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid rgba(10,132,255,.55);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+@media(max-width:560px){.wrap{padding:0 16px}}
+
+header.nav{position:sticky;top:0;z-index:50;background:rgba(238,242,247,.85);
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.brand{font-weight:800;font-size:20px;color:var(--navy);text-decoration:none;letter-spacing:-.02em;background:none;border:0;cursor:pointer;padding:6px 0}
+.brand span{color:var(--blue)}
+.demo-badge{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;flex:none}
+.demo-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#30d158}
+.nav-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.lang-switch{display:inline-flex;background:rgba(11,31,74,.08);border-radius:999px;padding:3px;flex:none}
+.lang-switch button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;cursor:pointer;min-height:34px}
+.lang-switch button.active{background:#fff;color:var(--navy-2);box-shadow:0 2px 8px rgba(11,31,74,.15)}
+.bell-btn{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--navy)}
+.bell-btn svg{width:20px;height:20px}
+.bell-dot{position:absolute;top:6px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--red);border:2px solid #fff}
+
+.demo-banner{margin-top:20px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:18px;box-shadow:var(--shadow);padding:16px 20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.demo-banner p{margin:0;color:var(--muted);font-size:14.5px;max-width:66ch}
+.demo-banner .links{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.demo-banner a{font-weight:700}
+.reset-btn{border:0;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;text-decoration:underline;padding:6px 0;min-height:36px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px 26px;border-radius:999px;border:0;cursor:pointer;font-weight:700;font-size:16px;text-decoration:none;transition:transform .12s ease,background .12s ease}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-2)}
+.btn-ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px var(--line)}
+.btn-small{min-height:42px;padding:8px 18px;font-size:14.5px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);padding:24px}
+@media(max-width:560px){.card{padding:19px}}
+.sec-head{margin:30px 0 16px}
+.sec-head h2{font-size:clamp(24px,4vw,34px);letter-spacing:-.02em;color:var(--navy);margin:0 0 4px}
+.sec-head p{color:var(--muted);margin:0;max-width:64ch}
+.view{padding-bottom:10px}
+.back-link{background:none;border:0;color:var(--navy-2);font-weight:700;cursor:pointer;padding:10px 0;min-height:44px;font-size:15.5px}
+.pill{display:inline-flex;align-items:center;padding:4px 11px;border-radius:999px;font-weight:700;font-size:12.5px;background:rgba(11,31,74,.07);color:var(--navy)}
+.pill.green{background:rgba(26,158,84,.14);color:#0f7a3e}
+.pill.amber{background:rgba(224,138,0,.15);color:#9a5f00}
+.pill.blue{background:rgba(10,132,255,.13);color:#075fc0}
+.meta{color:var(--muted);font-size:13.5px}
+.empty{color:var(--muted);text-align:center;padding:34px 16px;font-weight:600}
+.alert{border-radius:16px;padding:15px 18px;font-weight:600;margin-bottom:16px}
+.alert-error{background:rgba(217,45,32,.1);color:#8f1d14}
+.alert-success{background:rgba(26,158,84,.12);color:#0c5c30}
+
+/* Home hero + wallet */
+.hero-card{margin-top:22px;background:linear-gradient(145deg,#123b7a 0%,#0b1f4a 60%,#081736 100%);color:#fff;border-radius:30px;box-shadow:0 24px 60px rgba(11,31,74,.22);padding:30px;display:grid;grid-template-columns:1.3fr 1fr;gap:26px;align-items:center}
+@media(max-width:760px){.hero-card{grid-template-columns:1fr;padding:24px}}
+.hero-card h1{font-size:clamp(27px,4.6vw,42px);line-height:1.08;letter-spacing:-.03em;margin:0 0 10px}
+.hero-card .lede{color:#cbd8ee;margin:0;max-width:46ch;font-size:15.5px}
+.wallet-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:20px}
+.wallet-card .label{font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8fc2ff}
+.wallet-card .balance{font-size:clamp(28px,4vw,36px);font-weight:800;letter-spacing:-.02em;margin:4px 0 2px}
+.wallet-card .points{color:#cbd8ee;font-size:14px;margin-bottom:14px}
+.wallet-actions{display:flex;gap:10px;flex-wrap:wrap}
+.wallet-actions .btn{min-height:44px;padding:9px 20px;font-size:15px}
+.btn-white{background:#fff;color:var(--navy)}
+.btn-outline-w{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+
+/* Service grid */
+.service-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+@media(max-width:820px){.service-grid{grid-template-columns:repeat(3,1fr)}}
+.service-btn{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px 8px 16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:11px;font-weight:700;color:var(--navy);font-size:14.5px;min-height:112px;transition:transform .12s ease}
+.service-btn:hover{transform:translateY(-2px)}
+.service-btn:active{transform:scale(.97)}
+.service-icon{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;color:#fff}
+.service-icon svg{width:28px;height:28px}
+.ic-ride{background:linear-gradient(145deg,#0a84ff,#123b7a)}
+.ic-car{background:linear-gradient(145deg,#123b7a,#0b1f4a)}
+.ic-food{background:linear-gradient(145deg,#ff7a45,#d92d20)}
+.ic-send{background:linear-gradient(145deg,#7a5af8,#4a2fb8)}
+.ic-topup{background:linear-gradient(145deg,#1a9e54,#0f7a3e)}
+.ic-promo{background:linear-gradient(145deg,#e08a00,#b25e00)}
+
+/* Promo banners */
+.promo-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.promo-row{display:flex;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.promo-card{min-width:78%;scroll-snap-align:start}}
+.promo-card{border-radius:22px;padding:20px;color:#fff;box-shadow:var(--shadow);border:0;text-align:left;cursor:pointer;width:100%}
+.promo-card .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800;font-size:19px;letter-spacing:.03em}
+.promo-card p{margin:5px 0 0;color:rgba(255,255,255,.88);font-size:14px}
+.promo-a{background:linear-gradient(135deg,#0a84ff,#0b1f4a)}
+.promo-b{background:linear-gradient(135deg,#ff7a45,#b81f14)}
+.promo-c{background:linear-gradient(135deg,#1a9e54,#0b4a2a)}
+
+/* Restaurants */
+.rest-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:960px){.rest-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:440px){.rest-grid{grid-template-columns:1fr}}
+.rest-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:18px;text-align:left;cursor:pointer;width:100%;display:block}
+.rest-card:hover{border-color:rgba(10,132,255,.45)}
+.rest-tile{height:86px;border-radius:16px;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:800;font-size:21px;letter-spacing:-.02em;margin-bottom:13px}
+.rest-card h3{margin:0 0 3px;font-size:16.5px;color:var(--navy);letter-spacing:-.01em}
+.rest-card .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.chip-btn{border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:14px;padding:9px 17px;border-radius:999px;cursor:pointer;min-height:42px}
+.chip-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search-box{width:100%;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:#fff;font-size:16px;margin-bottom:16px;box-shadow:var(--shadow)}
+
+/* Forms */
+.field{margin-bottom:17px}
+label{display:block;font-weight:700;font-size:14.5px;color:var(--navy);margin-bottom:7px}
+label .hint{font-weight:500;color:var(--muted)}
+input[type=text],input[type=tel],input[type=number],select,textarea{width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:#f8fafc;color:var(--ink);font-size:16px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(10,132,255,.4);border-color:var(--blue);background:#fff}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:860px){.grid-2{grid-template-columns:1fr}}
+.seg{display:inline-flex;background:rgba(11,31,74,.08);border-radius:999px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14.5px;padding:9px 20px;border-radius:999px;cursor:pointer;min-height:42px}
+.seg button.active{background:#fff;color:var(--navy-2);box-shadow:0 2px 8px rgba(11,31,74,.15)}
+.radio-cards{display:grid;gap:10px}
+.radio-card{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:15px 17px;cursor:pointer;background:#f8fafc}
+.radio-card:has(input:checked){border-color:var(--blue);background:rgba(10,132,255,.06)}
+.radio-card input{width:20px;height:20px;accent-color:var(--navy);margin-top:2px;flex:none}
+.radio-card .rc-title{font-weight:800;color:var(--navy)}
+.radio-card .rc-sub{color:var(--muted);font-size:14px}
+.radio-card .rc-price{margin-left:auto;font-weight:800;color:var(--navy);white-space:nowrap}
+.summary-rows{display:grid;gap:9px;margin:16px 0}
+.summary-rows .row{display:flex;justify-content:space-between;gap:16px;font-size:15px}
+.summary-rows .row .k{color:var(--muted)}
+.summary-rows .row .v{font-weight:700;color:var(--ink);text-align:right}
+.summary-rows .row.total{border-top:1px solid var(--line);padding-top:12px;font-size:17px}
+.summary-rows .row.total .v{color:var(--navy);font-weight:800}
+.summary-rows .discount{color:var(--green)}
+
+/* Menu + cart */
+.menu-item{display:flex;gap:15px;padding:17px 0;border-top:1px solid var(--line);align-items:flex-start}
+.menu-item:first-child{border-top:0}
+.menu-tile{width:58px;height:58px;border-radius:16px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px}
+.menu-item h4{margin:0 0 2px;font-size:16px;color:var(--navy)}
+.menu-item p{margin:0;color:var(--muted);font-size:14px}
+.menu-item .price{font-weight:800;color:var(--navy);margin-top:5px}
+.qty-ctrl{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none}
+.qty-ctrl button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:800;font-size:17px;cursor:pointer;color:var(--navy)}
+.qty-ctrl .qty{min-width:26px;text-align:center;font-weight:800}
+.add-btn{margin-left:auto;flex:none}
+.cart-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:60;width:min(680px,calc(100% - 32px));background:var(--navy);color:#fff;border:0;border-radius:20px;padding:17px 22px;display:flex;justify-content:space-between;gap:14px;align-items:center;cursor:pointer;box-shadow:0 20px 44px rgba(11,31,74,.35);font-weight:800;font-size:15.5px;text-align:left}
+.cart-bar small{display:block;font-weight:600;color:#cbd8ee;font-size:13px}
+
+/* Orders / timeline / driver */
+.order-card{margin-bottom:14px}
+.order-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.order-card h3{margin:2px 0 4px;font-size:18px;color:var(--navy);letter-spacing:-.01em}
+.order-card p{margin:0;color:var(--muted);font-size:14.5px}
+.timeline{list-style:none;margin:18px 0 0;padding:0}
+.timeline li{position:relative;padding:0 0 21px 34px;color:var(--muted)}
+.timeline li::before{content:"";position:absolute;left:9px;top:22px;bottom:-2px;width:2px;background:var(--line)}
+.timeline li:last-child::before{display:none}
+.timeline .dot{position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid rgba(11,31,74,.25)}
+.timeline li.done{color:var(--ink)}
+.timeline li.done .dot{background:var(--blue);border-color:var(--blue)}
+.timeline li.current .dot{border-color:var(--blue);box-shadow:0 0 0 5px rgba(10,132,255,.18)}
+.timeline .t-status{font-weight:800}
+.timeline li.done .t-status,.timeline li.current .t-status{color:var(--navy)}
+.driver-card{display:flex;gap:15px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:16px;flex-wrap:wrap}
+.avatar{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#123b7a,#0b1f4a);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.driver-card .d-name{font-weight:800;color:var(--navy);font-size:16.5px}
+.plate{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800;background:#fff;border:1.5px solid var(--navy);color:var(--navy);border-radius:8px;padding:3px 10px;font-size:14px}
+.stars{display:flex;gap:4px;margin-top:10px}
+.stars button{background:none;border:0;font-size:30px;line-height:1;cursor:pointer;color:rgba(11,31,74,.22);padding:4px;min-width:42px;min-height:42px}
+.stars button.on{color:var(--amber)}
+.track-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800;color:var(--navy);font-size:17px;letter-spacing:.03em}
+.searching{display:flex;gap:13px;align-items:center;margin-top:16px;font-weight:700;color:var(--navy)}
+.spinner{width:26px;height:26px;border-radius:50%;border:3.5px solid rgba(10,132,255,.25);border-top-color:var(--blue);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* Wallet / lists */
+.tx-row{display:flex;gap:14px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.tx-row:first-child{border-top:0}
+.tx-icon{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:800;font-size:17px}
+.tx-in{background:rgba(26,158,84,.13);color:#0f7a3e}
+.tx-out{background:rgba(217,45,32,.1);color:var(--red)}
+.tx-row .tx-label{font-weight:700;color:var(--ink)}
+.tx-row .tx-amount{margin-left:auto;font-weight:800;white-space:nowrap}
+.amount-in{color:var(--green)} .amount-out{color:var(--ink)}
+.nominal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:17px}
+@media(max-width:480px){.nominal-grid{grid-template-columns:repeat(2,1fr)}}
+.nominal-btn{border:1px solid var(--line);background:#f8fafc;border-radius:15px;padding:15px 8px;font-weight:800;color:var(--navy);cursor:pointer;min-height:54px}
+.nominal-btn.active{border-color:var(--blue);background:rgba(10,132,255,.08)}
+.notif-row{display:flex;gap:13px;padding:15px 0;border-top:1px solid var(--line);align-items:flex-start}
+.notif-row:first-child{border-top:0}
+.notif-dot{width:10px;height:10px;border-radius:50%;background:var(--blue);margin-top:7px;flex:none}
+.notif-dot.read{background:rgba(11,31,74,.18)}
+.list-link{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:17px 2px;cursor:pointer;font-weight:700;color:var(--ink);min-height:56px}
+.list-link:first-child{border-top:0}
+.list-link .arr{margin-left:auto;color:var(--blue);font-weight:800}
+.list-link small{display:block;font-weight:500;color:var(--muted)}
+
+/* Bottom tab bar */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;
+  width:min(560px,calc(100% - 24px));background:rgba(255,255,255,.88);
+  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  border:1px solid var(--line);border-radius:26px;box-shadow:0 18px 44px rgba(11,31,74,.2);
+  display:grid;grid-template-columns:repeat(4,1fr);padding:7px}
+.tab-btn{border:0;background:transparent;border-radius:19px;padding:8px 4px 7px;cursor:pointer;color:var(--muted);font-weight:700;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;position:relative}
+.tab-btn svg{width:23px;height:23px}
+.tab-btn.active{background:var(--navy);color:#fff}
+.tab-badge{position:absolute;top:5px;right:calc(50% - 21px);background:var(--red);color:#fff;font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 6px}
+footer{margin-top:56px;border-top:1px solid var(--line);padding:26px 0 8px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:112px;z-index:90;background:var(--navy);color:#fff;font-weight:700;border-radius:16px;padding:15px 22px;box-shadow:0 18px 44px rgba(11,31,74,.35);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <button type="button" class="brand" id="brandBtn">Chainly<span>SuperApp</span></button>
+    <span class="demo-badge" data-i18n="demo_badge">Demo Live</span>
+    <div class="nav-right">
+      <button type="button" class="bell-btn" id="bellBtn" aria-label="Notifikasi"></button>
+      <div class="lang-switch" role="group" aria-label="Pilih bahasa / Choose language">
+        <button type="button" id="langId">ID</button>
+        <button type="button" id="langEn">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="demo-banner" role="note">
+    <p data-i18n="demo_note">Ini demo live: driver, pembayaran, dan semua data disimulasikan dan tersimpan hanya di browser Anda (localStorage), bukan server. Versi full-stack (Express + SQLite) ada di GitHub.</p>
+    <div class="links">
+      <a href="https://github.com/zicomarchellinos/chainly-superapp-platform" target="_blank" rel="noopener" data-i18n="demo_repo">Repo GitHub</a>
+      <a href="https://zmsg.my.id/" data-i18n="demo_portfolio">Kembali ke Portofolio</a>
+      <button type="button" class="reset-btn" id="resetDemo" data-i18n="demo_reset">Reset data demo</button>
+    </div>
+  </div>
+  <div id="app" class="view"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="footer_text">Chainly SuperApp — demo portofolio. Semua nama, driver, dan transaksi bersifat fiktif untuk simulasi.</span>
+    <a href="https://zmsg.my.id/" target="_blank" rel="noopener">zmsg.my.id</a>
+  </div>
+</footer>
+
+<nav class="tabbar" id="tabbar" aria-label="Navigasi utama"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ===== Chainly SuperApp — static live demo, simulated backend in localStorage ===== */
+
+const PLACES = [
+  { id:'summarecon', name:'Summarecon Mall Bekasi', area:'Bekasi Utara', lat:-6.2247, lng:106.9996 },
+  { id:'galaxy', name:'Grand Galaxy City', area:'Bekasi Selatan', lat:-6.2726, lng:106.9650 },
+  { id:'stasiun-bekasi', name:'Stasiun Bekasi', area:'Bekasi Timur', lat:-6.2358, lng:107.0010 },
+  { id:'harapan-indah', name:'Harapan Indah', area:'Medan Satria, Bekasi', lat:-6.1870, lng:106.9710 },
+  { id:'jatiasih', name:'Jatiasih', area:'Kota Bekasi', lat:-6.2990, lng:106.9430 },
+  { id:'pondok-gede', name:'Pondok Gede', area:'Kota Bekasi', lat:-6.2850, lng:106.9230 },
+  { id:'bundaran-hi', name:'Bundaran HI', area:'Jakarta Pusat', lat:-6.1950, lng:106.8230 },
+  { id:'blok-m', name:'Blok M', area:'Jakarta Selatan', lat:-6.2440, lng:106.8000 },
+  { id:'stasiun-gambir', name:'Stasiun Gambir', area:'Jakarta Pusat', lat:-6.1767, lng:106.8306 },
+  { id:'kota-tua', name:'Kota Tua', area:'Jakarta Barat', lat:-6.1352, lng:106.8133 },
+  { id:'cibubur', name:'Cibubur Junction', area:'Jakarta Timur', lat:-6.3750, lng:106.8930 },
+  { id:'kelapa-gading', name:'Mall Kelapa Gading', area:'Jakarta Utara', lat:-6.1570, lng:106.9080 },
+];
+
+const DRIVERS = [
+  { name:'Budi Santoso', plate:'B 3421 KXA', rating:4.9, trips:2841, bike:'Honda Vario 160', car:'Toyota Avanza' },
+  { name:'Agus Wijaya', plate:'B 5178 PQR', rating:4.8, trips:1932, bike:'Yamaha NMAX', car:'Daihatsu Xenia' },
+  { name:'Rina Amelia', plate:'B 2093 TUV', rating:5.0, trips:1207, bike:'Honda Beat Deluxe', car:'Honda Mobilio' },
+  { name:'Dedi Kurniawan', plate:'B 6630 WXY', rating:4.7, trips:3415, bike:'Honda PCX 160', car:'Suzuki Ertiga' },
+  { name:'Sari Rahmawati', plate:'B 8812 ZAB', rating:4.9, trips:987, bike:'Yamaha Fazzio', car:'Toyota Calya' },
+  { name:'Joko Prasetyo', plate:'B 1256 CDE', rating:4.8, trips:2560, bike:'Honda Scoopy', car:'Daihatsu Sigra' },
+];
+const COURIERS = ['Fajar Nugroho','Intan Permata','Rudi Hartono','Maya Kusuma'];
+
+const CATEGORIES = ['Semua','Nasi','Ayam','Mie','Kopi','Sehat'];
+const RESTAURANTS = [
+  { id:'warteg-bahari', name:'Warteg Bahari Galaxy', cat:'Nasi', area:'Grand Galaxy City, Bekasi', rating:4.8, dist:1.2, fee:8000, eta:'15-25', color:'#b81f14',
+    menu:[['Nasi Rames Ayam',22000,'Nasi, ayam goreng, sambal, sayur'],['Nasi Telur Balado',16000,'Nasi, telur balado, tempe orek'],['Nasi Rendang Sapi',28000,'Nasi, rendang sapi, daun singkong'],['Es Teh Manis',6000,'Teh melati dingin']] },
+  { id:'ayam-geprek', name:'Ayam Geprek Bu Tini', cat:'Ayam', area:'Jatiasih, Bekasi', rating:4.9, dist:2.1, fee:9000, eta:'20-30', color:'#e08a00',
+    menu:[['Ayam Geprek Level 3',18000,'Ayam crispy, sambal bawang'],['Ayam Geprek Keju',23000,'Ayam crispy, keju leleh'],['Paket Geprek + Es Teh',24000,'Ayam geprek, nasi, es teh'],['Kulit Ayam Crispy',12000,'Kulit ayam gurih renyah']] },
+  { id:'mie-aceh', name:'Mie Aceh Seulawah', cat:'Mie', area:'Pondok Gede, Bekasi', rating:4.7, dist:3.4, fee:10000, eta:'25-35', color:'#7a3b00',
+    menu:[['Mie Aceh Goreng Sapi',30000,'Mie tebal, daging sapi, rempah'],['Mie Aceh Kuah Udang',32000,'Mie kuah, udang, emping'],['Nasi Goreng Aceh',27000,'Nasi goreng rempah khas Aceh'],['Teh Tarik',12000,'Teh susu tarik berbusa']] },
+  { id:'kopi-senja', name:'Kopi Senja Bekasi', cat:'Kopi', area:'Summarecon Bekasi', rating:4.9, dist:0.8, fee:8000, eta:'10-20', color:'#123b7a',
+    menu:[['Kopi Susu Senja',18000,'Espresso, susu segar, gula aren'],['Americano',15000,'Double shot espresso'],['Matcha Latte',22000,'Matcha premium, susu segar'],['Croissant Butter',20000,'Croissant renyah berlapis']] },
+  { id:'sate-madura', name:'Sate Madura Cak Kar', cat:'Nasi', area:'Bekasi Timur', rating:4.8, dist:2.8, fee:9000, eta:'20-30', color:'#0f7a3e',
+    menu:[['Sate Ayam 10 Tusuk',25000,'Bumbu kacang, lontong'],['Sate Kambing 10 Tusuk',38000,'Bumbu kecap, acar'],['Gule Kambing',30000,'Kuah gule gurih, nasi'],['Es Jeruk Peras',10000,'Jeruk peras segar']] },
+  { id:'bakso-solo', name:'Bakso Solo Samrat', cat:'Mie', area:'Harapan Indah, Bekasi', rating:4.6, dist:4.2, fee:11000, eta:'25-40', color:'#5b3df0',
+    menu:[['Bakso Urat Jumbo',24000,'Bakso urat, mie, pangsit'],['Bakso Keju Lumer',26000,'Bakso isi keju mozzarella'],['Mie Ayam Bakso',22000,'Mie ayam, 3 bakso halus'],['Es Campur',14000,'Buah, cincau, susu kental']] },
+  { id:'salad-segar', name:'Salad Segar Nusantara', cat:'Sehat', area:'Summarecon Bekasi', rating:4.7, dist:1.5, fee:9000, eta:'15-25', color:'#1a9e54',
+    menu:[['Chicken Caesar Salad',35000,'Ayam panggang, romaine, parmesan'],['Poke Bowl Salmon',48000,'Salmon, nasi, edamame, alpukat'],['Green Smoothie',24000,'Bayam, pisang, nanas, yoghurt'],['Quinoa Veggie Bowl',38000,'Quinoa, sayur panggang, tahini']] },
+  { id:'seafood-99', name:'Seafood 99 Muara', cat:'Nasi', area:'Kelapa Gading, Jakarta', rating:4.8, dist:6.5, fee:15000, eta:'35-50', color:'#075fc0',
+    menu:[['Kepiting Saus Padang',85000,'Kepiting segar, saus padang'],['Udang Bakar Madu',55000,'Udang bakar oles madu'],['Cumi Goreng Tepung',42000,'Cumi crispy, sambal dabu'],['Kangkung Belacan',18000,'Kangkung tumis terasi']] },
+];
+
+const PROMOS = [
+  { code:'HEMAT20', kind:'ride', cls:'promo-a' },
+  { code:'MAKAN50', kind:'food', cls:'promo-b' },
+  { code:'GRATISONGKIR', kind:'food', cls:'promo-c' },
+];
+
+const I18N = {
+  id: {
+    demo_badge:'Demo Live',
+    demo_note:'Ini demo live: driver, pembayaran, dan semua data disimulasikan dan tersimpan hanya di browser Anda (localStorage), bukan server. Versi full-stack (Express + SQLite) ada di GitHub.',
+    demo_repo:'Repo GitHub', demo_portfolio:'Kembali ke Portofolio', demo_reset:'Reset data demo',
+    footer_text:'Chainly SuperApp — demo portofolio. Semua nama, driver, dan transaksi bersifat fiktif untuk simulasi.',
+    tab_home:'Beranda', tab_activity:'Aktivitas', tab_wallet:'Dompet', tab_account:'Akun',
+    greeting:'Halo, Pengguna Demo', greeting_sub:'Mau ke mana hari ini? Pesan ojek, makanan, atau kirim paket — semua dalam satu aplikasi.',
+    wallet_label:'Saldo ChainlyPay', points:'poin Chainly', topup:'Top Up', transfer:'Transfer',
+    services:'Layanan', svc_ride:'ChainlyRide', svc_car:'ChainlyCar', svc_food:'ChainlyFood', svc_send:'ChainlySend', svc_topup:'Top Up', svc_promo:'Promo',
+    promos:'Promo untuk Anda', promo_tap:'Ketuk untuk menyalin kode',
+    promo_HEMAT20:'Diskon 20% perjalanan motor & mobil, maks Rp15.000.',
+    promo_MAKAN50:'Diskon 50% makanan, maks Rp30.000.',
+    promo_GRATISONGKIR:'Gratis ongkir pesanan makanan.',
+    popular:'Restoran Populer', popular_sub:'Paling sering dipesan di sekitar Bekasi dan Jakarta.',
+    see_all:'Lihat semua', back:'Kembali', minutes:'mnt', km:'km',
+    ride_title:'ChainlyRide & Car', ride_sub:'Pilih titik jemput dan tujuan untuk melihat estimasi tarif berdasarkan jarak.',
+    type_ride:'Motor', type_car:'Mobil', pickup:'Titik jemput', destination:'Tujuan',
+    swap:'Tukar titik jemput dan tujuan', distance:'Jarak', est_time:'Estimasi waktu',
+    fare:'Tarif perjalanan', discount:'Diskon promo', total:'Total bayar',
+    promo_code:'Kode promo', promo_hint:'(coba HEMAT20)', apply:'Pakai',
+    pay_method:'Metode pembayaran', pay_wallet:'ChainlyPay', pay_cash:'Tunai',
+    pay_wallet_sub:'Saldo dipotong otomatis (simulasi)', pay_cash_sub:'Bayar langsung ke driver (simulasi)',
+    book_now:'Pesan Sekarang', same_place:'Titik jemput dan tujuan tidak boleh sama.',
+    promo_invalid:'Kode promo tidak valid untuk layanan ini.', promo_applied:'Promo berhasil dipakai.',
+    insufficient:'Saldo ChainlyPay tidak cukup. Silakan top up terlebih dahulu.',
+    searching_driver:'Mencari driver terdekat…', driver_assigned:'Driver Anda',
+    trips:'perjalanan', rate_driver:'Beri nilai driver', thanks_rating:'Terima kasih atas nilainya!',
+    book_again:'Pesan lagi', order_detail:'Detail pesanan',
+    st_searching:'Mencari driver', st_driver_coming:'Driver menuju titik jemput', st_on_trip:'Dalam perjalanan', st_done:'Selesai',
+    st_received:'Pesanan diterima', st_cooking:'Sedang dimasak', st_delivering:'Kurir mengantar pesanan', st_delivered:'Pesanan terkirim',
+    st_picked:'Paket dijemput kurir', st_transit:'Paket dalam perjalanan', st_courier:'Kurir menuju alamat tujuan', st_pkg_delivered:'Paket terkirim',
+    food_title:'ChainlyFood', food_sub:'Pesan makanan dari restoran favorit di sekitar Anda.',
+    search_food:'Cari restoran atau menu…', cat_all:'Semua', cat_Nasi:'Nasi', cat_Ayam:'Ayam', cat_Mie:'Mie', cat_Kopi:'Kopi', cat_Sehat:'Sehat',
+    delivery_fee:'Ongkos kirim', delivery_time:'Waktu antar', add:'Tambah',
+    cart_items:'item', view_cart:'Lihat keranjang & checkout', checkout:'Checkout',
+    subtotal:'Subtotal makanan', checkout_title:'Konfirmasi Pesanan', deliver_to:'Antar ke',
+    place_order:'Pesan Sekarang', cart_empty:'Keranjang kosong. Pilih menu favorit Anda dulu.',
+    food_promo_hint:'(coba MAKAN50 atau GRATISONGKIR)',
+    courier:'Kurir pengantar', order_from:'Pesanan dari',
+    send_title:'ChainlySend', send_sub:'Kirim paket dengan pilihan kecepatan: Instan, Same Day, atau Reguler.',
+    sender:'Nama pengirim', receiver:'Nama penerima', sender_addr:'Alamat/kawasan pengirim', receiver_addr:'Alamat/kawasan penerima',
+    weight:'Berat paket (kg)', size:'Ukuran paket', size_s:'Kecil (dokumen)', size_m:'Sedang (kotak sepatu)', size_l:'Besar (kardus)',
+    speed:'Kecepatan pengiriman', speed_instan:'Instan', speed_instan_sub:'Sampai dalam ±1 jam',
+    speed_sameday:'Same Day', speed_sameday_sub:'Sampai hari ini juga', speed_reguler:'Reguler', speed_reguler_sub:'Sampai 2-3 hari kerja',
+    shipping_cost:'Biaya kirim', send_now:'Kirim Paket', tracking_code:'Kode pelacakan',
+    track_hint:'Simpan kode ini untuk melacak paket Anda.', package_to:'Paket untuk',
+    fill_all:'Mohon isi semua kolom dengan benar.', weight_invalid:'Berat harus antara 0,1 dan 50 kg.',
+    wallet_title:'Dompet ChainlyPay', wallet_sub:'Top up, transfer, dan lihat riwayat transaksi (semua simulasi).',
+    topup_title:'Top Up Saldo', topup_amount:'Pilih nominal', topup_custom:'atau nominal lain (Rp)',
+    topup_now:'Top Up Sekarang (Simulasi)', topup_success:'Top up berhasil. Saldo bertambah.',
+    transfer_title:'Transfer ke Nomor HP', phone:'Nomor HP tujuan', phone_hint:'(format 08xxxxxxxxxx)',
+    transfer_amount:'Nominal transfer (Rp)', transfer_now:'Transfer Sekarang',
+    phone_invalid:'Nomor HP tidak valid. Gunakan format 08 diikuti 8-11 digit angka.',
+    amount_invalid:'Nominal harus minimal Rp1.000.',
+    transfer_success:'Transfer berhasil dikirim (simulasi).',
+    tx_history:'Riwayat Transaksi', tx_empty:'Belum ada transaksi.',
+    tx_topup:'Top up ChainlyPay', tx_transfer:'Transfer ke', tx_ride:'Pembayaran ChainlyRide', tx_car:'Pembayaran ChainlyCar',
+    tx_food:'Pembayaran ChainlyFood', tx_send:'Pembayaran ChainlySend', tx_welcome:'Saldo awal demo',
+    activity_title:'Aktivitas', activity_sub:'Semua perjalanan, pesanan makanan, dan pengiriman paket Anda.',
+    activity_empty:'Belum ada aktivitas. Mulai dari Beranda untuk memesan layanan pertama Anda.',
+    notifications:'Notifikasi', notif_empty:'Belum ada notifikasi.',
+    notif_welcome:'Selamat datang di Chainly SuperApp! Saldo demo Rp500.000 sudah masuk ke ChainlyPay Anda.',
+    notif_promo:'Promo HEMAT20 aktif: diskon 20% untuk perjalanan berikutnya.',
+    notif_order_done:'Pesanan selesai', notif_order_new:'Pesanan baru dibuat',
+    kind_ride:'Perjalanan', kind_food:'Makanan', kind_send:'Paket',
+    status_active:'Berlangsung', status_done:'Selesai',
+    account_title:'Akun', account_sub:'Profil demo dan pengaturan aplikasi.',
+    demo_user:'Pengguna Demo', demo_user_sub:'Akun simulasi untuk demo portofolio',
+    saved_places:'Tempat tersimpan', promo_list:'Kode promo tersedia',
+    about_demo:'Tentang demo ini', about_demo_sub:'Super app simulasi: ride-hailing, food delivery, kirim paket, dan dompet digital dalam satu aplikasi.',
+    view_repo:'Lihat repo GitHub', view_portfolio:'Kembali ke portofolio', reset_data:'Reset data demo',
+    reset_done:'Data demo direset ke kondisi awal.', code_copied:'Kode promo disalin:',
+    order_success:'Pesanan dibuat! Pantau statusnya di sini.',
+    paid_wallet:'Dibayar dengan ChainlyPay', paid_cash:'Bayar tunai',
+    notif_aria:'Notifikasi', lang_aria:'Pilih bahasa',
+  },
+  en: {
+    demo_badge:'Live Demo',
+    demo_note:'This is a live demo: drivers, payments, and all data are simulated and stored only in your browser (localStorage), not on a server. The full-stack version (Express + SQLite) is on GitHub.',
+    demo_repo:'GitHub Repo', demo_portfolio:'Back to Portfolio', demo_reset:'Reset demo data',
+    footer_text:'Chainly SuperApp — a portfolio demo. All names, drivers, and transactions are fictional, for simulation.',
+    tab_home:'Home', tab_activity:'Activity', tab_wallet:'Wallet', tab_account:'Account',
+    greeting:'Hi, Demo User', greeting_sub:'Where to today? Book a ride, order food, or send a parcel — all in one app.',
+    wallet_label:'ChainlyPay Balance', points:'Chainly points', topup:'Top Up', transfer:'Transfer',
+    services:'Services', svc_ride:'ChainlyRide', svc_car:'ChainlyCar', svc_food:'ChainlyFood', svc_send:'ChainlySend', svc_topup:'Top Up', svc_promo:'Promo',
+    promos:'Promos for You', promo_tap:'Tap to copy the code',
+    promo_HEMAT20:'20% off motorcycle & car rides, up to Rp15,000.',
+    promo_MAKAN50:'50% off food, up to Rp30,000.',
+    promo_GRATISONGKIR:'Free delivery on food orders.',
+    popular:'Popular Restaurants', popular_sub:'Most ordered around Bekasi and Jakarta.',
+    see_all:'See all', back:'Back', minutes:'min', km:'km',
+    ride_title:'ChainlyRide & Car', ride_sub:'Pick a pickup point and destination to see a distance-based fare estimate.',
+    type_ride:'Motorcycle', type_car:'Car', pickup:'Pickup point', destination:'Destination',
+    swap:'Swap pickup and destination', distance:'Distance', est_time:'Estimated time',
+    fare:'Trip fare', discount:'Promo discount', total:'Total to pay',
+    promo_code:'Promo code', promo_hint:'(try HEMAT20)', apply:'Apply',
+    pay_method:'Payment method', pay_wallet:'ChainlyPay', pay_cash:'Cash',
+    pay_wallet_sub:'Balance deducted automatically (simulation)', pay_cash_sub:'Pay the driver directly (simulation)',
+    book_now:'Book Now', same_place:'Pickup and destination must be different.',
+    promo_invalid:'This promo code is not valid for this service.', promo_applied:'Promo applied successfully.',
+    insufficient:'Insufficient ChainlyPay balance. Please top up first.',
+    searching_driver:'Finding the nearest driver…', driver_assigned:'Your driver',
+    trips:'trips', rate_driver:'Rate your driver', thanks_rating:'Thanks for the rating!',
+    book_again:'Book again', order_detail:'Order details',
+    st_searching:'Finding a driver', st_driver_coming:'Driver heading to pickup', st_on_trip:'On the trip', st_done:'Completed',
+    st_received:'Order received', st_cooking:'Being prepared', st_delivering:'Courier delivering your order', st_delivered:'Order delivered',
+    st_picked:'Parcel picked up by courier', st_transit:'Parcel in transit', st_courier:'Courier heading to destination', st_pkg_delivered:'Parcel delivered',
+    food_title:'ChainlyFood', food_sub:'Order food from favorite restaurants near you.',
+    search_food:'Search restaurants or menus…', cat_all:'All', cat_Nasi:'Rice', cat_Ayam:'Chicken', cat_Mie:'Noodles', cat_Kopi:'Coffee', cat_Sehat:'Healthy',
+    delivery_fee:'Delivery fee', delivery_time:'Delivery time', add:'Add',
+    cart_items:'items', view_cart:'View cart & checkout', checkout:'Checkout',
+    subtotal:'Food subtotal', checkout_title:'Confirm Order', deliver_to:'Deliver to',
+    place_order:'Place Order', cart_empty:'Your cart is empty. Pick your favorite menu first.',
+    food_promo_hint:'(try MAKAN50 or GRATISONGKIR)',
+    courier:'Delivery courier', order_from:'Order from',
+    send_title:'ChainlySend', send_sub:'Send parcels with your choice of speed: Instant, Same Day, or Regular.',
+    sender:'Sender name', receiver:'Receiver name', sender_addr:'Sender address/area', receiver_addr:'Receiver address/area',
+    weight:'Parcel weight (kg)', size:'Parcel size', size_s:'Small (documents)', size_m:'Medium (shoe box)', size_l:'Large (cardboard box)',
+    speed:'Delivery speed', speed_instan:'Instant', speed_instan_sub:'Arrives in ±1 hour',
+    speed_sameday:'Same Day', speed_sameday_sub:'Arrives today', speed_reguler:'Regular', speed_reguler_sub:'Arrives in 2-3 business days',
+    shipping_cost:'Shipping cost', send_now:'Send Parcel', tracking_code:'Tracking code',
+    track_hint:'Save this code to track your parcel.', package_to:'Parcel for',
+    fill_all:'Please fill in all fields correctly.', weight_invalid:'Weight must be between 0.1 and 50 kg.',
+    wallet_title:'ChainlyPay Wallet', wallet_sub:'Top up, transfer, and view transaction history (all simulated).',
+    topup_title:'Top Up Balance', topup_amount:'Choose an amount', topup_custom:'or another amount (Rp)',
+    topup_now:'Top Up Now (Simulation)', topup_success:'Top up successful. Balance added.',
+    transfer_title:'Transfer to Phone Number', phone:'Destination phone number', phone_hint:'(format 08xxxxxxxxxx)',
+    transfer_amount:'Transfer amount (Rp)', transfer_now:'Transfer Now',
+    phone_invalid:'Invalid phone number. Use 08 followed by 8-11 digits.',
+    amount_invalid:'Amount must be at least Rp1,000.',
+    transfer_success:'Transfer sent successfully (simulation).',
+    tx_history:'Transaction History', tx_empty:'No transactions yet.',
+    tx_topup:'ChainlyPay top up', tx_transfer:'Transfer to', tx_ride:'ChainlyRide payment', tx_car:'ChainlyCar payment',
+    tx_food:'ChainlyFood payment', tx_send:'ChainlySend payment', tx_welcome:'Demo starting balance',
+    activity_title:'Activity', activity_sub:'All your rides, food orders, and parcel shipments.',
+    activity_empty:'No activity yet. Start from Home to book your first service.',
+    notifications:'Notifications', notif_empty:'No notifications yet.',
+    notif_welcome:'Welcome to Chainly SuperApp! A demo balance of Rp500,000 has been added to your ChainlyPay.',
+    notif_promo:'Promo HEMAT20 is active: 20% off your next ride.',
+    notif_order_done:'Order completed', notif_order_new:'New order created',
+    kind_ride:'Ride', kind_food:'Food', kind_send:'Parcel',
+    status_active:'In progress', status_done:'Completed',
+    account_title:'Account', account_sub:'Demo profile and app settings.',
+    demo_user:'Demo User', demo_user_sub:'Simulated account for the portfolio demo',
+    saved_places:'Saved places', promo_list:'Available promo codes',
+    about_demo:'About this demo', about_demo_sub:'A simulated super app: ride-hailing, food delivery, parcel delivery, and a digital wallet in one app.',
+    view_repo:'View GitHub repo', view_portfolio:'Back to portfolio', reset_data:'Reset demo data',
+    reset_done:'Demo data reset to its initial state.', code_copied:'Promo code copied:',
+    order_success:'Order created! Track its status here.',
+    paid_wallet:'Paid with ChainlyPay', paid_cash:'Pay in cash',
+    notif_aria:'Notifications', lang_aria:'Choose language',
+  },
+};
+
+let lang = localStorage.getItem('chainly-lang') === 'en' ? 'en' : 'id';
+const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.id[k] || k;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (v) => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const rp = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
+const round500 = (n) => Math.round(n / 500) * 500;
+function fmtDate(ts){
+  return new Date(ts).toLocaleString(lang === 'en' ? 'en-GB' : 'id-ID',
+    { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+}
+function haversineKm(a, b){
+  const R = 6371, rad = (d) => d * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
+  return Math.max(0.8, 2 * R * Math.asin(Math.sqrt(h)) * 1.3); /* road factor */
+}
+const placeById = (id) => PLACES.find(p => p.id === id) || PLACES[0];
+const restById = (id) => RESTAURANTS.find(r => r.id === id);
+const initials = (name) => name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+
+const ICONS = {
+  ride:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.2"/><circle cx="18.5" cy="17" r="3.2"/><path d="M5.5 17 9 10h4l2.5 7M9 10 7.5 6H5M13 10l1.8-4H17M13.5 13.5h3"/></svg>',
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v3M20 16v3M3 16h18M5 16l1.6-6.2A2 2 0 0 1 8.5 8.3h7a2 2 0 0 1 1.9 1.5L19 16M7 12.5h10"/><circle cx="7" cy="18.5" r="1.4" fill="currentColor"/><circle cx="17" cy="18.5" r="1.4" fill="currentColor"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8.5"/><circle cx="12" cy="7" r="1.3"/><path d="M3 20.5h18"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4ZM4 7l8 4 8-4M12 11v10"/></svg>',
+  topup:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h.01"/></svg>',
+  promo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="16.5" cy="16.5" r="2.6"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg>',
+  activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h.01"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16ZM10 21a2.2 2.2 0 0 0 4 0"/></svg>',
+};
+
+/* ===== Simulated store ===== */
+const DEMO_KEY = 'chainly-superapp-demo-v1';
+const STATUS_KEYS = {
+  ride:['st_searching','st_driver_coming','st_on_trip','st_done'],
+  food:['st_received','st_cooking','st_delivering','st_delivered'],
+  send:['st_picked','st_transit','st_courier','st_pkg_delivered'],
+};
+const STEP_MS = 3500;
+
+function seedStore(){
+  const now = Date.now();
+  return {
+    balance: 500000, points: 1250, nextId: 100,
+    orders: [{
+      id:'seed-1', kind:'food', title:'Kopi Senja Bekasi', subtitle:'2x Kopi Susu Senja, 1x Croissant Butter',
+      total: 64000, pay:'wallet', statusIdx:3, created: now - 26*3600*1000, nextAt:0,
+      meta:{ courier:'Intan Permata', plate:'B 5178 PQR' }, rating:5,
+    },{
+      id:'seed-2', kind:'ride', title:'Summarecon Mall Bekasi → Stasiun Bekasi', subtitle:'ChainlyRide · Budi Santoso',
+      total: 14000, pay:'wallet', statusIdx:3, created: now - 2*24*3600*1000, nextAt:0,
+      meta:{ driver:DRIVERS[0], vehicle:'Honda Vario 160', type:'ride' }, rating:5,
+    }],
+    txs: [
+      { id:'tx-seed-2', labelKey:'tx_food', amount:-64000, time: now - 26*3600*1000 },
+      { id:'tx-seed-1', labelKey:'tx_ride', amount:-14000, time: now - 2*24*3600*1000 },
+      { id:'tx-seed-0', labelKey:'tx_welcome', amount:578000, time: now - 3*24*3600*1000 },
+    ],
+    notifs: [
+      { id:'n2', textKey:'notif_promo', time: now - 3600*1000, read:false },
+      { id:'n1', textKey:'notif_welcome', time: now - 3*24*3600*1000, read:false },
+    ],
+  };
+}
+function loadStore(){
+  try { const raw = localStorage.getItem(DEMO_KEY);
+    if (raw) { const d = JSON.parse(raw); if (d && typeof d.balance === 'number') return d; } } catch(e){}
+  const d = seedStore(); saveStore(d); return d;
+}
+function saveStore(d){ try { localStorage.setItem(DEMO_KEY, JSON.stringify(d)); } catch(e){} }
+let store = loadStore();
+const save = () => saveStore(store);
+const newId = () => 'o' + (store.nextId++);
+
+function addTx(labelKey, amount, suffix){
+  store.txs.unshift({ id:newId(), labelKey, suffix:suffix||'', amount, time:Date.now() });
+}
+function addNotif(textKey, suffix){
+  store.notifs.unshift({ id:newId(), textKey, suffix:suffix||'', time:Date.now(), read:false });
+}
+function createOrder(order){
+  order.id = newId(); order.created = Date.now(); order.statusIdx = 0;
+  order.nextAt = Date.now() + STEP_MS; order.rating = 0;
+  store.orders.unshift(order);
+  addNotif('notif_order_new', order.title);
+  save();
+  return order;
+}
+/* Advance simulated order statuses on a timer (survives reload via nextAt). */
+function tickOrders(){
+  const now = Date.now(); let changed = false;
+  for (const o of store.orders){
+    const max = STATUS_KEYS[o.kind].length - 1;
+    while (o.statusIdx < max && o.nextAt && o.nextAt <= now){
+      o.statusIdx++; o.nextAt = o.statusIdx < max ? now + STEP_MS : 0; changed = true;
+      if (o.statusIdx === max){ addNotif('notif_order_done', o.title); store.points += 25; }
+    }
+  }
+  if (changed){ save(); render(false); }
+}
+setInterval(tickOrders, 1000);
+
+/* ===== UI state ===== */
+let view = 'home';           /* home|ride|food|restaurant|checkout|send|activity|wallet|account */
+let detailOrderId = null;
+let rideType = 'ride', rideFrom = 'summarecon', rideTo = 'stasiun-bekasi';
+let ridePromo = '', ridePay = 'wallet', rideMsg = null;
+let foodCat = 'Semua', foodQ = '', currentRest = null;
+let cart = { restId:null, items:{} };
+let foodPromo = '', foodPay = 'wallet', foodMsg = null, deliverTo = 'galaxy';
+let sendMsg = null, walletMsg = null, topupNominal = 100000;
+
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._h); toast._h = setTimeout(() => el.classList.remove('show'), 3200);
+}
+function go(next, orderId){
+  view = next; detailOrderId = orderId || null;
+  render(true);
+}
+
+/* ===== Shared components ===== */
+function restCard(r){
+  return `<button type="button" class="rest-card" data-rest="${r.id}" aria-label="${esc(r.name)}">
+    <span class="rest-tile" style="background:linear-gradient(135deg,${r.color},#0b1f4a)">${esc(initials(r.name))}</span>
+    <h3>${esc(r.name)}</h3>
+    <span class="meta"><span class="pill green">★ ${r.rating.toFixed(1)}</span>
+    <span>${r.dist.toFixed(1)} ${t('km')} · ${r.eta} ${t('minutes')}</span></span>
+    <span class="meta" style="display:block;margin-top:5px">${esc(r.area)} · ${t('delivery_fee')} ${rp(r.fee)}</span>
+  </button>`;
+}
+function promoCards(){
+  return `<div class="promo-row">${PROMOS.map(p => `
+    <button type="button" class="promo-card ${p.cls}" data-copy-promo="${p.code}" aria-label="${p.code} — ${esc(t('promo_' + p.code))}">
+      <span class="code">${p.code}</span><p>${esc(t('promo_' + p.code))}</p>
+      <p style="font-size:12.5px;opacity:.85">${t('promo_tap')}</p>
+    </button>`).join('')}</div>`;
+}
+function timelineHtml(order){
+  const keys = STATUS_KEYS[order.kind];
+  return `<ol class="timeline">${keys.map((k, i) => `
+    <li class="${i < order.statusIdx ? 'done' : i === order.statusIdx ? (order.statusIdx === keys.length-1 ? 'done' : 'current') : ''}">
+      <span class="dot"></span><span class="t-status">${esc(t(k))}</span>
+    </li>`).join('')}</ol>`;
+}
+function driverHtml(order){
+  const m = order.meta || {};
+  if (order.kind === 'ride'){
+    if (order.statusIdx === 0)
+      return `<div class="searching"><span class="spinner" aria-hidden="true"></span>${esc(t('searching_driver'))}</div>`;
+    const d = m.driver;
+    return `<div class="driver-card">
+      <span class="avatar" aria-hidden="true">${esc(initials(d.name))}</span>
+      <span><span class="d-name">${esc(d.name)}</span><br>
+      <span class="meta">${esc(m.vehicle)} · ★ ${d.rating.toFixed(1)} · ${d.trips.toLocaleString('id-ID')} ${t('trips')}</span></span>
+      <span class="plate" style="margin-left:auto">${esc(d.plate)}</span></div>`;
+  }
+  if (m.courier && order.statusIdx >= 2)
+    return `<div class="driver-card">
+      <span class="avatar" aria-hidden="true">${esc(initials(m.courier))}</span>
+      <span><span class="d-name">${esc(m.courier)}</span><br>
+      <span class="meta">${esc(t('courier'))}</span></span>
+      <span class="plate" style="margin-left:auto">${esc(m.plate || '')}</span></div>`;
+  return '';
+}
+function ratingHtml(order){
+  const done = order.statusIdx === STATUS_KEYS[order.kind].length - 1;
+  if (!done || order.kind === 'send') return '';
+  if (order.rating) return `<p class="meta" style="margin-top:14px">${'★'.repeat(order.rating)}${'☆'.repeat(5-order.rating)} · ${esc(t('thanks_rating'))}</p>`;
+  return `<div style="margin-top:8px"><span class="meta" style="font-weight:700">${esc(t('rate_driver'))}</span>
+    <div class="stars" role="group" aria-label="${esc(t('rate_driver'))}">
+    ${[1,2,3,4,5].map(n => `<button type="button" data-rate="${order.id}:${n}" aria-label="${n} ★">★</button>`).join('')}
+    </div></div>`;
+}
+function orderCard(order, detailed){
+  const done = order.statusIdx === STATUS_KEYS[order.kind].length - 1;
+  const kindIcon = order.kind === 'ride' ? 'ride' : order.kind === 'food' ? 'food' : 'send';
+  return `<article class="card order-card">
+    <div class="order-head">
+      <span class="pill blue">${esc(t('kind_' + order.kind))}</span>
+      <span class="pill ${done ? 'green' : 'amber'}">${esc(done ? t('status_done') : t(STATUS_KEYS[order.kind][order.statusIdx]))}</span>
+      <span class="meta">${fmtDate(order.created)}</span>
+      <span style="margin-left:auto;font-weight:800;color:var(--navy)">${rp(order.total)}</span>
+    </div>
+    <h3>${esc(order.title)}</h3>
+    <p>${esc(order.subtitle)}</p>
+    ${order.meta && order.meta.tracking ? `<p style="margin-top:8px"><span class="meta">${esc(t('tracking_code'))}:</span> <span class="track-code">${esc(order.meta.tracking)}</span></p>` : ''}
+    <p class="meta" style="margin-top:6px">${esc(order.pay === 'wallet' ? t('paid_wallet') : t('paid_cash'))}</p>
+    ${detailed ? driverHtml(order) + timelineHtml(order) + ratingHtml(order) : ''}
+  </article>`;
+}
+function msgHtml(msg){
+  if (!msg) return '';
+  return `<div class="alert ${msg.ok ? 'alert-success' : 'alert-error'}" role="alert">${esc(msg.text)}</div>`;
+}
+function payMethodHtml(name, current){
+  return `<div class="field"><label>${esc(t('pay_method'))}</label>
+    <div class="radio-cards">
+      <label class="radio-card"><input type="radio" name="${name}" value="wallet" ${current==='wallet'?'checked':''}>
+        <span><span class="rc-title">${esc(t('pay_wallet'))}</span><br><span class="rc-sub">${esc(t('pay_wallet_sub'))} · ${rp(store.balance)}</span></span></label>
+      <label class="radio-card"><input type="radio" name="${name}" value="cash" ${current==='cash'?'checked':''}>
+        <span><span class="rc-title">${esc(t('pay_cash'))}</span><br><span class="rc-sub">${esc(t('pay_cash_sub'))}</span></span></label>
+    </div></div>`;
+}
+function placeOptions(selected){
+  return PLACES.map(p => `<option value="${p.id}" ${p.id===selected?'selected':''}>${esc(p.name)} — ${esc(p.area)}</option>`).join('');
+}
+
+/* ===== Home ===== */
+function homeHtml(){
+  const services = [
+    ['ride','ic-ride',t('svc_ride'),'ride'], ['car','ic-car',t('svc_car'),'car'],
+    ['food','ic-food',t('svc_food'),'food'], ['send','ic-send',t('svc_send'),'send'],
+    ['topup','ic-topup',t('svc_topup'),'wallet'], ['promo','ic-promo',t('svc_promo'),'promo'],
+  ];
+  const active = store.orders.filter(o => o.statusIdx < STATUS_KEYS[o.kind].length - 1);
+  return `
+  <section class="hero-card">
+    <div>
+      <h1>${esc(t('greeting'))}</h1>
+      <p class="lede">${esc(t('greeting_sub'))}</p>
+    </div>
+    <div class="wallet-card">
+      <div class="label">${esc(t('wallet_label'))}</div>
+      <div class="balance" id="homeBalance">${rp(store.balance)}</div>
+      <div class="points">${store.points.toLocaleString('id-ID')} ${esc(t('points'))}</div>
+      <div class="wallet-actions">
+        <button type="button" class="btn btn-white" data-go="wallet">${esc(t('topup'))}</button>
+        <button type="button" class="btn btn-outline-w" data-go="wallet">${esc(t('transfer'))}</button>
+      </div>
+    </div>
+  </section>
+
+  ${active.length ? `<div class="sec-head"><h2>${esc(t('status_active'))}</h2></div>
+    ${active.map(o => orderCard(o, true)).join('')}` : ''}
+
+  <div class="sec-head"><h2>${esc(t('services'))}</h2></div>
+  <div class="service-grid">
+    ${services.map(([icon, cls, label, action]) => `
+      <button type="button" class="service-btn" data-service="${action}" aria-label="${esc(label)}">
+        <span class="service-icon ${cls}">${ICONS[icon]}</span>${esc(label)}
+      </button>`).join('')}
+  </div>
+
+  <div class="sec-head" id="promoSection"><h2>${esc(t('promos'))}</h2></div>
+  ${promoCards()}
+
+  <div class="sec-head" style="display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap">
+    <div><h2>${esc(t('popular'))}</h2><p>${esc(t('popular_sub'))}</p></div>
+    <button type="button" class="btn btn-ghost btn-small" data-go="food">${esc(t('see_all'))}</button>
+  </div>
+  <div class="rest-grid">${RESTAURANTS.slice(0,4).map(restCard).join('')}</div>`;
+}
+
+/* ===== Ride / Car ===== */
+function rideFare(){
+  const km = haversineKm(placeById(rideFrom), placeById(rideTo));
+  const base = rideType === 'car' ? Math.max(20000, 15000 + km * 4500) : Math.max(10000, 8000 + km * 2500);
+  const fare = round500(base);
+  const discount = ridePromo === 'HEMAT20' ? Math.min(15000, round500(fare * 0.2)) : 0;
+  return { km, fare, discount, total: fare - discount, mins: Math.max(5, Math.round(km * 2.4)) };
+}
+function rideHtml(){
+  const f = rideFare();
+  const active = store.orders.find(o => o.kind === 'ride' && o.statusIdx < 3);
+  return `
+  <button type="button" class="back-link" data-go="home">← ${esc(t('back'))}</button>
+  <div class="sec-head" style="margin-top:0"><h2>${esc(t('ride_title'))}</h2><p>${esc(t('ride_sub'))}</p></div>
+  ${msgHtml(rideMsg)}
+  <div class="grid-2">
+    <div class="card">
+      <div class="field">
+        <div class="seg" role="group" aria-label="${esc(t('ride_title'))}">
+          <button type="button" data-ride-type="ride" class="${rideType==='ride'?'active':''}" aria-pressed="${rideType==='ride'}">${esc(t('type_ride'))}</button>
+          <button type="button" data-ride-type="car" class="${rideType==='car'?'active':''}" aria-pressed="${rideType==='car'}">${esc(t('type_car'))}</button>
+        </div>
+      </div>
+      <div class="field"><label for="rideFrom">${esc(t('pickup'))}</label>
+        <select id="rideFrom">${placeOptions(rideFrom)}</select></div>
+      <div class="field" style="text-align:right;margin:-6px 0 4px">
+        <button type="button" class="btn btn-ghost btn-small" id="swapPlaces" aria-label="${esc(t('swap'))}">⇅ ${esc(t('swap'))}</button></div>
+      <div class="field"><label for="rideTo">${esc(t('destination'))}</label>
+        <select id="rideTo">${placeOptions(rideTo)}</select></div>
+      <div class="field"><label for="ridePromo">${esc(t('promo_code'))} <span class="hint">${esc(t('promo_hint'))}</span></label>
+        <div style="display:flex;gap:10px">
+          <input type="text" id="ridePromo" value="${esc(ridePromo)}" placeholder="HEMAT20" autocomplete="off" style="text-transform:uppercase">
+          <button type="button" class="btn btn-ghost" id="applyRidePromo">${esc(t('apply'))}</button>
+        </div></div>
+      ${payMethodHtml('ridePay', ridePay)}
+    </div>
+    <div class="card" aria-live="polite">
+      <h3 style="margin:0 0 4px;color:var(--navy);font-size:20px">${esc(rideType === 'car' ? t('svc_car') : t('svc_ride'))}</h3>
+      <p class="meta">${esc(placeById(rideFrom).name)} → ${esc(placeById(rideTo).name)}</p>
+      <div class="summary-rows">
+        <div class="row"><span class="k">${esc(t('distance'))}</span><span class="v" id="rideKm">${f.km.toFixed(1)} ${t('km')}</span></div>
+        <div class="row"><span class="k">${esc(t('est_time'))}</span><span class="v">±${f.mins} ${t('minutes')}</span></div>
+        <div class="row"><span class="k">${esc(t('fare'))}</span><span class="v" id="rideFare">${rp(f.fare)}</span></div>
+        ${f.discount ? `<div class="row"><span class="k">${esc(t('discount'))} (HEMAT20)</span><span class="v discount">-${rp(f.discount)}</span></div>` : ''}
+        <div class="row total"><span class="k">${esc(t('total'))}</span><span class="v" id="rideTotal">${rp(f.total)}</span></div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="bookRide">${esc(t('book_now'))} · ${rp(f.total)}</button>
+    </div>
+  </div>
+  ${active ? `<div class="sec-head"><h2>${esc(t('order_detail'))}</h2></div>${orderCard(active, true)}` : ''}`;
+}
+function bookRide(){
+  rideMsg = null;
+  if (rideFrom === rideTo){ rideMsg = { ok:false, text:t('same_place') }; render(false); return; }
+  const f = rideFare();
+  if (ridePay === 'wallet' && store.balance < f.total){ rideMsg = { ok:false, text:t('insufficient') }; render(false); return; }
+  const driver = DRIVERS[Math.floor(Math.random() * DRIVERS.length)];
+  if (ridePay === 'wallet'){ store.balance -= f.total; addTx(rideType === 'car' ? 'tx_car' : 'tx_ride', -f.total); }
+  const order = createOrder({
+    kind:'ride',
+    title:`${placeById(rideFrom).name} → ${placeById(rideTo).name}`,
+    subtitle:`${rideType === 'car' ? 'ChainlyCar' : 'ChainlyRide'} · ${driver.name} · ${f.km.toFixed(1)} ${t('km')}`,
+    total:f.total, pay:ridePay,
+    meta:{ driver, vehicle: rideType === 'car' ? driver.car : driver.bike, type:rideType },
+  });
+  rideMsg = { ok:true, text:t('order_success') };
+  toast(t('order_success'));
+  go('activity', order.id);
+}
+
+/* ===== Food ===== */
+function cartCount(){ return Object.values(cart.items).reduce((a,b) => a+b, 0); }
+function cartSubtotal(){
+  const r = restById(cart.restId); if (!r) return 0;
+  return Object.entries(cart.items).reduce((sum,[idx,qty]) => sum + r.menu[Number(idx)][1] * qty, 0);
+}
+function foodTotals(){
+  const r = restById(cart.restId);
+  const subtotal = cartSubtotal();
+  const fee = r ? r.fee : 0;
+  let discount = 0, feeDiscount = 0;
+  if (foodPromo === 'MAKAN50') discount = Math.min(30000, round500(subtotal * 0.5));
+  if (foodPromo === 'GRATISONGKIR') feeDiscount = fee;
+  return { subtotal, fee, discount, feeDiscount, total: subtotal + fee - discount - feeDiscount };
+}
+function foodHtml(){
+  const q = foodQ.trim().toLowerCase();
+  const list = RESTAURANTS.filter(r =>
+    (foodCat === 'Semua' || r.cat === foodCat) &&
+    (!q || r.name.toLowerCase().includes(q) || r.menu.some(m => m[0].toLowerCase().includes(q))));
+  return `
+  <button type="button" class="back-link" data-go="home">← ${esc(t('back'))}</button>
+  <div class="sec-head" style="margin-top:0"><h2>${esc(t('food_title'))}</h2><p>${esc(t('food_sub'))}</p></div>
+  <label for="foodSearch" class="meta" style="font-weight:700">${esc(t('search_food'))}</label>
+  <input type="text" id="foodSearch" class="search-box" value="${esc(foodQ)}" placeholder="${esc(t('search_food'))}" autocomplete="off">
+  <div class="chip-row" role="group" aria-label="${esc(t('food_title'))}">
+    ${CATEGORIES.map(c => `<button type="button" class="chip-btn ${foodCat===c?'active':''}" data-food-cat="${c}" aria-pressed="${foodCat===c}">${esc(t(c === 'Semua' ? 'cat_all' : 'cat_' + c))}</button>`).join('')}
+  </div>
+  ${list.length ? `<div class="rest-grid">${list.map(restCard).join('')}</div>`
+    : `<div class="card empty">${esc(t('cart_empty'))}</div>`}
+  ${cartBarHtml()}`;
+}
+function cartBarHtml(){
+  const n = cartCount(); if (!n) return '';
+  const r = restById(cart.restId);
+  return `<button type="button" class="cart-bar" id="cartBar">
+    <span>${n} ${esc(t('cart_items'))} · ${esc(r ? r.name : '')}<small>${esc(t('view_cart'))}</small></span>
+    <span>${rp(foodTotals().total)}</span></button>`;
+}
+function restaurantHtml(){
+  const r = restById(currentRest);
+  if (!r) return foodHtml();
+  return `
+  <button type="button" class="back-link" data-go="food">← ${esc(t('back'))}</button>
+  <div class="card" style="margin-bottom:18px">
+    <span class="rest-tile" style="background:linear-gradient(135deg,${r.color},#0b1f4a);height:110px;font-size:27px">${esc(initials(r.name))}</span>
+    <h2 style="margin:0 0 4px;color:var(--navy);letter-spacing:-.02em">${esc(r.name)}</h2>
+    <p class="meta" style="margin:0"><span class="pill green">★ ${r.rating.toFixed(1)}</span>
+      ${esc(r.area)} · ${r.dist.toFixed(1)} ${t('km')} · ${esc(t('delivery_time'))} ${r.eta} ${t('minutes')} · ${esc(t('delivery_fee'))} ${rp(r.fee)}</p>
+  </div>
+  <div class="card">
+    ${r.menu.map((m, idx) => {
+      const qty = cart.restId === r.id ? (cart.items[idx] || 0) : 0;
+      return `<div class="menu-item">
+        <span class="menu-tile" style="background:linear-gradient(135deg,${r.color},#0b1f4a)" aria-hidden="true">${esc(initials(m[0]))}</span>
+        <span><h4>${esc(m[0])}</h4><p>${esc(m[2])}</p><div class="price">${rp(m[1])}</div></span>
+        ${qty ? `<span class="qty-ctrl">
+            <button type="button" data-qty="${idx}:-1" aria-label="- ${esc(m[0])}">−</button>
+            <span class="qty" aria-live="polite">${qty}</span>
+            <button type="button" data-qty="${idx}:1" aria-label="+ ${esc(m[0])}">+</button></span>`
+          : `<button type="button" class="btn btn-primary btn-small add-btn" data-qty="${idx}:1" aria-label="${esc(t('add'))} ${esc(m[0])}">${esc(t('add'))}</button>`}
+      </div>`;
+    }).join('')}
+  </div>
+  ${cartBarHtml()}`;
+}
+function changeQty(idx, delta){
+  if (cart.restId !== currentRest) cart = { restId:currentRest, items:{} };
+  cart.items[idx] = (cart.items[idx] || 0) + delta;
+  if (cart.items[idx] <= 0) delete cart.items[idx];
+  if (!cartCount()) cart = { restId:null, items:{} };
+  render(false);
+}
+function checkoutHtml(){
+  const r = restById(cart.restId);
+  if (!r || !cartCount())
+    return `<button type="button" class="back-link" data-go="food">← ${esc(t('back'))}</button>
+      <div class="card empty" style="margin-top:14px">${esc(t('cart_empty'))}</div>`;
+  const tot = foodTotals();
+  const items = Object.entries(cart.items).map(([idx, qty]) => {
+    const m = r.menu[Number(idx)];
+    return `<div class="row"><span class="k">${qty}x ${esc(m[0])}</span><span class="v">${rp(m[1]*qty)}</span></div>`;
+  }).join('');
+  return `
+  <button type="button" class="back-link" data-go="restaurant">← ${esc(t('back'))}</button>
+  <div class="sec-head" style="margin-top:0"><h2>${esc(t('checkout_title'))}</h2><p>${esc(t('order_from'))} ${esc(r.name)}</p></div>
+  ${msgHtml(foodMsg)}
+  <div class="grid-2">
+    <div class="card">
+      <div class="field"><label for="deliverTo">${esc(t('deliver_to'))}</label>
+        <select id="deliverTo">${placeOptions(deliverTo)}</select></div>
+      <div class="field"><label for="foodPromo">${esc(t('promo_code'))} <span class="hint">${esc(t('food_promo_hint'))}</span></label>
+        <div style="display:flex;gap:10px">
+          <input type="text" id="foodPromo" value="${esc(foodPromo)}" placeholder="MAKAN50" autocomplete="off" style="text-transform:uppercase">
+          <button type="button" class="btn btn-ghost" id="applyFoodPromo">${esc(t('apply'))}</button>
+        </div></div>
+      ${payMethodHtml('foodPay', foodPay)}
+    </div>
+    <div class="card" aria-live="polite">
+      <div class="summary-rows" style="margin-top:0">
+        ${items}
+        <div class="row"><span class="k">${esc(t('subtotal'))}</span><span class="v">${rp(tot.subtotal)}</span></div>
+        <div class="row"><span class="k">${esc(t('delivery_fee'))}</span><span class="v">${rp(tot.fee)}</span></div>
+        ${tot.discount ? `<div class="row"><span class="k">${esc(t('discount'))} (MAKAN50)</span><span class="v discount">-${rp(tot.discount)}</span></div>` : ''}
+        ${tot.feeDiscount ? `<div class="row"><span class="k">${esc(t('discount'))} (GRATISONGKIR)</span><span class="v discount">-${rp(tot.feeDiscount)}</span></div>` : ''}
+        <div class="row total"><span class="k">${esc(t('total'))}</span><span class="v" id="foodTotal">${rp(tot.total)}</span></div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="placeFoodOrder">${esc(t('place_order'))} · ${rp(tot.total)}</button>
+    </div>
+  </div>`;
+}
+function placeFoodOrder(){
+  foodMsg = null;
+  const r = restById(cart.restId); const tot = foodTotals();
+  if (!r || !cartCount()) return;
+  if (foodPay === 'wallet' && store.balance < tot.total){ foodMsg = { ok:false, text:t('insufficient') }; render(false); return; }
+  const summary = Object.entries(cart.items).map(([idx,qty]) => `${qty}x ${r.menu[Number(idx)][0]}`).join(', ');
+  if (foodPay === 'wallet'){ store.balance -= tot.total; addTx('tx_food', -tot.total); }
+  const courier = COURIERS[Math.floor(Math.random() * COURIERS.length)];
+  const order = createOrder({
+    kind:'food', title:r.name,
+    subtitle:`${summary} → ${placeById(deliverTo).name}`,
+    total:tot.total, pay:foodPay,
+    meta:{ courier, plate:DRIVERS[Math.floor(Math.random()*DRIVERS.length)].plate },
+  });
+  cart = { restId:null, items:{} }; foodPromo = '';
+  toast(t('order_success'));
+  go('activity', order.id);
+}
+
+/* ===== Send ===== */
+const SEND_RATES = { instan:{ base:18000, perKg:3000 }, sameday:{ base:12000, perKg:2000 }, reguler:{ base:8000, perKg:1500 } };
+const SIZE_MULT = { s:1, m:1.3, l:1.8 };
+let sendSpeed = 'instan', sendSize = 's', sendPay = 'wallet';
+function sendPrice(weight){
+  const rate = SEND_RATES[sendSpeed];
+  return round500((rate.base + Math.max(1, Math.ceil(weight)) * rate.perKg) * SIZE_MULT[sendSize]);
+}
+function sendHtml(){
+  return `
+  <button type="button" class="back-link" data-go="home">← ${esc(t('back'))}</button>
+  <div class="sec-head" style="margin-top:0"><h2>${esc(t('send_title'))}</h2><p>${esc(t('send_sub'))}</p></div>
+  ${msgHtml(sendMsg)}
+  <div class="grid-2">
+    <form class="card" id="sendForm" novalidate>
+      <div class="field"><label for="senderName">${esc(t('sender'))}</label>
+        <input type="text" id="senderName" autocomplete="off" placeholder="cth. Andi Pratama"></div>
+      <div class="field"><label for="senderAddr">${esc(t('sender_addr'))}</label>
+        <input type="text" id="senderAddr" autocomplete="off" placeholder="cth. Grand Galaxy City, Bekasi"></div>
+      <div class="field"><label for="receiverName">${esc(t('receiver'))}</label>
+        <input type="text" id="receiverName" autocomplete="off" placeholder="cth. Dewi Lestari"></div>
+      <div class="field"><label for="receiverAddr">${esc(t('receiver_addr'))}</label>
+        <input type="text" id="receiverAddr" autocomplete="off" placeholder="cth. Blok M, Jakarta Selatan"></div>
+      <div class="field"><label for="pkgWeight">${esc(t('weight'))}</label>
+        <input type="number" id="pkgWeight" min="0.1" max="50" step="0.1" value="1"></div>
+      <div class="field"><label for="pkgSize">${esc(t('size'))}</label>
+        <select id="pkgSize">
+          <option value="s" ${sendSize==='s'?'selected':''}>${esc(t('size_s'))}</option>
+          <option value="m" ${sendSize==='m'?'selected':''}>${esc(t('size_m'))}</option>
+          <option value="l" ${sendSize==='l'?'selected':''}>${esc(t('size_l'))}</option>
+        </select></div>
+    </form>
+    <div class="card">
+      <div class="field"><label>${esc(t('speed'))}</label>
+        <div class="radio-cards">
+          ${Object.keys(SEND_RATES).map(k => `
+          <label class="radio-card"><input type="radio" name="sendSpeed" value="${k}" ${sendSpeed===k?'checked':''}>
+            <span><span class="rc-title">${esc(t('speed_' + k))}</span><br><span class="rc-sub">${esc(t('speed_' + k + '_sub'))}</span></span>
+            <span class="rc-price" data-send-price="${k}"></span></label>`).join('')}
+        </div></div>
+      ${payMethodHtml('sendPay', sendPay)}
+      <div class="summary-rows">
+        <div class="row total"><span class="k">${esc(t('shipping_cost'))}</span><span class="v" id="sendTotal"></span></div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="sendNow">${esc(t('send_now'))}</button>
+    </div>
+  </div>`;
+}
+function refreshSendPrices(){
+  const w = parseFloat(($('#pkgWeight') || {}).value) || 1;
+  const keep = sendSpeed;
+  $$('[data-send-price]').forEach(el => {
+    sendSpeed = el.dataset.sendPrice;
+    el.textContent = rp(sendPrice(w));
+  });
+  sendSpeed = keep;
+  const totalEl = $('#sendTotal');
+  if (totalEl) totalEl.textContent = rp(sendPrice(w));
+}
+function submitSend(){
+  sendMsg = null;
+  const sender = $('#senderName').value.trim(), sAddr = $('#senderAddr').value.trim();
+  const receiver = $('#receiverName').value.trim(), rAddr = $('#receiverAddr').value.trim();
+  const weight = parseFloat($('#pkgWeight').value);
+  if (!sender || !sAddr || !receiver || !rAddr){ sendMsg = { ok:false, text:t('fill_all') }; render(false); return; }
+  if (!(weight >= 0.1 && weight <= 50)){ sendMsg = { ok:false, text:t('weight_invalid') }; render(false); return; }
+  const price = sendPrice(weight);
+  if (sendPay === 'wallet' && store.balance < price){ sendMsg = { ok:false, text:t('insufficient') }; render(false); return; }
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code;
+  do { code = 'CS-2026-' + Array.from({length:6}, () => chars[Math.floor(Math.random()*chars.length)]).join(''); }
+  while (store.orders.some(o => o.meta && o.meta.tracking === code));
+  if (sendPay === 'wallet'){ store.balance -= price; addTx('tx_send', -price); }
+  const courier = COURIERS[Math.floor(Math.random() * COURIERS.length)];
+  const order = createOrder({
+    kind:'send',
+    title:`${t('package_to')} ${receiver}`,
+    subtitle:`${sender} (${sAddr}) → ${receiver} (${rAddr}) · ${weight} kg · ${t('speed_' + sendSpeed)}`,
+    total:price, pay:sendPay,
+    meta:{ tracking:code, courier, plate:DRIVERS[Math.floor(Math.random()*DRIVERS.length)].plate },
+  });
+  toast(t('order_success') + ' ' + code);
+  go('activity', order.id);
+}
+
+/* ===== Wallet ===== */
+function walletHtml(){
+  const nominals = [20000, 50000, 100000, 200000, 500000, 1000000];
+  return `
+  <div class="sec-head" style="margin-top:26px"><h2>${esc(t('wallet_title'))}</h2><p>${esc(t('wallet_sub'))}</p></div>
+  ${msgHtml(walletMsg)}
+  <section class="hero-card" style="margin-top:0">
+    <div><div class="label" style="font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8fc2ff">${esc(t('wallet_label'))}</div>
+      <div style="font-size:clamp(32px,5vw,44px);font-weight:800;letter-spacing:-.02em" id="walletBalance">${rp(store.balance)}</div>
+      <p class="lede">${store.points.toLocaleString('id-ID')} ${esc(t('points'))}</p></div>
+    <div class="wallet-card"><div class="label">${esc(t('tx_history'))}</div>
+      <div class="points" style="margin:6px 0 0">${store.txs.length} ${esc(t('tx_history')).toLowerCase()}</div></div>
+  </section>
+  <div class="grid-2" style="margin-top:20px">
+    <div class="card">
+      <h3 style="margin:0 0 16px;color:var(--navy)">${esc(t('topup_title'))}</h3>
+      <div class="field"><label>${esc(t('topup_amount'))}</label>
+        <div class="nominal-grid">
+          ${nominals.map(n => `<button type="button" class="nominal-btn ${topupNominal===n?'active':''}" data-nominal="${n}" aria-pressed="${topupNominal===n}">${rp(n)}</button>`).join('')}
+        </div></div>
+      <div class="field"><label for="topupCustom">${esc(t('topup_custom'))}</label>
+        <input type="number" id="topupCustom" min="1000" step="1000" placeholder="75000"></div>
+      <button type="button" class="btn btn-primary btn-block" id="topupNow">${esc(t('topup_now'))}</button>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 16px;color:var(--navy)">${esc(t('transfer_title'))}</h3>
+      <div class="field"><label for="transferPhone">${esc(t('phone'))} <span class="hint">${esc(t('phone_hint'))}</span></label>
+        <input type="tel" id="transferPhone" inputmode="tel" autocomplete="off" placeholder="08xxxxxxxxxx"></div>
+      <div class="field"><label for="transferAmount">${esc(t('transfer_amount'))}</label>
+        <input type="number" id="transferAmount" min="1000" step="1000" placeholder="50000"></div>
+      <button type="button" class="btn btn-primary btn-block" id="transferNow">${esc(t('transfer_now'))}</button>
+    </div>
+  </div>
+  <div class="sec-head"><h2>${esc(t('tx_history'))}</h2></div>
+  <div class="card">
+    ${store.txs.length ? store.txs.map(tx => `
+      <div class="tx-row">
+        <span class="tx-icon ${tx.amount >= 0 ? 'tx-in' : 'tx-out'}" aria-hidden="true">${tx.amount >= 0 ? '↓' : '↑'}</span>
+        <span><span class="tx-label">${esc(t(tx.labelKey))}${tx.suffix ? ' ' + esc(tx.suffix) : ''}</span><br>
+        <span class="meta">${fmtDate(tx.time)}</span></span>
+        <span class="tx-amount ${tx.amount >= 0 ? 'amount-in' : 'amount-out'}">${tx.amount >= 0 ? '+' : '−'}${rp(Math.abs(tx.amount))}</span>
+      </div>`).join('') : `<div class="empty">${esc(t('tx_empty'))}</div>`}
+  </div>`;
+}
+function doTopup(){
+  walletMsg = null;
+  const custom = parseInt(($('#topupCustom') || {}).value, 10);
+  const amount = custom > 0 ? custom : topupNominal;
+  if (!(amount >= 1000)){ walletMsg = { ok:false, text:t('amount_invalid') }; render(false); return; }
+  store.balance += amount; addTx('tx_topup', amount); save();
+  walletMsg = { ok:true, text:t('topup_success') + ' ' + rp(amount) };
+  toast(t('topup_success'));
+  render(false);
+}
+function doTransfer(){
+  walletMsg = null;
+  const phone = $('#transferPhone').value.replace(/[\s-]/g, '');
+  const amount = parseInt($('#transferAmount').value, 10);
+  if (!/^08\d{8,11}$/.test(phone)){ walletMsg = { ok:false, text:t('phone_invalid') }; render(false); return; }
+  if (!(amount >= 1000)){ walletMsg = { ok:false, text:t('amount_invalid') }; render(false); return; }
+  if (store.balance < amount){ walletMsg = { ok:false, text:t('insufficient') }; render(false); return; }
+  store.balance -= amount; addTx('tx_transfer', -amount, phone); save();
+  walletMsg = { ok:true, text:t('transfer_success') + ' ' + rp(amount) + ' → ' + phone };
+  toast(t('transfer_success'));
+  render(false);
+}
+
+/* ===== Activity + notifications ===== */
+function activityHtml(){
+  const detail = detailOrderId ? store.orders.find(o => o.id === detailOrderId) : null;
+  return `
+  <div class="sec-head" style="margin-top:26px"><h2>${esc(t('activity_title'))}</h2><p>${esc(t('activity_sub'))}</p></div>
+  ${detail ? `<div class="sec-head" style="margin-top:0"><h2 style="font-size:22px">${esc(t('order_detail'))}</h2></div>${orderCard(detail, true)}` : ''}
+  ${store.orders.length
+    ? store.orders.filter(o => !detail || o.id !== detail.id)
+        .map(o => `<div data-order-link="${o.id}" role="button" tabindex="0" aria-label="${esc(o.title)}" style="cursor:pointer">${orderCard(o, false)}</div>`).join('')
+    : `<div class="card empty">${esc(t('activity_empty'))}</div>`}
+  <div class="sec-head"><h2>${esc(t('notifications'))}</h2></div>
+  <div class="card">
+    ${store.notifs.length ? store.notifs.map(n => `
+      <div class="notif-row"><span class="notif-dot ${n.read ? 'read' : ''}" aria-hidden="true"></span>
+        <span>${esc(t(n.textKey))}${n.suffix ? ' — ' + esc(n.suffix) : ''}<br>
+        <span class="meta">${fmtDate(n.time)}</span></span></div>`).join('')
+      : `<div class="empty">${esc(t('notif_empty'))}</div>`}
+  </div>`;
+}
+
+/* ===== Account ===== */
+function accountHtml(){
+  return `
+  <div class="sec-head" style="margin-top:26px"><h2>${esc(t('account_title'))}</h2><p>${esc(t('account_sub'))}</p></div>
+  <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:18px">
+    <span class="avatar" style="width:64px;height:64px;font-size:23px" aria-hidden="true">PD</span>
+    <span><span style="font-weight:800;font-size:20px;color:var(--navy)">${esc(t('demo_user'))}</span><br>
+    <span class="meta">${esc(t('demo_user_sub'))} · ${rp(store.balance)} · ${store.points.toLocaleString('id-ID')} ${esc(t('points'))}</span></span>
+    <button type="button" class="btn btn-primary btn-small" data-go="wallet" style="margin-left:auto">${esc(t('topup'))}</button>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy)">${esc(t('saved_places'))}</h3>
+      ${PLACES.slice(0,5).map(p => `<div class="list-link" style="cursor:default"><span>${esc(p.name)}<small>${esc(p.area)}</small></span></div>`).join('')}
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <h3 style="margin:0 0 14px;color:var(--navy)">${esc(t('promo_list'))}</h3>
+        ${promoCards()}
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;color:var(--navy)">${esc(t('about_demo'))}</h3>
+        <p class="meta" style="margin:0 0 8px">${esc(t('about_demo_sub'))}</p>
+        <a class="list-link" href="https://github.com/zicomarchellinos/chainly-superapp-platform" target="_blank" rel="noopener"><span>${esc(t('view_repo'))}</span><span class="arr" aria-hidden="true">↗</span></a>
+        <a class="list-link" href="https://zmsg.my.id/"><span>${esc(t('view_portfolio'))}</span><span class="arr" aria-hidden="true">↗</span></a>
+        <button type="button" class="list-link" id="resetDemo2"><span>${esc(t('reset_data'))}</span><span class="arr" aria-hidden="true">↺</span></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ===== Render + events ===== */
+const VIEWS = { home:homeHtml, ride:rideHtml, food:foodHtml, restaurant:restaurantHtml,
+  checkout:checkoutHtml, send:sendHtml, activity:activityHtml, wallet:walletHtml, account:accountHtml };
+const TAB_OF = { home:'home', ride:'home', food:'home', restaurant:'home', checkout:'home',
+  send:'home', activity:'activity', wallet:'wallet', account:'account' };
+
+function render(scrollTop){
+  /* preserve typed form values + scroll across simulation re-renders */
+  const saved = {};
+  $$('#app input[id], #app select[id], #app textarea[id]').forEach(el => { saved[el.id] = el.value; });
+  const activeId = document.activeElement && document.activeElement.id;
+  const scrollY = window.scrollY;
+
+  document.documentElement.lang = lang;
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $('#langId').classList.toggle('active', lang === 'id');
+  $('#langEn').classList.toggle('active', lang === 'en');
+  const unread = store.notifs.filter(n => !n.read).length;
+  $('#bellBtn').innerHTML = ICONS.bell + (unread ? '<span class="bell-dot"></span>' : '');
+  $('#bellBtn').setAttribute('aria-label', t('notif_aria') + (unread ? ` (${unread})` : ''));
+
+  $('#app').innerHTML = (VIEWS[view] || homeHtml)();
+  Object.entries(saved).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el && el.value !== val && !['rideFrom','rideTo','deliverTo','pkgSize'].includes(id)) el.value = val;
+  });
+  if (view === 'send') refreshSendPrices();
+
+  const tabs = [['home',ICONS.home,t('tab_home')],['activity',ICONS.activity,t('tab_activity')],
+    ['wallet',ICONS.wallet,t('tab_wallet')],['account',ICONS.user,t('tab_account')]];
+  $('#tabbar').innerHTML = tabs.map(([key, icon, label]) => `
+    <button type="button" class="tab-btn ${TAB_OF[view]===key?'active':''}" data-tab="${key}"
+      aria-label="${esc(label)}" aria-current="${TAB_OF[view]===key?'page':'false'}">
+      ${icon}<span>${esc(label)}</span>
+      ${key==='activity' && unread ? `<span class="tab-badge">${unread}</span>` : ''}
+    </button>`).join('');
+
+  bindEvents();
+  if (scrollTop) window.scrollTo({ top:0 });
+  else {
+    window.scrollTo({ top:scrollY });
+    if (activeId){ const el = document.getElementById(activeId); if (el) el.focus({ preventScroll:true }); }
+  }
+}
+
+function bindEvents(){
+  $$('[data-go]').forEach(el => el.addEventListener('click', () => go(el.dataset.go)));
+  $$('[data-tab]').forEach(el => el.addEventListener('click', () => {
+    if (el.dataset.tab === 'activity'){ store.notifs.forEach(n => n.read = true); save(); }
+    go(el.dataset.tab);
+  }));
+  $$('[data-service]').forEach(el => el.addEventListener('click', () => {
+    const s = el.dataset.service;
+    if (s === 'ride'){ rideType = 'ride'; go('ride'); }
+    else if (s === 'car'){ rideType = 'car'; go('ride'); }
+    else if (s === 'promo'){ const el2 = $('#promoSection'); if (el2) el2.scrollIntoView({ behavior:'smooth' }); }
+    else go(s);
+  }));
+  $$('[data-copy-promo]').forEach(el => el.addEventListener('click', () => {
+    const code = el.dataset.copyPromo;
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    toast(t('code_copied') + ' ' + code);
+  }));
+  $$('[data-rest]').forEach(el => el.addEventListener('click', () => { currentRest = el.dataset.rest; go('restaurant'); }));
+  $$('[data-order-link]').forEach(el => {
+    const open = () => go('activity', el.dataset.orderLink);
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } });
+  });
+  $$('[data-rate]').forEach(el => el.addEventListener('click', () => {
+    const [id, n] = el.dataset.rate.split(':');
+    const o = store.orders.find(x => x.id === id);
+    if (o){ o.rating = Number(n); save(); toast(t('thanks_rating')); render(false); }
+  }));
+
+  /* Ride */
+  $$('[data-ride-type]').forEach(el => el.addEventListener('click', () => { rideType = el.dataset.rideType; render(false); }));
+  const rf = $('#rideFrom'), rt = $('#rideTo');
+  if (rf) rf.addEventListener('change', () => { rideFrom = rf.value; render(false); });
+  if (rt) rt.addEventListener('change', () => { rideTo = rt.value; render(false); });
+  const swap = $('#swapPlaces');
+  if (swap) swap.addEventListener('click', () => { [rideFrom, rideTo] = [rideTo, rideFrom]; render(false); });
+  const applyRide = $('#applyRidePromo');
+  if (applyRide) applyRide.addEventListener('click', () => {
+    const code = $('#ridePromo').value.trim().toUpperCase();
+    if (code === 'HEMAT20'){ ridePromo = code; rideMsg = { ok:true, text:t('promo_applied') }; }
+    else { ridePromo = ''; rideMsg = { ok:false, text:t('promo_invalid') }; }
+    render(false);
+  });
+  $$('input[name=ridePay]').forEach(el => el.addEventListener('change', () => { ridePay = el.value; }));
+  const book = $('#bookRide');
+  if (book) book.addEventListener('click', bookRide);
+
+  /* Food */
+  const search = $('#foodSearch');
+  if (search) search.addEventListener('input', () => { foodQ = search.value; render(false); });
+  $$('[data-food-cat]').forEach(el => el.addEventListener('click', () => { foodCat = el.dataset.foodCat; render(false); }));
+  $$('[data-qty]').forEach(el => el.addEventListener('click', () => {
+    const [idx, delta] = el.dataset.qty.split(':').map(Number);
+    changeQty(idx, delta);
+  }));
+  const cartBar = $('#cartBar');
+  if (cartBar) cartBar.addEventListener('click', () => go('checkout'));
+  const dt = $('#deliverTo');
+  if (dt) dt.addEventListener('change', () => { deliverTo = dt.value; });
+  const applyFood = $('#applyFoodPromo');
+  if (applyFood) applyFood.addEventListener('click', () => {
+    const code = $('#foodPromo').value.trim().toUpperCase();
+    if (code === 'MAKAN50' || code === 'GRATISONGKIR'){ foodPromo = code; foodMsg = { ok:true, text:t('promo_applied') }; }
+    else { foodPromo = ''; foodMsg = { ok:false, text:t('promo_invalid') }; }
+    render(false);
+  });
+  $$('input[name=foodPay]').forEach(el => el.addEventListener('change', () => { foodPay = el.value; }));
+  const place = $('#placeFoodOrder');
+  if (place) place.addEventListener('click', placeFoodOrder);
+
+  /* Send */
+  $$('input[name=sendSpeed]').forEach(el => el.addEventListener('change', () => { sendSpeed = el.value; refreshSendPrices(); }));
+  $$('input[name=sendPay]').forEach(el => el.addEventListener('change', () => { sendPay = el.value; }));
+  const pw = $('#pkgWeight'), ps = $('#pkgSize');
+  if (pw) pw.addEventListener('input', refreshSendPrices);
+  if (ps) ps.addEventListener('change', () => { sendSize = ps.value; refreshSendPrices(); });
+  const sendNow = $('#sendNow');
+  if (sendNow) sendNow.addEventListener('click', submitSend);
+
+  /* Wallet */
+  $$('[data-nominal]').forEach(el => el.addEventListener('click', () => { topupNominal = Number(el.dataset.nominal); render(false); }));
+  const topupNow = $('#topupNow');
+  if (topupNow) topupNow.addEventListener('click', doTopup);
+  const transferNow = $('#transferNow');
+  if (transferNow) transferNow.addEventListener('click', doTransfer);
+
+  const reset2 = $('#resetDemo2');
+  if (reset2) reset2.addEventListener('click', resetDemo);
+}
+
+function resetDemo(){
+  localStorage.removeItem(DEMO_KEY);
+  store = loadStore();
+  cart = { restId:null, items:{} };
+  ridePromo = ''; foodPromo = ''; rideMsg = foodMsg = sendMsg = walletMsg = null;
+  detailOrderId = null; view = 'home';
+  render(true);
+  toast(t('reset_done'));
+}
+$('#resetDemo').addEventListener('click', resetDemo);
+$('#brandBtn').addEventListener('click', () => go('home'));
+$('#bellBtn').addEventListener('click', () => {
+  store.notifs.forEach(n => n.read = true); save(); go('activity');
+});
+$('#langId').addEventListener('click', () => { lang = 'id'; localStorage.setItem('chainly-lang', lang); render(false); });
+$('#langEn').addEventListener('click', () => { lang = 'en'; localStorage.setItem('chainly-lang', lang); render(false); });
+
+tickOrders();
+render(true);
+</script>
+</body>
+</html>
