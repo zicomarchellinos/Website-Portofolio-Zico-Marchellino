@@ -343,14 +343,6 @@ id:{
   pkFailed:"Pembuatan/penggunaan passkey gagal atau dibatalkan: ",
   pkNoCred:"Belum ada passkey di browser ini. Masuk dengan kata sandi, lalu buat passkey di bagian Keamanan.",
   pkNameDefault:"Passkey perangkat ini",
-  waH:"OTP WhatsApp (Fonnte)",waSub:"Kode verifikasi otorisasi bisa dikirim ke WhatsApp lewat Fonnte (paket gratis 1.000 pesan/bulan, ada watermark). Fonnte adalah gateway tidak resmi — gunakan nomor cadangan sebagai pengirim, ada risiko nomor dibatasi WhatsApp.",
-  waPhoneLabel:"Nomor WhatsApp kamu",waPhoneSave:"Simpan nomor",waPhoneSaved:"Nomor WhatsApp tersimpan dan akan terisi otomatis saat verifikasi.",
-  waPhoneErr:"Nomor WhatsApp tidak valid. Gunakan format Indonesia, contoh 081234567890.",
-  waTokenLabel:"Token Fonnte (WhatsApp OTP)",
-  waTokenSub:"Token hanya disimpan di localStorage browser ini (chainlyid_fonnte_token) dan tidak dikirim ke mana pun selain api.fonnte.com saat mengirim kode. Untuk produksi, token harus di backend (env FONNTE_TOKEN), jangan di browser.",
-  waTokenSet:"Token tersimpan: ",waTokenNotSet:"Belum ada token — verifikasi WhatsApp berjalan mode demo (kode tampil di layar).",
-  waTokenSave:"Simpan token",waTokenDelete:"Hapus token",waTokenSaved:"Token Fonnte tersimpan di browser ini.",
-  waTokenDeleted:"Token Fonnte dihapus. Verifikasi WhatsApp kembali mode demo.",waTokenErr:"Token tidak boleh kosong.",
   photoH:"Foto Profil",photoSub:"Unggah foto (dipotong persegi di tengah, diperkecil maks 256×256 JPEG) atau pilih avatar preset, lalu tentukan aplikasi mana saja yang menampilkannya.",
   uploadPhoto:"Unggah foto",presetPhoto:"Atau pilih avatar preset",removePhoto:"Hapus foto",
   applyTo:"Terapkan foto ke aplikasi",allApps:"Semua aplikasi",savePhoto:"Simpan foto & pilihan",
@@ -437,14 +429,6 @@ en:{
   pkFailed:"Passkey creation/use failed or was cancelled: ",
   pkNoCred:"No passkey in this browser yet. Log in with your password, then create one under Security.",
   pkNameDefault:"This device's passkey",
-  waH:"WhatsApp OTP (Fonnte)",waSub:"Authorization verification codes can be sent to WhatsApp via Fonnte (free tier 1,000 messages/month, with watermark). Fonnte is an unofficial gateway — use a spare number as sender; the number may be restricted by WhatsApp.",
-  waPhoneLabel:"Your WhatsApp number",waPhoneSave:"Save number",waPhoneSaved:"WhatsApp number saved; it will prefill during verification.",
-  waPhoneErr:"Invalid WhatsApp number. Use Indonesian format, e.g. 081234567890.",
-  waTokenLabel:"Fonnte Token (WhatsApp OTP)",
-  waTokenSub:"The token is stored only in this browser's localStorage (chainlyid_fonnte_token) and sent nowhere except api.fonnte.com when sending a code. For production, keep the token on the backend (FONNTE_TOKEN env), never in the browser.",
-  waTokenSet:"Token saved: ",waTokenNotSet:"No token yet — WhatsApp verification runs in demo mode (code shown on screen).",
-  waTokenSave:"Save token",waTokenDelete:"Delete token",waTokenSaved:"Fonnte token saved in this browser.",
-  waTokenDeleted:"Fonnte token deleted. WhatsApp verification is back to demo mode.",waTokenErr:"Token must not be empty.",
   photoH:"Profile Photo",photoSub:"Upload a photo (center square-cropped, resized to max 256×256 JPEG) or pick a preset avatar, then choose which apps display it.",
   uploadPhoto:"Upload photo",presetPhoto:"Or pick a preset avatar",removePhoto:"Remove photo",
   applyTo:"Apply photo to apps",allApps:"All apps",savePhoto:"Save photo & selection",
@@ -798,18 +782,6 @@ function historyRows(){
   }).slice().reverse();
   return rows;
 }
-function normalizeWaPhone(raw){
-  var d=String(raw||"").replace(/[^0-9]/g,"");
-  if(d.indexOf("620")===0)d="62"+d.slice(3);
-  else if(d.charAt(0)==="0")d="62"+d.slice(1);
-  else if(d.indexOf("8")===0)d="62"+d;
-  return /^628[0-9]{7,12}$/.test(d)?d:null;
-}
-function fonnteTokenMasked(){
-  var tok=lsGet("chainlyid_fonnte_token","");
-  if(!tok||typeof tok!=="string")return "";
-  return "••••••••"+tok.slice(-4);
-}
 function renderSecurity(){
   var s=getSession(),acc=getAccount(),card=$("securityCard");
   if(!s||!s.email||!acc){
@@ -900,20 +872,6 @@ function renderSecurity(){
   +'<button type="button" class="btn gold" id="passkeyCreateBtn"'+(supported?"":" disabled")+">"+esc(t("pkCreate"))+"</button>"
   +'<div class="msg" id="passkeyMsg" role="alert"></div></div>'
 
-  /* WhatsApp OTP (Fonnte) */
-  +'<div class="sub"><h3>'+esc(t("waH"))+'</h3><p class="desc">'+esc(t("waSub"))+'</p>'
-  +'<div class="row-flex"><div><label for="waPhone">'+esc(t("waPhoneLabel"))+'</label>'
-  +'<input id="waPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="081234567890" value="'+esc(acc.phone||"")+'"></div>'
-  +'<button type="button" class="btn ghost" id="waPhoneBtn">'+esc(t("waPhoneSave"))+'</button></div>'
-  +'<div class="msg" id="waPhoneMsg" role="alert"></div>'
-  +'<p class="desc" id="fonnteTokenStatus" style="margin-top:14px">'
-  +esc(fonnteTokenMasked()?t("waTokenSet")+fonnteTokenMasked():t("waTokenNotSet"))+'</p>'
-  +'<div class="row-flex"><div><label for="fonnteToken">'+esc(t("waTokenLabel"))+'</label>'
-  +'<input id="fonnteToken" type="password" autocomplete="off" placeholder="Token device Fonnte"></div>'
-  +'<button type="button" class="btn" id="fonnteTokenBtn">'+esc(t("waTokenSave"))+'</button>'
-  +(fonnteTokenMasked()?'<button type="button" class="btn danger" id="fonnteTokenDelBtn">'+esc(t("waTokenDelete"))+'</button>':"")
-  +'</div><p class="desc">'+esc(t("waTokenSub"))+'</p>'
-  +'<div class="msg" id="fonnteTokenMsg" role="alert"></div></div>'
 
   /* Riwayat login */
   +'<div class="sub">'+historyHtml()+"</div>";
@@ -1203,23 +1161,6 @@ function bindSecurity(acc){
       lsSet("chainlyid_passkeys",list);render();
     };
   });
-  $("waPhoneBtn").onclick=function(){
-    var phone=normalizeWaPhone($("waPhone").value);
-    if(!phone)return showMsg("waPhoneMsg",t("waPhoneErr"));
-    var a=getAccount();a.phone=phone;lsSet("chainlyid_account",a);
-    render();showMsg("waPhoneMsg",t("waPhoneSaved"),true);
-  };
-  $("fonnteTokenBtn").onclick=function(){
-    var tok=$("fonnteToken").value.trim();
-    if(!tok)return showMsg("fonnteTokenMsg",t("waTokenErr"));
-    lsSet("chainlyid_fonnte_token",tok);
-    render();showMsg("fonnteTokenMsg",t("waTokenSaved"),true);
-  };
-  var tokDel=$("fonnteTokenDelBtn");
-  if(tokDel)tokDel.onclick=function(){
-    localStorage.removeItem("chainlyid_fonnte_token");
-    render();showMsg("fonnteTokenMsg",t("waTokenDeleted"),true);
-  };
 }
 
 /* ---------- Auth ---------- */
@@ -1529,7 +1470,7 @@ function recordActivity(type){
   lsSet("chainlyid_activity",log.slice(-100));
 }
 
-/* ---- Verification gate before approve: passkey, email code (Firebase), or WhatsApp OTP (Fonnte) ---- */
+/* ---- Verification gate before approve: passkey or email code (Firebase) ---- */
 var FIREBASE_CONFIG={"apiKey": "AIzaSyBSKhIU_FVrtNdJDKW8EoMSiaAtZE7p0tc", "authDomain": "match-friends-516902.firebaseapp.com", "projectId": "match-friends-516902"};
 function trustedDevice(email){
   var t=lsGet("chainlyid_trusted_device",null);
@@ -1557,7 +1498,7 @@ function methodTabs(active){
   var pks=lsGet("chainlyid_passkeys",[]);
   var tabs=[];
   if(Array.isArray(pks)&&pks.length)tabs.push(["passkey","Passkey"]);
-  tabs.push(["email","Email"],["whatsapp","WhatsApp"]);
+  tabs.push(["email","Email"]);
   return '<div class="tabs" role="tablist" aria-label="Metode verifikasi">'+tabs.map(function(tb){
     return '<button type="button" role="tab" data-cid-method="'+tb[0]+'" class="'+(tb[0]===active?"on":"")+'">'+tb[1]+'</button>';
   }).join("")+'</div>';
@@ -1567,7 +1508,6 @@ function bindMethodTabs(s){
     btn.onclick=function(){
       var m=btn.getAttribute("data-cid-method");
       if(m==="passkey")showPasskeyVerify(s,lsGet("chainlyid_passkeys",[]));
-      else if(m==="whatsapp")showWhatsAppVerify(s);
       else showEmailVerify(s);
     };
   });
@@ -1672,106 +1612,6 @@ function showEmailVerify(s){
     finishVerify(s);
   };
   setTimeout(function(){var e=document.getElementById("cidCode");if(e)e.focus()},60);
-}
-
-function normalizeWaPhoneAuth(raw){
-  var d=String(raw||"").replace(/[^0-9]/g,"");
-  if(d.indexOf("620")===0)d="62"+d.slice(3);
-  else if(d.charAt(0)==="0")d="62"+d.slice(1);
-  else if(d.indexOf("8")===0)d="62"+d;
-  return /^628[0-9]{7,12}$/.test(d)?d:null;
-}
-function showWhatsAppVerify(s,state,trust){
-  var acc=lsGet("chainlyid_account",null);
-  var token=lsGet("chainlyid_fonnte_token","");
-  var hasToken=!!(token&&typeof token==="string");
-  var phone=(state&&state.phone)||(acc&&acc.phone)||"";
-  verifyShell("Verifikasi kode WhatsApp",
-    "Kode 6 digit dikirim ke WhatsApp kamu lewat Fonnte untuk menyetujui akses "+app.name+".",
-    '<label for="cidWaPhone">Nomor WhatsApp</label>'
-    +'<input id="cidWaPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="081234567890" value="'+esc(phone)+'">'
-    +(hasToken?"":'<div class="demo"><b>Mode demo:</b> token Fonnte belum diatur, jadi kode tidak benar-benar terkirim ke WhatsApp. Tambahkan token di Portal ChainlyID &gt; Keamanan &gt; Token Fonnte (WhatsApp OTP). Kode demo akan tampil di sini setelah kamu klik kirim.</div>')
-    +'<div id="cidWaStatus" class="demo" style="display:none"></div>'
-    +'<button type="button" id="cidWaSend" style="width:100%;margin-top:14px;background:#12805c;color:#fff;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;cursor:pointer">'
-    +(state?"Kirim ulang kode WhatsApp":"Kirim kode WhatsApp")+'</button>'
-    +(state
-      ?'<label for="cidWaCode">Kode verifikasi 6 digit</label>'
-       +'<input id="cidWaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" style="letter-spacing:.35em;text-align:center;font-size:20px;font-weight:800">'
-       +'<button type="button" id="cidAuthSubmit">Verifikasi & Setujui</button>'
-      :"")
-    +'<button type="button" id="cidBackConsent" style="width:100%;margin-top:9px;background:none;border:0;font-weight:700;cursor:pointer;color:#5a6a8a">Kembali</button>',
-    "whatsapp");
-  bindMethodTabs(s);
-  if(trust)document.getElementById("cidTrust").checked=true;
-  document.getElementById("cidBackConsent").onclick=showConsent;
-  var statusEl=document.getElementById("cidWaStatus");
-  if(state&&state.statusHtml){statusEl.style.display="block";statusEl.innerHTML=state.statusHtml}
-  document.getElementById("cidWaSend").onclick=function(){
-    var btn=this;
-    var normalized=normalizeWaPhoneAuth(document.getElementById("cidWaPhone").value);
-    if(!normalized){vErr("Nomor WhatsApp tidak valid. Gunakan format Indonesia, contoh 081234567890.");return}
-    if(state){
-      var wait=60-Math.floor((Date.now()-state.sentAt)/1000);
-      if(wait>0){vErr("Tunggu "+wait+" detik sebelum mengirim ulang.");return}
-    }
-    var a=lsGet("chainlyid_account",null);
-    if(a){a.phone=normalized;lsSet("chainlyid_account",a)}
-    var code=String(Math.floor(100000+Math.random()*900000));
-    var trustNow=trustChecked();
-    if(!hasToken){
-      showWhatsAppVerify(s,{code:code,phone:normalized,exp:Date.now()+10*60*1000,attempts:0,sentAt:Date.now(),
-        statusHtml:"<b>Mode demo:</b> kode tidak terkirim ke WhatsApp (token Fonnte belum diatur). Kode verifikasi demo kamu: <b>"+code+"</b>"},trustNow);
-      return;
-    }
-    btn.disabled=true;btn.textContent="Mengirim kode WhatsApp…";
-    statusEl.style.display="block";statusEl.textContent="Mengirim kode ke "+normalized+" via Fonnte…";
-    var body=new URLSearchParams();
-    body.set("target",normalized);
-    body.set("message","Kode verifikasi ChainlyID kamu: "+code+". Berlaku 10 menit. Jangan berikan kode ini ke siapa pun.");
-    fetch("https://api.fonnte.com/send",{method:"POST",
-      headers:{"Authorization":token,"Content-Type":"application/x-www-form-urlencoded"},
-      body:body.toString()})
-    .then(function(r){return r.text().then(function(txt){
-      var data=null;try{data=JSON.parse(txt)}catch(e){}
-      return{ok:r.ok,status:r.status,data:data,txt:txt};
-    })})
-    .then(function(res){
-      var sent=res.ok&&res.data&&(res.data.status===true||res.data.status==="true");
-      if(sent){
-        recordActivity("authorize_verify_whatsapp_sent");
-        showWhatsAppVerify(s,{code:code,phone:normalized,exp:Date.now()+10*60*1000,attempts:0,sentAt:Date.now(),
-          statusHtml:"Kode verifikasi terkirim ke WhatsApp <b>"+esc(normalized)+"</b> via Fonnte. Berlaku 10 menit."},trustNow);
-      }else{
-        var reason=(res.data&&(res.data.reason||res.data.detail||res.data.message))||("HTTP "+res.status);
-        btn.disabled=false;btn.textContent=state?"Kirim ulang kode WhatsApp":"Kirim kode WhatsApp";
-        statusEl.innerHTML="<b>Gagal mengirim via Fonnte:</b> "+esc(reason)+". Kode tidak terkirim — periksa token/nomor pengirim di Fonnte, lalu coba lagi.";
-        vErr("Pengiriman WhatsApp gagal: "+reason);
-        recordActivity("authorize_verify_whatsapp_failed");
-      }
-    })
-    .catch(function(err){
-      btn.disabled=false;btn.textContent=state?"Kirim ulang kode WhatsApp":"Kirim kode WhatsApp";
-      var reason=(err&&err.message)||"jaringan tidak terjangkau";
-      statusEl.innerHTML="<b>Gagal mengirim via Fonnte:</b> "+esc(reason)+". Kode tidak terkirim — periksa koneksi, lalu coba lagi.";
-      vErr("Pengiriman WhatsApp gagal: "+reason);
-      recordActivity("authorize_verify_whatsapp_failed");
-    });
-  };
-  if(state){
-    document.getElementById("cidAuthSubmit").onclick=function(){
-      var input=document.getElementById("cidWaCode").value.trim();
-      if(Date.now()>state.exp){vErr("Kode sudah kedaluwarsa (10 menit). Kirim ulang kode.");return}
-      if(state.attempts>=5){vErr("Terlalu banyak percobaan. Kirim ulang kode baru.");return}
-      if(input!==state.code){
-        state.attempts++;
-        vErr("Kode salah. Sisa percobaan: "+(5-state.attempts)+".");
-        recordActivity("authorize_verify_failed");
-        return;
-      }
-      finishVerify(s);
-    };
-    setTimeout(function(){var e=document.getElementById("cidWaCode");if(e)e.focus()},60);
-  }
 }
 
 function approve(auto){
