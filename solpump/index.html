@@ -1258,7 +1258,17 @@ function render(){
     return;
   }
   var initial=(s.name||s.email||"C").trim().charAt(0).toUpperCase();
-  wrap.innerHTML='<button type="button" id="cidChip" aria-haspopup="true"><span class="cid-ava">'+esc(initial)+'</span><span class="cid-name">'+esc(s.name||s.email)+'</span><span class="cid-badge">ChainlyID</span></button>'
+  var cidPhoto=null;
+  try{var cidProf=JSON.parse(localStorage.getItem("chainlyid_profile")||"null");
+    var cidPath=location.pathname.replace(/index\.html$/,"");
+    if(cidPath.slice(-1)!=="/")cidPath+="/";
+    if(cidProf&&cidProf.photoDataUrl&&Array.isArray(cidProf.appliedApps)&&
+       cidProf.appliedApps.indexOf(cidPath)>=0)cidPhoto=cidProf.photoDataUrl;
+  }catch(e){}
+  var cidAva=cidPhoto
+    ?'<span class="cid-ava" style="overflow:hidden;padding:0"><img class="cid-photo" src="'+esc(cidPhoto)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%"></span>'
+    :'<span class="cid-ava">'+esc(initial)+'</span>';
+  wrap.innerHTML='<button type="button" id="cidChip" aria-haspopup="true">'+cidAva+'<span class="cid-name">'+esc(s.name||s.email)+'</span><span class="cid-badge">ChainlyID</span></button>'
     +'<div id="cidMenu"><div class="cid-mname">'+esc(s.name||"")+'</div><div class="cid-memail">'+esc(s.email)+'</div>'
     +'<h4>Aplikasi terhubung</h4><div class="cid-apps">'+APPS.map(function(a){return '<a href="'+a[1]+'">'+a[0]+'</a>'}).join("")+'</div>'
     +'<button type="button" id="cidOut">Keluar dari ChainlyID</button></div>';
@@ -1266,10 +1276,29 @@ function render(){
   document.getElementById("cidOut").onclick=function(){localStorage.removeItem("chainlyid_session");render()};
 }
 function init(){build();seed().then(render);render();
-  window.addEventListener("storage",function(e){if(e.key==="chainlyid_session")render()});
+  window.addEventListener("storage",function(e){if(e.key==="chainlyid_session"||e.key==="chainlyid_profile")render()});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
+</script>
+<script>
+/* chainlyid-activity v1 */
+(function(){try{
+var s=JSON.parse(localStorage.getItem("chainlyid_session")||"null");
+if(!s||!s.email)return;
+var app="SolPump",path=location.pathname,now=Date.now();
+var log=[];try{log=JSON.parse(localStorage.getItem("chainlyid_activity")||"[]")}catch(e){}
+if(!Array.isArray(log))log=[];
+try{var rev=JSON.parse(localStorage.getItem("chainlyid_revoked")||"[]");
+if(Array.isArray(rev)){var nr=rev.filter(function(x){return x!==path&&x!==app});
+if(nr.length!==rev.length)localStorage.setItem("chainlyid_revoked",JSON.stringify(nr))}}catch(e){}
+var dup=log.some(function(e){return e&&e.app===app&&e.email===s.email&&e.type==="visit"&&
+(now-Date.parse(e.at))>=0&&(now-Date.parse(e.at))<60000});
+if(dup)return;
+log.push({app:app,path:path,at:new Date(now).toISOString(),email:s.email,type:"visit"});
+if(log.length>100)log=log.slice(log.length-100);
+localStorage.setItem("chainlyid_activity",JSON.stringify(log));
+}catch(e){}})();
 </script>
 </body>
 </html>
