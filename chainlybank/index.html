@@ -85,6 +85,16 @@ a{color:var(--blue)}
 .choice.on{border-color:var(--blue);background:var(--sky);box-shadow:0 0 0 3px rgba(0,91,172,.14)}
 .choice b{display:block;margin-bottom:3px}
 .choice span{font-size:.84rem;color:var(--muted)}
+.type-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+.type-card{border:1.5px solid var(--line);border-radius:16px;padding:16px;text-align:left;background:#fff;width:100%}
+.type-card.on{border-color:var(--blue);background:var(--sky);box-shadow:0 0 0 3px rgba(0,91,172,.14)}
+.type-card b{display:block;font-size:1.02rem}.type-card small{color:var(--muted);display:block;line-height:1.5}
+.type-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.type-meta i{font-style:normal;font-size:.72rem;font-weight:700;background:#EAF4FE;color:var(--blue2);border-radius:999px;padding:4px 9px}
+.mini-card{height:64px;border-radius:12px;margin-bottom:12px;color:#fff;padding:12px;font-weight:800;letter-spacing:.08em;display:flex;align-items:flex-end;justify-content:space-between;background:linear-gradient(125deg,#0B1F4A,var(--blue) 60%,var(--blue3))}
+.mini-card.gold{background:linear-gradient(125deg,#8A5A00,#D9A62E 55%,#F2CE6B);color:#3A2800}
+.mini-card.platinum{background:linear-gradient(125deg,#2B3444,#7E8CA3 55%,#D7DEE8);color:#16233A}
+.mini-card.virtual{background:linear-gradient(125deg,#003E7E,#0A7BD6 55%,#7BD8FF)}
 .branch-list{display:grid;gap:10px;margin-top:14px;max-height:380px;overflow:auto;padding-right:2px}
 .branch{display:flex;gap:13px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;background:#fff;width:100%}
 .branch.on{border-color:var(--blue);background:var(--sky);box-shadow:0 0 0 3px rgba(0,91,172,.14)}
@@ -99,6 +109,18 @@ a{color:var(--blue)}
 .face-stage.success .face-oval{border-color:var(--green);border-style:solid}
 @keyframes pulse{50%{transform:scale(1.045);box-shadow:0 0 0 14px rgba(123,216,255,.18)}}
 .face-prompt{text-align:center;font-weight:700;min-height:1.5em}
+.face-arrow{position:absolute;z-index:3;font-size:2.6rem;font-weight:900;color:#7BD8FF;text-shadow:0 2px 14px rgba(0,0,0,.45);transition:.25s;pointer-events:none}
+.face-checks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 4px}
+.face-check{display:flex;align-items:center;gap:9px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem;font-weight:600;color:var(--muted);background:#fff;transition:.25s}
+.face-check .fc-ic{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--blue);font-size:.85rem;font-weight:800}
+.face-check.active{border-color:var(--blue);color:var(--blue2);box-shadow:0 0 0 3px rgba(0,91,172,.14)}
+.face-check.active .fc-ic{background:var(--blue);color:#fff;animation:pulse 1.1s ease-in-out infinite}
+.face-check.done{border-color:var(--green);color:var(--ink);background:#F2FBF5}
+.face-check.done .fc-ic{background:var(--green);color:#fff;animation:fcPop .45s ease}
+@keyframes fcPop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.face-status{text-align:center;font-size:.88rem;color:var(--muted);min-height:1.4em;margin-top:8px}
+.face-privacy{font-size:.8rem;color:var(--muted);background:var(--sky);border-radius:10px;padding:9px 12px;margin-top:12px;text-align:center}
+.face-mode{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:4px 11px;background:var(--sky);color:var(--blue2);margin-bottom:6px}
 .pin-dots{display:flex;gap:14px;justify-content:center;margin:22px 0}
 .pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue3);transition:.15s}
 .pin-dots i.fill{background:var(--blue);border-color:var(--blue)}
@@ -219,6 +241,51 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:22px 20px 10
 .amt-keypad button:active{background:#E8F2FC}
 .transfer-pill{width:100%;margin-top:30px;background:var(--blue);color:#fff;padding:18px;border-radius:999px;font-weight:800;font-size:1.05rem;box-shadow:0 14px 30px rgba(0,91,172,.30)}
 .transfer-pill:disabled{opacity:.4;box-shadow:none}
+.tx{width:100%;text-align:left;background:none}
+.tx .chev{color:#9DB6CF;font-size:1.25rem;margin-left:2px}
+.tx-detail{text-align:left}
+.tx-status{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 18px;border-bottom:1px dashed var(--line)}
+.tx-status .badge{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:1.9rem}
+.tx-status .badge.success{background:#E7F8F0;color:var(--green)}
+.tx-status .badge.failed{background:#FDECEC;color:var(--red)}
+.tx-status .badge.pending{background:#FFF4D6;color:var(--amber)}
+.tx-status .st{font-weight:800;color:var(--blue2)}
+.tx-status .big{font-size:2rem;font-weight:900;letter-spacing:-.02em}
+.tx-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.tx-actions .btn{padding:12px 10px;font-size:.9rem}
+.tx-actions .wide{grid-column:1/-1}
+
+/* FX multi-currency */
+.fx-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.fx-chips::-webkit-scrollbar{display:none}
+.fx-chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1.5px solid #BFD9F2;background:#fff;font-weight:800;color:#0B2A52;font-size:.85rem}
+.fx-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.fx-conv{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;margin:6px 0 4px}
+.fx-conv label{margin:0 0 4px}
+.fx-conv input{width:100%;box-sizing:border-box}
+.fx-swap{align-self:center;font-size:1.2rem;color:var(--blue);padding-bottom:8px}
+.fx-box{background:#F2F8FE;border:1px solid #D6E9FA;border-radius:16px;padding:14px 16px;margin:12px 0;text-align:left}
+.fx-box table{width:100%;border-collapse:collapse;font-size:.9rem}
+.fx-box td{padding:5px 0}.fx-box td:last-child{text-align:right;font-weight:700}
+.fx-src{font-size:.75rem;color:#5B718C;margin-top:8px}
+.kurs-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid #E3EEF8}
+.kurs-row .flag{font-size:1.5rem}
+.kurs-row b{display:block}.kurs-row small{color:#5B718C}
+.kurs-vals{margin-left:auto;text-align:right}.kurs-vals small{display:block;color:#5B718C;font-size:.72rem}
+.about-hero{text-align:center;padding:28px 22px;background:linear-gradient(150deg,#E8F2FC,#fff)}
+.about-logo{width:76px;height:76px;margin:0 auto 14px;border-radius:22px;background:linear-gradient(140deg,var(--blue2),var(--blue3));color:#fff;display:grid;place-items:center;font-size:2.4rem;font-weight:900;box-shadow:var(--shadow)}
+.about-feat{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);text-align:left}
+.about-feat:last-child{border-bottom:0}
+.about-feat .ic{width:40px;height:40px;flex:none;border-radius:12px;background:var(--sky);display:grid;place-items:center;font-size:1.2rem}
+.about-feat b{display:block}.about-feat span{font-size:.86rem;color:var(--muted);line-height:1.45}
+.faq{border:1.5px solid var(--line);border-radius:14px;margin-top:10px;background:#fff;overflow:hidden}
+.faq summary{padding:14px 16px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"▾";color:var(--blue);transition:.2s}
+.faq[open] summary::after{transform:rotate(180deg)}
+.faq p{padding:0 16px 15px;color:var(--muted);font-size:.9rem;line-height:1.55}
+.about-links{display:grid;gap:10px;margin-top:14px}
+.about-warn{background:#FFF7E0;border:1px solid #F0DF9E;color:#7A5A00;border-radius:14px;padding:14px 16px;font-size:.9rem;line-height:1.55}
 </style>
 </head>
 <body>
@@ -264,7 +331,7 @@ id:{
  heroS:"Login dengan ChainlyID, verifikasi data diri, pilih cabang, Face ID, buat PIN — nomor rekening langsung jadi.",
  f1t:"Verifikasi KYC lengkap",f1s:"Data diri, alamat, NIK, foto KTP, penghasilan, dan tujuan rekening.",
  f2t:"Pilih cabang pembuka",f2s:"12 cabang ChainlyBank di kota-kota Indonesia, kode cabang jadi awalan nomor rekeningmu.",
- f3t:"Face ID + PIN",f3s:"Verifikasi wajah simulasi dan PIN 6 digit untuk setiap transaksi.",
+ f3t:"Face ID + PIN",f3s:"Verifikasi wajah live (liveness) dan PIN 6 digit untuk setiap transaksi.",
  f4t:"Kartu virtual & fisik",f4s:"Kartu debit virtual langsung aktif, kartu fisik bisa diminta dan dilacak.",
  loginT:"Selamat datang",loginS:"Masuk untuk membuka atau mengakses rekening ChainlyBank kamu.",
  sso:"Masuk dengan ChainlyID",orDemo:"atau akun demo",email:"Email",password:"Kata sandi",
@@ -285,9 +352,17 @@ id:{
  s6t:"Tujuan Rekening",s6s:"Rekening ini akan dipakai buat apa?",
  s7t:"Pilih Cabang",s7s:"Cabang pembuka rekeningmu. Kode cabang menjadi 3 digit pertama nomor rekening.",
  branchSearch:"Cari cabang atau kota…",
- s8t:"Face ID",s8s:"Verifikasi wajah simulasi demo — tidak ada data biometrik yang disimpan atau dikirim.",
+ s8t:"Face ID",s8s:"Verifikasi wajah live (liveness) — diproses langsung di perangkatmu, tidak ada data biometrik yang disimpan atau dikirim.",
  faceStart:"Mulai Verifikasi Wajah",faceOk:"Wajah terverifikasi ✓",faceRetry:"Ulangi",
  faceLook:"Lihat ke kamera…",faceBlink:"Kedipkan mata…",faceTurn:"Tolehkan kepala sedikit…",faceDone:"Verifikasi wajah berhasil",
+ faceLeft:"Tengok kiri",faceRight:"Tengok kanan",faceUp:"Kepala ke atas",faceDown:"Kepala ke bawah",
+ faceCenter:"Posisikan wajah di dalam oval, lihat lurus ke kamera…",faceHold:"Tahan sebentar…",
+ faceNoFace:"Wajah belum terdeteksi — pastikan wajah terlihat jelas di dalam oval.",
+ faceTips:"Belum terdeteksi juga? Coba cahaya lebih terang, lepas kacamata hitam/topi, dan gerakkan kepala lebih jelas. Atau gunakan simulasi di bawah.",
+ faceSimBtn:"Gunakan simulasi",faceCancel:"Batalkan",
+ faceLiveMode:"● LIVE — kamera perangkatmu",faceSimMode:"● SIMULASI DEMO — bukan verifikasi sungguhan",
+ faceLoading:"Menyiapkan kamera & deteksi wajah…",
+ facePrivacy:"🔒 Privasi: video hanya diproses di perangkat ini (on-device). Tidak ada gambar/video yang disimpan atau dikirim ke server.",
  s9t:"Buat PIN Transaksi",s9s:"PIN 6 digit untuk transfer & pembayaran. Jangan gunakan PIN asli.",
  pinCreate:"Buat PIN",pinConfirm:"Ulangi PIN",pinMismatch:"PIN tidak sama, coba lagi.",
  s10t:"Tinjau Data",s10s:"Periksa kembali sebelum mengirim verifikasi.",
@@ -329,7 +404,19 @@ id:{
  purpose4:"Investasi",purpose4s:"Dana untuk reksa dana / saham / kripto",
  purpose5:"Pendidikan",purpose5s:"Biaya kuliah dan kursus",
  purpose6:"Lainnya",purpose6s:"Kebutuhan lainnya",
- design1:"Biru Klasik",design2:"Biru Gradasi",design3:"Hitam Premium",totalBalance:"Total Saldo",request:"Minta",send:"Kirim",quickSend:"Kirim Cepat",viewAll:"Lihat Semua",myIncome:"Pemasukan Saya",transactions:"Transaksi",sendMoney:"Kirim Uang",availBal:"Saldo kamu",available:"tersedia",salary:"Gaji",otherIncome:"Lainnya",morning:"Selamat pagi",afternoon:"Selamat siang",evening:"Selamat sore",night:"Selamat malam",requestT:"Minta Uang",requestS:"Bagikan nomor rekening ChainlyBank kamu untuk menerima transfer.",moreMenu:"Menu Lainnya"
+ design1:"Biru Klasik",design2:"Biru Gradasi",design3:"Hitam Premium",totalBalance:"Total Saldo",request:"Minta",send:"Kirim",quickSend:"Kirim Cepat",viewAll:"Lihat Semua",myIncome:"Pemasukan Saya",transactions:"Transaksi",sendMoney:"Kirim Uang",availBal:"Saldo kamu",available:"tersedia",salary:"Gaji",otherIncome:"Lainnya",morning:"Selamat pagi",afternoon:"Selamat siang",evening:"Selamat sore",night:"Selamat malam",requestT:"Minta Uang",requestS:"Bagikan nomor rekening ChainlyBank kamu untuk menerima transfer.",moreMenu:"Menu Lainnya",txDetail:"Detail Transaksi",stSuccess:"Berhasil",stFailed:"Gagal",stPending:"Pending",txType:"Jenis Transaksi",income:"Pemasukan",opening:"Pembukaan Rekening",dateTime:"Tanggal & Waktu",sender:"Pengirim",recipient:"Penerima",fee:"Biaya Admin",totalDebit:"Total Debit",totalCredit:"Total Kredit",nominal:"Nominal",note:"Catatan",channel:"Kanal",branchChannel:"Cabang / Kanal",balanceAfter:"Saldo Setelah Transaksi",shareReceipt:"Bagikan Struk",downloadReceipt:"Unduh Struk",copyRef:"Salin No. Referensi",transferAgain:"Transfer Lagi",reportProblem:"Laporkan Masalah",refCopied:"No. referensi disalin ✓",receiptCopied:"Struk disalin ✓",reportTitle:"Laporkan Masalah Transaksi",reportPh:"Ceritakan masalah pada transaksi ini…",sendReport:"Kirim Laporan",reportSent:"Laporan terkirim (demo) ✓",viewDetail:"Lihat Detail",notePh:"Catatan (opsional)",receiptTitle:"Struk Transaksi ChainlyBank",kurs:"Kurs Mata Uang",kursLive:"Kurs Live",currency:"Mata Uang",fxAmount:"Nominal Mata Uang",idrAmount:"Setara IDR",midRate:"Kurs Tengah",bankRate:"Kurs Bank (+0,5%)",buyRate:"Beli",sellRate:"Jual",fxFeeNote:"termasuk biaya transfer internasional",rateUpdated:"Terakhir diperbarui",rateSource:"Sumber",rateOffline:"kurs indikatif (offline)",refreshRate:"Perbarui Kurs",loadingRate:"Memuat kurs…",foreignAmt:"Nominal Valas",rateUsed:"Kurs Dipakai",fxTotal:"Total Debit (IDR)",perUnit:"per 1",about:"Tentang Aplikasi",aboutVersion:"Versi",aboutFeatures:"Fitur Utama",aboutDev:"Pengembang",aboutPrivacy:"Privasi & Keamanan",aboutTerms:"Syarat & Kebijakan Demo",aboutFaq:"Pertanyaan Umum (FAQ)",aboutContact:"Hubungi Kami",aboutLicense:"Lisensi",aboutPortfolio:"Portofolio",aboutRepo:"Repo GitHub",aboutBack:"Kembali ke Profil",
+ typeStepT:"Tipe Rekening & Kartu",typeStepS:"Pilih tipe rekening dan kartu debitmu. Bisa diganti kapan saja di halaman Kartu.",
+ acctType:"Tipe Rekening",cardType:"Tipe Kartu",monthlyFee:"Biaya bulanan",annualFee:"Biaya tahunan",
+ minBalance:"Saldo minimum",transferLimit:"Limit transfer/hari",free:"Gratis",currentType:"Tipe saat ini",
+ changeCardType:"Ganti Tipe Kartu",changeAcctType:"Ganti / Upgrade Tipe Rekening",confirmChange:"Konfirmasi dengan PIN",
+ cardChanged:"Tipe kartu berhasil diganti ✓",acctChanged:"Tipe rekening berhasil diganti ✓",
+ newCardNo:"Nomor kartu virtual baru",physicalReplace:"Sekalian minta kartu fisik pengganti tipe baru",
+ physicalReplaceNote:"Kartu fisik lama akan dinonaktifkan saat pengganti aktif.",
+ virtualOnlyNote:"Tipe Virtual-only: kartu fisik (jika ada) akan dinonaktifkan.",
+ limitExceeded:"Melebihi limit transfer harian tipe rekening/kartumu",
+ eligibility:"Syarat",notEligible:"Belum memenuhi syarat saldo minimum untuk tipe ini.",
+ selectedLbl:"Dipilih",upgradeNote:"Upgrade berlaku langsung setelah konfirmasi PIN (demo).",
+ dailyMax:"Limit harian maks",onlineMax:"Limit online maks"
 },
 en:{
  demoBar:"<b>Portfolio demo.</b> Do not enter a real NIK / ID card photo. All data stays in this browser only — not a real bank.",
@@ -338,7 +425,7 @@ en:{
  heroS:"Sign in with ChainlyID, verify your identity, pick a branch, Face ID, create a PIN — your account number is ready instantly.",
  f1t:"Complete KYC verification",f1s:"Identity, address, NIK, ID photo, income, and account purpose.",
  f2t:"Choose your opening branch",f2s:"12 ChainlyBank branches across Indonesian cities; the branch code prefixes your account number.",
- f3t:"Face ID + PIN",f3s:"Simulated face verification and a 6-digit PIN for every transaction.",
+ f3t:"Face ID + PIN",f3s:"Live face verification (liveness) and a 6-digit PIN for every transaction.",
  f4t:"Virtual & physical cards",f4s:"Virtual debit card active instantly; request and track a physical card.",
  loginT:"Welcome",loginS:"Sign in to open or access your ChainlyBank account.",
  sso:"Sign in with ChainlyID",orDemo:"or demo account",email:"Email",password:"Password",
@@ -359,9 +446,17 @@ en:{
  s6t:"Account Purpose",s6s:"What will this account be used for?",
  s7t:"Choose a Branch",s7s:"Your account-opening branch. The branch code becomes the first 3 digits of your account number.",
  branchSearch:"Search branch or city…",
- s8t:"Face ID",s8s:"Simulated demo face verification — no biometric data is stored or sent.",
+ s8t:"Face ID",s8s:"Live face verification (liveness) — processed on your device, no biometric data is stored or sent.",
  faceStart:"Start Face Verification",faceOk:"Face verified ✓",faceRetry:"Retry",
  faceLook:"Look at the camera…",faceBlink:"Blink your eyes…",faceTurn:"Turn your head slightly…",faceDone:"Face verification successful",
+ faceLeft:"Turn left",faceRight:"Turn right",faceUp:"Head up",faceDown:"Head down",
+ faceCenter:"Position your face inside the oval, look straight at the camera…",faceHold:"Hold still…",
+ faceNoFace:"Face not detected yet — make sure your face is clearly inside the oval.",
+ faceTips:"Still not detected? Try brighter light, remove sunglasses/hat, and move your head more clearly. Or use the simulation below.",
+ faceSimBtn:"Use simulation",faceCancel:"Cancel",
+ faceLiveMode:"● LIVE — your device camera",faceSimMode:"● DEMO SIMULATION — not real verification",
+ faceLoading:"Preparing camera & face detection…",
+ facePrivacy:"🔒 Privacy: video is processed only on this device (on-device). No image/video is stored or sent to any server.",
  s9t:"Create Transaction PIN",s9s:"6-digit PIN for transfers & payments. Do not use a real PIN.",
  pinCreate:"Create PIN",pinConfirm:"Repeat PIN",pinMismatch:"PINs do not match, try again.",
  s10t:"Review",s10s:"Please check everything before submitting.",
@@ -403,7 +498,19 @@ en:{
  purpose4:"Investment",purpose4s:"Funds for mutual funds / stocks / crypto",
  purpose5:"Education",purpose5s:"Tuition and courses",
  purpose6:"Other",purpose6s:"Other needs",
- design1:"Classic Blue",design2:"Gradient Blue",design3:"Premium Black",totalBalance:"Total Balance",request:"Request",send:"Send",quickSend:"Quick Send",viewAll:"View All",myIncome:"My Income",transactions:"Transactions",sendMoney:"Send Money",availBal:"Your Balance",available:"Available",salary:"Salary",otherIncome:"Other",morning:"Good morning",afternoon:"Good afternoon",evening:"Good evening",night:"Good night",requestT:"Request Money",requestS:"Share your ChainlyBank account number to receive transfers.",moreMenu:"More Menu"
+ design1:"Classic Blue",design2:"Gradient Blue",design3:"Premium Black",totalBalance:"Total Balance",request:"Request",send:"Send",quickSend:"Quick Send",viewAll:"View All",myIncome:"My Income",transactions:"Transactions",sendMoney:"Send Money",availBal:"Your Balance",available:"Available",salary:"Salary",otherIncome:"Other",morning:"Good morning",afternoon:"Good afternoon",evening:"Good evening",night:"Good night",requestT:"Request Money",requestS:"Share your ChainlyBank account number to receive transfers.",moreMenu:"More Menu",txDetail:"Transaction Detail",stSuccess:"Successful",stFailed:"Failed",stPending:"Pending",txType:"Transaction Type",income:"Income",opening:"Account Opening",dateTime:"Date & Time",sender:"Sender",recipient:"Recipient",fee:"Admin Fee",totalDebit:"Total Debit",totalCredit:"Total Credit",nominal:"Amount",note:"Note",channel:"Channel",branchChannel:"Branch / Channel",balanceAfter:"Balance After Transaction",shareReceipt:"Share Receipt",downloadReceipt:"Download Receipt",copyRef:"Copy Reference No.",transferAgain:"Transfer Again",reportProblem:"Report a Problem",refCopied:"Reference number copied ✓",receiptCopied:"Receipt copied ✓",reportTitle:"Report Transaction Problem",reportPh:"Describe the problem with this transaction…",sendReport:"Send Report",reportSent:"Report sent (demo) ✓",viewDetail:"View Detail",notePh:"Note (optional)",receiptTitle:"ChainlyBank Transaction Receipt",kurs:"Exchange Rates",kursLive:"Live Rates",currency:"Currency",fxAmount:"Foreign Amount",idrAmount:"IDR Equivalent",midRate:"Mid Rate",bankRate:"Bank Rate (+0.5%)",buyRate:"Buy",sellRate:"Sell",fxFeeNote:"incl. international transfer fee",rateUpdated:"Last updated",rateSource:"Source",rateOffline:"indicative rate (offline)",refreshRate:"Refresh Rates",loadingRate:"Loading rates…",foreignAmt:"Foreign Amount",rateUsed:"Rate Used",fxTotal:"Total Debit (IDR)",perUnit:"per 1",about:"About the App",aboutVersion:"Version",aboutFeatures:"Key Features",aboutDev:"Developer",aboutPrivacy:"Privacy & Security",aboutTerms:"Terms & Demo Policy",aboutFaq:"Frequently Asked Questions (FAQ)",aboutContact:"Contact Us",aboutLicense:"License",aboutPortfolio:"Portfolio",aboutRepo:"GitHub Repository",aboutBack:"Back to Profile",
+ typeStepT:"Account & Card Type",typeStepS:"Choose your account and debit card type. You can change them anytime on the Card page.",
+ acctType:"Account Type",cardType:"Card Type",monthlyFee:"Monthly fee",annualFee:"Annual fee",
+ minBalance:"Minimum balance",transferLimit:"Daily transfer limit",free:"Free",currentType:"Current type",
+ changeCardType:"Change Card Type",changeAcctType:"Change / Upgrade Account Type",confirmChange:"Confirm with PIN",
+ cardChanged:"Card type changed successfully ✓",acctChanged:"Account type changed successfully ✓",
+ newCardNo:"New virtual card number",physicalReplace:"Also request a replacement physical card of the new type",
+ physicalReplaceNote:"Your old physical card will be deactivated once the replacement is active.",
+ virtualOnlyNote:"Virtual-only type: your physical card (if any) will be deactivated.",
+ limitExceeded:"Exceeds the daily transfer limit of your account/card type",
+ eligibility:"Eligibility",notEligible:"You do not yet meet the minimum balance for this type.",
+ selectedLbl:"Selected",upgradeNote:"Upgrade applies immediately after PIN confirmation (demo).",
+ dailyMax:"Max daily limit",onlineMax:"Max online limit"
 }};
 function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
@@ -430,6 +537,46 @@ function genCardNumber(){
 }
 function fmtCard(n){return n.replace(/(.{4})/g,"$1 ").trim()}
 function branchByCode(code){return BRANCHES.filter(function(b){return b.code===code})[0]||BRANCHES[0]}
+/* ---------- Account & card types ---------- */
+var ACCOUNT_TYPES=[
+ {id:"reguler",icon:"💳",name:{id:"Tabungan Reguler",en:"Regular Savings"},fee:10000,minBalance:50000,transferLimit:50000000,
+  desc:{id:"Untuk kebutuhan sehari-hari. Gratis transfer sesama ChainlyBank, QRIS & pembayaran lengkap.",en:"For everyday needs. Free ChainlyBank transfers, QRIS & full bill payments."}},
+ {id:"muda",icon:"🎓",name:{id:"Tabungan Muda / Pelajar",en:"Youth / Student Savings"},fee:0,minBalance:0,transferLimit:10000000,
+  desc:{id:"Usia 17–25 tahun. Tanpa biaya bulanan & saldo minimum, cocok untuk pelajar/mahasiswa.",en:"Age 17–25. No monthly fee or minimum balance, ideal for students."}},
+ {id:"prioritas",icon:"👑",name:{id:"Tabungan Prioritas / Premium",en:"Priority / Premium Savings"},fee:50000,minBalance:50000000,transferLimit:250000000,
+  desc:{id:"Layanan prioritas, limit besar, bebas biaya antarbank, relationship manager (demo).",en:"Priority service, high limits, free interbank transfers, relationship manager (demo)."}},
+ {id:"giro",icon:"🏢",name:{id:"Giro Bisnis",en:"Business Current Account"},fee:25000,minBalance:1000000,transferLimit:200000000,
+  desc:{id:"Untuk usaha: transaksi volume besar, laporan mutasi bisnis, multi-pengguna (demo).",en:"For businesses: high-volume transactions, business statements, multi-user (demo)."}}
+];
+var CARD_TYPES=[
+ {id:"classic",name:{id:"Debit Classic",en:"Classic Debit"},annualFee:30000,dailyLimit:25000000,onlineLimit:10000000,design:"biru-klasik",
+  desc:{id:"Kartu debit standar untuk transaksi harian & online.",en:"Standard debit card for daily & online transactions."}},
+ {id:"gold",name:{id:"Debit Gold",en:"Gold Debit"},annualFee:75000,dailyLimit:50000000,onlineLimit:25000000,design:"biru-gradasi",
+  desc:{id:"Limit lebih besar + cashback merchant pilihan (demo).",en:"Higher limits + selected-merchant cashback (demo)."}},
+ {id:"platinum",name:{id:"Debit Platinum",en:"Platinum Debit"},annualFee:150000,dailyLimit:100000000,onlineLimit:50000000,design:"hitam-premium",
+  desc:{id:"Limit tertinggi, akses lounge bandara & concierge (demo).",en:"Highest limits, airport lounge & concierge (demo)."}},
+ {id:"virtual",name:{id:"Virtual-only",en:"Virtual-only"},annualFee:0,dailyLimit:10000000,onlineLimit:10000000,design:"biru-gradasi",
+  desc:{id:"Tanpa kartu fisik. Hanya kartu virtual untuk online & QRIS.",en:"No physical card. Virtual card only for online & QRIS."}}
+];
+function acctTypeById(id){return ACCOUNT_TYPES.filter(function(x){return x.id===id})[0]||ACCOUNT_TYPES[0]}
+function cardTypeById(id){return CARD_TYPES.filter(function(x){return x.id===id})[0]||CARD_TYPES[0]}
+function acctTypeOf(){return acctTypeById(S.account&&S.account.type)}
+function cardTypeOf(){return cardTypeById(S.account&&S.account.vcard&&S.account.vcard.type)}
+function typeName(x){return x.name[S.lang]||x.name.id}
+function effectiveTransferLimit(){return Math.min(acctTypeOf().transferLimit,cardTypeOf().dailyLimit)}
+function acctTypeCardHtml(x,selected,onclick){
+  return '<button class="type-card '+(selected?"on":"")+'" onclick="'+onclick+'"><b>'+x.icon+" "+esc(typeName(x))+(selected?" ✅":"")+'</b>'+
+  '<small>'+esc(x.desc[S.lang]||x.desc.id)+'</small><span class="type-meta">'+
+  '<i>'+t("monthlyFee")+": "+(x.fee?rp(x.fee):t("free"))+'</i><i>'+t("minBalance")+": "+rp(x.minBalance)+'</i>'+
+  '<i>'+t("transferLimit")+": "+rp(x.transferLimit)+'</i></span></button>';
+}
+function cardTypeCardHtml(x,selected,onclick){
+  return '<button class="type-card '+(selected?"on":"")+'" onclick="'+onclick+'">'+
+  '<span class="mini-card '+x.id+'"><span>ChainlyBank</span><span>'+esc(typeName(x).replace("Debit ","").toUpperCase())+'</span></span>'+
+  '<b>💳 '+esc(typeName(x))+(selected?" ✅":"")+'</b><small>'+esc(x.desc[S.lang]||x.desc.id)+'</small>'+
+  '<span class="type-meta"><i>'+t("annualFee")+": "+(x.annualFee?rp(x.annualFee):t("free"))+'</i>'+
+  '<i>'+t("dailyMax")+": "+rp(x.dailyLimit)+'</i><i>'+t("onlineMax")+": "+rp(x.onlineLimit)+'</i></span></button>';
+}
 
 var S=lsGet("chainlybank_state",null)||{lang:"id",session:null,kyc:null,account:null,txs:[],tab:"home",showBal:true};
 function save(){lsSet("chainlybank_state",S)}
@@ -488,25 +635,30 @@ function demoLogin(){
     var num=genAccountNumber("101");
     S.kyc={fullName:"Pengguna Demo",branchCode:"101",purpose:t("purpose2"),nikMasked:"••••••••••••1234",job:"Karyawan Swasta",incomeRange:"Rp5–10 juta",address:{street:"Jl. Demo No. 1",city:"Jakarta",prov:"DKI Jakarta"}};
     S.account=makeAccount(num,"101","Pengguna Demo",e,"123456");
-    S.txs=seedTxs();
+    S.txs=seedTxs(S.account);
+    S.account.balance=4993500;
   }
   save();render();
 }
-function makeAccount(num,branchCode,holder,owner,pin){
+function makeAccount(num,branchCode,holder,owner,pin,acctType,cardType){
   var exp=new Date();exp.setFullYear(exp.getFullYear()+4);
-  return {number:num,branchCode:branchCode,holder:holder,owner:owner,balance:5000000,
+  var ct=cardTypeById(cardType);
+  return {number:num,branchCode:branchCode,holder:holder,owner:owner,balance:5000000,type:acctTypeById(acctType).id,
     pinHash:djb2("pin:"+pin),openedAt:new Date().toISOString(),
-    vcard:{number:genCardNumber(),expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
-      cvv:String(Math.floor(100+Math.random()*900)),frozen:false,dailyLimit:25000000,onlineLimit:10000000},
+    vcard:{number:genCardNumber(),type:ct.id,design:ct.design,expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
+      cvv:String(Math.floor(100+Math.random()*900)),frozen:false,dailyLimit:ct.dailyLimit,onlineLimit:ct.onlineLimit},
     physical:null};
 }
-function seedTxs(){
-  var now=Date.now();
+function seedTxs(acct){
+  var now=Date.now(),me=acct?acct.holder:"Pengguna Demo",myAcct=acct?acct.number:"1010000000";
+  var br=acct?branchByCode(acct.branchCode):BRANCHES[0];
+  function base(o){o.status=o.status||"success";o.fee=o.fee||0;o.channel=o.channel||"ChainlyBank Mobile";o.branch="ChainlyBank "+br.name+" ("+br.code+")";o.note=o.note||"-";return o}
   return [
-    {id:"TX"+now+"1",at:new Date(now-864e5*2).toISOString(),icon:"💼",title:"Gaji — PT Chainly Teknologi",type:"in",amount:8500000,balance:5000000},
-    {id:"TX"+now+"2",at:new Date(now-864e5).toISOString(),icon:"📱",title:"Pulsa 0812••••7890",type:"out",amount:-50000,balance:4950000},
-    {id:"TX"+now+"3",at:new Date(now-36e5*5).toISOString(),icon:"🔁",title:"Transfer ke BCA ••••5678",type:"out",amount:-250000,balance:4700000}
-  ].map(function(x,i,arr){return x});
+    base({id:"CB"+now+"4",ref:"CB"+now+"4",at:new Date(now-36e5).toISOString(),icon:"➕",title:"Top Up via Minimarket",type:"in",kind:"topup",amount:200000,nominal:200000,balance:4993500,status:"pending",senderName:"Minimarket (Virtual Account)",senderBank:"Virtual Account",senderAcct:"8808"+myAcct,recipientName:me,recipientBank:"ChainlyBank",recipientAcct:myAcct,channel:"Minimarket",note:"Menunggu konfirmasi pembayaran"}),
+    base({id:"CB"+now+"3",ref:"CB"+now+"3",at:new Date(now-36e5*5).toISOString(),icon:"🔁",title:"Transfer ke BCA ••••5678",type:"out",kind:"transfer",amount:-256500,nominal:250000,fee:6500,balance:4993500,senderName:me,senderBank:"ChainlyBank",senderAcct:myAcct,recipientName:"Anna Danielle",recipientBank:"BCA",recipientAcct:"081223564444",note:"Transfer ChainlyBank"}),
+    base({id:"CB"+now+"2",at:new Date(now-864e5).toISOString(),icon:"📱",title:"Pulsa 0812••••7890",type:"out",kind:"payment",amount:-50000,nominal:50000,balance:5250000,senderName:me,senderBank:"ChainlyBank",senderAcct:myAcct,recipientName:"Pulsa 0812••••7890",recipientBank:"Provider Seluler",recipientAcct:"081200007890",note:"Pembelian pulsa"}),
+    base({id:"CB"+now+"1",at:new Date(now-864e5*2).toISOString(),icon:"💼",title:"Gaji — PT Chainly Teknologi",type:"in",kind:"income",amount:5300000,nominal:5300000,balance:5300000,senderName:"PT Chainly Teknologi",senderBank:"BCA",senderAcct:"1234567890",recipientName:me,recipientBank:"ChainlyBank",recipientAcct:myAcct,channel:"Transfer Antarbank",note:"Gaji bulanan"})
+  ];
 }
 function logout(){
   S.session=null;save();
@@ -522,11 +674,11 @@ function startWizard(id){
     fullName:id?id.name:"",birth:"",phone:"",
     street:"",rtrw:"",kel:"",kec:"",city:"",prov:"",postal:"",
     nik:"",ktpName:"",ktpThumb:"",job:"",incomeSrc:"",incomeRange:"",
-    purpose:"",branchCode:"",faceVerified:false,pin:"",agree:false
+    purpose:"",branchCode:"",acctType:"reguler",cardType:"classic",faceVerified:false,pin:"",agree:false
   },err:""};
   renderWizard();
 }
-var WSTEPS=10;
+var WSTEPS=11;
 function wizHead(title,sub){
   var bars="";for(var i=1;i<=WSTEPS;i++)bars+='<i class="'+(i<=W.step?"done":"")+'"></i>';
   return '<div class="wiz"><div class="step-meta">'+t("stepOf")+" "+W.step+" "+t("of")+" "+WSTEPS+'</div>'+
@@ -588,17 +740,31 @@ function renderWizard(){
       '<input id="branchQ" placeholder="🔍 '+t("branchSearch")+'" oninput="filterBranches(this.value)">'+
       '<div class="branch-list" id="branchList">'+branchListHtml("")+'</div>'+wizNav();
   }else if(W.step===8){
-    html=wizHead(t("s8t"),t("s8s"))+'<div class="card">'+
-      '<div class="face-stage" id="faceStage"><div class="face-oval" id="faceOval">🙂</div></div>'+
-      '<p class="face-prompt" id="facePrompt">'+(d.faceVerified?t("faceOk"):"")+'</p>'+
-      '<div style="height:12px"></div>'+
-      (d.faceVerified?'<button class="btn ghost block" onclick="faceStart()">'+t("faceRetry")+'</button>'
-                     :'<button class="btn block" id="faceBtn" onclick="faceStart()">🙂 '+t("faceStart")+'</button>')+
-      '</div>'+wizNav();
+    html=wizHead(t("typeStepT"),t("typeStepS"))+
+      '<h3 style="margin:6px 0 2px">🏦 '+t("acctType")+'</h3><div class="type-grid">'+
+      ACCOUNT_TYPES.map(function(x){return acctTypeCardHtml(x,d.acctType===x.id,"pickAcctType('"+x.id+"')")}).join("")+'</div>'+
+      '<h3 style="margin:22px 0 2px">💳 '+t("cardType")+'</h3><div class="type-grid">'+
+      CARD_TYPES.map(function(x){return cardTypeCardHtml(x,d.cardType===x.id,"pickCardType('"+x.id+"')")}).join("")+'</div>'+wizNav();
   }else if(W.step===9){
+    html=wizHead(t("s8t"),t("s8s"))+'<div class="card" style="text-align:center">'+
+      '<span class="face-mode" id="faceMode" style="display:none"></span>'+
+      '<div class="face-stage" id="faceStage"><div class="face-oval" id="faceOval">🙂</div><div class="face-arrow" id="faceArrow"></div></div>'+
+      '<p class="face-prompt" id="facePrompt">'+(d.faceVerified?t("faceOk"):"")+'</p>'+
+      '<div class="face-checks" id="faceChecks">'+["faceLeft","faceRight","faceUp","faceDown"].map(function(k,i){
+        return '<div class="face-check'+(d.faceVerified?" done":"")+'" id="fc'+i+'"><span class="fc-ic">'+(d.faceVerified?"✓":(i+1))+'</span>'+t(k)+'</div>';
+      }).join("")+'</div>'+
+      '<p class="face-status" id="faceStatus"></p>'+
+      '<div style="height:10px"></div>'+
+      (d.faceVerified?'<button class="btn ghost block" onclick="faceStart()">'+t("faceRetry")+'</button>'
+                     :'<button class="btn block" id="faceBtn" onclick="faceStart()">🙂 '+t("faceStart")+'</button>'+
+                      '<div style="height:9px"></div><button class="btn ghost block" id="faceSimBtn" onclick="faceStartSim()">'+t("faceSimBtn")+'</button>')+
+      '<div id="faceCancelWrap" style="display:none"><div style="height:9px"></div><button class="btn ghost block" onclick="faceCancel()">'+t("faceCancel")+'</button></div>'+
+      '<div class="face-privacy">'+t("facePrivacy")+'</div>'+
+      '</div>'+wizNav();
+  }else if(W.step===10){
     html=wizHead(t("s9t"),t("s9s"))+'<div class="card">'+pinPadHtml("wizPin")+'</div>'+wizNav();
     setTimeout(function(){initPinPad("wizPin",function(pin){W.pinTemp=pin;toast("PIN •••••• ✓")})},0);
-  }else if(W.step===10){
+  }else if(W.step===11){
     var b=branchByCode(d.branchCode);
     var rows=[
       [t("fullName"),d.fullName],[t("birth"),d.birth],[t("phone"),d.phone],
@@ -608,6 +774,7 @@ function renderWizard(){
       [t("job"),d.job],[t("incomeSrc"),d.incomeSrc],[t("incomeRange"),d.incomeRange],
       [t("s6t"),d.purpose],
       [t("branchLbl"),"ChainlyBank "+b.name+" ("+b.code+") — "+b.city],
+      [t("acctType"),typeName(acctTypeById(d.acctType))],[t("cardType"),typeName(cardTypeById(d.cardType))],
       ["Face ID","✓"],[t("s9t"),"••••••"]
     ];
     html=wizHead(t("s10t"),t("s10s"))+'<div class="card"><table class="review-table">'+
@@ -630,6 +797,8 @@ function branchListHtml(q){
 function filterBranches(q){document.getElementById("branchList").innerHTML=branchListHtml(q)}
 function pickBranch(code){W.data.branchCode=code;W.err="";renderWizard()}
 function pickPurpose(name){W.data.purpose=name;W.err="";renderWizard()}
+function pickAcctType(id){W.data.acctType=id;W.err="";renderWizard()}
+function pickCardType(id){W.data.cardType=id;W.err="";renderWizard()}
 function ktpChosen(input){
   var f=input.files&&input.files[0];if(!f)return;
   if(!/^image\//.test(f.type)||f.size>5*1024*1024){W.err="File harus gambar maks 5 MB.";renderWizard();return}
@@ -659,35 +828,211 @@ function ktpSample(){
   x.font="64px sans-serif";x.fillText("🙂",495,205);
   W.data.ktpThumb=c.toDataURL("image/jpeg",0.8);W.data.ktpName="ktp-demo.jpg";W.err="";renderWizard();
 }
+/* ===== Face ID live liveness (on-device) =====
+   Camera + MediaPipe Face Landmarker (CDN). Head pose estimated from
+   landmarks; 4 challenges: left, right, up, down. No frames stored/sent.
+   Falls back to a clearly-labeled simulation if camera/model unavailable. */
 var faceStream=null;
-function faceStart(){
-  var stage=document.getElementById("faceStage"),prompt=document.getElementById("facePrompt"),btn=document.getElementById("faceBtn");
-  if(btn)btn.disabled=true;
-  stage.classList.remove("success");stage.classList.add("scanning");
-  var prompts=[t("faceLook"),t("faceBlink"),t("faceTurn")],i=0;
-  prompt.textContent=prompts[0];
-  function begin(){
-    var iv=setInterval(function(){
-      i++;
-      if(i<prompts.length){prompt.textContent=prompts[i]}
-      else{
-        clearInterval(iv);
-        stage.classList.remove("scanning");stage.classList.add("success");
-        document.getElementById("faceOval").textContent="✅";
-        prompt.textContent=t("faceDone");
-        W.data.faceVerified=true;W.err="";
-        if(faceStream){faceStream.getTracks().forEach(function(tr){tr.stop()});faceStream=null}
-        setTimeout(renderWizard,700);
-      }
-    },1100);
+var FV=null;
+var FACE_CHALLENGES=[
+  {key:"faceLeft", arrow:"⬅"},
+  {key:"faceRight",arrow:"➡"},
+  {key:"faceUp",   arrow:"⬆"},
+  {key:"faceDown", arrow:"⬇"}
+];
+function faceEl(id){return document.getElementById(id)}
+function faceSetMode(txt){var m=faceEl("faceMode");if(m){m.style.display=txt?"inline-block":"none";m.textContent=txt||""}}
+function faceSetStatus(txt){var el=faceEl("faceStatus");if(el)el.textContent=txt||""}
+function facePaintChecks(){
+  FACE_CHALLENGES.forEach(function(c,i){
+    var el=faceEl("fc"+i);if(!el)return;
+    el.className="face-check"+(FV&&i<FV.step?" done":(FV&&FV.running&&i===FV.step?" active":""));
+    el.querySelector(".fc-ic").textContent=(FV&&i<FV.step)?"✓":String(i+1);
+  });
+}
+function faceStop(){
+  if(FV){
+    FV.running=false;
+    if(FV.raf)cancelAnimationFrame(FV.raf);
+    (FV.timers||[]).forEach(function(tm){clearTimeout(tm);clearInterval(tm)});
+    if(FV.landmarker&&FV.landmarker.close){try{FV.landmarker.close()}catch(e){}}
+    FV=null;
   }
-  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
-    navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}).then(function(stream){
-      faceStream=stream;
-      var v=document.createElement("video");v.autoplay=true;v.playsInline=true;v.srcObject=stream;
-      stage.insertBefore(v,stage.firstChild);begin();
-    }).catch(function(){begin()});
-  }else begin();
+  if(faceStream){faceStream.getTracks().forEach(function(tr){tr.stop()});faceStream=null}
+}
+function faceCancel(){faceStop();renderWizard()}
+function faceResetUI(){
+  var stage=faceEl("faceStage");
+  if(stage){stage.classList.remove("success");stage.classList.add("scanning");
+    var v=stage.querySelector("video");if(v)v.remove();}
+  var oval=faceEl("faceOval");if(oval)oval.textContent="🙂";
+  var btn=faceEl("faceBtn");if(btn)btn.disabled=true;
+  var sb=faceEl("faceSimBtn");if(sb)sb.disabled=true;
+  var cw=faceEl("faceCancelWrap");if(cw)cw.style.display="block";
+}
+function faceNewState(mode){
+  faceStop();
+  FV={running:true,mode:mode,step:0,holdSince:0,raf:0,timers:[],landmarker:null,
+      baseYaw:null,basePitch:null,calib:[],stepStart:Date.now(),lastSeen:0,video:null};
+  faceResetUI();facePaintChecks();
+  return FV;
+}
+function faceAdvance(){
+  if(!FV)return;
+  FV.step++;FV.holdSince=0;FV.stepStart=Date.now();
+  facePaintChecks();
+  var arrow=faceEl("faceArrow"),prompt=faceEl("facePrompt");
+  if(FV.step>=FACE_CHALLENGES.length){faceSuccess();return}
+  if(arrow)arrow.textContent=FACE_CHALLENGES[FV.step].arrow;
+  if(prompt)prompt.textContent=t(FACE_CHALLENGES[FV.step].key)+"…";
+  faceSetStatus("");
+}
+function faceSuccess(){
+  var stage=faceEl("faceStage"),prompt=faceEl("facePrompt"),arrow=faceEl("faceArrow");
+  faceStop();
+  if(stage){stage.classList.remove("scanning");stage.classList.add("success");
+    var v=stage.querySelector("video");if(v)v.remove();}
+  var oval=faceEl("faceOval");if(oval)oval.textContent="✅";
+  if(arrow)arrow.textContent="";
+  if(prompt)prompt.textContent=t("faceDone");
+  faceSetStatus("");
+  W.data.faceVerified=true;W.err="";
+  setTimeout(function(){if(W&&W.step===9)renderWizard()},900);
+}
+/* --- simulation fallback (same 4 steps, clearly labeled) --- */
+function faceStartSim(){
+  var st=faceNewState("sim");
+  faceSetMode(t("faceSimMode"));
+  var prompt=faceEl("facePrompt"),arrow=faceEl("faceArrow"),oval=faceEl("faceOval");
+  var faces=["🙂","😌","🙂","😌"];
+  function runStep(){
+    if(!FV||FV!==st||!st.running)return;
+    if(prompt)prompt.textContent=t(FACE_CHALLENGES[st.step].key)+"…";
+    if(arrow)arrow.textContent=FACE_CHALLENGES[st.step].arrow;
+    if(oval)oval.textContent=faces[st.step];
+    facePaintChecks();
+    st.timers.push(setTimeout(function(){
+      if(!FV||FV!==st||!st.running)return;
+      faceAdvance();
+      if(FV===st&&st.running&&st.step<FACE_CHALLENGES.length)runStep();
+    },1250));
+  }
+  runStep();
+}
+/* --- live camera + MediaPipe --- */
+function facePose(lm){
+  // Landmarks: nose tip 1, eye corners 33/263, forehead 10, chin 152.
+  var nose=lm[1],eL=lm[33],eR=lm[263],fore=lm[10],chin=lm[152];
+  if(!nose||!eL||!eR||!fore||!chin)return null;
+  var eyeDist=Math.abs(eR.x-eL.x)||0.001;
+  var midEyeX=(eL.x+eR.x)/2;
+  // Raw camera image: user turning to THEIR left moves nose toward image right.
+  var yaw=(nose.x-midEyeX)/eyeDist;
+  var faceH=Math.abs(chin.y-fore.y)||0.001;
+  var pitch=(nose.y-fore.y)/faceH; // smaller = head up, larger = head down
+  return {yaw:yaw,pitch:pitch};
+}
+function faceChallengeMet(pose){
+  if(!FV||FV.baseYaw===null)return false;
+  var dy=pose.yaw-FV.baseYaw, dp=pose.pitch-FV.basePitch;
+  switch(FV.step){
+    case 0:return dy>0.16;    // tengok kiri
+    case 1:return dy<-0.16;   // tengok kanan
+    case 2:return dp<-0.075;  // kepala ke atas
+    case 3:return dp>0.075;   // kepala ke bawah
+  }
+  return false;
+}
+function faceLiveLoop(st){
+  if(!FV||FV!==st||!st.running)return;
+  var video=st.video,prompt=faceEl("facePrompt"),arrow=faceEl("faceArrow");
+  try{
+    if(video&&video.readyState>=2&&st.landmarker){
+      var res=st.landmarker.detectForVideo(video,performance.now());
+      var lm=res&&res.faceLandmarks&&res.faceLandmarks[0];
+      if(lm){
+        st.lastSeen=Date.now();
+        var pose=facePose(lm);
+        if(pose){
+          if(st.baseYaw===null){
+            // Calibrate neutral pose from first stable frames.
+            st.calib.push(pose);
+            if(prompt)prompt.textContent=t("faceCenter");
+            if(st.calib.length>=18){
+              var sy=0,sp=0;st.calib.forEach(function(c){sy+=c.yaw;sp+=c.pitch});
+              st.baseYaw=sy/st.calib.length;st.basePitch=sp/st.calib.length;
+              st.stepStart=Date.now();
+              if(arrow)arrow.textContent=FACE_CHALLENGES[st.step].arrow;
+              if(prompt)prompt.textContent=t(FACE_CHALLENGES[st.step].key)+"…";
+              faceSetStatus("");
+            }
+          }else if(faceChallengeMet(pose)){
+            if(!st.holdSince)st.holdSince=Date.now();
+            faceSetStatus(t("faceHold"));
+            if(Date.now()-st.holdSince>=420){faceAdvance();if(!FV||FV!==st)return}
+          }else{
+            st.holdSince=0;
+            if(prompt)prompt.textContent=t(FACE_CHALLENGES[st.step].key)+"…";
+            if(Date.now()-st.stepStart>20000){faceSetStatus(t("faceTips"));st.stepStart=Date.now()}
+            else faceSetStatus("");
+          }
+        }
+      }else if(Date.now()-st.lastSeen>900){
+        faceSetStatus(t("faceNoFace"));
+        if(Date.now()-st.stepStart>20000){faceSetStatus(t("faceTips"));st.stepStart=Date.now()}
+      }
+    }
+  }catch(e){/* transient detection errors: keep looping */}
+  if(FV===st&&st.running)st.raf=requestAnimationFrame(function(){faceLiveLoop(st)});
+}
+function faceLoadLandmarker(){
+  var CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+  return import(CDN).then(function(mod){
+    var vision=(mod&&mod.FilesetResolver)?mod:(mod&&mod.default);
+    if(!vision||!vision.FilesetResolver||!vision.FaceLandmarker)throw new Error("tasks-vision exports unavailable");
+    return vision.FilesetResolver.forVisionTasks(CDN+"/wasm").then(function(fileset){
+      return vision.FaceLandmarker.createFromOptions(fileset,{
+        baseOptions:{
+          modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+          delegate:"GPU"
+        },
+        runningMode:"VIDEO",numFaces:1
+      });
+    });
+  });
+}
+function faceStart(){
+  var st=faceNewState("live");
+  faceSetMode(t("faceLiveMode"));
+  var prompt=faceEl("facePrompt");
+  if(prompt)prompt.textContent=t("faceLoading");
+  function fallback(){
+    if(!FV||FV!==st||!st.running)return;
+    faceStop();
+    faceStartSim();
+  }
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){fallback();return}
+  var loadTimeout=setTimeout(fallback,15000);st.timers.push(loadTimeout);
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:800}},audio:false})
+  .then(function(stream){
+    if(!FV||FV!==st||!st.running){stream.getTracks().forEach(function(tr){tr.stop()});return}
+    faceStream=stream;
+    var stage=faceEl("faceStage");
+    var v=document.createElement("video");
+    v.autoplay=true;v.playsInline=true;v.muted=true;v.srcObject=stream;
+    st.video=v;
+    if(stage)stage.insertBefore(v,stage.firstChild);
+    var oval=faceEl("faceOval");if(oval)oval.textContent="";
+    return faceLoadLandmarker();
+  })
+  .then(function(landmarker){
+    clearTimeout(loadTimeout);
+    if(!FV||FV!==st||!st.running){if(landmarker&&landmarker.close)landmarker.close();return}
+    st.landmarker=landmarker;st.lastSeen=Date.now();st.stepStart=Date.now();
+    if(prompt)prompt.textContent=t("faceCenter");
+    faceLiveLoop(st);
+  })
+  .catch(function(){clearTimeout(loadTimeout);fallback()});
 }
 function pinPadHtml(id){
   return '<div id="'+id+'"><p class="face-prompt" data-pinlabel>'+t("pinCreate")+'</p>'+
@@ -722,7 +1067,7 @@ function initPinPad(id,onDone,confirmMode){
 function readFields(ids){
   ids.forEach(function(id){var el=document.getElementById("f_"+id);if(el)W.data[id]=el.value.trim()});
 }
-function wizBack(){W.err="";W.step=Math.max(1,W.step-1);renderWizard()}
+function wizBack(){faceStop();W.err="";W.step=Math.max(1,W.step-1);renderWizard()}
 function wizNext(){
   var d=W.data;W.err="";
   if(W.step===1){readFields(["fullName","birth","phone"]);
@@ -736,12 +1081,13 @@ function wizNext(){
     if(!d.job||!d.incomeSrc||!d.incomeRange){W.err=t("required");return renderWizard()}}
   if(W.step===6&&!d.purpose){W.err=t("required");return renderWizard()}
   if(W.step===7&&!d.branchCode){W.err=t("required");return renderWizard()}
-  if(W.step===8&&!d.faceVerified){W.err=t("required");return renderWizard()}
-  if(W.step===9){
+  if(W.step===8&&(!d.acctType||!d.cardType)){W.err=t("required");return renderWizard()}
+  if(W.step===9&&!d.faceVerified){W.err=t("required");return renderWizard()}
+  if(W.step===10){
     if(!W.pinTemp){W.err=t("required");return renderWizard()}
     d.pin=W.pinTemp;
   }
-  if(W.step===10){
+  if(W.step===11){
     d.agree=document.getElementById("agree").checked;
     if(!d.agree){W.err=t("agreeErr");return renderWizard()}
     return submitKyc();
@@ -758,9 +1104,9 @@ function submitKyc(){
     S.kyc={fullName:d.fullName,birth:d.birth,phone:d.phone,
       address:{street:d.street,rtrw:d.rtrw,kel:d.kel,kec:d.kec,city:d.city,prov:d.prov,postal:d.postal},
       nikMasked:"••••••••••••"+d.nik.slice(-4),nikHash:djb2("nik:"+d.nik),ktpName:d.ktpName,
-      job:d.job,incomeSrc:d.incomeSrc,incomeRange:d.incomeRange,purpose:d.purpose,branchCode:d.branchCode};
-    S.account=makeAccount(num,d.branchCode,d.fullName,id?id.email:"",d.pin);
-    S.txs=[{id:"TX"+Date.now(),at:new Date().toISOString(),icon:"🎉",title:"Saldo awal demo — pembukaan rekening",type:"in",amount:5000000,balance:5000000}];
+      job:d.job,incomeSrc:d.incomeSrc,incomeRange:d.incomeRange,purpose:d.purpose,branchCode:d.branchCode,acctType:d.acctType,cardType:d.cardType};
+    S.account=makeAccount(num,d.branchCode,d.fullName,id?id.email:"",d.pin,d.acctType,d.cardType);
+    S.txs=[{id:"CB"+Date.now(),ref:"CB"+Date.now(),at:new Date().toISOString(),icon:"🎉",title:"Saldo awal demo — pembukaan rekening",type:"in",kind:"opening",amount:5000000,nominal:5000000,fee:0,balance:5000000,status:"success",senderName:"ChainlyBank",senderBank:"ChainlyBank",senderAcct:"-",recipientName:d.fullName,recipientBank:"ChainlyBank",recipientAcct:num,channel:"ChainlyBank Mobile",branch:"ChainlyBank "+branchByCode(d.branchCode).name+" ("+d.branchCode+")",note:"Saldo awal demo pembukaan rekening"}];
     S.tab="home";save();renderSuccess();
   },2200);
 }
@@ -774,6 +1120,8 @@ function renderSuccess(){
     '<table class="review-table" style="text-align:left;margin-top:22px">'+
     '<tr><td>'+t("fullName")+'</td><td>'+esc(a.holder)+'</td></tr>'+
     '<tr><td>'+t("branchLbl")+'</td><td>ChainlyBank '+esc(b.name)+" ("+b.code+")</td></tr>"+
+    '<tr><td>'+t("acctType")+'</td><td>'+esc(typeName(acctTypeOf()))+'</td></tr>'+
+    '<tr><td>'+t("cardType")+'</td><td>'+esc(typeName(cardTypeOf()))+'</td></tr>'+
     '<tr><td>'+t("balanceLbl")+'</td><td>'+rp(a.balance)+'</td></tr></table>'+
     '<div style="height:20px"></div><button class="btn block" onclick="render()">'+t("enterApp")+' →</button>'+
     '</div></div>';
@@ -790,13 +1138,172 @@ function copyAcct(){
 var TABS=[["home","🏠"],["transfer","🔁"],["qris","▦"],["card","💳"],["profile","👤"]];
 function tabLabel(k){return t(k==="home"?"home":k==="transfer"?"transfer":k==="qris"?"qris":k==="card"?"card":"profile")}
 function go(tab){if(tab!=="transfer")SEND=null;S.tab=tab;save();render()}
+function maskAcct(a){
+  a=String(a==null?"":a);if(!a||a==="-")return "-";
+  if(a.indexOf("•")>=0)return a;
+  return a.length<=4?a:"•••• "+a.slice(-4);
+}
+function txKind(x){
+  if(x.kind)return x.kind;
+  var ti=(x.title||"").toLowerCase();
+  if(/top up/.test(ti))return "topup";
+  if(/qris/.test(ti))return "qris";
+  if(/transfer/.test(ti))return "transfer";
+  if(/pulsa|listrik|bpjs|internet/.test(ti))return "payment";
+  if(/pembukaan|saldo awal/.test(ti))return "opening";
+  return x.amount>0?"income":"payment";
+}
+function enrichTx(x){
+  if(!x)return x;
+  var a=S.account||{},me=a.holder||"Pengguna Demo",myAcct=a.number||"-";
+  var br=a.branchCode?branchByCode(a.branchCode):BRANCHES[0];
+  x.kind=txKind(x);
+  x.status=x.status||"success";
+  x.ref=x.ref||x.id;
+  x.fee=x.fee||0;
+  if(x.nominal==null)x.nominal=Math.max(0,Math.abs(x.amount)-x.fee);
+  x.channel=x.channel||"ChainlyBank Mobile";
+  x.branch=x.branch||("ChainlyBank "+br.name+" ("+br.code+")");
+  x.note=x.note||"-";
+  if(x.amount>0){
+    x.senderName=x.senderName||x.title;x.senderBank=x.senderBank||"-";x.senderAcct=x.senderAcct||"-";
+    x.recipientName=x.recipientName||me;x.recipientBank=x.recipientBank||"ChainlyBank";x.recipientAcct=x.recipientAcct||myAcct;
+  }else{
+    x.senderName=x.senderName||me;x.senderBank=x.senderBank||"ChainlyBank";x.senderAcct=x.senderAcct||myAcct;
+    x.recipientName=x.recipientName||x.title;x.recipientBank=x.recipientBank||"-";x.recipientAcct=x.recipientAcct||"-";
+  }
+  if(x.balance==null)x.balance=a.balance||0;
+  return x;
+}
+function enrichAllTxs(){(S.txs||[]).forEach(enrichTx)}
+function txTypeLabel(x){
+  var m={transfer:"transfer",topup:"topup",payment:"pay",qris:"qris",income:"income",opening:"opening"};
+  return t(m[txKind(x)]||"pay");
+}
+function txDateTime(x){
+  var d=new Date(x.at),loc=S.lang==="id"?"id-ID":"en-GB";
+  return d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" • "+
+    d.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" WIB";
+}
+function findTx(id){return (S.txs||[]).filter(function(x){return x.id===id})[0]}
 function txHtml(x){
+  enrichTx(x);
   var d=new Date(x.at);
-  return '<div class="tx"><div class="ic">'+x.icon+'</div><div><b>'+esc(x.title)+'</b><small>'+
+  var st=x.status!=="success"?'<small style="color:'+(x.status==="pending"?"var(--amber)":"var(--red)")+';font-weight:700">'+t(x.status==="pending"?"stPending":"stFailed")+'</small>':"";
+  return '<button class="tx" onclick="openTxDetail(\''+x.id+'\')" aria-label="'+esc(t("txDetail"))+'"><div class="ic">'+x.icon+'</div><div><b>'+esc(x.title)+'</b><small>'+
     d.toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",year:"numeric"})+" • "+
-    d.toLocaleTimeString(S.lang==="id"?"id-ID":"en-GB",{hour:"2-digit",minute:"2-digit"})+'</small></div>'+
+    d.toLocaleTimeString(S.lang==="id"?"id-ID":"en-GB",{hour:"2-digit",minute:"2-digit"})+'</small>'+st+'</div>'+
     '<div class="val '+(x.amount>0?"pos":"neg")+'">'+(x.amount>0?"+":"−")+rp(Math.abs(x.amount))+
-    '<small class="muted">'+rp(x.balance)+'</small></div></div>';
+    '<small class="muted">'+rp(x.balance)+'</small></div><span class="chev">›</span></button>';
+}
+function txSummaryText(x){
+  enrichTx(x);
+  var lines=[t("receiptTitle"),"————————————",
+    t("st"+(x.status==="success"?"Success":x.status==="pending"?"Pending":"Failed"))+": "+(x.amount>0?"+":"-")+rp(Math.abs(x.amount)),
+    t("txType")+": "+txTypeLabel(x),
+    t("dateTime")+": "+txDateTime(x),
+    t("refNo")+": "+x.ref,
+    t("sender")+": "+x.senderName+" ("+x.senderBank+" "+maskAcct(x.senderAcct)+")",
+    t("recipient")+": "+x.recipientName+" ("+x.recipientBank+" "+maskAcct(x.recipientAcct)+")",
+    t("nominal")+": "+rp(x.nominal),
+    ...(x.fx?[t("foreignAmt")+": "+fmtFx(x.fx.ccy,x.fx.foreignAmt),
+      t("rateUsed")+": "+fmtRate(x.fx.ccy,x.fx.bankRate),
+      t("rateSource")+": "+(x.fx.rateSource||"-")]:[]),
+    t("fee")+": "+rp(x.fee),
+    (x.amount>0?t("totalCredit"):t("totalDebit"))+": "+rp(Math.abs(x.amount)),
+    t("note")+": "+x.note,
+    t("branchChannel")+": "+x.branch+" / "+x.channel,
+    t("balanceAfter")+": "+rp(x.balance)];
+  return lines.join("\n");
+}
+function openTxDetail(id){
+  var x=findTx(id);if(!x)return;enrichTx(x);
+  var stIcon=x.status==="success"?"✅":x.status==="pending"?"⏳":"❌";
+  var stLabel=t(x.status==="success"?"stSuccess":x.status==="pending"?"stPending":"stFailed");
+  var rows=[
+    [t("txType"),txTypeLabel(x)],
+    [t("dateTime"),txDateTime(x)],
+    [t("refNo"),'<span class="mono">'+esc(x.ref)+'</span>'],
+    [t("sender"),esc(x.senderName)+"<br><small class=\"muted\">"+esc(x.senderBank)+" "+esc(maskAcct(x.senderAcct))+"</small>"],
+    [t("recipient"),esc(x.recipientName)+"<br><small class=\"muted\">"+esc(x.recipientBank)+" "+esc(maskAcct(x.recipientAcct))+"</small>"],
+    [t("nominal"),rp(x.nominal)],
+    ...(x.fx?[[t("foreignAmt"),fmtFx(x.fx.ccy,x.fx.foreignAmt)],
+      [t("rateUsed"),fmtRate(x.fx.ccy,x.fx.bankRate)+" ("+t("midRate")+" "+fmtRate(x.fx.ccy,x.fx.midRate)+")"],
+      [t("rateSource"),esc(x.fx.rateSource||"-")]]:[]),
+    [t("fee"),rp(x.fee)],
+    [x.amount>0?t("totalCredit"):t("totalDebit"),"<b>"+rp(Math.abs(x.amount))+"</b>"],
+    [t("note"),esc(x.note)],
+    [t("branchChannel"),esc(x.branch)+" / "+esc(x.channel)],
+    [t("balanceAfter"),rp(x.balance)]
+  ];
+  document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal tx-detail" role="dialog" aria-label="'+esc(t("txDetail"))+'">'+
+  '<div class="back-row" style="margin-bottom:6px"><button onclick="closeModal()" aria-label="'+esc(t("back"))+'">←</button><h2>'+t("txDetail")+'</h2></div>'+
+  '<div class="tx-status"><div class="badge '+x.status+'">'+stIcon+'</div><div class="st">'+stLabel+'</div>'+
+  '<div class="big '+(x.amount>0?"pos":"")+'">'+(x.amount>0?"+":"−")+rp(Math.abs(x.amount))+'</div>'+
+  '<div class="muted small">'+esc(x.title)+'</div></div>'+
+  '<table class="review-table">'+rows.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("")+'</table>'+
+  '<div class="tx-actions">'+
+    '<button class="btn" onclick="shareReceipt(\''+x.id+'\')">📤 '+t("shareReceipt")+'</button>'+
+    '<button class="btn ghost" onclick="downloadReceipt(\''+x.id+'\')">⬇️ '+t("downloadReceipt")+'</button>'+
+    '<button class="btn ghost" onclick="copyRef(\''+x.id+'\')">📋 '+t("copyRef")+'</button>'+
+    (x.kind==="transfer"?'<button class="btn ghost" onclick="transferAgain(\''+x.id+'\')">🔁 '+t("transferAgain")+'</button>':"")+
+    '<button class="btn ghost wide" onclick="reportProblem(\''+x.id+'\')">⚠️ '+t("reportProblem")+'</button>'+
+  '</div>'+
+  '<div style="height:12px"></div><button class="btn block" onclick="closeModal()">'+t("done")+'</button>'+
+  '</div></div>';
+  var m=document.querySelector(".modal");if(m)m.scrollTop=0;
+}
+function copyText(txt,msg){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast(msg)}).catch(function(){toast(txt)});
+  }else toast(txt);
+}
+function copyRef(id){var x=findTx(id);if(x)copyText(enrichTx(x).ref,t("refCopied"))}
+function shareReceipt(id){
+  var x=findTx(id);if(!x)return;
+  var txt=txSummaryText(x);
+  if(navigator.share){
+    navigator.share({title:t("receiptTitle"),text:txt}).catch(function(){});
+  }else copyText(txt,t("receiptCopied"));
+}
+function downloadReceipt(id){
+  var x=findTx(id);if(!x)return;enrichTx(x);
+  var rows=txSummaryText(x).split("\n").slice(2).map(function(l){
+    var i=l.indexOf(": ");return "<tr><td>"+esc(l.slice(0,i))+"</td><td>"+esc(l.slice(i+2))+"</td></tr>";
+  }).join("");
+  var html="<!DOCTYPE html><html lang=\""+S.lang+"\"><head><meta charset=\"UTF-8\"><title>"+esc(t("receiptTitle"))+" "+esc(x.ref)+"</title>"+
+    "<style>body{font-family:Arial,sans-serif;max-width:560px;margin:40px auto;color:#10233B;padding:0 20px}h1{color:#005BAC}table{width:100%;border-collapse:collapse}td{padding:10px 4px;border-bottom:1px solid #D9E6F3}td:first-child{color:#5B718C;width:42%}td:last-child{font-weight:600;text-align:right}.amt{font-size:2rem;font-weight:900}</style></head><body>"+
+    "<h1>ChainlyBank</h1><h2>"+esc(t("receiptTitle"))+"</h2><div class=\"amt\">"+(x.amount>0?"+":"-")+rp(Math.abs(x.amount))+"</div><p>"+esc(x.title)+"</p>"+
+    "<table>"+rows+"</table><p style=\"color:#5B718C;font-size:.85rem\">"+esc(t("foot"))+"</p>"+
+    "<script>window.onload=function(){/* printable receipt */}<\/script></body></html>";
+  var blob=new Blob([html],{type:"text/html"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="struk-chainlybank-"+x.ref+".html";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast(t("downloadReceipt")+" ✓");
+}
+function transferAgain(id){
+  var x=findTx(id);if(!x)return;enrichTx(x);
+  S.tfPrefill={bank:x.recipientBank,acct:x.recipientAcct,name:x.recipientName,ccy:x.fx?x.fx.ccy:"IDR",note:x.note&&x.note!=="-"?x.note:""};
+  save();closeModal();go("transfer");
+}
+function reportProblem(id){
+  var x=findTx(id);if(!x)return;enrichTx(x);
+  document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+
+  '<h2>⚠️ '+t("reportTitle")+'</h2><p class="muted small" style="margin:8px 0 4px">'+esc(x.title)+' • <span class="mono">'+esc(x.ref)+'</span></p>'+
+  '<label>'+t("note")+'</label><textarea id="reportText" rows="4" placeholder="'+esc(t("reportPh"))+'"></textarea>'+
+  '<div id="reportErr"></div><div style="height:16px"></div>'+
+  '<button class="btn block" onclick="submitReport(\''+x.id+'\')">'+t("sendReport")+'</button>'+
+  '<div style="height:10px"></div><button class="btn ghost block" onclick="openTxDetail(\''+x.id+'\')">'+t("back")+'</button></div></div>';
+}
+function submitReport(id){
+  var txt=document.getElementById("reportText").value.trim();
+  if(!txt){document.getElementById("reportErr").innerHTML='<div class="err">'+t("required")+'</div>';return}
+  S.reports=S.reports||[];
+  S.reports.unshift({txId:id,text:txt,at:new Date().toISOString()});
+  save();closeModal();toast(t("reportSent"));
 }
 function balanceCard(id){
   var a=S.account,b=branchByCode(a.branchCode);
@@ -832,7 +1339,7 @@ function requestMoney(){
 function moreMenu(){
   document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+
   '<h2 style="margin-bottom:16px">'+t("moreMenu")+'</h2>'+
-  [["topup","➕"],["pay","🧾"],["qris","▦"],["history","🧾"],["card","💳"]].map(function(m){
+  [["topup","➕"],["pay","🧾"],["qris","▦"],["kurs","💱"],["history","🧾"],["card","💳"],["about","ℹ️"]].map(function(m){
     return '<button class="btn ghost block" style="margin-bottom:10px;justify-content:flex-start" onclick="closeModal();go(\''+m[0]+'\')">'+m[1]+" "+t(m[0]==="history"?"history":m[0])+'</button>';
   }).join("")+
   '<button class="btn block" onclick="closeModal()">'+t("done")+'</button></div></div>';
@@ -840,7 +1347,7 @@ function moreMenu(){
 function viewHome(id){
   var a=S.account,b=branchByCode(a.branchCode);
   var gaji=0,top=0,other=0;
-  S.txs.forEach(function(x){if(x.amount<=0)return;
+  S.txs.forEach(function(x){if(x.amount<=0||(x.status&&x.status!=="success"))return;
     if(/gaji|salary/i.test(x.title))gaji+=x.amount;
     else if(/top up/i.test(x.title))top+=x.amount;
     else other+=x.amount;});
@@ -853,7 +1360,7 @@ function viewHome(id){
     '<div class="hero-bal-label">'+t("totalBalance")+'</div>'+
     '<div class="hero-bal">'+(S.showBal?rp(a.balance):"Rp ••••••••")+
       ' <button onclick="toggleBal()" style="font-size:1.1rem;vertical-align:middle" aria-label="toggle balance">'+(S.showBal?"👁️":"🙈")+'</button></div>'+
-    '<div class="hero-acct">'+t("acctNo")+' <b class="mono">'+a.number+'</b> • '+esc(b.name)+'</div>'+
+    '<div class="hero-acct">'+t("acctNo")+' <b class="mono">'+a.number+'</b> • '+esc(b.name)+' • '+esc(typeName(acctTypeOf()))+' • '+esc(typeName(cardTypeOf()))+'</div>'+
     '<div class="hero-actions">'+
       '<button class="pill fill" onclick="requestMoney()">'+t("request")+'</button>'+
       '<button class="pill light" onclick="go(\'transfer\')">'+t("send")+'</button>'+
@@ -869,9 +1376,147 @@ function viewHome(id){
     '<div class="income-row">'+income.map(function(x){
       return '<div class="income-card"><div class="ic">'+x[2]+'</div><small>'+x[0]+'</small><b>'+rp(x[1])+'</b></div>';
     }).join("")+'</div></div>'+
+  fxHomeWidget()+
   '<div class="section"><div class="section-head"><h3>'+t("transactions")+'</h3><button onclick="go(\'history\')">'+t("viewAll")+'</button></div>'+
     '<div class="tx-flat">'+(S.txs.length?S.txs.slice(0,5).map(txHtml).join(""):'<p class="muted">'+t("noTx")+'</p>')+'</div></div>';
 }
+
+/* ===== Multi-currency FX (live rates, no-key API) ===== */
+var CURRENCIES=[
+ {code:"IDR",flag:"🇮🇩",name:"Rupiah",dec:0,fallback:1},
+ {code:"USD",flag:"🇺🇸",name:"US Dollar",dec:2,fallback:16750},
+ {code:"EUR",flag:"🇪🇺",name:"Euro",dec:2,fallback:19500},
+ {code:"SGD",flag:"🇸🇬",name:"Singapore Dollar",dec:2,fallback:13000},
+ {code:"JPY",flag:"🇯🇵",name:"Japanese Yen",dec:0,fallback:107},
+ {code:"AUD",flag:"🇦🇺",name:"Australian Dollar",dec:2,fallback:11000},
+ {code:"GBP",flag:"🇬🇧",name:"British Pound",dec:2,fallback:22500},
+ {code:"MYR",flag:"🇲🇾",name:"Malaysian Ringgit",dec:2,fallback:4100},
+ {code:"CNY",flag:"🇨🇳",name:"Chinese Yuan",dec:2,fallback:2350},
+ {code:"SAR",flag:"🇸🇦",name:"Saudi Riyal",dec:2,fallback:4460},
+ {code:"KRW",flag:"🇰🇷",name:"Korean Won",dec:0,fallback:11.4},
+ {code:"THB",flag:"🇹🇭",name:"Thai Baht",dec:2,fallback:520}
+];
+function ccyInfo(code){return CURRENCIES.filter(function(c){return c.code===code})[0]||CURRENCIES[0]}
+var FX={idrPerUnit:null,updatedAt:null,source:"",live:false,loading:false,attemptedAt:0};
+(function(){var c=lsGet("chainlybank_fx",null);
+  if(c&&c.idrPerUnit){FX.idrPerUnit=c.idrPerUnit;FX.updatedAt=c.updatedAt;FX.source=c.source||"";FX.live=false}
+})();
+function fxMid(code){
+  if(code==="IDR")return 1;
+  if(FX.idrPerUnit&&FX.idrPerUnit[code])return FX.idrPerUnit[code];
+  return ccyInfo(code).fallback;
+}
+function fxBankRate(code){return code==="IDR"?1:fxMid(code)*1.005}
+function fxBuyRate(code){return code==="IDR"?1:fxMid(code)*0.995}
+function fmtFx(code,amt){
+  var dec=ccyInfo(code).dec;
+  try{return new Intl.NumberFormat(S.lang==="id"?"id-ID":"en-US",{style:"currency",currency:code,minimumFractionDigits:dec,maximumFractionDigits:dec}).format(amt)}
+  catch(e){return code+" "+Number(amt).toLocaleString(S.lang==="id"?"id-ID":"en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})}
+}
+function fmtRate(code,rate){
+  var dec=rate<100?2:0;
+  return "1 "+code+" = Rp"+Number(rate).toLocaleString(S.lang==="id"?"id-ID":"en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+function fxSourceLine(){
+  if(FX.loading)return "⏳ "+t("loadingRate");
+  if(FX.live)return "🟢 "+t("kursLive")+" • "+t("rateSource")+": open.er-api.com • "+t("rateUpdated")+": "+
+    new Date(FX.updatedAt).toLocaleString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" WIB";
+  return "🟡 "+t("rateOffline")+(FX.updatedAt?" • "+t("rateUpdated")+": "+
+    new Date(FX.updatedAt).toLocaleString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" WIB":"");
+}
+function fetchFx(force){
+  var now=Date.now();
+  if(FX.loading)return;
+  if(!force&&FX.attemptedAt&&now-FX.attemptedAt<5*60*1000)return;
+  FX.loading=true;FX.attemptedAt=now;
+  var done=function(ok){
+    FX.loading=false;
+    if(S.tab==="kurs"||S.tab==="home"||(S.tab==="transfer"&&SEND))render();
+  };
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},7000):null;
+  fetch("https://open.er-api.com/v6/latest/IDR",ctrl?{signal:ctrl.signal}:undefined)
+    .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
+    .then(function(j){
+      if(timer)clearTimeout(timer);
+      if(!j||j.result!=="success"||!j.rates)throw new Error("bad payload");
+      var per={IDR:1};
+      CURRENCIES.forEach(function(c){
+        if(c.code!=="IDR"&&j.rates[c.code])per[c.code]=1/j.rates[c.code];
+      });
+      FX.idrPerUnit=per;FX.live=true;FX.source="open.er-api.com";
+      FX.updatedAt=j.time_last_update_utc?new Date(j.time_last_update_utc).toISOString():new Date().toISOString();
+      lsSet("chainlybank_fx",{idrPerUnit:per,updatedAt:FX.updatedAt,source:FX.source});
+      done(true);
+    })
+    .catch(function(){if(timer)clearTimeout(timer);FX.live=false;done(false)});
+}
+function fxCalc(){
+  var ccy=(SEND&&SEND.ccy)||"IDR";
+  var foreign=parseFloat((SEND&&SEND.amt)||"0")||0;
+  var mid=fxMid(ccy),bank=fxBankRate(ccy);
+  var idrNominal=ccy==="IDR"?Math.round(foreign):Math.round(foreign*bank);
+  var fee=(SEND&&SEND.bank==="ChainlyBank"?0:6500)+(ccy!=="IDR"?25000:0);
+  return {ccy:ccy,foreign:foreign,mid:mid,bank:bank,idrNominal:idrNominal,fee:fee,total:idrNominal+fee};
+}
+function fxChipsHtml(){
+  var cur=(SEND&&SEND.ccy)||"IDR";
+  return '<div class="fx-chips" role="tablist" aria-label="'+esc(t("currency"))+'">'+CURRENCIES.map(function(c){
+    return '<button class="fx-chip'+(c.code===cur?" on":"")+'" onclick="setSendCcy(\''+c.code+'\')">'+c.flag+" "+c.code+"</button>";
+  }).join("")+"</div>";
+}
+function setSendCcy(code){
+  if(!SEND)return;
+  var calc=fxCalc(),idrVal=calc.idrNominal;
+  SEND.ccy=code;
+  if(code==="IDR")SEND.amt=idrVal?String(idrVal):"";
+  else{
+    var v=idrVal/fxBankRate(code),dec=ccyInfo(code).dec;
+    SEND.amt=idrVal?v.toFixed(dec):"";
+  }
+  fetchFx(false);render();
+}
+function fxBreakdownHtml(){
+  var c=fxCalc();
+  if(c.ccy==="IDR"){
+    return '<div class="fx-box"><table>'+
+      '<tr><td>'+t("nominal")+'</td><td>'+rp(c.idrNominal)+'</td></tr>'+
+      '<tr><td>'+t("fee")+'</td><td>'+rp(c.fee)+'</td></tr>'+
+      '<tr><td><b>'+t("fxTotal")+'</b></td><td><b>'+rp(c.total)+'</b></td></tr></table></div>';
+  }
+  return '<div class="fx-box"><table>'+
+    '<tr><td>'+t("foreignAmt")+'</td><td>'+fmtFx(c.ccy,c.foreign)+'</td></tr>'+
+    '<tr><td>'+t("midRate")+'</td><td>'+fmtRate(c.ccy,c.mid)+'</td></tr>'+
+    '<tr><td>'+t("bankRate")+'</td><td>'+fmtRate(c.ccy,c.bank)+'</td></tr>'+
+    '<tr><td>'+t("idrAmount")+'</td><td>'+rp(c.idrNominal)+'</td></tr>'+
+    '<tr><td>'+t("fee")+' <small class="muted">('+t("fxFeeNote")+')</small></td><td>'+rp(c.fee)+'</td></tr>'+
+    '<tr><td><b>'+t("fxTotal")+'</b></td><td><b>'+rp(c.total)+'</b></td></tr></table>'+
+    '<div class="fx-src">'+fxSourceLine()+
+    ' <button onclick="fetchFx(true)" style="color:var(--blue);font-weight:800">↻ '+t("refreshRate")+'</button></div></div>';
+}
+function kursRowHtml(c){
+  return '<div class="kurs-row"><span class="flag">'+c.flag+'</span>'+
+    '<span><b>'+c.code+'</b><small>'+esc(c.name)+'</small></span>'+
+    '<span class="kurs-vals"><small>'+t("buyRate")+' / '+t("sellRate")+' ('+t("perUnit")+' '+c.code+')</small>'+
+    '<b>'+rp(Math.round(fxBuyRate(c.code)))+' / '+rp(Math.round(fxBankRate(c.code)))+'</b></span></div>';
+}
+function viewKurs(){
+  fetchFx(false);
+  return '<div class="pad"><div class="back-row"><button onclick="go(\'home\')">←</button><h2>💱 '+t("kurs")+'</h2></div>'+
+  '<div class="card"><div class="fx-src" style="margin:0 0 6px">'+fxSourceLine()+'</div>'+
+  CURRENCIES.filter(function(c){return c.code!=="IDR"}).map(kursRowHtml).join("")+
+  '<div style="height:16px"></div><button class="btn block" onclick="fetchFx(true)">↻ '+t("refreshRate")+'</button>'+
+  '<div style="height:10px"></div><button class="btn ghost block" onclick="go(\'transfer\')">'+t("send")+' →</button></div></div>';
+}
+function fxHomeWidget(){
+  fetchFx(false);
+  var top=["USD","SGD","EUR","JPY"].map(ccyInfo);
+  return '<div class="section"><div class="section-head"><h3>💱 '+t("kursLive")+'</h3>'+
+    '<button onclick="go(\'kurs\')">'+t("viewAll")+'</button></div>'+
+    '<div class="tx-flat" style="padding:4px 14px">'+top.map(kursRowHtml).join("")+
+    '<div class="fx-src" style="padding:8px 0">'+fxSourceLine()+'</div></div></div>';
+}
+
 var SEND=null;
 function viewTransfer(){
   if(SEND)return viewSendMoney();
@@ -880,6 +1525,8 @@ function viewTransfer(){
   '<label>'+t("destBank")+'</label><select id="tfBank">'+BANKS.map(function(b){return "<option"+(b===pre.bank?" selected":"")+">"+b+"</option>"}).join("")+'</select>'+
   field("tfAcct",t("destAcct"),pre.acct||"","text","1234567890")+
   field("tfName",t("destName"),pre.name||"","text","Nama penerima")+
+  field("tfNote",t("note"),pre.note||"","text",t("notePh"))+
+  '<label>'+t("currency")+'</label><select id="tfCcy">'+CURRENCIES.map(function(c){return '<option value="'+c.code+'"'+(c.code===(pre.ccy||"IDR")?" selected":"")+">"+c.flag+" "+c.code+" — "+esc(c.name)+"</option>"}).join("")+'</select>'+
   '<p class="muted small" style="margin-top:10px">'+t("feeNote")+'</p>'+
   '<div id="tfErr"></div><div style="height:16px"></div>'+
   '<button class="transfer-pill" onclick="toSendMoney()">'+t("next")+' →</button></div>';
@@ -890,31 +1537,71 @@ function toSendMoney(){
   var name=document.getElementById("f_tfName").value.trim();
   var err=document.getElementById("tfErr");
   if(!dest||!name){err.innerHTML='<div class="err">'+t("required")+'</div>';return}
-  SEND={bank:bank,dest:dest,name:name,amt:""};
+  SEND={bank:bank,dest:dest,name:name,note:document.getElementById("f_tfNote").value.trim(),amt:"",ccy:(document.getElementById("tfCcy")||{}).value||"IDR"};fetchFx(false);
   S.tfPrefill=null;save();render();
 }
 function sendKey(k){
   if(!SEND)return;
+  var dec=ccyInfo(SEND.ccy||"IDR").dec;
   if(k==="⌫")SEND.amt=SEND.amt.slice(0,-1);
-  else if(k===".")return;
-  else if(SEND.amt.replace(/^0/,"").length<12)SEND.amt=(SEND.amt==="0"?"":SEND.amt)+k;
+  else if(k==="."){
+    if(dec===0||SEND.amt.indexOf(".")>=0)return;
+    SEND.amt=(SEND.amt||"0")+".";
+  }else{
+    var parts=SEND.amt.split(".");
+    if(parts.length>1&&parts[1].length>=dec)return;
+    if(parts[0].replace(/^0/,"").length>=12&&parts.length===1)return;
+    SEND.amt=(SEND.amt==="0"?"":SEND.amt)+k;
+  }
+  paintSendAmt();
+}
+function paintSendAmt(){
+  var c=fxCalc();
   var el=document.getElementById("sendAmt");
-  if(el)el.textContent=rp(+SEND.amt||0);
+  if(el)el.textContent=c.ccy==="IDR"?rp(c.idrNominal):fmtFx(c.ccy,c.foreign);
+  var fi=document.getElementById("fxForeignInput");
+  if(fi&&document.activeElement!==fi)fi.value=SEND.amt;
+  var ii=document.getElementById("fxIdrInput");
+  if(ii&&document.activeElement!==ii)ii.value=c.idrNominal||"";
+  var bd=document.getElementById("fxBreakdown");
+  if(bd)bd.innerHTML=fxBreakdownHtml();
   var btn=document.getElementById("sendGo");
-  if(btn)btn.disabled=!(+SEND.amt>0);
+  if(btn)btn.disabled=!(c.foreign>0);
+}
+function fxForeignInput(v){
+  if(!SEND)return;
+  SEND.amt=String(v).replace(/[^0-9.]/g,"");
+  paintSendAmt();
+}
+function fxIdrInput(v){
+  if(!SEND)return;
+  var idr=parseFloat(String(v).replace(/[^0-9.]/g,""))||0;
+  var ccy=SEND.ccy||"IDR";
+  if(ccy==="IDR")SEND.amt=idr?String(Math.round(idr)):"";
+  else SEND.amt=idr?(idr/fxBankRate(ccy)).toFixed(ccyInfo(ccy).dec):"";
+  paintSendAmt();
 }
 function viewSendMoney(){
+  fetchFx(false);
   var ini=SEND.name.split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+  var c=fxCalc();
   return '<div class="send-screen"><div class="back-row"><button onclick="SEND=null;render()">←</button><h2>'+t("sendMoney")+'</h2></div>'+
   '<button class="recipient" onclick="SEND=null;render()"><span class="ava" style="background:var(--blue)">'+esc(ini)+'</span>'+
     '<span><b>'+esc(SEND.name)+'</b><small>'+esc(SEND.bank)+' •••• '+esc(SEND.dest.slice(-4))+'</small></span><span class="chev">›</span></button>'+
-  '<div class="send-amt" id="sendAmt">'+rp(+SEND.amt||0)+'</div>'+
+  fxChipsHtml()+
+  '<div class="send-amt" id="sendAmt">'+(c.ccy==="IDR"?rp(c.idrNominal):fmtFx(c.ccy,c.foreign))+'</div>'+
   '<div class="send-bal">'+t("availBal")+' '+rp(S.account.balance)+' ('+t("available")+')</div>'+
+  '<div class="fx-conv"><div><label>'+t("fxAmount")+' ('+c.ccy+')</label>'+
+    '<input id="fxForeignInput" inputmode="decimal" value="'+esc(SEND.amt)+'" placeholder="0" oninput="fxForeignInput(this.value)"></div>'+
+    '<div class="fx-swap">⇄</div>'+
+    '<div><label>'+t("idrAmount")+'</label>'+
+    '<input id="fxIdrInput" inputmode="numeric" value="'+(c.idrNominal||"")+'" placeholder="0" oninput="fxIdrInput(this.value)"></div></div>'+
+  '<div id="fxBreakdown">'+fxBreakdownHtml()+'</div>'+
   '<div id="tfErr"></div>'+
   '<div class="amt-keypad">'+[1,2,3,4,5,6,7,8,9,".",0,"⌫"].map(function(k){
     return '<button onclick="sendKey(\''+k+'\')">'+k+'</button>';
   }).join("")+'</div>'+
-  '<button class="transfer-pill" id="sendGo" '+(+SEND.amt>0?"":"disabled")+' onclick="doTransfer()">'+t("transfer")+'</button></div>';
+  '<button class="transfer-pill" id="sendGo" '+(c.foreign>0?"":"disabled")+' onclick="doTransfer()">'+t("transfer")+'</button></div>';
 }
 function viewTopup(){
   return '<div class="pad"><h2 style="margin-bottom:14px">➕ '+t("topup")+'</h2><div class="card">'+
@@ -967,6 +1654,9 @@ function viewHistory(){
   }).join("")+'</div><div class="card">'+(list.length?list.map(txHtml).join(""):'<p class="muted">'+t("noTx")+'</p>')+'</div></div>';
 }
 function cardDesignStyle(design){
+  var ct=S.account&&S.account.vcard?S.account.vcard.type:"";
+  if(ct==="gold")return "background:linear-gradient(125deg,#8A5A00,#D9A62E 55%,#F2CE6B);color:#3A2800";
+  if(ct==="platinum")return "background:linear-gradient(125deg,#2B3444,#7E8CA3 55%,#D7DEE8);color:#16233A";
   if(design==="biru-gradasi")return "background:linear-gradient(125deg,#003E7E,#0A7BD6 55%,#35B6FF)";
   if(design==="hitam-premium")return "background:linear-gradient(125deg,#10151F,#2A3448 60%,#46536E)";
   return "";
@@ -975,7 +1665,7 @@ function vcardHtml(revealed){
   var a=S.account,v=a.vcard;
   var num=revealed?fmtCard(v.number):"•••• •••• •••• "+v.number.slice(-4);
   return '<div class="vcard" style="'+cardDesignStyle(v.design)+'">'+
-  '<div style="display:flex;justify-content:space-between;position:relative;z-index:1"><b style="font-size:1.15rem">ChainlyBank</b><span style="font-weight:800;letter-spacing:.1em">DEBIT</span></div>'+
+  '<div style="display:flex;justify-content:space-between;position:relative;z-index:1"><b style="font-size:1.15rem">ChainlyBank</b><span style="font-weight:800;letter-spacing:.1em">'+esc(typeName(cardTypeOf()).toUpperCase())+'</span></div>'+
   '<div style="position:relative;z-index:1"><div style="font-size:1.7rem">▦</div><div class="num mono">'+num+'</div></div>'+
   '<div style="display:flex;justify-content:space-between;position:relative;z-index:1"><div><div class="small" style="opacity:.8">'+t("cardHolder")+'</div><b>'+esc(a.holder.toUpperCase())+'</b></div>'+
   '<div><div class="small" style="opacity:.8">'+t("expiry")+'</div><b>'+v.expiry+'</b></div>'+
@@ -992,7 +1682,8 @@ function viewCard(){
   '<div class="card" style="margin-top:18px"><h3>'+t("limits")+'</h3>'+
   field("limDaily",t("dailyLimit"),v.dailyLimit,"number")+
   field("limOnline",t("onlineLimit"),v.onlineLimit,"number")+
-  '<div style="height:14px"></div><button class="btn block" onclick="saveLimits()">'+t("saveLimits")+'</button></div>';
+  '<div style="height:14px"></div><button class="btn block" onclick="saveLimits()">'+t("saveLimits")+'</button></div>'+
+  changeCardTypeHtml()+changeAcctTypeHtml();
   html+='<h3 style="margin:24px 0 10px">'+t("physical")+'</h3>';
   if(!p){
     var addr=S.kyc&&S.kyc.address?S.kyc.address.street+", "+S.kyc.address.city+" "+(S.kyc.address.postal||""):"";
@@ -1025,6 +1716,65 @@ function viewCard(){
   }
   return html+'</div>';
 }
+function changeCardTypeHtml(){
+  var cur=cardTypeOf(),sel=S.pendingCardType||cur.id;
+  var html='<div class="card" style="margin-top:18px"><h3>💳 '+t("changeCardType")+'</h3>'+
+  '<p class="muted small" style="margin:6px 0 4px">'+t("currentType")+": <b>"+esc(typeName(cur))+"</b> • "+t("transferLimit")+": "+rp(effectiveTransferLimit())+'</p>'+
+  '<div class="type-grid">'+CARD_TYPES.map(function(x){
+    return cardTypeCardHtml(x,sel===x.id,"S.pendingCardType='"+x.id+"';save();render()");
+  }).join("")+'</div>';
+  if(sel!==cur.id){
+    if(S.account.physical&&sel!=="virtual"){
+      html+='<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink);margin-top:16px">'+
+      '<input type="checkbox" id="replacePhysical" style="width:auto;margin-top:3px" '+(S.replacePhysical?"checked":"")+' onchange="S.replacePhysical=this.checked;save()">'+
+      '<span>'+t("physicalReplace")+'<br><small class="muted">'+t("physicalReplaceNote")+'</small></span></label>';
+    }
+    if(sel==="virtual"&&S.account.physical)html+='<p class="muted small" style="margin-top:14px">⚠️ '+t("virtualOnlyNote")+'</p>';
+    html+='<div style="height:16px"></div><button class="btn block" onclick="confirmCardTypeChange()">🔐 '+t("confirmChange")+" — "+esc(typeName(cardTypeById(sel)))+'</button>';
+  }
+  return html+'</div>';
+}
+function confirmCardTypeChange(){
+  var sel=S.pendingCardType;if(!sel||sel===cardTypeOf().id)return;
+  var ct=cardTypeById(sel),replace=!!S.replacePhysical;
+  askPin(function(){
+    var exp=new Date();exp.setFullYear(exp.getFullYear()+4);
+    S.account.vcard={number:genCardNumber(),type:ct.id,design:ct.design,
+      expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
+      cvv:String(Math.floor(100+Math.random()*900)),frozen:false,dailyLimit:ct.dailyLimit,onlineLimit:ct.onlineLimit};
+    if(ct.id==="virtual")S.account.physical=null;
+    else if(replace&&S.account.physical){
+      S.account.physical={design:ct.design,designLabel:typeName(ct),delivery:S.account.physical.delivery,
+        address:S.account.physical.address,stage:0,at:[new Date().toISOString()]};
+    }
+    S.pendingCardType=null;S.replacePhysical=false;S.cardRevealed=false;save();render();
+    toast(t("cardChanged")+" "+t("newCardNo")+": •••• "+S.account.vcard.number.slice(-4));
+  });
+}
+function changeAcctTypeHtml(){
+  var cur=acctTypeOf(),sel=S.pendingAcctType||cur.id,x=acctTypeById(sel);
+  var eligible=S.account.balance>=x.minBalance;
+  var html='<div class="card" style="margin-top:18px"><h3>🏦 '+t("changeAcctType")+'</h3>'+
+  '<p class="muted small" style="margin:6px 0 4px">'+t("currentType")+": <b>"+esc(typeName(cur))+"</b> • "+t("upgradeNote")+'</p>'+
+  '<div class="type-grid">'+ACCOUNT_TYPES.map(function(a){
+    return acctTypeCardHtml(a,sel===a.id,"S.pendingAcctType='"+a.id+"';save();render()");
+  }).join("")+'</div>';
+  if(sel!==cur.id){
+    html+='<p class="muted small" style="margin-top:14px">'+t("eligibility")+": "+t("minBalance")+" "+rp(x.minBalance)+
+      " • "+t("balance")+": "+rp(S.account.balance)+(eligible?" ✅":" ❌ "+t("notEligible"))+'</p>'+
+      '<div style="height:12px"></div><button class="btn block" '+(eligible?'onclick="confirmAcctTypeChange()"':"disabled")+'>🔐 '+t("confirmChange")+" — "+esc(typeName(x))+'</button>';
+  }
+  return html+'</div>';
+}
+function confirmAcctTypeChange(){
+  var sel=S.pendingAcctType;if(!sel||sel===acctTypeOf().id)return;
+  var x=acctTypeById(sel);
+  if(S.account.balance<x.minBalance){toast(t("notEligible"));return}
+  askPin(function(){
+    S.account.type=x.id;if(S.kyc)S.kyc.acctType=x.id;
+    S.pendingAcctType=null;save();render();toast(t("acctChanged"));
+  });
+}
 function revealCard(){
   if(S.cardRevealed){S.cardRevealed=false;save();render();return}
   askPin(function(){S.cardRevealed=true;save();render()});
@@ -1032,7 +1782,7 @@ function revealCard(){
 function toggleFreeze(){S.account.vcard.frozen=!S.account.vcard.frozen;save();render();toast(S.account.vcard.frozen?t("frozen"):t("unfreeze")+" ✓")}
 function saveLimits(){
   var d=+document.getElementById("f_limDaily").value,o=+document.getElementById("f_limOnline").value;
-  if(!(d>=100000&&d<=200000000)||!(o>=0&&o<=100000000)){toast(t("invalidAmt"));return}
+  var ct=cardTypeOf();if(!(d>=100000&&d<=ct.dailyLimit)||!(o>=0&&o<=ct.onlineLimit)){toast(t("limitExceeded")+" ("+typeName(ct)+": "+rp(ct.dailyLimit)+")");return}
   S.account.vcard.dailyLimit=d;S.account.vcard.onlineLimit=o;save();toast(t("limitsSaved"));
 }
 function requestPhysical(){
@@ -1053,6 +1803,75 @@ function activatePhysical(){
     var p=S.account.physical;p.stage=4;p.at[4]=new Date().toISOString();save();render();toast(t("cardActive"));
   });
 }
+
+function viewAbout(id){
+  var en=S.lang==="en";
+  var feats=en?[
+    ["🔗","ChainlyID SSO","One ChainlyID account signs in to ChainlyBank and the whole Chainly ecosystem, with an authorization consent screen."],
+    ["🪪","KYC onboarding","Identity, address, NIK, ID-card photo, income, account purpose, and opening-branch selection — your numeric account number is generated instantly."],
+    ["📸","Face ID liveness","Live on-device face verification: turn left, turn right, head up, head down. No biometric data is stored or sent."],
+    ["💱","Foreign-currency transfers, live rates","Transfer in USD, EUR, SGD and more with live exchange rates, transparent bank spread and fees."],
+    ["💳","Virtual & physical cards","Instant virtual debit card, plus physical-card requests with delivery tracking and PIN activation."],
+    ["▦","QRIS, payments & history","QRIS pay/receive, bill payments, top-ups, and full transaction details with shareable receipts."]
+  ]:[
+    ["🔗","ChainlyID SSO","Satu akun ChainlyID untuk masuk ke ChainlyBank dan seluruh ekosistem Chainly, dengan layar persetujuan otorisasi."],
+    ["🪪","Verifikasi KYC","Data diri, alamat, NIK, foto KTP, penghasilan, tujuan rekening, dan pilihan cabang pembuka — nomor rekening angka langsung ter-generate."],
+    ["📸","Face ID liveness","Verifikasi wajah live di perangkat: tengok kiri, tengok kanan, kepala ke atas, kepala ke bawah. Data biometrik tidak disimpan/dikirim."],
+    ["💱","Transfer valas, kurs live","Transfer USD, EUR, SGD, dan mata uang lain dengan kurs live, spread bank dan biaya yang transparan."],
+    ["💳","Kartu virtual & fisik","Kartu debit virtual aktif seketika, plus request kartu fisik dengan tracking pengiriman dan aktivasi PIN."],
+    ["▦","QRIS, pembayaran & mutasi","Bayar/terima QRIS, pembayaran tagihan, top up, dan detail transaksi lengkap dengan struk yang bisa dibagikan."]
+  ];
+  var faqs=en?[
+    ["How do I open an account?","Sign in with ChainlyID (or the demo account), then complete the 10-step verification: personal data, address, NIK, ID photo, income, account purpose, branch, Face ID, and PIN. Your account number appears immediately after verification."],
+    ["I forgot my demo PIN — what now?","This is a demo, so there is no PIN recovery email. Use Reset Demo on the Profile tab to start over, or sign in with the demo account (PIN 123456). Never use a real PIN here."],
+    ["What are the transaction limits?","Demo limits follow your card settings on the Card tab (daily and online limits). Interbank transfers cost Rp6,500; ChainlyBank-to-ChainlyBank is free."],
+    ["Where do exchange rates come from?","Live mid-rates are fetched from a public exchange-rate API when you open the Rates/Transfer screens. The bank rate adds a transparent 0.5% spread. Offline, the last cached rates are shown and labeled indicative."],
+    ["Is my data sent anywhere?","No. Demo data (including masked NIK) stays in this browser's local storage. Face verification runs on-device; no image or video is stored or uploaded."]
+  ]:[
+    ["Bagaimana cara daftar / buka rekening?","Masuk dengan ChainlyID (atau akun demo), lalu selesaikan verifikasi 10 langkah: data diri, alamat, NIK, foto KTP, penghasilan, tujuan rekening, cabang, Face ID, dan PIN. Nomor rekening langsung muncul setelah verifikasi berhasil."],
+    ["Lupa PIN demo, bagaimana?","Karena ini demo, tidak ada email pemulihan PIN. Pakai Reset Demo di tab Profil untuk mulai ulang, atau masuk akun demo (PIN 123456). Jangan pernah pakai PIN asli di sini."],
+    ["Berapa limit transaksinya?","Limit demo mengikuti pengaturan kartu di tab Kartu (limit harian dan online). Transfer antarbank Rp6.500; sesama ChainlyBank gratis."],
+    ["Kurs valasnya dari mana?","Kurs tengah live diambil dari API kurs publik saat kamu membuka halaman Kurs/Transfer. Kurs bank menambah spread transparan 0,5%. Saat offline, kurs terakhir tersimpan ditampilkan dan dilabeli indikatif."],
+    ["Apakah data saya dikirim ke mana-mana?","Tidak. Data demo (termasuk NIK yang sudah di-mask) hanya tersimpan di local storage browser ini. Verifikasi wajah berjalan di perangkat; tidak ada gambar/video yang disimpan atau diunggah."]
+  ];
+  return '<div class="pad">'+
+  '<button class="btn ghost small" onclick="go(\'profile\')">← '+t("aboutBack")+'</button>'+
+  '<div class="card about-hero" style="margin-top:14px"><div class="step-meta" style="margin-bottom:14px">ℹ️ '+t("about")+'</div><div class="about-logo">C</div>'+
+  '<h2 style="font-size:1.6rem;letter-spacing:-.02em">Chainly<em style="font-style:normal;color:var(--blue)">Bank</em></h2>'+
+  '<p class="muted small" style="margin-top:4px">'+t("aboutVersion")+' 1.0.0 (Demo)</p>'+
+  '<p style="margin-top:14px;line-height:1.6">'+(en?
+    "ChainlyBank is a mobile digital-banking app in the Chainly ecosystem: open an account from your phone with ChainlyID SSO, KYC verification, Face ID liveness, foreign-currency transfers at live rates, QRIS, and virtual & physical cards — in a blue-white mobile-app template.":
+    "ChainlyBank adalah aplikasi bank digital mobile di ekosistem Chainly: buka rekening dari HP dengan ChainlyID SSO, verifikasi KYC, Face ID liveness, transfer valas kurs live, QRIS, serta kartu virtual & fisik — dalam template mobile app biru-putih.")+'</p></div>'+
+  '<div class="card" style="margin-top:16px"><h3>'+t("aboutFeatures")+'</h3>'+
+    feats.map(function(f){return '<div class="about-feat"><div class="ic">'+f[0]+'</div><div><b>'+f[1]+'</b><span>'+f[2]+'</span></div></div>'}).join("")+
+  '</div>'+
+  '<div class="about-warn" style="margin-top:16px">⚠️ '+(en?
+    "<b>Demo disclaimer:</b> ChainlyBank is a fictional portfolio demo, not a licensed bank. No real money moves here. Never enter a real NIK, ID-card photo, PIN, or other sensitive data — use sample/demo data only.":
+    "<b>Disclaimer demo:</b> ChainlyBank adalah demo portofolio fiktif, bukan bank berizin. Tidak ada uang sungguhan yang bergerak di sini. Jangan masukkan NIK, foto KTP, PIN, atau data sensitif asli — gunakan data contoh/demo saja.")+'</div>'+
+  '<div class="card" style="margin-top:16px"><h3>'+t("aboutPrivacy")+'</h3><p class="muted" style="line-height:1.6;margin-top:8px">'+(en?
+    "All demo data stays in this browser (localStorage); the NIK is stored masked and hashed only. Face ID processing happens entirely on your device — camera frames are never stored or sent to a server. Clearing browser data or using Reset Demo deletes everything.":
+    "Semua data demo tersimpan di browser ini (localStorage); NIK hanya disimpan dalam bentuk masked dan hash. Proses Face ID sepenuhnya di perangkatmu — frame kamera tidak pernah disimpan atau dikirim ke server. Menghapus data browser atau Reset Demo akan menghapus semuanya.")+'</p></div>'+
+  '<div class="card" style="margin-top:16px"><h3>'+t("aboutTerms")+'</h3><p class="muted" style="line-height:1.6;margin-top:8px">'+(en?
+    "By using this demo you agree it is for portfolio/learning purposes only: balances, cards, branches, fees, and rates shown are simulated (rates are indicative), transactions cannot be reversed because they are not real, and the developer is not liable for any use of real personal data entered against this notice.":
+    "Dengan memakai demo ini kamu setuju penggunaannya hanya untuk portofolio/pembelajaran: saldo, kartu, cabang, biaya, dan kurs yang ditampilkan adalah simulasi (kurs bersifat indikatif), transaksi tidak dapat dibatalkan karena tidak nyata, dan pengembang tidak bertanggung jawab atas penggunaan data pribadi asli yang dimasukkan melanggar pemberitahuan ini.")+'</p></div>'+
+  '<div class="card" style="margin-top:16px"><h3>'+t("aboutFaq")+'</h3>'+
+    faqs.map(function(f){return '<details class="faq"><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'}).join("")+
+  '</div>'+
+  '<div class="card" style="margin-top:16px"><h3>'+t("aboutDev")+'</h3>'+
+  '<p style="margin-top:8px"><b>Zico Marchellino Sinaga</b></p><p class="muted small">'+(en?"Full Stack Developer — Chainly ecosystem & ChainlyID SSO.":"Full Stack Developer — ekosistem Chainly & ChainlyID SSO.")+'</p>'+
+  '<div class="about-links">'+
+  '<a class="btn ghost block" href="https://zmsg.my.id" target="_blank" rel="noopener">🌐 '+t("aboutPortfolio")+' — zmsg.my.id</a>'+
+  '<a class="btn ghost block" href="https://github.com/zicomarchellinos/chainlybank-platform" target="_blank" rel="noopener">🐙 '+t("aboutRepo")+'</a>'+
+  '<a class="btn ghost block" href="/ecosystem/">🌐 Chainly Ecosystem</a>'+
+  '</div></div>'+
+  '<div class="card" style="margin-top:16px"><h3>'+t("aboutContact")+'</h3><p class="muted" style="line-height:1.6;margin-top:8px">'+(en?
+    "Demo support: reach the developer through the portfolio at zmsg.my.id or the GitHub repository above. There is no real call center — this is not a real bank.":
+    "Dukungan demo: hubungi pengembang lewat portofolio di zmsg.my.id atau repo GitHub di atas. Tidak ada call center sungguhan — ini bukan bank asli.")+'</p></div>'+
+  '<div class="card" style="margin-top:16px"><h3>'+t("aboutLicense")+'</h3><p class="muted" style="line-height:1.6;margin-top:8px">'+(en?
+    "© 2026 Zico Marchellino Sinaga. Portfolio demo — source available in the GitHub repository under its stated license. ChainlyBank name and design are fictional and not affiliated with any real bank.":
+    "© 2026 Zico Marchellino Sinaga. Demo portofolio — source code tersedia di repo GitHub dengan lisensi yang tercantum di sana. Nama dan desain ChainlyBank bersifat fiktif dan tidak berafiliasi dengan bank mana pun.")+'</p></div>'+
+  '</div>';
+}
 function viewProfile(id){
   var a=S.account,b=branchByCode(a.branchCode),k=S.kyc||{};
   return '<div class="pad"><h2 style="margin-bottom:14px">👤 '+t("profileT")+'</h2>'+
@@ -1064,9 +1883,12 @@ function viewProfile(id){
   '<tr><td>'+t("branchLbl")+'</td><td>ChainlyBank '+esc(b.name)+" ("+b.code+")</td></tr>"+
   '<tr><td>'+t("kycStatus")+'</td><td>'+t("verified")+'</td></tr>'+
   (k.nikMasked?'<tr><td>NIK</td><td>'+esc(k.nikMasked)+'</td></tr>':"")+
+  '<tr><td>'+t("acctType")+'</td><td>'+esc(typeName(acctTypeOf()))+'</td></tr>'+
+  '<tr><td>'+t("cardType")+'</td><td>'+esc(typeName(cardTypeOf()))+'</td></tr>'+
   (k.purpose?'<tr><td>'+t("s6t")+'</td><td>'+esc(k.purpose)+'</td></tr>':"")+
   '<tr><td>'+t("openDate")+'</td><td>'+new Date(a.openedAt).toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"long",year:"numeric"})+'</td></tr>'+
-  '</table></div>'+
+  '</table></div>'+changeAcctTypeHtml()+
+  '<div class="card" style="margin-top:16px"><button class="btn ghost block" style="justify-content:flex-start" onclick="go(\'about\')">ℹ️ '+t("about")+'<span style="margin-left:auto">›</span></button></div>'+
   '<div class="card" style="margin-top:16px"><h3>'+t("settings")+'</h3>'+
   '<label>'+t("langLbl")+'</label><div style="display:flex;gap:8px"><button class="btn small '+(S.lang==="id"?"":"ghost")+'" onclick="setLang(\'id\')">Indonesia</button>'+
   '<button class="btn small '+(S.lang==="en"?"":"ghost")+'" onclick="setLang(\'en\')">English</button></div>'+
@@ -1093,10 +1915,13 @@ function askPin(onOk){
   },false);
 }
 function closeModal(){document.getElementById("overlay").innerHTML=""}
-function pushTx(icon,title,amount){
+function pushTx(icon,title,amount,detail){
   S.account.balance+=amount;
-  var tx={id:"TX"+Date.now(),at:new Date().toISOString(),icon:icon,title:title,
-    type:amount>0?"in":"out",amount:amount,balance:S.account.balance};
+  var ref="CB"+Date.now()+Math.floor(100+Math.random()*900);
+  var tx={id:ref,ref:ref,at:new Date().toISOString(),icon:icon,title:title,
+    type:amount>0?"in":"out",amount:amount,balance:S.account.balance,status:"success",fee:0};
+  if(detail)Object.keys(detail).forEach(function(k){tx[k]=detail[k]});
+  enrichTx(tx);
   S.txs.unshift(tx);save();return tx;
 }
 function receipt(tx,extra){
@@ -1108,27 +1933,42 @@ function receipt(tx,extra){
   '<tr><td>'+t("refNo")+'</td><td class="mono">'+tx.id+'</td></tr>'+
   (extra||"")+
   '<tr><td>'+t("balance")+'</td><td>'+rp(S.account.balance)+'</td></tr></table>'+
-  '<div style="height:18px"></div><button class="btn block" onclick="closeModal();render()">'+t("done")+'</button></div></div>';
+  '<div style="height:18px"></div><button class="btn ghost block" onclick="openTxDetail(\''+tx.id+'\')">🧾 '+t("viewDetail")+'</button>'+
+  '<div style="height:10px"></div><button class="btn block" onclick="closeModal();render()">'+t("done")+'</button></div></div>';
 }
 function amtOf(id){return Math.floor(+document.getElementById("f_"+id).value||0)}
 function doTransfer(){
   if(!SEND)return;
   var bank=SEND.bank,dest=SEND.dest,name=SEND.name;
-  var amt=+SEND.amt||0,fee=bank==="ChainlyBank"?0:6500;
+  var c=fxCalc();
   var err=document.getElementById("tfErr");
-  if(amt<=0){if(err)err.innerHTML='<div class="err">'+t("invalidAmt")+'</div>';return}
-  if(amt+fee>S.account.balance){if(err)err.innerHTML='<div class="err">'+t("insufficient")+'</div>';return}
+  if(c.foreign<=0||c.idrNominal<=0){if(err)err.innerHTML='<div class="err">'+t("invalidAmt")+'</div>';return}
+  if(c.total>S.account.balance){if(err)err.innerHTML='<div class="err">'+t("insufficient")+'</div>';return}
+  if(c.idrNominal>effectiveTransferLimit()){if(err)err.innerHTML='<div class="err">'+t("limitExceeded")+" ("+esc(typeName(acctTypeOf()))+" / "+esc(typeName(cardTypeOf()))+": "+rp(effectiveTransferLimit())+')</div>';return}
   if(S.account.vcard.frozen){if(err)err.innerHTML='<div class="err">'+t("frozen")+'</div>';return}
   askPin(function(){
-    var tx=pushTx("🔁",t("transfer")+" "+bank+" ••••"+dest.slice(-4)+" a.n. "+name,-(amt+fee));
+    var fx=c.ccy!=="IDR"?{ccy:c.ccy,foreignAmt:c.foreign,midRate:c.mid,bankRate:c.bank,spreadPct:0.5,
+      idrNominal:c.idrNominal,rateSource:FX.live?"open.er-api.com (live)":t("rateOffline"),rateUpdatedAt:FX.updatedAt}:null;
+    var title=t("transfer")+" "+(fx?fmtFx(c.ccy,c.foreign)+" ":"")+bank+" ••••"+dest.slice(-4)+" a.n. "+name;
+    var tx=pushTx("🔁",title,-c.total,
+      {kind:"transfer",nominal:c.idrNominal,fee:c.fee,fx:fx,senderName:S.account.holder,senderBank:"ChainlyBank",senderAcct:S.account.number,
+       recipientName:name,recipientBank:bank,recipientAcct:dest,note:(SEND&&SEND.note)||t("transfer")+" ChainlyBank"});
     SEND=null;
-    receipt(tx,'<tr><td>Nominal</td><td>'+rp(amt)+'</td></tr><tr><td>Biaya</td><td>'+rp(fee)+'</td></tr>');
+    var extra=fx?'<tr><td>'+t("foreignAmt")+'</td><td>'+fmtFx(c.ccy,c.foreign)+'</td></tr>'+
+      '<tr><td>'+t("rateUsed")+'</td><td>'+fmtRate(c.ccy,c.bank)+'</td></tr>'+
+      '<tr><td>'+t("idrAmount")+'</td><td>'+rp(c.idrNominal)+'</td></tr>':
+      '<tr><td>'+t("nominal")+'</td><td>'+rp(c.idrNominal)+'</td></tr>';
+    extra+='<tr><td>'+t("fee")+'</td><td>'+rp(c.fee)+'</td></tr>'+
+      '<tr><td><b>'+t("fxTotal")+'</b></td><td><b>'+rp(c.total)+'</b></td></tr>';
+    receipt(tx,extra);
   });
 }
 function doTopup(){
   var amt=amtOf("tuAmt"),method=document.getElementById("tuMethod").value;
   if(amt<=0){toast(t("invalidAmt"));return}
-  var tx=pushTx("➕",t("topup")+" via "+method,amt);
+  var tx=pushTx("➕",t("topup")+" via "+method,amt,
+    {kind:"topup",nominal:amt,fee:0,senderName:method,senderBank:method,senderAcct:"8808"+S.account.number,
+     recipientName:S.account.holder,recipientBank:"ChainlyBank",recipientAcct:S.account.number,channel:method,note:t("topup")+" via "+method});
   receipt(tx);
 }
 function doPay(){
@@ -1138,7 +1978,9 @@ function doPay(){
   if(amt>S.account.balance){err.innerHTML='<div class="err">'+t("insufficient")+'</div>';return}
   var icons={pulsa:"📱",listrik:"⚡",bpjs:"🏥",internet:"🌐"};
   askPin(function(){
-    var tx=pushTx(icons[type],t(type)+" "+cust,-amt);
+    var tx=pushTx(icons[type],t(type)+" "+cust,-amt,
+      {kind:"payment",nominal:amt,fee:0,senderName:S.account.holder,senderBank:"ChainlyBank",senderAcct:S.account.number,
+       recipientName:t(type)+" "+cust,recipientBank:t(type),recipientAcct:cust,note:t("pay")+" "+t(type)});
     receipt(tx);
   });
 }
@@ -1147,12 +1989,15 @@ function doQris(){
   if(amt<=0){toast(t("invalidAmt"));return}
   if(amt>S.account.balance){toast(t("insufficient"));return}
   askPin(function(){
-    var tx=pushTx("▦","QRIS — "+merchant,-amt);
+    var tx=pushTx("▦","QRIS — "+merchant,-amt,
+      {kind:"qris",nominal:amt,fee:0,senderName:S.account.holder,senderBank:"ChainlyBank",senderAcct:S.account.number,
+       recipientName:merchant,recipientBank:"QRIS",recipientAcct:"QRIS-"+merchant.toUpperCase().replace(/[^A-Z0-9]+/g,"-"),channel:"QRIS",note:t("qrisPay")+" — "+merchant});
     receipt(tx);
   });
 }
 /* ---------- Render ---------- */
 function render(){
+  enrichAllTxs();
   document.documentElement.lang=S.lang;
   document.getElementById("demoBar").innerHTML=t("demoBar");
   document.getElementById("foot").textContent=t("foot");
@@ -1182,11 +2027,11 @@ function render(){
     startWizard(id);return;
   }
   var views={home:viewHome,transfer:viewTransfer,topup:viewTopup,pay:viewPay,qris:viewQris,
-    history:viewHistory,card:viewCard,profile:viewProfile};
+    history:viewHistory,card:viewCard,profile:viewProfile,kurs:viewKurs,about:viewAbout};
   var tab=S.tab||"home";
   document.getElementById("app").innerHTML='<div class="app-shell">'+(views[tab]||viewHome)(id)+'</div>'+
   '<nav class="bottom-nav">'+TABS.map(function(x){
-    var on=tab===x[0]||(x[0]==="home"&&["topup","pay","history"].indexOf(tab)>=0);
+    var on=tab===x[0]||(x[0]==="home"&&["topup","pay","history","kurs"].indexOf(tab)>=0)||(x[0]==="profile"&&tab==="about");
     return '<button class="'+(on?"on":"")+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+tabLabel(x[0])+'</button>';
   }).join("")+'</nav>';
   if(tab==="qris")drawQr();
