@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="LacakAduan — platform pengaduan publik transparan. Kirim laporan, lacak statusnya dengan kode tiket, dan lihat statistik publik.">
+<meta name="theme-color" content="#0b1f4a">
+<title>LacakAduan — Demo Live Platform Pengaduan Publik Transparan</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4a'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='34' font-weight='800' fill='white' text-anchor='middle'%3ELA%3C/text%3E%3C/svg%3E">
+<style>
+/* LacakAduan — iOS-inspired navy design, matching the author's portfolio. */
+:root {
+  --navy: #0b1f4a;
+  --navy-2: #123b7a;
+  --blue: #0a84ff;
+  --bg: #eef2f7;
+  --card: #ffffff;
+  --ink: #101828;
+  --muted: #5b6b82;
+  --line: rgba(11, 31, 74, 0.1);
+  --green: #1a9e54;
+  --amber: #e08a00;
+  --red: #d92d20;
+  --radius: 24px;
+  --shadow: 0 10px 30px rgba(11, 31, 74, 0.08);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--navy-2); }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 3px solid rgba(10, 132, 255, 0.55); outline-offset: 2px; }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+/* Frosted nav */
+header.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(238, 242, 247, 0.82);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  border-bottom: 1px solid var(--line);
+}
+.nav-in { display: flex; align-items: center; gap: 14px; min-height: 64px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.brand { font-weight: 800; font-size: 20px; color: var(--navy); text-decoration: none; letter-spacing: -0.02em; }
+.brand span { color: var(--blue); }
+nav.links { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
+nav.links button {
+  border: 0; background: transparent; color: var(--ink); font-weight: 600; font-size: 15px;
+  padding: 9px 12px; border-radius: 999px; cursor: pointer; min-height: 42px;
+}
+nav.links button.active { background: var(--navy); color: #fff; }
+nav.links button:hover:not(.active) { background: rgba(11, 31, 74, 0.07); }
+
+/* ID | EN segmented control */
+.lang-switch {
+  display: inline-flex; background: rgba(11, 31, 74, 0.08); border-radius: 999px; padding: 3px; flex: none;
+}
+.lang-switch button {
+  border: 0; background: transparent; color: var(--muted); font-weight: 700; font-size: 13px;
+  padding: 6px 14px; border-radius: 999px; cursor: pointer; min-height: 34px;
+}
+.lang-switch button.active { background: #fff; color: var(--navy-2); box-shadow: 0 2px 8px rgba(11, 31, 74, 0.15); }
+
+/* Hero */
+.hero { padding: 52px 0 8px; }
+.hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; letter-spacing: -0.03em; color: var(--navy); margin: 0 0 14px; }
+.hero p.lede { font-size: clamp(16px, 2.4vw, 19px); color: var(--muted); max-width: 62ch; margin: 0 0 26px; }
+.cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 12px 26px; border-radius: 999px; border: 0; cursor: pointer;
+  font-weight: 700; font-size: 16px; text-decoration: none; transition: transform 0.12s ease, background 0.12s ease;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-primary:hover { background: var(--navy-2); }
+.btn-ghost { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-small { min-height: 42px; padding: 8px 18px; font-size: 14.5px; }
+.btn[disabled] { opacity: 0.55; cursor: wait; }
+
+/* Cards and sections */
+section.view { padding: 34px 0 10px; }
+section.view[hidden] { display: none; }
+.sec-head { margin-bottom: 20px; }
+.sec-head h2 { font-size: clamp(26px, 4vw, 36px); letter-spacing: -0.02em; color: var(--navy); margin: 0 0 6px; }
+.sec-head p { color: var(--muted); margin: 0; max-width: 62ch; }
+.card {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  border: 1px solid var(--line); padding: 26px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 460px) { .grid-4 { grid-template-columns: 1fr 1fr; } .card { padding: 20px; } }
+
+.stat-card { text-align: left; }
+.stat-card .num { font-size: 38px; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; line-height: 1.1; }
+.stat-card .label { color: var(--muted); font-weight: 600; font-size: 14px; }
+
+/* Bars (CSS charts) */
+.bar-row { display: grid; grid-template-columns: 150px 1fr 44px; gap: 12px; align-items: center; padding: 7px 0; font-size: 14.5px; }
+.bar-row .name { font-weight: 600; color: var(--ink); }
+.bar-track { height: 12px; background: rgba(11, 31, 74, 0.08); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--navy), var(--blue)); border-radius: 999px; min-width: 0; transition: width 0.5s ease; }
+.bar-row .count { text-align: right; font-weight: 700; color: var(--navy); }
+@media (max-width: 560px) { .bar-row { grid-template-columns: 112px 1fr 36px; font-size: 13.5px; } }
+
+/* Report list */
+.report-list { display: grid; gap: 14px; }
+.report-item { display: block; }
+.report-item h3 { margin: 8px 0 6px; font-size: 18px; color: var(--navy); letter-spacing: -0.01em; }
+.report-item p { margin: 0 0 10px; color: var(--muted); font-size: 15px; }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
+.pill {
+  display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px;
+  font-weight: 700; font-size: 12.5px; background: rgba(11, 31, 74, 0.07); color: var(--navy);
+}
+.pill.status-diterima { background: rgba(10, 132, 255, 0.13); color: #075fc0; }
+.pill.status-diverifikasi { background: rgba(122, 90, 248, 0.14); color: #5b3df0; }
+.pill.status-diproses { background: rgba(224, 138, 0, 0.15); color: #9a5f00; }
+.pill.status-selesai { background: rgba(26, 158, 84, 0.14); color: #0f7a3e; }
+.pill.status-ditolak { background: rgba(217, 45, 32, 0.12); color: var(--red); }
+.ticket { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: var(--navy); }
+.report-photo { width: 100%; max-height: 320px; object-fit: cover; border-radius: 16px; margin-top: 12px; }
+
+/* Forms */
+form .field { margin-bottom: 18px; }
+label { display: block; font-weight: 700; font-size: 14.5px; color: var(--navy); margin-bottom: 7px; }
+label .hint { font-weight: 500; color: var(--muted); }
+input[type="text"], input[type="password"], select, textarea {
+  width: 100%; padding: 13px 16px; border: 1px solid var(--line); border-radius: 14px;
+  background: #f8fafc; color: var(--ink); font-size: 16px;
+}
+textarea { min-height: 130px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 3px solid rgba(10, 132, 255, 0.4); border-color: var(--blue); background: #fff; }
+.check-row { display: flex; gap: 10px; align-items: center; font-weight: 600; color: var(--ink); }
+.check-row input { width: 20px; height: 20px; accent-color: var(--navy); }
+
+.alert { border-radius: 16px; padding: 16px 18px; font-weight: 600; margin-bottom: 18px; }
+.alert[hidden] { display: none; }
+.alert-error { background: rgba(217, 45, 32, 0.1); color: #8f1d14; }
+.alert-success { background: rgba(26, 158, 84, 0.12); color: #0c5c30; }
+.ticket-box {
+  background: var(--navy); color: #fff; border-radius: 18px; padding: 20px; text-align: center; margin-top: 18px;
+}
+.ticket-box .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(24px, 5vw, 34px); font-weight: 800; letter-spacing: 0.04em; }
+.ticket-box p { color: rgba(255, 255, 255, 0.82); margin: 8px 0 0; font-size: 14.5px; }
+
+/* Timeline */
+.timeline { list-style: none; margin: 18px 0 0; padding: 0; }
+.timeline li { position: relative; padding: 0 0 22px 34px; }
+.timeline li::before {
+  content: ""; position: absolute; left: 9px; top: 22px; bottom: -2px; width: 2px; background: var(--line);
+}
+.timeline li:last-child::before { display: none; }
+.timeline .dot {
+  position: absolute; left: 0; top: 2px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--blue);
+}
+.timeline li.done .dot { background: var(--blue); }
+.timeline .t-status { font-weight: 800; color: var(--navy); }
+.timeline .t-time { color: var(--muted); font-size: 13.5px; margin-left: 8px; }
+.timeline .t-note { color: var(--muted); margin: 3px 0 0; font-size: 15px; }
+
+/* Admin */
+.filters { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 14px; margin-bottom: 20px; }
+@media (max-width: 760px) { .filters { grid-template-columns: 1fr; } }
+.admin-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: end; }
+.admin-actions .field { flex: 1 1 180px; margin: 0; }
+.admin-bar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+.admin-bar .who { font-weight: 700; color: var(--navy); }
+.empty { color: var(--muted); text-align: center; padding: 34px 16px; font-weight: 600; }
+
+footer { margin-top: 70px; border-top: 1px solid var(--line); padding: 28px 0 46px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+/* Live demo additions */
+.demo-badge{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;flex:none}
+.demo-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:#30d158}
+.demo-banner{margin-top:22px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:18px;box-shadow:var(--shadow);padding:16px 20px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.demo-banner p{margin:0;color:var(--muted);font-size:14.5px;max-width:68ch}
+.demo-banner .links{display:flex;gap:10px;flex-wrap:wrap}
+.demo-banner a{font-weight:700}
+.reset-btn{border:0;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;text-decoration:underline;padding:6px 0;min-height:36px}
+.photo-preview{max-width:100%;max-height:240px;border-radius:16px;margin-top:12px;display:none}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#" data-nav="home">Lacak<span>Aduan</span></a>
+    <span class="demo-badge" data-i18n="demo_badge">Demo Live</span>
+    <nav class="links" aria-label="Navigasi utama">
+      <button type="button" data-nav="home" data-i18n="nav_home">Beranda</button>
+      <button type="button" data-nav="report" data-i18n="nav_report">Buat Laporan</button>
+      <button type="button" data-nav="track" data-i18n="nav_track">Lacak Laporan</button>
+      <button type="button" data-nav="admin" data-i18n="nav_admin">Admin</button>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Pilih bahasa / Choose language">
+      <button type="button" id="langId">ID</button>
+      <button type="button" id="langEn">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+    <div class="demo-banner" role="note">
+      <p data-i18n="demo_note">Ini demo live: data disimulasikan dan tersimpan hanya di browser Anda (localStorage), bukan server. Versi full-stack (Express + SQLite) ada di GitHub.</p>
+      <div class="links">
+        <a href="https://github.com/zicomarchellinos/lacakaduan-public-reporting-platform" target="_blank" rel="noopener" data-i18n="demo_repo">Repo GitHub</a>
+        <a href="https://zmsg.my.id/" data-i18n="demo_portfolio">Kembali ke Portofolio</a>
+        <button type="button" class="reset-btn" id="resetDemo" data-i18n="demo_reset">Reset data demo</button>
+      </div>
+    </div>
+
+  <section class="view" id="view-home">
+    <div class="hero">
+      <h1 data-i18n="hero_title">Laporkan. Lacak. Terbuka untuk publik.</h1>
+      <p class="lede" data-i18n="hero_lede">LacakAduan adalah platform pengaduan publik yang transparan. Setiap laporan mendapat kode tiket, statusnya dapat dilacak siapa saja, dan statistiknya terbuka untuk publik — tanpa menampilkan nama pelapor.</p>
+      <div class="cta-row">
+        <button type="button" class="btn btn-primary" data-nav="report" data-i18n="hero_cta_report">Buat Laporan</button>
+        <button type="button" class="btn btn-ghost" data-nav="track" data-i18n="hero_cta_track">Lacak dengan Kode Tiket</button>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-top:36px">
+      <div class="card stat-card"><div class="num" id="statTotal">–</div><div class="label" data-i18n="stat_total">Total laporan</div></div>
+      <div class="card stat-card"><div class="num" id="statProcess">–</div><div class="label" data-i18n="stat_process">Sedang diproses</div></div>
+      <div class="card stat-card"><div class="num" id="statDone">–</div><div class="label" data-i18n="stat_done">Selesai ditangani</div></div>
+      <div class="card stat-card"><div class="num" id="statRate">–</div><div class="label" data-i18n="stat_rate">Tingkat penyelesaian</div></div>
+    </div>
+
+    <div class="grid-2" style="margin-top:20px">
+      <div class="card">
+        <div class="sec-head"><h2 style="font-size:22px" data-i18n="chart_category">Laporan per Kategori</h2></div>
+        <div id="chartCategory"></div>
+      </div>
+      <div class="card">
+        <div class="sec-head"><h2 style="font-size:22px" data-i18n="chart_status">Laporan per Status</h2></div>
+        <div id="chartStatus"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:44px">
+      <div class="sec-head">
+        <h2 data-i18n="recent_title">Laporan Terbaru</h2>
+        <p data-i18n="recent_sub">Daftar publik yang dianonimkan. Nama pelapor tidak pernah ditampilkan.</p>
+      </div>
+      <div class="report-list" id="recentList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-report" hidden>
+    <div class="sec-head" style="margin-top:14px">
+      <h2 data-i18n="report_title">Buat Laporan</h2>
+      <p data-i18n="report_sub">Isi formulir di bawah ini. Anda akan menerima kode tiket untuk melacak status laporan kapan saja.</p>
+    </div>
+    <div class="card">
+      <div class="alert alert-error" id="reportError" hidden></div>
+      <form id="reportForm">
+        <div class="field">
+          <label for="fCategory" data-i18n="field_category">Kategori</label>
+          <select id="fCategory" name="category" required>
+            <option>Infrastruktur</option>
+            <option>Kebersihan</option>
+            <option>Keamanan</option>
+            <option>Pelayanan Publik</option>
+            <option>Lainnya</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fTitle" data-i18n="field_title">Judul laporan</label>
+          <input type="text" id="fTitle" name="title" maxlength="120" required>
+        </div>
+        <div class="field">
+          <label for="fDescription" data-i18n="field_description">Deskripsi</label>
+          <textarea id="fDescription" name="description" maxlength="2000" required></textarea>
+        </div>
+        <div class="field">
+          <label for="fLocation"><span data-i18n="field_location">Lokasi</span> <span class="hint" data-i18n="field_location_hint">(kota/kawasan saja, jangan alamat rumah)</span></label>
+          <input type="text" id="fLocation" name="location" maxlength="160" required>
+        </div>
+        <div class="field">
+          <label class="check-row"><input type="checkbox" id="fAnonymous" name="is_anonymous"> <span data-i18n="field_anonymous">Kirim sebagai anonim</span></label>
+        </div>
+        <div class="field" id="nameField">
+          <label for="fName"><span data-i18n="field_name">Nama pelapor</span> <span class="hint" data-i18n="optional">(opsional, tidak ditampilkan ke publik)</span></label>
+          <input type="text" id="fName" name="reporter_name" maxlength="80" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="fPhoto"><span data-i18n="field_photo">Foto bukti</span> <span class="hint" data-i18n="field_photo_hint">(opsional, JPG/PNG/WebP, maks 2 MB)</span></label>
+          <input type="file" id="fPhoto" name="photo" accept="image/jpeg,image/png,image/webp">
+          <img id="photoPreview" class="photo-preview" alt="">
+          <p class="hint" id="photoPreviewNote" data-i18n="photo_preview_note" hidden>Pratinjau foto (di demo ini foto tidak disimpan).</p>
+        </div>
+        <button type="submit" class="btn btn-primary" id="reportSubmit" data-i18n="report_submit">Kirim Laporan</button>
+      </form>
+      <div id="ticketResult"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-track" hidden>
+    <div class="sec-head" style="margin-top:14px">
+      <h2 data-i18n="track_title">Lacak Laporan</h2>
+      <p data-i18n="track_sub">Masukkan kode tiket yang Anda terima saat membuat laporan, misalnya LA-2026-ABC123.</p>
+    </div>
+    <div class="card">
+      <div class="alert alert-error" id="trackError" hidden></div>
+      <form id="trackForm">
+        <div class="field">
+          <label for="trackCode" data-i18n="field_ticket">Kode tiket</label>
+          <input type="text" id="trackCode" placeholder="LA-2026-XXXXXX" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn btn-primary" data-i18n="track_submit">Lacak</button>
+      </form>
+      <div id="trackResult"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-admin" hidden>
+    <div class="sec-head" style="margin-top:14px">
+      <h2 data-i18n="admin_title">Dashboard Admin</h2>
+      <p data-i18n="admin_sub">Kelola laporan masuk: cari, saring, dan ubah status beserta catatan publik.</p>
+    </div>
+
+    <div class="card" id="adminLoginCard">
+      <div class="alert alert-error" id="loginError" hidden></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUsername" data-i18n="field_username">Nama pengguna</label>
+          <input type="text" id="loginUsername" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword" data-i18n="field_password">Kata sandi</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" data-i18n="login_submit">Masuk</button>
+        <p style="color:var(--muted);font-size:14px;margin:16px 0 0" data-i18n="login_demo_hint">Akun demo: admin / lacakaduan-admin (lihat README untuk menggantinya).</p>
+      </form>
+    </div>
+
+    <div id="adminPanel" hidden>
+      <div class="admin-bar">
+        <span class="who" id="adminWho"></span>
+        <button type="button" class="btn btn-ghost btn-small" id="logoutBtn" data-i18n="logout">Keluar</button>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="filters">
+          <div class="field" style="margin:0">
+            <label for="filterStatus" data-i18n="filter_status">Status</label>
+            <select id="filterStatus"><option value="" data-i18n="filter_all">Semua</option></select>
+          </div>
+          <div class="field" style="margin:0">
+            <label for="filterCategory" data-i18n="field_category">Kategori</label>
+            <select id="filterCategory"><option value="" data-i18n="filter_all">Semua</option></select>
+          </div>
+          <div class="field" style="margin:0">
+            <label for="filterQuery" data-i18n="filter_search">Cari kode, judul, atau lokasi</label>
+            <input type="text" id="filterQuery">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-small" id="filterApply" data-i18n="filter_apply">Terapkan Filter</button>
+      </div>
+      <div class="report-list" id="adminList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i18n="footer_text">LacakAduan — platform pengaduan publik transparan. Data contoh bersifat fiktif untuk demo.</span>
+    <a href="https://zmsg.my.id" target="_blank" rel="noopener">zmsg.my.id</a>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+/* LacakAduan frontend — vanilla JS, no build step, ID/EN toggle. */
+
+const CATEGORIES = ['Infrastruktur', 'Kebersihan', 'Keamanan', 'Pelayanan Publik', 'Lainnya'];
+const STATUSES = ['diterima', 'diverifikasi', 'diproses', 'selesai', 'ditolak'];
+
+const I18N = {
+  id: {
+    nav_home: 'Beranda', nav_report: 'Buat Laporan', nav_track: 'Lacak Laporan', nav_admin: 'Admin',
+    hero_title: 'Laporkan. Lacak. Terbuka untuk publik.',
+    hero_lede: 'LacakAduan adalah platform pengaduan publik yang transparan. Setiap laporan mendapat kode tiket, statusnya dapat dilacak siapa saja, dan statistiknya terbuka untuk publik — tanpa menampilkan nama pelapor.',
+    hero_cta_report: 'Buat Laporan', hero_cta_track: 'Lacak dengan Kode Tiket',
+    stat_total: 'Total laporan', stat_process: 'Sedang diproses', stat_done: 'Selesai ditangani', stat_rate: 'Tingkat penyelesaian',
+    chart_category: 'Laporan per Kategori', chart_status: 'Laporan per Status',
+    recent_title: 'Laporan Terbaru', recent_sub: 'Daftar publik yang dianonimkan. Nama pelapor tidak pernah ditampilkan.',
+    report_title: 'Buat Laporan', report_sub: 'Isi formulir di bawah ini. Anda akan menerima kode tiket untuk melacak status laporan kapan saja.',
+    field_category: 'Kategori', field_title: 'Judul laporan', field_description: 'Deskripsi',
+    field_location: 'Lokasi', field_location_hint: '(kota/kawasan saja, jangan alamat rumah)',
+    field_anonymous: 'Kirim sebagai anonim', field_name: 'Nama pelapor',
+    optional: '(opsional, tidak ditampilkan ke publik)',
+    field_photo: 'Foto bukti', field_photo_hint: '(opsional, JPG/PNG/WebP, maks 2 MB)',
+    report_submit: 'Kirim Laporan', sending: 'Mengirim…',
+    ticket_saved: 'Simpan kode tiket ini untuk melacak status laporan Anda.',
+    track_title: 'Lacak Laporan', track_sub: 'Masukkan kode tiket yang Anda terima saat membuat laporan, misalnya LA-2026-ABC123.',
+    field_ticket: 'Kode tiket', track_submit: 'Lacak',
+    admin_title: 'Dashboard Admin', admin_sub: 'Kelola laporan masuk: cari, saring, dan ubah status beserta catatan publik.',
+    field_username: 'Nama pengguna', field_password: 'Kata sandi', login_submit: 'Masuk',
+    login_demo_hint: 'Akun demo: admin / lacakaduan-admin (lihat README untuk menggantinya).',
+    logout: 'Keluar', filter_status: 'Status', filter_all: 'Semua',
+    filter_search: 'Cari kode, judul, atau lokasi', filter_apply: 'Terapkan Filter',
+    footer_text: 'LacakAduan — platform pengaduan publik transparan. Data contoh bersifat fiktif untuk demo.',
+    anonymous: 'Anonim', reporter: 'Pelapor', save_status: 'Simpan Status',
+    status_note: 'Catatan publik', status_new: 'Status baru', empty: 'Belum ada laporan yang cocok.',
+    load_failed: 'Gagal memuat data. Coba muat ulang halaman.', demo_badge:'Demo Live', demo_note:'Ini demo live: data disimulasikan dan tersimpan hanya di browser Anda (localStorage), bukan server. Versi full-stack (Express + SQLite) ada di GitHub.', demo_repo:'Repo GitHub', demo_portfolio:'Kembali ke Portofolio', demo_reset:'Reset data demo', err_category:'Kategori tidak valid.', err_title:'Judul laporan minimal 5 karakter.', err_description:'Deskripsi minimal 10 karakter.', err_location:'Lokasi wajib diisi.', err_not_found:'Kode tiket tidak ditemukan. Periksa kembali kode Anda.', err_login:'Nama pengguna atau kata sandi salah.', history_received:'Laporan diterima dan masuk antrean verifikasi.', photo_preview_note:'Pratinjau foto (di demo ini foto tidak disimpan).',
+    categories: { Infrastruktur: 'Infrastruktur', Kebersihan: 'Kebersihan', Keamanan: 'Keamanan', 'Pelayanan Publik': 'Pelayanan Publik', Lainnya: 'Lainnya' },
+    statuses: { diterima: 'Diterima', diverifikasi: 'Diverifikasi', diproses: 'Diproses', selesai: 'Selesai', ditolak: 'Ditolak' },
+  },
+  en: {
+    nav_home: 'Home', nav_report: 'Submit Report', nav_track: 'Track Report', nav_admin: 'Admin',
+    hero_title: 'Report. Track. Open to the public.',
+    hero_lede: 'LacakAduan is a transparent public reporting platform. Every report gets a ticket code, anyone can track its status, and the statistics are open to the public — without ever showing reporter names.',
+    hero_cta_report: 'Submit a Report', hero_cta_track: 'Track with Ticket Code',
+    stat_total: 'Total reports', stat_process: 'In progress', stat_done: 'Resolved', stat_rate: 'Resolution rate',
+    chart_category: 'Reports by Category', chart_status: 'Reports by Status',
+    recent_title: 'Latest Reports', recent_sub: 'Anonymized public list. Reporter names are never shown.',
+    report_title: 'Submit a Report', report_sub: 'Fill in the form below. You will receive a ticket code to track your report status at any time.',
+    field_category: 'Category', field_title: 'Report title', field_description: 'Description',
+    field_location: 'Location', field_location_hint: '(city/area only, no home address)',
+    field_anonymous: 'Submit anonymously', field_name: 'Reporter name',
+    optional: '(optional, never shown publicly)',
+    field_photo: 'Photo evidence', field_photo_hint: '(optional, JPG/PNG/WebP, max 2 MB)',
+    report_submit: 'Submit Report', sending: 'Sending…',
+    ticket_saved: 'Save this ticket code to track your report status.',
+    track_title: 'Track a Report', track_sub: 'Enter the ticket code you received when submitting, for example LA-2026-ABC123.',
+    field_ticket: 'Ticket code', track_submit: 'Track',
+    admin_title: 'Admin Dashboard', admin_sub: 'Manage incoming reports: search, filter, and update status with a public note.',
+    field_username: 'Username', field_password: 'Password', login_submit: 'Sign In',
+    login_demo_hint: 'Demo account: admin / lacakaduan-admin (see README to change it).',
+    logout: 'Sign Out', filter_status: 'Status', filter_all: 'All',
+    filter_search: 'Search code, title, or location', filter_apply: 'Apply Filter',
+    footer_text: 'LacakAduan — a transparent public reporting platform. Sample data is fictional, for demo purposes.',
+    anonymous: 'Anonymous', reporter: 'Reporter', save_status: 'Save Status',
+    status_note: 'Public note', status_new: 'New status', empty: 'No matching reports yet.',
+    load_failed: 'Failed to load data. Please reload the page.', demo_badge:'Live Demo', demo_note:'This is a live demo: data is simulated and stored only in your browser (localStorage), not on a server. The full-stack version (Express + SQLite) is on GitHub.', demo_repo:'GitHub Repo', demo_portfolio:'Back to Portfolio', demo_reset:'Reset demo data', err_category:'Invalid category.', err_title:'Report title must be at least 5 characters.', err_description:'Description must be at least 10 characters.', err_location:'Location is required.', err_not_found:'Ticket code not found. Please check your code.', err_login:'Incorrect username or password.', history_received:'Report received and queued for verification.', photo_preview_note:'Photo preview (in this demo the photo is not stored).',
+    categories: { Infrastruktur: 'Infrastructure', Kebersihan: 'Cleanliness', Keamanan: 'Safety', 'Pelayanan Publik': 'Public Services', Lainnya: 'Other' },
+    statuses: { diterima: 'Received', diverifikasi: 'Verified', diproses: 'In Progress', selesai: 'Resolved', ditolak: 'Rejected' },
+  },
+};
+
+let lang = localStorage.getItem('lacakaduan-lang') === 'en' ? 'en' : 'id';
+const t = (key) => I18N[lang][key] || key;
+const catLabel = (c) => I18N[lang].categories[c] || c;
+const statusLabel = (s) => I18N[lang].statuses[s] || s;
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => [...document.querySelectorAll(sel)];
+
+function esc(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+function formatDate(value) {
+  const date = new Date(String(value).replace(' ', 'T') + 'Z');
+  if (Number.isNaN(date.getTime())) return esc(value);
+  return date.toLocaleString(lang === 'en' ? 'en-GB' : 'id-ID', {
+    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+}
+
+
+
+/* ===== Live demo store: simulated backend in localStorage ===== */
+const DEMO_KEY = 'lacakaduan-demo-v1';
+const SAMPLE_REPORTS = [
+  {
+    category: 'Infrastruktur',
+    title: 'Jalan berlubang di dekat pasar',
+    description:
+      'Ada lubang cukup dalam di badan jalan dekat pintu masuk pasar. Sudah beberapa pengendara motor hampir terjatuh, terutama saat hujan karena lubang tertutup genangan.',
+    location: 'Bekasi Timur, Kota Bekasi',
+    status: 'diproses',
+    daysAgo: 6,
+    history: [
+      ['diterima', 'Laporan diterima dan masuk antrean verifikasi.'],
+      ['diverifikasi', 'Lokasi terverifikasi dari foto dan keterangan pelapor.'],
+      ['diproses', 'Diteruskan ke dinas terkait untuk penjadwalan perbaikan.'],
+    ],
+  },
+  {
+    category: 'Kebersihan',
+    title: 'Tumpukan sampah di bantaran sungai',
+    description:
+      'Sampah rumah tangga menumpuk di bantaran sungai dan mulai menimbulkan bau. Perlu pengangkutan dan pemasangan papan larangan membuang sampah.',
+    location: 'Rawalumbu, Kota Bekasi',
+    status: 'diverifikasi',
+    daysAgo: 3,
+    history: [
+      ['diterima', 'Laporan diterima.'],
+      ['diverifikasi', 'Petugas lingkungan akan melakukan pengecekan lapangan.'],
+    ],
+  },
+  {
+    category: 'Keamanan',
+    title: 'Lampu jalan mati di gang permukiman',
+    description:
+      'Tiga lampu penerangan jalan umum mati sejak seminggu lalu sehingga gang sangat gelap pada malam hari dan rawan tindak kejahatan.',
+    location: 'Jatiasih, Kota Bekasi',
+    status: 'selesai',
+    daysAgo: 12,
+    history: [
+      ['diterima', 'Laporan diterima.'],
+      ['diverifikasi', 'Titik lampu terkonfirmasi mati.'],
+      ['diproses', 'Teknisi dijadwalkan melakukan penggantian lampu.'],
+      ['selesai', 'Ketiga lampu sudah menyala kembali. Terima kasih atas laporannya.'],
+    ],
+  },
+  {
+    category: 'Pelayanan Publik',
+    title: 'Antrean layanan administrasi sangat panjang',
+    description:
+      'Antrean pengurusan dokumen membludak sejak pagi dan hanya dua loket yang dibuka. Warga berharap ada penambahan loket atau sistem antrean online.',
+    location: 'Kecamatan Bekasi Selatan, Kota Bekasi',
+    status: 'diterima',
+    daysAgo: 1,
+    history: [['diterima', 'Laporan diterima dan menunggu verifikasi.']],
+  },
+  {
+    category: 'Infrastruktur',
+    title: 'Saluran drainase tersumbat',
+    description:
+      'Drainase di sepanjang jalan utama tersumbat endapan lumpur sehingga air meluap ke jalan setiap hujan deras.',
+    location: 'Pondok Gede, Kota Bekasi',
+    status: 'diproses',
+    daysAgo: 8,
+    history: [
+      ['diterima', 'Laporan diterima.'],
+      ['diverifikasi', 'Sumbatan terkonfirmasi di dua titik.'],
+      ['diproses', 'Pengerukan saluran sedang dijadwalkan.'],
+    ],
+  },
+  {
+    category: 'Kebersihan',
+    title: 'TPS liar di lahan kosong',
+    description:
+      'Lahan kosong dijadikan tempat pembuangan sampah liar. Sampah berserakan sampai ke trotoar dan mengganggu pejalan kaki.',
+    location: 'Mustika Jaya, Kota Bekasi',
+    status: 'diterima',
+    daysAgo: 2,
+    history: [['diterima', 'Laporan diterima dan menunggu verifikasi.']],
+  },
+  {
+    category: 'Keamanan',
+    title: 'Rambu lalu lintas tertutup pohon',
+    description:
+      'Rambu peringatan di persimpangan tertutup ranting pohon sehingga tidak terlihat oleh pengendara dari arah timur.',
+    location: 'Bantargebang, Kota Bekasi',
+    status: 'selesai',
+    daysAgo: 15,
+    history: [
+      ['diterima', 'Laporan diterima.'],
+      ['diverifikasi', 'Rambu terkonfirmasi tertutup ranting.'],
+      ['diproses', 'Pemangkasan pohon dijadwalkan.'],
+      ['selesai', 'Ranting sudah dipangkas dan rambu kembali terlihat.'],
+    ],
+  },
+  {
+    category: 'Pelayanan Publik',
+    title: 'Jadwal layanan keliling tidak sesuai pengumuman',
+    description:
+      'Mobil layanan keliling tidak datang sesuai jadwal yang diumumkan di media sosial kelurahan, warga yang sudah menunggu harus pulang.',
+    location: 'Medan Satria, Kota Bekasi',
+    status: 'diverifikasi',
+    daysAgo: 4,
+    history: [
+      ['diterima', 'Laporan diterima.'],
+      ['diverifikasi', 'Jadwal layanan sedang dikonfirmasi ke unit terkait.'],
+    ],
+  },
+  {
+    category: 'Infrastruktur',
+    title: 'Trotoar rusak dan tidak rata',
+    description:
+      'Paving trotoar banyak yang pecah dan miring, berbahaya untuk lansia dan pengguna kursi roda yang melintas setiap hari.',
+    location: 'Bekasi Barat, Kota Bekasi',
+    status: 'diterima',
+    daysAgo: 0,
+    history: [['diterima', 'Laporan diterima dan menunggu verifikasi.']],
+  },
+  {
+    category: 'Lainnya',
+    title: 'Pohon besar miring ke arah jalan',
+    description:
+      'Sebatang pohon besar terlihat miring dan akarnya terangkat. Dikhawatirkan tumbang saat angin kencang dan menimpa kendaraan yang lewat.',
+    location: 'Jatisampurna, Kota Bekasi',
+    status: 'diproses',
+    daysAgo: 5,
+    history: [
+      ['diterima', 'Laporan diterima.'],
+      ['diverifikasi', 'Kondisi pohon terkonfirmasi berisiko.'],
+      ['diproses', 'Tim pertamanan akan melakukan pemangkasan dan penopangan.'],
+    ],
+  },
+  {
+    category: 'Kebersihan',
+    title: 'Bau menyengat dari selokan pasar',
+    description:
+      'Selokan di sekitar pasar mengeluarkan bau menyengat dan airnya menghitam. Pedagang dan pembeli merasa terganggu.',
+    location: 'Bekasi Utara, Kota Bekasi',
+    status: 'selesai',
+    daysAgo: 20,
+    history: [
+      ['diterima', 'Laporan diterima.'],
+      ['diverifikasi', 'Sumber bau terkonfirmasi dari selokan yang tersumbat.'],
+      ['diproses', 'Pembersihan selokan dilakukan bertahap.'],
+      ['selesai', 'Selokan sudah dibersihkan dan aliran air kembali lancar.'],
+    ],
+  },
+  {
+    category: 'Keamanan',
+    title: 'Laporan duplikat tanpa keterangan jelas',
+    description:
+      'Laporan yang sama dikirim berulang kali tanpa keterangan lokasi yang jelas sehingga tidak dapat ditindaklanjuti.',
+    location: 'Kota Bekasi',
+    status: 'ditolak',
+    daysAgo: 9,
+    history: [
+      ['diterima', 'Laporan diterima.'],
+      ['ditolak', 'Ditolak karena duplikat dan keterangan lokasi tidak jelas. Silakan buat laporan baru dengan detail lokasi.'],
+    ],
+  },
+];
+function demoTicketCode(existing){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code;
+  do { code='LA-2026-'+Array.from({length:6},()=>chars[Math.floor(Math.random()*chars.length)]).join(''); }
+  while (existing.some(r=>r.ticket_code===code));
+  return code;
+}
+function seedDemo(){
+  const now=Date.now();
+  const reports=SAMPLE_REPORTS.map((s,i)=>{
+    const created=new Date(now-s.daysAgo*864e5);
+    return { id:i+1, ticket_code:'LA-2026-DEMO'+String(i+1).padStart(2,'0'),
+      category:s.category, title:s.title, description:s.description, location:s.location,
+      reporter_name:null, is_anonymous:true, photo_url:null, status:s.status,
+      created_at:created.toISOString(),
+      history:s.history.map(([status,note],j)=>({status,note,created_at:new Date(Math.min(now,created.getTime()+j*36e5*5)).toISOString()})) };
+  });
+  return { reports, nextId: reports.length+1 };
+}
+function loadStore(){
+  try { const raw=localStorage.getItem(DEMO_KEY); if(raw){ const d=JSON.parse(raw); if(d&&Array.isArray(d.reports)) return d; } } catch(e){}
+  const d=seedDemo(); saveStore(d); return d;
+}
+function saveStore(d){ try{ localStorage.setItem(DEMO_KEY, JSON.stringify(d)); }catch(e){} }
+let store = loadStore();
+const isAdmin = () => sessionStorage.getItem('lacakaduan-demo-admin')==='1';
+function publicReport(r){ return { id:r.id, ticket_code:r.ticket_code, category:r.category, title:r.title,
+  description:r.description, location:r.location, status:r.status, created_at:r.created_at, photo_url:null }; }
+async function api(path, options={}){
+  const method=(options.method||'GET').toUpperCase();
+  const [pathname,query]=path.split('?');
+  const params=new URLSearchParams(query||'');
+  const fail=(msg)=>{ throw new Error(msg); };
+  if(pathname==='/api/stats'){
+    const by_status={}, by_category={};
+    for(const r of store.reports){ by_status[r.status]=(by_status[r.status]||0)+1; by_category[r.category]=(by_category[r.category]||0)+1; }
+    const total=store.reports.length;
+    return { total, by_status, by_category, resolved_rate: total?Math.round(((by_status.selesai||0)/total)*100):0 };
+  }
+  if(pathname==='/api/reports/public'){
+    const limit=Number(params.get('limit')||8);
+    return { reports:[...store.reports].sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,limit).map(publicReport) };
+  }
+  if(pathname==='/api/reports' && method==='POST'){
+    const fd=options.body;
+    const get=(k)=>String(fd.get(k)||'').trim();
+    const category=get('category'), title=get('title'), description=get('description'), location=get('location');
+    if(!CATEGORIES.includes(category)) fail(t('err_category'));
+    if(title.length<5) fail(t('err_title'));
+    if(description.length<10) fail(t('err_description'));
+    if(!location) fail(t('err_location'));
+    const anon=fd.get('is_anonymous')!=null;
+    const report={ id:store.nextId++, ticket_code:demoTicketCode(store.reports), category, title, description, location,
+      reporter_name: anon?null:(get('reporter_name')||null), is_anonymous:anon, photo_url:null,
+      status:'diterima', created_at:new Date().toISOString(),
+      history:[{status:'diterima',note:t('history_received'),created_at:new Date().toISOString()}] };
+    store.reports.push(report); saveStore(store);
+    return { ticket_code:report.ticket_code };
+  }
+  if(pathname.startsWith('/api/reports/track/')){
+    const code=decodeURIComponent(pathname.split('/').pop()).toUpperCase();
+    const r=store.reports.find(x=>x.ticket_code===code);
+    if(!r) fail(t('err_not_found'));
+    return { report:publicReport(r), history:r.history };
+  }
+  if(pathname==='/api/admin/me'){ if(!isAdmin()) fail('Unauthorized'); return { username:'admin' }; }
+  if(pathname==='/api/admin/login' && method==='POST'){
+    const body=JSON.parse(options.body||'{}');
+    if(body.username==='admin' && body.password==='lacakaduan-admin'){ sessionStorage.setItem('lacakaduan-demo-admin','1'); return { ok:true }; }
+    fail(t('err_login'));
+  }
+  if(pathname==='/api/admin/logout'){ sessionStorage.removeItem('lacakaduan-demo-admin'); return { ok:true }; }
+  if(pathname==='/api/admin/reports'){
+    if(!isAdmin()) fail('Unauthorized');
+    let list=[...store.reports].sort((a,b)=>b.created_at.localeCompare(a.created_at));
+    if(params.get('status')) list=list.filter(r=>r.status===params.get('status'));
+    if(params.get('category')) list=list.filter(r=>r.category===params.get('category'));
+    if(params.get('q')){ const q=params.get('q').toLowerCase();
+      list=list.filter(r=>[r.ticket_code,r.title,r.location,r.description].join(' ').toLowerCase().includes(q)); }
+    return { reports:list.map(r=>({...publicReport(r), reporter_name:r.is_anonymous?null:r.reporter_name, is_anonymous:r.is_anonymous})) };
+  }
+  const patch=pathname.match(/^\/api\/admin\/reports\/(\d+)\/status$/);
+  if(patch && method==='PATCH'){
+    if(!isAdmin()) fail('Unauthorized');
+    const r=store.reports.find(x=>x.id===Number(patch[1]));
+    if(!r) fail(t('err_not_found'));
+    const body=JSON.parse(options.body||'{}');
+    if(!STATUSES.includes(body.status)) fail(t('err_category'));
+    r.status=body.status;
+    r.history.push({status:body.status, note:String(body.note||'').trim(), created_at:new Date().toISOString()});
+    saveStore(store);
+    return { ok:true };
+  }
+  fail('Not found');
+}
+
+/* ---------------- Navigation ---------------- */
+function showView(name) {
+  for (const view of ['home', 'report', 'track', 'admin']) {
+    $(`#view-${view}`).hidden = view !== name;
+  }
+  $$('nav.links button').forEach((btn) => btn.classList.toggle('active', btn.dataset.nav === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'home') loadHome();
+  if (name === 'admin') checkAdmin();
+}
+$$('[data-nav]').forEach((el) => {
+  el.addEventListener('click', (event) => {
+    event.preventDefault();
+    showView(el.dataset.nav);
+  });
+});
+
+/* ---------------- Language ---------------- */
+function applyLang() {
+  document.documentElement.lang = lang;
+  $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $('#langId').classList.toggle('active', lang === 'id');
+  $('#langEn').classList.toggle('active', lang === 'en');
+  buildFilterOptions();
+  loadHome();
+  if (!$('#adminPanel').hidden) loadAdminReports();
+}
+$('#langId').addEventListener('click', () => { lang = 'id'; localStorage.setItem('lacakaduan-lang', lang); applyLang(); });
+$('#langEn').addEventListener('click', () => { lang = 'en'; localStorage.setItem('lacakaduan-lang', lang); applyLang(); });
+
+/* ---------------- Home: stats + recent ---------------- */
+function barRows(entries) {
+  const max = Math.max(1, ...entries.map(([, count]) => count));
+  return entries.map(([name, count]) => `
+    <div class="bar-row">
+      <span class="name">${esc(name)}</span>
+      <span class="bar-track"><span class="bar-fill" style="display:block;width:${Math.round((count / max) * 100)}%"></span></span>
+      <span class="count">${count}</span>
+    </div>`).join('');
+}
+
+function reportCard(report, extra = '') {
+  return `
+    <article class="card report-item">
+      <div class="meta">
+        <span class="ticket">${esc(report.ticket_code)}</span>
+        <span class="pill">${esc(catLabel(report.category))}</span>
+        <span class="pill status-${esc(report.status)}">${esc(statusLabel(report.status))}</span>
+        <span>${esc(report.location)} · ${formatDate(report.created_at)}</span>
+      </div>
+      <h3>${esc(report.title)}</h3>
+      <p>${esc(report.description)}</p>
+      ${report.photo_url ? `<img class="report-photo" src="${esc(report.photo_url)}" alt="">` : ''}
+      ${extra}
+    </article>`;
+}
+
+async function loadHome() {
+  try {
+    const [stats, recent] = await Promise.all([
+      api('/api/stats'),
+      api('/api/reports/public?limit=8'),
+    ]);
+    $('#statTotal').textContent = stats.total;
+    $('#statProcess').textContent = stats.by_status.diproses || 0;
+    $('#statDone').textContent = stats.by_status.selesai || 0;
+    $('#statRate').textContent = `${stats.resolved_rate}%`;
+    $('#chartCategory').innerHTML = barRows(
+      CATEGORIES.map((c) => [catLabel(c), stats.by_category[c] || 0]),
+    );
+    $('#chartStatus').innerHTML = barRows(
+      STATUSES.map((s) => [statusLabel(s), stats.by_status[s] || 0]),
+    );
+    $('#recentList').innerHTML = recent.reports.length
+      ? recent.reports.map((r) => reportCard(r)).join('')
+      : `<div class="card empty">${esc(t('empty'))}</div>`;
+  } catch {
+    $('#recentList').innerHTML = `<div class="card empty">${esc(t('load_failed'))}</div>`;
+  }
+}
+
+/* ---------------- Submit report ---------------- */
+$('#fAnonymous').addEventListener('change', (event) => {
+  $('#nameField').hidden = event.target.checked;
+});
+
+$('#reportForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const errorBox = $('#reportError');
+  const submitBtn = $('#reportSubmit');
+  errorBox.hidden = true;
+  submitBtn.disabled = true;
+  submitBtn.textContent = t('sending');
+  try {
+    const formData = new FormData(event.target);
+    if (!$('#fAnonymous').checked) formData.delete('is_anonymous');
+    const photo = $('#fPhoto').files[0];
+    if (!photo) formData.delete('photo');
+    const data = await api('/api/reports', { method: 'POST', body: formData });
+    $('#ticketResult').innerHTML = `
+      <div class="ticket-box">
+        <div class="code">${esc(data.ticket_code)}</div>
+        <p>${esc(t('ticket_saved'))}</p>
+      </div>`;
+    event.target.reset();
+    $('#nameField').hidden = false;
+    $('#ticketResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (err) {
+    errorBox.textContent = err.message;
+    errorBox.hidden = false;
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = t('report_submit');
+  }
+});
+
+/* ---------------- Track ---------------- */
+$('#trackForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const errorBox = $('#trackError');
+  errorBox.hidden = true;
+  $('#trackResult').innerHTML = '';
+  const code = $('#trackCode').value.trim().toUpperCase();
+  try {
+    const data = await api(`/api/reports/track/${encodeURIComponent(code)}`);
+    const timeline = data.history.map((item, index) => `
+      <li class="${index === data.history.length - 1 ? 'done' : ''}">
+        <span class="dot"></span>
+        <span class="t-status">${esc(statusLabel(item.status))}</span>
+        <span class="t-time">${formatDate(item.created_at)}</span>
+        ${item.note ? `<p class="t-note">${esc(item.note)}</p>` : ''}
+      </li>`).join('');
+    $('#trackResult').innerHTML = `
+      <div style="margin-top:24px">${reportCard(data.report)}</div>
+      <ol class="timeline">${timeline}</ol>`;
+  } catch (err) {
+    errorBox.textContent = err.message;
+    errorBox.hidden = false;
+  }
+});
+
+/* ---------------- Admin ---------------- */
+function buildFilterOptions() {
+  const statusSel = $('#filterStatus');
+  const catSel = $('#filterCategory');
+  const statusValue = statusSel.value;
+  const catValue = catSel.value;
+  statusSel.innerHTML = `<option value="">${esc(t('filter_all'))}</option>` +
+    STATUSES.map((s) => `<option value="${s}">${esc(statusLabel(s))}</option>`).join('');
+  catSel.innerHTML = `<option value="">${esc(t('filter_all'))}</option>` +
+    CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(catLabel(c))}</option>`).join('');
+  statusSel.value = statusValue;
+  catSel.value = catValue;
+}
+
+async function checkAdmin() {
+  try {
+    const me = await api('/api/admin/me');
+    $('#adminLoginCard').hidden = true;
+    $('#adminPanel').hidden = false;
+    $('#adminWho').textContent = `Admin: ${me.username}`;
+    loadAdminReports();
+  } catch {
+    $('#adminLoginCard').hidden = false;
+    $('#adminPanel').hidden = true;
+  }
+}
+
+$('#loginForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const errorBox = $('#loginError');
+  errorBox.hidden = true;
+  try {
+    await api('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: $('#loginUsername').value.trim(),
+        password: $('#loginPassword').value,
+      }),
+    });
+    event.target.reset();
+    checkAdmin();
+  } catch (err) {
+    errorBox.textContent = err.message;
+    errorBox.hidden = false;
+  }
+});
+
+$('#logoutBtn').addEventListener('click', async () => {
+  await api('/api/admin/logout', { method: 'POST' }).catch(() => {});
+  checkAdmin();
+});
+
+$('#filterApply').addEventListener('click', loadAdminReports);
+$('#filterQuery').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') loadAdminReports();
+});
+
+async function loadAdminReports() {
+  const params = new URLSearchParams();
+  if ($('#filterStatus').value) params.set('status', $('#filterStatus').value);
+  if ($('#filterCategory').value) params.set('category', $('#filterCategory').value);
+  if ($('#filterQuery').value.trim()) params.set('q', $('#filterQuery').value.trim());
+  try {
+    const data = await api(`/api/admin/reports?${params}`);
+    $('#adminList').innerHTML = data.reports.length
+      ? data.reports.map((report) => {
+          const reporter = report.is_anonymous
+            ? t('anonymous')
+            : (report.reporter_name || '—');
+          const options = STATUSES.map(
+            (s) => `<option value="${s}" ${s === report.status ? 'selected' : ''}>${esc(statusLabel(s))}</option>`,
+          ).join('');
+          const extra = `
+            <div class="meta"><span>${esc(t('reporter'))}: ${esc(reporter)}</span></div>
+            <div class="admin-actions">
+              <div class="field">
+                <label>${esc(t('status_new'))}</label>
+                <select id="status-${report.id}">${options}</select>
+              </div>
+              <div class="field" style="flex:2 1 240px">
+                <label>${esc(t('status_note'))}</label>
+                <input type="text" id="note-${report.id}" maxlength="500">
+              </div>
+              <button type="button" class="btn btn-primary btn-small" data-save="${report.id}">${esc(t('save_status'))}</button>
+            </div>`;
+          return reportCard(report, extra);
+        }).join('')
+      : `<div class="card empty">${esc(t('empty'))}</div>`;
+
+    $$('#adminList [data-save]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.save;
+        btn.disabled = true;
+        try {
+          await api(`/api/admin/reports/${id}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              status: $(`#status-${id}`).value,
+              note: $(`#note-${id}`).value.trim(),
+            }),
+          });
+          loadAdminReports();
+          loadHome();
+        } catch (err) {
+          alert(err.message);
+          btn.disabled = false;
+        }
+      });
+    });
+  } catch (err) {
+    $('#adminList').innerHTML = `<div class="card empty">${esc(err.message)}</div>`;
+  }
+}
+
+
+/* Demo: photo preview only (never stored) */
+$('#fPhoto').addEventListener('change', (event) => {
+  const file = event.target.files[0];
+  const img = $('#photoPreview'); const note = $('#photoPreviewNote');
+  if (!file) { img.style.display='none'; note.hidden=true; return; }
+  const reader = new FileReader();
+  reader.onload = () => { img.src = reader.result; img.style.display='block'; note.hidden=false; };
+  reader.readAsDataURL(file);
+});
+$('#resetDemo').addEventListener('click', () => {
+  localStorage.removeItem(DEMO_KEY); store = loadStore(); loadHome();
+  if (!$('#adminPanel').hidden) loadAdminReports();
+});
+
+/* ---------------- Init ---------------- */
+applyLang();
+showView('home');
+
+</script>
+</body>
+</html>
