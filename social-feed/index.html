@@ -321,8 +321,179 @@ footer a{font-weight:600;text-decoration:none}
   border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:800;letter-spacing:.03em;z-index:2}
 .record-box{margin-top:12px;border:1px solid #c9deff;background:#0b1f4a;border-radius:16px;padding:12px;text-align:center}
 .record-box video{width:100%;max-width:300px;aspect-ratio:9/16;max-height:380px;object-fit:cover;border-radius:14px;background:#000}
+.story .ring.live-ring{background:conic-gradient(from 210deg,#e0245e,#ff7a59,#e0245e)}
+.story .live-tag{display:block;margin:-9px auto 0;position:relative;z-index:2;width:max-content;
+  background:#e0245e;color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.06em;
+  padding:1px 7px;border-radius:6px}
+.story .plus{position:absolute;right:-2px;bottom:14px;width:22px;height:22px;border-radius:50%;
+  background:#0b6bff;color:#fff;border:2px solid #fff;display:grid;place-items:center;font-weight:900;font-size:15px}
+.story{position:relative}
+.sheet-modal{position:fixed;inset:0;z-index:95;background:rgba(6,16,38,.72);display:none;place-items:end center;padding:0}
+.sheet-modal.open{display:grid}
+.sheet{background:#fff;width:min(520px,100%);max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;
+  padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:721px){.sheet-modal{place-items:center;padding:18px}.sheet{border-radius:24px}}
+.sheet h3{margin:0 0 4px}
+.sheet label{font-weight:700;color:var(--navy);font-size:.9rem;display:block;margin:14px 0 6px}
+.sheet input[type=text]{width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit}
+.bg-choices{display:flex;gap:8px;flex-wrap:wrap}
+.bg-choice{width:44px;height:44px;border-radius:14px;border:3px solid transparent;padding:0}
+.bg-choice[aria-pressed="true"]{border-color:var(--navy)}
+.sticker-row{display:flex;gap:6px;flex-wrap:wrap}
+.sticker-btn{border:1px solid var(--line);background:#fff;border-radius:12px;min-width:44px;min-height:44px;font-size:1.25rem}
+.sticker-btn[aria-pressed="true"]{border-color:#0b6bff;background:#e8f1ff}
+.story-preview{margin-top:14px;border-radius:18px;min-height:300px;display:grid;place-items:center;
+  color:#fff;text-align:center;padding:22px;position:relative;overflow:hidden;background:#0b1f4a}
+.story-preview img,.story-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.story-preview .sp-text{position:relative;z-index:2;font-size:1.5rem;font-weight:800;text-shadow:0 2px 14px rgba(0,0,0,.4);overflow-wrap:anywhere}
+.story-preview .sp-sticker{position:relative;z-index:2;font-size:3rem}
+.sv-segs{display:flex;gap:5px;margin:14px 16px 0}
+.sv-segs i{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.35);overflow:hidden;position:relative}
+.sv-segs i b{position:absolute;inset:0;width:0;background:#fff;border-radius:999px}
+.sv-segs i.done b{width:100%}
+.sv-segs i.run b{animation:fill 5s linear forwards}
+.sv-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sv-tap{position:absolute;top:0;bottom:90px;width:34%;z-index:3;background:transparent;border:0}
+.sv-tap.left{left:0}.sv-tap.right{right:0}
+.sv-foot{position:relative;z-index:4;display:flex;gap:9px;align-items:center;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.sv-foot input{flex:1;min-width:0;border:1.5px solid rgba(255,255,255,.65);background:rgba(6,16,38,.35);
+  color:#fff;border-radius:999px;padding:11px 16px;font:inherit}
+.sv-foot input::placeholder{color:rgba(255,255,255,.85)}
+.sv-heart{border:0;background:rgba(255,255,255,.18);color:#fff;width:48px;height:48px;border-radius:50%;font-size:1.3rem;flex:none}
+.sv-viewers{position:relative;z-index:4;padding:0 16px 10px;font-size:.88rem}
+.live-screen{position:fixed;inset:0;z-index:96;background:#060f24;color:#fff;display:none}
+.live-screen.open{display:block}
+.live-screen video.main,.live-screen canvas.main{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.live-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;gap:9px;align-items:center;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 12px;background:linear-gradient(rgba(6,16,38,.65),transparent)}
+.live-badge{background:#e0245e;color:#fff;font-weight:900;font-size:.78rem;letter-spacing:.07em;
+  padding:4px 10px;border-radius:8px}
+.live-viewers{background:rgba(6,16,38,.55);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.88rem}
+.live-title{font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.5);overflow-wrap:anywhere}
+.live-comments{position:absolute;left:12px;right:84px;bottom:96px;z-index:5;display:flex;flex-direction:column;
+  gap:7px;max-height:42dvh;overflow:hidden;justify-content:flex-end}
+.live-comment{background:rgba(6,16,38,.5);border-radius:14px;padding:7px 12px;font-size:.92rem;width:max-content;max-width:100%;overflow-wrap:anywhere}
+.live-comment b{color:#9fd0ff}
+.live-foot{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;gap:9px;align-items:center;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.live-foot input{flex:1;min-width:0;border:1.5px solid rgba(255,255,255,.6);background:rgba(6,16,38,.45);
+  color:#fff;border-radius:999px;padding:12px 16px;font:inherit;min-height:48px}
+.live-foot input::placeholder{color:rgba(255,255,255,.85)}
+.live-btn{border:0;border-radius:999px;min-height:48px;padding:10px 16px;font-weight:800;background:rgba(255,255,255,.18);color:#fff;flex:none}
+.live-end{background:#e0245e}
+.heart-float{position:absolute;right:22px;bottom:110px;z-index:6;font-size:1.7rem;pointer-events:none;
+  animation:heartUp 2.2s ease-out forwards}
+@keyframes heartUp{to{transform:translateY(-260px) scale(1.25) rotate(-8deg);opacity:0}}
+.live-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.live-setup-video{width:100%;max-width:300px;aspect-ratio:9/16;max-height:380px;object-fit:cover;
+  border-radius:16px;background:#0b1f4a;display:block;margin:12px auto 0}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.summary-grid div{background:#e8f1ff;border-radius:14px;padding:14px;text-align:center}
+.summary-grid b{display:block;font-size:1.35rem;color:var(--navy)}
+.summary-grid span{color:#33507e;font-size:.85rem}
+/* ---------- Threads-style redesign ---------- */
+body{background:#fff}
+.brand-center{position:absolute;left:50%;transform:translateX(-50%);font-weight:900;
+  font-size:1.7rem;color:#000;line-height:1}
+header.nav{position:relative;background:rgba(255,255,255,.88);border-bottom:1px solid #e5e5e5}
+#theme-toggle{border:0;background:transparent;font-size:1.15rem;min-width:44px;min-height:44px;border-radius:50%}
+.banner{background:#000}
+.shell{gap:0;padding-top:0}
+.card{box-shadow:none;border:0;border-radius:0}
+.side{border-right:1px solid #e5e5e5}
+.rail .card{border:1px solid #e5e5e5;border-radius:16px;margin-top:16px}
+main{border-left:1px solid #e5e5e5;border-right:1px solid #e5e5e5;min-height:60vh}
+.view{gap:0}
+.stories{border-bottom:1px solid #e5e5e5;padding:14px 16px 10px}
+.composer{border-bottom:1px solid #e5e5e5}
+.composer textarea{background:transparent;padding:10px 2px;font-size:1.02rem}
+.post{border-bottom:1px solid #e5e5e5;border-radius:0;padding:14px 16px;position:relative}
+.post-head .who b{color:#000}
+.post-head{position:relative}
+.post .scene,.post .short-wrap{border-radius:16px;margin-left:55px;max-width:calc(100% - 55px)}
+.post-text{margin-left:55px}
+.post-actions{margin-left:47px;border-top:0;padding-top:4px}
+.act{color:#000;padding:8px 10px}
+.act.liked{color:#e0245e}
+.comments{margin-left:55px;border-top:0}
+.comment{position:relative}
+.comment::before{content:"";position:absolute;left:15px;top:36px;bottom:-8px;width:2px;background:#e5e5e5;border-radius:2px}
+.post::before{content:"";position:absolute;left:37px;top:62px;bottom:14px;width:2px;background:#e5e5e5;border-radius:2px}
+.btn{background:#000}
+.btn:hover{background:#262626}
+.btn.ghost{background:#fff;color:#000;border:1px solid #dbdbdb}
+.btn.ghost:hover{background:#f5f5f5}
+.btn.following{background:#fff;color:#000;border:1px solid #dbdbdb}
+.menu button[aria-current="page"]{background:transparent;color:#000;font-weight:800}
+.menu button:hover{background:#f5f5f5}
+#menu-create{display:none}
+.profile-card{border-bottom:1px solid #e5e5e5}
+.profile-cover{display:none}
+.profile-body{margin-top:0;padding-top:20px;position:relative}
+.profile-body .avatar.av-84{position:absolute;top:18px;right:22px;width:72px;height:72px;border:0}
+.profile-body h2{color:#000;margin-top:0;padding-right:92px}
+.profile-body .handle{padding-right:92px}
+.stats{gap:18px}
+.stats div{display:flex;gap:5px;align-items:baseline}
+.stats div span{display:inline}
+.tabs{background:transparent;border-bottom:1px solid #e5e5e5;border-radius:0;align-self:stretch;padding:0}
+.tabs button{flex:1;border-radius:0;padding:13px 8px;color:#737373;border-bottom:2px solid transparent}
+.tabs button[aria-pressed="true"]{background:transparent;box-shadow:none;color:#000;border-bottom-color:#000}
+.user-row{border-bottom:1px solid #e5e5e5;border-radius:0}
+.search-box{box-shadow:none;border:1px solid #e5e5e5;background:#f5f5f5}
+footer{background:#fff}
+.sync-panel{background:#f0f6ff}
+@media(max-width:720px){
+  main{border-left:0;border-right:0}
+  .nav-links a{display:none}
+  .brand{font-size:0}
+  .brand .mark{display:none}
+  .badge{display:none}
+  .side{left:0;right:0;bottom:0;border-radius:0;border-top:1px solid #e5e5e5;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96)}
+  .menu button[data-view="communities"],.menu button[data-view="messages"]{display:none}
+  .menu button{font-size:0;padding:9px 4px}
+  .menu button svg{width:26px;height:26px}
+  #menu-create{display:grid;place-items:center}
+  .create-plus{width:46px;height:32px;border-radius:10px;background:#f0f0f0;color:#000;
+    display:grid;place-items:center;font-size:1.5rem;font-weight:600;line-height:1}
+  .post .scene,.post .short-wrap{margin-left:0;max-width:100%}
+  .post-text,.post-actions,.comments{margin-left:0}
+  .post::before{display:none}
+  footer{padding-bottom:110px}
+}
+/* Dark mode Threads black */
+body.dark{background:#000;color:#f5f5f5}
+body.dark header.nav{background:rgba(0,0,0,.9);border-bottom-color:#262626}
+body.dark .brand-center,body.dark h1,body.dark h2,body.dark h3{color:#fff}
+body.dark .card{background:#000}
+body.dark main,body.dark .side{border-color:#262626}
+body.dark .stories,body.dark .composer,body.dark .post,body.dark .user-row,
+body.dark .profile-card,body.dark .tabs{border-bottom-color:#262626}
+body.dark .post-head .who b,body.dark .comment b,body.dark .act,
+body.dark .profile-body h2,body.dark .stats div b,body.dark .menu button{color:#fff}
+body.dark .post::before,body.dark .comment::before{background:#333}
+body.dark .composer textarea{color:#fff}
+body.dark .comment .bubble{background:#1a1a1a}
+body.dark .comment-form input,body.dark .search-box{background:#1a1a1a;border-color:#333;color:#fff}
+body.dark .btn{background:#fff;color:#000}
+body.dark .btn.ghost{background:#000;color:#fff;border-color:#444}
+body.dark .btn.following{background:#000;color:#fff;border-color:#444}
+body.dark .menu button:hover{background:#1a1a1a}
+body.dark .menu button[aria-current="page"]{background:transparent;color:#fff}
+body.dark .rail .card{border-color:#262626}
+body.dark footer{background:#000;border-top-color:#262626}
+body.dark .sync-panel{background:#0a1a33;border-color:#123b7a}
+body.dark .sync-panel .sync-meta{color:#bcd4f7}
+body.dark .guest-note{background:#0a1a33;color:#bcd4f7}
+body.dark .tabs button[aria-pressed="true"]{color:#fff;border-bottom-color:#fff}
+@media(max-width:720px){
+  body.dark .side{background:rgba(0,0,0,.96);border-top-color:#262626}
+  body.dark .create-plus{background:#262626;color:#fff}
+}
 @media (prefers-reduced-motion:reduce){
-  .badge .pulse,.story-view .progress i.run{animation:none}
+  .badge .pulse,.story-view .progress i.run,.sv-segs i.run b{animation:none}
+  .heart-float{animation:none;opacity:0}
   .story-view .progress i{width:100%}
 }
 </style>
@@ -335,7 +506,9 @@ footer a{font-weight:600;text-decoration:none}
       Social Feed
     </a>
     <span class="badge"><span class="pulse" aria-hidden="true"></span><span data-i18n="demoLive">Demo Live</span></span>
+    <span class="brand-center" aria-hidden="true">@</span>
     <nav class="nav-links" aria-label="Links">
+      <button type="button" id="theme-toggle" aria-label="Mode gelap" title="Mode gelap">🌙</button>
       <a href="https://github.com/zicomarchellinos/social-feed-platform" target="_blank" rel="noopener">GitHub</a>
       <a href="https://zmsg.my.id/" target="_blank" rel="noopener" data-i18n="portfolio">Portofolio</a>
       <span class="seg" role="group" aria-label="Language / Bahasa">
@@ -374,7 +547,7 @@ footer a{font-weight:600;text-decoration:none}
       <div class="card composer">
         <div class="composer-top">
           <span class="avatar av-44" id="composer-avatar" style="background:#0b1f4a" aria-hidden="true">AD</span>
-          <textarea id="composer-text" maxlength="280" data-i18n-ph="composerPh" placeholder="Apa yang sedang kamu pikirkan?"></textarea>
+          <textarea id="composer-text" maxlength="280" data-i18n-ph="composerPh" placeholder="Mulai thread…"></textarea>
         </div>
         <div class="guest-note" id="composer-guest" hidden></div>
         <div class="composer-video" id="composer-video" hidden>
@@ -400,6 +573,7 @@ footer a{font-weight:600;text-decoration:none}
           <span id="theme-chips" style="display:flex;gap:7px"></span>
           <button type="button" class="btn ghost small-btn" id="video-upload-btn">🎬 Video Short</button>
           <button type="button" class="btn ghost small-btn" id="video-record-btn">⏺ Rekam</button>
+          <button type="button" class="btn small-btn" id="live-start-btn" style="background:#e0245e">🔴 Mulai Live</button>
           <span class="char-count" id="char-count">0/280</span>
           <button type="button" class="btn" id="composer-post" data-i18n="postBtn">Posting</button>
         </div>
@@ -480,6 +654,7 @@ footer a{font-weight:600;text-decoration:none}
           <div class="profile-actions">
             <button type="button" class="btn" id="edit-bio-btn" data-i18n="editBio">Ubah profil</button>
             <button type="button" class="btn ghost" id="profile-new-post" data-i18n="newPost">Buat postingan</button>
+            <button type="button" class="btn ghost" id="profile-share" data-i18n="shareProfile">Bagikan profil</button>
           </div>
           <div class="bio-editor" id="bio-editor">
             <label for="name-input" data-i18n="displayName">Nama tampilan (tersinkron ChainlySSO)</label>
@@ -497,8 +672,9 @@ footer a{font-weight:600;text-decoration:none}
         </div>
       </div>
       <div class="tabs" role="group">
-        <button type="button" id="tab-mine" aria-pressed="true" data-i18n="myPosts">Postinganku</button>
-        <button type="button" id="tab-saved" aria-pressed="false" data-i18n="savedPosts">Tersimpan</button>
+        <button type="button" id="tab-mine" aria-pressed="true" data-i18n="myPosts">Thread</button>
+        <button type="button" id="tab-replies" aria-pressed="false" data-i18n="repliesTab">Balasan</button>
+        <button type="button" id="tab-saved" aria-pressed="false" data-i18n="savedPosts">Media</button>
       </div>
       <div id="profile-posts" style="display:flex;flex-direction:column;gap:16px"></div>
     </section>
@@ -539,19 +715,100 @@ footer a{font-weight:600;text-decoration:none}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="sheet-modal" id="story-create-modal" role="dialog" aria-modal="true" aria-label="Buat story">
+  <div class="sheet">
+    <h3 id="sc-title">Buat story 24 jam</h3>
+    <p class="small muted" id="sc-sub" style="margin:0">Story hilang otomatis setelah 24 jam.</p>
+    <div class="story-preview" id="sc-preview">
+      <span class="sp-sticker" id="sc-preview-sticker"></span>
+      <span class="sp-text" id="sc-preview-text"></span>
+    </div>
+    <label id="sc-media-label">Foto atau video short</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn ghost small-btn" id="sc-upload-btn">Unggah foto/video</button>
+      <button type="button" class="btn ghost small-btn" id="sc-clear-media" hidden>Hapus media</button>
+    </div>
+    <input type="file" id="sc-file" accept="image/*,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden>
+    <label for="sc-text" id="sc-text-label">Teks di story</label>
+    <input type="text" id="sc-text" maxlength="90" placeholder="Tulis sesuatu…">
+    <label id="sc-bg-label">Warna latar</label>
+    <div class="bg-choices" id="sc-bg-choices"></div>
+    <label id="sc-sticker-label">Stiker</label>
+    <div class="sticker-row" id="sc-stickers"></div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px">
+      <button type="button" class="btn" id="sc-publish">Terbitkan story</button>
+      <button type="button" class="btn ghost" id="sc-cancel">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet-modal" id="live-setup-modal" role="dialog" aria-modal="true" aria-label="Mulai live">
+  <div class="sheet">
+    <h3 id="ls-title">Mulai live streaming</h3>
+    <p class="small muted" id="ls-sub" style="margin:0">Kamera depan, penonton simulasi demo.</p>
+    <video class="live-setup-video" id="ls-preview" autoplay muted playsinline></video>
+    <label for="ls-name" id="ls-name-label">Judul live</label>
+    <input type="text" id="ls-name" maxlength="80" placeholder="Ngobrol santai malam ini">
+    <div class="live-controls">
+      <button type="button" class="btn ghost small-btn" id="ls-flip">🔄 Balik kamera</button>
+      <button type="button" class="btn ghost small-btn" id="ls-mute">🎙 Mikrofon: nyala</button>
+      <button type="button" class="btn ghost small-btn" id="ls-cam">📷 Kamera: nyala</button>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px">
+      <button type="button" class="btn" id="ls-go" style="background:#e0245e">🔴 Go Live</button>
+      <button type="button" class="btn ghost" id="ls-cancel">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="live-screen" id="live-screen" role="dialog" aria-modal="true" aria-label="Live">
+  <video class="main" id="live-video" autoplay playsinline></video>
+  <canvas class="main" id="live-canvas" width="540" height="960" hidden></canvas>
+  <div class="live-top">
+    <span id="live-host-avatar"></span>
+    <span style="min-width:0"><span class="live-title" id="live-host-name"></span><br>
+    <span class="small" id="live-host-title" style="opacity:.9"></span></span>
+    <span style="flex:1"></span>
+    <span class="live-badge">LIVE</span>
+    <span class="live-viewers">👁 <span id="live-viewer-count">0</span></span>
+  </div>
+  <div class="live-comments" id="live-comments"></div>
+  <div class="live-foot">
+    <input id="live-comment-input" maxlength="160" placeholder="Tulis komentar…" autocomplete="off">
+    <button type="button" class="live-btn" id="live-heart-btn" aria-label="Kirim hati">❤️</button>
+    <button type="button" class="live-btn live-end" id="live-end-btn">Akhiri</button>
+  </div>
+</div>
+
+<div class="sheet-modal" id="live-summary-modal" role="dialog" aria-modal="true" aria-label="Ringkasan live">
+  <div class="sheet">
+    <h3 id="sum-title">Live selesai</h3>
+    <div class="summary-grid">
+      <div><b id="sum-duration">0:00</b><span id="sum-duration-l">Durasi</span></div>
+      <div><b id="sum-peak">0</b><span id="sum-peak-l">Penonton puncak</span></div>
+      <div><b id="sum-hearts">0</b><span id="sum-hearts-l">Hati</span></div>
+      <div><b id="sum-comments">0</b><span id="sum-comments-l">Komentar</span></div>
+    </div>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:18px">
+      <button type="button" class="btn" id="sum-save">Simpan replay jadi Video Short</button>
+      <button type="button" class="btn ghost" id="sum-discard">Buang</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 /* ---------- i18n ---------- */
 const I18N = {
   id:{demoLive:"Demo Live",portfolio:"Portofolio",bannerTitle:"Ini demo langsung, bukan layanan asli.",
     bannerText:"Semua pengguna dan postingan di sini fiktif. Suka, komentar, postingan, dan pesanmu tersimpan hanya di browser ini (localStorage).",
-    reset:"Atur ulang demo",meName:"Akun Demo",stories:"Cerita hari ini",composerPh:"Apa yang sedang kamu pikirkan?",
+    reset:"Atur ulang demo",meName:"Akun Demo",stories:"Cerita hari ini",composerPh:"Mulai thread…",
     themeLabel:"Tema latar:",postBtn:"Posting",searchTitle:"Cari orang",searchSub:"Temukan pengguna fiktif berdasarkan nama atau nama pengguna.",
     searchPh:"Cari nama, misalnya Nadia…",commTitle:"Komunitas",commSub:"Gabung ruang obrolan sesuai minatmu. Keanggotaan tersimpan di browser ini.",
     msgTitle:"Pesan",msgSub:"Obrolan simulasi — kirim pesan dan teman fiktifmu akan membalas otomatis.",
     notifTitle:"Notifikasi",notifSub:"Aktivitas terbaru dari orang-orang yang kamu ikuti.",markAllRead:"Tandai semua dibaca",
     statPosts:"Postingan",statFollowers:"Pengikut",statFollowing:"Mengikuti",editBio:"Ubah profil",newPost:"Buat postingan",
-    save:"Simpan",cancel:"Batal",myPosts:"Postinganku",savedPosts:"Tersimpan",suggested:"Saran teman",trending:"Topik ramai",
+    save:"Simpan",cancel:"Batal",myPosts:"Thread",savedPosts:"Media",repliesTab:"Balasan",repostPost:"Repost",repostedToast:"Direpost ke profilmu",editProfile:"Edit profil",shareProfile:"Bagikan profil",profileShared:"Tautan profil disalin",suggested:"Saran teman",trending:"Topik ramai",
     aboutTitle:"Tentang demo ini",aboutText:"Antarmuka statis satu berkas untuk repositori Social Feed. Tanpa server, tanpa akun asli — semua interaksi disimulasikan di browser.",
     viewRepo:"Lihat repositori",footerText:"Social Feed — demo portofolio. Pengguna, postingan, dan pesan di halaman ini fiktif.",
     home:"Beranda",search:"Cari",communities:"Komunitas",messages:"Pesan",notifications:"Notifikasi",profile:"Profil",
@@ -575,6 +832,21 @@ const I18N = {
     syncNow:"Sinkronkan sekarang",portalProfile:"Profil ChainlySSO",loginSSO:"Masuk dengan ChainlySSO",
     importLocal:"Impor profil lokal ke ChainlySSO",syncedToast:"Profil tersinkron dengan ChainlySSO",
     importedToast:"Profil lokal diimpor ke ChainlySSO",profileSaved:"Profil diperbarui dan tersinkron ke ChainlySSO",
+    storyCreate:"Buat story 24 jam",storySub:"Story hilang otomatis setelah 24 jam.",
+    storyMedia:"Foto atau video short",storyUpload:"Unggah foto/video",storyClearMedia:"Hapus media",
+    storyText:"Teks di story",storyTextPh:"Tulis sesuatu…",storyBg:"Warna latar",storySticker:"Stiker",
+    storyPublish:"Terbitkan story",storyPublished:"Story diterbitkan, berlaku 24 jam",
+    storyYours:"Story kamu",storyAdd:"Tambah story",storyLeft:h=>"sisa "+h,
+    storyReplyPh:"Balas story…",storyReplySent:"Balasan terkirim",storyLiked:"Story disukai",
+    storyViewers:n=>n+" orang melihat story ini",storyGuest:"Masuk dengan ChainlySSO untuk membuat story dan membalas.",
+    liveStart:"Mulai Live",liveSetup:"Mulai live streaming",liveSetupSub:"Kamera depan. Penonton dan komentar simulasi demo, belum disiarkan ke perangkat lain.",
+    liveTitleLabel:"Judul live",liveTitlePh:"Ngobrol santai malam ini",liveFlip:"🔄 Balik kamera",
+    liveMicOn:"🎙 Mikrofon: nyala",liveMicOff:"🔇 Mikrofon: mati",liveCamOn:"📷 Kamera: nyala",liveCamOff:"📷 Kamera: mati",
+    goLive:"🔴 Go Live",liveEnd:"Akhiri",liveLeave:"Keluar",liveCommentPh:"Tulis komentar…",
+    liveDenied:"Kamera tidak bisa diakses. Izinkan kamera di pengaturan browser (butuh HTTPS), lalu coba lagi.",
+    liveSummary:"Live selesai",sumDuration:"Durasi",sumPeak:"Penonton puncak",sumHearts:"Hati",sumComments:"Komentar",
+    sumSave:"Simpan replay jadi Video Short",sumDiscard:"Buang",replaySaved:"Replay tersimpan jadi Video Short",
+    demoLiveTitle:"Ngobrol senja di danau",watchingDemo:"Siaran demo simulasi",
     verifiedTip:"Akun terverifikasi ChainlySSO",verifyTitle:"Badge terverifikasi",
     verifyOn:"Badge biru aktif di profil, postingan, dan komentarmu.",
     verifyOff:"Badge biru muncul otomatis bila salah satu syarat keamanan ChainlySSO terpenuhi:",
@@ -600,13 +872,13 @@ const I18N = {
     avatarRemove:"Hapus foto profil",bioLabel:"Bio (hanya di Social Feed)"},
   en:{demoLive:"Live Demo",portfolio:"Portfolio",bannerTitle:"This is a live demo, not a real service.",
     bannerText:"Every user and post here is fictional. Your likes, comments, posts, and messages are stored only in this browser (localStorage).",
-    reset:"Reset demo",meName:"Demo Account",stories:"Today's stories",composerPh:"What's on your mind?",
+    reset:"Reset demo",meName:"Demo Account",stories:"Today's stories",composerPh:"Start a thread…",
     themeLabel:"Background theme:",postBtn:"Post",searchTitle:"Find people",searchSub:"Find fictional users by name or username.",
     searchPh:"Search a name, e.g. Nadia…",commTitle:"Communities",commSub:"Join chat spaces around your interests. Membership is stored in this browser.",
     msgTitle:"Messages",msgSub:"Simulated chats — send a message and your fictional friend replies automatically.",
     notifTitle:"Notifications",notifSub:"Recent activity from people you follow.",markAllRead:"Mark all as read",
     statPosts:"Posts",statFollowers:"Followers",statFollowing:"Following",editBio:"Edit profile",newPost:"Create post",
-    save:"Save",cancel:"Cancel",myPosts:"My posts",savedPosts:"Saved",suggested:"Suggested friends",trending:"Trending topics",
+    save:"Save",cancel:"Cancel",myPosts:"Threads",savedPosts:"Media",repliesTab:"Replies",repostPost:"Repost",repostedToast:"Reposted to your profile",editProfile:"Edit profile",shareProfile:"Share profile",profileShared:"Profile link copied",suggested:"Suggested friends",trending:"Trending topics",
     aboutTitle:"About this demo",aboutText:"A single-file static interface for the Social Feed repository. No server, no real accounts — every interaction is simulated in the browser.",
     viewRepo:"View repository",footerText:"Social Feed — portfolio demo. The users, posts, and messages on this page are fictional.",
     home:"Home",search:"Search",communities:"Communities",messages:"Messages",notifications:"Notifications",profile:"Profile",
@@ -630,6 +902,21 @@ const I18N = {
     syncNow:"Sync now",portalProfile:"ChainlySSO profile",loginSSO:"Sign in with ChainlySSO",
     importLocal:"Import local profile to ChainlySSO",syncedToast:"Profile synced with ChainlySSO",
     importedToast:"Local profile imported to ChainlySSO",profileSaved:"Profile updated and synced to ChainlySSO",
+    storyCreate:"Create 24h story",storySub:"Stories disappear automatically after 24 hours.",
+    storyMedia:"Photo or short video",storyUpload:"Upload photo/video",storyClearMedia:"Remove media",
+    storyText:"Story text",storyTextPh:"Write something…",storyBg:"Background color",storySticker:"Sticker",
+    storyPublish:"Publish story",storyPublished:"Story published, live for 24 hours",
+    storyYours:"Your story",storyAdd:"Add story",storyLeft:h=>h+" left",
+    storyReplyPh:"Reply to story…",storyReplySent:"Reply sent",storyLiked:"Story liked",
+    storyViewers:n=>n+" people viewed this story",storyGuest:"Sign in with ChainlySSO to create stories and reply.",
+    liveStart:"Go Live",liveSetup:"Start live streaming",liveSetupSub:"Front camera. Audience and comments are a demo simulation, not broadcast to other devices yet.",
+    liveTitleLabel:"Live title",liveTitlePh:"Casual chat tonight",liveFlip:"🔄 Flip camera",
+    liveMicOn:"🎙 Mic: on",liveMicOff:"🔇 Mic: off",liveCamOn:"📷 Camera: on",liveCamOff:"📷 Camera: off",
+    goLive:"🔴 Go Live",liveEnd:"End",liveLeave:"Leave",liveCommentPh:"Write a comment…",
+    liveDenied:"Camera unavailable. Allow the camera in browser settings (HTTPS required), then try again.",
+    liveSummary:"Live ended",sumDuration:"Duration",sumPeak:"Peak viewers",sumHearts:"Hearts",sumComments:"Comments",
+    sumSave:"Save replay as Short Video",sumDiscard:"Discard",replaySaved:"Replay saved as Short Video",
+    demoLiveTitle:"Sunset chat by the lake",watchingDemo:"Simulated demo stream",
     verifiedTip:"ChainlySSO verified account",verifyTitle:"Verified badge",
     verifyOn:"The blue badge is active on your profile, posts, and comments.",
     verifyOff:"The blue badge appears automatically when one ChainlySSO security requirement is met:",
@@ -822,6 +1109,8 @@ let state;
 try{ state = JSON.parse(localStorage.getItem(KEY)) || seedState(); }
 catch(e){ state = seedState(); }
 if(!state || !Array.isArray(state.posts)) state = seedState();
+if(!Array.isArray(state.myStories)) state.myStories=[];
+if(!state.storyLikes) state.storyLikes={};
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 save();
 
@@ -908,6 +1197,8 @@ function renderIdentity(){
   const vub=$("#video-upload-btn"), vrb=$("#video-record-btn");
   if(vub){ vub.disabled=!logged; vub.textContent="🎬 "+t("videoShort"); }
   if(vrb){ vrb.disabled=!logged; vrb.textContent="⏺ "+t("videoRecord"); }
+  const lsb=$("#live-start-btn");
+  if(lsb){ lsb.disabled=!logged; lsb.textContent="🔴 "+t("liveStart"); }
   renderVerifyPanel();
   $("#edit-bio-btn").disabled=!logged; $("#profile-new-post").disabled=!logged;
   if(!logged) $("#bio-editor").classList.remove("open");
@@ -940,6 +1231,17 @@ function renderMenu(){
     `<button type="button" data-view="${v}" aria-current="${currentView===v?"page":"false"}">${icon(v,21)}<span>${esc(t(v))}</span>${
       v==="notifications"&&unreadNotifs()?`<span class="count">${unreadNotifs()}</span>`:""}</button>`).join("");
   document.querySelectorAll("#menu [data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+  const menu=$("#menu");
+  const createBtn=document.createElement("button");
+  createBtn.type="button"; createBtn.id="menu-create"; createBtn.setAttribute("aria-label","Buat thread");
+  createBtn.innerHTML='<span class="create-plus">+</span>';
+  createBtn.addEventListener("click",()=>{
+    showView("home");
+    setTimeout(()=>{ const ta=$("#composer-text"); ta.scrollIntoView({behavior:"smooth",block:"center"}); ta.focus(); },120);
+  });
+  const searchBtn=menu.querySelector('[data-view="search"]');
+  if(searchBtn&&searchBtn.nextSibling) menu.insertBefore(createBtn,searchBtn.nextSibling);
+  else menu.appendChild(createBtn);
 }
 function showView(v){
   currentView=v;
@@ -947,13 +1249,45 @@ function showView(v){
   renderMenu();
   window.scrollTo({top:0,behavior:"smooth"});
 }
+const STORY_BGS=["#0b4fd6","#0b1f4a","#e0245e","#14804a","#7c4dff","#e8930c","#00838f"];
+const STICKERS=["🔥","❤️","😂","🎉","☕","🌅","⚽","🎵"];
+function purgeExpiredStories(){
+  const now=Date.now();
+  const alive=[];
+  for(const st of state.myStories||[]){
+    if(st.expiresAt>now) alive.push(st);
+    else if(st.blobId) idbDelete(st.blobId);
+  }
+  if(alive.length!==(state.myStories||[]).length){ state.myStories=alive; save(); }
+}
+function storyRemaining(st){
+  const ms=Math.max(0,st.expiresAt-Date.now());
+  const h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000);
+  return h>0?h+"j "+m+"m":m+"m";
+}
 function renderStories(){
-  $("#story-row").innerHTML = STORIES.map((s,i)=>{
-    const u=userById(s.user);
-    return `<button type="button" class="story ${state.seenStories[s.user]?"seen":""}" data-story="${i}" aria-label="${esc(t("storyOf"))} ${esc(displayName(u))}">
-      <span class="ring">${avatar(u,44)}</span><span class="story-name">${esc(displayName(u).split(" ")[0])}</span></button>`;
+  purgeExpiredStories();
+  const mine=state.myStories||[];
+  const ownTile=`<button type="button" class="story" id="story-own" aria-label="${esc(mine.length?t("storyYours"):t("storyAdd"))}">
+      <span class="ring ${mine.length?"":"seen"}">${avatar(ME,44)}</span>
+      ${mine.length?"":'<span class="plus" aria-hidden="true">+</span>'}
+      <span class="story-name">${esc(mine.length?t("storyYours"):t("storyAdd"))}</span></button>`;
+  const liveTile=`<button type="button" class="story" id="story-live" aria-label="LIVE Nadia Prameswari">
+      <span class="ring live-ring">${avatar(userById("nadia"),44)}</span>
+      <span class="live-tag">LIVE</span>
+      <span class="story-name">Nadia</span></button>`;
+  $("#story-row").innerHTML = ownTile + liveTile + STORIES.map((st,i)=>{
+    const u=userById(st.user);
+    return `<button type="button" class="story ${state.seenStories[st.user]?"seen":""}" data-story="${i}" aria-label="${esc(t("storyOf"))} ${esc(displayName(u))}">
+      <span class="ring">${avatar(u,44)}</span><span class="story-name">${esc(displayName(u).split(" ")[0])}${u.verified?VBADGE:""}</span></button>`;
   }).join("");
-  document.querySelectorAll("[data-story]").forEach(b=>b.addEventListener("click",()=>openStory(+b.dataset.story)));
+  document.querySelectorAll("[data-story]").forEach(b=>b.addEventListener("click",()=>openDemoStory(+b.dataset.story)));
+  $("#story-own").addEventListener("click",()=>{
+    if((state.myStories||[]).length) openMyStories();
+    else if(ssoUser) openStoryCreate();
+    else toast(t("storyGuest"));
+  });
+  $("#story-live").addEventListener("click",()=>joinDemoLive());
 }
 function sceneHTML(post){
   if(!post.theme || post.theme==="none") return "";
@@ -979,6 +1313,7 @@ function postHTML(post){
     <div class="post-actions">
       <button type="button" class="act ${liked?"liked":""}" data-like="${post.id}" aria-pressed="${liked}">${icon("heart",20,liked?"currentColor":"none")}<span>${likeCount}</span><span>${esc(t("like"))}</span></button>
       <button type="button" class="act" data-toggle-comments="${post.id}" aria-expanded="false">${icon("comment",20)}<span data-comment-count>${post.comments.length}</span><span>${esc(t("comment"))}</span></button>
+      <button type="button" class="act ${state.reposts&&state.reposts[post.id]?"saved":""}" data-repost="${post.id}" aria-pressed="${!!(state.reposts&&state.reposts[post.id])}"><span aria-hidden="true">⇄</span><span>${(post.reposts||0)+((state.reposts&&state.reposts[post.id])?1:0)}</span><span>${esc(t("repostPost"))}</span></button>
       <button type="button" class="act" data-share="${post.id}"><span aria-hidden="true">↗</span><span>${esc(t("sharePost"))}</span></button>
       <span style="flex:1"></span>
       ${post.user==="me"?`<button type="button" class="act" data-delete-post="${post.id}"><span>${esc(t("deletePost"))}</span></button>`:""}
@@ -1119,6 +1454,13 @@ function bindPosts(root){
   root.querySelectorAll("[data-save]").forEach(b=>b.addEventListener("click",()=>{
     const id=b.dataset.save;
     if(state.saved[id]) delete state.saved[id]; else state.saved[id]=true;
+    save(); renderAll(false);
+  }));
+  root.querySelectorAll("[data-repost]").forEach(b=>b.addEventListener("click",()=>{
+    if(!state.reposts) state.reposts={};
+    const id=b.dataset.repost;
+    if(state.reposts[id]) delete state.reposts[id];
+    else{ state.reposts[id]=true; toast(t("repostedToast")); }
     save(); renderAll(false);
   }));
   root.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",async()=>{
@@ -1299,8 +1641,11 @@ function renderProfile(){
   $("#stat-followers").textContent=(1284).toLocaleString(lang==="id"?"id-ID":"en-US");
   $("#stat-following").textContent=Object.keys(state.following).length;
   $("#tab-mine").setAttribute("aria-pressed",String(profileTab==="mine"));
+  $("#tab-replies").setAttribute("aria-pressed",String(profileTab==="replies"));
   $("#tab-saved").setAttribute("aria-pressed",String(profileTab==="saved"));
-  const list = profileTab==="mine" ? mine : state.posts.filter(p=>state.saved[p.id]);
+  const list = profileTab==="mine" ? mine
+    : profileTab==="replies" ? state.posts.filter(p=>p.comments.some(c=>c.user==="me"))
+    : state.posts.filter(p=>p.user==="me"&&(p.video||(p.theme&&p.theme!=="none")));
   $("#profile-posts").innerHTML = list.length ? list.map(postHTML).join("")
     : `<div class="card empty"><b>${esc(profileTab==="mine"?t("noMine"):t("noSaved"))}</b>${esc(profileTab==="mine"?t("noMineSub"):t("noSavedSub"))}</div>`;
   bindPosts($("#profile-posts"));
@@ -1318,29 +1663,402 @@ function renderThemeChips(){
   }));
 }
 
-/* ---------- Story modal ---------- */
-let storyTimer;
-function openStory(i){
-  const s=STORIES[i], u=userById(s.user);
-  state.seenStories[s.user]=true; save(); renderStories();
+/* ---------- Story viewer + create ---------- */
+let storyTimer, svSegments=[], svIndex=0, svPaused=false, svStartedAt=0, svRemaining=5000;
+function storySegmentsHTML(){
+  return `<div class="sv-segs">${svSegments.map((_,i)=>
+    `<i class="${i<svIndex?"done":i===svIndex?"run":""}"><b></b></i>`).join("")}</div>`;
+}
+async function showSegment(){
+  const seg=svSegments[svIndex];
+  if(!seg){ closeStory(); return; }
   const view=$("#story-view");
-  view.className="story-view scene-"+s.theme;
+  view.className="story-view"+(seg.theme?" scene-"+seg.theme:"");
+  view.style.background=seg.bg||"";
+  let media="";
+  if(seg.blobId){
+    let url=videoURLCache[seg.blobId];
+    if(!url){
+      try{ const blob=await idbGet(seg.blobId);
+        if(blob){ url=URL.createObjectURL(blob); videoURLCache[seg.blobId]=url; } }catch(e){}
+    }
+    if(url) media=seg.kind==="video"
+      ? `<video class="sv-media" id="sv-video" src="${url}" autoplay playsinline loop></video>`
+      : `<img class="sv-media" src="${url}" alt="">`;
+  }
+  const u=seg.user;
+  const liked=state.storyLikes[seg.id];
   view.innerHTML=`
-    <div class="progress"><i id="story-progress"></i></div>
-    <div class="sv-head">${avatar(u,38)}
-      <div><b>${nameHTML(u)}</b><span>${esc(u.handle)} · ${esc(fmtTime(2+i))}</span></div>
+    ${media}
+    ${storySegmentsHTML()}
+    <div class="sv-head" style="position:relative;z-index:4">${avatar(u,38)}
+      <div><b>${nameHTML(u)}</b><span>${esc(u.handle)}${seg.expiresAt?" · "+esc(t("storyLeft")(storyRemaining(seg))):""}</span></div>
       <button type="button" class="sv-close" id="story-close" aria-label="${esc(t("close"))}">✕</button>
     </div>
-    <p class="sv-text">${esc(L(s.text))}</p>`;
+    ${seg.sticker?`<div style="position:relative;z-index:2;text-align:center;font-size:3rem;margin-top:8px">${esc(seg.sticker)}</div>`:""}
+    <p class="sv-text" style="position:relative;z-index:2">${esc(seg.text||"")}</p>
+    ${seg.mine?`<div class="sv-viewers">👁 ${esc(t("storyViewers")((seg.views||[]).length))}${
+      (seg.views||[]).length?": "+esc(seg.views.join(", ")):""}</div>`:""}
+    <button type="button" class="sv-tap left" id="sv-prev" aria-label="Sebelumnya"></button>
+    <button type="button" class="sv-tap right" id="sv-next" aria-label="Berikutnya"></button>
+    <div class="sv-foot">
+      <input id="sv-reply" maxlength="160" placeholder="${esc(t("storyReplyPh"))}" ${ssoUser?"":"disabled"} autocomplete="off">
+      <button type="button" class="sv-heart" id="sv-heart" aria-label="Suka" ${ssoUser?"":"disabled"}>${liked?"❤️":"🤍"}</button>
+    </div>`;
   $("#story-modal").classList.add("open");
-  requestAnimationFrame(()=>{ const p=$("#story-progress"); if(p) p.classList.add("run"); });
   $("#story-close").addEventListener("click",closeStory);
-  $("#story-close").focus();
-  clearTimeout(storyTimer); storyTimer=setTimeout(closeStory,5200);
+  $("#sv-prev").addEventListener("click",()=>{ if(svIndex>0){ svIndex--; showSegment(); } });
+  $("#sv-next").addEventListener("click",nextSegment);
+  const holdStart=e=>{ if(e.target.closest(".sv-foot,.sv-close")) return; pauseSegment(true); };
+  const holdEnd=()=>pauseSegment(false);
+  view.onpointerdown=holdStart; view.onpointerup=holdEnd; view.onpointerleave=holdEnd;
+  const reply=$("#sv-reply");
+  reply.addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&reply.value.trim()){
+      toast(t("storyReplySent")); reply.value="";
+    }
+    e.stopPropagation();
+  });
+  $("#sv-heart").addEventListener("click",()=>{
+    if(!ssoUser){ toast(t("storyGuest")); return; }
+    if(state.storyLikes[seg.id]) delete state.storyLikes[seg.id];
+    else{ state.storyLikes[seg.id]=true; toast(t("storyLiked")); }
+    save(); showSegment();
+  });
+  svRemaining=5000; svStartedAt=Date.now(); svPaused=false;
+  clearTimeout(storyTimer);
+  storyTimer=setTimeout(nextSegment,svRemaining);
 }
-function closeStory(){ $("#story-modal").classList.remove("open"); clearTimeout(storyTimer); }
+function pauseSegment(pause){
+  if(pause===svPaused) return;
+  svPaused=pause;
+  const bar=document.querySelector(".sv-segs i.run b");
+  const vid=$("#sv-video");
+  if(pause){
+    clearTimeout(storyTimer);
+    svRemaining=Math.max(0,svRemaining-(Date.now()-svStartedAt));
+    if(bar) bar.style.animationPlayState="paused";
+    if(vid) vid.pause();
+  }else{
+    svStartedAt=Date.now();
+    if(bar) bar.style.animationPlayState="running";
+    if(vid) vid.play().catch(()=>{});
+    clearTimeout(storyTimer);
+    storyTimer=setTimeout(nextSegment,svRemaining);
+  }
+}
+function nextSegment(){
+  if(svIndex<svSegments.length-1){ svIndex++; showSegment(); }
+  else closeStory();
+}
+function openDemoStory(i){
+  const st=STORIES[i];
+  state.seenStories[st.user]=true; save(); renderStories();
+  svSegments=[{id:"demo-"+st.user,user:userById(st.user),theme:st.theme,text:L(st.text)}];
+  svIndex=0; showSegment();
+}
+function openMyStories(){
+  purgeExpiredStories();
+  svSegments=(state.myStories||[]).map(st=>({...st,user:ME,mine:true}));
+  svIndex=0; showSegment();
+}
+function closeStory(){
+  $("#story-modal").classList.remove("open");
+  clearTimeout(storyTimer);
+  const vid=$("#sv-video"); if(vid) vid.pause();
+}
 $("#story-modal").addEventListener("click",e=>{ if(e.target.id==="story-modal") closeStory(); });
-document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeStory(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ closeStory(); } });
+
+/* Buat story */
+let scMedia=null, scBg=STORY_BGS[0], scSticker="";
+function renderStoryCreate(){
+  $("#sc-title").textContent=t("storyCreate");
+  $("#sc-sub").textContent=t("storySub");
+  $("#sc-media-label").textContent=t("storyMedia");
+  $("#sc-upload-btn").textContent=t("storyUpload");
+  $("#sc-clear-media").textContent=t("storyClearMedia");
+  $("#sc-clear-media").hidden=!scMedia;
+  $("#sc-text-label").textContent=t("storyText");
+  $("#sc-text").placeholder=t("storyTextPh");
+  $("#sc-bg-label").textContent=t("storyBg");
+  $("#sc-sticker-label").textContent=t("storySticker");
+  $("#sc-publish").textContent=t("storyPublish");
+  $("#sc-cancel").textContent=t("cancel");
+  $("#sc-bg-choices").innerHTML=STORY_BGS.map(c=>
+    `<button type="button" class="bg-choice" data-bg="${c}" style="background:${c}" aria-pressed="${scBg===c}" aria-label="${c}"></button>`).join("");
+  document.querySelectorAll("[data-bg]").forEach(b=>b.addEventListener("click",()=>{
+    scBg=b.dataset.bg; renderStoryCreate();
+  }));
+  $("#sc-stickers").innerHTML=STICKERS.map(e=>
+    `<button type="button" class="sticker-btn" data-sticker="${e}" aria-pressed="${scSticker===e}">${e}</button>`).join("");
+  document.querySelectorAll("[data-sticker]").forEach(b=>b.addEventListener("click",()=>{
+    scSticker=scSticker===b.dataset.sticker?"":b.dataset.sticker; renderStoryCreate();
+  }));
+  const prev=$("#sc-preview");
+  prev.querySelectorAll("img,video").forEach(el=>el.remove());
+  prev.style.background=scBg;
+  if(scMedia){
+    const el=document.createElement(scMedia.kind==="video"?"video":"img");
+    el.src=scMedia.url;
+    if(scMedia.kind==="video"){ el.muted=true; el.loop=true; el.autoplay=true; el.playsInline=true; }
+    prev.prepend(el);
+  }
+  $("#sc-preview-text").textContent=$("#sc-text").value;
+  $("#sc-preview-sticker").textContent=scSticker;
+}
+function openStoryCreate(){
+  scMedia=null; scSticker=""; scBg=STORY_BGS[0];
+  $("#sc-text").value=""; $("#sc-file").value="";
+  renderStoryCreate();
+  $("#story-create-modal").classList.add("open");
+}
+$("#sc-cancel").addEventListener("click",()=>$("#story-create-modal").classList.remove("open"));
+$("#sc-text").addEventListener("input",renderStoryCreate);
+$("#sc-upload-btn").addEventListener("click",()=>$("#sc-file").click());
+$("#sc-clear-media").addEventListener("click",()=>{ scMedia=null; $("#sc-file").value=""; renderStoryCreate(); });
+$("#sc-file").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];
+  if(!f) return;
+  if(f.size>50*1024*1024){ toast(t("videoTooBig")); return; }
+  const kind=f.type.startsWith("video/")?"video":"photo";
+  scMedia={blob:f,kind,url:URL.createObjectURL(f)};
+  renderStoryCreate();
+});
+$("#sc-publish").addEventListener("click",async()=>{
+  if(!ssoUser){ toast(t("storyGuest")); return; }
+  const now=Date.now();
+  const story={id:"st"+now,kind:scMedia?scMedia.kind:"text",
+    text:$("#sc-text").value.trim(),bg:scBg,sticker:scSticker,
+    createdAt:now,expiresAt:now+24*3600*1000,
+    views:["Nadia Prameswari","Bimo Aditya","Salsa Maharani"]};
+  if(scMedia){
+    const blobId="story-"+now+"-"+Math.random().toString(36).slice(2,8);
+    try{ await idbPut(blobId,scMedia.blob); }
+    catch(e){ toast(t("videoQuota")); return; }
+    story.blobId=blobId;
+  }
+  state.myStories=[...(state.myStories||[]),story];
+  save();
+  $("#story-create-modal").classList.remove("open");
+  renderStories(); toast(t("storyPublished"));
+});
+
+/* ---------- Live streaming (demo) ---------- */
+const LIVE_COMMENTS_ID=["Halo kak! 👋","Seru banget livenya","Salam dari Bekasi!","Kualitas gambarnya jernih","Baru gabung, lagi bahas apa?","Mantap, lanjut terus!","Hadir! 🙌","Suaranya jelas banget","Ditunggu live berikutnya","Keren banget ini"];
+let liveState=null;
+function fmtDuration(sec){
+  const m=Math.floor(sec/60), ss=String(sec%60).padStart(2,"0");
+  return m+":"+ss;
+}
+function addLiveComment(name,text,pinned){
+  const box=$("#live-comments");
+  const el=document.createElement("div");
+  el.className="live-comment";
+  el.innerHTML=`<b>${esc(name)}</b> ${esc(text)}`;
+  if(pinned) el.style.border="1.5px solid #0b6bff";
+  box.appendChild(el);
+  while(box.children.length>6) box.firstChild.remove();
+  if(liveState) liveState.comments++;
+}
+function floatHeart(){
+  const screen=$("#live-screen");
+  const h=document.createElement("span");
+  h.className="heart-float"; h.textContent=["❤️","💙","🧡","💜"][Math.floor(Math.random()*4)];
+  h.style.right=(14+Math.random()*46)+"px";
+  screen.appendChild(h);
+  setTimeout(()=>h.remove(),2300);
+}
+function startLiveUI(host,title,watching){
+  liveState={startedAt:Date.now(),viewers:watching?128:3,peak:watching?128:3,
+    hearts:0,comments:0,watching:!!watching,timers:[]};
+  $("#live-host-name").innerHTML=nameHTML(host);
+  $("#live-host-title").textContent=title;
+  $("#live-host-avatar").innerHTML=avatar(host,38);
+  $("#live-viewer-count").textContent=liveState.viewers;
+  $("#live-comments").innerHTML="";
+  $("#live-end-btn").textContent=watching?t("liveLeave"):t("liveEnd");
+  $("#live-comment-input").placeholder=t("liveCommentPh");
+  $("#live-screen").classList.add("open");
+  const names=USERS.map(u=>displayName(u).split(" ")[0]);
+  liveState.timers.push(setInterval(()=>{
+    if(!liveState) return;
+    const delta=Math.round((Math.random()-0.42)*14);
+    liveState.viewers=Math.max(1,liveState.viewers+delta);
+    liveState.peak=Math.max(liveState.peak,liveState.viewers);
+    $("#live-viewer-count").textContent=liveState.viewers.toLocaleString(lang==="id"?"id-ID":"en-US");
+  },2600));
+  liveState.timers.push(setInterval(()=>{
+    if(!liveState) return;
+    addLiveComment(names[Math.floor(Math.random()*names.length)],
+      LIVE_COMMENTS_ID[Math.floor(Math.random()*LIVE_COMMENTS_ID.length)]);
+    if(Math.random()<0.6) floatHeart();
+  },3400));
+  setTimeout(()=>{ if(liveState) addLiveComment(names[0],LIVE_COMMENTS_ID[0]); },900);
+}
+function stopLiveTimers(){
+  if(liveState) liveState.timers.forEach(clearInterval);
+}
+$("#live-heart-btn").addEventListener("click",()=>{
+  if(!liveState) return;
+  liveState.hearts++; floatHeart();
+});
+$("#live-comment-input").addEventListener("keydown",e=>{
+  if(e.key!=="Enter") return;
+  const v=e.target.value.trim();
+  if(!v) return;
+  if(!ssoUser){ toast(t("storyGuest")); return; }
+  addLiveComment(displayName(ME),v,true);
+  e.target.value="";
+});
+$("#live-screen").addEventListener("dblclick",e=>{
+  if(e.target.closest(".live-foot,.live-top")) return;
+  if(liveState){ liveState.hearts++; floatHeart(); }
+});
+function joinDemoLive(){
+  const vid=$("#live-video"); vid.hidden=true; vid.srcObject=null;
+  const cv=$("#live-canvas"); cv.hidden=false;
+  startLiveUI(userById("nadia"),t("demoLiveTitle")+" · "+t("watchingDemo"),true);
+  const ctx=cv.getContext("2d");
+  let frame=0;
+  const draw=()=>{
+    if(!liveState||!liveState.watching) return;
+    frame++;
+    const g=ctx.createLinearGradient(0,0,0,960);
+    g.addColorStop(0,"#f6a45c"); g.addColorStop(0.55,"#e0245e"); g.addColorStop(1,"#5b2a86");
+    ctx.fillStyle=g; ctx.fillRect(0,0,540,960);
+    ctx.fillStyle="rgba(255,255,255,.9)";
+    ctx.beginPath(); ctx.arc(270,360+Math.sin(frame/28)*14,86,0,7); ctx.fill();
+    ctx.fillStyle="rgba(11,31,74,.35)";
+    ctx.beginPath(); ctx.ellipse(120,980,340,210,0,0,7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(470,1010,380,240,0,0,7); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.font="800 34px system-ui"; ctx.textAlign="center";
+    ctx.fillText("🌅",270,378+Math.sin(frame/28)*14);
+    requestAnimationFrame(draw);
+  };
+  draw();
+}
+/* Host live */
+let hostStream=null, hostFacing="user", hostRecorder=null, hostChunks=[], hostTitle="";
+async function openLiveSetup(){
+  if(!ssoUser) return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast(t("liveDenied")); return;
+  }
+  try{
+    hostStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:hostFacing},audio:true});
+  }catch(e){ toast(t("liveDenied")); return; }
+  $("#ls-preview").srcObject=hostStream;
+  $("#ls-title").textContent=t("liveSetup");
+  $("#ls-sub").textContent=t("liveSetupSub");
+  $("#ls-name-label").textContent=t("liveTitleLabel");
+  $("#ls-name").placeholder=t("liveTitlePh");
+  $("#ls-flip").textContent=t("liveFlip");
+  $("#ls-go").textContent=t("goLive");
+  $("#ls-cancel").textContent=t("cancel");
+  syncLiveSetupButtons();
+  $("#live-setup-modal").classList.add("open");
+}
+function syncLiveSetupButtons(){
+  if(!hostStream) return;
+  const mic=hostStream.getAudioTracks()[0], cam=hostStream.getVideoTracks()[0];
+  $("#ls-mute").textContent=mic&&mic.enabled?t("liveMicOn"):t("liveMicOff");
+  $("#ls-cam").textContent=cam&&cam.enabled?t("liveCamOn"):t("liveCamOff");
+}
+function stopHostStream(){
+  if(hostStream){ hostStream.getTracks().forEach(tr=>tr.stop()); hostStream=null; }
+}
+$("#live-start-btn").addEventListener("click",openLiveSetup);
+$("#ls-cancel").addEventListener("click",()=>{
+  stopHostStream(); $("#live-setup-modal").classList.remove("open");
+});
+$("#ls-mute").addEventListener("click",()=>{
+  const mic=hostStream&&hostStream.getAudioTracks()[0];
+  if(mic){ mic.enabled=!mic.enabled; syncLiveSetupButtons(); }
+});
+$("#ls-cam").addEventListener("click",()=>{
+  const cam=hostStream&&hostStream.getVideoTracks()[0];
+  if(cam){ cam.enabled=!cam.enabled; syncLiveSetupButtons(); }
+});
+$("#ls-flip").addEventListener("click",async()=>{
+  hostFacing=hostFacing==="user"?"environment":"user";
+  const old=hostStream;
+  try{
+    hostStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:hostFacing},audio:true});
+    $("#ls-preview").srcObject=hostStream;
+    if(old) old.getTracks().forEach(tr=>tr.stop());
+    syncLiveSetupButtons();
+  }catch(e){ toast(t("liveDenied")); }
+});
+$("#ls-go").addEventListener("click",()=>{
+  hostTitle=$("#ls-name").value.trim()||t("liveTitlePh");
+  $("#live-setup-modal").classList.remove("open");
+  const cv=$("#live-canvas"); cv.hidden=true;
+  const vid=$("#live-video"); vid.hidden=false; vid.srcObject=hostStream; vid.muted=true;
+  hostChunks=[];
+  if(typeof MediaRecorder!=="undefined"&&hostStream){
+    try{
+      const mime=["video/webm;codecs=vp9,opus","video/webm","video/mp4"].find(m=>{
+        try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; }
+      });
+      hostRecorder=new MediaRecorder(hostStream,mime?{mimeType:mime}:undefined);
+      hostRecorder.ondataavailable=e=>{ if(e.data&&e.data.size) hostChunks.push(e.data); };
+      hostRecorder.start(1000);
+    }catch(e){ hostRecorder=null; }
+  }
+  startLiveUI(ME,hostTitle,false);
+});
+let replayBlob=null;
+$("#live-end-btn").addEventListener("click",()=>{
+  if(!liveState) return;
+  const wasWatching=liveState.watching;
+  const summary={duration:Math.round((Date.now()-liveState.startedAt)/1000),
+    peak:liveState.peak,hearts:liveState.hearts,comments:liveState.comments};
+  stopLiveTimers();
+  const finish=()=>{
+    liveState=null;
+    $("#live-screen").classList.remove("open");
+    const vid=$("#live-video"); vid.srcObject=null;
+    stopHostStream();
+    if(wasWatching) return;
+    $("#sum-title").textContent=t("liveSummary");
+    $("#sum-duration").textContent=fmtDuration(summary.duration);
+    $("#sum-peak").textContent=summary.peak;
+    $("#sum-hearts").textContent=summary.hearts;
+    $("#sum-comments").textContent=summary.comments;
+    $("#sum-duration-l").textContent=t("sumDuration");
+    $("#sum-peak-l").textContent=t("sumPeak");
+    $("#sum-hearts-l").textContent=t("sumHearts");
+    $("#sum-comments-l").textContent=t("sumComments");
+    $("#sum-save").textContent=t("sumSave");
+    $("#sum-save").disabled=!replayBlob;
+    $("#sum-discard").textContent=t("sumDiscard");
+    $("#live-summary-modal").classList.add("open");
+  };
+  if(hostRecorder&&hostRecorder.state==="recording"){
+    hostRecorder.onstop=()=>{
+      replayBlob=hostChunks.length?new Blob(hostChunks,{type:hostRecorder.mimeType||"video/webm"}):null;
+      hostRecorder=null; finish();
+    };
+    hostRecorder.stop();
+  }else{ replayBlob=null; finish(); }
+});
+$("#sum-discard").addEventListener("click",()=>{
+  replayBlob=null; $("#live-summary-modal").classList.remove("open");
+});
+$("#sum-save").addEventListener("click",async()=>{
+  if(!replayBlob) return;
+  const blobId="v"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
+  try{ await idbPut(blobId,replayBlob); }
+  catch(e){ toast(t("videoQuota")); return; }
+  state.posts.unshift({id:"u"+Date.now(),user:"me",hours:0,theme:"none",likes:0,
+    text:"🔴 "+hostTitle,scene:null,comments:[],
+    video:{blobId,duration:0,cover:null,views:0}});
+  save(); replayBlob=null;
+  $("#live-summary-modal").classList.remove("open");
+  renderAll(false); showView("home"); toast(t("replaySaved"));
+});
 
 /* ---------- Language / wiring ---------- */
 function applyLang(){
@@ -1500,6 +2218,12 @@ $("#composer-post").addEventListener("click",async()=>{
 });
 $("#tab-mine").addEventListener("click",()=>{ profileTab="mine"; renderProfile(); });
 $("#tab-saved").addEventListener("click",()=>{ profileTab="saved"; renderProfile(); });
+$("#tab-replies").addEventListener("click",()=>{ profileTab="replies"; renderProfile(); });
+$("#profile-share").addEventListener("click",async()=>{
+  const url=location.origin+location.pathname+"#profile";
+  try{ await navigator.clipboard.writeText(url); toast(t("profileShared")); }
+  catch(e){ toast(url); }
+});
 $("#edit-bio-btn").addEventListener("click",()=>{
   $("#name-input").value=ssoUser?(ssoUser.name||""):"";
   $("#avatar-input").value=""; $("#avatar-remove").checked=false;
@@ -1572,6 +2296,19 @@ document.addEventListener("chainlysso:change",e=>{ applySSOUser(e.detail||null);
 $("#profile-new-post").addEventListener("click",()=>{
   showView("home"); setTimeout(()=>$("#composer-text").focus(),350);
 });
+/* Mode gelap ala Threads */
+(function(){
+  const saved=localStorage.getItem("social-feed-theme");
+  if(saved==="dark") document.body.classList.add("dark");
+  const btn=$("#theme-toggle");
+  const sync=()=>{ btn.textContent=document.body.classList.contains("dark")?"☀️":"🌙"; };
+  sync();
+  btn.addEventListener("click",()=>{
+    document.body.classList.toggle("dark");
+    localStorage.setItem("social-feed-theme",document.body.classList.contains("dark")?"dark":"light");
+    sync();
+  });
+})();
 renderAll();
 </script>
 <!-- ChainlySSO SSO bersama: satu akun untuk semua aplikasi Chainly (localStorage same-origin zmsg.my.id).
