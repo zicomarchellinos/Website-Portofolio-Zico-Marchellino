@@ -443,6 +443,35 @@ input:focus,select:focus{outline-color:#B9E8CC;border-color:var(--grab)}
   .apps{grid-template-columns:repeat(4,1fr)}
   .promo-card{flex-basis:48%}
 }
+
+/* ---------- Perbaikan layout 2026-12-20 (grid aplikasi + header sticky) ----------
+   1) overflow-x:hidden di html/body membuat overflow-y jadi auto (scroll
+      container baru) sehingga position:sticky header tidak pernah menempel.
+      overflow-x:clip mencegah scroll horizontal tanpa scroll container,
+      jadi sticky bekerja lagi. Browser lama yang belum kenal clip akan
+      mengabaikan baris ini dan tetap memakai hidden di atas.
+   2) repeat(4,1fr) tidak bisa menyusut di bawah min-content kartu
+      (nama aplikasi + tombol "Hubungkan"), jadi grid terkunci ~414px dan
+      kolom ke-4 terpotong di layar 360/390px. minmax(0,1fr) + min-width:0
+      membuat kolom benar-benar fleksibel; teks membungkus, bukan terpotong. */
+html,body{overflow-x:clip}
+.apps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.app{min-width:0}
+.app .head,.app .head>div,.app .acts{min-width:0;max-width:100%}
+.app .nm{max-width:100%;overflow-wrap:anywhere}
+.app .pill{max-width:100%;white-space:normal;text-align:center}
+.app .acts .btn{min-width:0;max-width:100%;white-space:normal;text-align:center;
+  line-height:1.25;overflow-wrap:anywhere}
+main [id]{scroll-margin-top:80px}
+@media(max-width:760px){
+  .apps{gap:8px}
+  .app{padding:13px 4px 10px}
+  .app .nm{font-size:11px;letter-spacing:-.01em}
+  .app .acts .btn{padding:9px 2px;font-size:11.5px}
+}
+@media(max-width:380px){
+  .app .ico{width:44px;height:44px;border-radius:13px}
+}
 </style>
 </head>
 <body>
