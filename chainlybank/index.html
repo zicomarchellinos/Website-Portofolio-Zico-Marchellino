@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank: demo aplikasi bank digital bergaya myBCA biru dengan login ChainlySSO, KYC, Face ID, PIN transaksi, transfer, top up e-wallet (DANA/OVO/GoPay/ShopeePay/LinkAja), pulsa & paket data, QRIS scan kamera + terima QR, dan investasi crypto simulasi.">
+<meta name="description" content="ChainlyBank: demo aplikasi bank digital bergaya myBCA biru dengan login ChainlySSO, KYC, Face ID, PIN transaksi, transfer, top up e-wallet (DANA/OVO/GoPay/ShopeePay/LinkAja), pulsa & paket data, QRIS scan kamera + terima QR, investasi crypto simulasi, dan mode desktop responsif dengan sidebar.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -357,6 +357,116 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:22px 20px 10
 .hist-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
 .hist-chips::-webkit-scrollbar{display:none}
 .hist-chips .btn{flex:none}
+
+/* ===== Mode Desktop (responsif, sidebar) =====
+   body.cb-desktop aktif otomatis di lebar >=768px, atau dipaksa
+   lewat Pengaturan > Tampilan (Otomatis/Desktop/Mobile). */
+.desk-nav{display:none}
+.tx-head{display:none}
+body.cb-desktop{display:block;background:#EEF4FB}
+body.cb-desktop .phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none;background:#EEF4FB}
+body.cb-desktop .phone::before{display:none}
+body.cb-desktop .statusbar{display:none}
+body.cb-desktop .topbar{position:sticky;top:0;z-index:55}
+body.cb-desktop .topbar-in{padding:12px 28px;max-width:none}
+body.cb-desktop .chip span{display:block}
+body.cb-desktop .desk-search{display:block;width:340px;padding:10px 16px;border-radius:999px;background:#EEF4FB;border:1.5px solid transparent}
+body.cb-desktop .desk-search:focus{background:#fff;border-color:var(--blue3)}
+.desk-search{display:none}
+body.cb-desktop footer{padding:26px 20px 40px}
+body.cb-desktop .modal-bg{position:fixed;place-items:center;padding:24px}
+body.cb-desktop .modal{border-radius:24px;max-width:560px}
+body.cb-desktop .toast{position:fixed;bottom:36px}
+body.cb-desktop :focus-visible{outline:3px solid rgba(10,123,214,.55);outline-offset:2px}
+body.cb-desktop .svc-tile:hover .ic{background:var(--sky2)}
+body.cb-desktop .tx:hover{background:#F4F9FF}
+body.cb-desktop .coin-row:hover,body.cb-desktop .prod:hover,body.cb-desktop .svc-choice:hover{border-color:var(--blue3)}
+/* Login & KYC desktop */
+body.cb-desktop .wrap{max-width:1120px;padding:0 28px}
+body.cb-desktop .login-hero{border-radius:0 0 40px 40px;padding:64px 0 110px}
+body.cb-desktop .login-grid{grid-template-columns:430px 1fr;gap:26px;align-items:start}
+body.cb-desktop .feature-grid{grid-template-columns:1fr 1fr}
+body.cb-desktop .wiz{max-width:880px;background:#fff;border-radius:24px;box-shadow:var(--shadow);margin:34px auto 60px;padding:36px 42px 44px}
+body.cb-desktop .face-stage{max-width:420px}
+/* Sidebar + konten aplikasi */
+body.cb-desktop.cb-authed .demo-bar,body.cb-desktop.cb-authed .topbar,
+body.cb-desktop.cb-authed #app,body.cb-desktop.cb-authed footer{margin-left:248px}
+body.cb-desktop .desk-nav{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:248px;z-index:60;
+  background:linear-gradient(175deg,#0B1F4A 0%,#003E7E 55%,#005BAC 100%);color:#fff;padding:24px 16px 18px;overflow-y:auto;scrollbar-width:none}
+body.cb-desktop .desk-nav::-webkit-scrollbar{display:none}
+.desk-brand{display:flex;align-items:center;gap:11px;padding:2px 10px 20px;border-bottom:1px solid rgba(255,255,255,.16);margin-bottom:16px}
+.desk-brand .logo-mark{background:#fff;color:var(--blue)}
+.desk-brand b{font-size:1.18rem;letter-spacing:-.02em}
+.desk-brand small{display:block;font-size:.62rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.desk-nav nav{display:flex;flex-direction:column;gap:3px}
+.desk-nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 13px;border-radius:12px;
+  font-weight:600;font-size:.94rem;color:rgba(255,255,255,.82);transition:.15s}
+.desk-nav button .ic{width:24px;text-align:center;font-size:1.12rem;flex:none}
+.desk-nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+.desk-nav button.on{background:#fff;color:var(--blue2);box-shadow:0 8px 20px rgba(0,20,50,.28)}
+.desk-nav .desk-foot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.16)}
+.desk-nav .desk-foot button{color:rgba(255,255,255,.82)}
+.desk-acct{background:rgba(255,255,255,.12);border-radius:16px;padding:14px;margin-bottom:14px}
+.desk-acct small{opacity:.8;display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
+.desk-acct b{font-size:1.05rem;font-variant-numeric:tabular-nums}
+body.cb-desktop .bottom-nav{display:none}
+body.cb-desktop.cb-authed #chainlysso-chip{display:inline-block;margin:12px 0 0 282px}
+@media(max-width:1023px){body.cb-desktop.cb-authed #chainlysso-chip{margin-left:230px}}
+body.cb-desktop .app-shell{padding:30px 34px 54px;max-width:1280px;margin:0 auto;background:transparent}
+body.cb-desktop .pad{padding:0;max-width:880px;margin:0 auto}
+body.cb-desktop .app-shell[data-view="history"] .pad,
+body.cb-desktop .app-shell[data-view="crypto"] .pad,
+body.cb-desktop .app-shell[data-view="card"] .pad,
+body.cb-desktop .app-shell[data-view="profile"] .pad{max-width:1080px}
+body.cb-desktop .send-screen{border-radius:24px;box-shadow:var(--shadow);padding:30px 36px 40px;max-width:880px;margin:0 auto;min-height:0}
+/* Beranda multi-kolom */
+body.cb-desktop .hero-card{border-radius:26px;padding:30px 34px;box-shadow:var(--shadow)}
+body.cb-desktop .hero-bal{font-size:3rem}
+body.cb-desktop .hero-actions{max-width:520px}
+body.cb-desktop .section{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:24px 26px 18px;margin-top:20px}
+body.cb-desktop .svc-tiles{grid-template-columns:repeat(8,1fr);gap:14px 10px}
+body.cb-desktop .svc-tile{font-size:.8rem}
+body.cb-desktop .svc-tile .ic{width:60px;height:60px;border-radius:20px;font-size:1.6rem}
+body.cb-desktop .income-card{flex:1}
+body.cb-desktop .quick-send{flex-wrap:wrap;overflow:visible}
+@media(min-width:1024px){
+  body.cb-desktop .app-shell[data-view="home"]{display:grid;grid-template-columns:1.5fr 1fr;gap:22px;align-items:start}
+  body.cb-desktop .app-shell[data-view="home"] .hero-card{grid-column:1/-1}
+  body.cb-desktop .app-shell[data-view="home"] .section{margin-top:0}
+  body.cb-desktop .app-shell[data-view="home"] .section.svc-sec{grid-column:1/-1}
+  body.cb-desktop .coin-list{grid-template-columns:1fr 1fr}
+  body.cb-desktop .prod-grid{grid-template-columns:repeat(3,1fr)}
+  body.cb-desktop .svc-grid{grid-template-columns:repeat(5,1fr)}
+  body.cb-desktop #cryptoSpark{height:150px!important}
+}
+/* Form & layanan desktop */
+body.cb-desktop .choice-grid{grid-template-columns:repeat(4,1fr)}
+body.cb-desktop .amt-grid{grid-template-columns:repeat(5,1fr)}
+body.cb-desktop .scan-stage{max-width:580px;aspect-ratio:4/3.1;max-height:64dvh}
+body.cb-desktop .scan-modal{max-width:680px}
+body.cb-desktop .qr-box{width:260px;height:260px}
+body.cb-desktop .vcard{max-width:480px}
+body.cb-desktop .keypad button:hover{background:var(--sky)}
+body.cb-desktop .amt-keypad button:hover{background:#E8F2FC}
+/* Mutasi ala tabel */
+body.cb-desktop .tx-head{display:grid;grid-template-columns:52px 1fr 190px 22px;gap:13px;padding:0 2px 10px;
+  font-size:.74rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--line)}
+body.cb-desktop .tx-head span:nth-child(3){text-align:right}
+body.cb-desktop .tx{display:grid;grid-template-columns:52px 1fr 190px 22px;align-items:center;padding:15px 2px}
+body.cb-desktop .tx .val{margin-left:0}
+/* Tablet sempit / desktop dipaksa di layar kecil */
+@media(max-width:1023px){
+  body.cb-desktop.cb-authed .demo-bar,body.cb-desktop.cb-authed .topbar,
+  body.cb-desktop.cb-authed #app,body.cb-desktop.cb-authed footer{margin-left:208px}
+  body.cb-desktop .desk-nav{width:208px}
+  body.cb-desktop .app-shell{padding:24px 22px 48px}
+  body.cb-desktop .svc-tiles{grid-template-columns:repeat(4,1fr)}
+  body.cb-desktop .login-grid{grid-template-columns:1fr}
+}
+@media(max-width:767px){
+  body.cb-desktop{overflow-x:auto}
+  body.cb-desktop .phone{min-width:760px}
+}
 </style>
 </head>
 <body>
@@ -365,7 +475,7 @@ footer{color:var(--muted);font-size:.8rem;text-align:center;padding:22px 20px 10
 <div class="demo-bar" id="demoBar"></div>
 <header class="topbar"><div class="topbar-in">
   <a class="logo" href="./"><span class="logo-mark">C</span><span>Chainly<em style="font-style:normal;color:#9FD3FF">Bank</em><small>Bank Digital Chainly</small></span></a>
-  <div class="top-actions">
+  <div class="top-actions"><input class="desk-search" id="deskSearch" type="search" autocomplete="off">
     <div class="lang-toggle" role="group" aria-label="Language">
       <button id="langId" onclick="setLang('id')">ID</button><button id="langEn" onclick="setLang('en')">EN</button>
     </div>
@@ -476,7 +586,7 @@ id:{
  advanceSim:"Simulasikan tahap berikutnya",activateCard:"Aktifkan Kartu Fisik",
  cardActive:"Kartu fisik aktif ✓",
  profileT:"Profil & Rekening",kycStatus:"Status verifikasi",verified:"Terverifikasi ✓",
- settings:"Pengaturan",resetDemo:"Reset Demo ChainlyBank",resetOk:"Data demo direset.",
+ settings:"Pengaturan",layoutLbl:"Tampilan",layoutAuto:"Otomatis",layoutDesktop:"Mode Desktop",layoutMobile:"Mode Mobile",searchMenu:"Cari menu… (Transfer, QRIS, Crypto)",txCol:"Transaksi",amtCol:"Jumlah",balCol:"Saldo",resetDemo:"Reset Demo ChainlyBank",resetOk:"Data demo direset.",
  langLbl:"Bahasa",accountInfo:"Info Rekening",openDate:"Tanggal buka",
  required:"Lengkapi dulu kolom yang wajib diisi.",agreeErr:"Centang persetujuan dulu ya.",
  purpose1:"Tabungan",purpose1s:"Menyimpan dana & target keuangan",
@@ -615,7 +725,7 @@ en:{
  advanceSim:"Simulate next stage",activateCard:"Activate Physical Card",
  cardActive:"Physical card active ✓",
  profileT:"Profile & Account",kycStatus:"Verification status",verified:"Verified ✓",
- settings:"Settings",resetDemo:"Reset ChainlyBank Demo",resetOk:"Demo data reset.",
+ settings:"Settings",layoutLbl:"Layout",layoutAuto:"Auto",layoutDesktop:"Desktop Mode",layoutMobile:"Mobile Mode",searchMenu:"Search menu… (Transfer, QRIS, Crypto)",txCol:"Transaction",amtCol:"Amount",balCol:"Balance",resetDemo:"Reset ChainlyBank Demo",resetOk:"Demo data reset.",
  langLbl:"Language",accountInfo:"Account Info",openDate:"Opened on",
  required:"Please complete the required fields.",agreeErr:"Please tick the agreement first.",
  purpose1:"Savings",purpose1s:"Saving funds & financial goals",
@@ -1643,7 +1753,7 @@ function viewHome(id){
       '<button class="pill light" onclick="go(\'transfer\')">'+t("send")+'</button>'+
       '<button class="pill dots" onclick="moreMenu()" aria-label="more">•••</button>'+
     '</div></div>'+
-  '<div class="section"><div class="section-head"><h3>'+t("services")+'</h3><button onclick="moreMenu()">'+t("viewAll")+'</button></div>'+
+  '<div class="section svc-sec"><div class="section-head"><h3>'+t("services")+'</h3><button onclick="moreMenu()">'+t("viewAll")+'</button></div>'+
     '<div class="svc-tiles">'+
     [["transfer","🔁",t("transfer")],["ewallet","👛","E-Wallet"],["pulsa","📱",t("pulsaData")],["qris","▦","QRIS"],
      ["crypto","₿",t("cryptoShort")],["topup","➕",t("topup")],["pay","🧾",t("pay")],["history","🧾",t("history")]].map(function(x){
@@ -1960,7 +2070,7 @@ function viewHistory(){
   return '<div class="pad"><div class="back-row"><button onclick="go(\'home\')">←</button><h2>🧾 '+t("history")+'</h2></div>'+
   '<div class="hist-chips">'+chips.map(function(x){
     return '<button class="btn small '+(f===x[0]?"":"ghost")+'" onclick="S.histFilter=\''+x[0]+'\';save();render()">'+x[1]+'</button>';
-  }).join("")+'</div><div class="card">'+(list.length?list.map(txHtml).join(""):'<p class="muted">'+t("noTx")+'</p>')+'</div></div>';
+  }).join("")+'</div><div class="card"><div class="tx-head"><span></span><span>'+t("txCol")+'</span><span>'+t("amtCol")+' / '+t("balCol")+'</span><span></span></div>'+(list.length?list.map(txHtml).join(""):'<p class="muted">'+t("noTx")+'</p>')+'</div></div>';
 }
 function cardDesignStyle(design){
   var ct=S.account&&S.account.vcard?S.account.vcard.type:"";
@@ -2205,6 +2315,9 @@ function viewProfile(id){
   '<div class="card" style="margin-top:16px"><h3>'+t("settings")+'</h3>'+
   '<label>'+t("langLbl")+'</label><div style="display:flex;gap:8px"><button class="btn small '+(S.lang==="id"?"":"ghost")+'" onclick="setLang(\'id\')">Indonesia</button>'+
   '<button class="btn small '+(S.lang==="en"?"":"ghost")+'" onclick="setLang(\'en\')">English</button></div>'+
+  '<label>'+t("layoutLbl")+'</label><div style="display:flex;gap:8px;flex-wrap:wrap">'+
+  [["auto","layoutAuto"],["desktop","layoutDesktop"],["mobile","layoutMobile"]].map(function(m){
+    return '<button class="btn small '+(layoutMode()===m[0]?"":"ghost")+'" onclick="setLayout(\''+m[0]+'\')">'+t(m[1])+'</button>';}).join("")+'</div>'+
   '<div style="height:18px"></div><button class="btn ghost block" onclick="resetDemo()">↺ '+t("resetDemo")+'</button>'+
   '<div style="height:10px"></div><button class="btn block" style="background:var(--red)" onclick="logout()">'+t("logout")+'</button></div></div>';
 }
@@ -3026,8 +3139,57 @@ function startCryptoTicker(){
 function stopCryptoTicker(){if(CRYPTO_TIMER){clearInterval(CRYPTO_TIMER);CRYPTO_TIMER=0}}
 
 
+
+/* ---------- Mode Desktop / Mobile ---------- */
+function layoutMode(){var m=lsGet("chainlybank_layout","auto");return ["auto","desktop","mobile"].indexOf(m)>=0?m:"auto"}
+function isDesktop(){var m=layoutMode();return m==="desktop"||(m==="auto"&&window.innerWidth>=768)}
+function applyLayout(){
+  document.body.classList.toggle("cb-desktop",isDesktop());
+  var q=document.getElementById("deskSearch");
+  if(q)q.placeholder=t("searchMenu");
+}
+function setLayout(m){lsSet("chainlybank_layout",m);applyLayout();render()}
+var _layoutT=0;
+window.addEventListener("resize",function(){
+  clearTimeout(_layoutT);_layoutT=setTimeout(applyLayout,120);
+});
+function deskNavHtml(tab,id){
+  var items=[["home","🏠",t("home")],["transfer","🔁",t("transfer")],["ewallet","👛","E-Wallet"],
+    ["pulsa","📱",t("pulsaData")],["qris","▦","QRIS"],["crypto","₿",t("crypto")],
+    ["topup","➕",t("topup")],["pay","🧾",t("pay")],["history","🧾",t("history")],
+    ["kurs","💱",t("kurs")],["card","💳",t("card")],["profile","👤",t("profile")],["about","ℹ️",t("about")]];
+  var a=S.account;
+  return '<aside class="desk-nav" aria-label="ChainlyBank">'+
+    '<div class="desk-brand"><span class="logo-mark">C</span><span><b>ChainlyBank</b><small>Bank Digital Chainly</small></span></div>'+
+    (a?'<div class="desk-acct"><small>'+t("acctNo")+'</small><b class="mono">'+a.number+'</b>'+
+      '<small style="text-transform:none;letter-spacing:0;margin-top:3px">'+esc((id&&id.name)||a.holder)+'</small></div>':"")+
+    '<nav>'+items.map(function(x){
+      return '<button class="'+(tab===x[0]?"on":"")+'" data-nav="'+x[0]+'" onclick="go(\''+x[0]+'\')">'+
+        '<span class="ic">'+x[1]+'</span>'+esc(x[2])+'</button>';
+    }).join("")+'</nav>'+
+    '<div class="desk-foot">'+
+      '<button onclick="setLayout(\'mobile\')"><span class="ic">📱</span>'+t("layoutMobile")+'</button>'+
+      '<button onclick="logout()"><span class="ic">🚪</span>'+t("logout")+'</button>'+
+    '</div></aside>';
+}
+document.addEventListener("input",function(e){
+  if(e.target&&e.target.id==="deskSearch"){
+    var q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll(".desk-nav nav button").forEach(function(b){
+      b.style.display=!q||b.textContent.toLowerCase().indexOf(q)>=0?"":"none";
+    });
+  }
+});
+document.addEventListener("keydown",function(e){
+  if(e.target&&e.target.id==="deskSearch"&&e.key==="Enter"){
+    var first=document.querySelector('.desk-nav nav button:not([style*="none"])');
+    if(first)first.click();
+  }
+});
+
 /* ---------- Render ---------- */
 function render(){
+  applyLayout();
   enrichAllTxs();
   document.documentElement.lang=S.lang;
   document.getElementById("demoBar").innerHTML=t("demoBar");
@@ -3050,18 +3212,20 @@ function render(){
     history.replaceState(null,"",location.pathname);
     setTimeout(function(){toast("Akses ChainlySSO ditolak")},300);
   }
-  if(!id){renderLogin();return}
+  if(!id){document.body.classList.remove("cb-authed");renderLogin();return}
   if(!S.account||S.account.owner!==id.email){
     if(S.account&&S.account.owner&&S.account.owner!==id.email){
       /* akun milik identitas lain: mulai onboarding untuk identitas ini */
     }
-    startWizard(id);return;
+    document.body.classList.remove("cb-authed");startWizard(id);return;
   }
   claimInbox();registerOwnAccount();
   var views={home:viewHome,transfer:viewTransfer,topup:viewTopup,pay:viewPay,qris:viewQris,ewallet:viewEwallet,pulsa:viewPulsa,crypto:viewCrypto,
     history:viewHistory,card:viewCard,profile:viewProfile,kurs:viewKurs,about:viewAbout};
   var tab=S.tab||"home";
-  document.getElementById("app").innerHTML='<div class="app-shell">'+(views[tab]||viewHome)(id)+'</div>'+
+  document.body.classList.add("cb-authed");
+  document.getElementById("app").innerHTML=deskNavHtml(tab,id)+
+  '<div class="app-shell" data-view="'+tab+'">'+(views[tab]||viewHome)(id)+'</div>'+
   '<nav class="bottom-nav">'+TABS.map(function(x){
     var on=tab===x[0]||(x[0]==="home"&&["topup","pay","history","kurs","ewallet","pulsa","crypto"].indexOf(tab)>=0)||(x[0]==="profile"&&tab==="about");
     return '<button class="'+(on?"on":"")+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+tabLabel(x[0])+'</button>';
