@@ -152,6 +152,28 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--lin
 .check-grid label,.check-all{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin:0;cursor:pointer}
 .check-grid input,.check-all input{width:17px;height:17px;accent-color:var(--navy);flex:none}
 @media(max-width:600px){.check-grid{grid-template-columns:1fr 1fr}}
+.score-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.score-ring{width:104px;height:104px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:26px;font-weight:900;color:var(--navy)}
+.score-ring span{background:#fff;width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.check-list{list-style:none;margin:12px 0 0;padding:0}
+.check-list li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #e8edf5;font-size:14px;flex-wrap:wrap}
+.check-list li:last-child{border-bottom:0}
+.check-list .grow{flex:1;min-width:180px}
+.check-list .sub2{color:var(--muted);font-size:12.5px}
+.alert-banner{background:#FFF7E0;border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.alert-banner.bad{background:var(--bad-bg);border-color:#f0c6c3}
+.pw-wrap{position:relative}.pw-wrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  background:none;border:0;font-weight:800;color:var(--navy2);cursor:pointer;font-size:12.5px;padding:6px}
+.pw-wrap input{padding-right:74px}
+.modal-bg{position:fixed;inset:0;background:rgba(8,23,54,.62);z-index:30000;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-card{background:#fff;border-radius:20px;max-width:430px;width:100%;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.modal-card h3{margin:0 0 6px;color:var(--navy);font-size:19px}
+.sess-item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:9px}
+.sess-item .grow{flex:1;min-width:160px}.sess-item .nm{font-weight:800;color:var(--navy)}
+.sess-item .mt{font-size:12px;color:var(--muted)}
+.switch-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.switch-row .grow{flex:1;min-width:180px}
 .totp-flex{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
 #totpCanvas{border:1px solid var(--line);border-radius:12px;background:#fff}
 .big-code{font-size:32px;font-weight:900;letter-spacing:.18em;color:var(--navy);font-variant-numeric:tabular-nums}
@@ -460,12 +482,211 @@ function getSession(){return lsGet("chainlyid_session",null)}
 function getActivity(){var a=lsGet("chainlyid_activity",[]);return Array.isArray(a)?a:[]}
 function getRevoked(){var r=lsGet("chainlyid_revoked",[]);return Array.isArray(r)?r:[]}
 function getSecurity(){var s=lsGet("chainlyid_security",null)||{};
-  return {pinHash:s.pinHash||null,totpEnabled:!!s.totpEnabled,totpSecret:s.totpSecret||null,
-          backupCodeHashes:Array.isArray(s.backupCodeHashes)?s.backupCodeHashes:[]};}
+  return Object.assign({},s,{pinHash:s.pinHash||null,totpEnabled:!!s.totpEnabled,totpSecret:s.totpSecret||null,
+          backupCodeHashes:Array.isArray(s.backupCodeHashes)?s.backupCodeHashes:[]});}
 function getPasskeys(){var p=lsGet("chainlyid_passkeys",[]);return Array.isArray(p)?p:[]}
 function getProfile(){var p=lsGet("chainlyid_profile",null)||{};
   return {photoDataUrl:p.photoDataUrl||null,
     appliedApps:Array.isArray(p.appliedApps)?p.appliedApps:[],updatedAt:p.updatedAt||null};}
+
+
+/* ---------- Keamanan Ekstra (extra security suite) ---------- */
+function L(id,en){return lang==="en"?en:id}
+function getExtra(){
+  var s=lsGet("chainlyid_security",null)||{};
+  return {
+    settings:Object.assign({timeoutMin:10080,loginAlerts:true},s.settings||{}),
+    recoveryHashes:Array.isArray(s.recoveryHashes)?s.recoveryHashes:[],
+    recoveryGeneratedAt:s.recoveryGeneratedAt||null,
+    passwordHistory:Array.isArray(s.passwordHistory)?s.passwordHistory:[],
+    passwordChangedAt:s.passwordChangedAt||null,
+    pwScore:(s.pwScore==null?null:s.pwScore),
+    knownDevices:Array.isArray(s.knownDevices)?s.knownDevices:[],
+    alerts:Array.isArray(s.alerts)?s.alerts:[],
+    lockout:Object.assign({fails:0,level:0,lockedUntil:0},s.lockout||{}),
+    sessions:Array.isArray(s.sessions)?s.sessions:[],
+    revokedSids:Array.isArray(s.revokedSids)?s.revokedSids:[]
+  };
+}
+function saveExtra(patch){
+  var raw=lsGet("chainlyid_security",null)||{};
+  Object.keys(patch).forEach(function(k){raw[k]=patch[k]});
+  lsSet("chainlyid_security",raw);
+}
+function randId(prefix){
+  var b=new Uint8Array(9);crypto.getRandomValues(b);
+  return prefix+"_"+Array.from(b).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+}
+function deviceLabel(ua){
+  ua=String(ua||navigator.userAgent||"");
+  var os=/Android/i.test(ua)?"Android":/iPhone|iPad/i.test(ua)?"iOS":/Windows/i.test(ua)?"Windows":
+    /Macintosh|Mac OS/i.test(ua)?"macOS":/Linux/i.test(ua)?"Linux":L("Perangkat","Device");
+  var br=/Edg\//i.test(ua)?"Edge":/OPR\//i.test(ua)?"Opera":/Firefox\//i.test(ua)?"Firefox":
+    /Chrome\//i.test(ua)?"Chrome":/Safari\//i.test(ua)?"Safari":L("Browser","Browser");
+  var kind=/Mobile|Android|iPhone/i.test(ua)?L("HP","Phone"):L("Desktop","Desktop");
+  return br+" · "+os+" · "+kind;
+}
+function deviceFp(){
+  var raw=[navigator.userAgent,navigator.platform||"",screen.width+"x"+screen.height,
+    (Intl.DateTimeFormat().resolvedOptions().timeZone||""),navigator.language||""].join("|");
+  return djb2(raw);
+}
+var COMMON_PW=["password","password123","12345678","123456789","qwerty123","admin123","letmein123",
+  "iloveyou","football","indonesia","jakarta123","chainly123","demo1234","abc12345","11111111",
+  "sunshine","princess","welcome1","login123","passw0rd","rahasia123","bismillah","sayang123"];
+function pwEntropy(pw){
+  pw=String(pw||"");if(!pw)return 0;
+  var pool=0;
+  if(/[a-z]/.test(pw))pool+=26;if(/[A-Z]/.test(pw))pool+=26;
+  if(/\d/.test(pw))pool+=10;if(/[^A-Za-z0-9]/.test(pw))pool+=33;
+  var bits=pw.length*Math.log2(pool||1);
+  if(/(.)\1{2,}/.test(pw))bits-=10;
+  if(/(?:012|123|234|345|456|567|678|789|abc|bcd|cde|qwe|wer|asd)/i.test(pw))bits-=8;
+  if(/^(19|20)\d\d$/.test(pw.slice(-4)))bits-=4;
+  return Math.max(0,Math.round(bits));
+}
+function pwPolicy(pw,acc){
+  pw=String(pw||"");
+  var bits=pwEntropy(pw),errors=[];
+  var score=bits<28?1:bits<40?2:bits<60?3:bits<80?4:5;
+  if(pw.length<8){errors.push(L("minimal 8 karakter","at least 8 characters"));score=Math.min(score,1)}
+  if(COMMON_PW.indexOf(pw.toLowerCase())>=0){errors.push(L("termasuk kata sandi umum/bocor","is a common/breached-style password"));score=1}
+  if(acc){
+    var parts=[(acc.email||"").split("@")[0],(acc.name||"").split(" ")[0]].filter(function(x){return x&&x.length>=4});
+    if(parts.some(function(x){return pw.toLowerCase().indexOf(x.toLowerCase())>=0}))
+      errors.push(L("mengandung nama/email kamu","contains your name/email"));
+  }
+  if(bits<40&&pw.length>=8)errors.push(L("terlalu mudah ditebak (entropi "+bits+" bit)","too guessable ("+bits+" bits of entropy)"));
+  return {ok:errors.length===0,score:score,bits:bits,errors:errors};
+}
+function lockState(){
+  var lo=getExtra().lockout,now=Date.now();
+  return {fails:lo.fails||0,locked:lo.lockedUntil>now,
+    secondsLeft:Math.max(0,Math.ceil((lo.lockedUntil-now)/1000))};
+}
+function recordLoginFail(){
+  var ex=getExtra(),lo=ex.lockout;lo.fails=(lo.fails||0)+1;
+  if(lo.fails>=5){
+    var wait=Math.min(900,30*Math.pow(2,lo.level||0));
+    lo.lockedUntil=Date.now()+wait*1000;lo.level=(lo.level||0)+1;lo.fails=0;
+  }
+  saveExtra({lockout:lo});return lockState();
+}
+function resetLockout(){saveExtra({lockout:{fails:0,level:0,lockedUntil:0}})}
+var captchaA=0,captchaB=0;
+function newCaptcha(){captchaA=2+Math.floor(Math.random()*8);captchaB=2+Math.floor(Math.random()*8)}
+newCaptcha();
+function addAlert(type,detail){
+  var ex=getExtra();
+  ex.alerts.unshift({id:randId("al"),at:new Date().toISOString(),type:type,detail:detail,read:false});
+  saveExtra({alerts:ex.alerts.slice(0,30)});
+}
+function sessionIntegrity(email,sid,expiresAt,epoch){
+  return djb2([email,sid,expiresAt,epoch].join("|"));
+}
+function currentEpoch(){
+  var e=lsGet("chainlysso.epoch.v1",null);
+  if(!e){e=randId("ep");lsSet("chainlysso.epoch.v1",e)}
+  return e;
+}
+function writeSharedSession(acc,sid,via){
+  var ex=getExtra(),timeoutMs=(ex.settings.timeoutMin||10080)*60000,now=Date.now();
+  var expiresAt=now+timeoutMs,epoch=currentEpoch();
+  var sess={id:acc.email,sid:sid,epoch:epoch,email:acc.email,name:acc.name,
+    provider:via||"ChainlySSO",issuedAt:new Date(now).toISOString(),
+    loginAt:new Date(now).toISOString(),expiresAt:expiresAt,lastActivity:now,
+    integrity:sessionIntegrity(acc.email,sid,expiresAt,epoch)};
+  lsSet("chainlysso.session.v1",sess);
+  lsSet("chainlyid_session",{email:acc.email,name:acc.name,loginAt:sess.loginAt,
+    via:via||"ChainlySSO",sid:sid,epoch:epoch,expiresAt:expiresAt});
+  return sess;
+}
+function registerSessionRecord(sid,via){
+  var ex=getExtra(),fp=deviceFp(),now=new Date().toISOString();
+  var sessions=ex.sessions.filter(function(x){return x.sid!==sid});
+  sessions.unshift({sid:sid,device:deviceLabel(),fp:fp,via:via||"ChainlySSO",
+    createdAt:now,lastActive:now});
+  var known=ex.knownDevices.slice();
+  var seen=known.filter(function(d){return d.fp===fp})[0];
+  var isNewDevice=!seen&&known.length>0;
+  if(seen)seen.lastSeen=now;
+  else known.unshift({fp:fp,label:deviceLabel(),firstSeen:now,lastSeen:now});
+  saveExtra({sessions:sessions.slice(0,20),knownDevices:known.slice(0,20)});
+  return isNewDevice;
+}
+function logoutEverywhere(reason){
+  var s=getSession();
+  var ex=getExtra();
+  var revoked=ex.revokedSids.concat(ex.sessions.map(function(x){return x.sid}));
+  saveExtra({sessions:[],revokedSids:revoked.slice(-100)});
+  lsSet("chainlysso.epoch.v1",randId("ep"));
+  localStorage.removeItem("chainlysso.session.v1");
+  localStorage.removeItem("chainlyid_session");
+  lsSet("chainlysso.logout.v1",{at:Date.now(),from:"portal",reason:reason||"logout-all"});
+  if(s&&s.email)logActivity(PORTAL.name,PORTAL.path,s.email,"logout");
+  shownBackupCodes=null;shownRecoveryCodes=null;totpSetupSecret=null;pendingTotp=null;
+  render();
+}
+var shownRecoveryCodes=null;
+function genRecoveryCodes(){
+  var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",codes=[];
+  for(var i=0;i<10;i++){
+    var b=new Uint8Array(12);crypto.getRandomValues(b);
+    var raw=Array.from(b).map(function(x){return chars[x%chars.length]}).join("");
+    codes.push(raw.slice(0,4)+"-"+raw.slice(4,8)+"-"+raw.slice(8));
+  }
+  return codes;
+}
+function consumeRecoveryCode(code){
+  var normalized=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(normalized.length!==12)return Promise.resolve(false);
+  return sha256Hex(normalized).then(function(hash){
+    if(!hash)return false;
+    var ex=getExtra(),idx=ex.recoveryHashes.indexOf(hash);
+    if(idx<0)return false;
+    ex.recoveryHashes.splice(idx,1);
+    saveExtra({recoveryHashes:ex.recoveryHashes});
+    return true;
+  });
+}
+function requireStepUp(title,cb){
+  var acc=getAccount(),sec=getSecurity();
+  var old=$("stepUpModal");if(old)old.remove();
+  var wrap=document.createElement("div");
+  wrap.id="stepUpModal";wrap.className="modal-bg";wrap.setAttribute("role","dialog");
+  wrap.setAttribute("aria-modal","true");
+  wrap.innerHTML='<div class="modal-card"><h3>'+esc(L("Konfirmasi keamanan","Security confirmation"))+'</h3>'
+    +'<p class="desc">'+esc(title)+' — '+esc(L("masukkan kata sandi saat ini"+(sec.totpEnabled?" atau kode TOTP":"")+" untuk melanjutkan.",
+      "enter your current password"+(sec.totpEnabled?" or a TOTP code":"")+" to continue."))+'</p>'
+    +'<form id="stepUpForm"><label for="stepUpPw">'+esc(L("Kata sandi saat ini","Current password"))+'</label>'
+    +'<input id="stepUpPw" type="password" autocomplete="current-password">'
+    +(sec.totpEnabled?'<label for="stepUpTotp">'+esc(L("atau kode TOTP","or TOTP code"))+'</label>'
+      +'<input id="stepUpTotp" inputmode="numeric" autocomplete="one-time-code" placeholder="123456">':"")
+    +'<div class="msg" id="stepUpMsg" role="alert"></div>'
+    +'<div class="row-flex" style="margin-top:14px"><button type="button" class="btn ghost" id="stepUpCancel">'
+    +esc(L("Batal","Cancel"))+'</button><button type="submit" class="btn gold" id="stepUpOk">'
+    +esc(L("Verifikasi & lanjut","Verify & continue"))+'</button></div></form></div>';
+  document.body.appendChild(wrap);
+  setTimeout(function(){$("stepUpPw").focus()},30);
+  $("stepUpCancel").onclick=function(){wrap.remove()};
+  $("stepUpForm").addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var pw=$("stepUpPw").value,codeEl=$("stepUpTotp"),code=codeEl?codeEl.value.trim():"";
+    var done=function(ok){
+      if(ok){wrap.remove();cb()}
+      else showMsg("stepUpMsg",L("Verifikasi gagal. Coba lagi.","Verification failed. Try again."));
+    };
+    if(code&&sec.totpEnabled){verifyTotp(sec.totpSecret,code).then(done);return}
+    if(!pw)return showMsg("stepUpMsg",L("Isi kata sandi atau kode TOTP.","Enter your password or TOTP code."));
+    verifyPassword(acc,pw).then(done);
+  });
+}
+function downloadText(filename,text,type){
+  var blob=new Blob([text],{type:type||"text/plain"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+}
 
 function djb2(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
 function sha256Hex(str){
@@ -484,7 +705,8 @@ function hashPw(pw,algo){
 function seed(){
   if(getAccount())return Promise.resolve();
   return hashPw("chainly-demo").then(function(r){
-    if(!getAccount())lsSet("chainlyid_account",{name:"Pengguna Chainly",email:"chainly@chainly.id",
+    if(!getAccount())saveExtra({pwScore:2,passwordChangedAt:new Date().toISOString()});
+    lsSet("chainlyid_account",{name:"Pengguna Chainly",email:"chainly@chainly.id",
       passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()});
   });
 }
@@ -707,10 +929,15 @@ function renderAccount(){
     +'<label for="loginEmail">'+esc(t("email"))+'</label>'
     +'<input id="loginEmail" type="email" autocomplete="username" placeholder="nama@email.com" required>'
     +'<label for="loginPw">'+esc(t("password"))+'</label>'
-    +'<input id="loginPw" type="password" autocomplete="'+(reg?"new-password":"current-password")+'" placeholder="••••••••" required>'
+    +'<div class="pw-wrap"><input id="loginPw" type="password" autocomplete="'+(reg?"new-password":"current-password")+'" placeholder="••••••••" required>'
+    +'<button type="button" data-toggle-pw="loginPw">'+esc(L("Lihat","Show"))+'</button></div>'
+    +(!reg&&lockState().fails>=3?'<label for="captchaInput">'+esc(L("Verifikasi manusia (demo): berapa ","Human check (demo): what is "))+captchaA+" + "+captchaB+'?</label>'
+      +'<input id="captchaInput" inputmode="numeric" autocomplete="off" placeholder="?">':"")
+    +(!reg&&lockState().locked?'<div class="msg err" id="lockoutMsg">'+esc(L("Terlalu banyak percobaan gagal. Coba lagi dalam ","Too many failed attempts. Try again in "))+lockState().secondsLeft+esc(L(" detik."," seconds."))+'</div>':"")
     +'<div class="msg" id="authMsg" role="alert"></div>'
     +'<button class="btn gold block" type="submit" id="authSubmit">'+esc(reg?t("registerBtn"):t("loginBtn"))+'</button>'
     +'</form>'
+    +(!reg?'<button class="btn ghost block" type="button" id="recoveryLoginBtn">'+esc(L("Masuk dengan kode pemulihan","Sign in with a recovery code"))+'</button>':"")
     +'<button class="btn ghost block" type="button" id="passkeyLoginBtn"'+(passkeySupported()?"":" disabled")+'>'+esc(t("passkeyLogin"))+'</button>'
     +(passkeySupported()?"":'<p class="desc" style="margin-top:8px">'+esc(t("pkUnsupported"))+'</p>')
     +'<div class="demo-box">'+t("demoCred")+'</div>';
@@ -718,6 +945,23 @@ function renderAccount(){
   $("tabReg").onclick=function(){authMode="register";render()};
   $("authForm").addEventListener("submit",onAuthSubmit);
   $("passkeyLoginBtn").onclick=onPasskeyLogin;
+  bindPwToggles();
+  var recBtn=$("recoveryLoginBtn");
+  if(recBtn)recBtn.onclick=function(){
+    var email=($("loginEmail").value||"").trim().toLowerCase();
+    seed().then(function(){
+      var acc=getAccount();
+      if(!acc||acc.email!==email)return showMsg("authMsg",t("errNoAccount"));
+      var code=prompt(L("Masukkan satu kode pemulihan (sekali pakai):","Enter one recovery code (single use):"));
+      if(!code)return;
+      consumeRecoveryCode(code).then(function(ok){
+        if(!ok){recordLoginFail();logActivity(PORTAL.name,PORTAL.path,email,"login-failed");
+          render();showMsg("authMsg",L("Kode pemulihan salah atau sudah terpakai.","Recovery code is wrong or already used."));return}
+        logActivity(PORTAL.name,PORTAL.path,email,"recovery-used");
+        resetLockout();startSession(acc,"ChainlySSO Recovery");
+      });
+    });
+  };
 }
 function renderApps(){
   var s=getSession(),email=s&&s.email;
@@ -762,7 +1006,7 @@ function renderActivity(){
   log=log.slice(0,30);
   $("activityList").innerHTML=log.length?log.map(function(e){
     return '<li><span class="dot" aria-hidden="true"></span><div>'
-      +'<div class="what"><b>'+esc(e.email||"")+'</b> '+esc(t(ACT_KEYS[e.type]||"actVisit"))
+      +'<div class="what"><b>'+esc(e.email||"")+'</b> '+esc(e.type==="suspicious-login"?L("login perangkat baru (mencurigakan) di","new-device login (suspicious) to"):e.type==="security-change"?L("mengubah keamanan di","changed security in"):e.type==="recovery-used"?L("memakai kode pemulihan di","used a recovery code in"):t(ACT_KEYS[e.type]||"actVisit"))
       +' <b>'+esc(e.app||"")+'</b></div>'
       +'<div class="when" title="'+esc(e.at||"")+'">'+esc(relTime(e.at))+" · "+esc(fmtDate(e.at))
       +" · "+esc(e.type||"")+'</div></div></li>';
@@ -770,21 +1014,254 @@ function renderActivity(){
 }
 function renderSession(){
   var s=getSession(),card=$("sessionCard");
-  var head='<h2>'+esc(t("sessionH"))+'</h2><p class="desc">'+esc(t("sessionSub"))+'</p>';
+  var head='<h2>'+esc(L("Sesi Aktif","Active Sessions"))+'</h2><p class="desc">'
+    +esc(L("Sesi ChainlySSO yang tercatat di browser ini dan dikenali semua aplikasi. Cabut sesi yang tidak kamu kenali.",
+      "ChainlySSO sessions recorded in this browser and recognized by every app. Revoke any session you do not recognize."))+'</p>';
   if(!s||!s.email){card.innerHTML=head+'<p class="empty">'+esc(t("noSession"))+"</p>";return}
-  card.innerHTML=head+'<dl class="kv">'
-    +"<dt>"+esc(t("sessEmail"))+"</dt><dd>"+esc(s.email)+"</dd>"
-    +"<dt>"+esc(t("sessSince"))+"</dt><dd>"+esc(fmtDate(s.loginAt))+" ("+esc(relTime(s.loginAt))+")</dd>"
-    +"<dt>"+esc(t("sessVia"))+"</dt><dd>"+esc((s.via||"ChainlySSO").replace("Chainly"+"ID","ChainlySSO"))+"</dd>"
-    +"<dt>"+esc(t("sessDevice"))+"</dt><dd>"+esc(navigator.userAgent.slice(0,90))+"</dd></dl>"
-    +'<button type="button" class="btn danger sm" id="logoutBtn2">'+esc(t("logout"))+"</button>";
-  $("logoutBtn2").onclick=doLogout;
+  var ex=getExtra();
+  var rows=ex.sessions.slice();
+  if(s.sid&&!rows.some(function(x){return x.sid===s.sid}))
+    rows.unshift({sid:s.sid,device:deviceLabel(),via:s.via||"ChainlySSO",
+      createdAt:s.loginAt,lastActive:s.loginAt});
+  card.innerHTML=head
+    +(rows.length?rows.map(function(x){
+      var cur=x.sid===s.sid;
+      return '<div class="sess-item"><div class="grow"><div class="nm">'+esc(x.device||deviceLabel())
+        +(cur?' <span class="pill ok">'+esc(L("Sesi ini","This session"))+'</span>':"")+'</div>'
+        +'<div class="mt">'+esc(s.email)+' · '+esc(L("masuk ","signed in "))+esc(fmtDate(x.createdAt))
+        +' · '+esc(L("aktif terakhir ","last active "))+esc(fmtDate(x.lastActive))+" ("+esc(relTime(x.lastActive))+")"
+        +' · '+esc(String(x.via||"ChainlySSO").replace("Chainly"+"ID","ChainlySSO"))+'</div></div>'
+        +'<button type="button" class="btn danger sm" data-revoke-sid="'+esc(x.sid)+'">'
+        +esc(cur?L("Keluar","Sign out"):L("Cabut sesi","Revoke session"))+'</button></div>';
+    }).join(""):'<p class="empty">'+esc(L("Belum ada sesi tercatat.","No sessions recorded yet."))+'</p>')
+    +'<button type="button" class="btn danger sm" id="logoutAllBtn">'
+    +esc(L("Keluar dari semua perangkat","Sign out everywhere"))+'</button>'
+    +'<div class="msg" id="sessionMsg" role="alert"></div>';
+  Array.prototype.forEach.call(card.querySelectorAll("[data-revoke-sid]"),function(btn){
+    btn.onclick=function(){
+      var sid=btn.getAttribute("data-revoke-sid"),cur=getSession();
+      if(cur&&sid===cur.sid){doLogout();return}
+      var e2=getExtra();
+      saveExtra({sessions:e2.sessions.filter(function(x){return x.sid!==sid}),
+        revokedSids:e2.revokedSids.concat([sid]).slice(-100)});
+      logActivity(PORTAL.name,PORTAL.path,cur.email,"security-change");
+      render();showMsg("sessionMsg",L("Sesi dicabut. Client ChainlySSO akan mengeluarkan sesi itu di semua demo.",
+        "Session revoked. The ChainlySSO client will sign that session out across demos."),true);
+    };
+  });
+  $("logoutAllBtn").onclick=function(){
+    requireStepUp(L("Keluar dari semua perangkat","Signing out everywhere"),function(){
+      logoutEverywhere("logout-all");
+    });
+  };
+}
+
+/* ---------- Keamanan Ekstra: UI ---------- */
+function securityCheckup(acc){
+  var sec=getSecurity(),ex=getExtra(),pks=getPasskeys();
+  var pwAgeDays=ex.passwordChangedAt?Math.floor((Date.now()-Date.parse(ex.passwordChangedAt))/864e5):null;
+  var suspicious=getActivity().filter(function(e){return e&&e.email===acc.email&&
+    (e.type==="suspicious-login"||e.type==="login-failed")&&Date.now()-Date.parse(e.at)<7*864e5});
+  var items=[
+    {ok:(ex.pwScore||0)>=3&&pwAgeDays!==null&&pwAgeDays<=180,weight:20,target:"sec-password",
+     label:L("Kata sandi kuat & segar","Strong, fresh password"),
+     sub:(ex.pwScore==null?L("kekuatan belum tercatat","strength not recorded"):L("skor ","score ")+ex.pwScore+"/5")
+       +(pwAgeDays===null?"":" · "+L("diganti ","changed ")+pwAgeDays+L(" hari lalu"," days ago"))
+       +(acc.email==="chainly@chainly.id"?" · "+L("kata sandi demo publik, ganti untuk akunmu sendiri","public demo password, change it for your own account"):"")},
+    {ok:sec.totpEnabled,weight:20,target:"sec-totp",label:L("Verifikasi 2 langkah (TOTP)","Two-step verification (TOTP)"),
+     sub:sec.totpEnabled?L("aktif","on"):L("belum aktif","not on yet")},
+    {ok:pks.length>0,weight:15,target:"sec-passkey",label:"Passkey",
+     sub:pks.length?pks.length+L(" terdaftar"," registered"):L("belum ada","none yet")},
+    {ok:ex.recoveryHashes.length>=5,weight:15,target:"sec-recovery",label:L("Kode pemulihan","Recovery codes"),
+     sub:ex.recoveryHashes.length+L(" tersisa"," remaining")},
+    {ok:ex.sessions.length<=3,weight:10,target:"aktivitas",label:L("Sesi aktif terkendali","Active sessions under control"),
+     sub:ex.sessions.length+L(" sesi tercatat"," sessions recorded")},
+    {ok:suspicious.length===0,weight:10,target:"sec-history",label:L("Tanpa aktivitas mencurigakan (7 hari)","No suspicious activity (7 days)"),
+     sub:suspicious.length?suspicious.length+L(" kejadian perlu ditinjau"," events to review"):L("bersih","clean")},
+    {ok:!!ex.settings.loginAlerts,weight:5,target:"sec-settings",label:L("Peringatan login perangkat baru","New-device login alerts"),
+     sub:ex.settings.loginAlerts?L("aktif","on"):L("mati","off")},
+    {ok:(ex.settings.timeoutMin||10080)<=60,weight:5,target:"sec-settings",label:L("Timeout sesi singkat","Short session timeout"),
+     sub:(ex.settings.timeoutMin||10080)<=60?(ex.settings.timeoutMin+L(" menit"," minutes")):L("7 hari (longgar)","7 days (relaxed)")}
+  ];
+  var score=items.reduce(function(a,i){return a+(i.ok?i.weight:0)},0);
+  return {score:score,items:items};
+}
+function checkupHtml(acc){
+  var c=securityCheckup(acc);
+  var color=c.score>=80?"var(--ok)":c.score>=50?"#e8710a":"var(--bad)";
+  return '<div class="sub" id="sec-checkup"><h3>'+esc(L("Pemeriksaan Keamanan","Security Checkup"))+'</h3>'
+  +'<p class="desc">'+esc(L("Skor dari keadaan akun sebenarnya di browser ini. Perbaiki item yang belum hijau.",
+    "Score from this account's real state in this browser. Fix the items that are not green yet."))+'</p>'
+  +'<div class="score-wrap"><div class="score-ring" id="securityScoreRing" style="background:conic-gradient('+color+' '+c.score+'%,#e8edf5 0)">'
+  +'<span id="securityScore">'+c.score+'%</span></div>'
+  +'<div style="flex:1;min-width:240px"><b>'+esc(c.score>=80?L("Keamanan kuat","Strong security"):
+      c.score>=50?L("Cukup, masih bisa ditingkatkan","Fair, room to improve"):L("Perlu ditingkatkan","Needs improvement"))+'</b>'
+  +'<div class="desc" style="margin:4px 0 0">'+esc(L("Demo lokal: skor ini menilai pengaturan di browser ini, bukan server produksi.",
+      "Local demo: this score rates settings in this browser, not a production server."))+'</div></div></div>'
+  +'<ul class="check-list">'+c.items.map(function(i){
+      return '<li><span aria-hidden="true">'+(i.ok?"✅":"⚠️")+'</span><span class="grow"><b>'+esc(i.label)+'</b>'
+      +'<div class="sub2">'+esc(i.sub)+'</div></span>'
+      +(i.ok?'<span class="pill ok">'+esc(L("OK","OK"))+'</span>'
+        :'<button type="button" class="btn ghost sm" data-fix-target="'+esc(i.target)+'">'+esc(L("Perbaiki","Fix"))+'</button>')
+      +'</li>'}).join("")+'</ul></div>';
+}
+function alertsHtml(){
+  var ex=getExtra(),unread=ex.alerts.filter(function(a){return !a.read});
+  if(!unread.length)return "";
+  return '<div class="alert-banner bad" id="securityAlerts" role="alert"><b>'
+  +esc(L("Peringatan keamanan","Security alert"))+'</b><ul style="margin:8px 0;padding-left:18px">'
+  +unread.slice(0,5).map(function(a){return "<li>"+esc(a.detail)+" <span class=\"sub2\">("+esc(fmtDate(a.at))+")</span></li>"}).join("")
+  +'</ul><button type="button" class="btn ghost sm" id="alertsReadBtn">'+esc(L("Tandai sudah dibaca","Mark as read"))+'</button></div>';
+}
+function recoveryHtml(){
+  var ex=getExtra();
+  return '<div class="sub" id="sec-recovery"><h3>'+esc(L("Kode Pemulihan","Recovery Codes"))+'</h3>'
+  +'<p class="desc">'+esc(L("10 kode sekali pakai untuk masuk saat 2FA tidak tersedia. Hanya hash SHA-256 yang disimpan; kode ditampilkan sekali. Membuat kode baru membatalkan kode lama.",
+    "10 one-time codes to sign in when 2FA is unavailable. Only SHA-256 hashes are stored; codes are shown once. Generating new codes invalidates the old ones."))+'</p>'
+  +'<p><span class="pill '+(ex.recoveryHashes.length?"ok":"off")+'" id="recoveryRemaining">'
+  +ex.recoveryHashes.length+" "+esc(L("kode tersisa","codes remaining"))+'</span>'
+  +(ex.recoveryGeneratedAt?' <span class="desc">'+esc(L("dibuat ","generated "))+esc(fmtDate(ex.recoveryGeneratedAt))+"</span>":"")+'</p>'
+  +(shownRecoveryCodes?'<div class="codes" id="recoveryCodes">'+shownRecoveryCodes.map(function(c){
+      return "<span>"+esc(c)+"</span>"}).join("")+'</div>'
+    +'<div class="row-flex"><button type="button" class="btn ghost sm" id="recoveryCopyBtn">'+esc(L("Salin kode","Copy codes"))+'</button>'
+    +'<button type="button" class="btn ghost sm" id="recoveryDownloadBtn">'+esc(L("Unduh .txt","Download .txt"))+'</button></div>':"")
+  +'<button type="button" class="btn gold" id="recoveryGenBtn" style="margin-top:10px">'
+  +esc(ex.recoveryHashes.length?L("Buat ulang kode pemulihan","Regenerate recovery codes"):L("Buat kode pemulihan","Generate recovery codes"))+'</button>'
+  +'<div class="msg" id="recoveryMsg" role="alert"></div></div>';
+}
+function settingsHtml(acc){
+  var ex=getExtra(),cons=lsGet("chainlyid_consents",{})||{};
+  var connected=appStats(acc.email).filter(function(x){return x.connected});
+  return '<div class="sub" id="sec-settings"><h3>'+esc(L("Privasi & Pengaturan Keamanan","Privacy & Security Settings"))+'</h3>'
+  +'<div class="switch-row"><div class="grow"><b>'+esc(L("Timeout sesi","Session timeout"))+'</b>'
+  +'<div class="sub2" style="color:var(--muted);font-size:12.5px">'+esc(L("Sesi berakhir setelah tidak aktif selama ini, ditegakkan client ChainlySSO di semua demo.",
+    "Session ends after this much inactivity, enforced by the ChainlySSO client in every demo."))+'</div></div>'
+  +'<select id="timeoutSelect" style="width:auto">'
+  +[[15,L("15 menit","15 minutes")],[60,L("1 jam","1 hour")],[10080,L("7 hari","7 days")]].map(function(o){
+      return '<option value="'+o[0]+'"'+((ex.settings.timeoutMin||10080)===o[0]?" selected":"")+">"+esc(o[1])+"</option>"}).join("")
+  +'</select></div>'
+  +'<div class="switch-row"><div class="grow"><b>'+esc(L("Peringatan login perangkat baru","New-device login alerts"))+'</b>'
+  +'<div class="sub2" style="color:var(--muted);font-size:12.5px">'+esc(L("Banner di portal + catatan riwayat. Email peringatan disimulasikan di demo ini (tidak ada email sungguhan terkirim dari portal statis).",
+    "In-portal banner + history entry. Email alerts are simulated in this demo (no real email is sent from the static portal)."))+'</div></div>'
+  +'<label class="check-all"><input type="checkbox" id="loginAlertsToggle"'+(ex.settings.loginAlerts?" checked":"")+"> "
+  +esc(L("Aktif","On"))+'</label></div>'
+  +'<h3 style="margin-top:16px">'+esc(L("Izin aplikasi terhubung","Connected-app consent"))+'</h3>'
+  +(connected.length?connected.map(function(x){
+      return '<div class="sess-item"><div class="grow"><div class="nm">'+esc(x.app.name)+'</div>'
+      +'<div class="mt">'+esc(x.app.path)+' · '+esc(L("akses terakhir ","last access "))+(x.lastAccess?esc(fmtDate(x.lastAccess)):"—")+'</div></div>'
+      +'<button type="button" class="btn danger sm" data-consent-revoke="'+esc(x.app.path)+'" data-consent-name="'+esc(x.app.name)+'">'
+      +esc(L("Cabut izin","Revoke consent"))+'</button></div>'}).join("")
+    :'<p class="empty">'+esc(L("Belum ada aplikasi terhubung.","No connected apps yet."))+'</p>')
+  +'<div class="row-flex" style="margin-top:14px">'
+  +'<button type="button" class="btn ghost" id="exportDataBtn">'+esc(L("Ekspor data akun (JSON)","Export account data (JSON)"))+'</button>'
+  +'<button type="button" class="btn danger" id="deleteAccountBtn">'+esc(L("Hapus akun demo ini","Delete this demo account"))+'</button></div>'
+  +'<div class="msg" id="settingsMsg" role="alert"></div></div>';
+}
+function bindExtra(acc){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fix-target]"),function(btn){
+    btn.onclick=function(){
+      var el=$(btn.getAttribute("data-fix-target"));
+      if(el){el.scrollIntoView({behavior:"smooth",block:"start"});
+        var f=el.querySelector("input,button,select");if(f)setTimeout(function(){f.focus()},450);}
+    };
+  });
+  var readBtn=$("alertsReadBtn");
+  if(readBtn)readBtn.onclick=function(){
+    var ex=getExtra();ex.alerts.forEach(function(a){a.read=true});
+    saveExtra({alerts:ex.alerts});render();
+  };
+  var genBtn=$("recoveryGenBtn");
+  if(genBtn)genBtn.onclick=function(){
+    requireStepUp(L("Membuat kode pemulihan baru","Generating new recovery codes"),function(){
+      var codes=genRecoveryCodes();
+      Promise.all(codes.map(function(c){return sha256Hex(c.replace(/-/g,""))})).then(function(hashes){
+        saveExtra({recoveryHashes:hashes,recoveryGeneratedAt:new Date().toISOString()});
+        shownRecoveryCodes=codes;
+        logActivity(PORTAL.name,PORTAL.path,acc.email,"security-change");
+        render();showMsg("recoveryMsg",L("Kode pemulihan baru dibuat. Simpan sekarang, hanya ditampilkan sekali.",
+          "New recovery codes generated. Save them now, shown only once."),true);
+      });
+    });
+  };
+  var copyBtn=$("recoveryCopyBtn");
+  if(copyBtn)copyBtn.onclick=function(){
+    if(navigator.clipboard&&shownRecoveryCodes)
+      navigator.clipboard.writeText(shownRecoveryCodes.join("\n")).then(function(){
+        showMsg("recoveryMsg",L("Kode tersalin.","Codes copied."),true)});
+  };
+  var dlBtn=$("recoveryDownloadBtn");
+  if(dlBtn)dlBtn.onclick=function(){
+    if(shownRecoveryCodes)downloadText("chainlysso-recovery-codes.txt",
+      "ChainlySSO recovery codes for "+acc.email+"\n"+shownRecoveryCodes.join("\n")+"\n");
+  };
+  var timeoutSel=$("timeoutSelect");
+  if(timeoutSel)timeoutSel.onchange=function(){
+    var ex=getExtra();ex.settings.timeoutMin=+timeoutSel.value;
+    saveExtra({settings:ex.settings});
+    var sess=lsGet("chainlysso.session.v1",null),s=getSession();
+    if(sess&&s&&s.sid){ /* terapkan ke sesi berjalan dari sekarang */
+      var expiresAt=Date.now()+ex.settings.timeoutMin*60000;
+      sess.expiresAt=expiresAt;sess.lastActivity=Date.now();
+      sess.integrity=sessionIntegrity(sess.email,sess.sid,expiresAt,sess.epoch);
+      lsSet("chainlysso.session.v1",sess);s.expiresAt=expiresAt;lsSet("chainlyid_session",s);
+    }
+    render();showMsg("settingsMsg",L("Timeout sesi diperbarui dan berlaku di semua demo.",
+      "Session timeout updated and enforced across demos."),true);
+  };
+  var alertsToggle=$("loginAlertsToggle");
+  if(alertsToggle)alertsToggle.onchange=function(){
+    var ex=getExtra();ex.settings.loginAlerts=alertsToggle.checked;
+    saveExtra({settings:ex.settings});render();
+  };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-consent-revoke]"),function(btn){
+    btn.onclick=function(){
+      var path=btn.getAttribute("data-consent-revoke"),name=btn.getAttribute("data-consent-name");
+      var rev=getRevoked();if(rev.indexOf(path)<0)rev.push(path);
+      lsSet("chainlyid_revoked",rev);
+      var cons=lsGet("chainlyid_consents",{});if(cons&&typeof cons==="object"){
+        delete cons[path.replace(/\//g,"")];lsSet("chainlyid_consents",cons)}
+      logActivity(name,path,acc.email,"revoke");render();
+    };
+  });
+  var exportBtn=$("exportDataBtn");
+  if(exportBtn)exportBtn.onclick=function(){
+    requireStepUp(L("Mengekspor data akun","Exporting account data"),function(){
+      var ex=getExtra();
+      var data={exportedAt:new Date().toISOString(),account:{name:acc.name,email:acc.email,createdAt:acc.createdAt},
+        profile:getProfile(),securitySettings:ex.settings,
+        recoveryCodesRemaining:ex.recoveryHashes.length,
+        passkeys:getPasskeys().map(function(p){return{name:p.name,createdAt:p.createdAt,lastUsed:p.lastUsed}}),
+        sessions:ex.sessions,knownDevices:ex.knownDevices,alerts:ex.alerts,
+        connectedApps:appStats(acc.email).map(function(x){return{app:x.app.name,path:x.app.path,
+          connected:x.connected,lastAccess:x.lastAccess,visits:x.visitCount}}),
+        activity:getActivity().filter(function(e){return e&&e.email===acc.email})};
+      downloadText("chainlysso-account-export.json",JSON.stringify(data,null,2),"application/json");
+      showMsg("settingsMsg",L("Data diekspor (tanpa hash kata sandi/secret).",
+        "Data exported (without password hashes/secrets)."),true);
+    });
+  };
+  var delBtn=$("deleteAccountBtn");
+  if(delBtn)delBtn.onclick=function(){
+    var typed=prompt(L("Ketik HAPUS untuk menghapus akun demo lokal ini beserta sesi, profil, dan pengaturan keamanannya.",
+      "Type DELETE to delete this local demo account with its session, profile, and security settings."));
+    if(typed!=="HAPUS"&&typed!=="DELETE")return;
+    requireStepUp(L("Menghapus akun","Deleting the account"),function(){
+      ["chainlyid_account","chainlyid_session","chainlysso.session.v1","chainlyid_security",
+       "chainlyid_passkeys","chainlyid_profile","chainlysso.profile.v1","chainlyid_consents"]
+       .forEach(function(k){localStorage.removeItem(k)});
+      lsSet("chainlysso.epoch.v1",randId("ep"));
+      lsSet("chainlysso.logout.v1",{at:Date.now(),from:"portal",reason:"account-deleted"});
+      shownRecoveryCodes=null;render();
+      alert(L("Akun demo lokal terhapus. Memuat ulang halaman akan membuat ulang akun demo bawaan.",
+        "Local demo account deleted. Reloading the page recreates the built-in demo account."));
+    });
+  };
 }
 
 function historyRows(){
   var s=getSession(),email=s&&s.email;
   var rows=getActivity().filter(function(e){
-    return e&&(e.type==="login"||e.type==="login-failed"||e.type==="visit")&&
+    return e&&(e.type==="login"||e.type==="login-failed"||e.type==="visit"||e.type==="suspicious-login"||e.type==="recovery-used")&&
       (!email||e.email===email)&&(histFilter==="all"||e.app===histFilter);
   }).slice().reverse();
   return rows;
@@ -798,16 +1275,16 @@ function renderSecurity(){
   var sec=getSecurity(),pks=getPasskeys(),supported=passkeySupported();
   var uri=totpSetupSecret?("otpauth://totp/ChainlySSO:"+encodeURIComponent(acc.email)+
     "?secret="+totpSetupSecret+"&issuer=ChainlySSO&digits=6&period=30"):"";
-  card.innerHTML=
+  card.innerHTML=checkupHtml(acc)+alertsHtml()
   /* Profil + email */
-  '<div class="sub"><h3>'+esc(t("profileH"))+'</h3>'
+  +'<div class="sub"><h3>'+esc(t("profileH"))+'</h3>'
   +'<div class="row-flex"><div><label for="displayName">'+esc(t("displayName"))+'</label>'
   +'<input id="displayName" value="'+esc(acc.name||"")+'"></div>'
   +'<button type="button" class="btn ghost" id="nameBtn">'+esc(t("saveName"))+'</button></div>'
   +'<div class="msg" id="nameMsg"></div>'
   +photoEditorHtml(acc)+'</div>'
 
-  +'<div class="sub"><h3>'+esc(t("emailH"))+'</h3><p class="desc">'+esc(t("emailSub"))+'</p>'
+  +'<div class="sub" id="sec-email"><h3>'+esc(t("emailH"))+'</h3><p class="desc">'+esc(t("emailSub"))+'</p>'
   +'<form id="emailForm"><div class="row-flex">'
   +'<div><label for="newEmail">'+esc(t("newEmail"))+'</label><input id="newEmail" type="email" placeholder="nama@email.com" required></div>'
   +'<div><label for="emailPw">'+esc(t("confirmPw"))+'</label><input id="emailPw" type="password" autocomplete="current-password" required></div>'
@@ -815,10 +1292,11 @@ function renderSecurity(){
   +'<div class="msg" id="emailMsg" role="alert"></div></form></div>'
 
   /* Password */
-  +'<div class="sub"><h3>'+esc(t("pwH"))+'</h3><p class="desc">'+esc(t("pwSub"))+'</p>'
+  +'<div class="sub" id="sec-password"><h3>'+esc(t("pwH"))+'</h3><p class="desc">'+esc(t("pwSub"))+'</p>'
   +'<form id="pwForm"><div class="row-flex">'
   +'<div><label for="curPw">'+esc(t("curPw"))+'</label><input id="curPw" type="password" autocomplete="current-password" required></div>'
-  +'<div><label for="newPw">'+esc(t("newPw"))+'</label><input id="newPw" type="password" autocomplete="new-password" required>'
+  +'<div><label for="newPw">'+esc(t("newPw"))+'</label><div class="pw-wrap"><input id="newPw" type="password" autocomplete="new-password" required>'
+  +'<button type="button" data-toggle-pw="newPw">'+esc(L("Lihat","Show"))+'</button></div>'
   +'<div class="meter"><i id="pwStrengthBar"></i></div><div class="meter-label" id="pwStrengthLabel"></div></div>'
   +'<div><label for="confirmPw2">'+esc(t("confirmNewPw"))+'</label><input id="confirmPw2" type="password" autocomplete="new-password" required></div>'
   +'</div><button class="btn" type="submit" id="pwChangeBtn" style="margin-top:14px">'+esc(t("changePw"))+'</button>'
@@ -834,7 +1312,7 @@ function renderSecurity(){
   +'<div class="msg" id="pinMsg"></div></form></div>'
 
   /* TOTP */
-  +'<div class="sub"><h3>'+esc(t("totpH"))+'</h3><p class="desc">'+esc(t("totpSub"))+'</p>'
+  +'<div class="sub" id="sec-totp"><h3>'+esc(t("totpH"))+'</h3><p class="desc">'+esc(t("totpSub"))+'</p>'
   +'<p id="totpStatus"><span class="pill '+(sec.totpEnabled?"ok":"off")+'">'
   +esc(sec.totpEnabled?t("totpOn"):t("totpOff"))+'</span></p>'
   +(shownBackupCodes?'<h3 style="margin-top:14px">'+esc(t("backupH"))+'</h3><p class="desc">'+esc(t("backupSub"))+'</p>'
@@ -865,7 +1343,7 @@ function renderSecurity(){
   +'<div class="msg" id="totpDoneMsg"></div></div>'
 
   /* Passkeys */
-  +'<div class="sub"><h3>'+esc(t("pkH"))+'</h3><p class="desc">'+esc(t("pkSub"))+'</p>'
+  +'<div class="sub" id="sec-passkey"><h3>'+esc(t("pkH"))+'</h3><p class="desc">'+esc(t("pkSub"))+'</p>'
   +'<p class="desc" id="passkeyStatus">'+esc(supported?t("pkSupported"):t("pkUnsupported"))+"</p>"
   +'<div id="passkeyList">'
   +(pks.length?pks.map(function(p,i){
@@ -880,10 +1358,11 @@ function renderSecurity(){
   +'<div class="msg" id="passkeyMsg" role="alert"></div></div>'
 
 
+  +recoveryHtml()+settingsHtml(acc)
   /* Riwayat login */
-  +'<div class="sub">'+historyHtml()+"</div>";
+  +'<div class="sub" id="sec-history">'+historyHtml()+"</div>";
 
-  bindSecurity(acc);bindHistory();
+  bindSecurity(acc);bindExtra(acc);bindHistory();
   if(totpSetupSecret&&!sec.totpEnabled){
     var cv=$("totpCanvas");if(cv)drawQrStyle(cv,totpSetupSecret);
     tickTotp();
@@ -1047,11 +1526,20 @@ function bindPhotoEditor(acc){
     render();showMsg("photoMsg",t("photoRemoved"),true);
   };
 }
+function bindPwToggles(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-toggle-pw]"),function(btn){
+    btn.onclick=function(){
+      var input=$(btn.getAttribute("data-toggle-pw"));if(!input)return;
+      var show=input.type==="password";input.type=show?"text":"password";
+      btn.textContent=show?L("Sembunyi","Hide"):L("Lihat","Show");
+    };
+  });
+}
 function verifyPassword(acc,pw){
   return hashPw(pw,acc.hashAlgo).then(function(r){return r.hash===acc.passwordHash});
 }
 function bindSecurity(acc){
-  bindPhotoEditor(acc);
+  bindPhotoEditor(acc);bindPwToggles();
   $("nameBtn").onclick=function(){
     var name=$("displayName").value.trim();
     if(!name)return showMsg("nameMsg",t("errName"));
@@ -1077,28 +1565,38 @@ function bindSecurity(acc){
   });
   var newPwEl=$("newPw");
   newPwEl.addEventListener("input",function(){
-    var pw=newPwEl.value,score=0;
-    if(pw.length>=6)score++;if(pw.length>=10)score++;
-    if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))score++;
-    if(/\d/.test(pw))score++;if(/[^A-Za-z0-9]/.test(pw))score++;
-    var pct=[0,20,40,60,80,100][score];
-    var label=[t("weak"),t("weak"),t("fair"),t("good"),t("strong"),t("strong")][score];
-    var color=score<=1?"var(--bad)":score===2?"#e8710a":score===3?"var(--gold)":"var(--ok)";
+    var pol=pwPolicy(newPwEl.value,getAccount());
+    var pct=[0,20,40,60,80,100][pol.score];
+    var label=[t("weak"),t("weak"),t("fair"),t("good"),t("strong"),t("strong")][pol.score];
+    var color=pol.score<=1?"var(--bad)":pol.score===2?"#e8710a":pol.score===3?"var(--gold)":"var(--ok)";
     var bar=$("pwStrengthBar");bar.style.width=pct+"%";bar.style.background=color;
-    $("pwStrengthLabel").textContent=pw?t("strength")+": "+label+" ("+score+"/5)":"";
+    $("pwStrengthLabel").textContent=newPwEl.value?t("strength")+": "+label+" ("+pol.score+"/5 · "+pol.bits+" bit)"
+      +(pol.errors.length?" — "+pol.errors.join(", "):""):"";
   });
   $("pwForm").addEventListener("submit",function(ev){
     ev.preventDefault();
     var cur=$("curPw").value,next=$("newPw").value,conf=$("confirmPw2").value;
-    if(next.length<6)return showMsg("pwMsg",t("errPwShort"));
+    var a=getAccount(),pol=pwPolicy(next,a);
+    if(!pol.ok)return showMsg("pwMsg",L("Kata sandi baru ditolak: ","New password rejected: ")+pol.errors.join(", ")+".");
     if(next!==conf)return showMsg("pwMsg",t("pwMismatch"));
-    var a=getAccount();
     verifyPassword(a,cur).then(function(ok){
       if(!ok)return showMsg("pwMsg",t("errWrongPw"));
-      return hashPw(next).then(function(r){
-        a.passwordHash=r.hash;a.hashAlgo=r.algo;lsSet("chainlyid_account",a);
-        logActivity(PORTAL.name,PORTAL.path,a.email,"password-change");
-        render();showMsg("pwMsg",t("pwChanged"),true);
+      var ex=getExtra();
+      var history=[a.passwordHash].concat(ex.passwordHistory||[]);
+      return Promise.all(history.map(function(h){
+        return hashPw(next,a.hashAlgo).then(function(r){return r.hash===h});
+      })).then(function(matches){
+        if(matches.some(Boolean))
+          return showMsg("pwMsg",L("Kata sandi baru tidak boleh sama dengan kata sandi sekarang/sebelumnya.",
+            "New password must differ from your current and previous passwords."));
+        return hashPw(next).then(function(r){
+          ex.passwordHistory=[a.passwordHash].concat(ex.passwordHistory||[]).slice(0,5);
+          ex.passwordChangedAt=new Date().toISOString();ex.pwScore=pol.score;
+          saveExtra({passwordHistory:ex.passwordHistory,passwordChangedAt:ex.passwordChangedAt,pwScore:ex.pwScore});
+          a.passwordHash=r.hash;a.hashAlgo=r.algo;lsSet("chainlyid_account",a);
+          logActivity(PORTAL.name,PORTAL.path,a.email,"password-change");
+          render();showMsg("pwMsg",t("pwChanged"),true);
+        });
       });
     });
   });
@@ -1172,29 +1670,57 @@ function bindSecurity(acc){
 
 /* ---------- Auth ---------- */
 function startSession(acc,via){
-  lsSet("chainlyid_session",{email:acc.email,name:acc.name,
-    loginAt:new Date().toISOString(),via:via||"ChainlySSO"});
+  var sid=randId("ses");
+  writeSharedSession(acc,sid,via);
+  var isNewDevice=registerSessionRecord(sid,via);
   logActivity(PORTAL.name,PORTAL.path,acc.email,"login");
+  if(isNewDevice){
+    logActivity(PORTAL.name,PORTAL.path,acc.email,"suspicious-login");
+    if(getExtra().settings.loginAlerts)
+      addAlert("new-device",L("Login dari perangkat baru: ","Login from a new device: ")+deviceLabel()
+        +" · "+fmtDate(new Date().toISOString())
+        +L(". Email peringatan disimulasikan (demo statis, tidak terkirim).",
+           ". Email alert simulated (static demo, not sent)."));
+  }
   recordPortalVisit();
   pendingTotp=null;authMode="login";render();
 }
 function doLogout(){
   var s=getSession();
   if(s&&s.email)logActivity(PORTAL.name,PORTAL.path,s.email,"logout");
+  if(s&&s.sid){
+    var ex=getExtra();
+    saveExtra({sessions:ex.sessions.filter(function(x){return x.sid!==s.sid})});
+  }
   localStorage.removeItem("chainlyid_session");
-  shownBackupCodes=null;totpSetupSecret=null;render();
+  localStorage.removeItem("chainlysso.session.v1");
+  lsSet("chainlysso.logout.v1",{at:Date.now(),from:"portal"});
+  shownBackupCodes=null;shownRecoveryCodes=null;totpSetupSecret=null;render();
 }
 function onAuthSubmit(ev){
   ev.preventDefault();
   var email=$("loginEmail").value.trim().toLowerCase(),pw=$("loginPw").value;
   var nameEl=$("regName"),name=nameEl?nameEl.value.trim():"";
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return showMsg("authMsg",t("errEmail"));
-  if(pw.length<6)return showMsg("authMsg",t("errPwShort"));
+  if(authMode!=="register"){
+    var lock=lockState();
+    if(lock.locked)return showMsg("authMsg",L("Akun terkunci sementara. Coba lagi dalam ","Account temporarily locked. Try again in ")+lock.secondsLeft+L(" detik."," seconds."));
+    if(lock.fails>=3){
+      var capEl=$("captchaInput");
+      if(!capEl||+capEl.value!==captchaA+captchaB){
+        newCaptcha();render();
+        return showMsg("authMsg",L("Verifikasi manusia salah. Coba soal baru.","Human check failed. Try the new question."));
+      }
+    }
+  }
   seed().then(function(){
     var acc=getAccount();
     if(authMode==="register"){
       if(!name)return showMsg("authMsg",t("errName"));
       if(acc&&acc.email===email)return showMsg("authMsg",t("errDup"));
+      var pol=pwPolicy(pw,{email:email,name:name});
+      if(!pol.ok)return showMsg("authMsg",L("Kata sandi ditolak: ","Password rejected: ")+pol.errors.join(", ")+".");
+      saveExtra({pwScore:pol.score,passwordChangedAt:new Date().toISOString(),passwordHistory:[]});
       return hashPw(pw).then(function(r){
         var na={name:name,email:email,passwordHash:r.hash,hashAlgo:r.algo,
           createdAt:new Date().toISOString()};
@@ -1202,14 +1728,19 @@ function onAuthSubmit(ev){
       });
     }
     if(!acc||acc.email!==email){
-      logActivity(PORTAL.name,PORTAL.path,email,"login-failed");renderActivity();
+      recordLoginFail();newCaptcha();
+      logActivity(PORTAL.name,PORTAL.path,email,"login-failed");render();
       return showMsg("authMsg",t("errNoAccount"));
     }
     return verifyPassword(acc,pw).then(function(ok){
       if(!ok){
-        logActivity(PORTAL.name,PORTAL.path,email,"login-failed");renderActivity();
-        return showMsg("authMsg",t("errWrongPw"));
+        var st=recordLoginFail();newCaptcha();
+        logActivity(PORTAL.name,PORTAL.path,email,"login-failed");render();
+        return showMsg("authMsg",st.locked
+          ?L("Terlalu banyak percobaan gagal. Terkunci ","Too many failed attempts. Locked for ")+st.secondsLeft+L(" detik."," seconds.")
+          :t("errWrongPw"));
       }
+      resetLockout();
       var sec=getSecurity();
       if(sec.totpEnabled&&sec.totpSecret){pendingTotp=acc;render();return}
       startSession(acc);
@@ -1221,16 +1752,24 @@ function onTotpStep(ev){
   var code=$("loginTotpCode").value.trim(),sec=getSecurity(),acc=pendingTotp;
   if(!acc){pendingTotp=null;render();return}
   verifyTotp(sec.totpSecret,code).then(function(ok){
-    if(ok)return startSession(acc);
-    var normalized=code.toUpperCase().replace(/[^A-Z0-9]/g,"");
-    return sha256Hex(normalized).then(function(hash){
-      var idx=hash?sec.backupCodeHashes.indexOf(hash):-1;
-      if(idx>=0){
-        sec.backupCodeHashes.splice(idx,1);lsSet("chainlyid_security",sec);
-        return startSession(acc);
+    if(ok){resetLockout();return startSession(acc)}
+    return consumeRecoveryCode(code).then(function(recOk){
+      if(recOk){
+        logActivity(PORTAL.name,PORTAL.path,acc.email,"recovery-used");
+        resetLockout();return startSession(acc,"ChainlySSO Recovery");
       }
-      logActivity(PORTAL.name,PORTAL.path,acc.email,"login-failed");renderActivity();
-      showMsg("totpStepMsg",t("totpStepBad"));
+      var normalized=code.toUpperCase().replace(/[^A-Z0-9]/g,"");
+      return sha256Hex(normalized).then(function(hash){
+        var idx=hash?sec.backupCodeHashes.indexOf(hash):-1;
+        if(idx>=0){
+          sec.backupCodeHashes.splice(idx,1);lsSet("chainlyid_security",sec);
+          logActivity(PORTAL.name,PORTAL.path,acc.email,"recovery-used");
+          resetLockout();return startSession(acc,"ChainlySSO Recovery");
+        }
+        recordLoginFail();
+        logActivity(PORTAL.name,PORTAL.path,acc.email,"login-failed");renderActivity();
+        showMsg("totpStepMsg",t("totpStepBad"));
+      });
     });
   });
 }
@@ -1685,9 +2224,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  }
  var b=document.getElementById("cssoLogoutAll");
  if(b)b.onclick=function(){
-   if(window.ChainlySSO)ChainlySSO.logoutAll();
-   else{localStorage.removeItem("chainlysso.session.v1");localStorage.removeItem("chainlyid_session");}
-   setTimeout(function(){location.reload()},300);
+   var sess=null;try{sess=JSON.parse(localStorage.getItem("chainlyid_session")||"null")}catch(e){}
+   if(sess&&sess.email&&typeof requireStepUp==="function"&&typeof logoutEverywhere==="function"){
+     requireStepUp("Keluar dari semua aplikasi / Signing out of every app",function(){logoutEverywhere("logout-all")});
+   }else if(window.ChainlySSO){ChainlySSO.logoutAll();setTimeout(function(){location.reload()},300);}
  };
  window.addEventListener("storage",renderAccess);
  document.addEventListener("chainlysso:change",renderAccess);
