@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChainlyPay — Dompet digital ekosistem Chainly</title>
+<meta name="description" content="ChainlyPay: saldo, isi dari ChainlyBank, transfer sesama ChainlyPay, QRIS, pulsa, bayar marketplace, dashboard grafik. Satu akun ChainlySSO.">
+<link rel="icon" href="icon.svg"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#F3EFFF;color:#1E1145}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(120deg,#3B1470,#6D28D9);color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:900;font-size:1.25rem}.logo span{color:#CDB4FF}.hbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 110px}
+.hero{background:linear-gradient(130deg,#6D28D9,#2563EB);color:#fff;border-radius:24px;padding:24px;margin-bottom:16px}
+.hero .bal{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:900;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:#fff;border-radius:18px;padding:18px 10px;text-align:center;font-weight:800;cursor:pointer;border:0;box-shadow:0 8px 24px rgba(59,20,112,.08);color:#1E1145}
+.tile span{display:block;font-size:1.7rem;margin-bottom:8px}
+.panel{background:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(59,20,112,.08);margin-bottom:14px}
+.btn{background:#6D28D9;color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.45}
+.btn.ghost{background:#EDE9FE;color:#3B1470}.btn.block{width:100%}.btn.blue{background:#0B6BFF}
+input,select{width:100%;padding:11px 12px;border:1px solid #D8CCFF;border-radius:12px;font:inherit;margin:4px 0 12px;background:#fff}
+label{font-weight:700;font-size:.9rem}table{width:100%;border-collapse:collapse}td{padding:9px 6px;border-bottom:1px solid #EEE9FF}
+.muted{color:#6B6390}.small{font-size:.85rem}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:800;background:#EDE9FE;color:#3B1470}.badge.ok{background:#DFF7E8;color:#067647}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E4DBFF;display:flex;z-index:30}
+nav.bottom button{flex:1;background:none;border:0;padding:10px 2px;font-weight:700;color:#6B6390;cursor:pointer}nav.bottom button.on{color:#6D28D9}nav.bottom span{display:block;font-size:1.25rem}
+.modal-bg{position:fixed;inset:0;background:rgba(20,8,50,.55);z-index:50;display:grid;place-items:end center;padding:12px}.modal{background:#fff;border-radius:20px;padding:20px;width:min(540px,100%);max-height:92vh;overflow:auto}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pinpad button{padding:16px;font-size:1.2rem;font-weight:800;border-radius:14px;border:1px solid #E4DBFF;background:#FAF8FF;cursor:pointer}
+.pindots{text-align:center;font-size:1.8rem;letter-spacing:10px;margin:10px 0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#3B1470;color:#fff;padding:12px 18px;border-radius:999px;z-index:80;font-weight:700;max-width:92vw;text-align:center}
+.dest{border:1.5px solid #B7F0CE;background:#F2FFF7;border-radius:14px;padding:12px;margin-bottom:12px}
+.err{border:1.5px solid #FFC9C9;background:#FFF5F5;border-radius:14px;padding:12px;margin-bottom:12px;color:#B42318;font-weight:700}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.kpi .panel b{font-size:1.25rem;color:#6D28D9}
+</style></head><body>
+<header><div class="logo">Chainly<span>Pay</span></div><span style="flex:1"></span>
+<button class="hbtn" onclick="setLang('id')">ID</button><button class="hbtn" onclick="setLang('en')">EN</button><span id="ssoSlot"></span></header>
+<main class="wrap" id="app"></main><nav class="bottom" id="bnav"></nav><div id="overlay"></div>
+<script>
+"use strict";
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+var S=lsGet("chainlypay_state_v1",null)||{lang:"id",view:"home",balance:250000,txs:[
+ {id:"CPseed1",at:new Date(Date.now()-864e5*2).toISOString(),icon:"🏦",title:"Isi saldo dari ChainlyBank",amount:300000,balance:300000,kind:"topup"},
+ {id:"CPseed2",at:new Date(Date.now()-864e5).toISOString(),icon:"📱",title:"Pulsa 0812••••7890",amount:-50000,balance:250000,kind:"pulsa"}],
+ accountId:"081234567890",showBal:true};
+function save(){lsSet("chainlypay_state_v1",S);registerDir()}
+function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function LT(id,en){return S.lang==="en"?en:id}
+function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);return s&&s.email?s:null}
+function myName(){var id=identity();return (id&&(id.name||id.email))||"Pengguna ChainlyPay"}
+var FRIENDS=[{id:"081298765432",name:"Budi Santoso"},{id:"085711223344",name:"Citra Lestari"},{id:"082155667788",name:"Anna Danielle"}];
+function directory(){var d=lsGet("chainlypay_directory_v1",{});FRIENDS.forEach(function(f){if(!d[f.id])d[f.id]={name:f.name,balance:150000}});return d}
+function registerDir(){var d=directory();d[S.accountId]={name:myName(),balance:S.balance,email:(identity()||{}).email||""};lsSet("chainlypay_directory_v1",d)}
+function lookupPay(id){id=String(id||"").replace(/\D/g,"");if(id.startsWith("62"))id="0"+id.slice(2);
+ var d=directory();return d[id]?Object.assign({id:id},d[id]):null}
+function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
+function setLang(l){S.lang=l;save();render()}
+function go(v){S.view=v;save();render();window.scrollTo(0,0)}
+function pushTx(icon,title,amount,kind){S.balance+=amount;
+ var tx={id:"CP"+Date.now()+Math.floor(Math.random()*900),at:new Date().toISOString(),icon:icon,title:title,amount:amount,balance:S.balance,kind:kind||"pay"};
+ S.txs.unshift(tx);save();return tx}
+function hashStr(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16)}
+function payTopic(id){return "chainlypay/v1/"+hashStr(id+"chainly-pay-salt-v1")}
+var MQTT={ws:null,subs:{},id:1};
+function mqttPkt(type,body){var len=body.length,enc=[];do{var b=len%128;len=Math.floor(len/128);if(len>0)b|=128;enc.push(b)}while(len>0);return new Uint8Array([type].concat(enc,body))}
+function mqttStr(s){var e=new TextEncoder().encode(s);return[e.length>>8,e.length&255].concat(Array.from(e))}
+function mqttConnect(cb){if(MQTT.ws&&MQTT.ws.readyState===1){cb&&cb();return}
+ try{var ws=new WebSocket("wss://broker.hivemq.com:8884/mqtt","mqtt");MQTT.ws=ws;
+ ws.onopen=function(){var cid="cp-"+Math.random().toString(36).slice(2,10);
+  var body=[0,4,77,81,84,84,4,2,0,60];var e=new TextEncoder().encode(cid);body.push(e.length>>8,e.length&255);e.forEach(function(b){body.push(b)});
+  ws.send(mqttPkt(0x10,body));setTimeout(function(){Object.keys(MQTT.subs).forEach(function(tp){mqttSub(tp)});cb&&cb()},400)};
+ ws.onmessage=function(ev){if(ev.data instanceof Blob)ev.data.arrayBuffer().then(mqttOn);else if(ev.data instanceof ArrayBuffer)mqttOn(ev.data)};
+ ws.onclose=function(){MQTT.ws=null};}catch(e){}}
+function mqttSub(topic){MQTT.subs[topic]=1;if(!MQTT.ws||MQTT.ws.readyState!==1){mqttConnect();return}
+ var id=MQTT.id=(MQTT.id%65535)+1;MQTT.ws.send(mqttPkt(0x82,[id>>8,id&255].concat(mqttStr(topic),[1])))}
+function mqttPub(topic,payload){mqttConnect(function(){if(!MQTT.ws||MQTT.ws.readyState!==1)return;
+ var id=MQTT.id=(MQTT.id%65535)+1;var body=mqttStr(topic).concat([id>>8,id&255],Array.from(new TextEncoder().encode(payload)));
+ MQTT.ws.send(mqttPkt(0x33,body))})}
+function mqttOn(buf){var b=new Uint8Array(buf);if((b[0]&0xF0)!==0x30)return;var i=1,mul=1,len=0;
+ while(i<b.length){var d=b[i++];len+=(d&127)*mul;mul*=128;if(!(d&128))break}
+ var tl=(b[i]<<8)|b[i+1];var j=i+2+tl;if(((b[0]>>1)&3)>0)j+=2;
+ try{var msg=JSON.parse(new TextDecoder().decode(b.slice(j)));
+  if(msg&&msg.to===S.accountId&&msg.ref&&!S.txs.some(function(x){return x.id===msg.ref})){
+   pushTx(msg.icon||"💸",msg.title||"Saldo masuk",msg.amount,msg.kind||"topup");
+   toast("💸 Saldo masuk "+rp(msg.amount));render()}}catch(e){}}
+var PINBUF="",PINCB=null;
+function askPin(cb){PINBUF="";PINCB=cb;drawPin()}
+function drawPin(){document.getElementById("overlay").innerHTML='<div class="modal-bg"><div class="modal" style="text-align:center">'+
+ '<h2>🔐 PIN ChainlyPay</h2><div class="pindots">'+("●".repeat(PINBUF.length)+"○".repeat(6-PINBUF.length))+'</div>'+
+ '<div class="pinpad">'+[1,2,3,4,5,6,7,8,9,"C",0,"⌫"].map(function(k){return '<button onclick="pinKey(\''+k+'\')">'+k+'</button>'}).join("")+'</div>'+
+ '<p class="muted small">Demo PIN: 123456</p><button class="btn ghost block" onclick="closeModal()">Batal</button></div></div>'}
+function pinKey(k){if(k==="C")PINBUF="";else if(k==="⌫")PINBUF=PINBUF.slice(0,-1);else if(PINBUF.length<6)PINBUF+=k;
+ drawPin();if(PINBUF.length===6){var ok=PINBUF==="123456",cb=PINCB;PINCB=null;
+  if(ok){closeModal();cb&&cb()}else{PINBUF="";toast("PIN salah");drawPin()}}}
+function closeModal(){document.getElementById("overlay").innerHTML=""}
+function receipt(tx){document.getElementById("overlay").innerHTML='<div class="modal-bg"><div class="modal" style="text-align:center">'+
+ '<div style="font-size:3rem">✅</div><h2>Berhasil</h2><p style="font-size:1.6rem;font-weight:900">'+(tx.amount>0?"+":"−")+rp(Math.abs(tx.amount))+'</p>'+
+ '<p class="muted">'+esc(tx.title)+'</p><p class="small muted">Ref '+tx.id+' • Saldo sekarang '+rp(S.balance)+'</p>'+
+ '<button class="btn block" onclick="closeModal();render()">Selesai</button></div></div>'}
+</script>
+<script>
+function viewHome(){var id=identity();
+ return '<div class="hero"><div class="row spread"><span>👛 ChainlyPay</span><span class="badge">'+esc(myName())+'</span></div>'+
+ '<div class="muted" style="color:#E9E2FF">'+LT("Saldo ChainlyPay","ChainlyPay balance")+'</div>'+
+ '<div class="bal">'+(S.showBal?rp(S.balance):"Rp ••••••")+' <button class="hbtn" onclick="S.showBal=!S.showBal;save();render()">👁️</button></div>'+
+ '<div class="small">ID ChainlyPay: <b>'+S.accountId+'</b> • '+LT("satu akun ChainlySSO dengan Bank & Marketplace","one ChainlySSO account with Bank & Marketplace")+'</div>'+
+ '<div class="row" style="margin-top:14px"><button class="btn blue" onclick="go(\'topup\')">🏦 '+LT("Isi dari ChainlyBank","Top up from ChainlyBank")+'</button>'+
+ '<button class="btn ghost" onclick="go(\'transfer\')">🔁 Transfer</button></div></div>'+
+ '<div class="grid">'+[["topup","🏦",LT("Isi Saldo","Top Up")],["transfer","🔁","Transfer"],["bank","🏛️",LT("Ke ChainlyBank","To ChainlyBank")],
+ ["qris","▦","QRIS"],["pulsa","📱",LT("Pulsa & Data","Pulsa & Data")],["bills","🧾",LT("Tagihan","Bills")],
+ ["market","🛍️","Marketplace"],["dash","📈","Dashboard"]].map(function(x){
+  return '<button class="tile" onclick="'+(x[0]==="market"?"location.href='/chainlymarketplace/'":"go('"+x[0]+"')")+'"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("")+'</div>'+
+ '<div class="panel"><div class="row spread"><h3 style="margin:0">'+LT("Transaksi terakhir","Recent transactions")+'</h3><button class="btn ghost" onclick="go(\'history\')">'+LT("Lihat semua","View all")+'</button></div>'+
+ txList(S.txs.slice(0,5))+'</div>'+
+ '<div class="panel">🎁 <b>Promo:</b> top-up dari ChainlyBank gratis biaya, sesama Chainly. Bayar di ChainlyMarketplace pakai saldo ChainlyPay tanpa kode unik.</div>'}
+function txList(list){if(!list.length)return '<p class="muted">Belum ada transaksi.</p>';
+ return list.map(function(x){return '<div class="row" style="padding:9px 0;border-bottom:1px solid #EEE9FF"><span style="font-size:1.4rem">'+(x.icon||"💸")+'</span>'+
+ '<span><b>'+esc(x.title)+'</b><br><span class="muted small">'+new Date(x.at).toLocaleString("id-ID")+'</span></span>'+
+ '<span style="margin-left:auto;font-weight:800;color:'+(x.amount>0?"#067647":"#B42318")+'">'+(x.amount>0?"+":"−")+rp(Math.abs(x.amount))+'</span></div>'}).join("")}
+function viewTopup(){return '<div class="panel"><h2>🏦 '+LT("Isi saldo dari ChainlyBank","Top up from ChainlyBank")+'</h2>'+
+ '<p class="muted">'+LT("Saldo ChainlyBank kamu bisa ditransfer ke ChainlyPay gratis. Kamu akan diarahkan ke ChainlyBank dengan tujuan ChainlyPay terisi otomatis, nama terdeteksi, review, lalu PIN.","Your ChainlyBank balance can move to ChainlyPay free. You will be sent to ChainlyBank with ChainlyPay prefilled, name auto-detected, review, then PIN.")+'</p>'+
+ '<label>'+LT("Nominal (Rp)","Amount (IDR)")+'</label><input id="tpAmt" type="number" value="100000">'+
+ '<div class="row">'+[50000,100000,200000,500000].map(function(a){return '<button class="btn ghost" onclick="document.getElementById(\'tpAmt\').value='+a+'">'+rp(a)+'</button>'}).join("")+'</div>'+
+ '<div style="height:12px"></div><button class="btn blue block" onclick="topupFromBank()">🏦 '+LT("Lanjut di ChainlyBank","Continue in ChainlyBank")+'</button>'+
+ '<p class="muted small">ID ChainlyPay tujuan: <b>'+S.accountId+'</b> a.n. '+esc(myName())+'</p></div>'}
+function topupFromBank(){var amt=+document.getElementById("tpAmt").value||0;
+ if(amt<=0){toast("Nominal tidak valid");return}
+ location.href="/chainlybank/?topupPay="+encodeURIComponent(S.accountId)+"&amount="+amt}
+function viewTransfer(){return '<div class="panel"><h2>🔁 Transfer sesama ChainlyPay</h2>'+
+ '<label>ID / nomor HP ChainlyPay tujuan</label><input id="tfId" inputmode="numeric" placeholder="081298765432" oninput="lookupTf()">'+
+ '<div id="tfDest"><p class="muted small">Nama penerima terdeteksi otomatis. Coba: '+FRIENDS.map(function(f){return '<button class="btn ghost" onclick="fillTf(\''+f.id+'\')">'+f.name+'</button>'}).join(" ")+'</p></div>'+
+ '<label>Nominal (Rp)</label><input id="tfAmt" type="number" placeholder="50000">'+
+ '<button class="btn block" id="tfBtn" disabled onclick="doTransferPay()">Review & kirim</button></div>'}
+function fillTf(id){document.getElementById("tfId").value=id;lookupTf()}
+function lookupTf(){var v=document.getElementById("tfId").value,box=document.getElementById("tfDest"),btn=document.getElementById("tfBtn");
+ var f=lookupPay(v);
+ if(f&&f.id!==S.accountId){box.innerHTML='<div class="dest">✅ <b>'+esc(f.name)+'</b> <span class="badge ok">ChainlyPay</span><br><span class="muted small">'+f.id+'</span></div>';btn.disabled=false;return f}
+ btn.disabled=true;
+ box.innerHTML=v.replace(/\D/g,"").length>=10?'<div class="err">ID ChainlyPay tidak terdaftar / itu akunmu sendiri.</div>':'<p class="muted small">Nama penerima terdeteksi otomatis.</p>';
+ return null}
+function doTransferPay(){var f=lookupTf(),amt=+document.getElementById("tfAmt").value||0;
+ if(!f||amt<=0){toast("Periksa tujuan dan nominal");return}
+ if(amt>S.balance){toast("Saldo tidak cukup");return}
+ document.getElementById("overlay").innerHTML='<div class="modal-bg"><div class="modal"><h2>Review Transfer</h2>'+
+ '<table><tr><td>Penerima</td><td><b>'+esc(f.name)+'</b> ('+f.id+')</td></tr><tr><td>Nominal</td><td>'+rp(amt)+'</td></tr>'+
+ '<tr><td>Biaya</td><td>Rp0 (sesama Chainly)</td></tr><tr><td>Saldo setelah</td><td>'+rp(S.balance-amt)+'</td></tr></table>'+
+ '<button class="btn block" onclick="confirmTransferPay(\''+f.id+'\','+amt+')">Konfirmasi & PIN</button>'+
+ '<div style="height:8px"></div><button class="btn ghost block" onclick="closeModal()">Ubah</button></div></div>'}
+function confirmTransferPay(destId,amt){askPin(function(){var f=lookupPay(destId);
+ var tx=pushTx("🔁","Transfer ke "+f.name+" ("+destId+")",-amt,"transfer");
+ var d=directory();if(d[destId]){d[destId].balance=(d[destId].balance||0)+amt;lsSet("chainlypay_directory_v1",d)}
+ mqttPub(payTopic(destId),JSON.stringify({to:destId,ref:tx.id+"-IN",amount:amt,icon:"💸",title:"Transfer masuk dari "+myName(),kind:"transfer"}));
+ receipt(tx)})}
+function bankLookup(num){num=String(num||"").replace(/\D/g,"");if(!/^\d{10}$/.test(num))return null;
+ var d=lsGet("chainlybank_directory",{});return d[num]?Object.assign({number:num},d[num]):null}
+function viewBank(){return '<div class="panel"><h2>🏛️ Transfer ke ChainlyBank</h2>'+
+ '<label>Nomor rekening ChainlyBank tujuan</label><input id="bkNum" inputmode="numeric" placeholder="2012932626" oninput="lookupBk()">'+
+ '<div id="bkDest"><p class="muted small">Nama pemilik rekening terdeteksi otomatis. Coba demo: <button class="btn ghost" onclick="fillBk(\'2012932626\')">Budi Santoso</button></p></div>'+
+ '<label>Nominal (Rp)</label><input id="bkAmt" type="number" placeholder="100000">'+
+ '<button class="btn blue block" id="bkBtn" disabled onclick="doToBank()">Review & kirim ke ChainlyBank</button></div>'}
+function fillBk(n){document.getElementById("bkNum").value=n;lookupBk()}
+function lookupBk(){var v=document.getElementById("bkNum").value,box=document.getElementById("bkDest"),btn=document.getElementById("bkBtn");
+ var f=bankLookup(v);
+ if(f){box.innerHTML='<div class="dest">✅ <b>'+esc(f.name)+'</b> <span class="badge ok">Nasabah ChainlyBank</span><br><span class="muted small">'+f.number+(f.branch?" • "+esc(f.branch):"")+'</span></div>';btn.disabled=false;return f}
+ btn.disabled=true;box.innerHTML=v.replace(/\D/g,"").length===10?'<div class="err">Rekening ChainlyBank tidak terdaftar di browser ini. Buka ChainlyBank sekali agar direktori tersinkron.</div>':'<p class="muted small">Nama pemilik rekening terdeteksi otomatis.</p>';
+ return null}
+function doToBank(){var f=lookupBk(),amt=+document.getElementById("bkAmt").value||0;
+ if(!f||amt<=0){toast("Periksa rekening dan nominal");return}
+ if(amt>S.balance){toast("Saldo ChainlyPay tidak cukup");return}
+ document.getElementById("overlay").innerHTML='<div class="modal-bg"><div class="modal"><h2>Review ke ChainlyBank</h2>'+
+ '<table><tr><td>Penerima</td><td><b>'+esc(f.name)+'</b> ('+f.number+')</td></tr><tr><td>Nominal</td><td>'+rp(amt)+'</td></tr>'+
+ '<tr><td>Biaya</td><td>Rp0 (sesama Chainly)</td></tr><tr><td>Saldo Pay setelah</td><td>'+rp(S.balance-amt)+'</td></tr></table>'+
+ '<button class="btn blue block" onclick="confirmToBank(\''+f.number+'\','+amt+')">Konfirmasi & PIN</button>'+
+ '<div style="height:8px"></div><button class="btn ghost block" onclick="closeModal()">Ubah</button></div></div>'}
+function confirmToBank(num,amt){askPin(function(){var f=bankLookup(num);
+ var tx=pushTx("🏛️","Transfer ke ChainlyBank a.n. "+f.name,-amt,"bank");
+ var dir=lsGet("chainlybank_directory",{});if(dir[num]){dir[num].balance=(dir[num].balance||0)+amt;lsSet("chainlybank_directory",dir)}
+ var inbox=lsGet("chainlybank_inbox",{});inbox[num]=inbox[num]||[];
+ inbox[num].unshift({id:tx.id+"-IN",ref:tx.id,at:new Date().toISOString(),icon:"👛",
+  title:"Transfer masuk dari ChainlyPay "+myName(),type:"in",kind:"transfer",amount:amt,nominal:amt,fee:0,
+  balance:dir[num]?dir[num].balance:amt,status:"success",senderName:myName(),senderBank:"ChainlyPay",senderAcct:S.accountId,
+  recipientName:f.name,recipientBank:"ChainlyBank",recipientAcct:num,note:"Dari saldo ChainlyPay",channel:"ChainlyPay"});
+ lsSet("chainlybank_inbox",inbox);
+ mqttPub("chainlybank/acct/v1/"+hashStr(num+"chainlybank-transfer-salt-v1"),
+  JSON.stringify({ref:tx.id,amount:amt,payerName:myName(),payerAcct:S.accountId,note:"Dari saldo ChainlyPay",at:tx.at}));
+ receipt(tx)})}
+function viewQris(){return '<div class="panel" style="text-align:center"><h2>▦ QRIS ChainlyPay</h2>'+
+ '<div style="font-size:6rem;line-height:1">▦</div><p><b>'+esc(myName())+'</b><br><span class="muted">'+S.accountId+'</span></p>'+
+ '<label>Nominal bayar QRIS (Rp)</label><input id="qrAmt" type="number" placeholder="25000">'+
+ '<button class="btn block" onclick="paySimple(\'qrAmt\',\'▦\',\'Bayar QRIS merchant\',\'qris\')">Bayar QRIS</button></div>'}
+function viewPulsa(){return '<div class="panel"><h2>📱 Pulsa & Data</h2><label>Nomor HP</label><input id="plNum" value="'+S.accountId+'">'+
+ '<label>Nominal</label><select id="plAmt"><option value="10000">Pulsa 10rb</option><option value="25000">Pulsa 25rb</option><option value="50000">Pulsa 50rb</option><option value="100000">Paket data 100rb</option></select>'+
+ '<button class="btn block" onclick="paySimple(\'plAmt\',\'📱\',\'Pulsa/Data \'+document.getElementById(\'plNum\').value,\'pulsa\')">Beli</button></div>'}
+function viewBills(){return '<div class="panel"><h2>🧾 Bayar Tagihan</h2><label>Jenis</label><select id="blType"><option>Listrik PLN</option><option>PDAM</option><option>Internet</option><option>BPJS</option></select>'+
+ '<label>ID pelanggan</label><input id="blId" placeholder="12345678901"><label>Nominal (Rp)</label><input id="blAmt" type="number" placeholder="150000">'+
+ '<button class="btn block" onclick="paySimple(\'blAmt\',\'🧾\',document.getElementById(\'blType\').value+\' \'+document.getElementById(\'blId\').value,\'bills\')">Bayar tagihan</button>'+
+ '<p class="muted small">Tagihan lengkap juga ada di ChainlyBank.</p></div>'}
+function paySimple(inputId,icon,title,kind){var amt=+document.getElementById(inputId).value||0;
+ if(amt<=0){toast("Nominal tidak valid");return}if(amt>S.balance){toast("Saldo tidak cukup — isi dari ChainlyBank");go("topup");return}
+ askPin(function(){receipt(pushTx(icon,title,-amt,kind))})}
+function viewHistory(){return '<div class="panel"><h2>🧾 Riwayat ChainlyPay</h2>'+txList(S.txs)+'</div>'}
+function viewDash(){var days=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);
+  var key=d.toDateString();var net=S.txs.filter(function(x){return new Date(x.at).toDateString()===key})
+   .reduce(function(a,x){return a+x.amount},0);days.push({label:d.toLocaleDateString("id-ID",{weekday:"short"}),net:net})}
+ var seed=[120000,-45000,80000,-120000,200000,-60000,0];var bal=S.balance-seed.reduce(function(a,b){return a+b},0)
+  -days.reduce(function(a,d){return a+d.net},0);
+ var points=days.map(function(d,i){bal+=seed[i]+d.net;return{label:d.label,v:bal}});
+ var max=Math.max.apply(null,points.map(function(p){return p.v}).concat([1]));
+ var pts=points.map(function(p,i){return (40+i*90)+","+(190-p.v/max*150)}).join(" ");
+ var masuk=S.txs.filter(function(x){return x.amount>0}).reduce(function(a,x){return a+x.amount},0);
+ var keluar=-S.txs.filter(function(x){return x.amount<0}).reduce(function(a,x){return a+x.amount},0);
+ return '<h2>📈 Dashboard ChainlyPay</h2><div class="kpi">'+
+ '<div class="panel">Saldo<br><b>'+rp(S.balance)+'</b></div><div class="panel">Masuk<br><b>'+rp(masuk)+'</b></div>'+
+ '<div class="panel">Keluar<br><b>'+rp(keluar)+'</b></div><div class="panel">Transaksi<br><b>'+S.txs.length+'</b></div></div>'+
+ '<div class="panel"><h3>Grafik garis saldo 7 hari</h3><svg viewBox="0 0 620 220" style="width:100%">'+
+ '<polyline points="'+pts+'" fill="none" stroke="#6D28D9" stroke-width="3.5" stroke-linejoin="round"/>'+
+ points.map(function(p,i){return '<circle cx="'+(40+i*90)+'" cy="'+(190-p.v/max*150)+'" r="5" fill="#6D28D9"/><text x="'+(40+i*90)+'" y="212" text-anchor="middle" font-size="12" fill="#6B6390">'+p.label+'</text>'}).join("")+
+ '</svg></div>'}
+function render(){var id=identity();registerDir();
+ document.getElementById("ssoSlot").innerHTML=id?'<span class="hbtn" data-sso-name>'+esc(id.name||id.email)+'</span>':'<button class="hbtn" onclick="location.href=\'/chainlyid/?app=chainlypay\'">Masuk ChainlySSO</button>';
+ var views={home:viewHome,topup:viewTopup,transfer:viewTransfer,bank:viewBank,qris:viewQris,pulsa:viewPulsa,bills:viewBills,history:viewHistory,dash:viewDash};
+ document.getElementById("app").innerHTML=(views[S.view]||viewHome)();
+ document.getElementById("bnav").innerHTML=[["home","🏠","Beranda"],["transfer","🔁","Transfer"],["qris","▦","QRIS"],["history","🧾","Riwayat"],["dash","📈","Dashboard"]]
+ .map(function(x){return '<button class="'+(S.view===x[0]?"on":"")+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
+ mqttSub(payTopic(S.accountId))}
+window.addEventListener("storage",function(e){
+ if(["chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlybank_directory"].includes(e.key)){
+  var fresh=lsGet("chainlypay_state_v1",null);if(fresh&&e.key==="chainlypay_state_v1")S=fresh;render()}});
+(function(){var p=new URLSearchParams(location.search);
+ if(p.get("topup")==="bank")S.view="topup";save()})();
+render();
+</script>
+<script src="/chainlyid/chainlysso.js" data-app="chainlypay" data-app-name="ChainlyPay" defer></script>
+</script>
+
+</body></html>
