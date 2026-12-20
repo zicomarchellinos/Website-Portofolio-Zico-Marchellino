@@ -478,6 +478,7 @@ body:not(.playing) #audioArt .eq{display:none}
     <button data-nav="home" class="on">⌂ <span data-i18n="home">Beranda</span></button>
     <button data-nav="search">⌕ <span data-i18n="search">Cari</span></button>
     <button data-nav="library">♫ <span data-i18n="library">Koleksiku</span></button>
+    <button data-nav="podcast">🎙 <span>Podcast &amp; Radio</span></button>
     <button data-nav="studio">⇪ <span>Studio MP3</span></button>
     <button data-nav="stats">📊 <span>Statistik</span></button>
     <div class="grp" data-i18n="myplaylists">Playlist Saya</div>
@@ -521,6 +522,11 @@ body:not(.playing) #audioArt .eq{display:none}
     <section class="view" id="view-playlist">
       <button class="chipbtn" id="backLibrary">← <span data-i18n="library">Koleksiku</span></button>
       <div id="playlistBody"></div>
+    </section>
+
+    <section class="view" id="view-podcast">
+      <h2 class="sec" style="margin-top:4px">🎙 Podcast &amp; Radio</h2>
+      <div id="podcastBody"></div>
     </section>
 
     <section class="view" id="view-studio">
@@ -608,8 +614,8 @@ body:not(.playing) #audioArt .eq{display:none}
   <button data-nav="search"><span class="ic">⌕</span><span data-i18n="search">Cari</span></button>
   <button data-nav="library"><span class="ic">♫</span><span data-i18n="library">Koleksi</span></button>
   <button data-nav="studio"><span class="ic">⇪</span><span>Studio</span></button>
+  <button data-nav="podcast"><span class="ic">🎙</span><span>Podcast</span></button>
   <button data-nav="stats"><span class="ic">📊</span><span>Statistik</span></button>
-  <button id="bottomAdd"><span class="ic">＋</span><span data-i18n="add">Tambah</span></button>
 </nav>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -1407,7 +1413,7 @@ function addUrlModal(){
   };
   $("ytAddPlay").onclick=()=>go(true);$("ytAddQueue").onclick=()=>go(false);
 }
-$("addUrlBtn").onclick=addUrlModal;$("bottomAdd").onclick=addUrlModal;
+$("addUrlBtn").onclick=addUrlModal;const _ba=$("bottomAdd");if(_ba)_ba.onclick=addUrlModal;
 function ytErrMsg(status,j){
   const reason=j&&j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason;
   if(reason==="quotaExceeded"||reason==="dailyLimitExceeded")return "Kuota YouTube Data API hari ini habis. Coba lagi besok, atau periksa kuota di Google Cloud Console.";
@@ -1538,6 +1544,7 @@ function showView(name){
   if(name==="search"){setSearchTab(searchTab);}
   if(name==="library")renderLibrary();
   if(name==="studio")renderLocal();
+  if(name==="podcast"&&typeof renderPodcast==="function")renderPodcast();
   if(name==="stats"){renderStats();renderPresence();}
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -2497,6 +2504,300 @@ function showResume(){
   };
 }
 showResume();
+</script>
+<script>
+/* ---------- Podcast & Radio ---------- */
+const PODCASTS=[{"show": "Close The Door", "host": "Deddy Corbuzier", "category": "Berita & Obrolan", "channelId": "UCYk4LJI0Pr6RBDWowMm-KUw", "uploads": "UUYk4LJI0Pr6RBDWowMm-KUw", "episodes": [{"id": "p0mFvSNWLhU", "title": "KALAU GUE SUDAH BEGINI, INI SUDAH FATAL‼️ - RUBEN ONSU", "author": "Deddy Corbuzier", "duration": "1:25:08"}, {"id": "EAH87NqXsN8", "title": "SAMPAI SKRG MASH ADA‼️KAMAR RS INI DITUTUP PERMANEN⁉️ TEROR KAMAR 209‼️", "author": "Deddy Corbuzier", "duration": "58:46"}, {"id": "LNlAONHe6bc", "title": "DIA NANGIS, GUE IKUT NANGIS‼️ AH!! BILAL HASAN: SAYA KIBAR BENDERA INDONESIA, WALAU BUKAN WNI OM!! ", "author": "Deddy Corbuzier", "duration": "1:07:30"}]}, {"show": "Raditya Dika", "host": "Raditya Dika", "category": "Komedi", "channelId": "UC0rzsIrAxF4kCsALP6J2EsA", "uploads": "UU0rzsIrAxF4kCsALP6J2EsA", "episodes": [{"id": "nwl-UlMw4d0", "title": "Akhirnya Maxwell Bertemu Dokter Tirta", "author": "Raditya Dika", "duration": "51:21"}, {"id": "zHe1nlGccmk", "title": "Apa Kabar Joshua?", "author": "Raditya Dika", "duration": "59:25"}, {"id": "6QyRGE6Cg8E", "title": "Ketika Dokter Tirta, Aloy, dan Niko Bertemu", "author": "Raditya Dika", "duration": "53:33"}]}, {"show": "Mata Najwa", "host": "Najwa Shihab", "category": "Berita & Obrolan", "channelId": "UCo8h2TY_uBkAVUIc14m_KCA", "uploads": "UUo8h2TY_uBkAVUIc14m_KCA", "episodes": [{"id": "9ibLmF4EQ6E", "title": "Presiden Prabowo Menjawab (PART 1): Serangan Aktivis, BOP, MBG, dan Dampak Perang | Mata Najwa", "author": "Najwa Shihab", "duration": "1:47:54"}, {"id": "xDLtA2ETZ0s", "title": "Selamat Jalan Presiden Habibie (FULL VERSION) | Mata Najwa", "author": "Narasi Newsroom", "duration": "1:19:39"}, {"id": "UGU9mTMoSAM", "title": "Kuliah, Kerja, dan Kenyataan | Mata Najwa", "author": "Najwa Shihab", "duration": "1:57:48"}]}, {"show": "VINDES", "host": "Vincent & Desta", "category": "Komedi", "channelId": "UC1L5t_qRObt_njnkihXXIUA", "uploads": "UU1L5t_qRObt_njnkihXXIUA", "episodes": [{"id": "OvlmStuDNzk", "title": "HARI YANG MONYET!!! Tirta: Maafkan Saya Guru!", "author": "VINDES", "duration": "2:38:16"}, {"id": "KCW0MIHLTIk", "title": "Bukan ke Personel Slank, Bimbim Malah Ngasih Rekaman Albumnya ke Soleh Duluan!", "author": "VINDES", "duration": "1:04:37"}, {"id": "zurwB00imEg", "title": "DICKY DIFFIE ANGGEP VINCENT DESTA KOMEDIAN SENIOR? SOMBONG GAK SIH MEREKA?", "author": "VINDES", "duration": "1:20:46"}]}, {"show": "Endgame", "host": "Gita Wirjawan", "category": "Bisnis", "channelId": "UCDaqDYhGmJdrlHr4h9LQ5uw", "uploads": "UUDaqDYhGmJdrlHr4h9LQ5uw", "episodes": [{"id": "PU3EmkO20Ng", "title": "Denyut Nadi Ekonomi Hari Ini Aman? - Fithra Faisal Hastiadi | Endgame #292", "author": "Gita Wirjawan", "duration": "1:59:39"}, {"id": "GMUUhX2D9rg", "title": "Semua Bisa Pintar dengan Metode yang Tepat - Yohanes Surya | Endgame #291", "author": "Gita Wirjawan", "duration": "1:37:52"}, {"id": "EIQgrKgdxHc", "title": "Oligarki, Negara, dan Ketimpangan Sukarela - Vedi Hadiz | Endgame #276", "author": "Gita Wirjawan", "duration": "1:32:16"}]}, {"show": "Curhat Bang", "host": "Denny Sumargo", "category": "Berita & Obrolan", "channelId": "UCapUP1gKtGuhEkyaaHwxlpw", "uploads": "UUapUP1gKtGuhEkyaaHwxlpw", "episodes": [{"id": "-0GeACXdNFs", "title": "SIAPA YG KENA M3NT*L DI PODCAST INI⁉️ DAVE IWET ATAU VIOR SITHA⁉️😭🤣😱", "author": "CURHAT BANG Denny Sumargo", "duration": "1:18:07"}, {"id": "sYyeRN_lHZE", "title": "TEMBUS 40 JUTA VIEWS‼️ PRESIDEN BYON UNGKAP PENDAPATANNYA, TERNYATA SEGINI…", "author": "CURHAT BANG Denny Sumargo", "duration": "1:10:09"}, {"id": "Tj9ZfMn76OQ", "title": "CIMOY LIAT KONTEN VIDEO DULU MALUU ‼️🤪 - JIRAYUT KENA MULU KALO TIMNAS INDO VS THAILAND...WKWKW😂", "author": "CURHAT BANG Denny Sumargo", "duration": "1:08:47"}]}, {"show": "Helmy Yahya Bicara", "host": "Helmy Yahya", "category": "Bisnis", "channelId": "UC5kyULWIngxMEeXsivTydLQ", "uploads": "UU5kyULWIngxMEeXsivTydLQ", "episodes": [{"id": "UZkwnnavHvY", "title": "MEMBACA LANGKAH PRABOWO: DARI WAPRES AMRAN, ISU PAPUA, & DIPLOMASI DUNIA - Mardigu", "author": "Helmy Yahya Bicara", "duration": "1:06:37"}, {"id": "GQ0UgrIW6NU", "title": "MASIH SEPERTI DULU, BOLA TETAP BIKIN EMOSI. - Coach Justin", "author": "Helmy Yahya Bicara", "duration": "47:32"}, {"id": "-HAiPRYGxtw", "title": "G20 DI TANGAN TRUMP, DUNIA HARUS IKUT ATURAN AMERIKA? AFRIKA SELATAN SEBAGAI PENDIRI PUN DI CORET !", "author": "Helmy Yahya Bicara", "duration": "1:00:07"}]}, {"show": "Lentera Malam", "host": "Lentera Malam", "category": "Horor", "channelId": "UC5Mfi8GuGay-MIAX_VMIX6A", "uploads": "UU5Mfi8GuGay-MIAX_VMIX6A", "episodes": [{"id": "_D4ea6oQWhE", "title": "SIAPAPUN YG TINGGAL DIRUMAH INI PASTI CELAKA!! RUMAH DWADASIH SARANG SETAN", "author": "Lentera Malam", "duration": "1:39:11"}, {"id": "zOEJWMqEvXc", "title": "GILAAA !!! SATU KANTOR KENA TEROR SAMA SOSOK DI GEDUNG PERKANTORAN SUDIRMAN !!!", "author": "Lentera Malam", "duration": "1:02:10"}, {"id": "nhtpthR-PCk", "title": "SEREMM !! NEKAT LEWAT JALAN INI , OJOL DAPAT PENUMPANG YG SUDAH MENINGGAL DI CIKEAS !!", "author": "Lentera Malam", "duration": "54:17"}]}, {"show": "Kisah Tanah Jawa", "host": "Kisah Tanah Jawa", "category": "Horor", "channelId": "UCZIEmkvbSV8wBVWnP4wgftA", "uploads": "UUZIEmkvbSV8wBVWnP4wgftA", "episodes": [{"id": "5lyhDrFinP8", "title": "KTJ LIVE", "author": "KTJ", "duration": "1:34:15"}, {"id": "TC3j4cmYH_w", "title": "BEST OF 2026", "author": "KTJ", "duration": "21:54"}, {"id": "yDCH58G5js8", "title": "KTJ LIVE", "author": "KTJ", "duration": "1:56:31"}]}, {"show": "Makna Talks", "host": "Makna Talks", "category": "Teknologi & Kreatif", "channelId": "UCKOe3m_vs-rXVGQHZXEM6ZQ", "uploads": "UUKOe3m_vs-rXVGQHZXEM6ZQ", "episodes": [{"id": "RTP2z0W_euQ", "title": "Pod. 345 Pandji Pragiwaksono TALKS ABOUT EVERYTHING, EVERYWHERE, ALL AT ONCE", "author": "Makna Talks", "duration": "1:00:58"}, {"id": "pvJ8i658V0I", "title": "Pod. 329 Nadia Habibie TALKS ABOUT CARRYING THE WILL OF \"HABIBIE\"", "author": "Makna Talks", "duration": "56:34"}, {"id": "YpVcW_Z_74s", "title": "Pod. 338 Hani Kusumowardhani TALKS ABOUT MONEY WHEN WE DON'T HAVE MONEY", "author": "Makna Talks", "duration": "51:30"}]}, {"show": "Podkesmas", "host": "Podkesmas", "category": "Komedi", "channelId": "UCnfEYUhqP-4MLpp2MxrOODg", "uploads": "UUnfEYUhqP-4MLpp2MxrOODg", "episodes": [{"id": "WshKui0gCSQ", "title": "SHOWKESMAS -  KEDATENGAN AWWE & PICAN, AUTO AMPUN!!!", "author": "Podkesmas", "duration": "57:59"}, {"id": "aWwquv92tyk", "title": "PODKESMAS - NGGOK DARTO ME TIME TERUS, OMESH SURYA GABISA ME TIME", "author": "Podkesmas", "duration": "23:39"}, {"id": "28h9s2gsPu4", "title": "SHOWKESMAS - MUKA DIRAWAT JUTAAN,, PARFUM TETEP CONDET!", "author": "Podkesmas", "duration": "47:00"}]}, {"show": "GJLS", "host": "GJLS Entertainment", "category": "Komedi", "channelId": "UCrVeKMF9m2VbACbIwlu86BQ", "uploads": "UUrVeKMF9m2VbACbIwlu86BQ", "episodes": [{"id": "AI2lSRrdBxM", "title": "PANDJI PRAGIWAKSONO ORANG BAEK DARI NEW YORK!", "author": "GJLS ENTERTAINMENT", "duration": "1:15:10"}, {"id": "2MoP3O8p0NE", "title": "AHLI NONGKRONG DUNIA!!! RISPO PUNYA BAHASA TONGKRONGAN BARU, SAINGAN RICO LUBIS???", "author": "GJLS ENTERTAINMENT", "duration": "37:25"}, {"id": "PYem-SrkbwE", "title": "CURHAT SAMPE JAM 2 PAGI, RISPO JADI PENASEHAT KEHIDUPAN EBEL KOBRA", "author": "GJLS ENTERTAINMENT", "duration": "1:05:34"}]}];
+const STATIONS=[
+ {name:"Prambors FM",url:"https://stream.rcs.revma.com/h77wwp48kxcwv",genre:"Pop",country:"Indonesia",codec:"AAC",bitrate:0},
+ {name:"Delta FM",url:"https://stream.rcs.revma.com/k02rmq48kxcwv",genre:"Hits",country:"Indonesia",codec:"AAC",bitrate:0},
+ {name:"ARDAN Radio",url:"https://stream.rcs.revma.com/ugpyzu9n5k3vv",genre:"Pop",country:"Indonesia",codec:"AAC",bitrate:0},
+ {name:"Hard Rock FM",url:"https://n06.radiojar.com/7csmg90fuqruv",genre:"Rock",country:"Indonesia",codec:"AAC",bitrate:0},
+ {name:"iSWARA Jakarta",url:"https://stream.radiojar.com/4ywdgup3bnzuv",genre:"Pop",country:"Indonesia",codec:"AAC",bitrate:0},
+ {name:"Rama FM Bandung 104.7",url:"https://i.klikhost.com/8330/;",genre:"Pop",country:"Indonesia",codec:"MP3",bitrate:48},
+ {name:"Prambors Bandung 98.4",url:"https://stream-pd-bdg.dimasalfaridzi.my.id/prambors",genre:"Hits",country:"Indonesia",codec:"AAC",bitrate:64},
+ {name:"Radio Campursari Yogyakarta",url:"https://a8.siar.us/listen/campursari/stream",genre:"Campursari",country:"Indonesia",codec:"AAC",bitrate:48},
+ {name:"Suara Soneta",url:"https://a2.siar.us//listen//suarasoneta//radio.mp3",genre:"Dangdut",country:"Indonesia",codec:"AAC",bitrate:48},
+ {name:"Most 105.8 FM Jakarta",url:"https://wz.mari.co.id:1936/web_mostfm/mostfm/chunklist_w405836415.m3u8",genre:"80an/90an",country:"Indonesia",codec:"HLS",bitrate:0,hls:true},
+ {name:"Smooth Jazz Lounge",url:"https://radio4.vip-radios.fm:18060/stream-128kmp3-SmoothJazzLounge",genre:"Jazz",country:"Brasil",codec:"MP3",bitrate:128},
+ {name:"Classic FM",url:"https://media-ssl.musicradio.com/ClassicFMMP3",genre:"Klasik",country:"Inggris",codec:"MP3",bitrate:128},
+ {name:"0R Lo-Fi",url:"https://0nlineradio.radioho.st/0r-lo-fi?ref=radio-browser26",genre:"Lo-fi",country:"Jerman",codec:"MP3",bitrate:192},
+ {name:"Smooth Chill",url:"https://media-ssl.musicradio.com/ChillMP3",genre:"Chill",country:"Inggris",codec:"MP3",bitrate:128},
+ {name:"SWR3",url:"https://liveradio.swr.de/sw282p3/swr3/play.mp3",genre:"Pop/Rock",country:"Jerman",codec:"MP3",bitrate:128}];
+let podTab="podcast",podCat="Semua",openShow=null,radioAudio=new Audio(),radioStation=null,radioTimer=null;
+radioAudio.preload="none";
+const radioFavs=()=>{try{return JSON.parse(localStorage.getItem("chainlymusic.radioFavs")||"[]")}catch(e){return[]}};
+function toggleRadioFav(name){
+  let f=radioFavs();
+  f=f.includes(name)?f.filter(x=>x!==name):[...f,name];
+  localStorage.setItem("chainlymusic.radioFavs",JSON.stringify(f));
+  renderRadioList(window.__radioShown||STATIONS);
+}
+function podResume(){try{return JSON.parse(localStorage.getItem("chainlymusic.podcastResume")||"{}")}catch(e){return{}}}
+function podSpeed(){return parseFloat(localStorage.getItem("chainlymusic.podSpeed")||"1")||1;}
+function epTrack(show,ep){
+  return {id:ep.id,title:ep.title,artist:show.show+" · "+show.host,thumb:thumb(ep.id),
+    genre:"Podcast · "+show.category,source:"podcast",duration:ep.duration||""};
+}
+function playEpisode(show,ep,list){
+  stopRadio(true);
+  const tr=epTrack(show,ep);
+  playTrack(tr,list&&list.length?list:[tr]);
+  const saved=podResume()[ep.id];
+  const apply=()=>{
+    if(playerReady&&player.setPlaybackRate)try{player.setPlaybackRate(podSpeed());}catch(e){}
+    if(saved&&saved.pos>30&&playerReady&&player.getDuration&&player.getDuration()>saved.pos+30){
+      player.seekTo(saved.pos,true);
+      toast("▶ Melanjutkan episode dari "+fmt(saved.pos));
+    }
+  };
+  let n=0;const iv=setInterval(()=>{n++;
+    if(playerReady&&player.getDuration&&player.getDuration()>0){clearInterval(iv);apply();}
+    else if(n>40)clearInterval(iv);
+  },400);
+}
+setInterval(()=>{
+  if(current&&current.source==="podcast"&&playerReady&&player.getCurrentTime){
+    const pos=player.getCurrentTime(),dur=player.getDuration?player.getDuration():0;
+    const r=podResume();
+    if(dur&&pos>dur-20)delete r[current.id];
+    else if(pos>10)r[current.id]={pos:Math.floor(pos),ts:Date.now(),title:current.title};
+    try{localStorage.setItem("chainlymusic.podcastResume",JSON.stringify(r));}catch(e){}
+  }
+},5000);
+function episodeRow(show,ep,list){
+  const tr=epTrack(show,ep);
+  const row=trackRow(tr,list,
+    "<button class='iconbtn' data-q aria-label='Antre' title='Antre'>＋</button>"+
+    "<button class='iconbtn' data-add aria-label='Tambah ke playlist' title='Tambah ke playlist'>≡</button>");
+  row.onclick=e=>{if(e.target.closest("button"))return;playEpisode(show,ep,list);};
+  row.querySelector("[data-q]").onclick=()=>{queue.push(tr);renderQueue();toast(t("queued"));};
+  row.querySelector("[data-add]").onclick=()=>addToPlaylistModal(tr);
+  const saved=podResume()[ep.id];
+  if(saved&&saved.pos>30){
+    const meta=row.querySelector(".meta");
+    if(meta)meta.insertAdjacentHTML("beforeend","<div class='a'>▶ Lanjutkan dari "+esc(fmt(saved.pos))+"</div>");
+  }
+  return row;
+}
+function renderPodcast(){
+  const w=$("podcastBody");if(!w)return;
+  const cats=["Semua",...new Set(PODCASTS.map(s=>s.category))];
+  w.innerHTML=
+   "<div class='tabs' role='tablist'><button class='chipbtn"+(podTab==="podcast"?" on":"")+"' id='podTabPodcast'>🎙 Podcast</button>"+
+   "<button class='chipbtn"+(podTab==="radio"?" on":"")+"' id='podTabRadio'>📻 Radio</button></div>"+
+   "<div id='podTabBody'></div>";
+  $("podTabPodcast").onclick=()=>{podTab="podcast";renderPodcast();};
+  $("podTabRadio").onclick=()=>{podTab="radio";renderPodcast();};
+  const body=$("podTabBody");
+  if(podTab==="radio"){renderRadio(body);return;}
+  body.innerHTML=
+   "<p style='color:var(--mut);line-height:1.65'>Podcast Indonesia pilihan dari YouTube, diputar resmi lewat pemutar YouTube. Posisi episode tersimpan otomatis, lanjutkan kapan pun. Timer tidur ada di pemutar 🌙.</p>"+
+   "<div class='row' style='display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0'>"+
+   "<label>Kecepatan <select id='podSpeedSel' style='width:auto'>"+
+   [0.75,1,1.25,1.5,2].map(v=>"<option value='"+v+"'"+(podSpeed()===v?" selected":"")+">"+v+"×</option>").join("")+"</select></label>"+
+   "<span style='color:var(--mut);font-size:13px'>berlaku untuk episode podcast</span></div>"+
+   "<div class='genres' id='podCats'></div>"+
+   "<div class='searchbar' style='margin-top:14px'><input id='podSearch' type='search' placeholder='Cari podcast di YouTube… (mis. bisnis, horor)' aria-label='Cari podcast'>"+
+   "<button class='btn' id='podSearchBtn'>Cari</button></div>"+
+   "<p id='podSearchHint' style='color:var(--mut);font-size:13px;line-height:1.6;margin-top:8px'>"+
+   (apiKey()?"Pencarian memakai kunci Data API milikmu (±100 unit per pencarian).":"Pasang kunci YouTube Data API di Pengaturan untuk mencari podcast di seluruh YouTube. Daftar pilihan di bawah tetap bisa diputar tanpa kunci.")+"</p>"+
+   "<div class='list' id='podSearchResults' style='margin-top:10px'></div>"+
+   "<div id='podShows'></div>";
+  $("podSpeedSel").onchange=e=>{
+    localStorage.setItem("chainlymusic.podSpeed",e.target.value);
+    if(playerReady&&player.setPlaybackRate&&current&&current.source==="podcast")
+      try{player.setPlaybackRate(parseFloat(e.target.value));}catch(err){}
+    toast("Kecepatan podcast "+e.target.value+"×");
+  };
+  const cw=$("podCats");
+  cats.forEach(c=>{
+    const b=document.createElement("button");b.className="gchip"+(c===podCat?" on":"");b.textContent=c;
+    b.onclick=()=>{podCat=c;openShow=null;renderPodcast();};cw.appendChild(b);
+  });
+  $("podSearchBtn").onclick=podcastSearch;
+  $("podSearch").addEventListener("keydown",e=>{if(e.key==="Enter")podcastSearch();});
+  const sw=$("podShows");
+  PODCASTS.filter(s=>podCat==="Semua"||s.category===podCat).forEach(show=>{
+    const h=document.createElement("h2");h.className="sec";h.textContent=show.category; 
+    const card=document.createElement("div");card.className="studiocard";
+    const first=show.episodes[0];
+    card.innerHTML="<div style='display:flex;gap:14px;align-items:center;flex-wrap:wrap'>"+
+     (first?"<img loading='lazy' src='"+esc(thumb(first.id))+"' alt='' style='width:96px;height:72px;object-fit:cover;border-radius:10px'>":"")+
+     "<div style='flex:1;min-width:180px'><div style='font-weight:850;font-size:18px'>"+esc(show.show)+"</div>"+
+     "<div style='color:var(--mut);font-size:13px;margin-top:2px'>"+esc(show.host)+" · "+esc(show.category)+"</div></div>"+
+     "<button class='btn ghost' style='color:var(--txt)' data-open>"+(openShow===show.show?"Tutup episode":"Lihat episode")+"</button></div>"+
+     "<div data-eps style='margin-top:12px'></div>";
+    sw.appendChild(card);
+    const epsBox=card.querySelector("[data-eps]");
+    const renderEps=(eps,label)=>{
+      epsBox.innerHTML=(label?"<p style='color:var(--mut);font-size:13px;margin-bottom:8px'>"+esc(label)+"</p>":"");
+      const list=eps.map(ep=>epTrack(show,ep));
+      const l=document.createElement("div");l.className="list";
+      eps.forEach(ep=>l.appendChild(episodeRow(show,ep,list)));
+      epsBox.appendChild(l);
+      if(apiKey()&&show.uploads){
+        const b=document.createElement("button");b.className="btn ghost";b.style.cssText="color:var(--txt);margin-top:10px";
+        b.textContent="↻ Muat episode terbaru dari YouTube";
+        b.onclick=async()=>{
+          b.disabled=true;b.textContent="Mengambil episode terbaru…";
+          try{
+            const res=await fetchPlaylistTracks(show.uploads,false,null,25);
+            renderEps(res.tracks.map(tr=>({id:tr.id,title:tr.title,duration:tr.duration})),
+              res.tracks.length+" episode terbaru dari channel "+show.show);
+          }catch(e){b.disabled=false;b.textContent="↻ Muat episode terbaru dari YouTube";toast("❌ "+e.message);}
+        };
+        epsBox.appendChild(b);
+      }
+    };
+    if(openShow===show.show)renderEps(show.episodes,"Episode pilihan");
+    card.querySelector("[data-open]").onclick=()=>{
+      openShow=openShow===show.show?null:show.show;renderPodcast();
+    };
+  });
+}
+async function podcastSearch(){
+  const q=$("podSearch").value.trim();const w=$("podSearchResults");
+  if(!q)return;
+  if(!apiKey()){w.innerHTML="<div class='empty'>Kunci YouTube Data API belum terpasang. Pasang di Pengaturan ⚙ untuk mencari podcast di seluruh YouTube.</div>";return;}
+  w.innerHTML="<div class='empty'>Mencari podcast…</div>";
+  try{
+    if(typeof recordQuota==="function")recordQuota(100,"Pencarian podcast YouTube");
+    const url="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=12&relevanceLanguage=id&q="+
+      encodeURIComponent(q+" podcast")+"&key="+encodeURIComponent(apiKey());
+    const r=await fetch(url);const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(ytErrMsg(r.status,j));
+    const items=(j.items||[]).filter(it=>it.id&&it.id.videoId);
+    if(!items.length){w.innerHTML="<div class='empty'>Tidak ada hasil podcast untuk kata kunci itu.</div>";return;}
+    w.innerHTML="";
+    const fakeShow={show:"Hasil pencarian",host:"YouTube",category:"Podcast"};
+    const list=items.map(it=>epTrack(fakeShow,{id:it.id.videoId,title:it.snippet.title}));
+    items.forEach((it,i)=>{
+      const ep={id:it.id.videoId,title:it.snippet.title};
+      const row=episodeRow({show:it.snippet.channelTitle,host:"",category:"Podcast"},ep,list);
+      w.appendChild(row);
+    });
+  }catch(e){w.innerHTML="<div class='empty'>❌ "+esc(e.message)+"</div>";}
+}
+/* --- Radio online (audio native, background play) --- */
+function renderRadio(body){
+  body.innerHTML=
+   "<p style='color:var(--mut);line-height:1.65'>Radio online Indonesia &amp; dunia, diputar langsung dari stream stasiunnya. Karena audio native, radio tetap jalan saat aplikasi diminimalkan atau layar mati, lengkap kontrol layar kunci.</p>"+
+   "<div id='radioNow'></div>"+
+   "<div class='searchbar' style='margin-top:14px'><input id='radioSearch' type='search' placeholder='Cari stasiun / genre / negara… (mis. jazz, dangdut, jepang)' aria-label='Cari stasiun radio'>"+
+   "<button class='btn' id='radioSearchBtn'>Cari</button></div>"+
+   "<p style='color:var(--mut);font-size:13px;line-height:1.6;margin-top:8px'>Pencarian memakai direktori publik radio-browser.info. Hanya stream HTTPS yang ditampilkan, stream HTTP diblokir browser di halaman aman ini.</p>"+
+   "<div id='radioListWrap' style='margin-top:12px'></div>";
+  renderRadioNow();
+  renderRadioList(STATIONS,"Stasiun pilihan");
+  $("radioSearchBtn").onclick=radioSearch;
+  $("radioSearch").addEventListener("keydown",e=>{if(e.key==="Enter")radioSearch();});
+}
+function renderRadioNow(){
+  const w=$("radioNow");if(!w)return;
+  if(!radioStation){w.innerHTML="";return;}
+  const playing=!radioAudio.paused;
+  w.innerHTML="<div class='studiocard' style='margin-top:14px;border:1px solid var(--blue)'>"+
+   "<div style='display:flex;gap:12px;align-items:center;flex-wrap:wrap'>"+
+   "<span style='background:#e5484d;color:#fff;font-size:11px;font-weight:850;border-radius:6px;padding:3px 8px'>● LIVE</span>"+
+   "<div style='flex:1;min-width:160px'><div style='font-weight:850'>"+esc(radioStation.name)+"</div>"+
+   "<div style='color:var(--mut);font-size:13px'>"+esc(radioStation.genre||"")+" · "+esc(radioStation.country||"")+
+   (radioStation.codec?" · "+esc(radioStation.codec):"")+(radioStation.bitrate?" "+radioStation.bitrate+" kbps":"")+"</div></div>"+
+   "<button class='btn' id='radioToggle'>"+(playing?"⏸ Jeda":"▶ Putar")+"</button>"+
+   "<button class='btn ghost' style='color:var(--txt)' id='radioNext'>⏭ Stasiun berikut</button>"+
+   "<button class='btn danger' id='radioStop'>⏹ Berhenti</button></div>"+
+   "<p id='radioStatus' style='color:var(--mut);font-size:13px;margin-top:8px'>"+(playing?"Sedang mengudara…":"Dijeda.")+"</p></div>";
+  $("radioToggle").onclick=()=>{
+    if(radioAudio.paused){radioAudio.play().catch(()=>radioError());}
+    else radioAudio.pause();
+    setTimeout(renderRadioNow,300);
+  };
+  $("radioStop").onclick=()=>stopRadio();
+  $("radioNext").onclick=()=>{
+    const list=window.__radioShown||STATIONS;
+    const i=list.findIndex(s=>s.name===radioStation.name);
+    playStation(list[(i+1)%list.length]);
+  };
+}
+function stopRadio(silent){
+  clearTimeout(radioTimer);
+  radioAudio.pause();radioAudio.removeAttribute("src");radioAudio.load();
+  radioStation=null;renderRadioNow();
+  if(!silent)toast("Radio berhenti.");
+}
+function radioError(){
+  const st=$("radioStatus");
+  if(st)st.innerHTML="⚠ Stream stasiun ini tidak bisa diputar sekarang (server stasiun bermasalah atau format tidak didukung browser). Coba tombol <b>Stasiun berikut</b> atau pilih stasiun lain.";
+  toast("⚠ Stream radio gagal, coba stasiun lain.");
+}
+function playStation(st){
+  if(playerReady&&player.pauseVideo)try{player.pauseVideo();}catch(e){}
+  if(typeof localAudio!=="undefined"&&!localAudio.paused)localAudio.pause();
+  radioStation=st;renderRadioNow();
+  const status=$("radioStatus");if(status)status.textContent="Menghubungkan ke "+st.name+"…";
+  radioAudio.src=st.url;radioAudio.volume=(+$("volume").value||80)/100;
+  clearTimeout(radioTimer);
+  radioTimer=setTimeout(()=>{if(radioStation===st&&radioAudio.paused)radioError();},15000);
+  radioAudio.play().then(()=>{
+    clearTimeout(radioTimer);renderRadioNow();
+    if("mediaSession" in navigator){
+      navigator.mediaSession.metadata=new MediaMetadata({title:st.name,artist:"Radio · "+(st.genre||""),album:"ChainlyMusic Radio"});
+      navigator.mediaSession.setActionHandler("play",()=>radioAudio.play());
+      navigator.mediaSession.setActionHandler("pause",()=>radioAudio.pause());
+      navigator.mediaSession.setActionHandler("nexttrack",()=>{const b=$("radioNext");if(b)b.click();});
+    }
+    toast("📻 "+st.name+" mengudara");
+  }).catch(()=>{clearTimeout(radioTimer);radioError();});
+}
+radioAudio.addEventListener("error",()=>{if(radioStation)radioError();});
+function stationRow(st){
+  const fav=radioFavs().includes(st.name);
+  const d=document.createElement("div");d.className="rowtrack"+(radioStation&&radioStation.name===st.name?" playing":"");
+  d.innerHTML="<span style='font-size:26px;width:48px;text-align:center;flex:none'>📻</span>"+
+   "<div class='meta'><div class='t'>"+esc(st.name)+(st.hls?" <span class='impbadge'>HLS</span>":"")+"</div>"+
+   "<div class='a'>"+esc(st.genre||"Radio")+" · "+esc(st.country||"")+(st.codec?" · "+esc(st.codec):"")+(st.bitrate?" "+st.bitrate+" kbps":"")+"</div></div>"+
+   "<button class='iconbtn"+(fav?" liked":"")+"' data-fav aria-label='Favorit stasiun'>"+(fav?"♥":"♡")+"</button>"+
+   "<button class='iconbtn' data-play aria-label='Putar stasiun'>▶</button>";
+  d.onclick=e=>{if(e.target.closest("button"))return;playStation(st);};
+  d.querySelector("[data-play]").onclick=()=>playStation(st);
+  d.querySelector("[data-fav]").onclick=()=>toggleRadioFav(st.name);
+  return d;
+}
+function renderRadioList(list,label){
+  window.__radioShown=list;
+  const w=$("radioListWrap");if(!w)return;
+  const favs=list.filter(s=>radioFavs().includes(s.name));
+  w.innerHTML="";
+  const addGroup=(title,items)=>{
+    if(!items.length)return;
+    const h=document.createElement("h2");h.className="sec";h.textContent=title;w.appendChild(h);
+    const l=document.createElement("div");l.className="list";
+    items.forEach(st=>l.appendChild(stationRow(st)));w.appendChild(l);
+  };
+  addGroup("❤ Stasiun favorit",favs);
+  addGroup(label||"Stasiun",list);
+  if(!list.length)w.innerHTML="<div class='empty'>Tidak ada stasiun HTTPS yang cocok. Coba kata kunci lain.</div>";
+}
+async function radioSearch(){
+  const q=$("radioSearch").value.trim();if(!q)return;
+  const w=$("radioListWrap");w.innerHTML="<div class='empty'>Mencari stasiun di radio-browser.info…</div>";
+  try{
+    const url="https://de1.api.radio-browser.info/json/stations/search?name="+encodeURIComponent(q)+
+      "&limit=40&hidebroken=true&order=clickcount&reverse=true";
+    const r=await fetch(url,{headers:{"User-Agent":"ChainlyMusic/1.0"}});
+    if(!r.ok)throw new Error("direktori radio "+r.status);
+    const j=await r.json();
+    let list=j.map(s=>({name:(s.name||"").trim(),url:s.url_resolved||s.url,genre:(s.tags||"").split(",").slice(0,2).join(", "),
+      country:s.country||"",codec:s.codec||"",bitrate:s.bitrate||0,hls:!!s.hls}))
+      .filter(s=>s.name&&s.url&&s.url.startsWith("https://"));
+    const seen=new Set();list=list.filter(s=>{const k=s.name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true;}).slice(0,25);
+    renderRadioList(list,"Hasil pencarian: "+q+" ("+list.length+" stasiun HTTPS)");
+  }catch(e){
+    w.innerHTML="<div class='empty'>❌ Pencarian radio gagal ("+esc(e.message)+"). Stasiun pilihan tetap bisa diputar.</div>";
+    setTimeout(()=>renderRadioList(STATIONS,"Stasiun pilihan"),2500);
+  }
+}
+window.renderPodcast=renderPodcast;
 </script>
 </body>
 </html>
