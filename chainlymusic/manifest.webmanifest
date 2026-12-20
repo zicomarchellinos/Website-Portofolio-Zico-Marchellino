@@ -1,0 +1,25 @@
+{
+  "name": "ChainlyMusic",
+  "short_name": "ChainlyMusic",
+  "description": "Pemutar musik Chainly: streaming YouTube resmi, lirik karaoke, playlist, dan musik lokal MP3.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070d1d",
+  "theme_color": "#0a2a6b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

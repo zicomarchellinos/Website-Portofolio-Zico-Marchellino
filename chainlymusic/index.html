@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ChainlyMusic — Musik dari YouTube</title>
 <meta name="description" content="ChainlyMusic: pemutar musik ekosistem Chainly dengan streaming resmi YouTube, playlist, antrean, dan login ChainlySSO.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a2a6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B6BFF'/%3E%3Cpath d='M26 44V20l20-4v22' stroke='white' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='44' r='6' fill='white'/%3E%3Ccircle cx='41' cy='38' r='6' fill='white'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#070d1d;--bg2:#0b1428;--card:#101b36;--card2:#16244a;--line:#22335f;--txt:#eef3ff;--mut:#9db1d8;--blue:#0b6bff;--blue2:#3d8bff;--navy:#0a2a6b;--rad:16px}
@@ -431,6 +437,30 @@ body:not(.playing) #audioArt .eq{display:none}
  aside.dock.expanded .qwrap{display:block}
 }
 
+
+/* Lirik karaoke + AI */
+.lyrics{white-space:normal;max-height:340px}
+.lyr-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.lyr-head b{color:var(--txt);font-size:15px}
+.lyr-badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#0B6BFF;color:#fff}
+.lyr-badge.ai{background:#7c3aed}.lyr-badge.manual{background:#374151}.lyr-badge.none{background:#4b5563}
+.lyr-tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.lyr-tools button{background:#232323;color:var(--txt);border:1px solid #333;border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer;min-height:34px}
+.lyr-tools button:hover{border-color:#0B6BFF}
+.lyr-lines{max-height:260px;overflow:auto;padding:6px 2px;scroll-behavior:smooth}
+.lyr-line{padding:5px 8px;border-radius:8px;cursor:pointer;color:var(--mut);line-height:1.55;transition:all .25s}
+.lyr-line:hover{background:#232323}
+.lyr-line.on{color:#fff;font-weight:800;background:rgba(11,107,255,.18);transform:scale(1.02);transform-origin:left}
+.lyr-plain{white-space:pre-wrap;line-height:1.75;color:var(--mut)}
+.lyr-ai{margin-top:12px;background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(11,107,255,.12));border:1px solid rgba(124,58,237,.45);border-radius:12px;padding:12px}
+.lyr-ai h4{margin:0 0 6px;color:#fff;font-size:13.5px}
+.lyr-ai p{margin:0 0 8px;line-height:1.65;color:#d6d6e0;font-size:13px}
+.lyr-chips{display:flex;gap:6px;flex-wrap:wrap}
+.lyr-chips span{font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(124,58,237,.35);color:#fff}
+.lyr-note{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.5}
+.lyrics:fullscreen{background:#0a0a12;padding:28px;max-height:none}
+.lyrics:fullscreen .lyr-lines{max-height:calc(100vh - 260px)}
+.lyrics:fullscreen .lyr-line{font-size:1.35em;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -464,7 +494,7 @@ body:not(.playing) #audioArt .eq{display:none}
           <button class="btn ghost" id="addUrlBtn">＋ <span data-i18n="addyt">Tambah dari YouTube</span></button>
         </div>
       </div>
-      <div id="profileBox"></div>
+      <div id="resumeBox"></div><div id="profileBox"></div>
       <div id="recentWrap"></div>
       <h2 class="sec" data-i18n="genres">Jelajahi genre</h2>
       <div class="genres" id="genreChips"></div>
@@ -951,7 +981,7 @@ if("mediaSession" in navigator){
 function playTrack(track,list){
   if(list){queue=list.slice();qIndex=queue.findIndex(x=>x.id===track.id);}
   else if(!queue.length||queue[qIndex]!==track){queue=[track];qIndex=0;}
-  current=track;
+  current=track;LYR.localTrack=null;LYR.trackId=null;
   $("npTitle").textContent=track.title;$("npArtist").textContent=track.artist+(track.genre?" · "+track.genre:"");
   DB.recent=[track,...DB.recent.filter(x=>x.id!==track.id)].slice(0,24);saveDB();if(typeof recordPlay==='function')recordPlay(track);
   renderQueue();renderRecent();renderLyrics();
@@ -978,7 +1008,7 @@ const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(
 setInterval(()=>{
   if(playerReady&&current&&player.getDuration){
     const d=player.getDuration(),c=player.getCurrentTime();
-    if(d>0&&!seeking)$("seek").value=Math.round(c/d*100);
+    if(d>0&&!seeking)$("seek").value=Math.round(c/d*100);if(!LYR.localTrack)updateKaraoke(c);
     $("curT").textContent=fmt(c);$("durT").textContent=fmt(d);
   }
   if(sleepAt&&Date.now()>sleepAt){sleepAt=0;$("sleepLbl").textContent="";if(playerReady)player.pauseVideo();toast(t("sleepOff"));}
@@ -1119,16 +1149,189 @@ function renderQueue(){
     w.appendChild(row);
   });
 }
+
+/* ---------- Lirik: LRCLIB + karaoke + AI ---------- */
+const LYR={trackId:null,localTrack:null,lines:[],plain:"",source:"none",loading:false,offset:0,font:15,activeIdx:-1,meaning:"",themes:[],aiPoem:"",matched:""};
+function lyrTrack(){return LYR.localTrack||current;}
+function lyrCache(){try{return JSON.parse(localStorage.getItem("chainlymusic.lyricsCache.v1")||"{}")}catch(e){return{}}}
+function lyrCacheSet(id,val){try{const c=lyrCache();c[id]=val;const k=Object.keys(c);if(k.length>80)delete c[k[0]];localStorage.setItem("chainlymusic.lyricsCache.v1",JSON.stringify(c));}catch(e){}}
+function cleanTitleParts(track){
+  let title=(track.title||"").replace(/\.(mp3|wav|m4a|ogg|webm)$/i,"");
+  let artist=(track.artist||"").replace(/VEVO$/i,"").replace(/\s*-\s*Topic$/i,"").trim();
+  const dash=title.split(/\s+-\s+/);
+  if(dash.length>1){artist=dash[0].trim();title=dash.slice(1).join(" - ");}
+  title=title.replace(/\[[^\]]*\]/g," ").replace(/\([^)]*\)/g," ")
+    .replace(/\b(official|music|video|audio|lyric|lyrics|mv|hd|4k|remaster(ed)?|visualizer)\b/gi," ")
+    .replace(/\b(feat\.?|ft\.?|featuring)\b.*$/i,"")
+    .replace(/[|].*$/,"").replace(/\s+/g," ").trim();
+  artist=artist.replace(/\b(official|records?|music|channel)\b/gi,"").replace(/\s+/g," ").trim();
+  return {artist:artist,title:title||track.title};
+}
+function parseLRC(lrc){
+  const out=[];
+  (lrc||"").split(/\n/).forEach(line=>{
+    const stamps=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+    const text=line.replace(/\[[^\]]*\]/g,"").trim();
+    stamps.forEach(m=>{if(text)out.push({t:(+m[1])*60+(+m[2]),text});});
+  });
+  return out.sort((a,b)=>a.t-b.t);
+}
+const AI_THEMES=[
+ ["cinta",["cinta","sayang","hati","kasih","love","heart","rindu padamu","bersamamu"]],
+ ["rindu",["rindu","kangen","menanti","menunggu","pulang","jauh","miss"]],
+ ["patah hati",["patah","pergi","tinggal","luka","air mata","sedih","kecewa","berpisah","sendiri"]],
+ ["semangat",["semangat","bangkit","kuat","mimpi","terus","jangan menyerah","berjuang","menang"]],
+ ["religi",["tuhan","allah","doa","syukur","iman","nabi","salam","berkah","maulana"]],
+ ["kehidupan",["hidup","jalan","waktu","dunia","perjalanan","hari","malam","pagi"]],
+ ["bahagia",["bahagia","gembira","senyum","tawa","indah","ceria","happy","dance"]],
+ ["alam",["bunga","matahari","bulan","bintang","laut","hujan","langit","angin"]]];
+function aiAnalyze(track,lyricsText){
+  const hay=((track.title||"")+" "+(track.genre||"")+" "+(lyricsText||"")).toLowerCase();
+  const scored=AI_THEMES.map(([name,words])=>[name,words.reduce((a,w)=>a+(hay.split(w).length-1),0)])
+    .filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  const themes=scored.length?scored:["kehidupan"];
+  const mood=themes.includes("patah hati")?"sendu dan reflektif":themes.includes("semangat")?"penuh energi dan optimisme":
+    themes.includes("religi")?"tenang dan khusyuk":themes.includes("bahagia")?"ceria dan ringan":
+    themes.includes("rindu")?"hangat dengan rasa kangen":"hangat dan mengalir";
+  const parts=cleanTitleParts(track);
+  const meaning="Lagu “"+parts.title+"”"+(parts.artist?" dari "+parts.artist:"")+" terasa "+mood+". "+
+    "Tema yang paling menonjol adalah "+themes.join(", ")+", terlihat dari pilihan kata dan suasana yang dibangun sepanjang lagu. "+
+    (themes.includes("cinta")?"Perasaan sayang digambarkan sebagai sesuatu yang dijaga dengan hati-hati, bukan sekadar diucapkan. ":"")+
+    (themes.includes("rindu")?"Ada jarak yang ingin dijembatani, dan penantian menjadi inti emosinya. ":"")+
+    (themes.includes("patah hati")?"Kesedihannya tidak meledak-ledak, melainkan diterima perlahan sebagai bagian dari perjalanan. ":"")+
+    (themes.includes("semangat")?"Pesan utamanya mengajak pendengar untuk terus melangkah meski keadaan tidak mudah. ":"")+
+    (themes.includes("religi")?"Nuansa spiritualnya mengajak pendengar untuk bersyukur dan menenangkan hati. ":"")+
+    "Cocok didengarkan saat ingin meresapi suasana "+(track.genre?track.genre.toLowerCase():"musik")+" dengan lebih dalam.";
+  return {themes,meaning};
+}
+function aiPoem(track){
+  const parts=cleanTitleParts(track);
+  const seed=[...(parts.title||"lagu")].reduce((a,c)=>a+c.charCodeAt(0),0);
+  const open=["Di antara nada yang mengalir pelan,","Saat senja turun di ujung jalan,","Di sela hening yang kau tinggalkan,","Ketika malam memeluk ingatan,"];
+  const mid=["namamu bergetar dalam setiap irama,","rindu tumbuh tanpa suara,","hatiku belajar menunggu dengan sabar,","langkahku mencari arah pulang,"];
+  const end=["dan lagu ini menjadi saksi,","sementara waktu terus berlari,","hingga esok mempertemukan lagi,","dalam doa yang tak pernah pergi,"];
+  const close=["bahwa rasa tak pernah benar-benar usai.","bahwa cinta menemukan jalannya sendiri.","bahwa kita masih punya cerita.","bahwa pulang selalu punya makna."];
+  const pick=(arr,i)=>arr[(seed+i)%arr.length];
+  return [pick(open,0),pick(mid,1),pick(end,2),pick(close,3),"",pick(open,5),pick(mid,6),pick(end,7),pick(close,8)].join("\n");
+}
+async function fetchLyrics(track,force){
+  const id=track.id;
+  LYR.trackId=id;LYR.loading=true;LYR.activeIdx=-1;LYR.offset=0;
+  const saved=DB.lyrics[id];
+  if(saved&&!force){LYR.source="manual";LYR.plain=saved;LYR.lines=[];LYR.loading=false;
+    const a=aiAnalyze(track,saved);LYR.meaning=a.meaning;LYR.themes=a.themes;LYR.aiPoem="";renderLyrics();return;}
+  const cache=lyrCache()[id];
+  if(cache&&!force){applyLyrics(track,cache);return;}
+  renderLyrics();
+  const parts=cleanTitleParts(track);
+  const tryUrls=[
+    "https://lrclib.net/api/get?artist_name="+encodeURIComponent(parts.artist)+"&track_name="+encodeURIComponent(parts.title),
+    "https://lrclib.net/api/search?track_name="+encodeURIComponent(parts.title)+"&artist_name="+encodeURIComponent(parts.artist),
+    "https://lrclib.net/api/search?q="+encodeURIComponent(parts.artist+" "+parts.title)];
+  let found=null;
+  for(const url of tryUrls){
+    try{
+      const r=await fetch(url,{headers:{"Lrclib-Client":"ChainlyMusic v1 (https://zmsg.my.id/chainlymusic/)"}});
+      if(!r.ok)continue;
+      const j=await r.json();
+      const cand=Array.isArray(j)?j.find(x=>x.syncedLyrics)||j.find(x=>x.plainLyrics):j;
+      if(cand&&(cand.syncedLyrics||cand.plainLyrics)){found=cand;break;}
+    }catch(e){}
+    if(LYR.trackId!==id)return;
+  }
+  if(LYR.trackId!==id)return;
+  if(found){
+    const val={synced:found.syncedLyrics||"",plain:found.plainLyrics||"",matched:(found.artistName||"")+" — "+(found.trackName||"")};
+    lyrCacheSet(id,val);applyLyrics(track,val);
+  }else{
+    LYR.loading=false;LYR.source="none";LYR.lines=[];LYR.plain="";
+    const a=aiAnalyze(track,"");LYR.meaning=a.meaning;LYR.themes=a.themes;LYR.aiPoem=aiPoem(track);
+    renderLyrics();
+  }
+}
+function applyLyrics(track,val){
+  LYR.loading=false;LYR.source="lrclib";LYR.matched=val.matched||"";
+  LYR.lines=parseLRC(val.synced);LYR.plain=val.plain||LYR.lines.map(l=>l.text).join("\n");
+  const a=aiAnalyze(track,LYR.plain);LYR.meaning=a.meaning;LYR.themes=a.themes;LYR.aiPoem="";
+  renderLyrics();
+}
+function updateKaraoke(sec){
+  if(!LYR.lines.length)return;
+  const t=sec+LYR.offset;
+  let idx=-1;
+  for(let i=0;i<LYR.lines.length;i++){if(LYR.lines[i].t<=t)idx=i;else break;}
+  if(idx===LYR.activeIdx)return;
+  LYR.activeIdx=idx;
+  const box=$("lyrLines");if(!box)return;
+  box.querySelectorAll(".lyr-line").forEach((el,i)=>el.classList.toggle("on",i===idx));
+  const on=box.children[idx];
+  if(on)box.scrollTo({top:on.offsetTop-box.clientHeight/2+on.clientHeight/2,behavior:"smooth"});
+}
 function renderLyrics(){
-  const w=$("lyricsBox");if(!current){w.textContent="";return;}
-  const saved=DB.lyrics[current.id];
-  w.innerHTML="<b style='color:var(--txt)'>Lirik</b><br>"+(saved?esc(saved):esc(t("lyricsNone")))+
-   "<br><a href='https://www.google.com/search?q="+encodeURIComponent(current.title+" lirik")+"' target='_blank' rel='noopener'>Cari lirik di web ↗</a>"+
-   " · <a href='#' id='lyrEdit'>"+esc(t("lyricsAdd"))+"</a>";
-  $("lyrEdit").onclick=e=>{e.preventDefault();
-    openModal("<h3>Lirik — "+esc(current.title)+"</h3><label>"+esc(t("lyricsAdd"))+"</label><textarea id='lyrText' rows='8'>"+esc(saved||"")+"</textarea>"+
+  const w=$("lyricsBox");const track=lyrTrack();
+  if(!track){w.innerHTML="";return;}
+  if(LYR.trackId!==track.id&&!LYR.loading){fetchLyrics(track);return;}
+  const badge=LYR.loading?"<span class='lyr-badge'>Memuat…</span>":
+    LYR.source==="lrclib"?"<span class='lyr-badge'>LRCLIB"+(LYR.lines.length?" · karaoke sinkron":"")+"</span>":
+    LYR.source==="manual"?"<span class='lyr-badge manual'>Lirik tersimpanmu</span>":
+    "<span class='lyr-badge none'>Lirik asli tidak ditemukan</span>";
+  let body="";
+  if(LYR.loading)body="<p class='lyr-plain'>Mencari lirik untuk lagu ini…</p>";
+  else if(LYR.lines.length)body="<div class='lyr-lines' id='lyrLines' style='font-size:"+LYR.font+"px'>"+
+    LYR.lines.map((l,i)=>"<div class='lyr-line' data-i='"+i+"' data-t='"+l.t+"'>"+esc(l.text)+"</div>").join("")+"</div>"+
+    "<div class='lyr-note'>Ketuk baris untuk lompat ke bagian itu. Geser sinkron: "+(LYR.offset>0?"+":"")+LYR.offset.toFixed(1)+" dtk</div>";
+  else if(LYR.plain)body="<div class='lyr-plain' style='font-size:"+LYR.font+"px'>"+esc(LYR.plain)+"</div>";
+  else body="<p class='lyr-plain'>Lirik asli lagu ini belum ada di LRCLIB. Di bawah ada lirik suasana buatan AI dan makna lagunya.</p>"+
+    "<div class='lyr-ai'><h4>✨ Lirik suasana (AI)</h4><p style='white-space:pre-wrap'>"+esc(LYR.aiPoem)+"</p>"+
+    "<div class='lyr-note'>Dibuat AI, bukan lirik asli lagu ini.</div></div>";
+  const aiPanel=LYR.meaning?"<div class='lyr-ai'><h4>✨ Makna lagu (AI)</h4><p>"+esc(LYR.meaning)+"</p>"+
+    "<div class='lyr-chips'>"+LYR.themes.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div>"+
+    "<div class='lyr-note'>Ringkasan otomatis dibuat AI di perangkatmu dari judul, genre, dan tema lirik. Bisa keliru, bukan tafsir resmi artis.</div></div>":"";
+  w.innerHTML="<div class='lyr-head'><b>Lirik</b>"+badge+(LYR.matched&&LYR.source==="lrclib"?"<span style='font-size:11px;color:var(--mut)'>"+esc(LYR.matched)+"</span>":"")+"</div>"+
+    body+aiPanel+
+    "<div class='lyr-tools'>"+
+    "<button id='lyrFull'>⛶ Layar penuh</button>"+
+    "<button id='lyrFontM'>A−</button><button id='lyrFontP'>A+</button>"+
+    (LYR.lines.length?"<button id='lyrOffM'>−0,5 dtk</button><button id='lyrOffP'>+0,5 dtk</button>":"")+
+    "<button id='lyrCopy'>Salin lirik</button>"+
+    "<button id='lyrEdit'>"+esc(t("lyricsAdd"))+"</button>"+
+    "<button id='lyrSearch'>Cari manual</button>"+
+    "<button id='lyrRefetch'>Ambil ulang</button>"+
+    "</div>";
+  const linesEl=$("lyrLines");
+  if(linesEl)linesEl.querySelectorAll(".lyr-line").forEach(el=>el.onclick=()=>{
+    const sec=+el.dataset.t;
+    if(LYR.localTrack){localAudio.currentTime=sec;}
+    else if(playerReady)player.seekTo(sec,true);
+    LYR.activeIdx=-1;updateKaraoke(sec);
+  });
+  $("lyrFull").onclick=()=>{if(w.requestFullscreen)w.requestFullscreen().catch(()=>toast("Layar penuh tidak didukung browser ini"));};
+  $("lyrFontM").onclick=()=>{LYR.font=Math.max(12,LYR.font-1);renderLyrics();};
+  $("lyrFontP").onclick=()=>{LYR.font=Math.min(24,LYR.font+1);renderLyrics();};
+  if($("lyrOffM"))$("lyrOffM").onclick=()=>{LYR.offset-=0.5;LYR.activeIdx=-1;renderLyrics();};
+  if($("lyrOffP"))$("lyrOffP").onclick=()=>{LYR.offset+=0.5;LYR.activeIdx=-1;renderLyrics();};
+  $("lyrCopy").onclick=async()=>{
+    const text=LYR.plain||LYR.aiPoem;
+    try{await navigator.clipboard.writeText(track.title+"\n"+track.artist+"\n\n"+text);toast("Lirik disalin");}
+    catch(e){toast("Gagal menyalin, salin manual dari teksnya");}
+  };
+  $("lyrRefetch").onclick=()=>{delete DB.lyrics[track.id];saveDB();fetchLyrics(track,true);};
+  $("lyrEdit").onclick=()=>{
+    openModal("<h3>Lirik — "+esc(track.title)+"</h3><label>"+esc(t("lyricsAdd"))+"</label><textarea id='lyrText' rows='8'>"+esc(DB.lyrics[track.id]||LYR.plain||"")+"</textarea>"+
     "<div class='row'><button class='btn' id='lyrSave'>"+esc(t("lyricsSave"))+"</button><button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Batal</button></div>");
-    $("lyrSave").onclick=()=>{DB.lyrics[current.id]=$("lyrText").value.trim();saveDB();closeModal();renderLyrics();toast(t("saved"));};
+    $("lyrSave").onclick=()=>{DB.lyrics[track.id]=$("lyrText").value.trim();saveDB();closeModal();LYR.trackId=null;fetchLyrics(track);toast(t("saved"));};
+  };
+  $("lyrSearch").onclick=()=>{
+    const parts=cleanTitleParts(track);
+    openModal("<h3>Cari lirik manual</h3><label>Judul lagu</label><input id='lyrQTitle' value='"+esc(parts.title)+"'>"+
+    "<label>Artis</label><input id='lyrQArtist' value='"+esc(parts.artist)+"'>"+
+    "<div class='row'><button class='btn' id='lyrQGo'>Cari di LRCLIB</button><button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Batal</button></div>");
+    $("lyrQGo").onclick=()=>{
+      const fake={id:track.id,title:$("lyrQTitle").value.trim(),artist:$("lyrQArtist").value.trim(),genre:track.genre};
+      closeModal();delete DB.lyrics[track.id];saveDB();
+      const c=lyrCache();delete c[track.id];try{localStorage.setItem("chainlymusic.lyricsCache.v1",JSON.stringify(c));}catch(e){}
+      fetchLyrics(fake,true);
+    };
   };
 }
 function renderAll(){renderProfile();renderRecent();renderHome();renderLibrary();renderQueue();renderLyrics();if(openPlId&&$("view-playlist").classList.contains("on"))openPlaylist(openPlId);}
@@ -1213,6 +1416,12 @@ function openSettings(){
    "<ol style='margin:12px 0 0 20px;line-height:1.8'><li>Buka <a href='https://console.cloud.google.com/apis/credentials' target='_blank' rel='noopener'>Google Cloud Console</a> dan buat/pilih project.</li>"+
    "<li>Aktifkan <b>YouTube Data API v3</b> di menu Library.</li>"+
    "<li>Di Credentials buat <b>API key</b>, batasi ke HTTP referrer <code>zmsg.my.id/*</code>, lalu tempel di sini.</li></ol>"+
+   "<h3 style='margin-top:20px'>📲 Putar di latar belakang</h3>"+
+   "<p style='line-height:1.7'><b>Musik lokal (MP3)</b>: tetap jalan saat aplikasi diminimalkan atau layar mati, lengkap kontrol layar kunci. Ini cara paling penuh untuk background play.<br>"+
+   "<b>Lagu YouTube</b>: pakai tombol <b>PiP</b> di pemutar lalu minimalkan, lagu tetap jalan di jendela melayang. Layar menyala juga bisa diaktifkan.<br>"+
+   "<b>Browser ditutup total</b>: lagu berhenti. Semua pemutar web begitu, karena browser mematikan halamannya, dan YouTube mewajibkan pemutar terlihat. Solusi terdekat: pasang ChainlyMusic sebagai aplikasi (PWA) dan dengarkan musik lokal, atau buka lagi dan ketuk <b>Lanjutkan lagu terakhir</b>.</p>"+
+   "<div class='row'><button class='btn' id='installBtn'>Pasang aplikasi</button></div>"+
+   "<p id='installHint' style='line-height:1.6'></p>"+
    "<div class='row'><button class='btn' id='keySave'>Simpan &amp; Uji</button>"+
    (apiKey()?"<button class='btn danger' id='keyRemove'>Hapus kunci</button>":"")+
    "<button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Tutup</button></div>");
@@ -1227,7 +1436,7 @@ function openSettings(){
   };
   const rm=$("keyRemove");if(rm)rm.onclick=()=>{localStorage.removeItem("chainlymusic.ytkey");closeModal();applyLang();renderYtActivate();toast("Kunci API dihapus.");};
 }
-$("settingsBtn").onclick=openSettings;
+$("settingsBtn").onclick=()=>{openSettings();wireInstall();};
 
 /* ---------- Search ---------- */
 let searchTab="catalog",ytNextToken="",ytLastQuery="",ytTracks=[];
@@ -1401,7 +1610,7 @@ function fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+" MB":Math.round(n/1
 async function renderLocal(){
   const list=$("localList");let rows=[];
   try{rows=await idbAll();}catch(e){}
-  rows.sort((a,b)=>b.created-a.created);
+  rows.sort((a,b)=>b.created-a.created);window.__localRecs=rows;
   if(!rows.length){list.innerHTML="<div class='empty'>Belum ada musik lokal. Konversi atau rekam file pertamamu di atas.</div>";return;}
   list.innerHTML="";
   rows.forEach(rec=>{
@@ -1426,19 +1635,23 @@ function playLocal(rec){
   if(localUrls[localPlayingId])URL.revokeObjectURL(localUrls[localPlayingId]);
   localPlayingId=rec.id;
   localUrls[rec.id]=URL.createObjectURL(rec.blob);
-  localAudio.src=localUrls[rec.id];
+  localAudio.src=localUrls[rec.id];LYR.localTrack={id:'local:'+rec.id,title:rec.name,artist:'Musik lokal',genre:'Lokal'};LYR.trackId=null;renderLyrics();
   localAudio.play();
   if("mediaSession" in navigator){
     navigator.mediaSession.metadata=new MediaMetadata({title:rec.name,artist:"Musik lokal ChainlyMusic",album:"ChainlyMusic"});
     navigator.mediaSession.setActionHandler("play",()=>localAudio.play());
     navigator.mediaSession.setActionHandler("pause",()=>localAudio.pause());
+    navigator.mediaSession.setActionHandler("nexttrack",()=>stepLocal(1));
+    navigator.mediaSession.setActionHandler("previoustrack",()=>stepLocal(-1));
+    try{navigator.mediaSession.setActionHandler("seekto",e=>{if(e.seekTime!=null)localAudio.currentTime=e.seekTime;});}catch(err){}
   }
   toast("Memutar file lokal: "+rec.name);
   renderLocal();
 }
 localAudio.addEventListener("play",()=>{document.body.classList.add("playing");renderLocal();});
+localAudio.addEventListener("timeupdate",()=>{if(LYR.localTrack)updateKaraoke(localAudio.currentTime);});
 localAudio.addEventListener("pause",()=>renderLocal());
-localAudio.addEventListener("ended",()=>{localPlayingId=null;renderLocal();});
+localAudio.addEventListener("ended",()=>{if(!stepLocal(1)){localPlayingId=null;renderLocal();}});
 
 async function convertToMp3(file,bitrate,onProg){
   if(file.size>50*1024*1024)throw new Error("File lebih dari 50 MB. Pilih file yang lebih kecil.");
@@ -1660,6 +1873,72 @@ loadDB();applyLang();waitSSO(0);
  var dock=document.getElementById("dock"),title=document.getElementById("npTitle");
  if(title&&dock)title.addEventListener("click",function(){if(innerWidth<=760)dock.classList.add("expanded");});
 })();
+</script>
+<script>
+/* ---------- PWA, resume, background ---------- */
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;});
+function wireInstall(){
+  const b=$("installBtn"),hint=$("installHint");if(!b)return;
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(standalone){b.textContent="✅ Sudah terpasang sebagai aplikasi";b.disabled=true;return;}
+  b.onclick=async()=>{
+    if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;
+      hint.textContent=r.outcome==="accepted"?"Terpasang. Buka ChainlyMusic dari layar utama untuk pengalaman aplikasi penuh.":"Pemasangan dibatalkan. Kamu bisa memasangnya kapan pun dari sini.";
+      deferredInstall=null;return;}
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    hint.innerHTML=ios?"Di iPhone/iPad: ketuk tombol <b>Bagikan</b> di Safari, lalu <b>Tambahkan ke Layar Utama</b>.":
+      "Di Android/Chrome: ketuk menu <b>⋮</b> lalu <b>Pasang aplikasi</b> atau <b>Tambahkan ke layar utama</b>. Kalau opsi itu belum muncul, pakai ChainlyMusic sebentar lalu coba lagi.";
+  };
+}
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});
+}
+function stepLocal(dir){
+  const rows=window.__localRecs||[];if(!rows.length)return false;
+  const i=rows.findIndex(r=>r.id===localPlayingId);if(i<0)return false;
+  const n=rows[i+dir];if(!n)return false;
+  playLocal(n);return true;
+}
+let resumeTick=0;
+function saveResume(){
+  try{
+    if(LYR.localTrack&&localPlayingId){
+      localStorage.setItem("chainlymusic.resume.v1",JSON.stringify({local:true,name:LYR.localTrack.title,position:localAudio.currentTime||0,ts:Date.now()}));
+    }else if(current){
+      localStorage.setItem("chainlymusic.resume.v1",JSON.stringify({track:current,queue:queue.slice(0,50),qIndex,position:(playerReady&&player.getCurrentTime)?player.getCurrentTime():0,ts:Date.now()}));
+    }
+  }catch(e){}
+}
+setInterval(()=>{if(current||localPlayingId)saveResume();},5000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveResume();});
+window.addEventListener("beforeunload",saveResume);
+function showResume(){
+  let r=null;try{r=JSON.parse(localStorage.getItem("chainlymusic.resume.v1")||"null");}catch(e){}
+  const box=$("resumeBox");if(!box||!r||current)return;
+  const title=r.local?r.name:(r.track&&r.track.title);if(!title)return;
+  box.innerHTML="<div class='ytcard' style='margin-top:14px'><h3>▶ Lanjutkan lagu terakhir</h3>"+
+   "<p>"+esc(title)+(r.position>5?" · berhenti di "+fmt(r.position):"")+"</p>"+
+   "<div class='row' style='margin-top:10px'><button class='btn' id='resumeBtn'>Lanjutkan</button>"+
+   "<button class='btn ghost' style='color:var(--txt)' id='resumeDismiss'>Nanti saja</button></div></div>";
+  $("resumeDismiss").onclick=()=>{box.innerHTML="";};
+  $("resumeBtn").onclick=async()=>{
+    box.innerHTML="";
+    if(r.local){
+      try{const rows=await idbAll();window.__localRecs=rows;
+        const rec=rows.find(x=>x.name===r.name);
+        if(rec){playLocal(rec);localAudio.addEventListener("loadedmetadata",()=>{localAudio.currentTime=r.position||0;},{once:true});return;}
+      }catch(e){}
+      toast("File lokal terakhir tidak ditemukan, buka Studio MP3.");showView("studio");return;
+    }
+    playTrack(r.track,r.queue&&r.queue.length?r.queue:[r.track]);
+    if(r.position>5){
+      const iv=setInterval(()=>{if(playerReady&&player.getDuration&&player.getDuration()>0){clearInterval(iv);player.seekTo(r.position,true);}},400);
+      setTimeout(()=>clearInterval(iv),15000);
+    }
+  };
+}
+showResume();
 </script>
 </body>
 </html>
