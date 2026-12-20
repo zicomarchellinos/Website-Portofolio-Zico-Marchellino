@@ -145,7 +145,7 @@ main{min-width:0;max-width:640px;width:100%;margin:0 auto}
 .scene-kota{background:linear-gradient(160deg,#7fb2ff,#123b7a 60%,#0b1f4a)}
 .scene-kopi{background:linear-gradient(160deg,#d9a05b,#8a5a2b 55%,#3d2412)}
 .scene-gunung{background:linear-gradient(160deg,#b8d4f0,#5b7fa6 55%,#22364f)}
-.post-actions{display:flex;gap:6px;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.post-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .act{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--muted);
   font-weight:700;font-size:.9rem;padding:7px 12px;border-radius:999px}
 .act:hover{background:rgba(11,31,74,.06);color:var(--navy)}
@@ -229,6 +229,18 @@ main{min-width:0;max-width:640px;width:100%;margin:0 auto}
 .bio-editor{display:none;margin-top:14px;gap:10px;flex-direction:column}
 .bio-editor.open{display:flex}
 .bio-editor textarea{border:1px solid var(--line);border-radius:16px;padding:12px 14px;resize:vertical;min-height:74px}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.sync-panel{margin-top:16px;border:1px solid #c9deff;background:#e8f1ff;border-radius:16px;padding:14px 16px}
+.sync-badge{display:inline-flex;align-items:center;gap:7px;background:#0b4fd6;color:#fff;font-weight:800;font-size:.8rem;border-radius:999px;padding:5px 12px}
+.sync-badge.guest{background:#5b6b82}
+.sync-panel .sync-meta{color:#33507e;font-size:.88rem;margin:9px 0 0}
+.sync-panel .sync-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+.sync-panel a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.bio-editor label{font-weight:700;color:var(--navy);font-size:.9rem}
+.bio-editor input[type=text]{border:1px solid var(--line);border-radius:16px;padding:12px 14px;font:inherit}
+.bio-editor input[type=file]{font:inherit;font-size:.9rem}
+.guest-note{margin-top:12px;border:1px dashed #9db9e8;background:#f4f8ff;color:#33507e;border-radius:14px;padding:11px 14px;font-size:.92rem}
+button:disabled,textarea:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 .tabs{display:flex;gap:6px;background:rgba(11,31,74,.07);border-radius:999px;padding:4px;align-self:flex-start}
 .tabs button{border:0;background:transparent;font-weight:700;color:var(--navy);padding:8px 18px;border-radius:999px}
 .tabs button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 5px rgba(11,31,74,.16)}
@@ -318,8 +330,8 @@ footer a{font-weight:600;text-decoration:none}
 <div class="shell">
   <aside class="card side" aria-label="Menu">
     <div class="me">
-      <span class="avatar av-44" style="background:#0b1f4a" aria-hidden="true">AD</span>
-      <span style="min-width:0"><b data-i18n="meName">Akun Demo</b><span class="me-handle">@akun.demo</span></span>
+      <span class="avatar av-44" id="side-avatar" style="background:#0b1f4a" aria-hidden="true">AD</span>
+      <span style="min-width:0"><b id="side-name">Akun Demo</b><span class="me-handle" id="side-handle">@akun.demo</span></span>
     </div>
     <nav class="menu" id="menu"></nav>
   </aside>
@@ -333,9 +345,10 @@ footer a{font-weight:600;text-decoration:none}
       </div>
       <div class="card composer">
         <div class="composer-top">
-          <span class="avatar av-44" style="background:#0b1f4a" aria-hidden="true">AD</span>
+          <span class="avatar av-44" id="composer-avatar" style="background:#0b1f4a" aria-hidden="true">AD</span>
           <textarea id="composer-text" maxlength="280" data-i18n-ph="composerPh" placeholder="Apa yang sedang kamu pikirkan?"></textarea>
         </div>
+        <div class="guest-note" id="composer-guest" hidden></div>
         <div class="composer-foot">
           <span class="small muted" data-i18n="themeLabel">Tema latar:</span>
           <span id="theme-chips" style="display:flex;gap:7px"></span>
@@ -388,20 +401,36 @@ footer a{font-weight:600;text-decoration:none}
           <span class="hill" style="width:380px;height:220px;right:-110px;bottom:-160px"></span>
         </div>
         <div class="profile-body">
-          <span class="avatar av-84" style="background:#0b1f4a" aria-hidden="true">AD</span>
-          <h2 data-i18n="meName">Akun Demo</h2>
-          <div class="handle">@akun.demo</div>
+          <span class="avatar av-84" id="profile-avatar" style="background:#0b1f4a" aria-hidden="true">AD</span>
+          <h2 id="profile-name">Akun Demo</h2>
+          <div class="handle" id="profile-handle">@akun.demo</div>
           <p class="bio" id="profile-bio"></p>
           <div class="stats">
             <div><b id="stat-posts">0</b><span data-i18n="statPosts">Postingan</span></div>
             <div><b id="stat-followers">0</b><span data-i18n="statFollowers">Pengikut</span></div>
             <div><b id="stat-following">0</b><span data-i18n="statFollowing">Mengikuti</span></div>
           </div>
+          <div class="sync-panel" id="sync-panel">
+            <span class="sync-badge" id="sync-badge">Tersinkron dengan ChainlySSO</span>
+            <p class="sync-meta" id="sync-meta"></p>
+            <div class="sync-actions">
+              <button type="button" class="btn small-btn" id="sync-now-btn">Sinkronkan sekarang</button>
+              <a class="btn ghost small-btn" id="sync-portal-link" href="/chainlysso/" target="_blank" rel="noopener">Profil ChainlySSO</a>
+              <button type="button" class="btn small-btn" id="sync-login-btn" hidden>Masuk dengan ChainlySSO</button>
+              <button type="button" class="btn ghost small-btn" id="sync-import-btn" hidden>Impor profil lokal ke ChainlySSO</button>
+            </div>
+          </div>
           <div class="profile-actions">
-            <button type="button" class="btn" id="edit-bio-btn" data-i18n="editBio">Ubah bio</button>
+            <button type="button" class="btn" id="edit-bio-btn" data-i18n="editBio">Ubah profil</button>
             <button type="button" class="btn ghost" id="profile-new-post" data-i18n="newPost">Buat postingan</button>
           </div>
           <div class="bio-editor" id="bio-editor">
+            <label for="name-input" data-i18n="displayName">Nama tampilan (tersinkron ChainlySSO)</label>
+            <input type="text" id="name-input" maxlength="60" autocomplete="name">
+            <label for="avatar-input" data-i18n="avatarLabel">Foto profil (tersinkron ChainlySSO)</label>
+            <input type="file" id="avatar-input" accept="image/*">
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="avatar-remove"> <span data-i18n="avatarRemove">Hapus foto profil</span></label>
+            <label for="bio-input" data-i18n="bioLabel">Bio (hanya di Social Feed)</label>
             <textarea id="bio-input" maxlength="160"></textarea>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <button type="button" class="btn small-btn" id="bio-save" data-i18n="save">Simpan</button>
@@ -464,7 +493,7 @@ const I18N = {
     searchPh:"Cari nama, misalnya Nadia…",commTitle:"Komunitas",commSub:"Gabung ruang obrolan sesuai minatmu. Keanggotaan tersimpan di browser ini.",
     msgTitle:"Pesan",msgSub:"Obrolan simulasi — kirim pesan dan teman fiktifmu akan membalas otomatis.",
     notifTitle:"Notifikasi",notifSub:"Aktivitas terbaru dari orang-orang yang kamu ikuti.",markAllRead:"Tandai semua dibaca",
-    statPosts:"Postingan",statFollowers:"Pengikut",statFollowing:"Mengikuti",editBio:"Ubah bio",newPost:"Buat postingan",
+    statPosts:"Postingan",statFollowers:"Pengikut",statFollowing:"Mengikuti",editBio:"Ubah profil",newPost:"Buat postingan",
     save:"Simpan",cancel:"Batal",myPosts:"Postinganku",savedPosts:"Tersimpan",suggested:"Saran teman",trending:"Topik ramai",
     aboutTitle:"Tentang demo ini",aboutText:"Antarmuka statis satu berkas untuk repositori Social Feed. Tanpa server, tanpa akun asli — semua interaksi disimulasikan di browser.",
     viewRepo:"Lihat repositori",footerText:"Social Feed — demo portofolio. Pengguna, postingan, dan pesan di halaman ini fiktif.",
@@ -482,7 +511,16 @@ const I18N = {
     allRead:"Semua notifikasi ditandai dibaca",emptyPost:"Tulis sesuatu dulu sebelum posting.",
     postsCount:"postingan",themeNone:"Tanpa latar",close:"Tutup",storyOf:"Cerita",
     defaultBio:"Akun demo untuk mencoba Social Feed. Suka kopi pagi, jalan santai sore hari, dan mencoba fitur baru.",
-    trendPosts:n=>n+" postingan"},
+    trendPosts:n=>n+" postingan",guestName:"Tamu",guestHandle:"@tamu",
+    syncedBadge:"Tersinkron dengan ChainlySSO",guestBadge:"Belum masuk ChainlySSO",
+    syncMeta:(email,when)=>"Nama, foto, dan handle mengikuti akun ChainlySSO "+email+". Terakhir tersinkron: "+when+". Bio dan sampul tetap lokal di Social Feed.",
+    guestMeta:"Masuk dengan ChainlySSO agar nama, foto, dan handle profilmu tersinkron di semua aplikasi Chainly.",
+    syncNow:"Sinkronkan sekarang",portalProfile:"Profil ChainlySSO",loginSSO:"Masuk dengan ChainlySSO",
+    importLocal:"Impor profil lokal ke ChainlySSO",syncedToast:"Profil tersinkron dengan ChainlySSO",
+    importedToast:"Profil lokal diimpor ke ChainlySSO",profileSaved:"Profil diperbarui dan tersinkron ke ChainlySSO",
+    guestComposer:"Kamu sedang sebagai tamu. Masuk dengan ChainlySSO untuk membuat postingan dengan profilmu.",
+    displayName:"Nama tampilan (tersinkron ChainlySSO)",avatarLabel:"Foto profil (tersinkron ChainlySSO)",
+    avatarRemove:"Hapus foto profil",bioLabel:"Bio (hanya di Social Feed)"},
   en:{demoLive:"Live Demo",portfolio:"Portfolio",bannerTitle:"This is a live demo, not a real service.",
     bannerText:"Every user and post here is fictional. Your likes, comments, posts, and messages are stored only in this browser (localStorage).",
     reset:"Reset demo",meName:"Demo Account",stories:"Today's stories",composerPh:"What's on your mind?",
@@ -490,7 +528,7 @@ const I18N = {
     searchPh:"Search a name, e.g. Nadia…",commTitle:"Communities",commSub:"Join chat spaces around your interests. Membership is stored in this browser.",
     msgTitle:"Messages",msgSub:"Simulated chats — send a message and your fictional friend replies automatically.",
     notifTitle:"Notifications",notifSub:"Recent activity from people you follow.",markAllRead:"Mark all as read",
-    statPosts:"Posts",statFollowers:"Followers",statFollowing:"Following",editBio:"Edit bio",newPost:"Create post",
+    statPosts:"Posts",statFollowers:"Followers",statFollowing:"Following",editBio:"Edit profile",newPost:"Create post",
     save:"Save",cancel:"Cancel",myPosts:"My posts",savedPosts:"Saved",suggested:"Suggested friends",trending:"Trending topics",
     aboutTitle:"About this demo",aboutText:"A single-file static interface for the Social Feed repository. No server, no real accounts — every interaction is simulated in the browser.",
     viewRepo:"View repository",footerText:"Social Feed — portfolio demo. The users, posts, and messages on this page are fictional.",
@@ -508,7 +546,16 @@ const I18N = {
     allRead:"All notifications marked as read",emptyPost:"Write something before posting.",
     postsCount:"posts",themeNone:"No background",close:"Close",storyOf:"Story",
     defaultBio:"Demo account for trying Social Feed. Morning coffee, slow evening walks, and testing new features.",
-    trendPosts:n=>n+" posts"}
+    trendPosts:n=>n+" posts",guestName:"Guest",guestHandle:"@guest",
+    syncedBadge:"Synced with ChainlySSO",guestBadge:"Not signed in to ChainlySSO",
+    syncMeta:(email,when)=>"Name, photo, and handle follow your ChainlySSO account "+email+". Last synced: "+when+". Bio and cover stay local to Social Feed.",
+    guestMeta:"Sign in with ChainlySSO so your profile name, photo, and handle sync across every Chainly app.",
+    syncNow:"Sync now",portalProfile:"ChainlySSO profile",loginSSO:"Sign in with ChainlySSO",
+    importLocal:"Import local profile to ChainlySSO",syncedToast:"Profile synced with ChainlySSO",
+    importedToast:"Local profile imported to ChainlySSO",profileSaved:"Profile updated and synced to ChainlySSO",
+    guestComposer:"You are browsing as a guest. Sign in with ChainlySSO to post with your profile.",
+    displayName:"Display name (synced with ChainlySSO)",avatarLabel:"Profile photo (synced with ChainlySSO)",
+    avatarRemove:"Remove profile photo",bioLabel:"Bio (Social Feed only)"}
 };
 let lang = localStorage.getItem("social-feed-lang") || "id";
 if(lang!=="id" && lang!=="en") lang="id";
@@ -534,7 +581,8 @@ const USERS = [
   {id:"yoga", name:"Yoga Saputra", handle:"@yoga.saputra", color:"#5d4037",
    bio:{id:"Pendaki santai, fotografer gunung.",en:"Easygoing hiker, mountain photographer."}}
 ];
-const ME = {id:"me", name:{id:"Akun Demo",en:"Demo Account"}, handle:"@akun.demo", color:"#0b1f4a"};
+const ME = {id:"me", name:{id:"Akun Demo",en:"Demo Account"}, handle:"@akun.demo", color:"#0b4fd6", photo:null, email:null};
+let ssoUser=null, lastSyncAt=null;
 const userById = id => id==="me" ? ME : USERS.find(u=>u.id===id);
 const displayName = u => L(u.name);
 const initials = name => name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
@@ -671,7 +719,69 @@ function fmtTime(hours){
   if(hours<24) return t("hoursAgo")(Math.round(hours));
   return t("daysAgo")(Math.round(hours/24));
 }
-function avatar(u,size){ return `<span class="avatar av-${size}" style="background:${u.color}" aria-hidden="true">${esc(initials(displayName(u)))}</span>`; }
+function avatar(u,size){
+  if(u.id==="me" && ME.photo) return `<span class="avatar av-${size}" aria-hidden="true"><img src="${esc(ME.photo)}" alt=""></span>`;
+  return `<span class="avatar av-${size}" style="background:${u.color}" aria-hidden="true">${esc(initials(displayName(u)||"?"))}</span>`;
+}
+function handleFromEmail(email){
+  const local=String(email||"").split("@")[0].toLowerCase().replace(/[^a-z0-9._-]+/g,".").replace(/^\.+|\.+$/g,"");
+  return "@"+(local||"pengguna");
+}
+function isDefaultSSOName(u){
+  if(!u) return true;
+  const n=(u.name||"").trim().toLowerCase();
+  return !n || n===String(u.email||"").toLowerCase() || n==="pengguna chainly" || n==="chainly user" || n==="akun demo" || n==="demo account";
+}
+function setAvatarEl(el,size){
+  if(!el) return;
+  el.className="avatar av-"+size;
+  if(ME.photo){ el.style.background="transparent"; el.innerHTML=`<img src="${esc(ME.photo)}" alt="">`; }
+  else { el.style.background=ME.color; el.textContent=initials(displayName(ME)||"?"); }
+}
+function fmtSyncTime(iso){
+  if(!iso) return "-";
+  try{ return new Date(iso).toLocaleString(lang==="id"?"id-ID":"en-US",{dateStyle:"medium",timeStyle:"short"}); }
+  catch(e){ return iso; }
+}
+function applySSOUser(u,announce){
+  ssoUser=u||null;
+  if(u){
+    ME.name=u.name||u.email; ME.handle=handleFromEmail(u.email); ME.photo=u.photo||null; ME.email=u.email;
+    lastSyncAt=new Date().toISOString();
+    try{ localStorage.setItem("social-feed-sso-sync",JSON.stringify({at:lastSyncAt,email:u.email})); }catch(e){}
+  } else {
+    ME.name={id:I18N.id.guestName,en:I18N.en.guestName}; ME.handle=t("guestHandle"); ME.photo=null; ME.email=null;
+  }
+  renderIdentity();
+  if(announce) toast(t("syncedToast"));
+}
+function renderIdentity(){
+  setAvatarEl($("#side-avatar"),44); setAvatarEl($("#composer-avatar"),44); setAvatarEl($("#profile-avatar"),84);
+  const name=displayName(ME);
+  $("#side-name").textContent=name; $("#side-handle").textContent=ME.handle;
+  $("#profile-name").textContent=name; $("#profile-handle").textContent=ME.handle;
+  const logged=!!ssoUser;
+  const badge=$("#sync-badge");
+  badge.textContent=logged?t("syncedBadge"):t("guestBadge");
+  badge.classList.toggle("guest",!logged);
+  if(logged && !lastSyncAt){
+    try{ const s=JSON.parse(localStorage.getItem("social-feed-sso-sync")||"null");
+      if(s&&s.email===ssoUser.email) lastSyncAt=s.at; }catch(e){}
+  }
+  $("#sync-meta").textContent=logged?t("syncMeta")(ssoUser.email,fmtSyncTime(lastSyncAt)):t("guestMeta");
+  $("#sync-now-btn").textContent=t("syncNow"); $("#sync-now-btn").hidden=!logged;
+  $("#sync-portal-link").textContent=t("portalProfile");
+  $("#sync-login-btn").textContent=t("loginSSO"); $("#sync-login-btn").hidden=logged;
+  const local=state.localProfile||null;
+  const canImport=logged&&local&&(local.name||local.photo)&&isDefaultSSOName(ssoUser)&&
+    (local.name!==ssoUser.name||(local.photo||null)!==(ssoUser.photo||null));
+  $("#sync-import-btn").textContent=t("importLocal"); $("#sync-import-btn").hidden=!canImport;
+  const guest=$("#composer-guest");
+  guest.hidden=logged; guest.textContent=t("guestComposer");
+  $("#composer-text").disabled=!logged; $("#composer-post").disabled=!logged;
+  $("#edit-bio-btn").disabled=!logged; $("#profile-new-post").disabled=!logged;
+  if(!logged) $("#bio-editor").classList.remove("open");
+}
 let toastTimer;
 function toast(msg){
   const el=$("#toast"); el.textContent=msg; el.classList.add("show");
@@ -972,7 +1082,7 @@ function applyLang(){
   $("#lang-en").setAttribute("aria-pressed",String(lang==="en"));
 }
 function renderAll(scroll=true){
-  applyLang(); renderMenu(); renderStories(); renderFeed(); renderSearch();
+  applyLang(); renderIdentity(); renderMenu(); renderStories(); renderFeed(); renderSearch();
   renderRail(); renderCommunities(); renderMessages(); renderNotifs();
   renderProfile(); renderThemeChips();
 }
@@ -1004,15 +1114,74 @@ $("#composer-post").addEventListener("click",()=>{
 $("#tab-mine").addEventListener("click",()=>{ profileTab="mine"; renderProfile(); });
 $("#tab-saved").addEventListener("click",()=>{ profileTab="saved"; renderProfile(); });
 $("#edit-bio-btn").addEventListener("click",()=>{
+  $("#name-input").value=ssoUser?(ssoUser.name||""):"";
+  $("#avatar-input").value=""; $("#avatar-remove").checked=false;
   $("#bio-input").value=state.bio||t("defaultBio");
-  $("#bio-editor").classList.add("open"); $("#bio-input").focus();
+  $("#bio-editor").classList.add("open"); $("#name-input").focus();
 });
+function readAvatarFile(file){
+  return new Promise((resolve,reject)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const side=Math.min(img.width,img.height), c=document.createElement("canvas");
+      c.width=c.height=256;
+      c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);
+      URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg",0.85));
+    };
+    img.onerror=reject; img.src=url;
+  });
+}
 $("#bio-cancel").addEventListener("click",()=>$("#bio-editor").classList.remove("open"));
-$("#bio-save").addEventListener("click",()=>{
+$("#bio-save").addEventListener("click",async()=>{
   const v=$("#bio-input").value.trim();
-  if(v){ state.bio=v; save(); }
-  $("#bio-editor").classList.remove("open"); renderProfile(); toast(t("bioSaved"));
+  if(v) state.bio=v;
+  const name=$("#name-input").value.trim();
+  let photo=undefined;
+  const file=$("#avatar-input").files&&$("#avatar-input").files[0];
+  if($("#avatar-remove").checked) photo=null;
+  else if(file){ try{ photo=await readAvatarFile(file); }catch(e){} }
+  state.localProfile={name:name||(ssoUser?ssoUser.name:null),
+    photo:photo!==undefined?photo:(ssoUser?ssoUser.photo:null)};
+  save();
+  if(ssoUser&&window.ChainlySSO){
+    const patch={};
+    if(name) patch.name=name;
+    if(photo!==undefined) patch.photo=photo;
+    if(Object.keys(patch).length) window.ChainlySSO.updateProfile(patch);
+    else applySSOUser(window.ChainlySSO.user());
+  }
+  $("#bio-editor").classList.remove("open"); renderAll(false); toast(t("profileSaved"));
 });
+$("#sync-now-btn").addEventListener("click",()=>{
+  if(window.ChainlySSO) applySSOUser(window.ChainlySSO.user(),true);
+  renderAll(false);
+});
+$("#sync-login-btn").addEventListener("click",()=>{
+  if(window.ChainlySSO) window.ChainlySSO.login();
+  else location.href="/chainlysso/";
+});
+$("#sync-import-btn").addEventListener("click",()=>{
+  const local=state.localProfile||{};
+  if(window.ChainlySSO&&ssoUser){
+    const patch={};
+    if(local.name) patch.name=local.name;
+    if(local.photo) patch.photo=local.photo;
+    window.ChainlySSO.updateProfile(patch);
+    toast(t("importedToast"));
+  }
+  renderAll(false);
+});
+/* Sinkron ChainlySSO: client dimuat defer, jadi tunggu sampai tersedia.
+   onChange + event storage membuat perubahan nama/foto di portal
+   langsung tampil di tab ini tanpa reload; logout -> mode tamu. */
+(function waitSSO(tries){
+  if(window.ChainlySSO){
+    window.ChainlySSO.onChange(u=>{ applySSOUser(u); renderAll(false); });
+    return;
+  }
+  if(tries<50) setTimeout(()=>waitSSO(tries+1),100);
+})(0);
+document.addEventListener("chainlysso:change",e=>{ applySSOUser(e.detail||null); renderAll(false); });
 $("#profile-new-post").addEventListener("click",()=>{
   showView("home"); setTimeout(()=>$("#composer-text").focus(),350);
 });
