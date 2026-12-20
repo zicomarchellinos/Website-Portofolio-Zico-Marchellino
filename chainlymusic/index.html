@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChainlyMusic — Musik dari YouTube</title>
+<meta name="description" content="ChainlyMusic: pemutar musik ekosistem Chainly dengan streaming resmi YouTube, playlist, antrean, dan login ChainlySSO.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B6BFF'/%3E%3Cpath d='M26 44V20l20-4v22' stroke='white' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='44' r='6' fill='white'/%3E%3Ccircle cx='41' cy='38' r='6' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#070d1d;--bg2:#0b1428;--card:#101b36;--card2:#16244a;--line:#22335f;--txt:#eef3ff;--mut:#9db1d8;--blue:#0b6bff;--blue2:#3d8bff;--navy:#0a2a6b;--rad:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:clip}
+body{background:linear-gradient(180deg,#0a1734 0,var(--bg) 340px);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;min-height:100dvh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--txt);background:#0d1832;border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:none;width:100%}
+input:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(11,107,255,.25)}
+a{color:var(--blue2)}
+:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:12px 18px;background:rgba(7,13,29,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo .mark{width:36px;height:36px;border-radius:10px;background:var(--blue);display:grid;place-items:center;font-size:18px}
+.logo span{color:var(--blue2)}
+header .sp{flex:1}
+.chipbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;min-height:40px}
+.chipbtn:hover{border-color:var(--blue2)}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr) 330px;max-width:1500px;margin:0 auto;align-items:start}
+nav.side{position:sticky;top:65px;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+nav.side button{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;text-align:left;font-weight:600;color:var(--mut);min-height:48px}
+nav.side button.on{background:var(--card2);color:#fff}
+nav.side button:hover{color:#fff}
+nav.side .grp{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin:16px 14px 6px}
+main{padding:22px 22px 40px;min-width:0}
+.hero{background:linear-gradient(120deg,var(--navy),#0b3f9e 55%,var(--blue));border-radius:22px;padding:26px}
+.hero h1{font-size:clamp(24px,4vw,38px);letter-spacing:-.02em;line-height:1.12}
+.hero p{color:#cfe2ff;margin-top:8px;max-width:560px;line-height:1.55}
+.hero .row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{background:var(--blue);color:#fff;font-weight:700;border-radius:999px;padding:12px 20px;min-height:48px;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--blue2)}
+.btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35)}
+.btn.small{padding:8px 14px;min-height:40px;font-size:14px}
+.btn.danger{background:#b91c1c}
+h2.sec{font-size:20px;margin:28px 0 14px;letter-spacing:-.01em}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:12px;text-align:left;transition:transform .18s,border-color .18s;min-width:0}
+.card:hover{transform:translateY(-3px);border-color:var(--blue2)}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000;display:block}
+.card .t{font-weight:700;font-size:14px;line-height:1.35;margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .a{color:var(--mut);font-size:12.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .acts{display:flex;gap:6px;margin-top:10px}
+.iconbtn{width:40px;height:40px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:16px;flex:none}
+.iconbtn:hover{background:var(--blue)}
+.iconbtn.liked{color:#ff5d8f}
+.genres{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.gchip{border:1px solid var(--line);background:var(--card);padding:9px 16px;border-radius:999px;font-weight:600;min-height:42px}
+.gchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.list{display:flex;flex-direction:column;gap:6px}
+.rowtrack{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;text-align:left;width:100%;min-height:60px}
+.rowtrack:hover{background:var(--card)}
+.rowtrack.playing{background:var(--card2)}
+.rowtrack img{width:72px;height:42px;object-fit:cover;border-radius:8px;flex:none;background:#000}
+.rowtrack .meta{flex:1;min-width:0}
+.rowtrack .t{font-weight:650;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowtrack .a{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq{display:none;gap:2.5px;align-items:flex-end;height:16px}
+.playing .eq{display:flex}
+.eq i{width:3.5px;background:var(--blue2);border-radius:2px;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.25s}.eq i:nth-child(3){animation-delay:.5s}
+@keyframes eq{0%,100%{height:5px}50%{height:16px}}
+.searchbar{display:flex;gap:10px;margin-top:20px}
+.searchbar input{flex:1;border-radius:999px;padding:13px 20px}
+.empty{color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:var(--rad);padding:26px;text-align:center;line-height:1.6}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.plcard{background:linear-gradient(140deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--rad);padding:18px;text-align:left}
+.plcard .t{font-weight:800;font-size:17px}
+.plcard .a{color:var(--mut);font-size:13px;margin-top:5px}
+aside.dock{position:sticky;top:65px;padding:18px 16px 22px;border-left:1px solid var(--line);min-height:calc(100dvh - 65px);background:rgba(11,20,40,.55)}
+.dock h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin-bottom:12px}
+#ytWrap{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+#ytWrap iframe{width:100%;height:100%;border:0;display:block}
+.np-t{font-weight:800;margin-top:14px;line-height:1.4}
+.np-a{color:var(--mut);font-size:13.5px;margin-top:3px}
+.seekrow{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;color:var(--mut)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:var(--line);padding:0;border:0;flex:1}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;cursor:pointer}
+.controls{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px}
+.controls .iconbtn{width:46px;height:46px;font-size:18px}
+.controls .main{width:60px;height:60px;background:var(--blue);font-size:24px}
+.controls .iconbtn.on{background:var(--blue);color:#fff}
+.volrow{display:flex;align-items:center;gap:10px;margin-top:12px;color:var(--mut)}
+.queue{margin-top:18px;display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto}
+.queue .rowtrack img{width:54px;height:32px}
+.lyrics{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13.5px;line-height:1.7;color:var(--mut);white-space:pre-wrap;max-height:220px;overflow:auto}
+footer{border-top:1px solid var(--line);padding:22px;color:var(--mut);font-size:13px;line-height:1.7;text-align:center;margin-top:36px}
+nav.bottom{display:none}
+.modal{position:fixed;inset:0;background:rgba(3,6,16,.72);z-index:80;display:none;place-items:center;padding:16px}
+.modal.open{display:grid}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:20px;max-width:520px;width:100%;padding:24px;max-height:88dvh;overflow:auto;animation:up .22s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sheet h3{font-size:19px;margin-bottom:6px}
+.sheet p{color:var(--mut);line-height:1.6;font-size:14px}
+.sheet label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px}
+.sheet .row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#12224d;border:1px solid var(--blue);color:#fff;padding:12px 20px;border-radius:999px;z-index:90;opacity:0;pointer-events:none;transition:.25s;font-weight:600;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.profilebox{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px;margin-top:18px}
+.profilebox img{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--navy)}
+.profilebox .ini{width:52px;height:52px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}
+aside.dock{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;min-height:0;border-left:0;border-top:1px solid var(--line);background:rgba(9,16,34,.97);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:12px;align-items:center}
+aside.dock>h3,.dock .qwrap,.dock .volrow{display:none}
+aside.dock.expanded .volrow{display:flex}
+#ytWrap{width:128px}
+.np-t{margin-top:0;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.seekrow{margin-top:6px}.controls{margin-top:0}
+.controls .iconbtn{width:42px;height:42px}.controls .main{width:50px;height:50px}
+main{padding-bottom:150px}
+aside.dock.expanded{grid-template-columns:minmax(0,1fr);max-height:92dvh;overflow:auto}
+aside.dock.expanded #ytWrap{width:100%}
+aside.dock.expanded .qwrap{display:block}
+}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}nav.side{display:none}
+#chainlysso-chip{max-width:38vw;overflow:hidden}
+#chainlysso-chip button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+.logo .mark{width:32px;height:32px}
+main{padding:16px 14px 200px}
+header{padding:10px 14px}.logo{font-size:18px}
+nav.bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(8,14,30,.97);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:650;color:var(--mut);padding:7px 2px;border-radius:10px;min-height:52px}
+nav.bottom button.on{color:#fff;background:var(--card2)}
+nav.bottom .ic{font-size:20px}
+aside.dock{bottom:calc(76px + env(safe-area-inset-bottom));grid-template-columns:96px minmax(0,1fr) auto;padding:8px 10px}
+#ytWrap{width:96px}.controls .hideM{display:none}
+footer{padding-bottom:200px}
+.shelf{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="mark">♪</span>Chainly<span>Music</span></div>
+  <div class="sp"></div>
+  <button class="chipbtn" id="langBtn" aria-label="Language">EN</button>
+  <button class="chipbtn" id="settingsBtn" aria-label="Pengaturan">⚙</button>
+  <div id="chainlysso-chip"></div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Navigasi">
+    <button data-nav="home" class="on">⌂ <span data-i18n="home">Beranda</span></button>
+    <button data-nav="search">⌕ <span data-i18n="search">Cari</span></button>
+    <button data-nav="library">♫ <span data-i18n="library">Koleksiku</span></button>
+    <div class="grp" data-i18n="myplaylists">Playlist Saya</div>
+    <div id="sidePlaylists"></div>
+    <button id="newPlaylistBtn">＋ <span data-i18n="newplaylist">Playlist baru</span></button>
+  </nav>
+  <main id="main">
+    <section class="view on" id="view-home">
+      <div class="hero">
+        <h1 data-i18n="heroT">Musik favoritmu, langsung dari YouTube.</h1>
+        <p data-i18n="heroP">Streaming resmi lewat YouTube Player. Buat playlist, antre lagu, dan lanjutkan dengan satu akun ChainlySSO.</p>
+        <div class="row">
+          <button class="btn" id="heroPlay">▶ <span data-i18n="playmix">Putar campuran</span></button>
+          <button class="btn ghost" id="addUrlBtn">＋ <span data-i18n="addyt">Tambah dari YouTube</span></button>
+        </div>
+      </div>
+      <div id="profileBox"></div>
+      <div id="recentWrap"></div>
+      <h2 class="sec" data-i18n="genres">Jelajahi genre</h2>
+      <div class="genres" id="genreChips"></div>
+      <div id="shelves"></div>
+    </section>
+    <section class="view" id="view-search">
+      <h2 class="sec" style="margin-top:4px" data-i18n="search">Cari</h2>
+      <div class="searchbar">
+        <input id="searchInput" type="search" placeholder="Cari judul, artis, atau genre…" aria-label="Cari lagu">
+        <button class="btn" id="ytSearchBtn" style="display:none">YouTube</button>
+      </div>
+      <p id="searchHint" style="color:var(--mut);margin-top:12px;line-height:1.6;font-size:14px"></p>
+      <div class="list" id="searchResults" style="margin-top:14px"></div>
+    </section>
+    <section class="view" id="view-library">
+      <h2 class="sec" style="margin-top:4px" data-i18n="library">Koleksiku</h2>
+      <div id="libraryBody"></div>
+    </section>
+    <section class="view" id="view-playlist">
+      <button class="chipbtn" id="backLibrary">← <span data-i18n="library">Koleksiku</span></button>
+      <div id="playlistBody"></div>
+    </section>
+    <footer>
+      ChainlyMusic adalah demo ekosistem Chainly. Musik diputar melalui YouTube IFrame Player API resmi;
+      hak cipta lagu milik artis dan label masing-masing. Iklan dapat tampil sesuai kebijakan YouTube.
+      Tidak ada unduhan offline.<br>
+      <a href="/ecosystem/">Ekosistem Chainly</a> · <a href="/chainlysso/">ChainlySSO</a> · <a href="/">Portofolio</a>
+    </footer>
+  </main>
+  <aside class="dock" id="dock" aria-label="Pemutar">
+    <h3 data-i18n="nowplaying">Sedang diputar</h3>
+    <div id="ytWrap"><div id="ytPlayer"></div></div>
+    <div>
+      <div class="np-t" id="npTitle">—</div>
+      <div class="np-a" id="npArtist">Pilih lagu untuk mulai</div>
+      <div class="seekrow"><span id="curT">0:00</span><input type="range" id="seek" min="0" max="100" value="0" aria-label="Posisi lagu"><span id="durT">0:00</span></div>
+    </div>
+    <div>
+      <div class="controls">
+        <button class="iconbtn hideM" id="shuffleBtn" aria-label="Acak" title="Acak">⇄</button>
+        <button class="iconbtn" id="prevBtn" aria-label="Sebelumnya">⏮</button>
+        <button class="iconbtn main" id="playBtn" aria-label="Putar/Jeda">▶</button>
+        <button class="iconbtn" id="nextBtn" aria-label="Berikutnya">⏭</button>
+        <button class="iconbtn hideM" id="repeatBtn" aria-label="Ulang" title="Ulang">↻</button>
+        <button class="iconbtn" id="expandBtn" aria-label="Perluas pemutar">⤢</button>
+      </div>
+      <div class="volrow"><span>🔊</span><input type="range" id="volume" min="0" max="100" value="80" aria-label="Volume">
+      <button class="chipbtn" id="sleepBtn" style="min-height:38px">🌙 <span id="sleepLbl"></span></button></div>
+    </div>
+    <div class="qwrap">
+      <h3 style="margin-top:16px" data-i18n="queue">Antrean</h3>
+      <div class="queue" id="queueList"></div>
+      <div class="lyrics" id="lyricsBox"></div>
+    </div>
+  </aside>
+</div>
+<nav class="bottom" aria-label="Navigasi bawah">
+  <button data-nav="home" class="on"><span class="ic">⌂</span><span data-i18n="home">Beranda</span></button>
+  <button data-nav="search"><span class="ic">⌕</span><span data-i18n="search">Cari</span></button>
+  <button data-nav="library"><span class="ic">♫</span><span data-i18n="library">Koleksi</span></button>
+  <button id="bottomAdd"><span class="ic">＋</span><span data-i18n="add">Tambah</span></button>
+</nav>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script src="/chainlyid/chainlysso.js" data-app="chainlymusic" data-app-name="ChainlyMusic" defer></script>
+<script>
+"use strict";
+/*CATALOG_START*/
+const CATALOG=[{"id": "9II3OGZETo4", "title": "TULUS - Hati-Hati di Jalan (Official Music Video)", "artist": "Tulus", "thumb": "https://i.ytimg.com/vi/9II3OGZETo4/hqdefault.jpg", "genre": "Pop Indonesia"}, {"id": "Wh66ThpxvI4", "title": "MAHALINI - SISA RASA (OFFICIAL MUSIC VIDEO)", "artist": "HITS Records", "thumb": "https://i.ytimg.com/vi/Wh66ThpxvI4/hqdefault.jpg", "genre": "Pop Indonesia"}, {"id": "jzxCaNGJcPE", "title": "Lyodra, Andi Rianto - Sang Dewi (Official Music Video)", "artist": "LyodraVEVO", "thumb": "https://i.ytimg.com/vi/jzxCaNGJcPE/hqdefault.jpg", "genre": "Pop Indonesia"}, {"id": "UHTVQVuVZTY", "title": "Tiara Andini - Merasa Indah (Official Music Video)", "artist": "TiaraAndiniVEVO", "thumb": "https://i.ytimg.com/vi/UHTVQVuVZTY/hqdefault.jpg", "genre": "Pop Indonesia"}, {"id": "yjnSX_iUFVo", "title": "Bernadya - Satu Bulan (Official Music Video)", "artist": "BernadyaVEVO", "thumb": "https://i.ytimg.com/vi/yjnSX_iUFVo/hqdefault.jpg", "genre": "Pop Indonesia"}, {"id": "AQpEIZ8dNcU", "title": "Sal Priadi - Gala bunga matahari (Official Music Video)", "artist": "Sal Priadi", "thumb": "https://i.ytimg.com/vi/AQpEIZ8dNcU/hqdefault.jpg", "genre": "Pop Indonesia"}, {"id": "DWcJFNfaw9c", "title": "lofi hip hop radio - beats to sleep/chill to", "artist": "Lofi Girl", "thumb": "https://i.ytimg.com/vi/DWcJFNfaw9c/hqdefault.jpg", "genre": "Lo-fi"}, {"id": "lTRiuFIWV54", "title": "1 A.M Study Session 📚 [lofi hip hop]", "artist": "Lofi Girl", "thumb": "https://i.ytimg.com/vi/lTRiuFIWV54/hqdefault.jpg", "genre": "Lo-fi"}, {"id": "5yx6BWlEVcY", "title": "Chillhop Radio - jazzy & lofi hip hop beats 🐾", "artist": "Chillhop Music", "thumb": "https://i.ytimg.com/vi/5yx6BWlEVcY/hqdefault.jpg", "genre": "Lo-fi"}, {"id": "4xDzrJKXOOY", "title": "synthwave radio 🌌 beats to chill/game to", "artist": "Lofi Girl", "thumb": "https://i.ytimg.com/vi/4xDzrJKXOOY/hqdefault.jpg", "genre": "Lo-fi"}, {"id": "vmDDOFXSgAs", "title": "Dave Brubeck - Take Five", "artist": "buckinny", "thumb": "https://i.ytimg.com/vi/vmDDOFXSgAs/hqdefault.jpg", "genre": "Jazz"}, {"id": "ylXk1LBvIqU", "title": "Miles Davis - So What (Audio) (Official Audio)", "artist": "MilesDavisVEVO", "thumb": "https://i.ytimg.com/vi/ylXk1LBvIqU/hqdefault.jpg", "genre": "Jazz"}, {"id": "TLDflhhdPCg", "title": "Miles Davis - Blue In Green (Official Audio)", "artist": "MilesDavisVEVO", "thumb": "https://i.ytimg.com/vi/TLDflhhdPCg/hqdefault.jpg", "genre": "Jazz"}, {"id": "rBrd_3VMC3c", "title": "Louis Armstrong - What A Wonderful World (Official Video)", "artist": "LouisArmstrongVEVO", "thumb": "https://i.ytimg.com/vi/rBrd_3VMC3c/hqdefault.jpg", "genre": "Jazz"}, {"id": "JYuyWrkwpok", "title": "Frank Sinatra - Fly Me To The Moon (Audio) ft. Count Basie And His Orchestra", "artist": "FrankSinatraVEVO", "thumb": "https://i.ytimg.com/vi/JYuyWrkwpok/hqdefault.jpg", "genre": "Jazz"}, {"id": "tO4dxvguQDk", "title": "Norah Jones - Don't Know Why", "artist": "norahjonesVEVO", "thumb": "https://i.ytimg.com/vi/tO4dxvguQDk/hqdefault.jpg", "genre": "Jazz"}, {"id": "UtjFu8c_goE", "title": "Via Vallen - Sayang (Official Music Video)", "artist": "ascadamusik", "thumb": "https://i.ytimg.com/vi/UtjFu8c_goE/hqdefault.jpg", "genre": "Dangdut"}, {"id": "8nA-apwq0aY", "title": "Nella Kharisma - Jaran Goyang | Dangdut [OFFICIAL MUSIC VIDEO]", "artist": "DD STAR Record", "thumb": "https://i.ytimg.com/vi/8nA-apwq0aY/hqdefault.jpg", "genre": "Dangdut"}, {"id": "Tet6_BlStEM", "title": "Siti Badriah - Lagi Syantik (Official Music Video NAGASWARA)", "artist": "NAGASWARA Official Video Indonesian Music Channel", "thumb": "https://i.ytimg.com/vi/Tet6_BlStEM/hqdefault.jpg", "genre": "Dangdut"}, {"id": "2NyGDQItpSY", "title": "Ayu Ting Ting - Alamat Palsu (Official Music Video)", "artist": "Akurama Records", "thumb": "https://i.ytimg.com/vi/2NyGDQItpSY/hqdefault.jpg", "genre": "Dangdut"}, {"id": "WlmWXoP0C0s", "title": "Denny Caknan - Kartonyono Medot Janji (Official Music Video)", "artist": "DENNY CAKNAN", "thumb": "https://i.ytimg.com/vi/WlmWXoP0C0s/hqdefault.jpg", "genre": "Dangdut"}, {"id": "Tzzdu68zbvQ", "title": "HAPPY ASMARA FEAT THE SAXOBROTHERS - RUNGKAD (Official Music Video)", "artist": "RC Music", "thumb": "https://i.ytimg.com/vi/Tzzdu68zbvQ/hqdefault.jpg", "genre": "Dangdut"}, {"id": "9bZkp7q19f0", "title": "PSY - GANGNAM STYLE(강남스타일) M/V", "artist": "officialpsy", "thumb": "https://i.ytimg.com/vi/9bZkp7q19f0/hqdefault.jpg", "genre": "K-pop"}, {"id": "gdZLi9oWNZg", "title": "BTS (방탄소년단) 'Dynamite' Official MV", "artist": "HYBE LABELS", "thumb": "https://i.ytimg.com/vi/gdZLi9oWNZg/hqdefault.jpg", "genre": "K-pop"}, {"id": "2S24-y0Ij3Y", "title": "BLACKPINK - 'Kill This Love' M/V", "artist": "BLACKPINK", "thumb": "https://i.ytimg.com/vi/2S24-y0Ij3Y/hqdefault.jpg", "genre": "K-pop"}, {"id": "ioNng23DkIM", "title": "BLACKPINK - 'How You Like That' M/V", "artist": "BLACKPINK", "thumb": "https://i.ytimg.com/vi/ioNng23DkIM/hqdefault.jpg", "genre": "K-pop"}, {"id": "V2hlQkVJZhE", "title": "TWICE \"LIKEY\" M/V", "artist": "JYP Entertainment", "thumb": "https://i.ytimg.com/vi/V2hlQkVJZhE/hqdefault.jpg", "genre": "K-pop"}, {"id": "60ItHLz5WEA", "title": "Alan Walker - Faded", "artist": "Alan Walker", "thumb": "https://i.ytimg.com/vi/60ItHLz5WEA/hqdefault.jpg", "genre": "EDM"}, {"id": "IcrbM1l_BoI", "title": "Avicii - Wake Me Up (Official Video)", "artist": "AviciiOfficialVEVO", "thumb": "https://i.ytimg.com/vi/IcrbM1l_BoI/hqdefault.jpg", "genre": "EDM"}, {"id": "YqeW9_5kURI", "title": "Major Lazer & DJ Snake - Lean On (feat. MØ) [Official 4K Music Video]", "artist": "Major Lazer Official", "thumb": "https://i.ytimg.com/vi/YqeW9_5kURI/hqdefault.jpg", "genre": "EDM"}, {"id": "gCYcHz2k5x0", "title": "Martin Garrix - Animals (Official Video)", "artist": "STMPD RCRDS", "thumb": "https://i.ytimg.com/vi/gCYcHz2k5x0/hqdefault.jpg", "genre": "EDM"}, {"id": "ALZHF5UqnU4", "title": "Marshmello - Alone (Official Music Video)", "artist": "Marshmello", "thumb": "https://i.ytimg.com/vi/ALZHF5UqnU4/hqdefault.jpg", "genre": "EDM"}, {"id": "450p7goxZqg", "title": "John Legend - All of Me (Official Video)", "artist": "johnlegendVEVO", "thumb": "https://i.ytimg.com/vi/450p7goxZqg/hqdefault.jpg", "genre": "Akustik"}, {"id": "lp-EO5I60KA", "title": "Ed Sheeran - Thinking Out Loud (Official Music Video)", "artist": "Ed Sheeran", "thumb": "https://i.ytimg.com/vi/lp-EO5I60KA/hqdefault.jpg", "genre": "Akustik"}, {"id": "2Vv-BfVoq4g", "title": "Ed Sheeran - Perfect (Official Music Video)", "artist": "Ed Sheeran", "thumb": "https://i.ytimg.com/vi/2Vv-BfVoq4g/hqdefault.jpg", "genre": "Akustik"}, {"id": "hLQl3WQQoQ0", "title": "Adele - Someone Like You (Official Music Video)", "artist": "Adele", "thumb": "https://i.ytimg.com/vi/hLQl3WQQoQ0/hqdefault.jpg", "genre": "Akustik"}, {"id": "k4V3Mo61fJM", "title": "Coldplay - Fix You (Official Video)", "artist": "Coldplay", "thumb": "https://i.ytimg.com/vi/k4V3Mo61fJM/hqdefault.jpg", "genre": "Akustik"}, {"id": "68AZjuANtow", "title": "YA MAULANA ( يا مولانا ) - SABYAN ( OFFICIAL MUSIC VIDEO )", "artist": "SABYAN", "thumb": "https://i.ytimg.com/vi/68AZjuANtow/hqdefault.jpg", "genre": "Religi"}, {"id": "KfXIF2Mm2Kc", "title": "Maher Zain - Insha Allah | Insya Allah | ماهر زين - إن شاء الله | Official Music Video", "artist": "Awakening Music", "thumb": "https://i.ytimg.com/vi/KfXIF2Mm2Kc/hqdefault.jpg", "genre": "Religi"}, {"id": "u_-McEvEGvI", "title": "Harris J - Salam Alaikum | Official Music Video", "artist": "Awakening Music", "thumb": "https://i.ytimg.com/vi/u_-McEvEGvI/hqdefault.jpg", "genre": "Religi"}, {"id": "ul6ZiwZ7heQ", "title": "Opick - Tombo Ati | Official Music Video", "artist": "Aquarius Musikindo", "thumb": "https://i.ytimg.com/vi/ul6ZiwZ7heQ/hqdefault.jpg", "genre": "Religi"}, {"id": "svuKrsnlHAU", "title": "YA NABI SALAM 'ALAIKA ( ﻳﺎ ﻧﺒﻲ ﺳﻼﻡ ﻋﻠﻴﻚ ) - SABYAN", "artist": "SABYAN", "thumb": "https://i.ytimg.com/vi/svuKrsnlHAU/hqdefault.jpg", "genre": "Religi"}];
+/*CATALOG_END*/
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const I18N={
+id:{home:"Beranda",search:"Cari",library:"Koleksiku",myplaylists:"Playlist Saya",newplaylist:"Playlist baru",heroT:"Musik favoritmu, langsung dari YouTube.",heroP:"Streaming resmi lewat YouTube Player. Buat playlist, antre lagu, dan lanjutkan dengan satu akun ChainlySSO.",playmix:"Putar campuran",addyt:"Tambah dari YouTube",genres:"Jelajahi genre",nowplaying:"Sedang diputar",queue:"Antrean",add:"Tambah",recent:"Terakhir diputar",favorites:"Lagu favorit",all:"Semua",songs:"lagu",guest:"Mode tamu",guestP:"Kamu bisa mendengarkan. Masuk dengan ChainlySSO untuk menyimpan playlist dan favorit ke akunmu.",login:"Masuk dengan ChainlySSO",hello:"Halo",synced:"Profil tersinkron ChainlySSO",nopl:"Belum ada playlist. Buat playlist pertamamu.",nofav:"Belum ada lagu favorit. Ketuk hati pada lagu untuk menyimpannya.",nores:"Tidak ada hasil. Coba kata kunci lain atau tempel tautan YouTube.",searchHint:"Mencari di katalog ChainlyMusic. Tempel tautan YouTube apa pun untuk menambahkannya, atau pasang kunci YouTube Data API di Pengaturan untuk pencarian YouTube penuh.",searchHintKey:"Kunci API terpasang. Ketik lalu tekan tombol YouTube untuk mencari di seluruh YouTube.",added:"Ditambahkan",queued:"Masuk antrean",removed:"Dihapus",saved:"Tersimpan",needlogin:"Masuk dulu dengan ChainlySSO untuk memakai fitur ini.",playing:"Memutar",lyricsNone:"Belum ada lirik tersimpan untuk lagu ini.",lyricsAdd:"Tempel lirik sendiri",lyricsSave:"Simpan lirik",sleepOff:"Timer tidur mati",sleepSet:"Musik berhenti dalam",minutes:"menit"},
+en:{home:"Home",search:"Search",library:"My Library",myplaylists:"My Playlists",newplaylist:"New playlist",heroT:"Your favorite music, straight from YouTube.",heroP:"Official streaming via the YouTube Player. Build playlists, queue songs, and continue with one ChainlySSO account.",playmix:"Play mix",addyt:"Add from YouTube",genres:"Explore genres",nowplaying:"Now playing",queue:"Queue",add:"Add",recent:"Recently played",favorites:"Liked songs",all:"All",songs:"songs",guest:"Guest mode",guestP:"You can listen. Sign in with ChainlySSO to save playlists and favorites to your account.",login:"Sign in with ChainlySSO",hello:"Hello",synced:"Profile synced with ChainlySSO",nopl:"No playlists yet. Create your first one.",nofav:"No liked songs yet. Tap the heart on a song to save it.",nores:"No results. Try another keyword or paste a YouTube link.",searchHint:"Searching the ChainlyMusic catalog. Paste any YouTube link to add it, or set a YouTube Data API key in Settings for full YouTube search.",searchHintKey:"API key set. Type then press the YouTube button to search all of YouTube.",added:"Added",queued:"Queued",removed:"Removed",saved:"Saved",needlogin:"Sign in with ChainlySSO first to use this feature.",playing:"Playing",lyricsNone:"No saved lyrics for this song yet.",lyricsAdd:"Paste your own lyrics",lyricsSave:"Save lyrics",sleepOff:"Sleep timer off",sleepSet:"Music stops in",minutes:"minutes"}};
+let lang=localStorage.getItem("chainlymusic.lang")||"id";
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.id[k]||k;
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});$("langBtn").textContent=lang==="id"?"EN":"ID";$("searchHint").textContent=apiKey()?t("searchHintKey"):t("searchHint");renderAll();}
+$("langBtn").onclick=()=>{lang=lang==="id"?"en":"id";localStorage.setItem("chainlymusic.lang",lang);applyLang();};
+
+let ssoUser=null;
+const storeKey=()=>"chainlymusic.v1."+(ssoUser&&ssoUser.email?ssoUser.email:"guest");
+let DB={playlists:[],favorites:[],recent:[],lyrics:{}};
+function loadDB(){try{DB=Object.assign({playlists:[],favorites:[],recent:[],lyrics:{}},JSON.parse(localStorage.getItem(storeKey())||"{}"))}catch(e){DB={playlists:[],favorites:[],recent:[],lyrics:{}}}}
+function saveDB(){try{localStorage.setItem(storeKey(),JSON.stringify(DB))}catch(e){}}
+const apiKey=()=>localStorage.getItem("chainlymusic.ytkey")||"";
+let toastTimer=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+const thumb=id=>"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";
+function trackById(id){return CATALOG.find(x=>x.id===id)||DB.recent.find(x=>x.id===id)||DB.playlists.flatMap(p=>p.tracks).find(x=>x.id===id)||null;}
+const isFav=id=>DB.favorites.includes(id);
+
+/* ---------- Player ---------- */
+let player=null,playerReady=false,queue=[],qIndex=-1,current=null,shuffle=false,repeat=0,seeking=false,sleepAt=0;
+const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";
+tag.onerror=()=>{const w=$("ytWrap");if(w)w.innerHTML="<div style='color:#9db1d8;padding:16px;font-size:13px;line-height:1.6'>Pemutar YouTube gagal dimuat. Periksa koneksi lalu <a href='#' onclick='location.reload();return false'>muat ulang</a>.</div>";};
+document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady=function(){
+  player=new YT.Player("ytPlayer",{width:"100%",height:"100%",
+    playerVars:{playsinline:1,rel:0,modestbranding:1},
+    events:{onReady:()=>{playerReady=true;player.setVolume(+$("volume").value);},
+      onStateChange:onState,
+      onError:e=>{toast("Video tidak bisa diputar di sini (kode "+e.data+"). Lewati ke lagu berikutnya.");setTimeout(()=>next(true),1200);}}});
+};
+function onState(e){
+  const S=YT.PlayerState;
+  $("playBtn").textContent=e.data===S.PLAYING?"⏸":"▶";
+  document.querySelectorAll(".rowtrack,.card").forEach(el=>el.classList.toggle("playing",!!current&&el.dataset.id===current.id&&e.data===S.PLAYING));
+  if(e.data===S.ENDED){if(repeat===2){player.seekTo(0);player.playVideo();}else next(true);}
+  if("mediaSession" in navigator&&current){
+    navigator.mediaSession.metadata=new MediaMetadata({title:current.title,artist:current.artist,album:"ChainlyMusic",artwork:[{src:current.thumb||thumb(current.id),sizes:"480x360",type:"image/jpeg"}]});
+    navigator.mediaSession.playbackState=e.data===S.PLAYING?"playing":"paused";
+  }
+}
+if("mediaSession" in navigator){
+  navigator.mediaSession.setActionHandler("play",()=>player&&player.playVideo());
+  navigator.mediaSession.setActionHandler("pause",()=>player&&player.pauseVideo());
+  navigator.mediaSession.setActionHandler("nexttrack",()=>next());
+  navigator.mediaSession.setActionHandler("previoustrack",()=>prev());
+}
+function playTrack(track,list){
+  if(list){queue=list.slice();qIndex=queue.findIndex(x=>x.id===track.id);}
+  else if(!queue.length||queue[qIndex]!==track){queue=[track];qIndex=0;}
+  current=track;
+  $("npTitle").textContent=track.title;$("npArtist").textContent=track.artist+(track.genre?" · "+track.genre:"");
+  DB.recent=[track,...DB.recent.filter(x=>x.id!==track.id)].slice(0,24);saveDB();
+  renderQueue();renderRecent();renderLyrics();
+  const start=()=>{player.loadVideoById(track.id);player.setVolume(+$("volume").value);};
+  if(playerReady)start();else{const iv=setInterval(()=>{if(playerReady){clearInterval(iv);start();}},200);setTimeout(()=>clearInterval(iv),15000);}
+  toast(t("playing")+": "+track.title);
+}
+function next(auto){
+  if(!queue.length)return;
+  if(shuffle&&queue.length>1){let n;do{n=Math.floor(Math.random()*queue.length)}while(n===qIndex);qIndex=n;}
+  else{qIndex++;if(qIndex>=queue.length){if(repeat===1||!auto)qIndex=0;else{qIndex=queue.length-1;return;}}}
+  playTrack(queue[qIndex]);
+}
+function prev(){if(!queue.length)return;if(playerReady&&player.getCurrentTime()>4){player.seekTo(0);return;}qIndex=(qIndex-1+queue.length)%queue.length;playTrack(queue[qIndex]);}
+$("playBtn").onclick=()=>{if(!current){if(CATALOG.length)playTrack(CATALOG[0],CATALOG);return;}if(!playerReady)return;const s=player.getPlayerState();s===YT.PlayerState.PLAYING?player.pauseVideo():player.playVideo();};
+$("nextBtn").onclick=()=>next();$("prevBtn").onclick=prev;
+$("shuffleBtn").onclick=e=>{shuffle=!shuffle;e.currentTarget.classList.toggle("on",shuffle);toast("Acak "+(shuffle?"nyala":"mati"));};
+$("repeatBtn").onclick=e=>{repeat=(repeat+1)%3;e.currentTarget.classList.toggle("on",repeat>0);e.currentTarget.textContent=repeat===2?"↻¹":"↻";toast(repeat===0?"Ulang mati":repeat===1?"Ulang antrean":"Ulang lagu ini");};
+$("volume").oninput=e=>{if(playerReady)player.setVolume(+e.target.value);};
+$("seek").addEventListener("input",()=>{seeking=true;});
+$("seek").addEventListener("change",e=>{if(playerReady&&player.getDuration())player.seekTo(player.getDuration()*e.target.value/100,true);seeking=false;});
+$("expandBtn").onclick=()=>$("dock").classList.toggle("expanded");
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+setInterval(()=>{
+  if(playerReady&&current&&player.getDuration){
+    const d=player.getDuration(),c=player.getCurrentTime();
+    if(d>0&&!seeking)$("seek").value=Math.round(c/d*100);
+    $("curT").textContent=fmt(c);$("durT").textContent=fmt(d);
+  }
+  if(sleepAt&&Date.now()>sleepAt){sleepAt=0;$("sleepLbl").textContent="";if(playerReady)player.pauseVideo();toast(t("sleepOff"));}
+  else if(sleepAt)$("sleepLbl").textContent=Math.ceil((sleepAt-Date.now())/60000)+"m";
+},500);
+$("sleepBtn").onclick=()=>{
+  openModal("<h3>🌙 Timer tidur</h3><p>Musik berhenti otomatis setelah waktu yang dipilih.</p><div class='row'>"+
+  [0,10,20,30,45,60].map(m=>"<button class='btn small"+(m?"":" ghost")+"' data-sleep='"+m+"'>"+(m?m+" "+t("minutes"):"Mati")+"</button>").join("")+"</div>");
+  document.querySelectorAll("[data-sleep]").forEach(b=>b.onclick=()=>{const m=+b.dataset.sleep;sleepAt=m?Date.now()+m*60000:0;$("sleepLbl").textContent=m?m+"m":"";toast(m?t("sleepSet")+" "+m+" "+t("minutes"):t("sleepOff"));closeModal();});
+};
+document.addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.code==="Space"){e.preventDefault();$("playBtn").click();}
+  if(e.code==="ArrowRight"&&playerReady)player.seekTo(player.getCurrentTime()+10,true);
+  if(e.code==="ArrowLeft"&&playerReady)player.seekTo(Math.max(0,player.getCurrentTime()-10),true);
+  if(e.code==="KeyN")next();if(e.code==="KeyP")prev();
+});
+
+/* ---------- Rendering ---------- */
+function trackCard(tr,list){
+  const d=document.createElement("div");d.className="card";d.dataset.id=tr.id;
+  d.innerHTML="<img loading='lazy' src='"+esc(tr.thumb||thumb(tr.id))+"' alt=''><div class='t'>"+esc(tr.title)+"</div><div class='a'>"+esc(tr.artist)+"</div>"+
+   "<div class='acts'><button class='iconbtn' data-act='play' aria-label='Putar'>▶</button>"+
+   "<button class='iconbtn"+(isFav(tr.id)?" liked":"")+"' data-act='fav' aria-label='Favorit'>"+(isFav(tr.id)?"♥":"♡")+"</button>"+
+   "<button class='iconbtn' data-act='queue' aria-label='Antre'>＋</button>"+
+   "<button class='iconbtn' data-act='add' aria-label='Tambah ke playlist'>≡</button></div>";
+  d.querySelector("img").onclick=()=>playTrack(tr,list);
+  d.querySelector("[data-act=play]").onclick=()=>playTrack(tr,list);
+  d.querySelector("[data-act=fav]").onclick=()=>toggleFav(tr);
+  d.querySelector("[data-act=queue]").onclick=()=>{queue.push(tr);renderQueue();toast(t("queued"));};
+  d.querySelector("[data-act=add]").onclick=()=>addToPlaylistModal(tr);
+  return d;
+}
+function trackRow(tr,list,extra){
+  const d=document.createElement("div");d.className="rowtrack"+(current&&current.id===tr.id?" playing":"");d.dataset.id=tr.id;
+  d.innerHTML="<img loading='lazy' src='"+esc(tr.thumb||thumb(tr.id))+"' alt=''><div class='meta'><div class='t'>"+esc(tr.title)+"</div><div class='a'>"+esc(tr.artist)+(tr.genre?" · "+esc(tr.genre):"")+"</div></div>"+
+   "<span class='eq'><i></i><i></i><i></i></span>"+
+   "<button class='iconbtn"+(isFav(tr.id)?" liked":"")+"' data-act='fav' aria-label='Favorit'>"+(isFav(tr.id)?"♥":"♡")+"</button>"+
+   (extra||"");
+  d.onclick=e=>{if(e.target.closest("button"))return;playTrack(tr,list);};
+  d.querySelector("[data-act=fav]").onclick=()=>toggleFav(tr);
+  return d;
+}
+function toggleFav(tr){
+  if(!ssoUser){toast(t("needlogin"));}
+  if(isFav(tr.id)){DB.favorites=DB.favorites.filter(x=>x!==tr.id);}else DB.favorites.push(tr.id);
+  saveDB();renderAll();
+}
+let genreFilter="Semua";
+function renderHome(){
+  const genres=["Semua",...new Set(CATALOG.map(x=>x.genre))];
+  $("genreChips").innerHTML="";
+  genres.forEach(g=>{const b=document.createElement("button");b.className="gchip"+(g===genreFilter?" on":"");b.textContent=g==="Semua"?t("all"):g;b.onclick=()=>{genreFilter=g;renderHome();};$("genreChips").appendChild(b);});
+  const wrap=$("shelves");wrap.innerHTML="";
+  const shown=genreFilter==="Semua"?[...new Set(CATALOG.map(x=>x.genre))]:[genreFilter];
+  shown.forEach(g=>{
+    const tracks=CATALOG.filter(x=>x.genre===g);if(!tracks.length)return;
+    const h=document.createElement("h2");h.className="sec";h.textContent=g;wrap.appendChild(h);
+    const shelf=document.createElement("div");shelf.className="shelf";
+    tracks.forEach(tr=>shelf.appendChild(trackCard(tr,tracks)));
+    wrap.appendChild(shelf);
+  });
+  if(!CATALOG.length)wrap.innerHTML="<div class='empty'>Katalog kosong.</div>";
+}
+function renderRecent(){
+  const w=$("recentWrap");w.innerHTML="";
+  if(!DB.recent.length)return;
+  const h=document.createElement("h2");h.className="sec";h.textContent=t("recent");w.appendChild(h);
+  const list=document.createElement("div");list.className="list";
+  DB.recent.slice(0,6).forEach(tr=>list.appendChild(trackRow(tr,DB.recent)));
+  w.appendChild(list);
+}
+function renderProfile(){
+  const w=$("profileBox");
+  if(ssoUser){
+    const ini=(ssoUser.name||ssoUser.email||"?").trim()[0].toUpperCase();
+    w.innerHTML="<div class='profilebox'>"+(ssoUser.photo?"<img src='"+esc(ssoUser.photo)+"' alt=''>":"<div class='ini'>"+esc(ini)+"</div>")+
+     "<div><div style='font-weight:800'>"+esc(t("hello"))+", "+esc(ssoUser.name||ssoUser.email)+"</div>"+
+     "<div style='color:var(--mut);font-size:13px'>"+esc(ssoUser.email)+" · "+esc(t("synced"))+"</div></div></div>";
+  }else{
+    w.innerHTML="<div class='profilebox'><div class='ini'>♪</div><div style='flex:1'><div style='font-weight:800'>"+esc(t("guest"))+"</div>"+
+     "<div style='color:var(--mut);font-size:13px'>"+esc(t("guestP"))+"</div></div>"+
+     "<button class='btn small' id='guestLogin'>"+esc(t("login"))+"</button></div>";
+    $("guestLogin").onclick=()=>window.ChainlySSO&&ChainlySSO.login();
+  }
+}
+function renderSidePlaylists(){
+  const w=$("sidePlaylists");w.innerHTML="";
+  DB.playlists.forEach(p=>{const b=document.createElement("button");b.textContent="♪ "+p.name;b.onclick=()=>openPlaylist(p.id);w.appendChild(b);});
+}
+function renderLibrary(){
+  const w=$("libraryBody");w.innerHTML="";
+  const favTracks=DB.favorites.map(id=>trackById(id)).filter(Boolean);
+  let html="<h2 class='sec'>"+esc(t("favorites"))+" ("+favTracks.length+")</h2>";
+  w.innerHTML=html;
+  if(favTracks.length){const l=document.createElement("div");l.className="list";favTracks.forEach(tr=>l.appendChild(trackRow(tr,favTracks)));w.appendChild(l);}
+  else w.innerHTML+="<div class='empty'>"+esc(t("nofav"))+"</div>";
+  const h=document.createElement("h2");h.className="sec";h.textContent=t("myplaylists");w.appendChild(h);
+  if(!DB.playlists.length){const e=document.createElement("div");e.className="empty";e.textContent=t("nopl");w.appendChild(e);}
+  const g=document.createElement("div");g.className="plgrid";
+  DB.playlists.forEach(p=>{
+    const c=document.createElement("button");c.className="plcard";
+    c.innerHTML="<div style='font-size:30px'>♪</div><div class='t'>"+esc(p.name)+"</div><div class='a'>"+p.tracks.length+" "+esc(t("songs"))+"</div>";
+    c.onclick=()=>openPlaylist(p.id);g.appendChild(c);
+  });
+  w.appendChild(g);
+  const nb=document.createElement("button");nb.className="btn";nb.style.marginTop="18px";nb.textContent="＋ "+t("newplaylist");nb.onclick=newPlaylistModal;w.appendChild(nb);
+  renderSidePlaylists();
+}
+let openPlId=null;
+function openPlaylist(id){
+  openPlId=id;const p=DB.playlists.find(x=>x.id===id);if(!p)return;
+  showView("playlist");
+  const w=$("playlistBody");
+  w.innerHTML="<h2 class='sec'>"+esc(p.name)+"</h2><p style='color:var(--mut)'>"+p.tracks.length+" "+esc(t("songs"))+"</p>"+
+   "<div class='row' style='display:flex;gap:10px;margin:16px 0;flex-wrap:wrap'>"+
+   "<button class='btn' id='plPlay'>▶ Putar semua</button>"+
+   "<button class='btn ghost' id='plRename' style='color:var(--txt);border-color:var(--line)'>Ganti nama</button>"+
+   "<button class='btn danger' id='plDelete'>Hapus playlist</button></div><div class='list' id='plTracks'></div>";
+  const l=$("plTracks");
+  if(!p.tracks.length)l.innerHTML="<div class='empty'>Playlist kosong. Tambahkan lagu dari beranda dengan tombol ≡.</div>";
+  p.tracks.forEach(tr=>{
+    const row=trackRow(tr,p.tracks,"<button class='iconbtn' data-rm aria-label='Hapus dari playlist'>✕</button>");
+    row.querySelector("[data-rm]").onclick=()=>{p.tracks=p.tracks.filter(x=>x.id!==tr.id);saveDB();openPlaylist(id);toast(t("removed"));};
+    l.appendChild(row);
+  });
+  $("plPlay").onclick=()=>{if(p.tracks.length)playTrack(p.tracks[0],p.tracks);};
+  $("plRename").onclick=()=>nameModal("Ganti nama playlist",p.name,name=>{p.name=name;saveDB();openPlaylist(id);renderSidePlaylists();});
+  $("plDelete").onclick=()=>{DB.playlists=DB.playlists.filter(x=>x.id!==id);saveDB();showView("library");renderLibrary();toast(t("removed"));};
+}
+function renderQueue(){
+  const w=$("queueList");w.innerHTML="";
+  if(!queue.length){w.innerHTML="<div class='empty'>Antrean kosong.</div>";return;}
+  queue.forEach((tr,i)=>{
+    const row=trackRow(tr,queue);
+    if(i===qIndex)row.classList.add("playing");
+    row.onclick=e=>{if(e.target.closest("button"))return;qIndex=i;playTrack(tr);};
+    w.appendChild(row);
+  });
+}
+function renderLyrics(){
+  const w=$("lyricsBox");if(!current){w.textContent="";return;}
+  const saved=DB.lyrics[current.id];
+  w.innerHTML="<b style='color:var(--txt)'>Lirik</b><br>"+(saved?esc(saved):esc(t("lyricsNone")))+
+   "<br><a href='https://www.google.com/search?q="+encodeURIComponent(current.title+" lirik")+"' target='_blank' rel='noopener'>Cari lirik di web ↗</a>"+
+   " · <a href='#' id='lyrEdit'>"+esc(t("lyricsAdd"))+"</a>";
+  $("lyrEdit").onclick=e=>{e.preventDefault();
+    openModal("<h3>Lirik — "+esc(current.title)+"</h3><label>"+esc(t("lyricsAdd"))+"</label><textarea id='lyrText' rows='8'>"+esc(saved||"")+"</textarea>"+
+    "<div class='row'><button class='btn' id='lyrSave'>"+esc(t("lyricsSave"))+"</button><button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Batal</button></div>");
+    $("lyrSave").onclick=()=>{DB.lyrics[current.id]=$("lyrText").value.trim();saveDB();closeModal();renderLyrics();toast(t("saved"));};
+  };
+}
+function renderAll(){renderProfile();renderRecent();renderHome();renderLibrary();renderQueue();renderLyrics();if(openPlId&&$("view-playlist").classList.contains("on"))openPlaylist(openPlId);}
+
+/* ---------- Modals ---------- */
+function openModal(html){$("sheet").innerHTML=html;$("modal").classList.add("open");}
+function closeModal(){$("modal").classList.remove("open");}
+window.closeModal=closeModal;
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal();});
+function nameModal(title,initial,onSave){
+  openModal("<h3>"+esc(title)+"</h3><label>Nama</label><input id='nameInput' value='"+esc(initial||"")+"' maxlength='60'>"+
+   "<div class='row'><button class='btn' id='nameSave'>"+esc(t("saved"))+"</button><button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Batal</button></div>");
+  $("nameInput").focus();
+  $("nameSave").onclick=()=>{const v=$("nameInput").value.trim();if(!v)return;closeModal();onSave(v);};
+}
+function newPlaylistModal(){
+  if(!ssoUser)toast(t("needlogin"));
+  nameModal(t("newplaylist"),"",name=>{
+    const p={id:"pl"+Date.now(),name,tracks:[]};DB.playlists.push(p);saveDB();renderLibrary();toast(t("added")+": "+name);
+  });
+}
+$("newPlaylistBtn").onclick=newPlaylistModal;
+function addToPlaylistModal(tr){
+  if(!DB.playlists.length){toast(t("nopl"));newPlaylistModal();return;}
+  openModal("<h3>Tambah ke playlist</h3><p>"+esc(tr.title)+"</p><div class='list' style='margin-top:14px'>"+
+   DB.playlists.map(p=>"<button class='rowtrack' data-pl='"+p.id+"'><span style='font-size:22px'>♪</span><span class='meta'><span class='t'>"+esc(p.name)+"</span><br><span class='a'>"+p.tracks.length+" "+esc(t("songs"))+"</span></span></button>").join("")+"</div>");
+  document.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>{
+    const p=DB.playlists.find(x=>x.id===b.dataset.pl);
+    if(!p.tracks.some(x=>x.id===tr.id))p.tracks.push(tr);
+    saveDB();closeModal();renderLibrary();toast(t("added")+" → "+p.name);
+  });
+}
+function parseYouTubeId(input){
+  input=String(input||"").trim();
+  if(/^[A-Za-z0-9_-]{11}$/.test(input))return input;
+  try{const u=new URL(input);
+    if(u.hostname.includes("youtu.be"))return u.pathname.slice(1,12);
+    if(u.searchParams.get("v"))return u.searchParams.get("v");
+    const m=u.pathname.match(/\/(shorts|embed|live)\/([A-Za-z0-9_-]{11})/);if(m)return m[2];
+  }catch(e){}
+  return null;
+}
+async function fetchOEmbed(id){
+  const r=await fetch("https://www.youtube.com/oembed?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id)+"&format=json");
+  if(!r.ok)throw new Error("oembed "+r.status);
+  const j=await r.json();
+  return {id,title:j.title,artist:j.author_name,thumb:j.thumbnail_url,genre:"YouTube"};
+}
+function addUrlModal(){
+  openModal("<h3>＋ "+esc(t("addyt"))+"</h3><p>Tempel tautan video YouTube (youtube.com/watch, youtu.be, atau Shorts). Judul dan sampul diambil resmi lewat YouTube oEmbed.</p>"+
+   "<label>Tautan YouTube</label><input id='ytUrl' placeholder='https://www.youtube.com/watch?v=…' inputmode='url'>"+
+   "<div class='row'><button class='btn' id='ytAddPlay'>▶ Putar sekarang</button><button class='btn ghost' style='color:var(--txt)' id='ytAddQueue'>＋ Antre</button></div>");
+  const go=async(play)=>{
+    const id=parseYouTubeId($("ytUrl").value);
+    if(!id){toast("Tautan YouTube tidak dikenali.");return;}
+    try{const tr=await fetchOEmbed(id);closeModal();
+      if(play)playTrack(tr,[tr,...CATALOG]);else{queue.push(tr);renderQueue();toast(t("queued"));}
+    }catch(e){toast("Video tidak ditemukan atau tidak bisa disematkan.");}
+  };
+  $("ytAddPlay").onclick=()=>go(true);$("ytAddQueue").onclick=()=>go(false);
+}
+$("addUrlBtn").onclick=addUrlModal;$("bottomAdd").onclick=addUrlModal;
+$("settingsBtn").onclick=()=>{
+  openModal("<h3>⚙ Pengaturan</h3>"+
+   "<label>Kunci YouTube Data API v3 (opsional)</label>"+
+   "<p>Tanpa kunci, pencarian memakai katalog ChainlyMusic dan tempel tautan. Dengan kunci gratis milikmu, pencarian menjangkau seluruh YouTube. Kunci hanya tersimpan di browser ini.</p>"+
+   "<input id='apiKeyInput' placeholder='AIza…' value='"+esc(apiKey())+"' autocomplete='off'>"+
+   "<p style='margin-top:12px'>Cara dapat kunci gratis: buka <a href='https://console.cloud.google.com/apis/credentials' target='_blank' rel='noopener'>Google Cloud Console</a>, buat project, aktifkan <b>YouTube Data API v3</b> di Library, lalu buat <b>API key</b> di Credentials dan tempel di sini.</p>"+
+   "<div class='row'><button class='btn' id='keySave'>"+esc(t("saved"))+"</button><button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Tutup</button></div>");
+  $("keySave").onclick=()=>{localStorage.setItem("chainlymusic.ytkey",$("apiKeyInput").value.trim());closeModal();applyLang();toast(t("saved"));};
+};
+
+/* ---------- Search ---------- */
+function doSearch(){
+  const q=$("searchInput").value.trim().toLowerCase();
+  const res=q?CATALOG.filter(x=>(x.title+" "+x.artist+" "+x.genre).toLowerCase().includes(q)):CATALOG;
+  const w=$("searchResults");w.innerHTML="";
+  if(!res.length){w.innerHTML="<div class='empty'>"+esc(t("nores"))+"</div>";return;}
+  res.forEach(tr=>w.appendChild(trackRow(tr,res)));
+}
+$("searchInput").addEventListener("input",doSearch);
+async function ytApiSearch(){
+  const q=$("searchInput").value.trim();if(!q)return;
+  const url="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=20&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(apiKey());
+  const w=$("searchResults");w.innerHTML="<div class='empty'>Mencari di YouTube…</div>";
+  try{
+    const r=await fetch(url);const j=await r.json();
+    if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
+    const tracks=(j.items||[]).map(it=>({id:it.id.videoId,title:it.snippet.title,artist:it.snippet.channelTitle,thumb:it.snippet.thumbnails.high.url,genre:"YouTube"}));
+    w.innerHTML="";if(!tracks.length)w.innerHTML="<div class='empty'>"+esc(t("nores"))+"</div>";
+    tracks.forEach(tr=>w.appendChild(trackRow(tr,tracks)));
+  }catch(e){w.innerHTML="<div class='empty'>Pencarian YouTube gagal: "+esc(e.message)+". Periksa kunci API dan kuota.</div>";}
+}
+$("ytSearchBtn").onclick=ytApiSearch;
+
+/* ---------- Nav ---------- */
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+name));
+  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===name));
+  if(name==="search"){$("ytSearchBtn").style.display=apiKey()?"":"none";doSearch();}
+  if(name==="library")renderLibrary();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>showView(b.dataset.nav));
+$("backLibrary").onclick=()=>showView("library");
+$("heroPlay").onclick=()=>{if(!CATALOG.length)return;const mix=[...CATALOG].sort(()=>Math.random()-.5);playTrack(mix[0],mix);};
+
+/* ---------- SSO ---------- */
+function applyUser(u){
+  const prev=ssoUser&&ssoUser.email;
+  ssoUser=u||null;
+  if((ssoUser&&ssoUser.email)!==prev)loadDB();
+  renderAll();
+}
+function waitSSO(n){
+  if(window.ChainlySSO){ChainlySSO.onChange(applyUser);}
+  else if(n<50)setTimeout(()=>waitSSO(n+1),100);
+  else applyUser(null);
+}
+document.addEventListener("chainlysso:change",e=>applyUser(e.detail));
+loadDB();applyLang();waitSSO(0);
+</script>
+</body>
+</html>
