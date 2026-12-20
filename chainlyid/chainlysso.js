@@ -138,8 +138,8 @@
   function toast(msg) {
     var t = document.createElement("div");
     t.textContent = msg;
-    t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0B1F4A;color:#fff;" +
-      "border:1px solid #C9A227;border-radius:999px;padding:12px 20px;font:700 14px system-ui;z-index:10002;max-width:92vw;text-align:center";
+    t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0A2A6B;color:#fff;" +
+      "border:1px solid #0B6BFF;border-radius:999px;padding:12px 20px;font:700 14px system-ui;z-index:10002;max-width:92vw;text-align:center";
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4200);
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -159,29 +159,29 @@
     // sembunyikan chip lama agar tidak dobel
     var old = document.getElementById("cidWrap"); if (old) old.style.display = "none";
     var u = currentUser();
-    var btn = "display:inline-flex;align-items:center;gap:8px;background:#0B1F4A;color:#fff;border:1px solid #C9A227;" +
+    var btn = "display:inline-flex;align-items:center;gap:8px;background:#0A2A6B;color:#fff;border:1px solid #0B6BFF;" +
       "border-radius:999px;padding:6px 14px 6px 6px;font:700 13px system-ui;cursor:pointer;min-height:36px";
     if (!u) {
       chipEl.innerHTML = '<button type="button" id="csso-login" style="' + btn + 'padding:6px 16px">' +
-        '<span style="width:8px;height:8px;border-radius:50%;background:#C9A227;display:inline-block"></span>' +
+        '<span style="width:8px;height:8px;border-radius:50%;background:#0B6BFF;display:inline-block"></span>' +
         "Masuk dengan ChainlySSO</button>";
       chipEl.querySelector("#csso-login").onclick = login;
       return;
     }
     var ava = u.photo
       ? '<img src="' + esc(u.photo) + '" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">'
-      : '<span style="width:26px;height:26px;border-radius:50%;background:#C9A227;color:#0B1F4A;display:inline-flex;' +
+      : '<span style="width:26px;height:26px;border-radius:50%;background:#0B6BFF;color:#fff;display:inline-flex;' +
         'align-items:center;justify-content:center;font-weight:800">' + esc((u.name || "C").trim().charAt(0).toUpperCase()) + "</span>";
     chipEl.innerHTML =
       '<span style="position:relative;display:inline-block"><button type="button" id="csso-chip" aria-haspopup="true" style="' + btn + '">' +
       ava + '<span data-sso-name>' + esc(u.name) + '</span>' +
-      '<span style="background:#C9A227;color:#0B1F4A;border-radius:999px;padding:1px 8px;font-size:11px">ChainlySSO</span></button>' +
-      '<span id="csso-menu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:#0B1F4A;' +
+      '<span style="background:#0B6BFF;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px">ChainlySSO</span></button>' +
+      '<span id="csso-menu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:#0A2A6B;' +
       'border:1px solid #d8dee9;border-radius:14px;box-shadow:0 18px 44px rgba(11,31,74,.25);padding:14px;min-width:230px;z-index:10001;text-align:left">' +
       '<span style="display:block;font-weight:800" data-sso-name>' + esc(u.name) + "</span>" +
       '<span style="display:block;font-size:12px;color:#5b6b84;margin-bottom:10px" data-sso-email>' + esc(u.email) + "</span>" +
-      '<a href="/chainlyid/" style="display:block;padding:8px 0;color:#0B1F4A;font-weight:700;text-decoration:none">Portal ChainlySSO</a>' +
-      '<a href="/ecosystem/" style="display:block;padding:8px 0;color:#0B1F4A;font-weight:700;text-decoration:none">Ekosistem Chainly</a>' +
+      '<a href="/chainlyid/" style="display:block;padding:8px 0;color:#0A2A6B;font-weight:700;text-decoration:none">Portal ChainlySSO</a>' +
+      '<a href="/ecosystem/" style="display:block;padding:8px 0;color:#0A2A6B;font-weight:700;text-decoration:none">Ekosistem Chainly</a>' +
       '<button type="button" id="csso-out" style="margin-top:8px;width:100%;background:#7a1f1a;color:#fff;border:0;' +
       'border-radius:10px;padding:10px;font:700 13px system-ui;cursor:pointer;min-height:40px">Keluar dari semua aplikasi</button>' +
       "</span></span>";
