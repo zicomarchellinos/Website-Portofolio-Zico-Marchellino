@@ -8,9 +8,9 @@
 <meta property="og:description" content="Portal SSO ChainlySSO: aplikasi terhubung, aktivitas, sesi, dan keamanan (2FA, passkey) dalam satu tempat. Demo localStorage di zmsg.my.id.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zmsg.my.id/chainlyid/">
-<meta name="theme-color" content="#00B14F">
+<meta name="theme-color" content="#0B6BFF">
 <link rel="canonical" href="https://zmsg.my.id/chainlyid/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300B14F'/%3E%3Ccircle cx='32' cy='26' r='11' fill='none' stroke='%23ffffff' stroke-width='5'/%3E%3Cpath d='M32 37v14M32 44h9' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B6BFF'/%3E%3Ccircle cx='32' cy='26' r='11' fill='none' stroke='%23ffffff' stroke-width='5'/%3E%3Cpath d='M32 37v14M32 44h9' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>ChainlySSO — Portal SSO</title>
 <style>
 :root{
@@ -302,12 +302,12 @@ img,canvas,table{max-width:100%}
   .bottomnav a:hover{background:rgba(255,255,255,.12);color:#fff}
 }
 
-/* ---------- Grab-style super app (ChainlySSO identity, original assets) ---------- */
+/* ---------- Grab-style super app layout, ChainlySSO blue identity (original assets) ---------- */
 :root{
-  --navy:#007A35; --navy2:#008A3D; --gold:#00B14F; --gold2:#00B14F;
-  --blue:#008A3D; --blue-deep:#005C29; --blue-soft:#E6F7EE; --blue-line:#B9E8CC;
+  --navy:#0A2A6B; --navy2:#0B4FD6; --gold:#0B6BFF; --gold2:#38B6FF;
+  --blue:#0B4FD6; --blue-deep:#0A2A6B; --blue-soft:#E8F1FF; --blue-line:#C9DEFF;
   --bg:#F7F7F7; --card:#fff; --ink:#1C1C1C; --muted:#5A5A5A; --line:#E8E8E8;
-  --grab:#00B14F; --grab-dark:#007A35; --shadow:0 2px 10px rgba(0,0,0,.07);
+  --grab:#0B6BFF; --grab-dark:#0B4FD6; --shadow:0 2px 10px rgba(0,0,0,.07);
   --r:16px;
 }
 body{background:var(--bg)}
@@ -316,7 +316,7 @@ header.top{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px
 .top nav a{color:#3d3d3d}.top nav a:hover{color:var(--grab-dark)}
 .lang{background:#F0F0F0;border-color:var(--line)}
 .lang button{color:#5A5A5A}.lang button.on{background:var(--grab-dark);color:#fff}
-.banner{background:#E6F7EE;border-bottom-color:#B9E8CC;color:#005C29}
+.banner{background:#E8F1FF;border-bottom-color:#C9DEFF;color:#0A2A6B}
 .hero{padding:18px 0 2px;display:flex;flex-direction:column}
 .hero .greet{order:1}.hero .grab-search{order:2}.hero .quick{order:3}.hero .promo{order:4}.hero .stats{order:5}
 .hero h1{font-size:clamp(24px,4vw,34px);color:var(--ink)}
@@ -324,21 +324,21 @@ header.top{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px
 /* GrabPay-style wallet/security card */
 .greet{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;
   box-shadow:var(--shadow);padding:18px}
-.greet .ava{background:var(--grab);border-color:#B9E8CC}
+.greet .ava{background:var(--grab);border-color:#C9DEFF}
 .greet .sub2{color:var(--muted)}
 .greet .score{background:var(--grab);border-color:var(--grab);color:#fff!important;min-height:64px;
   display:flex;flex-direction:column;justify-content:center}
-.greet .score span{color:#E6F7EE}
+.greet .score span{color:#E8F1FF}
 /* prominent rounded search */
 .grab-search{margin-top:14px;position:relative}
 .grab-search input{border-radius:999px;border:1.5px solid var(--line);padding:15px 18px 15px 48px;
   font-size:15px;box-shadow:var(--shadow);background:#fff}
-.grab-search input:focus{border-color:var(--grab);outline:3px solid #B9E8CC}
+.grab-search input:focus{border-color:var(--grab);outline:3px solid #C9DEFF}
 .grab-search .gs-ico{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-size:19px;pointer-events:none}
 /* quick actions: colorful circles */
 .quick a{border:0;box-shadow:none;background:transparent;color:var(--ink);font-size:12.5px}
 .quick a span:first-child{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:25px;background:#E6F7EE}
+  font-size:25px;background:#E8F1FF}
 .quick a:nth-child(2) span:first-child{background:#FFF1E0}
 .quick a:nth-child(3) span:first-child{background:#EAF0FF}
 .quick a:nth-child(4) span:first-child{background:#FDECEA}
@@ -357,7 +357,7 @@ header.top{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px
 .promo-card span{font-size:13.5px;color:rgba(255,255,255,.92)}
 .promo-card .tag{align-self:flex-start;background:rgba(255,255,255,.22);border-radius:999px;
   padding:2px 10px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
-.promo-1{background:#007A35}.promo-2{background:#0B5FA5}.promo-3{background:#C2510A}
+.promo-1{background:#0B4FD6}.promo-2{background:#0B5FA5}.promo-3{background:#C2510A}
 .promo-dots{display:flex;gap:6px;justify-content:center;padding:2px 0 4px}
 .promo-dots button{width:34px;height:44px;border:0;background:transparent;cursor:pointer;padding:18px 0}
 .promo-dots i{display:block;height:7px;border-radius:999px;background:#D8D8D8;transition:all .25s}
@@ -375,7 +375,7 @@ header.top{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px
 .apps .app:nth-child(4n+3) .ico{background:#C2510A}
 .apps .app:nth-child(4n+4) .ico{background:#6D28A8}
 .apps .app:nth-child(8n+5) .ico{background:#B3261E}
-.apps .app:nth-child(8n+6) .ico{background:#00707A}
+.apps .app:nth-child(8n+6) .ico{background:#0E7490}
 .apps .app:nth-child(8n+7) .ico{background:#8A6D00}
 .apps .app:nth-child(8n+8) .ico{background:#334155}
 .app .nm{color:var(--ink);font-size:14px}
@@ -390,31 +390,31 @@ header.top{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px
   background-size:800px 100%;animation:shimmer 1.2s infinite linear}
 /* buttons & accents */
 .btn{background:var(--grab-dark);border-color:var(--grab-dark);border-radius:12px}
-.btn:hover{background:#00662C}
+.btn:hover{background:#0A2A6B}
 .btn.gold{background:var(--grab-dark);border-color:var(--grab-dark)}
-.btn.gold:hover{background:#00662C}
-.btn.ghost{background:#fff;color:var(--grab-dark);border-color:#B9E8CC}
+.btn.gold:hover{background:#0A2A6B}
+.btn.ghost{background:#fff;color:var(--grab-dark);border-color:#C9DEFF}
 .btn.ghost:hover{border-color:var(--grab)}
 .card{border:0}
 .card h2,.card h3,.sec-head h2,.account .nm,.pk-item .nm,.sess-item .nm,.big-code{color:var(--ink)}
-.ava{background:var(--grab);border-color:#B9E8CC}
-.photo-preview{background:var(--grab);border-color:#B9E8CC}
+.ava{background:var(--grab);border-color:#C9DEFF}
+.photo-preview{background:var(--grab);border-color:#C9DEFF}
 .tabs button.on{background:var(--grab-dark)}
-input:focus,select:focus{outline-color:#B9E8CC;border-color:var(--grab)}
+input:focus,select:focus{outline-color:#C9DEFF;border-color:var(--grab)}
 .check-grid input,.check-all input{accent-color:var(--grab-dark)}
-.timeline .dot{background:var(--grab);border-color:#B9E8CC}
-.codes span{background:#E6F7EE;border-color:#B9E8CC}
-.steps li{background:#E6F7EE;border-color:#B9E8CC;color:#005C29}
+.timeline .dot{background:var(--grab);border-color:#C9DEFF}
+.codes span{background:#E8F1FF;border-color:#C9DEFF}
+.steps li{background:#E8F1FF;border-color:#C9DEFF;color:#0A2A6B}
 .steps li b{background:var(--grab-dark)}
-.qr-card{border-color:#B9E8CC}
+.qr-card{border-color:#C9DEFF}
 .success-check{background:var(--grab-dark)}
-.pill.gold{background:#E6F7EE;color:#005C29}
+.pill.gold{background:#E8F1FF;color:#0A2A6B}
 .recent a{background:#fff;border-color:var(--line);color:var(--ink);box-shadow:var(--shadow)}
 .recent .ico{background:var(--grab);border-radius:50%}
-.demo-box{background:#E6F7EE;border-color:#B9E8CC;color:#005C29}
-.alert-banner{background:#E6F7EE;border-color:#B9E8CC}
+.demo-box{background:#E8F1FF;border-color:#C9DEFF;color:#0A2A6B}
+.alert-banner{background:#E8F1FF;border-color:#C9DEFF}
 #headerAvatar img{border-color:var(--grab)}
-:focus-visible{outline-color:#7BD8A4}
+:focus-visible{outline-color:#7CC4FF}
 /* Grab bottom nav */
 @media(max-width:760px){
   .apps{grid-template-columns:repeat(4,1fr);gap:9px}
@@ -426,8 +426,8 @@ input:focus,select:focus{outline-color:#B9E8CC;border-color:var(--grab)}
   .app .acts{flex-direction:column;gap:6px}
   .bottomnav{border-top-color:var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.08)}
   .bottomnav a{color:#6B6B6B;border-radius:999px}
-  .bottomnav a.on{color:var(--grab-dark);background:#E6F7EE}
-  .bottomnav a:active,.bottomnav a:focus-visible{background:#E6F7EE;color:var(--grab-dark)}
+  .bottomnav a.on{color:var(--grab-dark);background:#E8F1FF}
+  .bottomnav a:active,.bottomnav a:focus-visible{background:#E8F1FF;color:var(--grab-dark)}
   .greet .score{width:100%}
   .promo-card{flex-basis:88%}
 }
@@ -438,8 +438,8 @@ input:focus,select:focus{outline-color:#B9E8CC;border-color:var(--grab)}
 @media(min-width:1180px){
   .bottomnav{background:#fff;border-right:1px solid var(--line)}
   .bottomnav a{color:#5A5A5A}
-  .bottomnav a.on{background:#E6F7EE;color:var(--grab-dark)}
-  .bottomnav a:hover{background:#E6F7EE;color:var(--grab-dark)}
+  .bottomnav a.on{background:#E8F1FF;color:var(--grab-dark)}
+  .bottomnav a:hover{background:#E8F1FF;color:var(--grab-dark)}
   .apps{grid-template-columns:repeat(4,1fr)}
   .promo-card{flex-basis:48%}
 }
@@ -478,7 +478,7 @@ main [id]{scroll-margin-top:80px}
 <header class="top">
   <div class="wrap top-in">
     <a class="logo" href="/chainlyid/" aria-label="ChainlySSO">
-      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#00B14F"/><circle cx="32" cy="26" r="11" fill="none" stroke="#fff" stroke-width="5"/><path d="M32 37v14M32 44h9" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0B6BFF"/><circle cx="32" cy="26" r="11" fill="none" stroke="#fff" stroke-width="5"/><path d="M32 37v14M32 44h9" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
       <span>Chainly<span class="id">SSO</span></span>
     </a>
     <nav>
@@ -1470,8 +1470,8 @@ function checkupHtml(acc){
   var c=securityCheckup(acc);
   var color=c.score>=80?"var(--blue)":c.score>=50?"#38B6FF":"var(--bad)";
   return '<div class="sub" id="sec-checkup"><h3>'+esc(L("Pemeriksaan Keamanan","Security Checkup"))+'</h3>'
-  +'<p class="desc">'+esc(L("Skor dari keadaan akun sebenarnya di browser ini. Perbaiki item yang belum hijau.",
-    "Score from this account's real state in this browser. Fix the items that are not green yet."))+'</p>'
+  +'<p class="desc">'+esc(L("Skor dari keadaan akun sebenarnya di browser ini. Perbaiki item yang belum selesai.",
+    "Score from this account's real state in this browser. Fix the items that are not done yet."))+'</p>'
   +'<div class="score-wrap"><div class="score-ring" id="securityScoreRing" style="background:conic-gradient('+color+' '+c.score+'%,#DCE9FB 0)">'
   +'<span id="securityScore">'+c.score+'%</span></div>'
   +'<div style="flex:1;min-width:240px"><b>'+esc(c.score>=80?L("Keamanan kuat","Strong security"):
