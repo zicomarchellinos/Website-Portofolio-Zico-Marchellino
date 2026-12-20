@@ -68,7 +68,7 @@ h2.sec{font-size:20px;margin:28px 0 14px;letter-spacing:-.01em}
 @keyframes eq{0%,100%{height:5px}50%{height:16px}}
 .searchbar{display:flex;gap:10px;margin-top:20px}
 .searchbar input{flex:1;border-radius:999px;padding:13px 20px}
-.empty{color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:var(--rad);padding:26px;text-align:center;line-height:1.6}
+.ytcard{background:linear-gradient(135deg,#0a2a6b,#0b4fd6);border:1px solid #2b6fe0;border-radius:var(--rad);padding:18px;margin-top:14px;line-height:1.65}.ytcard h3{margin:0 0 8px}.ytcard ol{margin:8px 0 8px 20px;padding:0}.ytcard code{background:rgba(255,255,255,.16);padding:1px 6px;border-radius:6px}.ytbadge{display:inline-block;background:#ff0033;color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}.tabs{display:flex;gap:8px;margin-top:14px}.tabs .chipbtn.on{background:var(--blue);color:#fff;border-color:var(--blue)}.dur{color:var(--mut);font-size:13px;white-space:nowrap}.empty{color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:var(--rad);padding:26px;text-align:center;line-height:1.6}
 .plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .plcard{background:linear-gradient(140deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--rad);padding:18px;text-align:left}
 .plcard .t{font-weight:800;font-size:17px}
@@ -178,7 +178,10 @@ footer{padding-bottom:200px}
         <button class="btn" id="ytSearchBtn" style="display:none">YouTube</button>
       </div>
       <p id="searchHint" style="color:var(--mut);margin-top:12px;line-height:1.6;font-size:14px"></p>
+      <div class="tabs" role="tablist"><button class="chipbtn on" id="tabCatalog">Katalog</button><button class="chipbtn" id="tabYouTube">YouTube</button></div>
+      <div id="ytActivate"></div>
       <div class="list" id="searchResults" style="margin-top:14px"></div>
+      <div id="ytMoreWrap" style="margin-top:14px;text-align:center"></div>
     </section>
     <section class="view" id="view-library">
       <h2 class="sec" style="margin-top:4px" data-i18n="library">Koleksiku</h2>
@@ -352,8 +355,8 @@ function trackCard(tr,list){
 }
 function trackRow(tr,list,extra){
   const d=document.createElement("div");d.className="rowtrack"+(current&&current.id===tr.id?" playing":"");d.dataset.id=tr.id;
-  d.innerHTML="<img loading='lazy' src='"+esc(tr.thumb||thumb(tr.id))+"' alt=''><div class='meta'><div class='t'>"+esc(tr.title)+"</div><div class='a'>"+esc(tr.artist)+(tr.genre?" · "+esc(tr.genre):"")+"</div></div>"+
-   "<span class='eq'><i></i><i></i><i></i></span>"+
+  d.innerHTML="<img loading='lazy' src='"+esc(tr.thumb||thumb(tr.id))+"' alt=''><div class='meta'><div class='t'>"+esc(tr.title)+"</div><div class='a'>"+esc(tr.artist)+(tr.genre?" · "+esc(tr.genre):"")+(tr.source==="youtube"?"<span class='ytbadge'>YouTube</span>":"")+"</div></div>"+
+   "<span class='eq'><i></i><i></i><i></i></span>"+(tr.duration?"<span class='dur'>"+esc(tr.duration)+"</span>":"")+
    "<button class='iconbtn"+(isFav(tr.id)?" liked":"")+"' data-act='fav' aria-label='Favorit'>"+(isFav(tr.id)?"♥":"♡")+"</button>"+
    (extra||"");
   d.onclick=e=>{if(e.target.closest("button"))return;playTrack(tr,list);};
@@ -529,44 +532,125 @@ function addUrlModal(){
   $("ytAddPlay").onclick=()=>go(true);$("ytAddQueue").onclick=()=>go(false);
 }
 $("addUrlBtn").onclick=addUrlModal;$("bottomAdd").onclick=addUrlModal;
-$("settingsBtn").onclick=()=>{
+function ytErrMsg(status,j){
+  const reason=j&&j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason;
+  if(reason==="quotaExceeded"||reason==="dailyLimitExceeded")return "Kuota YouTube Data API hari ini habis. Coba lagi besok, atau periksa kuota di Google Cloud Console.";
+  if(reason==="keyInvalid"||status===400)return "Kunci API tidak valid. Periksa lagi kunci yang ditempel, pastikan YouTube Data API v3 sudah diaktifkan.";
+  if(status===403)return "Akses ditolak (403). Kemungkinan pembatasan kunci (HTTP referrer) belum mengizinkan zmsg.my.id, atau API belum diaktifkan.";
+  return "Permintaan ke YouTube gagal ("+status+").";
+}
+async function testApiKey(key){
+  const url="https://www.googleapis.com/youtube/v3/videos?part=id&id=9II3OGZETo4&key="+encodeURIComponent(key);
+  const r=await fetch(url);const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(ytErrMsg(r.status,j));
+  return true;
+}
+function openSettings(){
   openModal("<h3>⚙ Pengaturan</h3>"+
-   "<label>Kunci YouTube Data API v3 (opsional)</label>"+
-   "<p>Tanpa kunci, pencarian memakai katalog ChainlyMusic dan tempel tautan. Dengan kunci gratis milikmu, pencarian menjangkau seluruh YouTube. Kunci hanya tersimpan di browser ini.</p>"+
-   "<input id='apiKeyInput' placeholder='AIza…' value='"+esc(apiKey())+"' autocomplete='off'>"+
-   "<p style='margin-top:12px'>Cara dapat kunci gratis: buka <a href='https://console.cloud.google.com/apis/credentials' target='_blank' rel='noopener'>Google Cloud Console</a>, buat project, aktifkan <b>YouTube Data API v3</b> di Library, lalu buat <b>API key</b> di Credentials dan tempel di sini.</p>"+
-   "<div class='row'><button class='btn' id='keySave'>"+esc(t("saved"))+"</button><button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Tutup</button></div>");
-  $("keySave").onclick=()=>{localStorage.setItem("chainlymusic.ytkey",$("apiKeyInput").value.trim());closeModal();applyLang();toast(t("saved"));};
-};
+   "<label>Kunci YouTube Data API v3</label>"+
+   "<p>Dengan kunci gratis milikmu, pencarian menjangkau <b>seluruh YouTube</b>. Kunci hanya tersimpan di browser ini (localStorage), tidak pernah dikirim ke server Chainly. Tanpa kunci, pencarian memakai katalog dan tempel tautan.</p>"+
+   "<input id='apiKeyInput' type='password' placeholder='AIza…' value='"+esc(apiKey())+"' autocomplete='off' spellcheck='false'>"+
+   "<p id='keyStatus' style='margin-top:10px;line-height:1.6'></p>"+
+   "<ol style='margin:12px 0 0 20px;line-height:1.8'><li>Buka <a href='https://console.cloud.google.com/apis/credentials' target='_blank' rel='noopener'>Google Cloud Console</a> dan buat/pilih project.</li>"+
+   "<li>Aktifkan <b>YouTube Data API v3</b> di menu Library.</li>"+
+   "<li>Di Credentials buat <b>API key</b>, batasi ke HTTP referrer <code>zmsg.my.id/*</code>, lalu tempel di sini.</li></ol>"+
+   "<div class='row'><button class='btn' id='keySave'>Simpan &amp; Uji</button>"+
+   (apiKey()?"<button class='btn danger' id='keyRemove'>Hapus kunci</button>":"")+
+   "<button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Tutup</button></div>");
+  $("keySave").onclick=async()=>{
+    const k=$("apiKeyInput").value.trim();const st=$("keyStatus");
+    if(!k){st.textContent="Tempel kunci API dulu.";return;}
+    st.textContent="Menguji kunci ke YouTube…";
+    try{await testApiKey(k);localStorage.setItem("chainlymusic.ytkey",k);
+      st.innerHTML="✅ Kunci valid. Pencarian YouTube penuh aktif, buka tab Cari lalu tab YouTube.";
+      toast("Kunci API valid, pencarian YouTube aktif.");applyLang();renderYtActivate();
+    }catch(e){st.textContent="❌ "+e.message;}
+  };
+  const rm=$("keyRemove");if(rm)rm.onclick=()=>{localStorage.removeItem("chainlymusic.ytkey");closeModal();applyLang();renderYtActivate();toast("Kunci API dihapus.");};
+}
+$("settingsBtn").onclick=openSettings;
 
 /* ---------- Search ---------- */
+let searchTab="catalog",ytNextToken="",ytLastQuery="",ytTracks=[];
+function setSearchTab(tab){
+  searchTab=tab;
+  $("tabCatalog").classList.toggle("on",tab==="catalog");
+  $("tabYouTube").classList.toggle("on",tab==="youtube");
+  $("ytSearchBtn").style.display=tab==="youtube"&&apiKey()?"":"none";
+  renderYtActivate();
+  if(tab==="catalog")doSearch();
+  else if(!apiKey()){$("searchResults").innerHTML="";$("ytMoreWrap").innerHTML="";}
+  else if($("searchInput").value.trim())ytApiSearch();
+}
+$("tabCatalog").onclick=()=>setSearchTab("catalog");
+$("tabYouTube").onclick=()=>setSearchTab("youtube");
+function renderYtActivate(){
+  const w=$("ytActivate");if(!w)return;
+  if(searchTab!=="youtube"||apiKey()){w.innerHTML=apiKey()&&searchTab==="youtube"?"<p style='color:var(--mut);margin-top:12px'>🔎 Pencarian YouTube penuh aktif dengan kunci API milikmu. Hasil ditandai badge YouTube.</p>":"";return;}
+  w.innerHTML="<div class='ytcard'><h3>🔎 Pencarian YouTube penuh</h3>"+
+   "<p>Aktifkan pencarian ke <b>seluruh YouTube</b> dengan kunci YouTube Data API v3 gratis milikmu. Kunci hanya tersimpan di browser ini.</p>"+
+   "<ol><li>Buka <a href='https://console.cloud.google.com/apis/credentials' target='_blank' rel='noopener' style='color:#bcd7ff'>Google Cloud Console</a>, buat/pilih project.</li>"+
+   "<li>Aktifkan <b>YouTube Data API v3</b> di Library, lalu buat <b>API key</b> di Credentials.</li>"+
+   "<li>Batasi kunci ke HTTP referrer <code>zmsg.my.id/*</code>, tempel di bawah, lalu Simpan &amp; Uji.</li></ol>"+
+   "<div class='searchbar' style='margin-top:10px'><input id='ytKeyQuick' type='password' placeholder='Tempel kunci API (AIza…)' autocomplete='off' spellcheck='false'>"+
+   "<button class='btn' id='ytKeyQuickSave'>Simpan &amp; Uji</button></div><p id='ytKeyQuickStatus' style='margin-top:10px'></p></div>";
+  $("ytKeyQuickSave").onclick=async()=>{
+    const k=$("ytKeyQuick").value.trim();const st=$("ytKeyQuickStatus");
+    if(!k){st.textContent="Tempel kunci API dulu.";return;}
+    st.textContent="Menguji kunci ke YouTube…";
+    try{await testApiKey(k);localStorage.setItem("chainlymusic.ytkey",k);
+      toast("Kunci API valid, pencarian YouTube aktif.");applyLang();setSearchTab("youtube");
+    }catch(e){st.textContent="❌ "+e.message;}
+  };
+}
 function doSearch(){
   const q=$("searchInput").value.trim().toLowerCase();
   const res=q?CATALOG.filter(x=>(x.title+" "+x.artist+" "+x.genre).toLowerCase().includes(q)):CATALOG;
-  const w=$("searchResults");w.innerHTML="";
+  const w=$("searchResults");w.innerHTML="";$("ytMoreWrap").innerHTML="";
   if(!res.length){w.innerHTML="<div class='empty'>"+esc(t("nores"))+"</div>";return;}
   res.forEach(tr=>w.appendChild(trackRow(tr,res)));
 }
-$("searchInput").addEventListener("input",doSearch);
-async function ytApiSearch(){
-  const q=$("searchInput").value.trim();if(!q)return;
-  const url="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=20&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(apiKey());
-  const w=$("searchResults");w.innerHTML="<div class='empty'>Mencari di YouTube…</div>";
-  try{
-    const r=await fetch(url);const j=await r.json();
-    if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);
-    const tracks=(j.items||[]).map(it=>({id:it.id.videoId,title:it.snippet.title,artist:it.snippet.channelTitle,thumb:it.snippet.thumbnails.high.url,genre:"YouTube"}));
-    w.innerHTML="";if(!tracks.length)w.innerHTML="<div class='empty'>"+esc(t("nores"))+"</div>";
-    tracks.forEach(tr=>w.appendChild(trackRow(tr,tracks)));
-  }catch(e){w.innerHTML="<div class='empty'>Pencarian YouTube gagal: "+esc(e.message)+". Periksa kunci API dan kuota.</div>";}
+$("searchInput").addEventListener("input",()=>{if(searchTab==="catalog")doSearch();});
+$("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&searchTab==="youtube")ytApiSearch();});
+function fmtDuration(iso){
+  const m=String(iso||"").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);if(!m)return "";
+  const h=+m[1]||0,mi=+m[2]||0,se=+m[3]||0;
+  return (h?h+":":"")+String(mi).padStart(h?2:1,"0")+":"+String(se).padStart(2,"0");
 }
-$("ytSearchBtn").onclick=ytApiSearch;
+async function ytApiSearch(more){
+  const q=$("searchInput").value.trim();if(!q||!apiKey())return;
+  if(!more){ytNextToken="";ytTracks=[];ytLastQuery=q;}
+  const w=$("searchResults");
+  if(!more)w.innerHTML="<div class='empty'>Mencari di seluruh YouTube…</div>";
+  let url="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoCategoryId=10&maxResults=20&q="+encodeURIComponent(ytLastQuery)+"&key="+encodeURIComponent(apiKey());
+  if(more&&ytNextToken)url+="&pageToken="+encodeURIComponent(ytNextToken);
+  try{
+    const r=await fetch(url);const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(ytErrMsg(r.status,j));
+    ytNextToken=j.nextPageToken||"";
+    let tracks=(j.items||[]).filter(it=>it.id&&it.id.videoId).map(it=>({id:it.id.videoId,title:it.snippet.title,artist:it.snippet.channelTitle,thumb:(it.snippet.thumbnails.high||it.snippet.thumbnails.medium||{}).url,genre:"YouTube",source:"youtube"}));
+    if(tracks.length){
+      try{
+        const vr=await fetch("https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id="+tracks.map(x=>x.id).join(",")+"&key="+encodeURIComponent(apiKey()));
+        const vj=await vr.json();
+        const dur={};(vj.items||[]).forEach(v=>dur[v.id]=fmtDuration(v.contentDetails&&v.contentDetails.duration));
+        tracks.forEach(x=>x.duration=dur[x.id]||"");
+      }catch(e){}
+    }
+    ytTracks=ytTracks.concat(tracks);
+    w.innerHTML="";if(!ytTracks.length)w.innerHTML="<div class='empty'>"+esc(t("nores"))+"</div>";
+    ytTracks.forEach(tr=>w.appendChild(trackRow(tr,ytTracks)));
+    $("ytMoreWrap").innerHTML=ytNextToken?"<button class='btn ghost' id='ytMoreBtn' style='color:var(--txt)'>Muat lebih banyak</button>":"";
+    const mb=$("ytMoreBtn");if(mb)mb.onclick=()=>ytApiSearch(true);
+  }catch(e){w.innerHTML="<div class='empty'>❌ "+esc(e.message)+"</div>";$("ytMoreWrap").innerHTML="";}
+}
+$("ytSearchBtn").onclick=()=>ytApiSearch();
 
 /* ---------- Nav ---------- */
 function showView(name){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+name));
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===name));
-  if(name==="search"){$("ytSearchBtn").style.display=apiKey()?"":"none";doSearch();}
+  if(name==="search"){setSearchTab(searchTab);}
   if(name==="library")renderLibrary();
   window.scrollTo({top:0,behavior:"smooth"});
 }
