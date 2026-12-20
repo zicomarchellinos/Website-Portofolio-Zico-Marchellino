@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="ChainlyID — portal SSO demo: satu akun untuk semua aplikasi Chainly. Pantau aplikasi terhubung, aktivitas, sesi, dan keamanan akun.">
-<meta property="og:title" content="ChainlyID — Satu akun untuk semua aplikasi Chainly">
-<meta property="og:description" content="Portal SSO ChainlyID: aplikasi terhubung, aktivitas, sesi, dan keamanan (2FA, passkey) dalam satu tempat. Demo localStorage di zmsg.my.id.">
+<meta name="description" content="ChainlySSO — portal SSO demo: satu akun untuk semua aplikasi Chainly. Pantau aplikasi terhubung, aktivitas, sesi, dan keamanan akun.">
+<meta property="og:title" content="ChainlySSO — Satu akun untuk semua aplikasi Chainly">
+<meta property="og:description" content="Portal SSO ChainlySSO: aplikasi terhubung, aktivitas, sesi, dan keamanan (2FA, passkey) dalam satu tempat. Demo localStorage di zmsg.my.id.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zmsg.my.id/chainlyid/">
 <meta name="theme-color" content="#0B1F4A">
 <link rel="canonical" href="https://zmsg.my.id/chainlyid/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1F4A'/%3E%3Ccircle cx='32' cy='26' r='11' fill='none' stroke='%23C9A227' stroke-width='5'/%3E%3Cpath d='M32 37v14M32 44h9' stroke='%23C9A227' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
-<title>ChainlyID — Portal SSO</title>
+<title>ChainlySSO — Portal SSO</title>
 <style>
 :root{
   --navy:#0B1F4A; --navy2:#12306E; --gold:#C9A227; --gold2:#F5B301;
@@ -168,7 +168,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--lin
 <body>
 <header class="top">
   <div class="wrap top-in">
-    <a class="logo" href="/chainlyid/" aria-label="ChainlyID">
+    <a class="logo" href="/chainlyid/" aria-label="ChainlySSO">
       <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="rgba(255,255,255,.10)"/><circle cx="32" cy="26" r="11" fill="none" stroke="#F5B301" stroke-width="5"/><path d="M32 37v14M32 44h9" stroke="#F5B301" stroke-width="5" stroke-linecap="round"/></svg>
       <span>Chainly<span class="id">ID</span></span>
     </a>
@@ -244,7 +244,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--lin
 
 <footer>
   <div class="wrap">
-    <span>ChainlyID · <span data-i18n="footNote">Demo SSO localStorage — bukan layanan produksi.</span></span>
+    <span>ChainlySSO · <span data-i18n="footNote">Demo SSO localStorage — bukan layanan produksi.</span></span>
     <a href="https://zmsg.my.id/" data-i18n="navPortfolio">Portofolio</a>
     <a href="https://github.com/zicomarchellinos/chainlyid-sso-platform" target="_blank" rel="noopener" data-i18n="footRepo">Repo GitHub (full-stack)</a>
   </div>
@@ -252,11 +252,11 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--lin
 
 <script>
 "use strict";
-/* ChainlyID Portal (demo statis).
+/* ChainlySSO Portal (demo statis).
    Kontrak bersama semua demo zmsg.my.id (localStorage same-origin):
    chainlyid_account  {name,email,passwordHash,hashAlgo?,createdAt} — SHA-256 hex via Web Crypto,
                       fallback djb2 hex bila Web Crypto tidak tersedia (hashAlgo menandai metode).
-   chainlyid_session  {email,name,loginAt,via:"ChainlyID"}
+   chainlyid_session  {email,name,loginAt,via:"ChainlySSO"}
    chainlyid_activity [{app,path,at,email,type}] type: visit|connect|login|logout|revoke|
                       login-failed|email-change|password-change
    chainlyid_revoked  [path,...] aplikasi yang koneksinya diputuskan dari portal.
@@ -274,7 +274,7 @@ var APPS=[
   {name:"BelajarKu",path:"/belajarku/",ini:"BK"},
   {name:"ChainlyBank",path:"/chainlybank/",ini:"CB"}
 ];
-var PORTAL={name:"ChainlyID Portal",path:"/chainlyid/"};
+var PORTAL={name:"ChainlySSO Portal",path:"/chainlyid/"};
 var I18N={
 id:{
   navApps:"Aplikasi",navActivity:"Aktivitas",navSecurity:"Keamanan",navPortfolio:"Portofolio",
@@ -292,22 +292,22 @@ id:{
   securityH:"Keamanan Akun",
   securitySub:"Email, kata sandi, PIN, verifikasi 2 langkah (TOTP), passkey, sesi, dan riwayat login.",
   footNote:"Demo SSO localStorage — bukan layanan produksi.",footRepo:"Repo GitHub (full-stack)",
-  memberSince:"Anggota sejak",signedIn:"Masuk sebagai",logout:"Keluar dari ChainlyID",
-  loginTab:"Masuk",registerTab:"Daftar",name:"Nama",email:"Email ChainlyID",password:"Kata sandi",
-  loginBtn:"Masuk dengan ChainlyID",registerBtn:"Buat akun ChainlyID",passkeyLogin:"Masuk dengan Passkey",
+  memberSince:"Anggota sejak",signedIn:"Masuk sebagai",logout:"Keluar dari ChainlySSO",
+  loginTab:"Masuk",registerTab:"Daftar",name:"Nama",email:"Email ChainlySSO",password:"Kata sandi",
+  loginBtn:"Masuk dengan ChainlySSO",registerBtn:"Buat akun ChainlySSO",passkeyLogin:"Masuk dengan Passkey",
   demoCred:"Akun demo: <b>chainly@chainly.id</b> / <b>chainly-demo</b>",
   authIntro:"Masuk untuk melihat aplikasi terhubung, aktivitas, dan pengaturan keamanan akunmu.",
   errEmail:"Format email tidak valid.",errPwShort:"Kata sandi minimal 6 karakter.",
-  errName:"Nama wajib diisi.",errDup:"Email ini sudah terdaftar di ChainlyID. Silakan masuk.",
-  errNoAccount:"Akun ChainlyID tidak ditemukan. Daftar dulu, atau pakai akun demo.",
+  errName:"Nama wajib diisi.",errDup:"Email ini sudah terdaftar di ChainlySSO. Silakan masuk.",
+  errNoAccount:"Akun ChainlySSO tidak ditemukan. Daftar dulu, atau pakai akun demo.",
   errWrongPw:"Kata sandi salah. Coba lagi.",
   connected:"Terhubung",notConnected:"Belum terhubung",connect:"Hubungkan",revoke:"Putuskan",open:"Buka aplikasi",
   lastAccess:"Akses terakhir",never:"belum pernah",visits:"kunjungan",
   loginToConnect:"Masuk dulu untuk menghubungkan aplikasi.",
   noActivity:"Belum ada aktivitas tercatat. Masuk, lalu kunjungi salah satu aplikasi Chainly.",
-  clearConfirm:"Hapus seluruh log aktivitas ChainlyID di browser ini? Status terhubung aplikasi akan ikut ter-reset.",
-  sessionH:"Sesi Saat Ini",sessionSub:"Sesi ChainlyID yang aktif di browser ini dan dikenali semua aplikasi.",
-  noSession:"Tidak ada sesi aktif. Masuk untuk memulai sesi ChainlyID.",
+  clearConfirm:"Hapus seluruh log aktivitas ChainlySSO di browser ini? Status terhubung aplikasi akan ikut ter-reset.",
+  sessionH:"Sesi Saat Ini",sessionSub:"Sesi ChainlySSO yang aktif di browser ini dan dikenali semua aplikasi.",
+  noSession:"Tidak ada sesi aktif. Masuk untuk memulai sesi ChainlySSO.",
   sessEmail:"Email",sessSince:"Masuk sejak",sessVia:"Metode",sessDevice:"Perangkat (demo)",
   actVisit:"mengunjungi",actConnect:"menghubungkan",actLogin:"masuk ke",actLogout:"keluar dari",
   actRevoke:"memutuskan koneksi",actLoginFailed:"gagal masuk ke",actEmailChange:"mengganti email di",
@@ -378,22 +378,22 @@ en:{
   securityH:"Account Security",
   securitySub:"Email, password, PIN, two-step verification (TOTP), passkeys, sessions, and login history.",
   footNote:"localStorage SSO demo — not a production service.",footRepo:"GitHub repo (full-stack)",
-  memberSince:"Member since",signedIn:"Signed in as",logout:"Sign out of ChainlyID",
-  loginTab:"Log in",registerTab:"Register",name:"Name",email:"ChainlyID email",password:"Password",
-  loginBtn:"Log in with ChainlyID",registerBtn:"Create ChainlyID account",passkeyLogin:"Log in with Passkey",
+  memberSince:"Member since",signedIn:"Signed in as",logout:"Sign out of ChainlySSO",
+  loginTab:"Log in",registerTab:"Register",name:"Name",email:"ChainlySSO email",password:"Password",
+  loginBtn:"Log in with ChainlySSO",registerBtn:"Create ChainlySSO account",passkeyLogin:"Log in with Passkey",
   demoCred:"Demo account: <b>chainly@chainly.id</b> / <b>chainly-demo</b>",
   authIntro:"Log in to see your connected apps, activity, and account security settings.",
   errEmail:"Invalid email format.",errPwShort:"Password must be at least 6 characters.",
-  errName:"Name is required.",errDup:"This email is already registered with ChainlyID. Please log in.",
-  errNoAccount:"ChainlyID account not found. Register first, or use the demo account.",
+  errName:"Name is required.",errDup:"This email is already registered with ChainlySSO. Please log in.",
+  errNoAccount:"ChainlySSO account not found. Register first, or use the demo account.",
   errWrongPw:"Wrong password. Try again.",
   connected:"Connected",notConnected:"Not connected",connect:"Connect",revoke:"Disconnect",open:"Open app",
   lastAccess:"Last access",never:"never",visits:"visits",
   loginToConnect:"Log in first to connect apps.",
   noActivity:"No activity recorded yet. Log in, then visit one of the Chainly apps.",
-  clearConfirm:"Clear the whole ChainlyID activity log in this browser? Connected-app status will reset too.",
-  sessionH:"Current Session",sessionSub:"The ChainlyID session active in this browser, recognized by every app.",
-  noSession:"No active session. Log in to start a ChainlyID session.",
+  clearConfirm:"Clear the whole ChainlySSO activity log in this browser? Connected-app status will reset too.",
+  sessionH:"Current Session",sessionSub:"The ChainlySSO session active in this browser, recognized by every app.",
+  noSession:"No active session. Log in to start a ChainlySSO session.",
   sessEmail:"Email",sessSince:"Signed in since",sessVia:"Method",sessDevice:"Device (demo)",
   actVisit:"visited",actConnect:"connected",actLogin:"logged in to",actLogout:"logged out of",
   actRevoke:"disconnected",actLoginFailed:"failed to log in to",actEmailChange:"changed email in",
@@ -607,7 +607,7 @@ function createPasskey(acc){
   var challenge=new Uint8Array(32);crypto.getRandomValues(challenge);
   return navigator.credentials.create({publicKey:{
     challenge:challenge,
-    rp:{name:"ChainlyID",id:location.hostname},
+    rp:{name:"ChainlySSO",id:location.hostname},
     user:{id:new TextEncoder().encode(acc.email),name:acc.email,displayName:acc.name||acc.email},
     pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
     authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"preferred",
@@ -680,7 +680,7 @@ function renderAccount(){
       +'<div style="flex:1;min-width:200px"><div class="nm" id="accountName">'+esc(s.name||"")+'</div>'
       +'<div class="em" id="accountEmail">'+esc(s.email)+'</div>'
       +'<div class="since">'+esc(t("memberSince"))+" "+esc(fmtDay(since))
-      +' · <span class="pill gold">ChainlyID</span> <span class="pill ok">'+esc(t("signedIn"))+'</span></div></div>'
+      +' · <span class="pill gold">ChainlySSO</span> <span class="pill ok">'+esc(t("signedIn"))+'</span></div></div>'
       +'<button type="button" class="btn danger" id="logoutBtn">'+esc(t("logout"))+'</button></div>';
     $("logoutBtn").onclick=doLogout;
     return;
@@ -775,7 +775,7 @@ function renderSession(){
   card.innerHTML=head+'<dl class="kv">'
     +"<dt>"+esc(t("sessEmail"))+"</dt><dd>"+esc(s.email)+"</dd>"
     +"<dt>"+esc(t("sessSince"))+"</dt><dd>"+esc(fmtDate(s.loginAt))+" ("+esc(relTime(s.loginAt))+")</dd>"
-    +"<dt>"+esc(t("sessVia"))+"</dt><dd>"+esc(s.via||"ChainlyID")+"</dd>"
+    +"<dt>"+esc(t("sessVia"))+"</dt><dd>"+esc((s.via||"ChainlySSO").replace("Chainly"+"ID","ChainlySSO"))+"</dd>"
     +"<dt>"+esc(t("sessDevice"))+"</dt><dd>"+esc(navigator.userAgent.slice(0,90))+"</dd></dl>"
     +'<button type="button" class="btn danger sm" id="logoutBtn2">'+esc(t("logout"))+"</button>";
   $("logoutBtn2").onclick=doLogout;
@@ -796,8 +796,8 @@ function renderSecurity(){
     bindHistory();return;
   }
   var sec=getSecurity(),pks=getPasskeys(),supported=passkeySupported();
-  var uri=totpSetupSecret?("otpauth://totp/ChainlyID:"+encodeURIComponent(acc.email)+
-    "?secret="+totpSetupSecret+"&issuer=ChainlyID&digits=6&period=30"):"";
+  var uri=totpSetupSecret?("otpauth://totp/ChainlySSO:"+encodeURIComponent(acc.email)+
+    "?secret="+totpSetupSecret+"&issuer=ChainlySSO&digits=6&period=30"):"";
   card.innerHTML=
   /* Profil + email */
   '<div class="sub"><h3>'+esc(t("profileH"))+'</h3>'
@@ -1173,7 +1173,7 @@ function bindSecurity(acc){
 /* ---------- Auth ---------- */
 function startSession(acc,via){
   lsSet("chainlyid_session",{email:acc.email,name:acc.name,
-    loginAt:new Date().toISOString(),via:via||"ChainlyID"});
+    loginAt:new Date().toISOString(),via:via||"ChainlySSO"});
   logActivity(PORTAL.name,PORTAL.path,acc.email,"login");
   recordPortalVisit();
   pendingTotp=null;authMode="login";render();
@@ -1239,7 +1239,7 @@ function onPasskeyLogin(){
     var acc=getAccount();
     if(!getPasskeys().length)return showMsg("authMsg",t("pkNoCred"));
     loginWithPasskey().then(function(){
-      startSession(acc,"ChainlyID Passkey");
+      startSession(acc,"ChainlySSO Passkey");
     }).catch(function(err){
       showMsg("authMsg",t("pkFailed")+(err&&err.message?err.message:err));
     });
@@ -1362,7 +1362,7 @@ function seed(){
 var overlay,card;
 function build(){
   overlay=document.createElement("div");overlay.id="cidAuthOverlay";
-  overlay.innerHTML='<div id="cidAuthCard" role="dialog" aria-modal="true" aria-label="Otorisasi ChainlyID">'
+  overlay.innerHTML='<div id="cidAuthCard" role="dialog" aria-modal="true" aria-label="Otorisasi ChainlySSO">'
     +'<div class="ah"><div class="alogo">Chainly<span>ID</span></div><div class="asub">Satu akun untuk semua aplikasi Chainly</div></div>'
     +'<div class="ab" id="cidAuthBody"></div></div>';
   document.body.appendChild(overlay);
@@ -1374,8 +1374,8 @@ function validRedirect(){
 }
 function showError(msg){
   card.innerHTML='<h2>Permintaan otorisasi tidak valid</h2><p style="color:#5a6a8a;line-height:1.6">'+esc(msg)+'</p>'
-    +'<p class="note">Demi keamanan, ChainlyID hanya mengarahkan kembali ke aplikasi Chainly yang terdaftar.</p>'
-    +'<button id="cidAuthSubmit" type="button">Kembali ke Portal ChainlyID</button>';
+    +'<p class="note">Demi keamanan, ChainlySSO hanya mengarahkan kembali ke aplikasi Chainly yang terdaftar.</p>'
+    +'<button id="cidAuthSubmit" type="button">Kembali ke Portal ChainlySSO</button>';
   document.getElementById("cidAuthSubmit").onclick=function(){location.href="/chainlyid/"};
 }
 function appHead(){
@@ -1400,12 +1400,12 @@ function showLogin(){
     +'<h2>Masuk untuk melanjutkan ke '+esc(app.name)+'</h2>'
     +'<div class="tabs"><button type="button" id="cidTabL">Masuk</button><button type="button" id="cidTabR">Daftar</button></div>'
     +'<form id="cidAuthForm"><div id="cidNameRow"><label for="cidAName">Nama</label><input id="cidAName" autocomplete="name" placeholder="Nama kamu"></div>'
-    +'<label for="cidAEmail">Email ChainlyID</label><input id="cidAEmail" type="email" autocomplete="username" placeholder="nama@email.com" required>'
+    +'<label for="cidAEmail">Email ChainlySSO</label><input id="cidAEmail" type="email" autocomplete="username" placeholder="nama@email.com" required>'
     +'<label for="cidAPw">Kata sandi</label><input id="cidAPw" type="password" autocomplete="current-password" placeholder="••••••••" required>'
     +'<div id="cidAuthErr" role="alert"></div>'
     +'<button id="cidAuthSubmit" type="submit"></button></form>'
     +'<div class="demo">Akun demo: <b>chainly@chainly.id</b> / <b>chainly-demo</b></div>'
-    +'<p class="note">Setelah masuk, kamu akan diminta menyetujui atau menolak akses '+esc(app.name)+' ke akun ChainlyID kamu.</p>';
+    +'<p class="note">Setelah masuk, kamu akan diminta menyetujui atau menolak akses '+esc(app.name)+' ke akun ChainlySSO kamu.</p>';
   function setMode(m){mode=m;
     document.getElementById("cidTabL").classList.toggle("on",m==="login");
     document.getElementById("cidTabR").classList.toggle("on",m==="register");
@@ -1423,7 +1423,7 @@ function showLogin(){
     var err=document.getElementById("cidAuthErr");
     function fail(m){err.textContent=m;err.style.display="block";
       var log=lsGet("chainlyid_activity",[]);if(!Array.isArray(log))log=[];
-      log.push({app:"ChainlyID",path:"/chainlyid/",at:new Date().toISOString(),email:email,type:"login_failed"});
+      log.push({app:"ChainlySSO",path:"/chainlyid/",at:new Date().toISOString(),email:email,type:"login_failed"});
       lsSet("chainlyid_activity",log.slice(-100));}
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail("Format email tidak valid.");
     if(pw.length<6)return fail("Kata sandi minimal 6 karakter.");
@@ -1431,18 +1431,18 @@ function showLogin(){
       var acc=lsGet("chainlyid_account",null);
       if(mode==="register"){
         if(!name)return fail("Nama wajib diisi.");
-        if(acc&&acc.email===email)return fail("Email ini sudah terdaftar di ChainlyID. Silakan masuk.");
+        if(acc&&acc.email===email)return fail("Email ini sudah terdaftar di ChainlySSO. Silakan masuk.");
         return hashPw(pw).then(function(r){
           var na={name:name,email:email,passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()};
           lsSet("chainlyid_account",na);
-          lsSet("chainlyid_session",{email:na.email,name:na.name,loginAt:new Date().toISOString(),via:"ChainlyID"});
+          lsSet("chainlyid_session",{email:na.email,name:na.name,loginAt:new Date().toISOString(),via:"ChainlySSO"});
           showConsent();
         });
       }
-      if(!acc||acc.email!==email)return fail("Akun ChainlyID tidak ditemukan. Daftar dulu, atau pakai akun demo.");
+      if(!acc||acc.email!==email)return fail("Akun ChainlySSO tidak ditemukan. Daftar dulu, atau pakai akun demo.");
       return hashPw(pw,acc.hashAlgo).then(function(r){
         if(r.hash!==acc.passwordHash)return fail("Kata sandi salah. Coba lagi.");
-        lsSet("chainlyid_session",{email:acc.email,name:acc.name,loginAt:new Date().toISOString(),via:"ChainlyID"});
+        lsSet("chainlyid_session",{email:acc.email,name:acc.name,loginAt:new Date().toISOString(),via:"ChainlySSO"});
         showConsent();
       });
     });
@@ -1457,14 +1457,14 @@ function showConsent(){
     ?'<div class="whoava"><img src="'+esc(prof.photoDataUrl)+'" alt=""></div>'
     :'<div class="whoava">'+esc((s.name||s.email||"C").trim().charAt(0).toUpperCase())+'</div>';
   card.innerHTML=appHead()
-    +'<h2>Izinkan '+esc(app.name)+' mengakses akun ChainlyID kamu?</h2>'
+    +'<h2>Izinkan '+esc(app.name)+' mengakses akun ChainlySSO kamu?</h2>'
     +'<div class="who">'+ava+'<div><div class="whoname">'+esc(s.name||"")+'</div><div class="whoemail">'+esc(s.email)+'</div></div>'
     +'<button type="button" class="switch" id="cidSwitch">Bukan akun ini?<br>Ganti akun</button></div>'
     +'<p style="margin:0;color:#5a6a8a;font-size:13.5px">'+esc(app.name)+' akan dapat melihat:</p>'
     +scopeList()
     +'<div class="btnrow"><button type="button" id="cidReject">Tolak</button>'
     +'<button type="button" id="cidApprove">Setujui</button></div>'
-    +'<p class="note">Kamu bisa mencabut akses ini kapan pun dari portal ChainlyID, menu Aplikasi terhubung.</p>';
+    +'<p class="note">Kamu bisa mencabut akses ini kapan pun dari portal ChainlySSO, menu Aplikasi terhubung.</p>';
   document.getElementById("cidApprove").onclick=function(){startVerification()};
   document.getElementById("cidReject").onclick=reject;
   document.getElementById("cidSwitch").onclick=function(){
@@ -1625,7 +1625,7 @@ function showEmailVerify(s){
 function approve(auto){
   var s=lsGet("chainlyid_session",null);
   if(!s){showLogin();return}
-  lsSet("chainlyid_session",{email:s.email,name:s.name,loginAt:new Date().toISOString(),via:"ChainlyID"});
+  lsSet("chainlyid_session",{email:s.email,name:s.name,loginAt:new Date().toISOString(),via:"ChainlySSO"});
   var consents=lsGet("chainlyid_consents",{});if(!consents||typeof consents!=="object")consents={};
   consents[slug]={scopes:scopes,at:new Date().toISOString(),email:s.email};
   lsSet("chainlyid_consents",consents);
@@ -1645,7 +1645,7 @@ function reject(){
 }
 function init(){
   build();
-  if(!app){showError("Aplikasi \""+slug+"\" tidak terdaftar di ChainlyID.");return}
+  if(!app){showError("Aplikasi \""+slug+"\" tidak terdaftar di ChainlySSO.");return}
   if(!validRedirect()){showError("Alamat kembali (redirect) tidak cocok dengan aplikasi "+app.name+".");return}
   seed().then(function(){
     var s=lsGet("chainlyid_session",null);
@@ -1669,7 +1669,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
-<script src="/chainlyid/chainlysso.js" data-app="chainlyid" data-app-name="Portal ChainlyID" data-chip="off" defer></script>
+<script src="/chainlyid/chainlysso.js" data-app="chainlyid" data-app-name="Portal ChainlySSO" data-chip="off" defer></script>
 <script>
 /* ChainlySSO sync panel: akses terakhir per app + logout semua */
 (function(){

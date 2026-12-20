@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank: demo aplikasi bank digital bergaya MyBCA biru dengan login ChainlyID SSO, verifikasi KYC, pilihan cabang, Face ID, PIN transaksi, transfer, QRIS, dan pembayaran.">
+<meta name="description" content="ChainlyBank: demo aplikasi bank digital bergaya MyBCA biru dengan login ChainlySSO SSO, verifikasi KYC, pilihan cabang, Face ID, PIN transaksi, transfer, QRIS, dan pembayaran.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -336,20 +336,20 @@ var BANKS=["ChainlyBank","BCA","BRI","BNI","Mandiri","BSI","CIMB Niaga","Danamon
 var I18N={
 id:{
  demoBar:"<b>Demo portofolio.</b> Jangan masukkan NIK / foto KTP asli. Semua data hanya tersimpan di browser ini, bukan bank sungguhan.",
- foot:"ChainlyBank adalah demo portofolio oleh Zico Marchellino Sinaga — bukan bank berizin, tidak ada uang sungguhan. Terhubung dengan ekosistem Chainly & ChainlyID SSO.",
+ foot:"ChainlyBank adalah demo portofolio oleh Zico Marchellino Sinaga — bukan bank berizin, tidak ada uang sungguhan. Terhubung dengan ekosistem Chainly & ChainlySSO SSO.",
  heroT:"Buka rekening, cukup dari HP.",
- heroS:"Login dengan ChainlyID, verifikasi data diri, pilih cabang, Face ID, buat PIN — nomor rekening langsung jadi.",
+ heroS:"Login dengan ChainlySSO, verifikasi data diri, pilih cabang, Face ID, buat PIN — nomor rekening langsung jadi.",
  f1t:"Verifikasi KYC lengkap",f1s:"Data diri, alamat, NIK, foto KTP, penghasilan, dan tujuan rekening.",
  f2t:"Pilih cabang pembuka",f2s:"12 cabang ChainlyBank di kota-kota Indonesia, kode cabang jadi awalan nomor rekeningmu.",
  f3t:"Face ID + PIN",f3s:"Verifikasi wajah live (liveness) dan PIN 6 digit untuk setiap transaksi.",
  f4t:"Kartu virtual & fisik",f4s:"Kartu debit virtual langsung aktif, kartu fisik bisa diminta dan dilacak.",
  loginT:"Selamat datang",loginS:"Masuk untuk membuka atau mengakses rekening ChainlyBank kamu.",
- sso:"Masuk dengan ChainlyID",orDemo:"atau akun demo",email:"Email",password:"Kata sandi",
+ sso:"Masuk dengan ChainlySSO",orDemo:"atau akun demo",email:"Email",password:"Kata sandi",
  loginBtn:"Masuk",demoHint:"Akun demo (sudah punya rekening): demo@chainlybank.id / chainlybank-demo",
  loginErr:"Email atau kata sandi salah. Coba akun demo di bawah.",
- connected:"Terhubung via ChainlyID",logout:"Keluar",
+ connected:"Terhubung via ChainlySSO",logout:"Keluar",
  stepOf:"Langkah",of:"dari",back:"Kembali",next:"Lanjut",submit:"Kirim Verifikasi",
- s1t:"Data Diri",s1s:"Sesuai KTP kamu. Nama terisi otomatis dari ChainlyID.",
+ s1t:"Data Diri",s1s:"Sesuai KTP kamu. Nama terisi otomatis dari ChainlySSO.",
  fullName:"Nama lengkap",birth:"Tanggal lahir",phone:"Nomor HP (WhatsApp)",
  s2t:"Data Alamat",s2s:"Alamat domisili saat ini.",
  street:"Jalan / alamat lengkap",rtrw:"RT / RW",kel:"Kelurahan",kec:"Kecamatan",city:"Kota / Kabupaten",prov:"Provinsi",postal:"Kode pos",
@@ -435,20 +435,20 @@ id:{
 },
 en:{
  demoBar:"<b>Portfolio demo.</b> Do not enter a real NIK / ID card photo. All data stays in this browser only — not a real bank.",
- foot:"ChainlyBank is a portfolio demo by Zico Marchellino Sinaga — not a licensed bank, no real money. Connected to the Chainly ecosystem & ChainlyID SSO.",
+ foot:"ChainlyBank is a portfolio demo by Zico Marchellino Sinaga — not a licensed bank, no real money. Connected to the Chainly ecosystem & ChainlySSO SSO.",
  heroT:"Open an account, right from your phone.",
- heroS:"Sign in with ChainlyID, verify your identity, pick a branch, Face ID, create a PIN — your account number is ready instantly.",
+ heroS:"Sign in with ChainlySSO, verify your identity, pick a branch, Face ID, create a PIN — your account number is ready instantly.",
  f1t:"Complete KYC verification",f1s:"Identity, address, NIK, ID photo, income, and account purpose.",
  f2t:"Choose your opening branch",f2s:"12 ChainlyBank branches across Indonesian cities; the branch code prefixes your account number.",
  f3t:"Face ID + PIN",f3s:"Live face verification (liveness) and a 6-digit PIN for every transaction.",
  f4t:"Virtual & physical cards",f4s:"Virtual debit card active instantly; request and track a physical card.",
  loginT:"Welcome",loginS:"Sign in to open or access your ChainlyBank account.",
- sso:"Sign in with ChainlyID",orDemo:"or demo account",email:"Email",password:"Password",
+ sso:"Sign in with ChainlySSO",orDemo:"or demo account",email:"Email",password:"Password",
  loginBtn:"Sign In",demoHint:"Demo account (account ready): demo@chainlybank.id / chainlybank-demo",
  loginErr:"Wrong email or password. Try the demo account below.",
- connected:"Connected via ChainlyID",logout:"Sign Out",
+ connected:"Connected via ChainlySSO",logout:"Sign Out",
  stepOf:"Step",of:"of",back:"Back",next:"Continue",submit:"Submit Verification",
- s1t:"Personal Data",s1s:"As on your ID card. Name is prefilled from ChainlyID.",
+ s1t:"Personal Data",s1s:"As on your ID card. Name is prefilled from ChainlySSO.",
  fullName:"Full name",birth:"Date of birth",phone:"Mobile number (WhatsApp)",
  s2t:"Address",s2s:"Your current residential address.",
  street:"Street / full address",rtrw:"RT / RW",kel:"Village (Kelurahan)",kec:"District (Kecamatan)",city:"City / Regency",prov:"Province",postal:"Postal code",
@@ -705,7 +705,7 @@ function identity(){
   if(sess&&sess.email&&rev.indexOf("chainlybank")<0&&rev.indexOf("/chainlybank/")<0){
     var prof=lsGet("chainlyid_profile",null),photo=null;
     if(prof&&prof.photoDataUrl&&Array.isArray(prof.appliedApps)&&prof.appliedApps.some(function(a){return a==="/chainlybank/"||a==="chainlybank"}))photo=prof.photoDataUrl;
-    return {name:sess.name||sess.email,email:sess.email,photo:photo,via:"ChainlyID"};
+    return {name:sess.name||sess.email,email:sess.email,photo:photo,via:"ChainlySSO"};
   }
   return S.session;
 }
@@ -1967,14 +1967,14 @@ function activatePhysical(){
 function viewAbout(id){
   var en=S.lang==="en";
   var feats=en?[
-    ["🔗","ChainlyID SSO","One ChainlyID account signs in to ChainlyBank and the whole Chainly ecosystem, with an authorization consent screen."],
+    ["🔗","ChainlySSO SSO","One ChainlySSO account signs in to ChainlyBank and the whole Chainly ecosystem, with an authorization consent screen."],
     ["🪪","KYC onboarding","Identity, address, NIK, ID-card photo, income, account purpose, and opening-branch selection — your numeric account number is generated instantly."],
     ["📸","Face ID liveness","Live on-device face verification: turn left, turn right, head up, head down. No biometric data is stored or sent."],
     ["💱","Foreign-currency transfers, live rates","Transfer in USD, EUR, SGD and more with live exchange rates, transparent bank spread and fees."],
     ["💳","Virtual & physical cards","Instant virtual debit card, plus physical-card requests with delivery tracking and PIN activation."],
     ["▦","QRIS, payments & history","QRIS pay/receive, bill payments, top-ups, and full transaction details with shareable receipts."]
   ]:[
-    ["🔗","ChainlyID SSO","Satu akun ChainlyID untuk masuk ke ChainlyBank dan seluruh ekosistem Chainly, dengan layar persetujuan otorisasi."],
+    ["🔗","ChainlySSO SSO","Satu akun ChainlySSO untuk masuk ke ChainlyBank dan seluruh ekosistem Chainly, dengan layar persetujuan otorisasi."],
     ["🪪","Verifikasi KYC","Data diri, alamat, NIK, foto KTP, penghasilan, tujuan rekening, dan pilihan cabang pembuka — nomor rekening angka langsung ter-generate."],
     ["📸","Face ID liveness","Verifikasi wajah live di perangkat: tengok kiri, tengok kanan, kepala ke atas, kepala ke bawah. Data biometrik tidak disimpan/dikirim."],
     ["💱","Transfer valas, kurs live","Transfer USD, EUR, SGD, dan mata uang lain dengan kurs live, spread bank dan biaya yang transparan."],
@@ -1982,13 +1982,13 @@ function viewAbout(id){
     ["▦","QRIS, pembayaran & mutasi","Bayar/terima QRIS, pembayaran tagihan, top up, dan detail transaksi lengkap dengan struk yang bisa dibagikan."]
   ];
   var faqs=en?[
-    ["How do I open an account?","Sign in with ChainlyID (or the demo account), then complete the 10-step verification: personal data, address, NIK, ID photo, income, account purpose, branch, Face ID, and PIN. Your account number appears immediately after verification."],
+    ["How do I open an account?","Sign in with ChainlySSO (or the demo account), then complete the 10-step verification: personal data, address, NIK, ID photo, income, account purpose, branch, Face ID, and PIN. Your account number appears immediately after verification."],
     ["I forgot my demo PIN — what now?","This is a demo, so there is no PIN recovery email. Use Reset Demo on the Profile tab to start over, or sign in with the demo account (PIN 123456). Never use a real PIN here."],
     ["What are the transaction limits?","Demo limits follow your card settings on the Card tab (daily and online limits). Interbank transfers cost Rp6,500; ChainlyBank-to-ChainlyBank is free."],
     ["Where do exchange rates come from?","Live mid-rates are fetched from a public exchange-rate API when you open the Rates/Transfer screens. The bank rate adds a transparent 0.5% spread. Offline, the last cached rates are shown and labeled indicative."],
     ["Is my data sent anywhere?","No. Demo data (including masked NIK) stays in this browser's local storage. Face verification runs on-device; no image or video is stored or uploaded."]
   ]:[
-    ["Bagaimana cara daftar / buka rekening?","Masuk dengan ChainlyID (atau akun demo), lalu selesaikan verifikasi 10 langkah: data diri, alamat, NIK, foto KTP, penghasilan, tujuan rekening, cabang, Face ID, dan PIN. Nomor rekening langsung muncul setelah verifikasi berhasil."],
+    ["Bagaimana cara daftar / buka rekening?","Masuk dengan ChainlySSO (atau akun demo), lalu selesaikan verifikasi 10 langkah: data diri, alamat, NIK, foto KTP, penghasilan, tujuan rekening, cabang, Face ID, dan PIN. Nomor rekening langsung muncul setelah verifikasi berhasil."],
     ["Lupa PIN demo, bagaimana?","Karena ini demo, tidak ada email pemulihan PIN. Pakai Reset Demo di tab Profil untuk mulai ulang, atau masuk akun demo (PIN 123456). Jangan pernah pakai PIN asli di sini."],
     ["Berapa limit transaksinya?","Limit demo mengikuti pengaturan kartu di tab Kartu (limit harian dan online). Transfer antarbank Rp6.500; sesama ChainlyBank gratis."],
     ["Kurs valasnya dari mana?","Kurs tengah live diambil dari API kurs publik saat kamu membuka halaman Kurs/Transfer. Kurs bank menambah spread transparan 0,5%. Saat offline, kurs terakhir tersimpan ditampilkan dan dilabeli indikatif."],
@@ -2000,8 +2000,8 @@ function viewAbout(id){
   '<h2 style="font-size:1.6rem;letter-spacing:-.02em">Chainly<em style="font-style:normal;color:var(--blue)">Bank</em></h2>'+
   '<p class="muted small" style="margin-top:4px">'+t("aboutVersion")+' 1.0.0 (Demo)</p>'+
   '<p style="margin-top:14px;line-height:1.6">'+(en?
-    "ChainlyBank is a mobile digital-banking app in the Chainly ecosystem: open an account from your phone with ChainlyID SSO, KYC verification, Face ID liveness, foreign-currency transfers at live rates, QRIS, and virtual & physical cards — in a blue-white mobile-app template.":
-    "ChainlyBank adalah aplikasi bank digital mobile di ekosistem Chainly: buka rekening dari HP dengan ChainlyID SSO, verifikasi KYC, Face ID liveness, transfer valas kurs live, QRIS, serta kartu virtual & fisik — dalam template mobile app biru-putih.")+'</p></div>'+
+    "ChainlyBank is a mobile digital-banking app in the Chainly ecosystem: open an account from your phone with ChainlySSO SSO, KYC verification, Face ID liveness, foreign-currency transfers at live rates, QRIS, and virtual & physical cards — in a blue-white mobile-app template.":
+    "ChainlyBank adalah aplikasi bank digital mobile di ekosistem Chainly: buka rekening dari HP dengan ChainlySSO SSO, verifikasi KYC, Face ID liveness, transfer valas kurs live, QRIS, serta kartu virtual & fisik — dalam template mobile app biru-putih.")+'</p></div>'+
   '<div class="card" style="margin-top:16px"><h3>'+t("aboutFeatures")+'</h3>'+
     feats.map(function(f){return '<div class="about-feat"><div class="ic">'+f[0]+'</div><div><b>'+f[1]+'</b><span>'+f[2]+'</span></div></div>'}).join("")+
   '</div>'+
@@ -2018,7 +2018,7 @@ function viewAbout(id){
     faqs.map(function(f){return '<details class="faq"><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>'}).join("")+
   '</div>'+
   '<div class="card" style="margin-top:16px"><h3>'+t("aboutDev")+'</h3>'+
-  '<p style="margin-top:8px"><b>Zico Marchellino Sinaga</b></p><p class="muted small">'+(en?"Full Stack Developer — Chainly ecosystem & ChainlyID SSO.":"Full Stack Developer — ekosistem Chainly & ChainlyID SSO.")+'</p>'+
+  '<p style="margin-top:8px"><b>Zico Marchellino Sinaga</b></p><p class="muted small">'+(en?"Full Stack Developer — Chainly ecosystem & ChainlySSO SSO.":"Full Stack Developer — ekosistem Chainly & ChainlySSO SSO.")+'</p>'+
   '<div class="about-links">'+
   '<a class="btn ghost block" href="https://zmsg.my.id" target="_blank" rel="noopener">🌐 '+t("aboutPortfolio")+' — zmsg.my.id</a>'+
   '<a class="btn ghost block" href="https://github.com/zicomarchellinos/chainlybank-platform" target="_blank" rel="noopener">🐙 '+t("aboutRepo")+'</a>'+
@@ -2037,7 +2037,7 @@ function viewProfile(id){
   return '<div class="pad"><h2 style="margin-bottom:14px">👤 '+t("profileT")+'</h2>'+
   '<div class="card" style="text-align:center">'+avatarHtml(id,84)+
   '<h3 style="margin-top:12px">'+esc((id&&id.name)||a.holder)+'</h3><p class="muted small">'+esc((id&&id.email)||"")+'</p>'+
-  (id&&id.via==="ChainlyID"?'<p style="margin-top:10px"><span style="background:#0B1F4A;color:#fff;padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:700">🔗 '+t("connected")+'</span></p>':"")+
+  (id&&id.via==="ChainlySSO"?'<p style="margin-top:10px"><span style="background:#0B1F4A;color:#fff;padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:700">🔗 '+t("connected")+'</span></p>':"")+
   '</div><div class="card" style="margin-top:16px"><h3>'+t("accountInfo")+'</h3><table class="review-table">'+
   '<tr><td>'+t("acctNo")+'</td><td class="mono">'+a.number+'</td></tr>'+
   '<tr><td>'+t("branchLbl")+'</td><td>ChainlyBank '+esc(b.name)+" ("+b.code+")</td></tr>"+
@@ -2193,7 +2193,7 @@ function render(){
   }
   if(params.get("chainlyid")==="denied"){
     history.replaceState(null,"",location.pathname);
-    setTimeout(function(){toast("Akses ChainlyID ditolak")},300);
+    setTimeout(function(){toast("Akses ChainlySSO ditolak")},300);
   }
   if(!id){renderLogin();return}
   if(!S.account||S.account.owner!==id.email){

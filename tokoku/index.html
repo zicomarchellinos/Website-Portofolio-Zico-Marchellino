@@ -1282,9 +1282,9 @@ setInterval(()=>{
 save();
 renderAll();
 </script>
-<!-- ChainlyID SSO bersama: satu akun untuk semua aplikasi Chainly (localStorage same-origin zmsg.my.id).
+<!-- ChainlySSO SSO bersama: satu akun untuk semua aplikasi Chainly (localStorage same-origin zmsg.my.id).
      Kontrak: chainlyid_account {name,email,passwordHash,createdAt} — passwordHash = SHA-256 hex via Web Crypto;
-     fallback djb2 hex bila Web Crypto tidak tersedia (field hashAlgo menandai metode). chainlyid_session {email,name,loginAt,via:"ChainlyID"}. -->
+     fallback djb2 hex bila Web Crypto tidak tersedia (field hashAlgo menandai metode). chainlyid_session {email,name,loginAt,via:"ChainlySSO"}. -->
 <style>
 #cidWrap{position:relative;display:inline-flex;align-items:center;margin-left:10px;flex:none;font-family:inherit}
 #cidBtn{display:inline-flex;align-items:center;gap:7px;background:#0B1F4A;color:#fff;border:1px solid #C9A227;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -1347,22 +1347,22 @@ function seed(){
     if(!getAccount())localStorage.setItem("chainlyid_account",JSON.stringify({name:"Pengguna Chainly",email:"chainly@chainly.id",passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()}));
   });
 }
-function setSession(acc){localStorage.setItem("chainlyid_session",JSON.stringify({email:acc.email,name:acc.name,loginAt:new Date().toISOString(),via:"ChainlyID"}));render()}
+function setSession(acc){localStorage.setItem("chainlyid_session",JSON.stringify({email:acc.email,name:acc.name,loginAt:new Date().toISOString(),via:"ChainlySSO"}));render()}
 var wrap,overlay,mode="login";
 function build(){
   wrap=document.createElement("span");wrap.id="cidWrap";
   var host=document.querySelector("header .nav-in")||document.querySelector("header .wrap")||document.querySelector("header")||document.body;
   host.appendChild(wrap);
   overlay=document.createElement("div");overlay.id="cidOverlay";
-  overlay.innerHTML='<div id="cidModal" role="dialog" aria-modal="true" aria-label="ChainlyID">'
+  overlay.innerHTML='<div id="cidModal" role="dialog" aria-modal="true" aria-label="ChainlySSO">'
     +'<div class="cid-head"><div class="cid-logo">Chainly<span>ID</span></div><div class="cid-sub">Satu akun untuk semua aplikasi Chainly</div></div>'
     +'<div class="cid-body"><div class="cid-tabs"><button type="button" id="cidTabLogin" class="on">Masuk</button><button type="button" id="cidTabReg">Daftar</button></div>'
     +'<form id="cidForm"><div id="cidNameRow" style="display:none"><label for="cidName">Nama</label><input id="cidName" autocomplete="name" placeholder="Nama kamu"></div>'
-    +'<label for="cidEmail">Email ChainlyID</label><input id="cidEmail" type="email" autocomplete="username" placeholder="nama@email.com" required>'
+    +'<label for="cidEmail">Email ChainlySSO</label><input id="cidEmail" type="email" autocomplete="username" placeholder="nama@email.com" required>'
     +'<label for="cidPw">Kata sandi</label><input id="cidPw" type="password" autocomplete="current-password" placeholder="••••••••" required>'
-    +'<div id="cidErr" role="alert"></div><button id="cidSubmit" type="submit">Masuk dengan ChainlyID</button></form>'
+    +'<div id="cidErr" role="alert"></div><button id="cidSubmit" type="submit">Masuk dengan ChainlySSO</button></form>'
     +'<div class="cid-demo">Akun demo: <b>chainly@chainly.id</b> / <b>chainly-demo</b></div>'
-    +'<p class="cid-consent">Dengan melanjutkan, aplikasi ini menerima profil dasar (nama &amp; email) dari ChainlyID. Sesi yang sama dikenali di semua aplikasi Chainly di zmsg.my.id.</p>'
+    +'<p class="cid-consent">Dengan melanjutkan, aplikasi ini menerima profil dasar (nama &amp; email) dari ChainlySSO. Sesi yang sama dikenali di semua aplikasi Chainly di zmsg.my.id.</p>'
     +'</div></div>';
   document.body.appendChild(overlay);
   overlay.addEventListener("click",function(e){if(e.target===overlay)closeModal()});
@@ -1376,7 +1376,7 @@ function setMode(m){mode=m;
   document.getElementById("cidTabLogin").classList.toggle("on",m==="login");
   document.getElementById("cidTabReg").classList.toggle("on",m==="register");
   document.getElementById("cidNameRow").style.display=m==="register"?"block":"none";
-  document.getElementById("cidSubmit").textContent=m==="register"?"Buat akun ChainlyID":"Masuk dengan ChainlyID";
+  document.getElementById("cidSubmit").textContent=m==="register"?"Buat akun ChainlySSO":"Masuk dengan ChainlySSO";
   showErr("");
 }
 function showErr(msg){var e=document.getElementById("cidErr");e.textContent=msg;e.style.display=msg?"block":"none"}
@@ -1393,14 +1393,14 @@ function onSubmit(ev){
     var acc=getAccount();
     if(mode==="register"){
       if(!name)return showErr("Nama wajib diisi.");
-      if(acc&&acc.email===email)return showErr("Email ini sudah terdaftar di ChainlyID. Silakan masuk.");
+      if(acc&&acc.email===email)return showErr("Email ini sudah terdaftar di ChainlySSO. Silakan masuk.");
       return hashPw(pw).then(function(r){
         var na={name:name,email:email,passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()};
         localStorage.setItem("chainlyid_account",JSON.stringify(na));
         closeModal();setSession(na);
       });
     }
-    if(!acc||acc.email!==email)return showErr("Akun ChainlyID tidak ditemukan. Daftar dulu, atau pakai akun demo.");
+    if(!acc||acc.email!==email)return showErr("Akun ChainlySSO tidak ditemukan. Daftar dulu, atau pakai akun demo.");
     return hashPw(pw,acc.hashAlgo).then(function(r){
       if(r.hash!==acc.passwordHash)return showErr("Kata sandi salah. Coba lagi.");
       closeModal();setSession(acc);
@@ -1411,7 +1411,7 @@ function render(){
   if(!wrap)return;
   var s=getSession();
   if(!s){
-    wrap.innerHTML='<button type="button" id="cidBtn"><span class="cid-dot"></span><span class="cid-long">Masuk dengan&nbsp;</span>ChainlyID</button>';
+    wrap.innerHTML='<button type="button" id="cidBtn"><span class="cid-dot"></span><span class="cid-long">Masuk dengan&nbsp;</span>ChainlySSO</button>';
     document.getElementById("cidBtn").onclick=openModal;
     return;
   }
@@ -1426,10 +1426,10 @@ function render(){
   var cidAva=cidPhoto
     ?'<span class="cid-ava" style="overflow:hidden;padding:0"><img class="cid-photo" src="'+esc(cidPhoto)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%"></span>'
     :'<span class="cid-ava">'+esc(initial)+'</span>';
-  wrap.innerHTML='<button type="button" id="cidChip" aria-haspopup="true">'+cidAva+'<span class="cid-name">'+esc(s.name||s.email)+'</span><span class="cid-badge">ChainlyID</span></button>'
+  wrap.innerHTML='<button type="button" id="cidChip" aria-haspopup="true">'+cidAva+'<span class="cid-name">'+esc(s.name||s.email)+'</span><span class="cid-badge">ChainlySSO</span></button>'
     +'<div id="cidMenu"><div class="cid-mname">'+esc(s.name||"")+'</div><div class="cid-memail">'+esc(s.email)+'</div>'
     +'<h4>Aplikasi terhubung</h4><div class="cid-apps">'+APPS.map(function(a){return '<a href="'+a[1]+'">'+a[0]+'</a>'}).join("")+'</div>'
-    +'<button type="button" id="cidOut">Keluar dari ChainlyID</button></div>';
+    +'<button type="button" id="cidOut">Keluar dari ChainlySSO</button></div>';
   document.getElementById("cidChip").onclick=function(e){e.stopPropagation();document.getElementById("cidMenu").classList.toggle("open")};
   document.getElementById("cidOut").onclick=function(){localStorage.removeItem("chainlyid_session");render()};
 }
@@ -1456,7 +1456,7 @@ localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
 
-<!-- ChainlyID SSO redirect v2: login diarahkan ke portal /chainlyid/ untuk otorisasi -->
+<!-- ChainlySSO SSO redirect v2: login diarahkan ke portal /chainlyid/ untuk otorisasi -->
 <style>
 #cidToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0B1F4A;color:#fff;border:1px solid #C9A227;border-radius:999px;padding:12px 20px;font-size:14px;font-weight:700;box-shadow:0 18px 44px rgba(11,31,74,.35);z-index:10001;opacity:0;pointer-events:none;transition:.35s;max-width:92vw;text-align:center}
 #cidToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -1493,8 +1493,8 @@ try{
     var clean=location.pathname+(q.toString()?"?"+q.toString():"")+location.hash;
     history.replaceState(null,"",clean);
     var show=function(){
-      if(res==="approved")toast("✓ Terhubung dengan ChainlyID");
-      else toast("Akses ditolak — "+NAMES[slug]+" tidak terhubung ke ChainlyID.",true);
+      if(res==="approved")toast("✓ Terhubung dengan ChainlySSO");
+      else toast("Akses ditolak — "+NAMES[slug]+" tidak terhubung ke ChainlySSO.",true);
     };
     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(show,350)});
     else setTimeout(show,350);
@@ -1510,7 +1510,7 @@ function fixRevoked(){
     var chip=document.getElementById("cidChip");
     if(chip&&chip.parentNode){
       var b=document.createElement("button");b.type="button";b.id="cidBtn";
-      b.innerHTML='<span class="cid-dot"></span><span class="cid-long">Masuk dengan&nbsp;</span>ChainlyID';
+      b.innerHTML='<span class="cid-dot"></span><span class="cid-long">Masuk dengan&nbsp;</span>ChainlySSO';
       chip.parentNode.replaceChild(b,chip);
       var menu=document.getElementById("cidMenu");if(menu)menu.remove();
     }
@@ -1518,14 +1518,14 @@ function fixRevoked(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(fixRevoked,60)});
 else setTimeout(fixRevoked,60);
-// Intercept ChainlyID login/register clicks -> redirect to portal authorize
+// Intercept ChainlySSO login/register clicks -> redirect to portal authorize
 document.addEventListener("click",function(e){
   var el=e.target.closest?e.target.closest("button,a"):null;
   if(!el)return;
   if(el.id==="cidChip"||el.id==="cidOut"||el.closest("#cidMenu"))return;
   var txt=(el.textContent||"").trim();
   var isLogin=el.id==="cidBtn"||el.id==="heroLogin"||
-    (/ChainlyID/.test(txt)&&/(Masuk|Daftar|Log in|Sign in|Register)/i.test(txt)&&!/Keluar|Logout|Sign out|Kelola|Manage/i.test(txt));
+    (/ChainlySSO/.test(txt)&&/(Masuk|Daftar|Log in|Sign in|Register)/i.test(txt)&&!/Keluar|Logout|Sign out|Kelola|Manage/i.test(txt));
   if(!isLogin)return;
   // Ecosystem hero button when already logged in links to portal management - keep
   try{
