@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ChainlyMusic — Musik dari YouTube</title>
 <meta name="description" content="ChainlyMusic: pemutar musik ekosistem Chainly dengan streaming resmi YouTube, playlist, antrean, dan login ChainlySSO.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231DB954'/%3E%3Cpath d='M26 44V20l20-4v22' stroke='white' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='44' r='6' fill='white'/%3E%3Ccircle cx='41' cy='38' r='6' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B6BFF'/%3E%3Cpath d='M26 44V20l20-4v22' stroke='white' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='21' cy='44' r='6' fill='white'/%3E%3Ccircle cx='41' cy='38' r='6' fill='white'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#070d1d;--bg2:#0b1428;--card:#101b36;--card2:#16244a;--line:#22335f;--txt:#eef3ff;--mut:#9db1d8;--blue:#0b6bff;--blue2:#3d8bff;--navy:#0a2a6b;--rad:16px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -223,7 +223,7 @@ aside.dock.expanded{max-height:calc(100dvh - 84px - env(safe-area-inset-bottom))
 }
 
 /* ===== Spotify-style redesign 2026-12-20 (ChainlyMusic branding kept) ===== */
-:root{--bg:#121212;--bg2:#181818;--card:#181818;--card2:#232323;--line:#2a2a2a;--txt:#fff;--mut:#b3b3b3;--blue:#1db954;--blue2:#1ed760;--navy:#0a2a6b;--rad:12px;--green:#1db954}
+:root{--bg:#121212;--bg2:#181818;--card:#181818;--card2:#232323;--line:#2a2a2a;--txt:#fff;--mut:#b3b3b3;--blue:#0b6bff;--blue2:#3d8bff;--navy:#0a2a6b;--rad:12px;--green:#0b6bff}
 body{background:#000;color:#fff;font-family:"CircularSp","Helvetica Neue",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 input,textarea,select{background:#242424;border:1px solid #3a3a3a;color:#fff;border-radius:8px}
 input:focus,textarea:focus{border-color:#fff;box-shadow:none}
@@ -231,15 +231,15 @@ a{color:#fff;text-decoration:underline}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 header{background:rgba(0,0,0,.92);border-bottom:0;padding:10px 16px}
 .logo{font-weight:800}
-.logo .mark{background:var(--green);color:#000;border-radius:50%;width:34px;height:34px}
+.logo .mark{background:var(--green);color:#fff;border-radius:50%;width:34px;height:34px}
 .logo span{color:#fff}
 .chipbtn{background:#232323;border:1px solid transparent;color:#fff;border-radius:999px}
 .chipbtn:hover{background:#2e2e2e;border-color:transparent;transform:scale(1.03)}
 #chainlysso-chip button{background:#0b6bff!important;color:#fff!important;border-radius:999px!important;font-weight:700}
 .hsearch{display:flex;align-items:center;gap:10px;background:#242424;border:1px solid #3a3a3a;color:#b3b3b3;border-radius:999px;padding:11px 18px;min-width:min(420px,38vw);text-align:left;font-size:14.5px;min-height:46px}
 .hsearch:hover{border-color:#5a5a5a;background:#2a2a2a}
-.btn{background:var(--green);color:#000;font-weight:800;border-radius:999px}
-.btn:hover{background:#1ed760;transform:scale(1.03)}
+.btn{background:var(--green);color:#fff;font-weight:800;border-radius:999px}
+.btn:hover{background:#3d8bff;transform:scale(1.03)}
 .btn.ghost{background:transparent;color:#fff;border:1px solid #727272}
 .btn.ghost:hover{border-color:#fff;background:transparent}
 .btn.danger{background:#e5484d;color:#fff}
@@ -251,8 +251,9 @@ nav.side button.on{background:transparent;color:#fff}
 nav.side .grp{color:#a7a7a7}
 main{background:linear-gradient(180deg,#2b2b2b 0,#121212 320px);border-radius:12px;padding:20px 24px 130px}
 .greet{font-size:clamp(24px,3.4vw,34px);font-weight:850;letter-spacing:-.02em;margin:6px 0 16px}
-.hero{background:linear-gradient(120deg,#5038a0,#8d67ab 55%,#1db954 130%);border-radius:12px;padding:26px}
+.hero{background:linear-gradient(120deg,#0a2a6b,#0b4fd6 55%,#0b6bff 130%);border-radius:12px;padding:26px}
 .hero p{color:rgba(255,255,255,.88)}
+.hero .btn{background:#fff;color:#0a2a6b}.hero .btn:hover{background:#cfe2ff}
 h2.sec{font-size:23px;font-weight:850;letter-spacing:-.02em}
 .shelf{gap:16px}
 .card{background:#181818;border:0;border-radius:10px;padding:16px;transition:background .2s,transform .2s}
@@ -261,14 +262,14 @@ h2.sec{font-size:23px;font-weight:850;letter-spacing:-.02em}
 .card .t{font-size:15px}
 .iconbtn{background:#2e2e2e;color:#fff}
 .iconbtn:hover{background:#3e3e3e}
-.card .acts .iconbtn:first-child,.rowtrack .iconbtn:first-of-type{background:var(--green);color:#000}
-.card .acts .iconbtn:first-child:hover{background:#1ed760;transform:scale(1.06)}
+.card .acts .iconbtn:first-child,.rowtrack .iconbtn:first-of-type{background:var(--green);color:#fff}
+.card .acts .iconbtn:first-child:hover{background:#3d8bff;transform:scale(1.06)}
 .iconbtn.liked{color:var(--green)}
 .genres{gap:10px}
 .gchip{border:0;color:#fff;font-weight:800;border-radius:10px;padding:14px 20px;min-height:48px}
 .gchip:nth-child(8n+1){background:#e13300}.gchip:nth-child(8n+2){background:#7358ff}
 .gchip:nth-child(8n+3){background:#1e3264}.gchip:nth-child(8n+4){background:#e8115b}
-.gchip:nth-child(8n+5){background:#148a08}.gchip:nth-child(8n+6){background:#bc5900}
+.gchip:nth-child(8n+5){background:#0b6bff}.gchip:nth-child(8n+6){background:#bc5900}
 .gchip:nth-child(8n+7){background:#0d73ec}.gchip:nth-child(8n+8){background:#777777}
 .gchip.on{outline:3px solid #fff;outline-offset:2px}
 .list{gap:2px}
@@ -305,7 +306,7 @@ input[type=range]::-webkit-slider-thumb{background:#fff}
 .controls .main:hover{background:#fff}
 .controls .iconbtn.on{background:transparent;color:var(--green)}
 .dockbtns .chipbtn{background:transparent;border:1px solid #4d4d4d;color:#b3b3b3}
-.dockbtns .chipbtn.on{background:var(--green);color:#000;border-color:var(--green);font-weight:800}
+.dockbtns .chipbtn.on{background:var(--green);color:#fff;border-color:var(--green);font-weight:800}
 /* Desktop player bar (Spotify-style) */
 @media(min-width:1101px){
  aside.dock{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:55;min-height:0;height:96px;border:0;background:#000;padding:10px 16px;display:grid;grid-template-columns:150px minmax(170px,1fr) minmax(320px,1.4fr) auto;gap:16px;align-items:center}
@@ -1613,7 +1614,7 @@ function renderPresence(){
   $("onlineList").innerHTML=rows.length?rows.map(u=>{
     const ini=(u.name||"?").trim()[0].toUpperCase();
     return "<div class='rowtrack'>"+(u.photo?"<img src='"+esc(u.photo)+"' alt='' style='width:44px;height:44px;border-radius:50%;object-fit:cover'>":"<div style='width:44px;height:44px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:800;flex:none'>"+esc(ini)+"</div>")+
-     "<div class='meta'><div class='t'><span style='color:#2ecc71'>●</span> "+esc(u.name)+(u.id===presenceId?" (kamu)":"")+"</div>"+
+     "<div class='meta'><div class='t'><span style='color:#3d8bff'>●</span> "+esc(u.name)+(u.id===presenceId?" (kamu)":"")+"</div>"+
      "<div class='a'>"+(u.now?"🎵 "+esc(u.now):"Sedang membuka ChainlyMusic")+"</div></div></div>";
   }).join(""):"<div class='empty'>Status online dimatikan.</div>";
   $("presenceToggle").checked=!presenceOptOut();
@@ -1655,7 +1656,7 @@ loadDB();applyLang();waitSSO(0);
  var hs=document.getElementById("headerSearch");
  if(hs)hs.onclick=function(){var b=document.querySelector('nav.side [data-nav="search"]')||document.querySelector('[data-nav="search"]');if(b)b.click();setTimeout(function(){var i=document.getElementById("searchInput");if(i)i.focus();},80);};
  var img=document.getElementById("audioArtImg");
- if(img&&!img.getAttribute("src"))img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%23282828'/%3E%3Ctext x='150' y='185' font-size='130' text-anchor='middle' fill='%231db954'%3E%E2%99%AA%3C/text%3E%3C/svg%3E";
+ if(img&&!img.getAttribute("src"))img.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'%3E%3Crect width='300' height='300' fill='%23282828'/%3E%3Ctext x='150' y='185' font-size='130' text-anchor='middle' fill='%230b6bff'%3E%E2%99%AA%3C/text%3E%3C/svg%3E";
  var dock=document.getElementById("dock"),title=document.getElementById("npTitle");
  if(title&&dock)title.addEventListener("click",function(){if(innerWidth<=760)dock.classList.add("expanded");});
 })();
