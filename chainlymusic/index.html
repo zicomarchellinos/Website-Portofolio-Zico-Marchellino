@@ -172,6 +172,7 @@ select,input[type=file]{background:var(--bg2);color:var(--txt);border:1px solid 
     <button data-nav="search">⌕ <span data-i18n="search">Cari</span></button>
     <button data-nav="library">♫ <span data-i18n="library">Koleksiku</span></button>
     <button data-nav="studio">⇪ <span>Studio MP3</span></button>
+    <button data-nav="stats">📊 <span>Statistik</span></button>
     <div class="grp" data-i18n="myplaylists">Playlist Saya</div>
     <div id="sidePlaylists"></div>
     <button id="newPlaylistBtn">＋ <span data-i18n="newplaylist">Playlist baru</span></button>
@@ -237,6 +238,22 @@ select,input[type=file]{background:var(--bg2);color:var(--txt);border:1px solid 
         <p>Tombol <b>Mode Audio</b> di pemutar mengecilkan video YouTube jadi kartu kecil yang tetap terlihat, dengan sampul dan visualizer. Musik terus jalan saat kamu pindah tab di dalam ChainlyMusic. Kalau tab ditutup atau aplikasi diminimalkan di HP, YouTube/browser dapat menjeda pemutaran sesuai kebijakan mereka; ChainlyMusic tidak menyembunyikan pemutar untuk mengakali aturan itu. Untuk putar latar penuh, gunakan Musik lokal di atas.</p>
       </div>
     </section>
+
+    <section class="view" id="view-stats">
+      <h2 class="sec" style="margin-top:4px">Statistik</h2>
+      <div id="statCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px"></div>
+      <div class="studiocard"><h3>👥 User online (<span id="onlineCount">1</span>)</h3>
+        <p>Siapa saja yang sedang membuka ChainlyMusic dan lagu yang mereka putar. Hanya nama, foto profil ChainlySSO, dan judul lagu yang dibagikan lewat broker publik; matikan kalau tidak mau tampil.</p>
+        <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="presenceToggle" checked style="width:20px;height:20px"> Tampilkan status online saya</label>
+        <div class="list" id="onlineList" style="margin-top:12px"></div>
+      </div>
+      <div class="studiocard"><h3>Lagu teratas</h3><div id="statTracks"></div></div>
+      <div class="studiocard"><h3>Artis teratas</h3><div id="statArtists"></div></div>
+      <div class="studiocard"><h3>Genre teratas</h3><div id="statGenres"></div></div>
+      <div class="studiocard"><h3>Putaran 7 hari terakhir</h3><div id="statDays"></div></div>
+      <div class="studiocard"><h3>Limit API YouTube</h3><div id="quotaBody"></div></div>
+      <div class="row" style="display:flex;margin-top:16px"><button class="btn danger" id="statsReset">Reset statistik</button></div>
+    </section>
     <footer>
       ChainlyMusic adalah demo ekosistem Chainly. Musik diputar melalui YouTube IFrame Player API resmi;
       hak cipta lagu milik artis dan label masing-masing. Iklan dapat tampil sesuai kebijakan YouTube.
@@ -282,11 +299,13 @@ select,input[type=file]{background:var(--bg2);color:var(--txt);border:1px solid 
   <button data-nav="search"><span class="ic">⌕</span><span data-i18n="search">Cari</span></button>
   <button data-nav="library"><span class="ic">♫</span><span data-i18n="library">Koleksi</span></button>
   <button data-nav="studio"><span class="ic">⇪</span><span>Studio</span></button>
+  <button data-nav="stats"><span class="ic">📊</span><span>Statistik</span></button>
   <button id="bottomAdd"><span class="ic">＋</span><span data-i18n="add">Tambah</span></button>
 </nav>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script src="/chainlyid/chainlysso.js" data-app="chainlymusic" data-app-name="ChainlyMusic" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js" defer></script>
 <script>/* lamejs 1.2.1 (MIT) — encoder MP3 lokal */
 function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
 var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ob(c));return n}function ra(c){this.ordinal=c}function G(c){this.ordinal=c}function la(c){this.ordinal=function(){return c}}function mc(){this.getLameVersion=function(){return"3.98.4"};this.getLameShortVersion=function(){return"3.98.4"};this.getLameVeryShortVersion=function(){return"LAME3.98r"};this.getPsyVersion=function(){return"0.93"};this.getLameUrl=function(){return"http://www.mp3dev.org/"};this.getLameOsBitness=function(){return"32bits"}}
@@ -657,7 +676,7 @@ function playTrack(track,list){
   else if(!queue.length||queue[qIndex]!==track){queue=[track];qIndex=0;}
   current=track;
   $("npTitle").textContent=track.title;$("npArtist").textContent=track.artist+(track.genre?" · "+track.genre:"");
-  DB.recent=[track,...DB.recent.filter(x=>x.id!==track.id)].slice(0,24);saveDB();
+  DB.recent=[track,...DB.recent.filter(x=>x.id!==track.id)].slice(0,24);saveDB();if(typeof recordPlay==='function')recordPlay(track);
   renderQueue();renderRecent();renderLyrics();
   const start=()=>{player.loadVideoById(track.id);player.setVolume(+$("volume").value);};
   if(playerReady)start();else{const iv=setInterval(()=>{if(playerReady){clearInterval(iv);start();}},200);setTimeout(()=>clearInterval(iv),15000);}
@@ -902,7 +921,7 @@ function ytErrMsg(status,j){
   if(status===403)return "Akses ditolak (403). Kemungkinan pembatasan kunci (HTTP referrer) belum mengizinkan zmsg.my.id, atau API belum diaktifkan.";
   return "Permintaan ke YouTube gagal ("+status+").";
 }
-async function testApiKey(key){
+async function testApiKey(key){if(typeof recordQuota==='function')recordQuota(1,'Uji kunci API');
   const url="https://www.googleapis.com/youtube/v3/videos?part=id&id=9II3OGZETo4&key="+encodeURIComponent(key);
   const r=await fetch(url);const j=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(ytErrMsg(r.status,j));
@@ -967,6 +986,7 @@ function renderYtActivate(){
   };
 }
 function doSearch(){
+  if(typeof recordSearch==='function'&&$("searchInput").value.trim())recordSearch();
   const q=$("searchInput").value.trim().toLowerCase();
   const res=q?CATALOG.filter(x=>(x.title+" "+x.artist+" "+x.genre).toLowerCase().includes(q)):CATALOG;
   const w=$("searchResults");w.innerHTML="";$("ytMoreWrap").innerHTML="";
@@ -982,6 +1002,8 @@ function fmtDuration(iso){
 }
 async function ytApiSearch(more){
   const q=$("searchInput").value.trim();if(!q||!apiKey())return;
+  if(typeof recordQuota==="function")recordQuota(101,more?"Muat lebih banyak hasil YouTube":"Pencarian YouTube");
+  if(typeof recordSearch==="function"&&!more)recordSearch();
   if(!more){ytNextToken="";ytTracks=[];ytLastQuery=q;}
   const w=$("searchResults");
   if(!more)w.innerHTML="<div class='empty'>Mencari di seluruh YouTube…</div>";
@@ -1016,6 +1038,7 @@ function showView(name){
   if(name==="search"){setSearchTab(searchTab);}
   if(name==="library")renderLibrary();
   if(name==="studio")renderLocal();
+  if(name==="stats"){renderStats();renderPresence();}
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>showView(b.dataset.nav));
@@ -1213,6 +1236,138 @@ $("recBtn").onclick=async()=>{
   }catch(e){toast("Mikrofon tidak bisa diakses. Izinkan mikrofon di pengaturan browser lalu coba lagi.");}
 };
 renderLocal();
+
+
+/* ---------- Statistik, User Online, Limit API ---------- */
+const statsKey=()=>"chainlymusic.stats."+(ssoUser&&ssoUser.email?ssoUser.email:"guest");
+function loadStats(){try{return Object.assign({plays:0,seconds:0,searches:0,tracks:{},artists:{},genres:{},days:{}},JSON.parse(localStorage.getItem(statsKey())||"{}"))}catch(e){return{plays:0,seconds:0,searches:0,tracks:{},artists:{},genres:{},days:{}}}}
+function saveStats(st){try{localStorage.setItem(statsKey(),JSON.stringify(st))}catch(e){}}
+const dayKey=d=>{const x=d||new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+function recordPlay(track){
+  const st=loadStats();st.plays++;
+  const tk=track.title+" — "+track.artist;
+  st.tracks[tk]=(st.tracks[tk]||0)+1;
+  st.artists[track.artist]=(st.artists[track.artist]||0)+1;
+  const g=track.genre||"YouTube";st.genres[g]=(st.genres[g]||0)+1;
+  st.days[dayKey()]=(st.days[dayKey()]||0)+1;
+  saveStats(st);if($("view-stats").classList.contains("on"))renderStats();
+}
+function recordSearch(){const st=loadStats();st.searches++;saveStats(st);}
+setInterval(()=>{
+  if($("playBtn").textContent==="⏸"||!localAudio.paused){
+    const st=loadStats();st.seconds+=5;saveStats(st);
+    if($("view-stats").classList.contains("on"))renderStats(true);
+  }
+},5000);
+function fmtDurSec(s){if(s<60)return s+" dtk";if(s<3600)return Math.floor(s/60)+" mnt";return Math.floor(s/3600)+" jam "+Math.floor(s%3600/60)+" mnt";}
+function barRows(obj,limit){
+  const rows=Object.entries(obj).sort((a,b)=>b[1]-a[1]).slice(0,limit||5);
+  if(!rows.length)return "<p style='color:var(--mut)'>Belum ada data. Putar lagu dulu ya.</p>";
+  const max=rows[0][1];
+  return rows.map(([k,v])=>"<div style='margin:10px 0'><div style='display:flex;justify-content:space-between;gap:12px'><span style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+esc(k)+"</span><b>"+v+"×</b></div><div style='height:10px;background:var(--line);border-radius:99px;margin-top:5px'><div style='height:100%;width:"+Math.round(v/max*100)+"%;background:var(--blue);border-radius:99px'></div></div></div>").join("");
+}
+function renderStats(soft){
+  const st=loadStats();
+  const cards=[["🎧 Total dengar",fmtDurSec(st.seconds)],["▶ Lagu diputar",st.plays],["🔎 Pencarian",st.searches],["❤ Favorit",DB.favorites.length],["♫ Playlist",DB.playlists.length]];
+  $("statCards").innerHTML=cards.map(c=>"<div class='studiocard' style='margin:0;text-align:center'><div style='font-size:26px;font-weight:850'>"+c[1]+"</div><div style='color:var(--mut);font-size:13px;margin-top:4px'>"+c[0]+"</div></div>").join("");
+  $("statTracks").innerHTML=barRows(st.tracks);
+  $("statArtists").innerHTML=barRows(st.artists);
+  $("statGenres").innerHTML=barRows(st.genres,8);
+  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push([d,st.days[dayKey(d)]||0]);}
+  const max=Math.max(1,...days.map(x=>x[1]));
+  $("statDays").innerHTML="<div style='display:flex;align-items:flex-end;gap:8px;height:120px'>"+days.map(([d,v])=>"<div style='flex:1;text-align:center'><div style='font-size:12px;color:var(--mut)'>"+v+"</div><div style='height:"+Math.max(4,Math.round(v/max*84))+"px;background:var(--blue);border-radius:8px 8px 0 0;margin-top:4px'></div><div style='font-size:11px;color:var(--mut);margin-top:6px'>"+d.toLocaleDateString("id-ID",{weekday:"short"})+"</div></div>").join("")+"</div>";
+  if(!soft)renderQuota();
+}
+$("statsReset").onclick=()=>{
+  if(confirm("Reset semua statistik dengar akun ini?")){localStorage.removeItem(statsKey());renderStats();toast("Statistik direset.");}
+};
+
+/* Kuota API */
+function quotaPTDate(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}catch(e){return dayKey();}}
+function loadQuota(){
+  let q;try{q=JSON.parse(localStorage.getItem("chainlymusic.quota")||"{}")}catch(e){q={}}
+  if(q.date!==quotaPTDate())q={date:quotaPTDate(),used:0,limit:q.limit||10000,calls:[]};
+  q.limit=q.limit||10000;q.calls=q.calls||[];return q;
+}
+function saveQuota(q){try{localStorage.setItem("chainlymusic.quota",JSON.stringify(q))}catch(e){}}
+function recordQuota(units,label){
+  const q=loadQuota();q.used+=units;
+  q.calls.unshift({at:new Date().toLocaleTimeString("id-ID"),units,label});
+  q.calls=q.calls.slice(0,30);saveQuota(q);
+  const pct=q.used/q.limit*100;
+  if(pct>=95)toast("⚠ Kuota API YouTube hampir habis: "+Math.round(pct)+"% terpakai hari ini.");
+  else if(pct>=80)toast("Kuota API YouTube sudah "+Math.round(pct)+"% terpakai hari ini.");
+  if($("view-stats").classList.contains("on"))renderQuota();
+}
+function renderQuota(){
+  const q=loadQuota();const pct=Math.min(100,Math.round(q.used/q.limit*100));
+  const remain=Math.max(0,q.limit-q.used);
+  $("quotaBody").innerHTML=
+   "<div style='display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px'><b>"+q.used.toLocaleString("id-ID")+" / "+q.limit.toLocaleString("id-ID")+" unit</b><span style='color:var(--mut)'>"+pct+"% terpakai · sisa ±"+Math.floor(remain/100)+" pencarian</span></div>"+
+   "<div style='height:14px;background:var(--line);border-radius:99px;margin-top:10px;overflow:hidden'><div style='height:100%;width:"+pct+"%;background:"+(pct>=95?"#e5484d":pct>=80?"#f5a524":"var(--blue)")+"'></div></div>"+
+   (pct>=80?"<p style='color:#f5a524'>⚠ Kuota menipis. Pencarian memakai 100 unit, muat lebih banyak 100 unit, uji kunci/durasi 1 unit.</p>":"")+
+   "<p>Ini <b>perkiraan lokal</b> dari aksi di aplikasi ini, bukan angka resmi. Kuota asli ada di Google Cloud Console. Kuota gratis umumnya 10.000 unit/hari dan reset tengah malam waktu Pacific (Amerika).</p>"+
+   "<div class='row'><label>Batas harian <input id='quotaLimit' type='number' min='100' step='100' value='"+q.limit+"' style='width:130px'></label>"+
+   "<button class='btn ghost' id='quotaSave' style='color:var(--txt)'>Simpan batas</button></div>"+
+   "<h4 style='margin:18px 0 6px'>Panggilan API hari ini</h4>"+
+   (q.calls.length?q.calls.map(c=>"<div style='display:flex;justify-content:space-between;color:var(--mut);padding:6px 0;border-bottom:1px solid var(--line)'><span>"+esc(c.at)+" · "+esc(c.label)+"</span><b style='color:var(--txt)'>"+c.units+" unit</b></div>").join(""):"<p style='color:var(--mut)'>Belum ada panggilan API hari ini.</p>");
+  $("quotaSave").onclick=()=>{
+    const v=Math.max(100,+$("quotaLimit").value||10000);
+    const qq=loadQuota();qq.limit=v;saveQuota(qq);renderQuota();toast("Batas kuota disimpan.");
+  };
+}
+
+/* User online (MQTT presence, fallback diri sendiri) */
+const presenceId="cm"+Math.random().toString(36).slice(2,10);
+let presenceUsers={},mqttClient=null;
+function presenceOptOut(){return localStorage.getItem("chainlymusic.presence.off")==="1";}
+function myPresence(){
+  return {id:presenceId,
+    name:ssoUser?(ssoUser.name||ssoUser.email):"Tamu",
+    photo:ssoUser&&ssoUser.photo||"",
+    now:current?current.title:"",
+    at:Date.now()};
+}
+function renderPresence(){
+  const now=Date.now();
+  Object.keys(presenceUsers).forEach(k=>{if(now-presenceUsers[k].at>25000)delete presenceUsers[k];});
+  if(!presenceOptOut())presenceUsers[presenceId]=myPresence();
+  const rows=Object.values(presenceUsers).sort((a,b)=>(b.id===presenceId)-(a.id===presenceId));
+  $("onlineCount").textContent=rows.length;
+  $("onlineList").innerHTML=rows.length?rows.map(u=>{
+    const ini=(u.name||"?").trim()[0].toUpperCase();
+    return "<div class='rowtrack'>"+(u.photo?"<img src='"+esc(u.photo)+"' alt='' style='width:44px;height:44px;border-radius:50%;object-fit:cover'>":"<div style='width:44px;height:44px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:800;flex:none'>"+esc(ini)+"</div>")+
+     "<div class='meta'><div class='t'><span style='color:#2ecc71'>●</span> "+esc(u.name)+(u.id===presenceId?" (kamu)":"")+"</div>"+
+     "<div class='a'>"+(u.now?"🎵 "+esc(u.now):"Sedang membuka ChainlyMusic")+"</div></div></div>";
+  }).join(""):"<div class='empty'>Status online dimatikan.</div>";
+  $("presenceToggle").checked=!presenceOptOut();
+}
+function startPresence(){
+  renderPresence();
+  if(presenceOptOut()||typeof mqtt==="undefined")return;
+  try{
+    mqttClient=mqtt.connect("wss://broker.hivemq.com:8884/mqtt",{clientId:"chainlymusic-"+presenceId,connectTimeout:6000,reconnectPeriod:8000});
+    mqttClient.on("connect",()=>{
+      mqttClient.subscribe("chainlymusic/presence/v1/+");
+      publishPresence();
+    });
+    mqttClient.on("message",(topic,payload)=>{
+      try{const u=JSON.parse(payload.toString());if(u&&u.id)presenceUsers[u.id]=u;renderPresence();}catch(e){}
+    });
+    mqttClient.on("error",()=>{});
+  }catch(e){}
+}
+function publishPresence(){
+  if(mqttClient&&mqttClient.connected&&!presenceOptOut())
+    mqttClient.publish("chainlymusic/presence/v1/"+presenceId,JSON.stringify(myPresence()),{retain:false});
+}
+setInterval(()=>{publishPresence();renderPresence();},8000);
+$("presenceToggle").onchange=e=>{
+  localStorage.setItem("chainlymusic.presence.off",e.target.checked?"0":"1");
+  if(e.target.checked){startPresence();toast("Status online aktif. Hanya nama dan lagu yang diputar yang dibagikan.");}
+  else{presenceUsers={};if(mqttClient){mqttClient.end(true);mqttClient=null;}renderPresence();toast("Status online dimatikan.");}
+};
+startPresence();
 
 loadDB();applyLang();waitSSO(0);
 </script>
