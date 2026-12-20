@@ -497,6 +497,32 @@ body.dark .tabs button[aria-pressed="true"]{color:#fff;border-bottom-color:#fff}
   .story-view .progress i{width:100%}
 }
 </style>
+
+<style>
+/* Social Feed header + dark-mode readability fix (2026-12-20 audit) */
+header.nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(12px)}
+.brand-center{top:15px}
+.story .story-name{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;min-height:2.3em}
+body.dark .story .story-name,body.dark .stories h2,body.dark .composer-tools,body.dark .theme-label{color:#f5f5f5}
+body.dark .composer textarea{color:#f5f5f5}
+body.dark .composer textarea::placeholder{color:#8a8a8a}
+@media(max-width:1100px){.brand-center{display:none}}
+@media(max-width:720px){
+  .brand-center{display:block;top:13px;font-size:1.55rem}
+  .nav-in{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"brand nav nav" "chip chip chip";
+    align-items:center;gap:8px 6px;min-height:0;padding:8px 12px 10px;flex-wrap:nowrap}
+  .brand{grid-area:brand;font-size:0}
+  .brand .mark{display:grid;width:34px;height:34px}
+  .badge{display:none}
+  .nav-links{grid-area:nav;justify-self:end;gap:2px}
+  #theme-toggle{min-width:38px;min-height:38px}
+  #chainlysso-chip{grid-area:chip;display:block}
+  #chainlysso-chip>span,#csso-login,#csso-chip{width:100%}
+  #csso-login,#csso-chip{justify-content:center;min-height:40px}
+  .story{width:76px;flex:0 0 76px}
+  .story .story-name{font-size:.74rem;overflow-wrap:normal;word-break:normal}
+}
+</style>
 </head>
 <body>
 <header class="nav">
