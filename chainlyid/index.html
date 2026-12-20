@@ -472,6 +472,51 @@ main [id]{scroll-margin-top:80px}
 @media(max-width:380px){
   .app .ico{width:44px;height:44px;border-radius:13px}
 }
+
+/* ---------- Dashboard grafik (2026-12-20) ---------- */
+.dash-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.range-toggle{display:flex;background:#EEF2F7;border:1px solid var(--line);border-radius:999px;padding:3px}
+.range-toggle button{border:0;background:transparent;border-radius:999px;padding:7px 15px;font-weight:800;color:var(--muted);cursor:pointer;font-size:13px;font-family:inherit}
+.range-toggle button.on{background:var(--blue);color:#fff}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:linear-gradient(150deg,#fff,#F2F7FF);border:1px solid var(--line);border-radius:var(--r);
+  padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.kpi .k{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-size:32px;font-weight:900;color:var(--navy);line-height:1.15}
+.kpi .v small{font-size:16px;color:var(--blue)}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.kpi .bar{height:7px;background:#DCE9FB;border-radius:999px;overflow:hidden;margin-top:9px}
+.kpi .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy2),var(--gold2));border-radius:999px;transition:width .6s ease}
+.chart-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px;box-shadow:var(--shadow);margin-bottom:16px;min-width:0}
+.chart-card h3{margin:0 0 2px;font-size:17px;color:var(--navy)}
+.chart-card .desc{color:var(--muted);font-size:13px;margin:0 0 10px}
+.chart-wrap{position:relative;width:100%}
+.chart-wrap canvas{display:block;width:100%;touch-action:pan-y}
+.chart-tip{position:absolute;pointer-events:none;background:var(--navy);color:#fff;border-radius:10px;
+  padding:7px 11px;font-size:12px;font-weight:700;line-height:1.45;opacity:0;transition:opacity .12s;
+  transform:translate(-50%,-115%);white-space:nowrap;z-index:5;box-shadow:0 8px 20px rgba(11,31,74,.35)}
+.chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 0 8px}
+.chart-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dash-grid .chart-card{margin-bottom:0}
+.donut-flex{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut-flex .chart-wrap{flex:0 0 190px;max-width:190px}
+.donut-legend{flex:1;min-width:150px;font-size:13px}
+.donut-legend div{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #eef2f7}
+.donut-legend div:last-child{border-bottom:0}
+.donut-legend i{width:11px;height:11px;border-radius:3px;flex:none}
+.donut-legend b{margin-left:auto;color:var(--navy)}
+.chart-empty{color:var(--muted);font-size:13.5px;background:var(--blue-soft);border:1px dashed var(--blue-line);
+  border-radius:12px;padding:16px;text-align:center}
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .bottomnav{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .bottomnav a{font-size:10.5px;min-width:0;padding-left:2px;padding-right:2px}
+  .chart-card{padding:16px 14px}
+  .kpi .v{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){.kpi .bar i{transition:none}}
 </style>
 </head>
 <body>
@@ -482,6 +527,7 @@ main [id]{scroll-margin-top:80px}
       <span>Chainly<span class="id">SSO</span></span>
     </a>
     <nav>
+      <a href="#dashboard">Dashboard</a>
       <a href="#aplikasi" data-i18n="navApps">Aplikasi</a>
       <a href="#aktivitas" data-i18n="navActivity">Aktivitas</a>
       <a href="#keamanan" data-i18n="navSecurity">Keamanan</a>
@@ -504,6 +550,7 @@ main [id]{scroll-margin-top:80px}
     <p class="sub" data-i18n="heroSub">Satu akun untuk semua aplikasi Chainly. Portal ini memantau aplikasi yang terhubung, aktivitas, sesi, dan keamanan akunmu di seluruh demo zmsg.my.id.</p>
     <div class="greet" id="greetCard"></div>
     <nav class="quick" aria-label="Aksi cepat">
+      <a href="#dashboard"><span aria-hidden="true">📊</span><span>Dashboard</span></a>
       <a href="#keamanan"><span aria-hidden="true">🛡️</span><span data-i18n="qaSecurity">Keamanan</span></a>
       <a href="#sec-totp"><span aria-hidden="true">🔐</span><span>2FA</span></a>
       <a href="#sec-recovery"><span aria-hidden="true">🗝️</span><span data-i18n="qaRecovery">Kode Pemulihan</span></a>
@@ -531,6 +578,63 @@ main [id]{scroll-margin-top:80px}
 
   <section id="akun" style="margin-top:6px">
     <div class="card" id="accountCard"></div>
+  </section>
+
+  <section id="dashboard">
+    <div class="sec-head">
+      <h2 id="dashTitle">Dashboard</h2>
+      <p id="dashSub">Statistik akunmu dalam grafik garis, donat, dan batang — dari data asli di browser ini.</p>
+      <span class="spacer dash-tools">
+        <span class="range-toggle" role="group" aria-label="Rentang waktu">
+          <button type="button" id="dashRange7">7 hari</button>
+          <button type="button" id="dashRange30" class="on">30 hari</button>
+        </span>
+        <button type="button" class="btn ghost sm" id="dashRefresh">↻ Muat ulang</button>
+      </span>
+    </div>
+    <div class="kpi-grid" id="dashKpis"></div>
+    <div class="chart-card">
+      <h3 id="dashLoginTitle">Aktivitas Login</h3>
+      <p class="desc" id="dashLoginSub">Login berhasil vs gagal per hari.</p>
+      <div class="chart-legend" id="dashLoginLegend"></div>
+      <div class="chart-wrap"><canvas id="chartLogin" height="260" role="img" aria-label="Grafik garis aktivitas login"></canvas><div class="chart-tip" id="tipLogin"></div></div>
+      <div id="dashLoginEmpty"></div>
+    </div>
+    <div class="chart-card">
+      <h3 id="dashScoreTitle">Skor Keamanan dari Waktu ke Waktu</h3>
+      <p class="desc" id="dashScoreSub">Skor pemeriksaan keamanan tercatat tiap berubah.</p>
+      <div class="chart-wrap"><canvas id="chartScore" height="200" role="img" aria-label="Grafik garis skor keamanan"></canvas><div class="chart-tip" id="tipScore"></div></div>
+      <div id="dashScoreEmpty"></div>
+    </div>
+    <div class="dash-grid">
+      <div class="chart-card">
+        <h3 id="dashAppsTitle">Penggunaan Aplikasi Terhubung</h3>
+        <p class="desc" id="dashAppsSub">Kunjungan per aplikasi pada rentang terpilih.</p>
+        <div class="donut-flex">
+          <div class="chart-wrap"><canvas id="chartApps" height="190" role="img" aria-label="Grafik donat penggunaan aplikasi"></canvas><div class="chart-tip" id="tipApps"></div></div>
+          <div class="donut-legend" id="dashAppsLegend"></div>
+        </div>
+        <div id="dashAppsEmpty"></div>
+      </div>
+      <div class="chart-card">
+        <h3 id="dashSessTitle">Sesi Aktif per Browser</h3>
+        <p class="desc" id="dashSessSub">Sesi yang tercatat saat ini, dikelompokkan per browser.</p>
+        <div class="chart-wrap"><canvas id="chartSessions" height="190" role="img" aria-label="Grafik batang sesi aktif per browser"></canvas><div class="chart-tip" id="tipSessions"></div></div>
+        <div id="dashSessEmpty"></div>
+      </div>
+      <div class="chart-card">
+        <h3 id="dashFailTitle">Percobaan Login Gagal per Minggu</h3>
+        <p class="desc" id="dashFailSub">Semakin rendah semakin baik.</p>
+        <div class="chart-wrap"><canvas id="chartFails" height="190" role="img" aria-label="Grafik batang login gagal per minggu"></canvas><div class="chart-tip" id="tipFails"></div></div>
+        <div id="dashFailEmpty"></div>
+      </div>
+      <div class="chart-card">
+        <h3 id="dashVisitTitle">Kunjungan Aplikasi per Hari</h3>
+        <p class="desc" id="dashVisitSub">Total kunjungan ke semua aplikasi Chainly per hari.</p>
+        <div class="chart-wrap"><canvas id="chartVisits" height="190" role="img" aria-label="Grafik garis kunjungan aplikasi"></canvas><div class="chart-tip" id="tipVisits"></div></div>
+        <div id="dashVisitEmpty"></div>
+      </div>
+    </div>
   </section>
 
   <section id="aplikasi">
@@ -577,6 +681,7 @@ main [id]{scroll-margin-top:80px}
 
 <nav class="bottomnav" aria-label="Navigasi utama">
   <a href="#akun"><span aria-hidden="true">🏠</span><span data-i18n="navHome">Beranda</span></a>
+  <a href="#dashboard"><span aria-hidden="true">📊</span><span>Dashboard</span></a>
   <a href="#aplikasi"><span aria-hidden="true">🧩</span><span data-i18n="navApps">Aplikasi</span></a>
   <a href="#keamanan"><span aria-hidden="true">🛡️</span><span data-i18n="navSecurity">Keamanan</span></a>
   <a href="#akun"><span aria-hidden="true">👤</span><span data-i18n="navProfile">Profil</span></a>
@@ -2683,10 +2788,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     syncDots();
   }
   var navLinks=document.querySelectorAll(".bottomnav a");
-  var sections=["akun","aplikasi","keamanan","akun"];
+  var sections=["akun","dashboard","aplikasi","keamanan","akun"];
   var spy=function(){
     var pos=window.scrollY+window.innerHeight*0.35,cur=0;
-    ["aplikasi","keamanan"].forEach(function(id,i){
+    ["dashboard","aplikasi","keamanan"].forEach(function(id,i){
       var el=$(id);if(el&&el.offsetTop<=pos)cur=i+1;
     });
     navLinks.forEach(function(a,j){a.classList.toggle("on",j===cur);});
@@ -2695,6 +2800,365 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   navLinks.forEach(function(a,j){a.addEventListener("click",function(){
     navLinks.forEach(function(x){x.classList.remove("on");});a.classList.add("on");});});
   spy();
+})();
+</script>
+<script>
+/* Dashboard grafik ChainlySSO: grafik garis/donat/batang dari data asli browser ini.
+   Sumber: chainlyid_activity (login/login-failed/visit), sesi di chainlyid_security,
+   skor securityCheckup (snapshot di chainlyid_score_history). Tanpa library eksternal. */
+(function(){
+"use strict";
+var range=30;
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var COLORS=["#0B6BFF","#0A2A6B","#38B6FF","#7C5CFF","#00A6A6","#F2994A","#EB5757","#27AE60","#BB6BD9","#2D9CDB","#F2C94C","#56CCF2"];
+function dayKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmtDay(d){return d.toLocaleDateString(lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"short"})}
+function days(n){var out=[],now=new Date();now.setHours(0,0,0,0);
+  for(var i=n-1;i>=0;i--){var d=new Date(now);d.setDate(now.getDate()-i);out.push(d)}return out}
+function myActivity(email){
+  return getActivity().filter(function(e){return e&&(!email||e.email===email)&&e.at&&!isNaN(Date.parse(e.at))});
+}
+function setupCanvas(cv,hCss){
+  var w=cv.parentElement.clientWidth||300;
+  var dpr=window.devicePixelRatio||1;
+  cv.style.height=hCss+"px";
+  cv.width=Math.round(w*dpr);cv.height=Math.round(hCss*dpr);
+  var ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx:ctx,w:w,h:hCss};
+}
+function bindTip(cv,tip,points,fmt){
+  function show(clientX){
+    if(!points.length){tip.style.opacity=0;return}
+    var rect=cv.getBoundingClientRect(),x=clientX-rect.left;
+    var best=points[0],bd=1e9;
+    points.forEach(function(p){var d=Math.abs(p.x-x);if(d<bd){bd=d;best=p}});
+    tip.innerHTML=fmt(best);
+    tip.style.left=Math.max(56,Math.min(rect.width-56,best.x))+"px";
+    tip.style.top=(best.y!=null?best.y:40)+"px";
+    tip.style.opacity=1;
+  }
+  cv.onmousemove=function(e){show(e.clientX)};
+  cv.ontouchstart=cv.ontouchmove=function(e){if(e.touches[0])show(e.touches[0].clientX)};
+  cv.onmouseleave=function(){tip.style.opacity=0};
+}
+function drawLine(cv,tip,labels,series,opts){
+  opts=opts||{};
+  var s=setupCanvas(cv,opts.height||260),ctx=s.ctx;
+  var padL=34,padR=12,padT=14,padB=28,W=s.w-padL-padR,H=s.h-padT-padB;
+  var max=opts.max||0;
+  series.forEach(function(sr){sr.data.forEach(function(v){if(v>max)max=v})});
+  max=Math.max(max,opts.minMax||1);
+  var steps=max<=4?Math.max(1,Math.round(max)):4;
+  ctx.font="11px -apple-system,Segoe UI,Roboto,sans-serif";
+  for(var g=0;g<=steps;g++){
+    var y=padT+H-(H*g/steps),val=max*g/steps;
+    ctx.strokeStyle="#E3EDFB";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+W,y);ctx.stroke();
+    ctx.fillStyle="#4A5F7D";ctx.textAlign="right";
+    ctx.fillText(String(Math.round(val)),padL-6,y+4);
+  }
+  var n=labels.length;
+  var xAt=function(i){return padL+(n<=1?W/2:W*i/(n-1))};
+  var yAt=function(v){return padT+H-(H*v/max)};
+  ctx.textAlign="center";ctx.fillStyle="#4A5F7D";
+  var every=n>20?6:n>14?5:n>8?2:1;
+  labels.forEach(function(lb,i){
+    if(i%every!==0&&i!==n-1)return;
+    ctx.textAlign=i===0?"left":i===n-1?"right":"center";
+    ctx.fillText(lb,xAt(i),s.h-8);
+  });
+  ctx.textAlign="center";
+  var points=labels.map(function(lb,i){return {x:xAt(i),y:padT+10,label:lb,
+    vals:series.map(function(sr){return {name:sr.name,color:sr.color,value:sr.data[i]}})}});
+  series.forEach(function(sr){
+    if(sr.fill){
+      var grad=ctx.createLinearGradient(0,padT,0,padT+H);
+      grad.addColorStop(0,sr.color+"55");grad.addColorStop(1,sr.color+"05");
+      ctx.beginPath();
+      sr.data.forEach(function(v,i){i?ctx.lineTo(xAt(i),yAt(v)):ctx.moveTo(xAt(i),yAt(v))});
+      ctx.lineTo(xAt(n-1),padT+H);ctx.lineTo(xAt(0),padT+H);ctx.closePath();
+      ctx.fillStyle=grad;ctx.fill();
+    }
+    ctx.beginPath();ctx.strokeStyle=sr.color;ctx.lineWidth=2.6;
+    ctx.lineJoin="round";ctx.lineCap="round";
+    sr.data.forEach(function(v,i){
+      if(i===0){ctx.moveTo(xAt(i),yAt(v));return}
+      var px=xAt(i-1),py=yAt(sr.data[i-1]),cx=xAt(i),cy=yAt(v),mx=(px+cx)/2;
+      ctx.bezierCurveTo(mx,py,mx,cy,cx,cy);
+    });
+    ctx.stroke();
+    sr.data.forEach(function(v,i){
+      if(n>16&&i%every!==0&&i!==n-1)return;
+      ctx.beginPath();ctx.arc(xAt(i),yAt(v),3.4,0,Math.PI*2);
+      ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle=sr.color;ctx.lineWidth=2;ctx.stroke();
+    });
+    points.forEach(function(p,i){if(sr===series[0])p.y=yAt(sr.data[i])});
+  });
+  bindTip(cv,tip,points,function(p){
+    return "<b>"+esc(p.label)+"</b><br>"+p.vals.map(function(v){
+      return '<span style="color:'+v.color+'">●</span> '+esc(v.name)+": <b>"+v.value+(opts.suffix||"")+"</b>";
+    }).join("<br>");
+  });
+}
+function drawBars(cv,tip,items,color){
+  var s=setupCanvas(cv,190),ctx=s.ctx;
+  var padL=30,padR=10,padT=16,padB=34,W=s.w-padL-padR,H=s.h-padT-padB;
+  var max=1;items.forEach(function(it){if(it.value>max)max=it.value});
+  ctx.font="11px -apple-system,Segoe UI,Roboto,sans-serif";
+  var bsteps=max<=4?Math.max(1,Math.round(max)):4;
+  for(var g=0;g<=bsteps;g++){
+    var y=padT+H-(H*g/bsteps);
+    ctx.strokeStyle="#E3EDFB";ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(padL+W,y);ctx.stroke();
+    ctx.fillStyle="#4A5F7D";ctx.textAlign="right";ctx.fillText(String(Math.round(max*g/bsteps)),padL-6,y+4);
+  }
+  var n=items.length,slot=W/Math.max(n,1),bw=Math.min(46,slot*0.58),points=[];
+  items.forEach(function(it,i){
+    var x=padL+slot*i+(slot-bw)/2,bh=H*it.value/max,y=padT+H-bh;
+    var grad=ctx.createLinearGradient(0,y,0,padT+H);
+    grad.addColorStop(0,color);grad.addColorStop(1,color+"99");
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(x,Math.min(y,padT+H-3),bw,Math.max(bh,3),[6,6,0,0]);
+    else ctx.rect(x,Math.min(y,padT+H-3),bw,Math.max(bh,3));
+    ctx.fill();
+    ctx.fillStyle="#0A2A6B";ctx.textAlign="center";ctx.font="800 12px -apple-system,Segoe UI,Roboto,sans-serif";
+    ctx.fillText(String(it.value),x+bw/2,Math.min(y,padT+H-3)-6);
+    ctx.fillStyle="#4A5F7D";ctx.font="11px -apple-system,Segoe UI,Roboto,sans-serif";
+    var lb=it.label.length>12?it.label.slice(0,11)+"…":it.label;
+    ctx.fillText(lb,x+bw/2,s.h-18);
+    if(it.sub&&s.w>=520)ctx.fillText(it.sub,x+bw/2,s.h-5);
+    points.push({x:x+bw/2,y:Math.min(y,padT+H-3),label:it.label,value:it.value});
+  });
+  bindTip(cv,tip,points,function(p){return "<b>"+esc(p.label)+"</b>: "+p.value});
+}
+function drawDonut(cv,tip,items,centerTop,centerSub){
+  var s=setupCanvas(cv,190),ctx=s.ctx;
+  var cx=s.w/2,cy=s.h/2,r=Math.min(cx,cy)-8,inner=r*0.62;
+  var total=items.reduce(function(a,i){return a+i.value},0)||1;
+  var a0=-Math.PI/2,points=[];
+  items.forEach(function(it,i){
+    var sweep=Math.PI*2*it.value/total;
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,a0+0.015,a0+sweep-0.015);
+    ctx.arc(cx,cy,inner,a0+sweep-0.015,a0+0.015,true);
+    ctx.closePath();ctx.fillStyle=it.color;ctx.fill();
+    var mid=a0+sweep/2;
+    points.push({x:cx+Math.cos(mid)*(r+inner)/2,y:cy+Math.sin(mid)*(r+inner)/2,
+      label:it.label,value:it.value,pct:Math.round(it.value/total*100)});
+    a0+=sweep;
+  });
+  ctx.fillStyle="#0A2A6B";ctx.textAlign="center";
+  ctx.font="900 26px -apple-system,Segoe UI,Roboto,sans-serif";
+  ctx.fillText(String(centerTop),cx,cy+2);
+  ctx.fillStyle="#4A5F7D";ctx.font="11px -apple-system,Segoe UI,Roboto,sans-serif";
+  ctx.fillText(centerSub,cx,cy+20);
+  bindTip(cv,tip,points,function(p){return "<b>"+esc(p.label)+"</b>: "+p.value+" ("+p.pct+"%)"});
+}
+function animateCount(el,target,suffix){
+  if(!el)return;
+  if(reduced||target===0){el.innerHTML=target+(suffix||"");return}
+  var start=null,dur=650;
+  function step(ts){
+    if(!start)start=ts;
+    var p=Math.min(1,(ts-start)/dur),v=Math.round(target*(1-Math.pow(1-p,3)));
+    el.innerHTML=v+(suffix||"");
+    if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function recordScore(email,score){
+  if(!email)return lsGet("chainlyid_score_history",[]);
+  var hist=lsGet("chainlyid_score_history",[]);
+  if(!Array.isArray(hist))hist=[];
+  hist=hist.filter(function(x){return x&&x.email===email});
+  var today=dayKey(new Date()),last=hist[hist.length-1];
+  if(!last||last.score!==score||dayKey(new Date(last.at))!==today){
+    hist.push({at:new Date().toISOString(),score:score,email:email});
+    hist=hist.slice(-180);
+    var all=lsGet("chainlyid_score_history",[]);
+    if(!Array.isArray(all))all=[];
+    lsSet("chainlyid_score_history",all.filter(function(x){return x&&x.email!==email}).concat(hist));
+  }
+  return hist;
+}
+function emptyBox(id,text){
+  var el=$(id);if(el)el.innerHTML=text?'<div class="chart-empty">'+esc(text)+"</div>":"";
+}
+function renderDashboard(){
+  var dash=$("dashboard");if(!dash)return;
+  var s=getSession(),acc=getAccount(),email=s&&s.email;
+  var act=myActivity(email);
+  var ds=days(range),labels=ds.map(fmtDay),keys=ds.map(dayKey);
+  var since=ds[0].getTime();
+  /* Teks dwibahasa */
+  $("dashTitle").textContent="Dashboard";
+  $("dashSub").textContent=L("Statistik akunmu dalam grafik garis, donat, dan batang — dari data asli di browser ini.",
+    "Your account statistics as line, donut and bar charts — from real data in this browser.");
+  $("dashRange7").textContent=L("7 hari","7 days");
+  $("dashRange30").textContent=L("30 hari","30 days");
+  $("dashRange7").classList.toggle("on",range===7);
+  $("dashRange30").classList.toggle("on",range===30);
+  $("dashRefresh").textContent="↻ "+L("Muat ulang","Refresh");
+  $("dashLoginTitle").textContent=L("Aktivitas Login","Login Activity");
+  $("dashLoginSub").textContent=L("Login berhasil vs gagal per hari, "+range+" hari terakhir.",
+    "Successful vs failed logins per day, last "+range+" days.");
+  $("dashScoreTitle").textContent=L("Skor Keamanan dari Waktu ke Waktu","Security Score Over Time");
+  $("dashScoreSub").textContent=L("Skor pemeriksaan keamanan tercatat tiap berubah.",
+    "The security checkup score is recorded whenever it changes.");
+  $("dashAppsTitle").textContent=L("Penggunaan Aplikasi Terhubung","Connected App Usage");
+  $("dashAppsSub").textContent=L("Kunjungan per aplikasi pada rentang terpilih.","Visits per app in the selected range.");
+  $("dashSessTitle").textContent=L("Sesi Aktif per Browser","Active Sessions by Browser");
+  $("dashSessSub").textContent=L("Sesi yang tercatat saat ini, dikelompokkan per browser.",
+    "Sessions recorded right now, grouped by browser.");
+  $("dashFailTitle").textContent=L("Percobaan Login Gagal per Minggu","Failed Login Attempts per Week");
+  $("dashFailSub").textContent=L("Semakin rendah semakin baik.","Lower is better.");
+  $("dashVisitTitle").textContent=L("Kunjungan Aplikasi per Hari","App Visits per Day");
+  $("dashVisitSub").textContent=L("Total kunjungan ke semua aplikasi Chainly per hari.",
+    "Total visits to all Chainly apps per day.");
+  /* KPI */
+  var score=(acc&&email&&acc.email===email)?securityCheckup(acc).score:0;
+  var ex=getExtra();
+  var sessCount=email?ex.sessions.length:0;
+  var stats=appStats(email);
+  var connected=stats.filter(function(x){return x.connected}).length;
+  var now=new Date();
+  var loginMonth=act.filter(function(e){
+    var d=new Date(e.at);
+    return e.type==="login"&&d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+  }).length;
+  $("dashKpis").innerHTML=
+    '<div class="kpi"><div class="k">'+esc(L("Skor keamanan","Security score"))+'</div>'
+    +'<div class="v" id="kpiScore">0<small>%</small></div>'
+    +'<div class="bar"><i style="width:'+score+'%"></i></div>'
+    +'<div class="s">'+esc(email?L("dari pemeriksaan keamanan","from the security checkup"):L("masuk untuk melihat skor","sign in to see your score"))+'</div></div>'
+    +'<div class="kpi"><div class="k">'+esc(L("Sesi aktif","Active sessions"))+'</div>'
+    +'<div class="v" id="kpiSessions">0</div><div class="s">'+esc(L("tercatat di browser ini","recorded in this browser"))+'</div></div>'
+    +'<div class="kpi"><div class="k">'+esc(L("Aplikasi terhubung","Connected apps"))+'</div>'
+    +'<div class="v" id="kpiApps">0<small>/'+APPS.length+'</small></div>'
+    +'<div class="bar"><i style="width:'+Math.round(connected/APPS.length*100)+'%"></i></div>'
+    +'<div class="s">'+esc(L("dari "+APPS.length+" aplikasi Chainly","of "+APPS.length+" Chainly apps"))+'</div></div>'
+    +'<div class="kpi"><div class="k">'+esc(L("Login bulan ini","Logins this month"))+'</div>'
+    +'<div class="v" id="kpiLogins">0</div><div class="s">'
+    +esc(now.toLocaleDateString(lang==="en"?"en-GB":"id-ID",{month:"long",year:"numeric"}))+'</div></div>';
+  animateCount($("kpiScore"),score,"<small>%</small>");
+  animateCount($("kpiSessions"),sessCount,"");
+  animateCount($("kpiApps"),connected,"<small>/"+APPS.length+"</small>");
+  animateCount($("kpiLogins"),loginMonth,"");
+  /* Grafik garis login */
+  var okData=keys.map(function(){return 0}),failData=keys.map(function(){return 0}),
+      visitData=keys.map(function(){return 0});
+  act.forEach(function(e){
+    var idx=keys.indexOf(dayKey(new Date(e.at)));
+    if(idx<0)return;
+    if(e.type==="login")okData[idx]++;
+    else if(e.type==="login-failed")failData[idx]++;
+    else if(e.type==="visit")visitData[idx]++;
+  });
+  $("dashLoginLegend").innerHTML=
+    '<span><i style="background:#0B6BFF"></i>'+esc(L("Berhasil","Successful"))+'</span>'
+    +'<span><i style="background:#E5484D"></i>'+esc(L("Gagal","Failed"))+'</span>';
+  drawLine($("chartLogin"),$("tipLogin"),labels,[
+    {name:L("Berhasil","Successful"),color:"#0B6BFF",data:okData,fill:true},
+    {name:L("Gagal","Failed"),color:"#E5484D",data:failData}
+  ],{height:260});
+  emptyBox("dashLoginEmpty",(okData.concat(failData).every(function(v){return v===0}))
+    ?L("Belum ada login tercatat pada rentang ini. Masuk ke ChainlySSO untuk mulai mencatat.",
+       "No logins recorded in this range yet. Sign in to ChainlySSO to start recording."):"");
+  /* Grafik garis skor */
+  var hist=recordScore(email,score).filter(function(x){return Date.parse(x.at)>=since});
+  if(email&&!hist.length)hist=[{at:new Date().toISOString(),score:score}];
+  var scoreLabels=hist.map(function(x){return fmtDay(new Date(x.at))});
+  var scoreData=hist.map(function(x){return x.score});
+  if(scoreData.length===1){scoreLabels=[labels[0],labels[labels.length-1]];scoreData=[scoreData[0],scoreData[0]]}
+  drawLine($("chartScore"),$("tipScore"),scoreLabels.length?scoreLabels:labels,[
+    {name:L("Skor","Score"),color:"#0A2A6B",data:scoreData.length?scoreData:keys.map(function(){return 0}),fill:true}
+  ],{height:200,max:100,suffix:"%"});
+  emptyBox("dashScoreEmpty",!email
+    ?L("Masuk untuk melihat riwayat skor keamananmu.","Sign in to see your security score history.")
+    :(hist.length<=1?L("Baru satu titik tercatat ("+score+"%). Grafik akan bergerak saat skor berubah, misalnya setelah mengaktifkan 2FA atau passkey.",
+       "Only one point recorded so far ("+score+"%). The chart will move when your score changes, e.g. after enabling 2FA or a passkey."):""));
+  /* Donat aplikasi */
+  var perApp={};
+  act.forEach(function(e){
+    if(Date.parse(e.at)<since)return;
+    if(e.type!=="visit"&&e.type!=="connect")return;
+    var name=e.app||e.path||"?";
+    perApp[name]=(perApp[name]||0)+1;
+  });
+  var appItems=Object.keys(perApp).map(function(name,i){
+    return {label:name,value:perApp[name],color:COLORS[i%COLORS.length]};
+  }).sort(function(a,b){return b.value-a.value});
+  appItems.forEach(function(it,i){it.color=COLORS[i%COLORS.length]});
+  var totalVisits=appItems.reduce(function(a,i){return a+i.value},0);
+  if(appItems.length){
+    drawDonut($("chartApps"),$("tipApps"),appItems,totalVisits,L("kunjungan","visits"));
+    $("dashAppsLegend").innerHTML=appItems.map(function(it){
+      return '<div><i style="background:'+it.color+'"></i>'+esc(it.label)
+        +'<b>'+it.value+' ('+Math.round(it.value/totalVisits*100)+'%)</b></div>';
+    }).join("");
+    emptyBox("dashAppsEmpty","");
+  }else{
+    var c1=$("chartApps");if(c1){var sc=setupCanvas(c1,190);sc.ctx.clearRect(0,0,sc.w,sc.h)}
+    $("dashAppsLegend").innerHTML="";
+    emptyBox("dashAppsEmpty",L("Belum ada kunjungan aplikasi pada rentang ini. Buka aplikasi Chainly saat login.",
+      "No app visits in this range yet. Open a Chainly app while signed in."));
+  }
+  /* Batang sesi per browser */
+  var perBrowser={};
+  (email?ex.sessions:[]).forEach(function(x){
+    var br=String(x.device||"").split("·")[0].trim()||L("Browser","Browser");
+    perBrowser[br]=(perBrowser[br]||0)+1;
+  });
+  var sessItems=Object.keys(perBrowser).map(function(k){return {label:k,value:perBrowser[k]}});
+  if(sessItems.length){
+    drawBars($("chartSessions"),$("tipSessions"),sessItems,"#0B6BFF");
+    emptyBox("dashSessEmpty","");
+  }else{
+    var c2=$("chartSessions");if(c2){var sc2=setupCanvas(c2,190);sc2.ctx.clearRect(0,0,sc2.w,sc2.h)}
+    emptyBox("dashSessEmpty",L("Belum ada sesi aktif tercatat.","No active sessions recorded yet."));
+  }
+  /* Batang login gagal per minggu */
+  var weeks=range===7?1:5,weekItems=[];
+  for(var wi=weeks-1;wi>=0;wi--){
+    var wStart=new Date();wStart.setHours(0,0,0,0);wStart.setDate(wStart.getDate()-wi*7-6);
+    var wEnd=new Date(wStart);wEnd.setDate(wStart.getDate()+7);
+    var cnt=act.filter(function(e){
+      var t=Date.parse(e.at);
+      return e.type==="login-failed"&&t>=wStart.getTime()&&t<wEnd.getTime();
+    }).length;
+    weekItems.push({label:wi===0?L("Minggu ini","This week"):fmtDay(wStart),value:cnt,
+      sub:fmtDay(wStart)+" – "+fmtDay(new Date(wEnd.getTime()-864e5))});
+  }
+  drawBars($("chartFails"),$("tipFails"),weekItems,"#E5484D");
+  emptyBox("dashFailEmpty",weekItems.every(function(i){return i.value===0})
+    ?L("Nol percobaan gagal. Bagus, pertahankan.","Zero failed attempts. Keep it up."):"");
+  /* Garis kunjungan */
+  drawLine($("chartVisits"),$("tipVisits"),labels,[
+    {name:L("Kunjungan","Visits"),color:"#38B6FF",data:visitData,fill:true}
+  ],{height:190});
+  emptyBox("dashVisitEmpty",visitData.every(function(v){return v===0})
+    ?L("Belum ada kunjungan tercatat pada rentang ini.","No visits recorded in this range yet."):"");
+}
+$("dashRange7").onclick=function(){range=7;renderDashboard()};
+$("dashRange30").onclick=function(){range=30;renderDashboard()};
+$("dashRefresh").onclick=function(){renderDashboard()};
+["langId","langEn"].forEach(function(id){
+  var b=$(id);if(b)b.addEventListener("click",function(){setTimeout(renderDashboard,30)});
+});
+window.addEventListener("storage",function(e){
+  if(["chainlyid_session","chainlyid_activity","chainlyid_security","chainlyid_account"].indexOf(e.key)>=0)
+    setTimeout(renderDashboard,30);
+});
+var resizeTimer=null;
+window.addEventListener("resize",function(){
+  clearTimeout(resizeTimer);resizeTimer=setTimeout(renderDashboard,180);
+});
+var lastEmail=(getSession()||{}).email||null;
+setInterval(function(){
+  var em=(getSession()||{}).email||null;
+  if(em!==lastEmail){lastEmail=em;renderDashboard()}
+},2500);
+renderDashboard();
 })();
 </script>
 </body>
