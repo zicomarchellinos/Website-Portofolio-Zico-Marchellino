@@ -464,6 +464,80 @@ body:not(.playing) #audioArt .eq{display:none}
 .lyrics:fullscreen .lyr-lines{max-height:calc(100vh - 260px)}
 .lyrics:fullscreen .lyr-line{font-size:1.35em;padding:10px 12px}
 .impbadge{display:inline-block;background:var(--blue);color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}.sheet label{font-weight:650}.sheet code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px}
+
+/* ===== UI/UX tidy + hide/unhide menu + hide player (2026-12-20) ===== */
+:root{--green:#0b6bff}
+header{gap:10px}
+#menuToggleBtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:#1a1a1a;border:1px solid #2c2c2c;color:#fff}
+#menuToggleBtn:hover{border-color:var(--blue);color:var(--blue2)}
+main{max-width:1180px;width:100%;margin:0 auto}
+h2.sec{font-size:21px;font-weight:800;margin:30px 0 14px}
+.card{border-radius:14px;padding:12px}
+.card .acts .iconbtn{width:40px;height:40px}
+.rowtrack{border-radius:10px;padding:8px 10px}
+.rowtrack:focus-visible,.card:focus-visible,nav.side button:focus-visible,nav.bottom button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.empty{padding:32px 22px}
+nav.side{transition:width .25s ease,transform .25s ease,opacity .25s ease}
+nav.side button{border-radius:10px}
+nav.bottom{transition:transform .3s ease,opacity .3s ease}
+aside.dock{transition:transform .3s ease,opacity .3s ease,height .3s ease}
+/* Desktop sidebar: rail + hidden */
+@media(min-width:761px){
+ body.side-rail .layout{grid-template-columns:72px minmax(0,1fr)}
+ body.side-rail nav.side{padding:18px 10px;align-items:center}
+ body.side-rail nav.side button{justify-content:center;padding:12px 0;width:52px;font-size:19px}
+ body.side-rail nav.side button span,body.side-rail nav.side .grp,body.side-rail #sidePlaylists{display:none}
+ body.side-hidden .layout{grid-template-columns:minmax(0,1fr)}
+ body.side-hidden nav.side{display:none}
+}
+/* Mobile bottom nav auto-hide */
+@media(max-width:760px){
+ body.bottom-hidden nav.bottom{transform:translateY(110%);opacity:0;pointer-events:none}
+ body.bottom-hidden aside.dock:not(.expanded){bottom:calc(12px + env(safe-area-inset-bottom))}
+ body.bottom-hidden main{padding-bottom:150px}
+ #menuFab{display:grid}
+}
+#menuFab{display:none;position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:65;width:48px;height:48px;border-radius:50%;background:var(--blue);color:#fff;font-size:20px;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+body.bottom-hidden #menuFab{bottom:calc(18px + env(safe-area-inset-bottom))}
+/* Collapsed player: tiny floating pill, video stays visible small while playing */
+#dockHideBtn{position:absolute;top:6px;right:8px;z-index:6;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:15px;display:grid;place-items:center}
+#dockHideBtn:hover{background:var(--blue)}
+aside.dock{position:relative}
+@media(min-width:1101px){aside.dock{position:fixed}}
+@media(max-width:1100px){aside.dock{position:fixed}}
+body.dock-collapsed aside.dock:not(.expanded){
+ left:auto;right:14px;width:min(340px,calc(100vw - 28px));height:auto;min-height:0;
+ grid-template-columns:88px minmax(0,1fr) auto!important;border-radius:16px;padding:8px 10px;
+ box-shadow:0 16px 44px rgba(0,0,0,.65);background:#1f1f1f}
+body.dock-collapsed aside.dock:not(.expanded) .dockbtns,
+body.dock-collapsed aside.dock:not(.expanded) .volrow,
+body.dock-collapsed aside.dock:not(.expanded) .seekrow,
+body.dock-collapsed aside.dock:not(.expanded) #shuffleBtn,
+body.dock-collapsed aside.dock:not(.expanded) #repeatBtn,
+body.dock-collapsed aside.dock:not(.expanded) #prevBtn{display:none!important}
+body.dock-collapsed aside.dock:not(.expanded) #ytWrap{width:88px;grid-column:1;grid-row:1}
+body.dock-collapsed aside.dock:not(.expanded)>*:nth-child(4){grid-column:2;grid-row:1;min-width:0}
+body.dock-collapsed aside.dock:not(.expanded)>*:nth-child(5){grid-column:3;grid-row:1}
+body.dock-collapsed aside.dock:not(.expanded) #audioArt{display:none!important}
+body.dock-collapsed main{padding-bottom:120px}
+@media(max-width:760px){
+ body.dock-collapsed aside.dock:not(.expanded){bottom:calc(92px + env(safe-area-inset-bottom))}
+ body.dock-collapsed.bottom-hidden aside.dock:not(.expanded){bottom:calc(14px + env(safe-area-inset-bottom))}
+ body.dock-collapsed aside.dock:not(.expanded){grid-template-columns:72px minmax(0,1fr) auto!important}
+ body.dock-collapsed aside.dock:not(.expanded) #ytWrap{width:72px}
+}
+/* Fully hidden only when paused */
+body.dock-hidden aside.dock{transform:translateY(130%);opacity:0;pointer-events:none}
+#playerFab{display:none;position:fixed;left:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:66;height:48px;padding:0 18px;border-radius:999px;background:var(--blue);color:#fff;font-weight:800;align-items:center;gap:8px;box-shadow:0 10px 28px rgba(0,0,0,.55)}
+body.dock-hidden #playerFab{display:inline-flex}
+@media(max-width:760px){body.bottom-hidden #playerFab{bottom:calc(18px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){nav.side,nav.bottom,aside.dock{transition:none}}
+
+
+#dockHideBtn{top:-15px;right:18px;background:#2a2a2a;border:1px solid #444;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+body.dock-collapsed aside.dock:not(.expanded){width:min(372px,calc(100vw - 28px));padding-right:14px}
+body.dock-collapsed aside.dock:not(.expanded) #expandBtn{display:none!important}
+.logo{gap:8px}
 </style>
 </head>
 <body>
@@ -3025,5 +3099,91 @@ window.addEventListener("resize",()=>{
 });
 window.renderDashboard=renderDashboard;
 </script>
+
+<script>
+/* Hide/unhide menu + hide player */
+(function(){
+  var KEY='chainlymusic.ui.v1', prefs={side:'full',dock:'normal',bottomAuto:true};
+  try{Object.assign(prefs,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch(e){}}
+  var header=document.querySelector('header');
+  var menuBtn=document.createElement('button');
+  menuBtn.id='menuToggleBtn';menuBtn.type='button';menuBtn.textContent='☰';
+  menuBtn.setAttribute('aria-label','Sembunyikan atau tampilkan menu');
+  menuBtn.title='Menu (M): tampil / ikon saja / sembunyi';
+  header.insertBefore(menuBtn,header.firstChild);
+  var fab=document.createElement('button');
+  fab.id='menuFab';fab.type='button';fab.textContent='☰';
+  fab.setAttribute('aria-label','Tampilkan atau sembunyikan menu bawah');
+  document.body.appendChild(fab);
+  var pf=document.createElement('button');
+  pf.id='playerFab';pf.type='button';pf.textContent='♪ Pemutar';
+  pf.setAttribute('aria-label','Tampilkan pemutar');
+  document.body.appendChild(pf);
+  var dock=document.getElementById('dock');
+  var hideBtn=document.createElement('button');
+  hideBtn.id='dockHideBtn';hideBtn.type='button';hideBtn.textContent='⌄';
+  hideBtn.setAttribute('aria-label','Kecilkan pemutar');hideBtn.title='Kecilkan pemutar (P)';
+  dock.appendChild(hideBtn);
+  function applySide(){
+    document.body.classList.toggle('side-rail',prefs.side==='rail');
+    document.body.classList.toggle('side-hidden',prefs.side==='hidden');
+    menuBtn.setAttribute('aria-expanded',prefs.side!=='hidden'?'true':'false');
+  }
+  function applyDock(){
+    document.body.classList.toggle('dock-collapsed',prefs.dock==='collapsed');
+    document.body.classList.toggle('dock-hidden',prefs.dock==='hidden');
+    hideBtn.textContent=prefs.dock==='normal'?'⌄':'⌃';
+    hideBtn.setAttribute('aria-label',prefs.dock==='normal'?'Kecilkan pemutar':'Besarkan pemutar');
+  }
+  function toggleMenu(){
+    if(window.innerWidth<=760){
+      document.body.classList.toggle('bottom-hidden');
+      prefs.bottomAuto=!document.body.classList.contains('bottom-hidden');
+    }else{
+      prefs.side=prefs.side==='full'?'rail':(prefs.side==='rail'?'hidden':'full');
+      applySide();
+    }
+    save();
+  }
+  function toggleDock(){
+    var playing=document.body.classList.contains('playing');
+    if(prefs.dock==='normal')prefs.dock='collapsed';
+    else if(prefs.dock==='collapsed')prefs.dock=playing?'normal':'hidden';
+    else prefs.dock='normal';
+    if(prefs.dock==='hidden'&&playing)prefs.dock='collapsed';
+    applyDock();save();
+  }
+  menuBtn.onclick=toggleMenu;fab.onclick=toggleMenu;hideBtn.onclick=toggleDock;
+  pf.onclick=function(){prefs.dock='normal';applyDock();save();};
+  /* If playback starts while fully hidden, restore to collapsed pill so video stays visible */
+  new MutationObserver(function(){
+    if(document.body.classList.contains('playing')&&prefs.dock==='hidden'){
+      prefs.dock='collapsed';applyDock();save();
+    }
+  }).observe(document.body,{attributes:true,attributeFilter:['class']});
+  /* Mobile: hide bottom nav on scroll down, show on scroll up */
+  var lastY=window.scrollY,tick=false;
+  window.addEventListener('scroll',function(){
+    if(tick)return;tick=true;
+    requestAnimationFrame(function(){
+      tick=false;
+      if(window.innerWidth>760||!prefs.bottomAuto)return;
+      var y=window.scrollY;
+      if(y>140&&y>lastY+8)document.body.classList.add('bottom-hidden');
+      else if(y<lastY-8||y<60)document.body.classList.remove('bottom-hidden');
+      lastY=y;
+    });
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    var t=e.target;
+    if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+    if(e.key==='m'||e.key==='M'){e.preventDefault();toggleMenu();}
+    if(e.key==='p'||e.key==='P'){e.preventDefault();toggleDock();}
+  });
+  applySide();applyDock();
+})();
+</script>
+
 </body>
 </html>
