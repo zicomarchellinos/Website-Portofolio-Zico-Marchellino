@@ -211,6 +211,12 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;border-top:1px solid var(--lin
       <span class="spacer"><button type="button" class="btn ghost sm" id="refreshBtn" data-i18n="refresh">Muat ulang status</button></span>
     </div>
     <div class="apps" id="appsGrid"></div>
+    <div class="card" id="cssoSyncCard" style="margin-top:14px">
+      <div class="sec-head" style="margin-bottom:6px"><h2 style="font-size:19px">Sinkronisasi ChainlySSO</h2>
+      <span class="spacer"><button type="button" class="btn danger sm" id="cssoLogoutAll">Keluar dari semua aplikasi</button></span></div>
+      <p class="desc">Satu sesi ChainlySSO dikenali di semua project. Akses terakhir tiap aplikasi tercatat otomatis saat kamu membukanya dalam keadaan login.</p>
+      <ul class="timeline" id="cssoAccessList"><li>Belum ada akses tercatat.</li></ul>
+    </div>
   </section>
 
   <section id="aktivitas">
@@ -1663,5 +1669,30 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+<script src="/chainlyid/chainlysso.js" data-app="chainlyid" data-app-name="Portal ChainlyID" data-chip="off" defer></script>
+<script>
+/* ChainlySSO sync panel: akses terakhir per app + logout semua */
+(function(){
+ function renderAccess(){
+  var log={};try{log=JSON.parse(localStorage.getItem("chainlysso.access.v1")||"{}")}catch(e){}
+  var rows=Object.keys(log).map(function(k){return log[k]}).filter(Boolean)
+    .sort(function(a,b){return Date.parse(b.lastAccess)-Date.parse(a.lastAccess)});
+  var ul=document.getElementById("cssoAccessList");if(!ul)return;
+  ul.innerHTML=rows.length?rows.map(function(r){
+    var d=new Date(r.lastAccess);
+    return "<li><b>"+r.app+"</b> — akses terakhir "+d.toLocaleString("id-ID")+" ("+r.email+")</li>";
+  }).join(""):"<li>Belum ada akses tercatat. Masuk lalu buka aplikasi Chainly mana pun.</li>";
+ }
+ var b=document.getElementById("cssoLogoutAll");
+ if(b)b.onclick=function(){
+   if(window.ChainlySSO)ChainlySSO.logoutAll();
+   else{localStorage.removeItem("chainlysso.session.v1");localStorage.removeItem("chainlyid_session");}
+   setTimeout(function(){location.reload()},300);
+ };
+ window.addEventListener("storage",renderAccess);
+ document.addEventListener("chainlysso:change",renderAccess);
+ renderAccess();
+})();
+</script>
 </body>
 </html>
