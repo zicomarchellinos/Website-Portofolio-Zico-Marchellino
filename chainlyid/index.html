@@ -8,9 +8,9 @@
 <meta property="og:description" content="Portal SSO ChainlySSO: aplikasi terhubung, aktivitas, sesi, dan keamanan (2FA, passkey) dalam satu tempat. Demo localStorage di zmsg.my.id.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://zmsg.my.id/chainlyid/">
-<meta name="theme-color" content="#0A2A6B">
+<meta name="theme-color" content="#00B14F">
 <link rel="canonical" href="https://zmsg.my.id/chainlyid/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A2A6B'/%3E%3Ccircle cx='32' cy='26' r='11' fill='none' stroke='%2338B6FF' stroke-width='5'/%3E%3Cpath d='M32 37v14M32 44h9' stroke='%2338B6FF' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300B14F'/%3E%3Ccircle cx='32' cy='26' r='11' fill='none' stroke='%23ffffff' stroke-width='5'/%3E%3Cpath d='M32 37v14M32 44h9' stroke='%23ffffff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>ChainlySSO — Portal SSO</title>
 <style>
 :root{
@@ -301,13 +301,155 @@ img,canvas,table{max-width:100%}
   .bottomnav a span:first-child{font-size:22px}
   .bottomnav a:hover{background:rgba(255,255,255,.12);color:#fff}
 }
+
+/* ---------- Grab-style super app (ChainlySSO identity, original assets) ---------- */
+:root{
+  --navy:#007A35; --navy2:#008A3D; --gold:#00B14F; --gold2:#00B14F;
+  --blue:#008A3D; --blue-deep:#005C29; --blue-soft:#E6F7EE; --blue-line:#B9E8CC;
+  --bg:#F7F7F7; --card:#fff; --ink:#1C1C1C; --muted:#5A5A5A; --line:#E8E8E8;
+  --grab:#00B14F; --grab-dark:#007A35; --shadow:0 2px 10px rgba(0,0,0,.07);
+  --r:16px;
+}
+body{background:var(--bg)}
+header.top{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line),0 4px 18px rgba(0,0,0,.05)}
+.logo{color:var(--ink)} .logo .id{color:var(--grab-dark)}
+.top nav a{color:#3d3d3d}.top nav a:hover{color:var(--grab-dark)}
+.lang{background:#F0F0F0;border-color:var(--line)}
+.lang button{color:#5A5A5A}.lang button.on{background:var(--grab-dark);color:#fff}
+.banner{background:#E6F7EE;border-bottom-color:#B9E8CC;color:#005C29}
+.hero{padding:18px 0 2px;display:flex;flex-direction:column}
+.hero .greet{order:1}.hero .grab-search{order:2}.hero .quick{order:3}.hero .promo{order:4}.hero .stats{order:5}
+.hero h1{font-size:clamp(24px,4vw,34px);color:var(--ink)}
+.hero h1 .id{color:var(--grab-dark)}
+/* GrabPay-style wallet/security card */
+.greet{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:20px;
+  box-shadow:var(--shadow);padding:18px}
+.greet .ava{background:var(--grab);border-color:#B9E8CC}
+.greet .sub2{color:var(--muted)}
+.greet .score{background:var(--grab);border-color:var(--grab);color:#fff!important;min-height:64px;
+  display:flex;flex-direction:column;justify-content:center}
+.greet .score span{color:#E6F7EE}
+/* prominent rounded search */
+.grab-search{margin-top:14px;position:relative}
+.grab-search input{border-radius:999px;border:1.5px solid var(--line);padding:15px 18px 15px 48px;
+  font-size:15px;box-shadow:var(--shadow);background:#fff}
+.grab-search input:focus{border-color:var(--grab);outline:3px solid #B9E8CC}
+.grab-search .gs-ico{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-size:19px;pointer-events:none}
+/* quick actions: colorful circles */
+.quick a{border:0;box-shadow:none;background:transparent;color:var(--ink);font-size:12.5px}
+.quick a span:first-child{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:25px;background:#E6F7EE}
+.quick a:nth-child(2) span:first-child{background:#FFF1E0}
+.quick a:nth-child(3) span:first-child{background:#EAF0FF}
+.quick a:nth-child(4) span:first-child{background:#FDECEA}
+.quick a:nth-child(5) span:first-child{background:#F1E9FF}
+.quick a:active{transform:scale(.93)}
+/* promo carousel */
+.promo{margin-top:16px}
+.promo-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.promo-track::-webkit-scrollbar{display:none}
+.promo-card{flex:0 0 min(86%,520px);scroll-snap-align:start;border-radius:18px;padding:20px;color:#fff;
+  text-decoration:none;min-height:118px;display:flex;flex-direction:column;justify-content:center;gap:4px;
+  box-shadow:var(--shadow);transition:transform .15s}
+.promo-card:active{transform:scale(.98)}
+.promo-card b{font-size:19px;line-height:1.3}
+.promo-card span{font-size:13.5px;color:rgba(255,255,255,.92)}
+.promo-card .tag{align-self:flex-start;background:rgba(255,255,255,.22);border-radius:999px;
+  padding:2px 10px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.promo-1{background:#007A35}.promo-2{background:#0B5FA5}.promo-3{background:#C2510A}
+.promo-dots{display:flex;gap:6px;justify-content:center;padding:2px 0 4px}
+.promo-dots button{width:34px;height:44px;border:0;background:transparent;cursor:pointer;padding:18px 0}
+.promo-dots i{display:block;height:7px;border-radius:999px;background:#D8D8D8;transition:all .25s}
+.promo-dots button.on i{background:var(--grab)}
+/* stats as wallet strip */
+.stats{gap:10px}
+.stat{border:0;border-radius:16px}
+.stat .v{color:var(--grab-dark)}
+/* services grid: colorful rounded-square tiles, label underneath */
+.apps{grid-template-columns:repeat(4,1fr);gap:12px}
+.app{border:0;border-radius:18px;padding:16px 10px 12px;align-items:center;text-align:center;gap:6px}
+.app .head{flex-direction:column;gap:8px}
+.app .ico{width:58px;height:58px;border-radius:17px;border:0;font-size:19px;background:var(--grab)}
+.apps .app:nth-child(4n+2) .ico{background:#0B5FA5}
+.apps .app:nth-child(4n+3) .ico{background:#C2510A}
+.apps .app:nth-child(4n+4) .ico{background:#6D28A8}
+.apps .app:nth-child(8n+5) .ico{background:#B3261E}
+.apps .app:nth-child(8n+6) .ico{background:#00707A}
+.apps .app:nth-child(8n+7) .ico{background:#8A6D00}
+.apps .app:nth-child(8n+8) .ico{background:#334155}
+.app .nm{color:var(--ink);font-size:14px}
+.app .path{display:none}
+.app .meta{font-size:11.5px}
+.app .acts{justify-content:center;width:100%}
+.app .acts .btn{flex:1;padding:9px 6px;font-size:12.5px;border-radius:10px}
+.app:active{transform:scale(.95)}
+/* skeleton shimmer */
+@keyframes shimmer{from{background-position:-400px 0}to{background-position:400px 0}}
+.skel{border-radius:18px;min-height:150px;background:linear-gradient(100deg,#ECECEC 40%,#F7F7F7 50%,#ECECEC 60%);
+  background-size:800px 100%;animation:shimmer 1.2s infinite linear}
+/* buttons & accents */
+.btn{background:var(--grab-dark);border-color:var(--grab-dark);border-radius:12px}
+.btn:hover{background:#00662C}
+.btn.gold{background:var(--grab-dark);border-color:var(--grab-dark)}
+.btn.gold:hover{background:#00662C}
+.btn.ghost{background:#fff;color:var(--grab-dark);border-color:#B9E8CC}
+.btn.ghost:hover{border-color:var(--grab)}
+.card{border:0}
+.card h2,.card h3,.sec-head h2,.account .nm,.pk-item .nm,.sess-item .nm,.big-code{color:var(--ink)}
+.ava{background:var(--grab);border-color:#B9E8CC}
+.photo-preview{background:var(--grab);border-color:#B9E8CC}
+.tabs button.on{background:var(--grab-dark)}
+input:focus,select:focus{outline-color:#B9E8CC;border-color:var(--grab)}
+.check-grid input,.check-all input{accent-color:var(--grab-dark)}
+.timeline .dot{background:var(--grab);border-color:#B9E8CC}
+.codes span{background:#E6F7EE;border-color:#B9E8CC}
+.steps li{background:#E6F7EE;border-color:#B9E8CC;color:#005C29}
+.steps li b{background:var(--grab-dark)}
+.qr-card{border-color:#B9E8CC}
+.success-check{background:var(--grab-dark)}
+.pill.gold{background:#E6F7EE;color:#005C29}
+.recent a{background:#fff;border-color:var(--line);color:var(--ink);box-shadow:var(--shadow)}
+.recent .ico{background:var(--grab);border-radius:50%}
+.demo-box{background:#E6F7EE;border-color:#B9E8CC;color:#005C29}
+.alert-banner{background:#E6F7EE;border-color:#B9E8CC}
+#headerAvatar img{border-color:var(--grab)}
+:focus-visible{outline-color:#7BD8A4}
+/* Grab bottom nav */
+@media(max-width:760px){
+  .apps{grid-template-columns:repeat(4,1fr);gap:9px}
+  .app{padding:13px 5px 10px}
+  .app .ico{width:50px;height:50px;border-radius:15px;font-size:16px}
+  .app .nm{font-size:12px;line-height:1.25;min-height:30px}
+  .app .meta{display:none}
+  .app .pill{font-size:10px;padding:2px 7px}
+  .app .acts{flex-direction:column;gap:6px}
+  .bottomnav{border-top-color:var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.08)}
+  .bottomnav a{color:#6B6B6B;border-radius:999px}
+  .bottomnav a.on{color:var(--grab-dark);background:#E6F7EE}
+  .bottomnav a:active,.bottomnav a:focus-visible{background:#E6F7EE;color:var(--grab-dark)}
+  .greet .score{width:100%}
+  .promo-card{flex-basis:88%}
+}
+@media(max-width:360px){
+  .app .ico{width:44px;height:44px}
+  .quick a span:first-child{width:48px;height:48px;font-size:21px}
+}
+@media(min-width:1180px){
+  .bottomnav{background:#fff;border-right:1px solid var(--line)}
+  .bottomnav a{color:#5A5A5A}
+  .bottomnav a.on{background:#E6F7EE;color:var(--grab-dark)}
+  .bottomnav a:hover{background:#E6F7EE;color:var(--grab-dark)}
+  .apps{grid-template-columns:repeat(4,1fr)}
+  .promo-card{flex-basis:48%}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap top-in">
     <a class="logo" href="/chainlyid/" aria-label="ChainlySSO">
-      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="rgba(255,255,255,.10)"/><circle cx="32" cy="26" r="11" fill="none" stroke="#38B6FF" stroke-width="5"/><path d="M32 37v14M32 44h9" stroke="#38B6FF" stroke-width="5" stroke-linecap="round"/></svg>
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#00B14F"/><circle cx="32" cy="26" r="11" fill="none" stroke="#fff" stroke-width="5"/><path d="M32 37v14M32 44h9" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>
       <span>Chainly<span class="id">SSO</span></span>
     </a>
     <nav>
@@ -339,6 +481,18 @@ img,canvas,table{max-width:100%}
       <a href="#aktivitas"><span aria-hidden="true">📱</span><span data-i18n="qaSessions">Sesi</span></a>
       <a href="#aplikasi"><span aria-hidden="true">🧩</span><span data-i18n="navApps">Aplikasi</span></a>
     </nav>
+    <div class="grab-search">
+      <span class="gs-ico" aria-hidden="true">🔍</span>
+      <input id="heroSearch" type="search" data-i18n-ph="heroSearchPh" placeholder="Cari layanan atau aplikasi" aria-label="Cari layanan atau aplikasi">
+    </div>
+    <div class="promo" aria-label="Promo dan tips">
+      <div class="promo-track" id="promoTrack">
+        <a class="promo-card promo-1" href="#sec-totp"><span class="tag" data-i18n="promoTag1">Keamanan</span><b data-i18n="promo1H">Aktifkan 2FA Google Authenticator</b><span data-i18n="promo1S">Kode asli dari aplikasi authenticator, akunmu jauh lebih aman.</span></a>
+        <a class="promo-card promo-2" href="#aplikasi"><span class="tag" data-i18n="promoTag2">Ekosistem</span><b data-i18n="promo2H">11 aplikasi, satu kali masuk</b><span data-i18n="promo2S">ChainlyBank, BelajarKu, LacakAduan, dan lainnya langsung terbuka.</span></a>
+        <a class="promo-card promo-3" href="#keamanan"><span class="tag" data-i18n="promoTag3">Tips</span><b data-i18n="promo3H">Cek skor keamananmu</b><span data-i18n="promo3S">Kode pemulihan, sesi aktif, dan passkey dalam satu tempat.</span></a>
+      </div>
+      <div class="promo-dots" id="promoDots"></div>
+    </div>
     <div class="stats">
       <div class="stat"><div class="k" data-i18n="statApps">Aplikasi terhubung</div><div class="v" id="statConnected">0/10</div><div class="s" data-i18n="statAppsSub">dari 11 aplikasi Chainly</div></div>
       <div class="stat"><div class="k" data-i18n="statVisits">Total kunjungan</div><div class="v" id="statVisits">0</div><div class="s" data-i18n="statVisitsSub">tercatat di browser ini</div></div>
@@ -357,10 +511,10 @@ img,canvas,table{max-width:100%}
       <span class="spacer"><button type="button" class="btn ghost sm" id="refreshBtn" data-i18n="refresh">Muat ulang status</button></span>
     </div>
     <div class="app-tools">
-      <input id="appSearch" type="search" data-i18n-ph="appSearchPh" placeholder="Cari aplikasi… (mis. bank, belajar, qris)" aria-label="Cari aplikasi">
+      <input id="appSearch" type="search" data-i18n-ph="appSearchPh" placeholder="Cari layanan atau aplikasi" aria-label="Cari aplikasi">
     </div>
     <div id="recentRow"></div>
-    <div class="apps" id="appsGrid"></div>
+    <div class="apps" id="appsGrid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
     <div class="card" id="cssoSyncCard" style="margin-top:14px">
       <div class="sec-head" style="margin-bottom:6px"><h2 style="font-size:19px">Sinkronisasi ChainlySSO</h2>
       <span class="spacer"><button type="button" class="btn danger sm" id="cssoLogoutAll">Keluar dari semua aplikasi</button></span></div>
@@ -440,7 +594,7 @@ var APPS=[
 var PORTAL={name:"ChainlySSO Portal",path:"/chainlyid/"};
 var I18N={
 id:{
-  navApps:"Aplikasi",navActivity:"Aktivitas",navSecurity:"Keamanan",navPortfolio:"Portofolio",navHome:"Beranda",navProfile:"Profil",qaSecurity:"Keamanan",qaRecovery:"Kode Pemulihan",qaSessions:"Sesi",appSearchPh:"Cari aplikasi… (mis. bank, belajar)",
+  navApps:"Aplikasi",navActivity:"Aktivitas",navSecurity:"Keamanan",navPortfolio:"Portofolio",navHome:"Beranda",navProfile:"Profil",qaSecurity:"Keamanan",qaRecovery:"Kode Pemulihan",qaSessions:"Sesi",appSearchPh:"Cari layanan atau aplikasi",heroSearchPh:"Cari layanan atau aplikasi",promoTag1:"Keamanan",promo1H:"Aktifkan 2FA Google Authenticator",promo1S:"Kode asli dari aplikasi authenticator, akunmu jauh lebih aman.",promoTag2:"Ekosistem",promo2H:"11 aplikasi, satu kali masuk",promo2S:"ChainlyBank, BelajarKu, LacakAduan, dan lainnya langsung terbuka.",promoTag3:"Tips",promo3H:"Cek skor keamananmu",promo3S:"Kode pemulihan, sesi aktif, dan passkey dalam satu tempat.",
   heroTitle:"Portal SSO",
   heroSub:"Satu akun untuk semua aplikasi Chainly. Portal ini memantau aplikasi yang terhubung, aktivitas, sesi, dan keamanan akunmu di seluruh demo zmsg.my.id.",
   banner:"<strong>Mode demo.</strong> Portal ini benar-benar memantau 11 demo Chainly di domain ini lewat <b>localStorage bersama</b> (same-origin): login di sini dikenali semua aplikasi, dan kunjunganmu ke tiap aplikasi tercatat di bawah. Tidak ada server — data hanya di browser ini, jangan pakai kata sandi sungguhan.",
@@ -526,7 +680,7 @@ id:{
   histEmpty:"Belum ada riwayat login/kunjungan untuk filter ini."
 },
 en:{
-  navApps:"Apps",navHome:"Home",navProfile:"Profile",qaSecurity:"Security",qaRecovery:"Recovery Codes",qaSessions:"Sessions",appSearchPh:"Search apps… (e.g. bank, learn)",navActivity:"Activity",navSecurity:"Security",navPortfolio:"Portfolio",
+  navApps:"Apps",navHome:"Home",navProfile:"Profile",qaSecurity:"Security",qaRecovery:"Recovery Codes",qaSessions:"Sessions",appSearchPh:"Search services or apps",heroSearchPh:"Search services or apps",promoTag1:"Security",promo1H:"Turn on Google Authenticator 2FA",promo1S:"Real codes from your authenticator app keep your account much safer.",promoTag2:"Ecosystem",promo2H:"11 apps, one sign-in",promo2S:"ChainlyBank, BelajarKu, LacakAduan and more open right away.",promoTag3:"Tips",promo3H:"Check your security score",promo3S:"Recovery codes, active sessions and passkeys in one place.",navActivity:"Activity",navSecurity:"Security",navPortfolio:"Portfolio",
   heroTitle:"SSO Portal",
   heroSub:"One account for every Chainly app. This portal monitors your connected apps, activity, sessions, and account security across the zmsg.my.id demos.",
   banner:"<strong>Demo mode.</strong> This portal really monitors the 10 Chainly demos on this domain through <b>shared localStorage</b> (same-origin): signing in here is recognized by every app, and your visits to each app are recorded below. There is no server — data stays in this browser, so never use a real password.",
@@ -2467,6 +2621,49 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  window.addEventListener("storage",renderAccess);
  document.addEventListener("chainlysso:change",renderAccess);
  renderAccess();
+})();
+
+/* Grab-style home: hero search sync, promo carousel dots, bottom-nav active state */
+(function(){
+  var hs=$("heroSearch"),as=$("appSearch");
+  if(hs&&as){
+    hs.addEventListener("input",function(){as.value=hs.value;renderApps();});
+    hs.addEventListener("focus",function(){
+      var sec=$("aplikasi");if(sec&&window.innerWidth<900)sec.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    as.addEventListener("input",function(){hs.value=as.value;});
+  }
+  var track=$("promoTrack"),dots=$("promoDots");
+  if(track&&dots){
+    var cards=track.children;
+    for(var i=0;i<cards.length;i++){
+      var b=document.createElement("button");b.type="button";
+      b.setAttribute("aria-label","Promo "+(i+1));b.innerHTML="<i></i>";
+      (function(idx){b.onclick=function(){
+        track.scrollTo({left:cards[idx].offsetLeft-2,behavior:"smooth"});};})(i);
+      dots.appendChild(b);
+    }
+    var syncDots=function(){
+      var idx=Math.round(track.scrollLeft/(cards[0].offsetWidth+12));
+      idx=Math.max(0,Math.min(cards.length-1,idx));
+      Array.prototype.forEach.call(dots.children,function(d,j){d.classList.toggle("on",j===idx);});
+    };
+    track.addEventListener("scroll",function(){requestAnimationFrame(syncDots);},{passive:true});
+    syncDots();
+  }
+  var navLinks=document.querySelectorAll(".bottomnav a");
+  var sections=["akun","aplikasi","keamanan","akun"];
+  var spy=function(){
+    var pos=window.scrollY+window.innerHeight*0.35,cur=0;
+    ["aplikasi","keamanan"].forEach(function(id,i){
+      var el=$(id);if(el&&el.offsetTop<=pos)cur=i+1;
+    });
+    navLinks.forEach(function(a,j){a.classList.toggle("on",j===cur);});
+  };
+  window.addEventListener("scroll",function(){requestAnimationFrame(spy);},{passive:true});
+  navLinks.forEach(function(a,j){a.addEventListener("click",function(){
+    navLinks.forEach(function(x){x.classList.remove("on");});a.classList.add("on");});});
+  spy();
 })();
 </script>
 </body>
