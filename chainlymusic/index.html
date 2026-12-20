@@ -985,7 +985,7 @@ function playTrack(track,list){
   else if(!queue.length||queue[qIndex]!==track){queue=[track];qIndex=0;}
   current=track;LYR.localTrack=null;LYR.trackId=null;
   $("npTitle").textContent=track.title;$("npArtist").textContent=track.artist+(track.genre?" · "+track.genre:"");
-  DB.recent=[track,...DB.recent.filter(x=>x.id!==track.id)].slice(0,24);saveDB();if(typeof recordPlay==='function')recordPlay(track);
+  DB.recent=[Object.assign({},track,{playedAt:Date.now()}),...DB.recent.filter(x=>x.id!==track.id)].slice(0,100);saveDB();if(typeof recordPlay==='function')recordPlay(track);
   renderQueue();renderRecent();renderLyrics();
   const start=()=>{player.loadVideoById(track.id);player.setVolume(+$("volume").value);};
   if(playerReady)start();else{const iv=setInterval(()=>{if(playerReady){clearInterval(iv);start();}},200);setTimeout(()=>clearInterval(iv),15000);}
@@ -1046,7 +1046,7 @@ function trackCard(tr,list){
 }
 function trackRow(tr,list,extra){
   const d=document.createElement("div");d.className="rowtrack"+(current&&current.id===tr.id?" playing":"");d.dataset.id=tr.id;
-  d.innerHTML="<img loading='lazy' src='"+esc(tr.thumb||thumb(tr.id))+"' alt=''><div class='meta'><div class='t'>"+esc(tr.title)+"</div><div class='a'>"+esc(tr.artist)+(tr.genre?" · "+esc(tr.genre):"")+(tr.source==="youtube"?"<span class='ytbadge'>YouTube</span>":tr.source==="import"?"<span class='impbadge'>Impor YouTube</span>":"")+"</div></div>"+
+  d.innerHTML="<img loading='lazy' src='"+esc(tr.thumb||thumb(tr.id))+"' alt=''><div class='meta'><div class='t'>"+esc(tr.title)+"</div><div class='a'>"+esc(tr.artist)+(tr.genre?" · "+esc(tr.genre):"")+(tr.source==="youtube"?"<span class='ytbadge'>YouTube</span>":tr.source==="import"?"<span class='impbadge'>Impor YouTube</span>":tr.source==="takeout"?"<span class='impbadge'>Riwayat</span>":"")+"</div></div>"+
    "<span class='eq'><i></i><i></i><i></i></span>"+(tr.duration?"<span class='dur'>"+esc(tr.duration)+"</span>":"")+
    "<button class='iconbtn"+(isFav(tr.id)?" liked":"")+"' data-act='fav' aria-label='Favorit'>"+(isFav(tr.id)?"♥":"♡")+"</button>"+
    (extra||"");
@@ -1113,7 +1113,7 @@ function renderLibrary(){
   const g=document.createElement("div");g.className="plgrid";
   DB.playlists.forEach(p=>{
     const c=document.createElement("button");c.className="plcard";
-    c.innerHTML="<div style='font-size:30px'>♪</div><div class='t'>"+esc(p.name)+"</div><div class='a'>"+p.tracks.length+" "+esc(t("songs"))+(p.source==="youtube-import"?" · Impor YouTube":"")+"</div>";
+    c.innerHTML="<div style='font-size:30px'>♪</div><div class='t'>"+esc(p.name)+"</div><div class='a'>"+p.tracks.length+" "+esc(t("songs"))+(p.source==="youtube-import"?(p.ytPlaylistId==="takeout"?" · Riwayat Takeout":" · Impor YouTube"):"")+"</div>";
     c.onclick=()=>openPlaylist(p.id);g.appendChild(c);
   });
   w.appendChild(g);
@@ -1121,7 +1121,9 @@ function renderLibrary(){
   const nb=document.createElement("button");nb.className="btn";nb.textContent="＋ "+t("newplaylist");nb.onclick=newPlaylistModal;brow.appendChild(nb);
   const ib=document.createElement("button");ib.className="btn ghost";ib.style.color="var(--txt)";ib.textContent="⬇ Impor playlist YouTube";ib.onclick=()=>openImportModal("link");brow.appendChild(ib);
   const ab=document.createElement("button");ab.className="btn ghost";ab.style.color="var(--txt)";ab.textContent="🔐 Impor dari akun saya";ab.onclick=()=>openImportModal("account");brow.appendChild(ab);
+  const tb=document.createElement("button");tb.className="btn ghost";tb.style.color="var(--txt)";tb.textContent="🕘 Impor riwayat (Takeout)";tb.onclick=()=>openImportModal("takeout");brow.appendChild(tb);
   w.appendChild(brow);
+  if(typeof renderHistorySection==="function")renderHistorySection(w);
   renderSidePlaylists();
 }
 let openPlId=null;
@@ -1934,7 +1936,8 @@ async function fetchPlaylistMeta(id,useOAuth){
     count:it.contentDetails?it.contentDetails.itemCount:null,
     thumb:sn.thumbnails&&sn.thumbnails.medium?sn.thumbnails.medium.url:""};
 }
-async function fetchPlaylistTracks(id,useOAuth,onProgress){
+async function fetchPlaylistTracks(id,useOAuth,onProgress,limit){
+  limit=Math.min(limit||500,500);
   const raw=[];let pageToken="",fetched=0;
   do{
     const params={part:"snippet,contentDetails",maxResults:"50",playlistId:id};
@@ -1944,9 +1947,9 @@ async function fetchPlaylistTracks(id,useOAuth,onProgress){
     fetched+=(j.items||[]).length;
     pageToken=j.nextPageToken||"";
     if(onProgress)onProgress(fetched);
-  }while(pageToken&&raw.length<500);
+  }while(pageToken&&raw.length<limit);
   let skipped=0,dupes=0;const seen=new Set(),tracks=[];
-  raw.slice(0,500).forEach(it=>{
+  raw.slice(0,limit).forEach(it=>{
     const sn=it.snippet||{};
     const vid=(sn.resourceId&&sn.resourceId.videoId)||(it.contentDetails&&it.contentDetails.videoId);
     const title=sn.title||"";
@@ -1978,11 +1981,13 @@ function openImportModal(tab){
   openModal(
    "<h3>⬇ Impor playlist dari YouTube</h3>"+
    "<div class='tabs' style='margin:10px 0 4px'><button class='chipbtn"+(tab==="link"?" on":"")+"' id='impTabLink'>Dari tautan playlist</button>"+
-   "<button class='chipbtn"+(tab==="account"?" on":"")+"' id='impTabAccount'>Dari akun saya</button></div>"+
+   "<button class='chipbtn"+(tab==="account"?" on":"")+"' id='impTabAccount'>Dari akun saya</button>"+
+   "<button class='chipbtn"+(tab==="takeout"?" on":"")+"' id='impTabTakeout'>Riwayat (Takeout)</button></div>"+
    "<div id='impBody'></div>");
   $("impTabLink").onclick=()=>openImportModal("link");
   $("impTabAccount").onclick=()=>openImportModal("account");
-  if(tab==="link")renderImportLink();else renderImportAccount();
+  $("impTabTakeout").onclick=()=>openImportModal("takeout");
+  if(tab==="link")renderImportLink();else if(tab==="takeout")renderImportTakeout();else renderImportAccount();
 }
 function renderImportLink(){
   const w=$("impBody");
@@ -2026,8 +2031,8 @@ async function runImportFetch(meta,useOAuth){
     const res=await fetchPlaylistTracks(meta.id,useOAuth,fetched=>{
       const p=$("impProg"),b=$("impBar");if(!p)return;
       p.textContent="Mengambil daftar lagu… "+fetched+(meta.count?" dari "+meta.count:"")+" lagu terbaca.";
-      if(b&&meta.count)b.value=Math.min(95,Math.round(fetched/Math.min(meta.count,500)*100));
-    });
+      if(b&&meta.count)b.value=Math.min(95,Math.round(fetched/Math.min(meta.limit||meta.count,500)*100));
+    },meta.limit);
     if(!res.tracks.length)throw new Error("Playlist ini kosong atau semua videonya privat/terhapus.");
     impState={meta,tracks:res.tracks,skipped:res.skipped,dupes:res.dupes};
     renderImportPreview();
@@ -2115,11 +2120,11 @@ function renderImportAccount(){
    "<li><b>Create Credentials → OAuth client ID → Web application</b>.</li>"+
    "<li>Di <b>Authorized JavaScript origins</b> tambahkan <code>https://zmsg.my.id</code>.</li>"+
    "<li>Salin <b>Client ID</b>-nya, tempel di kolom atas, lalu hubungkan akun.</li></ol>"+
-   "<p style='color:var(--mut);font-size:13px;line-height:1.65;margin-top:8px'>Catatan: playlist <b>Tonton Nanti (Watch Later)</b> tidak bisa diakses API YouTube sama sekali, bahkan oleh pemiliknya.</p>"+
+   "<p style='color:var(--mut);font-size:13px;line-height:1.65;margin-top:8px'>Catatan jujur: <b>riwayat tontonan YouTube</b> dan playlist <b>Tonton Nanti (Watch Later)</b> tidak bisa diambil lewat API resmi YouTube, Google menutup aksesnya bertahun-tahun lalu, bahkan untuk pemilik akun. Yang bisa diambil dari akunmu: playlist, Video yang disukai, dan channel langganan. Untuk riwayat, pakai tab <b>Riwayat (Takeout)</b> di atas, itu cara resmi dari Google.</p>"+
    "<p id='oauthStatus' style='margin-top:10px;line-height:1.65'>"+(connected?"✅ Akun YouTube terhubung.":"")+"</p>"+
    "<div class='row' style='display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'>"+
    (connected
-     ?"<button class='btn' id='oauthList'>Lihat playlist saya</button><button class='btn danger' id='oauthDisc'>Putuskan akun</button>"
+     ?"<button class='btn' id='oauthList'>Lihat playlist saya</button><button class='btn ghost' style='color:var(--txt)' id='oauthSubs'>Channel langganan saya</button><button class='btn danger' id='oauthDisc'>Putuskan akun</button>"
      :"<button class='btn' id='oauthConnect'>🔐 Hubungkan akun YouTube</button>")+
    "<button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Tutup</button></div>"+
    "<div id='oauthPlaylists' style='margin-top:14px'></div>";
@@ -2131,6 +2136,8 @@ function renderImportAccount(){
   };
   const listBtn=$("oauthList");
   if(listBtn)listBtn.onclick=()=>listMyPlaylists();
+  const subsBtn=$("oauthSubs");
+  if(subsBtn)subsBtn.onclick=()=>listMySubscriptions();
   const conn=$("oauthConnect");
   if(conn)conn.onclick=async()=>{
     const cid=saveClient();const st=$("oauthStatus");
@@ -2174,7 +2181,7 @@ async function listMyPlaylists(){
       count:it.contentDetails?it.contentDetails.itemCount:null,
       thumb:it.snippet&&it.snippet.thumbnails&&it.snippet.thumbnails.medium?it.snippet.thumbnails.medium.url:""
     })));
-    w.innerHTML="<h4 style='margin:4px 0 10px'>Playlist di akunmu ("+rows.length+")</h4><div class='list' id='myPlList'></div>";
+    w.innerHTML="<h4 style='margin:4px 0 10px'>Playlist saya &amp; Video yang disukai ("+rows.length+")</h4><div class='list' id='myPlList'></div><div id='mySubsWrap' style='margin-top:16px'></div>";
     const list=$("myPlList");
     rows.forEach(p=>{
       const b=document.createElement("button");b.className="rowtrack";
@@ -2185,6 +2192,214 @@ async function listMyPlaylists(){
       list.appendChild(b);
     });
   }catch(e){w.innerHTML="<p style='line-height:1.65'>❌ "+esc(e.message)+"</p>";}
+}
+/* --- Riwayat lokal, langganan channel, impor Takeout ---
+   Fakta API: riwayat tontonan & Watch Later tidak tersedia di YouTube Data API v3.
+   Jalur resmi riwayat = ekspor Google Takeout yang diunggah pengguna sendiri. */
+function fmtPlayedAt(ts){
+  if(!ts)return "sebelumnya";
+  const d=Date.now()-ts;
+  if(d<60000)return "baru saja";
+  if(d<3600000)return Math.floor(d/60000)+" menit lalu";
+  if(d<86400000)return Math.floor(d/3600000)+" jam lalu";
+  if(d<172800000)return "kemarin";
+  try{return new Date(ts).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})+
+    " · "+new Date(ts).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});}
+  catch(e){return new Date(ts).toLocaleString();}
+}
+function renderHistorySection(w){
+  const h=document.createElement("h2");h.className="sec";h.textContent="🕘 Riwayat dengar di ChainlyMusic ("+DB.recent.length+")";w.appendChild(h);
+  const note=document.createElement("div");note.className="studiocard";note.style.marginTop="0";
+  note.innerHTML="<p style='line-height:1.65;color:var(--mut)'>Ini riwayat lagu yang kamu putar <b>di ChainlyMusic</b>, tersimpan di browser ini per akun ChainlySSO. "+
+   "<b>Riwayat tontonan YouTube tidak bisa diambil lewat API resmi</b> — Google menutup aksesnya bertahun-tahun lalu, bahkan untuk pemilik akun, sama seperti Tonton Nanti. "+
+   "Yang bisa diambil dari akun YouTube: playlist, Video yang disukai, dan channel langganan. Untuk riwayat tontonan, cara resminya lewat <b>Google Takeout</b>: unduh ekspor riwayatmu, lalu unggah filenya di sini — file hanya dibaca di browsermu, tidak dikirim ke server mana pun. "+
+   "Jalan pintas lain: buat playlist di YouTube dari riwayatmu, lalu impor tautannya.</p>"+
+   "<div class='row' style='display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'>"+
+   "<button class='btn' id='histTakeoutBtn'>🕘 Impor riwayat dari Takeout</button>"+
+   "<button class='btn ghost' style='color:var(--txt)' id='histAccountBtn'>🔐 Playlist &amp; langganan akun saya</button>"+
+   (DB.recent.length?"<button class='btn danger' id='histClearBtn'>Hapus riwayat lokal</button>":"")+"</div>";
+  w.appendChild(note);
+  note.querySelector("#histTakeoutBtn").onclick=()=>openImportModal("takeout");
+  note.querySelector("#histAccountBtn").onclick=()=>openImportModal("account");
+  const clr=note.querySelector("#histClearBtn");
+  if(clr)clr.onclick=()=>{
+    if(!confirm("Hapus semua riwayat dengar lokal di ChainlyMusic? Playlist dan favorit tidak ikut terhapus."))return;
+    DB.recent=[];saveDB();renderLibrary();renderRecent();toast("Riwayat lokal dihapus.");
+  };
+  if(!DB.recent.length){
+    const e=document.createElement("div");e.className="empty";
+    e.textContent="Belum ada riwayat. Putar lagu apa pun, nanti muncul di sini lengkap dengan waktunya.";
+    w.appendChild(e);return;
+  }
+  const list=document.createElement("div");list.className="list";
+  DB.recent.slice(0,30).forEach(tr=>{
+    const row=trackRow(tr,DB.recent,"<button class='iconbtn' data-add aria-label='Tambah ke playlist' title='Tambah ke playlist'>≡</button>");
+    const meta=row.querySelector(".meta");
+    if(meta)meta.insertAdjacentHTML("beforeend","<div class='a'>🕘 "+esc(fmtPlayedAt(tr.playedAt))+"</div>");
+    row.querySelector("[data-add]").onclick=()=>addToPlaylistModal(tr);
+    list.appendChild(row);
+  });
+  w.appendChild(list);
+  if(DB.recent.length>30){
+    const m=document.createElement("p");m.style.cssText="color:var(--mut);font-size:13px;margin-top:8px";
+    m.textContent="Menampilkan 30 terakhir dari "+DB.recent.length+" riwayat tersimpan.";
+    w.appendChild(m);
+  }
+}
+/* --- Channel langganan saya (OAuth) --- */
+async function listMySubscriptions(){
+  const w=$("oauthPlaylists");if(!w)return;
+  w.innerHTML="<p style='color:var(--mut)'>Mengambil channel langganan dari akunmu…</p>";
+  try{
+    const items=[];let pageToken="";
+    do{
+      const params={part:"snippet,contentDetails",mine:"true",maxResults:"50",order:"alphabetical"};
+      if(pageToken)params.pageToken=pageToken;
+      const j=await ytData("subscriptions",params,"Impor akun: channel langganan saya",true);
+      (j.items||[]).forEach(it=>items.push(it));
+      pageToken=j.nextPageToken||"";
+    }while(pageToken&&items.length<200);
+    const chans=items.map(it=>{
+      const sn=it.snippet||{};
+      return {channelId:sn.resourceId&&sn.resourceId.channelId,title:sn.title||"Channel",
+        thumb:sn.thumbnails&&sn.thumbnails.medium?sn.thumbnails.medium.url:"",
+        videos:it.contentDetails?it.contentDetails.totalItemCount:null};
+    }).filter(c=>c.channelId);
+    w.innerHTML="<h4 style='margin:4px 0 6px'>Channel langganan saya ("+chans.length+")</h4>"+
+     "<p style='color:var(--mut);font-size:13px;line-height:1.6'>Klik channel untuk mengimpor video terbarunya jadi playlist <b>Terbaru dari [channel]</b>.</p>"+
+     "<label style='display:flex;gap:10px;align-items:center;margin:10px 0'>Ambil terbaru sebanyak "+
+     "<select id='subLimit' style='width:auto'><option value='25'>25 video</option><option value='50' selected>50 video</option><option value='100'>100 video</option></select></label>"+
+     "<div class='list' id='mySubList'></div>"+
+     "<div class='row' style='margin-top:12px'><button class='btn ghost' style='color:var(--txt)' id='subsBack'>← Playlist saya</button></div>";
+    const list=$("mySubList");
+    if(!chans.length)list.innerHTML="<div class='empty'>Akun ini belum berlangganan channel apa pun.</div>";
+    chans.forEach(c=>{
+      const b=document.createElement("button");b.className="rowtrack";
+      b.innerHTML=(c.thumb?"<img loading='lazy' src='"+esc(c.thumb)+"' alt='' style='border-radius:50%;width:48px;height:48px;object-fit:cover'>":"<span style='font-size:26px;width:48px;text-align:center;flex:none'>📺</span>")+
+       "<span class='meta'><span class='t'>"+esc(c.title)+"</span><br><span class='a'>"+(c.videos!=null?c.videos+" video":"Channel langganan")+"</span></span>"+
+       "<span class='chipbtn' style='flex:none'>⬇ Terbaru</span>";
+      b.onclick=()=>importChannelUploads(c,+$("subLimit").value||50);
+      list.appendChild(b);
+    });
+    $("subsBack").onclick=()=>listMyPlaylists();
+  }catch(e){w.innerHTML="<p style='line-height:1.65'>❌ "+esc(e.message)+"</p>";}
+}
+async function importChannelUploads(chan,limit){
+  const w=$("impBody");
+  w.innerHTML="<p style='line-height:1.65'>Mencari daftar unggahan <b>"+esc(chan.title)+"</b>…</p>";
+  try{
+    const j=await ytData("channels",{part:"contentDetails",id:chan.channelId},"Impor langganan: unggahan channel",true);
+    const it=(j.items||[])[0];
+    const uploads=it&&it.contentDetails&&it.contentDetails.relatedPlaylists&&it.contentDetails.relatedPlaylists.uploads;
+    if(!uploads)throw new Error("Channel ini tidak punya daftar unggahan publik yang bisa diimpor.");
+    runImportFetch({id:uploads,title:"Terbaru dari "+chan.title,channel:chan.title,count:limit,limit},true);
+  }catch(e){
+    w.innerHTML="<p style='line-height:1.65'>❌ "+esc(e.message)+"</p>"+
+     "<div class='row' style='display:flex;gap:10px;margin-top:12px'><button class='btn' id='impBack'>← Kembali</button></div>";
+    $("impBack").onclick=()=>openImportModal("account");
+  }
+}
+/* --- Impor riwayat Google Takeout (file pengguna, dibaca lokal) --- */
+function takeoutVideoId(url){
+  const m=String(url||"").match(/[?&]v=([A-Za-z0-9_-]{11})/)||String(url||"").match(/youtu\.be\/([A-Za-z0-9_-]{11})/);
+  return m?m[1]:null;
+}
+function parseTakeout(text,filename){
+  const tracks=[],seen=new Set();let total=0;
+  const push=(id,title,artist,ts)=>{
+    if(!id)return;total++;
+    if(seen.has(id))return;seen.add(id);
+    title=String(title||"").replace(/^(Watched|Menonton)\s+/i,"").trim()||"Video YouTube";
+    tracks.push({id,title,artist:artist||"YouTube",thumb:thumb(id),
+      genre:"Riwayat YouTube",source:"takeout",duration:"",
+      playedAt:ts?Date.parse(ts)||null:null});
+  };
+  const trimmed=text.trim();
+  if(trimmed.startsWith("[")||trimmed.startsWith("{")||/\.json$/i.test(filename||"")){
+    let data;
+    try{data=JSON.parse(text);}catch(e){throw new Error("File JSON tidak bisa dibaca. Pastikan yang diunggah watch-history.json dari Google Takeout.");}
+    const arr=Array.isArray(data)?data:(data&&Array.isArray(data.items)?data.items:[]);
+    if(!arr.length)throw new Error("File JSON ini kosong atau bukan ekspor riwayat Takeout.");
+    arr.forEach(en=>{
+      if(!en||typeof en!=="object")return;
+      const id=takeoutVideoId(en.titleUrl||en.url||"");
+      const artist=en.subtitles&&en.subtitles[0]&&en.subtitles[0].name;
+      push(id,en.title,artist,en.time||en.timestamp);
+    });
+  }else{
+    const doc=new DOMParser().parseFromString(text,"text/html");
+    const links=doc.querySelectorAll("a[href*='watch?v='],a[href*='youtu.be/']");
+    links.forEach(a=>{
+      const id=takeoutVideoId(a.getAttribute("href"));
+      if(!id)return;
+      let artist="",ts=null;
+      const cell=a.closest("div,td,li")||a.parentElement;
+      if(cell){
+        const ch=cell.querySelector("a[href*='/channel/']");
+        if(ch)artist=ch.textContent.trim();
+        const dm=cell.textContent.match(/\d{1,2}\s+\w+\s+\d{4}[^<]*/);
+        if(dm)ts=dm[0];
+      }
+      push(id,a.textContent,artist,ts);
+    });
+    if(!total)throw new Error("Tidak ada tautan video ditemukan. Pastikan yang diunggah watch-history.html dari Google Takeout.");
+  }
+  if(!tracks.length)throw new Error("Tidak ada video yang bisa diimpor dari file ini.");
+  return {tracks,total,dupes:total-tracks.length};
+}
+function renderImportTakeout(){
+  const w=$("impBody");
+  w.innerHTML=
+   "<p style='line-height:1.65;color:var(--mut)'>Riwayat tontonan YouTube <b>tidak tersedia lewat API resmi</b>, jadi cara sahnya lewat ekspor <b>Google Takeout</b> milikmu sendiri. File hanya dibaca di browser ini, tidak diunggah ke server mana pun.</p>"+
+   "<ol style='margin:10px 0 0 20px;line-height:1.85;color:var(--mut);font-size:14px'>"+
+   "<li>Buka <a href='https://takeout.google.com' target='_blank' rel='noopener'>takeout.google.com</a>, login akun YouTube kamu.</li>"+
+   "<li>Klik <b>Batalkan pilihan semua</b>, lalu centang hanya <b>YouTube dan YouTube Music</b>.</li>"+
+   "<li>Klik <b>Semua data YouTube disertakan</b>, sisakan <b>history</b> saja, dan pilih format <b>JSON</b> kalau tersedia.</li>"+
+   "<li>Buat ekspor, unduh, ekstrak zip-nya, lalu unggah file <b>watch-history.json</b> (atau watch-history.html) di bawah ini.</li></ol>"+
+   "<label style='margin-top:14px;display:block'>File watch-history.json / .html</label>"+
+   "<input type='file' id='takeoutFile' accept='.json,.html,.htm,application/json,text/html'>"+
+   "<p id='takeoutStatus' style='margin-top:10px;line-height:1.65'></p>"+
+   "<div id='takeoutPreview'></div>"+
+   "<div class='row' style='display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'>"+
+   "<button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Tutup</button></div>";
+  $("takeoutFile").onchange=async e=>{
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    const st=$("takeoutStatus"),pv=$("takeoutPreview");
+    pv.innerHTML="";
+    if(f.size>80*1024*1024){st.textContent="❌ File terlalu besar ("+Math.round(f.size/1048576)+" MB, maks 80 MB). Ekspor Takeout khusus history saja biasanya jauh lebih kecil.";return;}
+    st.textContent="Membaca "+f.name+" ("+Math.max(1,Math.round(f.size/1024))+" KB) di browser…";
+    try{
+      const text=await f.text();
+      const res=parseTakeout(text,f.name);
+      st.innerHTML="✅ Ketemu <b>"+res.tracks.length+" video unik</b> dari "+res.total+" catatan riwayat"+
+        (res.dupes?" ("+res.dupes+" tontonan berulang digabung)":"")+". Urutan dari yang paling baru ditonton.";
+      pv.innerHTML="<label style='display:flex;gap:10px;align-items:center;margin:12px 0'>Impor sebanyak "+
+       "<select id='takeoutLimit' style='width:auto'><option value='100'>100 terakhir</option>"+
+       "<option value='200' selected>200 terakhir</option><option value='500'>500 terakhir</option></select></label>"+
+       "<div class='list' id='takeoutList' style='max-height:260px;overflow:auto;padding-right:4px'></div>"+
+       "<div class='row' style='display:flex;gap:10px;flex-wrap:wrap;margin-top:14px'>"+
+       "<button class='btn' id='takeoutGo'>⬇ Pratinjau &amp; impor</button></div>";
+      const list=$("takeoutList");
+      res.tracks.slice(0,50).forEach(tr=>{
+        const row=document.createElement("div");row.className="rowtrack";
+        row.innerHTML="<img loading='lazy' src='"+esc(tr.thumb)+"' alt=''>"+
+         "<span class='meta'><span class='t'>"+esc(tr.title)+"</span><br><span class='a'>"+esc(tr.artist)+
+         (tr.playedAt?" · 🕘 "+esc(fmtPlayedAt(tr.playedAt)):"")+"</span></span>";
+        list.appendChild(row);
+      });
+      if(res.tracks.length>50){
+        const m=document.createElement("p");m.style.cssText="color:var(--mut);font-size:13px;margin-top:8px";
+        m.textContent="Pratinjau menampilkan 50 pertama dari "+res.tracks.length+" video.";
+        pv.appendChild(m);
+      }
+      $("takeoutGo").onclick=()=>{
+        const limit=+$("takeoutLimit").value||200;
+        impState={meta:{id:"takeout",title:"Riwayat YouTube (Takeout)",channel:"Google Takeout",count:res.tracks.length},
+          tracks:res.tracks.slice(0,limit),skipped:0,dupes:res.dupes};
+        renderImportPreview();
+      };
+    }catch(err){st.textContent="❌ "+err.message;}
+  };
 }
 /* --- Ekspor playlist --- */
 function playlistLinks(p){return p.tracks.map(tr=>"https://www.youtube.com/watch?v="+tr.id);}
@@ -2213,6 +2428,7 @@ async function copyPlaylistLinks(p){
   }
 }
 window.openImportModal=openImportModal;
+try{renderLibrary();}catch(e){}
 const impSideBtn=$("importPlaylistBtn");
 if(impSideBtn)impSideBtn.onclick=()=>openImportModal("link");
 </script>
