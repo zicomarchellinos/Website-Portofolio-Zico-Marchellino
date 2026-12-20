@@ -2594,5 +2594,105 @@ document.addEventListener("click",function(e){
 </script>
 
 <script src="/chainlyid/chainlysso.js" data-app="social-feed" data-app-name="Social Feed" defer></script>
+
+<!-- Menu hide/unhide + UI/UX tidy (2026-12-20) -->
+<style>
+html,body{overflow-x:clip}
+img,video{max-width:100%}
+#menuToggle{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;
+  color:inherit;font-size:1.25rem;cursor:pointer;display:grid;place-items:center;line-height:1}
+#menuToggle:hover{background:rgba(127,127,127,.14)}
+#menuToggle:focus-visible,#menuRestore:focus-visible,.menu button:focus-visible{outline:2px solid #0b6bff;outline-offset:2px}
+#menuRestore{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;
+  width:48px;height:48px;border-radius:50%;border:1px solid #dbdbdb;background:#fff;color:#000;
+  font-size:1.25rem;cursor:pointer;display:none;place-items:center;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+body.dark #menuRestore{background:#111;color:#fff;border-color:#333}
+.menu button{min-height:44px}
+.act{min-height:40px}
+.post-actions{gap:2px}
+.side{transition:transform .28s ease,opacity .28s ease}
+@media(min-width:721px){
+  body[data-menu="rail"] .shell{grid-template-columns:76px minmax(0,1fr) 296px}
+  body[data-menu="rail"] .side{padding:12px 8px}
+  body[data-menu="rail"] .side .me{justify-content:center;padding:8px 0 14px}
+  body[data-menu="rail"] .side .me>span:last-child{display:none}
+  body[data-menu="rail"] .menu button{justify-content:center;padding:12px 4px;position:relative}
+  body[data-menu="rail"] .menu button>span:not(.count){display:none}
+  body[data-menu="rail"] .menu .count{position:absolute;top:2px;right:2px;margin:0}
+  body[data-menu="hidden"] .shell{grid-template-columns:minmax(0,1fr) 296px}
+  body[data-menu="hidden"] .side{display:none}
+  body[data-menu="hidden"] main,body[data-menu="rail"] main{max-width:680px}
+}
+@media(min-width:721px) and (max-width:1020px){
+  body[data-menu="rail"] .shell{grid-template-columns:76px minmax(0,1fr)}
+  body[data-menu="hidden"] .shell{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+  .nav-in{grid-template-columns:auto auto 1fr auto;grid-template-areas:"toggle brand nav nav" "chip chip chip chip"}
+  #menuToggle{grid-area:toggle;width:38px;height:38px}
+  body[data-menu="hidden"] .side,body.nav-autohide .side{transform:translateY(calc(100% + 14px))}
+  body[data-menu="hidden"] #menuRestore,body.nav-autohide #menuRestore{display:grid}
+  .menu button{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){.side{transition:none}}
+</style>
+<script>
+(function(){
+"use strict";
+var KEY="socialfeed_menu_state";
+var state="full";
+try{var s=localStorage.getItem(KEY);if(s==="rail"||s==="hidden"||s==="full")state=s;}catch(e){}
+var btn=document.createElement("button");
+btn.type="button";btn.id="menuToggle";btn.textContent="☰";
+btn.setAttribute("aria-label","Sembunyikan / tampilkan menu");
+var restore=document.createElement("button");
+restore.type="button";restore.id="menuRestore";restore.textContent="☰";
+restore.setAttribute("aria-label","Tampilkan menu");
+function label(){
+  var names={full:"Menu penuh — klik untuk ikon saja",rail:"Menu ikon — klik untuk sembunyikan",hidden:"Menu sembunyi — klik untuk tampilkan"};
+  btn.title=window.innerWidth<=720?(state==="hidden"?"Tampilkan menu":"Sembunyikan menu"):names[state];
+  btn.setAttribute("aria-expanded",String(state!=="hidden"));
+}
+function apply(persist){
+  document.body.dataset.menu=state;
+  if(persist!==false){try{localStorage.setItem(KEY,state);}catch(e){}}
+  label();
+}
+function cycle(){
+  if(window.innerWidth<=720){
+    state=(state==="hidden")?"full":"hidden";
+    document.body.classList.remove("nav-autohide");
+  }else{
+    state=(state==="full")?"rail":(state==="rail")?"hidden":"full";
+  }
+  apply();
+}
+btn.addEventListener("click",cycle);
+restore.addEventListener("click",function(){
+  state="full";document.body.classList.remove("nav-autohide");apply();
+});
+var navIn=document.querySelector("header.nav .nav-in");
+if(navIn)navIn.insertBefore(btn,navIn.firstChild);
+document.body.appendChild(restore);
+apply(false);
+var lastY=window.scrollY||0;
+window.addEventListener("scroll",function(){
+  var y=window.scrollY||0;
+  if(window.innerWidth<=720&&state!=="hidden"){
+    if(y>90&&y-lastY>6)document.body.classList.add("nav-autohide");
+    else if(lastY-y>6||y<40)document.body.classList.remove("nav-autohide");
+  }
+  lastY=y;
+},{passive:true});
+document.addEventListener("keydown",function(e){
+  if(e.key&&e.key.toLowerCase()==="m"&&!e.metaKey&&!e.ctrlKey&&!e.altKey){
+    var t=e.target;
+    if(t&&(/INPUT|TEXTAREA|SELECT/.test(t.tagName)||t.isContentEditable))return;
+    cycle();
+  }
+});
+window.addEventListener("resize",label);
+})();
+</script>
 </body>
 </html>
