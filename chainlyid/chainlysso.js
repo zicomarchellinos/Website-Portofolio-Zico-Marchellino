@@ -8,7 +8,7 @@
    dikenali di mana-mana; perubahan profil & logout menyebar via event "storage". */
 (function () {
   "use strict";
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
   var K_SESS = "chainlysso.session.v1", K_PROF = "chainlysso.profile.v1",
       K_ACCESS = "chainlysso.access.v1", K_LOGOUT = "chainlysso.logout.v1";
   var L_SESS = "chainlyid_session", L_PROF = "chainlyid_profile",
@@ -87,7 +87,7 @@
     emit();
   }
   function login() {
-    var back = location.pathname + location.search;
+    var back = location.pathname + location.search + location.hash;
     location.href = "/chainlyid/?authorize=" + encodeURIComponent(APP) +
       "&redirect=" + encodeURIComponent(back) + "&scope=openid%20profile%20email";
   }
@@ -160,7 +160,7 @@
     var old = document.getElementById("cidWrap"); if (old) old.style.display = "none";
     var u = currentUser();
     var btn = "display:inline-flex;align-items:center;gap:8px;background:#0B4FD6;color:#fff;border:1px solid #0B6BFF;" +
-      "border-radius:999px;padding:6px 14px 6px 6px;font:700 13px system-ui;cursor:pointer;min-height:36px";
+      "border-radius:999px;padding:6px 14px 6px 6px;font:700 13px system-ui;cursor:pointer;min-height:36px;max-width:min(72vw,320px)";
     if (!u) {
       chipEl.innerHTML = '<button type="button" id="csso-login" style="' + btn + 'padding:6px 16px">' +
         '<span style="width:8px;height:8px;border-radius:50%;background:#0B6BFF;display:inline-block"></span>' +
@@ -174,7 +174,7 @@
         'align-items:center;justify-content:center;font-weight:800">' + esc((u.name || "C").trim().charAt(0).toUpperCase()) + "</span>";
     chipEl.innerHTML =
       '<span style="position:relative;display:inline-block"><button type="button" id="csso-chip" aria-haspopup="true" style="' + btn + '">' +
-      ava + '<span data-sso-name>' + esc(u.name) + '</span>' +
+      ava + '<span data-sso-name style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">' + esc(u.name) + '</span>' +
       '<span style="background:#0B6BFF;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px">ChainlySSO</span></button>' +
       '<span id="csso-menu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:#0B4FD6;' +
       'border:1px solid #DCE9E0;border-radius:14px;box-shadow:0 18px 44px rgba(0,60,30,.25);padding:14px;min-width:230px;z-index:10001;text-align:left">' +
