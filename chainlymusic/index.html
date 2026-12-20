@@ -480,7 +480,7 @@ body:not(.playing) #audioArt .eq{display:none}
     <button data-nav="library">♫ <span data-i18n="library">Koleksiku</span></button>
     <button data-nav="podcast">🎙 <span>Podcast &amp; Radio</span></button>
     <button data-nav="studio">⇪ <span>Studio MP3</span></button>
-    <button data-nav="stats">📊 <span>Statistik</span></button>
+    <button data-nav="stats">📈 <span>Dashboard</span></button>
     <div class="grp" data-i18n="myplaylists">Playlist Saya</div>
     <div id="sidePlaylists"></div>
     <button id="newPlaylistBtn">＋ <span data-i18n="newplaylist">Playlist baru</span></button>
@@ -555,18 +555,34 @@ body:not(.playing) #audioArt .eq{display:none}
     </section>
 
     <section class="view" id="view-stats">
-      <h2 class="sec" style="margin-top:4px">Statistik</h2>
+      <h2 class="sec" style="margin-top:4px">📈 Dashboard</h2>
+      <p style="color:var(--mut);line-height:1.6;margin-bottom:14px">Grafik dengarmu di ChainlyMusic, tersimpan lokal per akun ChainlySSO.</p>
       <div id="statCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px"></div>
+      <div class="studiocard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <h3 style="margin:0">📈 Grafik garis waktu dengar</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <div class="tabs" style="margin:0"><button class="chipbtn on" id="dashMetricTime">Waktu dengar</button><button class="chipbtn" id="dashMetricPlays">Lagu diputar</button></div>
+            <div class="tabs" style="margin:0"><button class="chipbtn on" id="dashRange7">7 hari</button><button class="chipbtn" id="dashRange30">30 hari</button></div>
+          </div>
+        </div>
+        <div style="position:relative;margin-top:12px"><canvas id="dashLine" style="width:100%;height:280px;display:block"></canvas>
+        <div id="dashTip" style="position:absolute;pointer-events:none;background:#0b6bff;color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:5px 9px;opacity:0;transform:translate(-50%,-130%);white-space:nowrap;transition:opacity .15s"></div></div>
+        <div id="dashLineEmpty"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
+        <div class="studiocard" style="margin:0"><h3>🍩 Genre favorit</h3><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><canvas id="dashDonut" width="170" height="170" style="width:170px;height:170px;flex:none"></canvas><div id="dashDonutLegend" style="flex:1;min-width:130px"></div></div></div>
+        <div class="studiocard" style="margin:0"><h3>🎛 Limit API YouTube</h3><div style="text-align:center"><canvas id="dashGauge" width="240" height="150" style="width:240px;max-width:100%;height:auto"></canvas></div><div id="dashQuotaLineWrap"><canvas id="dashQuotaLine" style="width:100%;height:110px;display:block"></canvas></div></div>
+        <div class="studiocard" style="margin:0"><h3>🕐 Jam dengar</h3><div id="dashHeatHours"></div><h4 style="margin:16px 0 8px">Hari dalam seminggu</h4><div id="dashHeatDays"></div></div>
+        <div class="studiocard" style="margin:0"><h3>🎤 Artis teratas</h3><div id="statArtists"></div></div>
+      </div>
+      <div class="studiocard"><h3>🏆 Lagu teratas</h3><div id="statTracks"></div></div>
       <div class="studiocard"><h3>👥 User online (<span id="onlineCount">1</span>)</h3>
         <p>Siapa saja yang sedang membuka ChainlyMusic dan lagu yang mereka putar. Hanya nama, foto profil ChainlySSO, dan judul lagu yang dibagikan lewat broker publik; matikan kalau tidak mau tampil.</p>
         <label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" id="presenceToggle" checked style="width:20px;height:20px"> Tampilkan status online saya</label>
         <div class="list" id="onlineList" style="margin-top:12px"></div>
       </div>
-      <div class="studiocard"><h3>Lagu teratas</h3><div id="statTracks"></div></div>
-      <div class="studiocard"><h3>Artis teratas</h3><div id="statArtists"></div></div>
-      <div class="studiocard"><h3>Genre teratas</h3><div id="statGenres"></div></div>
-      <div class="studiocard"><h3>Putaran 7 hari terakhir</h3><div id="statDays"></div></div>
-      <div class="studiocard"><h3>Limit API YouTube</h3><div id="quotaBody"></div></div>
+      <div class="studiocard"><h3>Limit API YouTube — detail</h3><div id="quotaBody"></div></div>
       <div class="row" style="display:flex;margin-top:16px"><button class="btn danger" id="statsReset">Reset statistik</button></div>
     </section>
     <footer>
@@ -615,7 +631,7 @@ body:not(.playing) #audioArt .eq{display:none}
   <button data-nav="library"><span class="ic">♫</span><span data-i18n="library">Koleksi</span></button>
   <button data-nav="studio"><span class="ic">⇪</span><span>Studio</span></button>
   <button data-nav="podcast"><span class="ic">🎙</span><span>Podcast</span></button>
-  <button data-nav="stats"><span class="ic">📊</span><span>Statistik</span></button>
+  <button data-nav="stats"><span class="ic">📈</span><span>Dashboard</span></button>
 </nav>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -1761,12 +1777,14 @@ function recordPlay(track){
   st.artists[track.artist]=(st.artists[track.artist]||0)+1;
   const g=track.genre||"YouTube";st.genres[g]=(st.genres[g]||0)+1;
   st.days[dayKey()]=(st.days[dayKey()]||0)+1;
+  st.hours=st.hours||{};const _h=new Date().getHours();st.hours[_h]=(st.hours[_h]||0)+1;
+  st.weekdays=st.weekdays||{};const _wd=new Date().getDay();st.weekdays[_wd]=(st.weekdays[_wd]||0)+1;
   saveStats(st);if($("view-stats").classList.contains("on"))renderStats();
 }
 function recordSearch(){const st=loadStats();st.searches++;saveStats(st);}
 setInterval(()=>{
   if($("playBtn").textContent==="⏸"||!localAudio.paused){
-    const st=loadStats();st.seconds+=5;saveStats(st);
+    const st=loadStats();st.seconds+=5;st.daySeconds=st.daySeconds||{};st.daySeconds[dayKey()]=(st.daySeconds[dayKey()]||0)+5;saveStats(st);
     if($("view-stats").classList.contains("on"))renderStats(true);
   }
 },5000);
@@ -1803,6 +1821,7 @@ function loadQuota(){
 function saveQuota(q){try{localStorage.setItem("chainlymusic.quota",JSON.stringify(q))}catch(e){}}
 function recordQuota(units,label){
   const q=loadQuota();q.used+=units;
+  q.history=q.history||{};q.history[q.date]=q.used;
   q.calls.unshift({at:new Date().toLocaleTimeString("id-ID"),units,label});
   q.calls=q.calls.slice(0,30);saveQuota(q);
   const pct=q.used/q.limit*100;
@@ -2798,6 +2817,211 @@ async function radioSearch(){
   }
 }
 window.renderPodcast=renderPodcast;
+</script>
+<script>
+/* ---------- Dashboard grafik (grafik garis hero) ---------- */
+let dashRange=7,dashMetric="time";
+const DASH_COLORS=["#0b6bff","#3d8bff","#7db8ff","#0a2a6b","#38e1c6","#f5a524","#e5488d","#9b6bff"];
+function dashSeries(st){
+  const out=[];
+  for(let i=dashRange-1;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const k=dayKey(d);
+    const v=dashMetric==="time"?Math.round(((st.daySeconds||{})[k]||0)/60):((st.days||{})[k]||0);
+    out.push({d,v,label:d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})});
+  }
+  return out;
+}
+function setupCanvas(cv,hCss){
+  const dpr=window.devicePixelRatio||1;
+  const w=cv.clientWidth||cv.parentElement.clientWidth||320;
+  const h=hCss||cv.clientHeight||200;
+  cv.width=w*dpr;cv.height=h*dpr;
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx,w,h};
+}
+function drawLineChart(cv,series,unit){
+  const {ctx,w,h}=setupCanvas(cv,cv.id==="dashLine"?280:110);
+  const padL=42,padR=14,padT=16,padB=30;
+  const iw=w-padL-padR,ih=h-padT-padB;
+  const max=Math.max(1,...series.map(x=>x.v));
+  const yMax=max<=5?5:Math.ceil(max*1.2);
+  ctx.clearRect(0,0,w,h);
+  ctx.font="11px system-ui,sans-serif";
+  for(let g=0;g<=4;g++){
+    const y=padT+ih-(ih*g/4),val=Math.round(yMax*g/4);
+    ctx.strokeStyle="rgba(255,255,255,.08)";ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+    ctx.fillStyle="#b3b3b3";ctx.textAlign="right";ctx.fillText(val,padL-7,y+4);
+  }
+  const pts=series.map((x,i)=>({x:padL+(series.length===1?iw/2:iw*i/(series.length-1)),
+    y:padT+ih-(x.v/yMax)*ih,v:x.v,label:x.label}));
+  const step=Math.ceil(series.length/(w<480?5:8));
+  ctx.fillStyle="#b3b3b3";ctx.textAlign="center";
+  pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)ctx.fillText(p.label,p.x,h-9);});
+  const path=()=>{
+    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=0;i<pts.length-1;i++){
+      const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+      ctx.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,
+        p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y);
+    }
+  };
+  const grad=ctx.createLinearGradient(0,padT,0,padT+ih);
+  grad.addColorStop(0,"rgba(11,107,255,.45)");grad.addColorStop(1,"rgba(11,107,255,.02)");
+  path();ctx.lineTo(pts[pts.length-1].x,padT+ih);ctx.lineTo(pts[0].x,padT+ih);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  path();ctx.strokeStyle="#0b6bff";ctx.lineWidth=3;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();
+  pts.forEach(p=>{
+    ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);
+    ctx.fillStyle="#fff";ctx.fill();ctx.strokeStyle="#0b6bff";ctx.lineWidth=2.5;ctx.stroke();
+  });
+  cv._pts=pts;cv._unit=unit;
+  return pts;
+}
+function wireLineTooltip(){
+  const cv=$("dashLine"),tip=$("dashTip");if(!cv||cv._wired)return;cv._wired=true;
+  const show=e=>{
+    if(!cv._pts||!cv._pts.length)return;
+    const r=cv.getBoundingClientRect();
+    const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    let best=cv._pts[0];
+    cv._pts.forEach(p=>{if(Math.abs(p.x-x)<Math.abs(best.x-x))best=p;});
+    tip.textContent=best.label+" · "+best.v+" "+(cv._unit||"");
+    tip.style.left=best.x+"px";tip.style.top=best.y+"px";tip.style.opacity="1";
+  };
+  cv.addEventListener("mousemove",show);
+  cv.addEventListener("touchstart",show,{passive:true});
+  cv.addEventListener("touchmove",show,{passive:true});
+  cv.addEventListener("mouseleave",()=>tip.style.opacity="0");
+}
+function drawDonut(st){
+  const cv=$("dashDonut"),legend=$("dashDonutLegend");if(!cv)return;
+  const rows=Object.entries(st.genres||{}).sort((a,b)=>b[1]-a[1]);
+  const total=rows.reduce((a,r)=>a+r[1],0);
+  const dpr=window.devicePixelRatio||1;
+  cv.width=170*dpr;cv.height=170*dpr;
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,170,170);
+  if(!total){
+    ctx.beginPath();ctx.arc(85,85,62,0,Math.PI*2);ctx.strokeStyle="#2a2a2a";ctx.lineWidth=24;ctx.stroke();
+    ctx.fillStyle="#b3b3b3";ctx.font="700 13px system-ui";ctx.textAlign="center";
+    ctx.fillText("Belum ada data",85,90);
+    legend.innerHTML="<p style='color:var(--mut);line-height:1.6'>Putar lagu untuk mulai melihat genre favoritmu.</p>";
+    return;
+  }
+  let a=-Math.PI/2;
+  rows.slice(0,8).forEach(([k,v],i)=>{
+    const sweep=v/total*Math.PI*2;
+    ctx.beginPath();ctx.arc(85,85,62,a,a+sweep);
+    ctx.strokeStyle=DASH_COLORS[i%DASH_COLORS.length];ctx.lineWidth=24;ctx.stroke();
+    a+=sweep;
+  });
+  ctx.fillStyle="#fff";ctx.font="850 24px system-ui";ctx.textAlign="center";
+  ctx.fillText(total,85,88);
+  ctx.fillStyle="#b3b3b3";ctx.font="11px system-ui";ctx.fillText("putaran",85,106);
+  legend.innerHTML=rows.slice(0,8).map(([k,v],i)=>
+    "<div style='display:flex;align-items:center;gap:8px;padding:4px 0'>"+
+    "<span style='width:12px;height:12px;border-radius:3px;background:"+DASH_COLORS[i%DASH_COLORS.length]+";flex:none'></span>"+
+    "<span style='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+esc(k)+"</span>"+
+    "<b>"+Math.round(v/total*100)+"%</b></div>").join("");
+}
+function drawGauge(){
+  const cv=$("dashGauge");if(!cv)return;
+  const q=loadQuota();const pct=Math.min(1,q.used/q.limit);
+  const dpr=window.devicePixelRatio||1;
+  cv.width=240*dpr;cv.height=150*dpr;
+  const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,240,150);
+  ctx.beginPath();ctx.arc(120,125,95,Math.PI,0);
+  ctx.strokeStyle="#2a2a2a";ctx.lineWidth=20;ctx.lineCap="round";ctx.stroke();
+  if(pct>0){
+    ctx.beginPath();ctx.arc(120,125,95,Math.PI,Math.PI+pct*Math.PI);
+    ctx.strokeStyle=pct>=.95?"#e5484d":pct>=.8?"#f5a524":"#0b6bff";
+    ctx.lineWidth=20;ctx.lineCap="round";ctx.stroke();
+  }
+  ctx.fillStyle="#fff";ctx.font="850 30px system-ui";ctx.textAlign="center";
+  ctx.fillText(Math.round(pct*100)+"%",120,112);
+  ctx.fillStyle="#b3b3b3";ctx.font="12px system-ui";
+  ctx.fillText(q.used.toLocaleString("id-ID")+" / "+q.limit.toLocaleString("id-ID")+" unit hari ini",120,134);
+}
+function heatCells(values,labels){
+  const max=Math.max(1,...values);
+  return "<div style='display:grid;grid-template-columns:repeat("+values.length+",1fr);gap:3px'>"+
+   values.map((v,i)=>"<div title='"+esc(labels[i])+": "+v+" putaran' style='height:34px;border-radius:6px;background:rgba(11,107,255,"+(v?0.15+0.85*v/max:0.06)+");display:grid;place-items:center;font-size:10px;color:"+(v/max>0.55?"#fff":"var(--mut)")+"'>"+(v||"")+"</div>").join("")+"</div>"+
+   "<div style='display:grid;grid-template-columns:repeat("+labels.length+",1fr);gap:3px;margin-top:4px'>"+
+   labels.map(l=>"<div style='text-align:center;font-size:10px;color:var(--mut)'>"+esc(l)+"</div>").join("")+"</div>";
+}
+function animateCount(el,target,fmtFn){
+  const start=performance.now(),dur=700;
+  const step=now=>{
+    const p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=fmtFn(Math.round(target*e));
+    if(p<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function renderDashboard(soft){
+  const st=loadStats();const q=loadQuota();
+  const cards=[
+    {label:"🎧 Waktu dengar",val:st.seconds,fmt:v=>fmtDurSec(v)},
+    {label:"▶ Lagu diputar",val:st.plays,fmt:v=>v.toLocaleString("id-ID")},
+    {label:"❤ Favorit",val:DB.favorites.length,fmt:v=>String(v)},
+    {label:"♫ Playlist",val:DB.playlists.length,fmt:v=>String(v)},
+    {label:"🎛 Kuota API hari ini",val:Math.round(q.used/q.limit*100),fmt:v=>v+"%"}];
+  $("statCards").innerHTML=cards.map((c,i)=>
+    "<div class='studiocard' style='margin:0;text-align:center'><div class='kpi-num' data-kpi='"+i+"' style='font-size:26px;font-weight:850'>"+c.fmt(c.val)+"</div>"+
+    "<div style='color:var(--mut);font-size:13px;margin-top:4px'>"+c.label+"</div></div>").join("");
+  if(!soft)document.querySelectorAll("[data-kpi]").forEach(el=>{
+    const c=cards[+el.dataset.kpi];animateCount(el,c.val,c.fmt);
+  });
+  const series=dashSeries(st);
+  drawLineChart($("dashLine"),series,dashMetric==="time"?"menit":"lagu");
+  wireLineTooltip();
+  const empty=series.every(x=>x.v===0);
+  $("dashLineEmpty").innerHTML=empty?
+    "<p style='color:var(--mut);line-height:1.65;margin-top:10px'>Belum ada data "+(dashMetric==="time"?"waktu dengar":"putaran")+" pada rentang ini. "+
+    "<button class='btn small' id='dashPlayCta'>▶ Putar lagu untuk mulai</button></p>":"";
+  const cta=$("dashPlayCta");
+  if(cta)cta.onclick=()=>{showView("home");if(CATALOG.length)playTrack(CATALOG[0],CATALOG);};
+  drawDonut(st);
+  drawGauge();
+  const qHist=q.history||{};const qSeries=[];
+  for(let i=dashRange-1;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    qSeries.push({d,v:qHist[quotaPTDateOffset(i)]||(i===0?q.used:0),
+      label:d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})});
+  }
+  drawLineChart($("dashQuotaLine"),qSeries,"unit");
+  const hours=Array.from({length:24},(_,h)=>(st.hours||{})[h]||0);
+  $("dashHeatHours").innerHTML=heatCells(hours,hours.map((_,h)=>h%3===0?String(h).padStart(2,"0"):""));
+  const dayNames=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+  const wds=dayNames.map((_,i)=>(st.weekdays||{})[i]||0);
+  $("dashHeatDays").innerHTML=heatCells(wds,dayNames);
+  $("statArtists").innerHTML=barRows(st.artists);
+  $("statTracks").innerHTML=barRows(st.tracks);
+  if(!soft)renderQuota();
+}
+function quotaPTDateOffset(daysAgo){
+  try{
+    const d=new Date(Date.now()-daysAgo*86400000);
+    return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+  }catch(e){const d=new Date();d.setDate(d.getDate()-daysAgo);return dayKey(d);}
+}
+function wireDashboard(){
+  const set=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
+  set("dashRange7",()=>{dashRange=7;$("dashRange7").classList.add("on");$("dashRange30").classList.remove("on");renderDashboard();});
+  set("dashRange30",()=>{dashRange=30;$("dashRange30").classList.add("on");$("dashRange7").classList.remove("on");renderDashboard();});
+  set("dashMetricTime",()=>{dashMetric="time";$("dashMetricTime").classList.add("on");$("dashMetricPlays").classList.remove("on");renderDashboard();});
+  set("dashMetricPlays",()=>{dashMetric="plays";$("dashMetricPlays").classList.add("on");$("dashMetricTime").classList.remove("on");renderDashboard();});
+}
+wireDashboard();
+renderStats=function(soft){renderDashboard(soft);};
+let dashResizeT=null;
+window.addEventListener("resize",()=>{
+  if(!$("view-stats").classList.contains("on"))return;
+  clearTimeout(dashResizeT);dashResizeT=setTimeout(()=>renderDashboard(true),200);
+});
+window.renderDashboard=renderDashboard;
 </script>
 </body>
 </html>
