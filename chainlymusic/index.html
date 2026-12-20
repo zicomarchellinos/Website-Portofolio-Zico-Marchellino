@@ -139,11 +139,11 @@ footer{padding-bottom:200px}
 /* Mode Audio + Studio MP3 */
 #audioArt{display:none;position:relative;border-radius:14px;overflow:hidden;background:var(--card)}
 #audioArt img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.eq{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:flex-end;gap:3px;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
-.eq i{flex:1;background:#fff;border-radius:2px;height:20%}
+#audioArt .eq{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:flex-end;gap:3px;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+#audioArt .eq i{flex:1;background:#fff;border-radius:2px;height:20%}
 body.audio-mode #audioArt{display:block}
-body.audio-mode.playing .eq i{animation:eqb .7s ease-in-out infinite alternate}
-body.audio-mode.playing .eq i:nth-child(2n){animation-duration:.5s}body.audio-mode.playing .eq i:nth-child(3n){animation-duration:.9s}
+body.audio-mode.playing #audioArt .eq i{animation:eqb .7s ease-in-out infinite alternate}
+body.audio-mode.playing #audioArt .eq i:nth-child(2n){animation-duration:.5s}body.audio-mode.playing #audioArt .eq i:nth-child(3n){animation-duration:.9s}
 @keyframes eqb{from{height:15%}to{height:95%}}
 body.audio-mode #ytWrap{width:168px;margin:10px auto 0}
 .dockbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -156,6 +156,71 @@ select,input[type=file]{background:var(--bg2);color:var(--txt);border:1px solid 
 @media(max-width:1100px){body.audio-mode #audioArt{display:none}body.audio-mode #ytWrap{width:128px}}
 @media(max-width:760px){body.audio-mode #ytWrap{width:96px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Audit 2026-12-20: dock/header mobile fixes */
+.toast{border-radius:18px;width:max-content}
+.card .acts{flex-wrap:wrap}
+@media(max-width:1100px){
+.dockbtns{grid-column:1/-1;margin-top:0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+.dockbtns .chipbtn{white-space:nowrap;flex:none}
+}
+@media(max-width:760px){
+header{gap:6px;padding:10px}
+header .sp{display:none}
+.logo{font-size:16px;gap:6px;flex:none}
+.logo .mark{width:28px;height:28px}
+header .chipbtn{padding:7px 10px;min-height:36px}
+#chainlysso-chip{flex:1 1 auto;min-width:0;max-width:none}
+#chainlysso-chip button{display:block!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profilebox{flex-wrap:wrap}
+aside.dock{grid-template-columns:96px minmax(0,1fr);row-gap:8px}
+aside.dock>*:nth-child(5){grid-column:1/-1}
+.dockbtns .chipbtn{padding:6px 12px;min-height:36px;font-size:13px}
+}
+
+/* Audit mobile menyeluruh 2026-12-20 (lanjutan) */
+input[type=range]{height:24px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{margin-top:-5px}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--line)}
+#presenceToggle{width:24px!important;height:24px!important;flex:none}
+.ytcard code{word-break:break-all}
+.searchbar .btn{flex:none}
+@media(max-width:1100px){
+aside.dock{background:#0a1226;box-shadow:0 -12px 32px rgba(0,0,0,.55)}
+main{padding-bottom:180px}
+body.audio-mode #audioArt{display:block;width:96px;height:96px;align-self:center}
+body.audio-mode aside.dock{grid-template-columns:96px minmax(0,1fr) auto}
+body.audio-mode #ytWrap{grid-column:1;width:128px}
+aside.dock.expanded{max-height:calc(100dvh - 12px);padding-bottom:28px}
+body.audio-mode aside.dock.expanded #audioArt{width:min(240px,70vw);height:auto;margin:0 auto}
+}
+@media(max-width:760px){
+nav.bottom{background:#080e1e}
+main{padding-bottom:292px}
+footer{padding-bottom:24px}
+.hero{padding:22px 18px}
+.toast{bottom:calc(302px + env(safe-area-inset-bottom))}
+.sheet{padding:20px;max-height:92dvh}
+.rowtrack img{width:64px;height:38px}
+.rowtrack{gap:10px;padding:8px 6px}
+.studiocard{padding:16px}
+.studiocard .row>*{min-width:0}
+#convFile{flex:1 1 100%}
+.plgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+body.audio-mode aside.dock{grid-template-columns:72px minmax(0,1fr);row-gap:8px}
+body.audio-mode #audioArt{display:block;width:72px;height:72px;grid-column:1;grid-row:1}
+body.audio-mode #audioArt .eq{height:26px;padding:5px}
+body.audio-mode aside.dock>*:nth-child(4){grid-column:2;grid-row:1;min-width:0}
+body.audio-mode #ytWrap{grid-column:1;grid-row:2;width:96px;align-self:center}
+body.audio-mode aside.dock>*:nth-child(5){grid-column:2;grid-row:2;align-self:center}
+body.audio-mode .dockbtns{grid-column:1/-1;grid-row:3}
+body.audio-mode aside.dock.expanded{grid-template-columns:minmax(0,1fr)}
+body.audio-mode aside.dock.expanded #audioArt{grid-column:1;grid-row:auto;width:min(220px,64vw);height:auto;margin:0 auto}
+body.audio-mode aside.dock.expanded #ytWrap{grid-column:1;grid-row:auto;width:min(220px,64vw);margin:0 auto}
+body.audio-mode aside.dock.expanded>*:nth-child(4),body.audio-mode aside.dock.expanded>*:nth-child(5){grid-column:1;grid-row:auto}
+aside.dock.expanded{max-height:calc(100dvh - 84px - env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
