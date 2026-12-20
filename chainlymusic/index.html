@@ -353,6 +353,8 @@ input[type=range]::-webkit-slider-thumb{background:#fff}
  main{background:linear-gradient(180deg,#2b2b2b 0,#121212 300px);border-radius:0;padding:16px 14px 248px}
  header{background:rgba(18,18,18,.94)}
  .hsearch{display:none}
+ #csso-login{font-size:0!important;padding:8px 18px!important}
+ #csso-login::after{content:'Masuk';font-size:14px;font-weight:700}
  nav.bottom{background:linear-gradient(180deg,rgba(0,0,0,.55),#000 30%);border-top:0;padding-top:14px}
  nav.bottom button{color:#b3b3b3}
  nav.bottom button.on{color:#fff;background:transparent}
@@ -571,7 +573,7 @@ body:not(.playing) #audioArt .eq{display:none}
         <div id="dashLineEmpty"></div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">
-        <div class="studiocard" style="margin:0"><h3>🍩 Genre favorit</h3><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><canvas id="dashDonut" width="170" height="170" style="width:170px;height:170px;flex:none"></canvas><div id="dashDonutLegend" style="flex:1;min-width:130px"></div></div></div>
+        <div class="studiocard" style="margin:0"><h3>🍩 Genre favorit</h3><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><canvas id="dashDonut" width="170" height="170" style="width:170px;height:170px;flex:none"></canvas><div id="dashDonutLegend" style="flex:1;min-width:min(185px,100%)"></div></div></div>
         <div class="studiocard" style="margin:0"><h3>🎛 Limit API YouTube</h3><div style="text-align:center"><canvas id="dashGauge" width="240" height="150" style="width:240px;max-width:100%;height:auto"></canvas></div><div id="dashQuotaLineWrap"><canvas id="dashQuotaLine" style="width:100%;height:110px;display:block"></canvas></div></div>
         <div class="studiocard" style="margin:0"><h3>🕐 Jam dengar</h3><div id="dashHeatHours"></div><h4 style="margin:16px 0 8px">Hari dalam seminggu</h4><div id="dashHeatDays"></div></div>
         <div class="studiocard" style="margin:0"><h3>🎤 Artis teratas</h3><div id="statArtists"></div></div>
@@ -2842,7 +2844,7 @@ function setupCanvas(cv,hCss){
 }
 function drawLineChart(cv,series,unit){
   const {ctx,w,h}=setupCanvas(cv,cv.id==="dashLine"?280:110);
-  const padL=42,padR=14,padT=16,padB=30;
+  const padL=42,padR=26,padT=16,padB=30;
   const iw=w-padL-padR,ih=h-padT-padB;
   const max=Math.max(1,...series.map(x=>x.v));
   const yMax=max<=5?5:Math.ceil(max*1.2);
@@ -2857,7 +2859,7 @@ function drawLineChart(cv,series,unit){
     y:padT+ih-(x.v/yMax)*ih,v:x.v,label:x.label}));
   const step=Math.ceil(series.length/(w<480?5:8));
   ctx.fillStyle="#b3b3b3";ctx.textAlign="center";
-  pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)ctx.fillText(p.label,p.x,h-9);});
+  pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)ctx.fillText(p.label,Math.min(Math.max(p.x,24),w-24),h-9);});
   const path=()=>{
     ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
     for(let i=0;i<pts.length-1;i++){
@@ -2887,7 +2889,7 @@ function wireLineTooltip(){
     let best=cv._pts[0];
     cv._pts.forEach(p=>{if(Math.abs(p.x-x)<Math.abs(best.x-x))best=p;});
     tip.textContent=best.label+" · "+best.v+" "+(cv._unit||"");
-    tip.style.left=best.x+"px";tip.style.top=best.y+"px";tip.style.opacity="1";
+    const half=tip.offsetWidth/2;tip.style.left=Math.min(Math.max(best.x,half+2),Math.max(half+2,r.width-half-2))+"px";tip.style.top=best.y+"px";tip.style.opacity="1";
   };
   cv.addEventListener("mousemove",show);
   cv.addEventListener("touchstart",show,{passive:true});
