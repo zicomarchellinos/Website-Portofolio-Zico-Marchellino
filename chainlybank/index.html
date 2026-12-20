@@ -635,6 +635,11 @@ id:{
  qrisBadCrc:"Kode QR rusak / CRC tidak cocok. Minta merchant menampilkan QR lagi, lalu pindai ulang.",
  qrisInvalidTitle:"QR Tidak Valid",scanAgain:"Pindai Lagi",source:"Sumber",city:"Kota",
  qrisDemoFooter:"Demo — tidak ada dana nyata yang berpindah.",
+ qrisIn:"QRIS Masuk",qrisOut:"QRIS Keluar",qrisDestAcct:"Rekening tujuan",
+ qrisFundsArrived:"Berhasil — dana masuk ke tujuan",qrisToMerchant:"Dana diteruskan ke merchant",
+ qrisOwnNote:"Ini QR rekening kamu sendiri: dana keluar lalu masuk kembali, saldo tidak berubah (biaya Rp0).",
+ qrisPendingNote:"Rekening tujuan belum terdaftar di demo ini — kredit dicatat sebagai pending dan masuk saat rekening itu dibuka di browser ini.",
+ qrisSettlement:"Status dana",qrisCreditedTo:"Dikreditkan ke rekening",
  scanStarting:"Menyiapkan kamera… izinkan akses kamera bila diminta browser.",
  scanAim:"Arahkan kamera ke kode QRIS di dalam bingkai…",scanDecoding:"Membaca kode QR…",
  torch:"Senter",cancelScan:"Batal",retryCamera:"Coba Kamera Lagi",
@@ -774,6 +779,11 @@ en:{
  qrisBadCrc:"Damaged QR code / CRC mismatch. Ask the merchant to show the QR again, then rescan.",
  qrisInvalidTitle:"Invalid QR",scanAgain:"Scan Again",source:"Source",city:"City",
  qrisDemoFooter:"Demo — no real funds move.",
+ qrisIn:"QRIS In",qrisOut:"QRIS Out",qrisDestAcct:"Destination account",
+ qrisFundsArrived:"Success — funds received at destination",qrisToMerchant:"Funds forwarded to merchant",
+ qrisOwnNote:"This is your own account QR: funds go out and come back in, balance unchanged (Rp0 fee).",
+ qrisPendingNote:"Destination account is not registered in this demo yet — the credit is recorded as pending and lands when that account is opened in this browser.",
+ qrisSettlement:"Funds status",qrisCreditedTo:"Credited to account",
  scanStarting:"Preparing camera… allow camera access if your browser asks.",
  scanAim:"Point the camera at the QRIS code inside the frame…",scanDecoding:"Reading QR code…",
  torch:"Torch",cancelScan:"Cancel",retryCamera:"Try Camera Again",
@@ -870,11 +880,16 @@ var CB_FRIENDS=[
  {number:"6016789015",name:"Sari Wulandari",branchCode:"601",accountType:"reguler",balance:6100000,color:"#0B7A8F"}
 ];
 function initialsOf(name){return String(name||"C").trim().split(/\s+/).slice(0,2).map(function(w){return w[0]}).join("").toUpperCase()}
+var CB_MERCHANTS=[
+ {number:"1019000015",name:"Warung Kopi Chainly",branchCode:"101",accountType:"giro",balance:1500000,color:"#0B7A8F"},
+ {number:"2019000021",name:"Toko Sari",branchCode:"201",accountType:"giro",balance:2250000,color:"#005BAC"},
+ {number:"3019000037",name:"Kedai Arunika",branchCode:"301",accountType:"giro",balance:950000,color:"#14337A"}
+];
 function cbDirectory(){
   var dir=lsGet("chainlybank_directory",null);
   if(!dir||typeof dir!=="object")dir={};
   var changed=false;
-  CB_FRIENDS.forEach(function(f){
+  CB_FRIENDS.concat(CB_MERCHANTS).forEach(function(f){
     if(!dir[f.number]){
       dir[f.number]={name:f.name,branch:branchByCode(f.branchCode).name,branchCode:f.branchCode,
         accountType:f.accountType,avatarInitials:initialsOf(f.name),balance:f.balance,color:f.color,seed:true};
@@ -900,28 +915,55 @@ function registerOwnAccount(){
 }
 function cbInbox(){var v=lsGet("chainlybank_inbox",{});return v&&typeof v==="object"?v:{}}
 function cbNotifications(){var v=lsGet("chainlybank_notifications",{});return v&&typeof v==="object"?v:{}}
-function creditChainlyAccount(destNumber,amount,senderName,senderAcct,note,ref,fx){
+function creditChainlyAccount(destNumber,amount,senderName,senderAcct,note,ref,fx,opts){
   var dir=cbDirectory(),entry=dir[destNumber];
   if(!entry)return null;
   entry.balance=(entry.balance||0)+amount;
   dir[destNumber]=entry;lsSet("chainlybank_directory",dir);
-  var tx={id:ref+"-IN",ref:ref,at:new Date().toISOString(),icon:"💸",
-    title:"Transfer masuk dari "+senderName,type:"in",kind:"transfer",
+  opts=opts||{};
+  var tx={id:ref+"-IN",ref:ref,at:new Date().toISOString(),icon:opts.icon||"💸",
+    title:opts.title||("Transfer masuk dari "+senderName),type:"in",kind:opts.kind||"transfer",
     amount:amount,nominal:amount,fee:0,balance:entry.balance,status:"success",
     senderName:senderName,senderBank:"ChainlyBank",senderAcct:senderAcct,
     recipientName:entry.name,recipientBank:"ChainlyBank",recipientAcct:destNumber,
-    channel:"ChainlyBank Mobile",branch:"ChainlyBank "+entry.branch+" ("+entry.branchCode+")",
+    channel:opts.channel||"ChainlyBank Mobile",branch:"ChainlyBank "+entry.branch+" ("+entry.branchCode+")",
     note:note||"Transfer sesama ChainlyBank",fx:fx||null};
   var inbox=cbInbox();inbox[destNumber]=inbox[destNumber]||[];
   inbox[destNumber].unshift(tx);lsSet("chainlybank_inbox",inbox);
   var notifs=cbNotifications();notifs[destNumber]=notifs[destNumber]||[];
-  notifs[destNumber].unshift({id:ref+"-N",at:tx.at,read:false,icon:"💸",
-    title:"Transfer masuk "+rp(amount),body:"Dari "+senderName+" • ChainlyBank ••••"+String(senderAcct).slice(-4),txId:tx.id});
+  notifs[destNumber].unshift({id:ref+"-N",at:tx.at,read:false,icon:opts.icon||"💸",
+    title:(opts.notifTitle||"Transfer masuk ")+rp(amount),body:"Dari "+senderName+" • ChainlyBank ••••"+String(senderAcct).slice(-4),txId:tx.id});
   lsSet("chainlybank_notifications",notifs);
   return {entry:entry,tx:tx};
 }
+function cbPendingCredits(){var v=lsGet("chainlybank_pending_credits",{});return v&&typeof v==="object"?v:{}}
+function addPendingCredit(destNumber,tx){
+  var pend=cbPendingCredits();pend[destNumber]=pend[destNumber]||[];
+  pend[destNumber].unshift(tx);lsSet("chainlybank_pending_credits",pend);
+}
+function recordQrisSettlement(rec){
+  var all=lsGet("chainlybank_qris_settlements",[]);
+  if(!Array.isArray(all))all=[];
+  all.unshift(rec);lsSet("chainlybank_qris_settlements",all.slice(0,200));
+}
+/* Kredit QRIS yang tujuannya belum punya rekening di browser ini:
+   begitu rekening itu aktif, dana pending masuk ke saldo + mutasi. */
+function claimPendingCredits(){
+  if(!S.account)return;
+  var pend=cbPendingCredits(),list=pend[S.account.number]||[];
+  if(!list.length)return;
+  var known={};(S.txs||[]).forEach(function(x){known[x.id]=1});
+  var fresh=list.filter(function(x){return !known[x.id]});
+  if(!fresh.length){delete pend[S.account.number];lsSet("chainlybank_pending_credits",pend);return}
+  fresh.slice().reverse().forEach(function(x){
+    S.account.balance+=x.amount;x.balance=S.account.balance;S.txs.unshift(x);
+  });
+  delete pend[S.account.number];lsSet("chainlybank_pending_credits",pend);
+  registerOwnAccount();save();
+}
 function claimInbox(){
   if(!S.account)return;
+  claimPendingCredits();
   var inbox=cbInbox()[S.account.number]||[];
   if(!inbox.length)return;
   var known={};(S.txs||[]).forEach(function(x){known[x.id]=1});
@@ -2063,10 +2105,13 @@ function viewHistory(){
     if(f==="all")return true;
     if(f==="in"||f==="out")return x.type===f;
     if(f==="pulsa")return k==="pulsa"||k==="data";
+    if(f==="qrisin")return k==="qris"&&x.type==="in";
+    if(f==="qrisout")return k==="qris"&&x.type==="out";
     return k===f;
   });
   var chips=[["all",t("allTx")],["in",t("inTx")],["out",t("outTx")],["ewallet","E-Wallet"],
-    ["pulsa",t("pulsaData")],["qris","QRIS"],["crypto",t("cryptoShort")]];
+    ["pulsa",t("pulsaData")],["qris","QRIS"],["qrisin",t("qrisIn")],
+    ["qrisout",t("qrisOut")],["crypto",t("cryptoShort")]];
   return '<div class="pad"><div class="back-row"><button onclick="go(\'home\')">←</button><h2>🧾 '+t("history")+'</h2></div>'+
   '<div class="hist-chips">'+chips.map(function(x){
     return '<button class="btn small '+(f===x[0]?"":"ghost")+'" onclick="S.histFilter=\''+x[0]+'\';save();render()">'+x[1]+'</button>';
@@ -2656,7 +2701,9 @@ function buildQrisPayload(o){
         qrisTlv("52",o.mcc||"5411")+qrisTlv("53","360")+
         (o.amount?qrisTlv("54",String(Math.round(o.amount))):"")+
         qrisTlv("55","01")+qrisTlv("58","ID")+qrisTlv("59",name)+qrisTlv("60",city)+
-        qrisTlv("61",o.postal||"10110")+qrisTlv("62",qrisTlv("01",o.ref||"CHAINLYBANK"));
+        qrisTlv("61",o.postal||"10110")+
+        qrisTlv("62",qrisTlv("01",o.ref||"CHAINLYBANK")+
+          (o.accountNumber?qrisTlv("05","CB:"+o.accountNumber):""));
   p+="6304";return p+crc16ccitt(p);
 }
 function parseQrisPayload(str){
@@ -2673,20 +2720,32 @@ function parseQrisPayload(str){
   if(crc16ccitt(s.slice(0,-4))!==fields["63"].toUpperCase())return {error:"crc"};
   if(fields["00"]!=="01"||fields["53"]!=="360"||fields["58"]!=="ID"||!fields["59"])return {error:"notqris"};
   var amount=fields["54"]?Math.round(parseFloat(fields["54"])):0;
+  function sub(v){var out={},j=0,str=String(v||"");
+    while(j+4<=str.length){var sid=str.slice(j,j+2),slen=parseInt(str.slice(j+2,j+4),10);
+      if(!/^\d{2}$/.test(sid)||isNaN(slen)||j+4+slen>str.length)break;
+      out[sid]=str.slice(j+4,j+4+slen);j+=4+slen}
+    return out}
+  var mai=sub(fields["26"]),add=sub(fields["62"]),destAccount=null;
+  var m05=/^CB:(\d{10})$/.exec(add["05"]||""),m01=/^CB(\d{10})$/.exec(add["01"]||"");
+  if(m05)destAccount=m05[1];
+  else if(m01)destAccount=m01[1];
+  else if(/^\d{10}$/.test(mai["02"]||""))destAccount=mai["02"];
   return {name:fields["59"],city:fields["60"]||"",amount:amount>0?amount:0,
-    dynamic:fields["01"]==="12",mcc:fields["52"]||"",payload:s,fields:fields};
+    dynamic:fields["01"]==="12",mcc:fields["52"]||"",payload:s,fields:fields,
+    merchantId:mai["02"]||null,destinationAccount:destAccount};
 }
 var QRUI={mode:"pay",recvAmount:"",recvDynamic:true,manual:""};
 var QR_PAY=null;
 function myQrisPayload(){
   var amt=QRUI.recvDynamic?Math.floor(+QRUI.recvAmount||0):0;
   return buildQrisPayload({name:S.account.holder,city:branchByCode(S.account.branchCode).city,
-    amount:amt>0?amt:0,merchantId:S.account.number,ref:"CB"+S.account.number});
+    amount:amt>0?amt:0,merchantId:S.account.number,ref:"CB"+S.account.number,
+    accountNumber:S.account.number});
 }
 var QR_MERCHANTS=[
- {name:"WARUNG KOPI CHAINLY",city:"Jakarta",amount:25000,icon:"☕"},
- {name:"TOKO SARI",city:"Bekasi",amount:47500,icon:"🛒"},
- {name:"KEDAI ARUNIKA",city:"Bandung",amount:0,icon:"🍜"}
+ {name:"WARUNG KOPI CHAINLY",city:"Jakarta",amount:25000,icon:"☕",accountNumber:"1019000015"},
+ {name:"TOKO SARI",city:"Bekasi",amount:47500,icon:"🛒",accountNumber:"2019000021"},
+ {name:"KEDAI ARUNIKA",city:"Bandung",amount:0,icon:"🍜",accountNumber:"3019000037"}
 ];
 function viewQris(){
   var seg='<div class="seg" role="tablist"><button class="'+(QRUI.mode==="pay"?"on":"")+'" onclick="qrSetMode(\'pay\')">📷 '+t("qrisPayTab")+'</button>'+
@@ -2741,7 +2800,7 @@ function drawQr(){
 function qrDemoMerchant(i){
   var m=QR_MERCHANTS[i];
   handleQrPayload(buildQrisPayload({name:m.name,city:m.city,amount:m.amount,
-    merchantId:"MERCHANT"+(i+1),ref:"DEMO"+(i+1)}),"demo");
+    merchantId:m.accountNumber,ref:"DEMO"+(i+1),accountNumber:m.accountNumber}),"demo");
 }
 function qrManualSubmit(){
   var v=(document.getElementById("qrManual")||{}).value||QRUI.manual;
@@ -2763,23 +2822,33 @@ function handleQrPayload(text,source){
       '<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+t("back")+'</button></div></div>'}
     return false;
   }
-  QR_PAY={merchant:parsed.name,city:parsed.city,amount:parsed.amount,source:source||"scan",payload:parsed.payload};
+  QR_PAY={merchant:parsed.name,city:parsed.city,amount:parsed.amount,source:source||"scan",
+    payload:parsed.payload,destinationAccount:parsed.destinationAccount||null,
+    merchantId:parsed.merchantId||null};
   qrPayConfirm();
   return true;
 }
 function qrPayConfirm(){
   var p=QR_PAY;if(!p)return;
+  var dest=p.destinationAccount?cbLookup(p.destinationAccount):null;
+  var own=dest&&S.account&&p.destinationAccount===S.account.number;
   var amtField=p.amount
     ? '<div class="send-amt" style="margin:18px 0 2px">'+rp(p.amount)+'</div><p class="muted small" style="text-align:center">'+t("qrisAmountLocked")+'</p>'
     : '<label>'+t("amount")+'</label><input id="qrPayAmt" type="number" inputmode="numeric" min="1" placeholder="25000">';
+  var destLine=dest
+    ? '<br><span class="dest-verified">✓ '+t("qrisDestAcct")+": "+esc(dest.name)+" • ChainlyBank "+esc(dest.branch)+" • "+esc(p.destinationAccount)+'</span>'
+    : (p.destinationAccount
+      ? '<br><span class="dest-verified">✓ '+t("qrisDestAcct")+": "+esc(p.destinationAccount)+'</span>'
+      : "");
   document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+
   '<div class="back-row" style="margin-bottom:6px"><button onclick="closeModal()" aria-label="'+esc(t("back"))+'">←</button><h2>▦ '+t("qrisPay")+'</h2></div>'+
   '<div class="dest-found"><span class="ava" style="background:var(--blue)">▦</span><span><b>'+esc(p.merchant)+'</b>'+
   '<small>QRIS'+(p.city?" • "+esc(p.city):"")+' • '+t("source")+": "+esc(p.source)+'</small><br>'+
-  '<span class="dest-verified">✓ '+t("qrisValid")+'</span></span></div>'+
+  '<span class="dest-verified">✓ '+t("qrisValid")+'</span>'+destLine+'</span></div>'+
   amtField+
   '<table class="review-table" style="margin-top:14px">'+
   svcRow(t("fee"),rp(0))+svcRow(t("balance"),rp(S.account.balance))+'</table>'+
+  (own?'<p class="muted small" style="margin-top:12px">ℹ️ '+t("qrisOwnNote")+'</p>':"")+
   '<div id="qrPayErr"></div>'+
   '<p class="muted small" style="margin-top:12px">⚠️ '+t("qrisDemoFooter")+'</p>'+
   '<div style="height:16px"></div><button class="btn block" id="qrPayGo" onclick="qrPayExecute()">🔐 '+t("payBtn")+' QRIS</button>'+
@@ -2793,12 +2862,49 @@ function qrPayExecute(){
   if(amt>S.account.balance){if(err)err.innerHTML='<div class="err">'+t("insufficient")+" "+t("balance")+": "+rp(S.account.balance)+'</div>';return}
   askPin(function(){processingThen(function(){
     if(amt>S.account.balance){closeModal();toast(t("insufficient"));render();return}
+    var destAcct=p.destinationAccount||null;
+    var dest=destAcct?cbLookup(destAcct):null;
+    var own=!!(dest&&destAcct===S.account.number);
+    /* 1) Debit pembayar (biaya Rp0: debit = kredit tujuan). */
     var tx=pushTx("▦","QRIS — "+p.merchant,-amt,
       {kind:"qris",nominal:amt,fee:0,senderName:S.account.holder,senderBank:"ChainlyBank",senderAcct:S.account.number,
-       recipientName:p.merchant,recipientBank:"QRIS",recipientAcct:"QRIS-"+p.merchant.toUpperCase().replace(/[^A-Z0-9]+/g,"-"),
+       recipientName:dest?dest.name:p.merchant,recipientBank:dest?"ChainlyBank":"QRIS",
+       recipientAcct:destAcct||("QRIS-"+p.merchant.toUpperCase().replace(/[^A-Z0-9]+/g,"-")),
        channel:"QRIS ("+p.source+")",note:t("qrisPay")+" — "+p.merchant+(p.city?", "+p.city:"")});
+    /* 2) Kredit tujuan supaya saldo benar-benar masuk. */
+    var credited=null,settlement="settled_external";
+    if(dest){
+      credited=creditChainlyAccount(destAcct,amt,S.account.holder,S.account.number,
+        "QRIS dari "+S.account.holder,tx.ref,null,
+        {kind:"qris",icon:"▦",title:"QRIS masuk dari "+S.account.holder,
+         channel:"QRIS ("+p.source+")",notifTitle:"QRIS masuk "});
+      settlement="credited";
+      if(own)claimInbox(); /* QR sendiri: saldo kembali, mutasi QRIS Masuk tampil */
+    }else if(destAcct){
+      /* Rekening tujuan belum ada di browser ini: kredit pending,
+         masuk otomatis saat rekening itu dibuka (claimPendingCredits). */
+      addPendingCredit(destAcct,{id:tx.ref+"-IN",ref:tx.ref,at:new Date().toISOString(),icon:"▦",
+        title:"QRIS masuk dari "+S.account.holder,type:"in",kind:"qris",
+        amount:amt,nominal:amt,fee:0,balance:0,status:"success",
+        senderName:S.account.holder,senderBank:"ChainlyBank",senderAcct:S.account.number,
+        recipientName:p.merchant,recipientBank:"ChainlyBank",recipientAcct:destAcct,
+        channel:"QRIS ("+p.source+")",note:"QRIS dari "+S.account.holder});
+      settlement="pending_account";
+    }
+    recordQrisSettlement({ref:tx.ref,at:tx.at,merchant:p.merchant,city:p.city||"",
+      destinationAccount:destAcct,amount:amt,fee:0,status:settlement,
+      payerName:S.account.holder,payerAcct:S.account.number});
+    var statusRow=credited
+      ? svcRow(t("qrisSettlement"),"✅ "+t("qrisFundsArrived"))+
+        svcRow(t("qrisCreditedTo"),esc(credited.entry.name)+"<br><small class=\"muted\">ChainlyBank "+esc(credited.entry.branch)+" • "+esc(destAcct)+"</small>")
+      : settlement==="pending_account"
+        ? svcRow(t("qrisSettlement"),"🕐 "+t("qrisToMerchant"))+
+          '<tr><td colspan="2" style="color:var(--muted)">'+t("qrisPendingNote")+'</td></tr>'
+        : svcRow(t("qrisSettlement"),"✅ "+t("qrisToMerchant")+" "+esc(p.merchant));
     receipt(tx,svcRow(t("merchant"),esc(p.merchant))+svcRow(t("city"),esc(p.city||"-"))+
-      svcRow(t("fee"),rp(0))+'<tr><td colspan="2" style="text-align:center;color:var(--muted)">⚠️ '+t("qrisDemoFooter")+'</td></tr>');
+      (destAcct?svcRow(t("qrisDestAcct"),esc(destAcct)):"")+
+      svcRow(t("fee"),rp(0))+statusRow+
+      '<tr><td colspan="2" style="text-align:center;color:var(--muted)">⚠️ '+t("qrisDemoFooter")+'</td></tr>');
     QR_PAY=null;
   })});
 }
