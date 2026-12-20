@@ -22,7 +22,12 @@ Semua demo di bawah bisa dibuka langsung. Sebagian besar terhubung ke satu akun 
 | Proyek | Deskripsi | Demo | Repo |
 | --- | --- | --- | --- |
 | ChainlySSO | Portal identitas dan single sign-on untuk seluruh ekosistem: 2FA authenticator (TOTP), passkey, kode pemulihan, manajemen sesi, pemeriksaan keamanan | [Demo](https://zmsg.my.id/chainlyid/) | [Repo](https://github.com/zicomarchellinos/chainlyid-sso-platform) |
-| ChainlyBank | Bank digital: KYC 11 langkah, kartu virtual/fisik, transfer antarbank dan sesama ChainlyBank, QRIS dengan pindai kamera, top up e-wallet, pulsa dan paket data, investasi crypto, mode desktop | [Demo](https://zmsg.my.id/chainlybank/) | [Repo](https://github.com/zicomarchellinos/chainlybank-platform) |
+| ChainlyBank | Bank digital: KYC, kartu virtual/fisik, transfer sesama ChainlyBank deteksi nama otomatis, QRIS pindai kamera, dashboard grafik keuangan, tabungan tujuan + autodebet, bayar tagihan, split bill, crypto, mode desktop, bayar VA marketplace, top-up ChainlyPay | [Demo](https://zmsg.my.id/chainlybank/) | [Repo](https://github.com/zicomarchellinos/chainlybank-platform) |
+| ChainlyPay | Dompet digital: isi saldo dari ChainlyBank, transfer sesama Pay deteksi nama, QRIS, pulsa, tagihan, dashboard grafik saldo | [Demo](https://zmsg.my.id/chainlypay/) | [Repo](https://github.com/zicomarchellinos/chainlypay-platform) |
+| ChainlyMarketplace | Marketplace: katalog, keranjang, checkout VA ChainlyBank atau saldo ChainlyPay, lacak pesanan realtime, mode penjual, dashboard penjualan | [Demo](https://zmsg.my.id/chainlymarketplace/) | [Repo](https://github.com/zicomarchellinos/chainlymarketplace-platform) |
+| ChainlyMusic | Pemutar musik gaya Spotify aksen biru dari YouTube API: pencarian, impor playlist akun, lirik karaoke + makna AI, podcast & radio, Studio MP3, dashboard grafik statistik, PWA | [Demo](https://zmsg.my.id/chainlymusic/) | [Repo](https://github.com/zicomarchellinos/chainlymusic-platform) |
+| ChainlyJobs | Portal kerja: 30 lowongan, lamar 4 langkah, tracking lamaran, CV builder PDF, mode perusahaan, dashboard grafik | [Demo](https://zmsg.my.id/chainlyjobs/) | [Repo](https://github.com/zicomarchellinos/chainlyjobs-platform) |
+| ChainlyDocs | Pembuatan surat 8 template, ekstrak PDF, gabung/pisah file, tanda tangan digital, diproses lokal di browser | [Demo](https://zmsg.my.id/chainlydocs/) | [Repo](https://github.com/zicomarchellinos/chainlydocs-platform) |
 | BelajarKu | LMS gaya Moodle: kursus, kuis pilihan ganda, sertifikat otomatis, poin yang bisa ditukar voucher | [Demo](https://zmsg.my.id/belajarku/) | [Repo](https://github.com/zicomarchellinos/belajarku-lms-platform) |
 | LacakAduan | Platform pengaduan publik dengan tiket pelacakan dan panel admin | [Demo](https://zmsg.my.id/lacakaduan/) | [Repo](https://github.com/zicomarchellinos/lacakaduan-public-reporting-platform) |
 | KampusKu | Aplikasi universitas: KRS, jadwal, transkrip, e-learning, presensi, UKT, perpustakaan, beasiswa | [Demo](https://zmsg.my.id/kampusku/) | [Repo](https://github.com/zicomarchellinos/kampusku-university-platform) |
@@ -59,6 +64,11 @@ Satu akun untuk semua demo. Client bersama dimuat dari `https://zmsg.my.id/chain
 ├── chainlyid/          # portal ChainlySSO + client chainlysso.js
 ├── chainlysso/         # alias yang mengalihkan ke portal
 ├── chainlybank/        # demo ChainlyBank
+├── chainlypay/         # demo ChainlyPay
+├── chainlymarketplace/ # demo ChainlyMarketplace
+├── chainlymusic/       # demo ChainlyMusic
+├── chainlyjobs/        # demo ChainlyJobs
+├── chainlydocs/        # demo ChainlyDocs
 ├── belajarku/          # demo BelajarKu
 ├── lacakaduan/         # demo LacakAduan
 ├── kampusku/           # demo KampusKu
@@ -103,4 +113,4 @@ Hak cipta Zico Marchellino Sinaga. Kode di repo ini untuk keperluan portofolio; 
 
 ## English Summary
 
-Personal portfolio of **Zico Marchellino Sinaga**, Full Stack Developer and Junior Developer Intern at KPK RI, Information Systems graduate of Universitas Gunadarma. The site at https://zmsg.my.id is bilingual (ID | EN) and hosts live static demos of the Chainly ecosystem (ChainlySSO single sign-on, ChainlyBank, BelajarKu LMS, LacakAduan, KampusKu, LayananPublik, ChainlyVerify, Chainly SuperApp, Social Feed, Tokoku, SolPump) plus links to each project's full-stack repository. One ChainlySSO account signs you in across all demos in the same browser. All demos are simulations with browser-local data, not real financial services. Run locally with any static server; deployed via GitHub Pages on the custom domain `zmsg.my.id`.
+Personal portfolio of **Zico Marchellino Sinaga**, Full Stack Developer and Junior Developer Intern at KPK RI, Information Systems graduate of Universitas Gunadarma. The site at https://zmsg.my.id is bilingual (ID | EN) and hosts live static demos of the Chainly ecosystem (21 projects: ChainlySSO single sign-on, the connected ChainlyBank + ChainlyPay + ChainlyMarketplace trio, ChainlyMusic, ChainlyJobs, ChainlyDocs, BelajarKu LMS, LacakAduan, KampusKu, LayananPublik, ChainlyVerify, Chainly SuperApp, Social Feed, Tokoku, SolPump) plus links to each project's full-stack repository. One ChainlySSO account signs you in across all demos in the same browser. All demos are simulations with browser-local data, not real financial services. Run locally with any static server; deployed via GitHub Pages on the custom domain `zmsg.my.id`.
