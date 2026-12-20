@@ -293,6 +293,34 @@ footer a{font-weight:600;text-decoration:none}
   .nav-links a{padding:7px 8px}
   footer{padding-bottom:120px}
 }
+.vbadge{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;
+  background:#0b6bff;color:#fff;vertical-align:-3px;margin-left:5px;flex:none}
+.vbadge svg{width:11px;height:11px}
+.verify-panel{margin-top:12px;border-top:1px dashed #b9d2f7;padding-top:12px}
+.verify-panel h3{margin:0 0 6px;font-size:.98rem;display:flex;align-items:center;gap:6px}
+.verify-list{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.verify-list li{display:flex;gap:8px;align-items:flex-start}
+.verify-list .ok{color:#0b6bff;font-weight:800}
+.verify-list .no{color:#8a97b5;font-weight:800}
+.composer-video{margin-top:12px;border:1px solid #c9deff;background:#f4f8ff;border-radius:16px;padding:12px}
+.composer-video video{width:100%;max-width:300px;aspect-ratio:9/16;max-height:380px;object-fit:cover;
+  border-radius:14px;background:#0b1f4a;display:block;margin:0 auto}
+.cv-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center}
+.cv-meta{text-align:center;color:#33507e;font-size:.88rem;margin-top:8px}
+.short-wrap{position:relative;margin:14px auto 0;max-width:360px;width:100%;aspect-ratio:9/16;
+  max-height:560px;border-radius:20px;overflow:hidden;background:#0b1f4a}
+.short-wrap video{width:100%;height:100%;object-fit:cover;display:block;background:#0b1f4a}
+.short-ui{position:absolute;left:0;right:0;bottom:0;padding:10px 12px 16px;display:flex;align-items:center;gap:8px;
+  background:linear-gradient(transparent,rgba(6,16,38,.72));color:#fff}
+.short-ui button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;
+  min-width:44px;min-height:44px;padding:8px 12px;font-weight:700}
+.short-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.28)}
+.short-progress i{display:block;height:100%;width:0;background:#0b6bff}
+.short-views{font-size:.85rem;font-weight:700;margin-left:auto}
+.short-badge{position:absolute;top:10px;left:10px;background:rgba(11,31,74,.72);color:#fff;
+  border-radius:999px;padding:4px 11px;font-size:.78rem;font-weight:800;letter-spacing:.03em;z-index:2}
+.record-box{margin-top:12px;border:1px solid #c9deff;background:#0b1f4a;border-radius:16px;padding:12px;text-align:center}
+.record-box video{width:100%;max-width:300px;aspect-ratio:9/16;max-height:380px;object-fit:cover;border-radius:14px;background:#000}
 @media (prefers-reduced-motion:reduce){
   .badge .pulse,.story-view .progress i.run{animation:none}
   .story-view .progress i{width:100%}
@@ -349,9 +377,29 @@ footer a{font-weight:600;text-decoration:none}
           <textarea id="composer-text" maxlength="280" data-i18n-ph="composerPh" placeholder="Apa yang sedang kamu pikirkan?"></textarea>
         </div>
         <div class="guest-note" id="composer-guest" hidden></div>
+        <div class="composer-video" id="composer-video" hidden>
+          <video id="cv-preview" controls playsinline preload="metadata"></video>
+          <p class="cv-meta" id="cv-meta"></p>
+          <div class="cv-actions">
+            <button type="button" class="btn ghost small-btn" id="cv-cover">Ambil sampul dari frame ini</button>
+            <button type="button" class="btn ghost small-btn" id="cv-remove">Hapus video</button>
+          </div>
+        </div>
+        <div class="record-box" id="record-box" hidden>
+          <video id="record-preview" autoplay muted playsinline></video>
+          <p class="cv-meta" id="record-meta" style="color:#dbe7fa"></p>
+          <div class="cv-actions">
+            <button type="button" class="btn small-btn" id="record-start">Mulai rekam</button>
+            <button type="button" class="btn small-btn" id="record-stop" hidden>Berhenti &amp; pakai</button>
+            <button type="button" class="btn ghost small-btn" id="record-cancel">Batal</button>
+          </div>
+        </div>
+        <input type="file" id="video-input" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden>
         <div class="composer-foot">
           <span class="small muted" data-i18n="themeLabel">Tema latar:</span>
           <span id="theme-chips" style="display:flex;gap:7px"></span>
+          <button type="button" class="btn ghost small-btn" id="video-upload-btn">🎬 Video Short</button>
+          <button type="button" class="btn ghost small-btn" id="video-record-btn">⏺ Rekam</button>
           <span class="char-count" id="char-count">0/280</span>
           <button type="button" class="btn" id="composer-post" data-i18n="postBtn">Posting</button>
         </div>
@@ -418,6 +466,15 @@ footer a{font-weight:600;text-decoration:none}
               <a class="btn ghost small-btn" id="sync-portal-link" href="/chainlysso/" target="_blank" rel="noopener">Profil ChainlySSO</a>
               <button type="button" class="btn small-btn" id="sync-login-btn" hidden>Masuk dengan ChainlySSO</button>
               <button type="button" class="btn ghost small-btn" id="sync-import-btn" hidden>Impor profil lokal ke ChainlySSO</button>
+            </div>
+            <div class="verify-panel" id="verify-panel">
+              <h3 id="verify-title">Badge terverifikasi</h3>
+              <p class="sync-meta" id="verify-meta"></p>
+              <ul class="verify-list" id="verify-list"></ul>
+              <div class="sync-actions">
+                <button type="button" class="btn small-btn" id="verify-request-btn">Minta verifikasi</button>
+                <a class="btn ghost small-btn" href="/chainlysso/" target="_blank" rel="noopener" id="verify-portal-link">Atur keamanan di ChainlySSO</a>
+              </div>
             </div>
           </div>
           <div class="profile-actions">
@@ -518,6 +575,26 @@ const I18N = {
     syncNow:"Sinkronkan sekarang",portalProfile:"Profil ChainlySSO",loginSSO:"Masuk dengan ChainlySSO",
     importLocal:"Impor profil lokal ke ChainlySSO",syncedToast:"Profil tersinkron dengan ChainlySSO",
     importedToast:"Profil lokal diimpor ke ChainlySSO",profileSaved:"Profil diperbarui dan tersinkron ke ChainlySSO",
+    verifiedTip:"Akun terverifikasi ChainlySSO",verifyTitle:"Badge terverifikasi",
+    verifyOn:"Badge biru aktif di profil, postingan, dan komentarmu.",
+    verifyOff:"Badge biru muncul otomatis bila salah satu syarat keamanan ChainlySSO terpenuhi:",
+    critLogin:"Masuk dengan ChainlySSO",critTotp:"Verifikasi 2 langkah (TOTP) aktif di ChainlySSO",
+    critPasskey:"Passkey terdaftar di ChainlySSO",verifyRequest:"Minta verifikasi",
+    verifyGranted:"Selamat, badge terverifikasi aktif!",verifyDenied:"Syarat belum terpenuhi. Aktifkan 2FA atau passkey di portal ChainlySSO dulu ya.",
+    verifyPortal:"Atur keamanan di ChainlySSO",sharePost:"Bagikan",shareCopied:"Tautan postingan disalin",
+    deletePost:"Hapus",postDeleted:"Postingan dihapus",viewsLabel:"ditonton",
+    videoShort:"Video Short",videoRecord:"Rekam",videoCover:"Ambil sampul dari frame ini",
+    videoRemove:"Hapus video",videoPosted:"Video Short diterbitkan",
+    videoTooBig:"Video terlalu besar (maks 50 MB). Pilih video yang lebih kecil ya.",
+    videoTooLong:"Video terlalu panjang (maks 3 menit). Potong dulu videonya ya.",
+    videoLongWarn:"Video lebih dari 60 detik. Video Short idealnya di bawah 60 detik, tetap bisa diposting.",
+    videoBadType:"Format video tidak didukung. Pakai MP4, WebM, atau MOV ya.",
+    videoQuota:"Penyimpanan browser penuh, video gagal disimpan. Hapus video lama atau kosongkan ruang ya.",
+    videoMeta:(d,s)=>"Durasi "+d+" detik · "+s+" MB · tersimpan di browser ini (IndexedDB)",
+    coverSaved:"Sampul video disimpan",recordStart:"Mulai rekam",recordStop:"Berhenti & pakai",
+    recordCancel:"Batal",recordHint:"Rekam maks 60 detik. Izinkan kamera dan mikrofon ya.",
+    recordDenied:"Kamera tidak bisa diakses. Izinkan kamera di pengaturan browser, atau unggah video saja.",
+    recordUnsupported:"Browser ini tidak mendukung perekaman. Unggah video saja ya.",
     guestComposer:"Kamu sedang sebagai tamu. Masuk dengan ChainlySSO untuk membuat postingan dengan profilmu.",
     displayName:"Nama tampilan (tersinkron ChainlySSO)",avatarLabel:"Foto profil (tersinkron ChainlySSO)",
     avatarRemove:"Hapus foto profil",bioLabel:"Bio (hanya di Social Feed)"},
@@ -553,6 +630,26 @@ const I18N = {
     syncNow:"Sync now",portalProfile:"ChainlySSO profile",loginSSO:"Sign in with ChainlySSO",
     importLocal:"Import local profile to ChainlySSO",syncedToast:"Profile synced with ChainlySSO",
     importedToast:"Local profile imported to ChainlySSO",profileSaved:"Profile updated and synced to ChainlySSO",
+    verifiedTip:"ChainlySSO verified account",verifyTitle:"Verified badge",
+    verifyOn:"The blue badge is active on your profile, posts, and comments.",
+    verifyOff:"The blue badge appears automatically when one ChainlySSO security requirement is met:",
+    critLogin:"Signed in with ChainlySSO",critTotp:"Two-step verification (TOTP) on in ChainlySSO",
+    critPasskey:"Passkey registered in ChainlySSO",verifyRequest:"Request verification",
+    verifyGranted:"Congrats, your verified badge is active!",verifyDenied:"Requirements not met yet. Turn on 2FA or a passkey in the ChainlySSO portal first.",
+    verifyPortal:"Manage security in ChainlySSO",sharePost:"Share",shareCopied:"Post link copied",
+    deletePost:"Delete",postDeleted:"Post deleted",viewsLabel:"views",
+    videoShort:"Short Video",videoRecord:"Record",videoCover:"Use this frame as cover",
+    videoRemove:"Remove video",videoPosted:"Short video published",
+    videoTooBig:"Video too large (max 50 MB). Pick a smaller video.",
+    videoTooLong:"Video too long (max 3 minutes). Trim it first.",
+    videoLongWarn:"Over 60 seconds. Shorts work best under 60 seconds, but you can still post it.",
+    videoBadType:"Unsupported video format. Use MP4, WebM, or MOV.",
+    videoQuota:"Browser storage is full, the video could not be saved. Delete old videos or free up space.",
+    videoMeta:(d,s)=>d+"s · "+s+" MB · stored in this browser (IndexedDB)",
+    coverSaved:"Video cover saved",recordStart:"Start recording",recordStop:"Stop & use",
+    recordCancel:"Cancel",recordHint:"Record up to 60 seconds. Allow camera and microphone.",
+    recordDenied:"Camera unavailable. Allow the camera in browser settings, or upload a video instead.",
+    recordUnsupported:"This browser cannot record. Upload a video instead.",
     guestComposer:"You are browsing as a guest. Sign in with ChainlySSO to post with your profile.",
     displayName:"Display name (synced with ChainlySSO)",avatarLabel:"Profile photo (synced with ChainlySSO)",
     avatarRemove:"Remove profile photo",bioLabel:"Bio (Social Feed only)"}
@@ -564,11 +661,11 @@ const L = v => (v && typeof v==="object") ? (v[lang] ?? v.id ?? "") : (v ?? "");
 
 /* ---------- Seed data (all fictional) ---------- */
 const USERS = [
-  {id:"nadia", name:"Nadia Prameswari", handle:"@nadia.prameswari", color:"#e0245e",
+  {id:"nadia", verified:true, name:"Nadia Prameswari", handle:"@nadia.prameswari", color:"#e0245e",
    bio:{id:"Fotografer amatir, pemburu senja.",en:"Amateur photographer, sunset hunter."}},
   {id:"bimo", name:"Bimo Aditya", handle:"@bimo.aditya", color:"#0a84ff",
    bio:{id:"Pelari pagi, target maraton tahun depan.",en:"Morning runner, marathon goal next year."}},
-  {id:"salsa", name:"Salsa Maharani", handle:"@salsa.maharani", color:"#7c4dff",
+  {id:"salsa", verified:true, name:"Salsa Maharani", handle:"@salsa.maharani", color:"#7c4dff",
    bio:{id:"Dapur kecil, cita rasa besar.",en:"Small kitchen, big flavors."}},
   {id:"dimas", name:"Dimas Prakoso", handle:"@dimas.prakoso", color:"#14804a",
    bio:{id:"Desainer antarmuka, suka tipografi rapi.",en:"Interface designer, loves tidy typography."}},
@@ -578,13 +675,30 @@ const USERS = [
    bio:{id:"Musisi kamar, kolektor kaset lama.",en:"Bedroom musician, old cassette collector."}},
   {id:"intan", name:"Intan Permata", handle:"@intan.permata", color:"#c2185b",
    bio:{id:"Guru tari akhir pekan.",en:"Weekend dance teacher."}},
-  {id:"yoga", name:"Yoga Saputra", handle:"@yoga.saputra", color:"#5d4037",
+  {id:"yoga", verified:true, name:"Yoga Saputra", handle:"@yoga.saputra", color:"#5d4037",
    bio:{id:"Pendaki santai, fotografer gunung.",en:"Easygoing hiker, mountain photographer."}}
 ];
-const ME = {id:"me", name:{id:"Akun Demo",en:"Demo Account"}, handle:"@akun.demo", color:"#0b4fd6", photo:null, email:null};
+const ME = {id:"me", verified:false, name:{id:"Akun Demo",en:"Demo Account"}, handle:"@akun.demo", color:"#0b4fd6", photo:null, email:null};
 let ssoUser=null, lastSyncAt=null;
 const userById = id => id==="me" ? ME : USERS.find(u=>u.id===id);
 const displayName = u => L(u.name);
+const VBADGE = '<span class="vbadge" role="img" aria-label="verified"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span>';
+function nameHTML(u){
+  const badge = u && u.verified ? `<span title="${esc(t("verifiedTip"))}">${VBADGE}</span>` : "";
+  return esc(displayName(u)) + badge;
+}
+function ssoSecurityState(){
+  let sec={}, passkeys=[];
+  try{ sec=JSON.parse(localStorage.getItem("chainlyid_security")||"{}")||{}; }catch(e){}
+  try{ passkeys=JSON.parse(localStorage.getItem("chainlyid_passkeys")||"[]")||[]; }catch(e){}
+  return { logged:!!ssoUser, totp:!!sec.totpEnabled,
+           passkey:Array.isArray(passkeys)&&passkeys.length>0 };
+}
+function refreshVerified(){
+  const st=ssoSecurityState();
+  ME.verified = !!(st.logged && (st.totp || st.passkey));
+  return st;
+}
 const initials = name => name.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 
 const THEMES = ["none","senja","laut","hutan","kota","kopi","gunung"];
@@ -744,7 +858,7 @@ function fmtSyncTime(iso){
   catch(e){ return iso; }
 }
 function applySSOUser(u,announce){
-  ssoUser=u||null;
+  ssoUser=u||null; refreshVerified();
   if(u){
     ME.name=u.name||u.email; ME.handle=handleFromEmail(u.email); ME.photo=u.photo||null; ME.email=u.email;
     lastSyncAt=new Date().toISOString();
@@ -755,11 +869,23 @@ function applySSOUser(u,announce){
   renderIdentity();
   if(announce) toast(t("syncedToast"));
 }
+function renderVerifyPanel(){
+  const st=refreshVerified();
+  const title=$("#verify-title"); if(!title) return;
+  title.innerHTML=esc(t("verifyTitle"))+(ME.verified?VBADGE:"");
+  $("#verify-meta").textContent=ME.verified?t("verifyOn"):t("verifyOff");
+  const rows=[[st.logged,t("critLogin")],[st.totp,t("critTotp")],[st.passkey,t("critPasskey")]];
+  $("#verify-list").innerHTML=rows.map(([ok,label])=>
+    `<li><span class="${ok?"ok":"no"}" aria-hidden="true">${ok?"✓":"○"}</span><span>${esc(label)}</span></li>`).join("");
+  $("#verify-request-btn").textContent=t("verifyRequest");
+  $("#verify-request-btn").hidden=ME.verified;
+  $("#verify-portal-link").textContent=t("verifyPortal");
+}
 function renderIdentity(){
   setAvatarEl($("#side-avatar"),44); setAvatarEl($("#composer-avatar"),44); setAvatarEl($("#profile-avatar"),84);
   const name=displayName(ME);
-  $("#side-name").textContent=name; $("#side-handle").textContent=ME.handle;
-  $("#profile-name").textContent=name; $("#profile-handle").textContent=ME.handle;
+  $("#side-name").innerHTML=nameHTML(ME); $("#side-handle").textContent=ME.handle;
+  $("#profile-name").innerHTML=nameHTML(ME); $("#profile-handle").textContent=ME.handle;
   const logged=!!ssoUser;
   const badge=$("#sync-badge");
   badge.textContent=logged?t("syncedBadge"):t("guestBadge");
@@ -779,6 +905,10 @@ function renderIdentity(){
   const guest=$("#composer-guest");
   guest.hidden=logged; guest.textContent=t("guestComposer");
   $("#composer-text").disabled=!logged; $("#composer-post").disabled=!logged;
+  const vub=$("#video-upload-btn"), vrb=$("#video-record-btn");
+  if(vub){ vub.disabled=!logged; vub.textContent="🎬 "+t("videoShort"); }
+  if(vrb){ vrb.disabled=!logged; vrb.textContent="⏺ "+t("videoRecord"); }
+  renderVerifyPanel();
   $("#edit-bio-btn").disabled=!logged; $("#profile-new-post").disabled=!logged;
   if(!logged) $("#bio-editor").classList.remove("open");
 }
@@ -837,19 +967,21 @@ function postHTML(post){
   const likeCount=post.likes+(liked?1:0);
   const comments=post.comments.map(c=>{
     const cu=userById(c.user);
-    return `<div class="comment">${avatar(cu,32)}<div class="bubble"><b>${esc(displayName(cu))}</b><p>${esc(L(c.text))}</p></div></div>`;
+    return `<div class="comment">${avatar(cu,32)}<div class="bubble"><b>${nameHTML(cu)}</b><p>${esc(L(c.text))}</p></div></div>`;
   }).join("");
   return `<article class="card post" data-post="${post.id}">
     <div class="post-head">${avatar(u,44)}
-      <div class="who"><b>${esc(displayName(u))}</b>
+      <div class="who"><b>${nameHTML(u)}</b>
       <div class="meta">${esc(u.handle)} · ${esc(fmtTime(post.hours))}</div></div>
     </div>
-    <p class="post-text">${esc(L(post.text))}</p>
-    ${sceneHTML(post)}
+    ${post.text?`<p class="post-text">${esc(L(post.text))}</p>`:""}
+    ${post.video?shortHTML(post):sceneHTML(post)}
     <div class="post-actions">
       <button type="button" class="act ${liked?"liked":""}" data-like="${post.id}" aria-pressed="${liked}">${icon("heart",20,liked?"currentColor":"none")}<span>${likeCount}</span><span>${esc(t("like"))}</span></button>
       <button type="button" class="act" data-toggle-comments="${post.id}" aria-expanded="false">${icon("comment",20)}<span data-comment-count>${post.comments.length}</span><span>${esc(t("comment"))}</span></button>
+      <button type="button" class="act" data-share="${post.id}"><span aria-hidden="true">↗</span><span>${esc(t("sharePost"))}</span></button>
       <span style="flex:1"></span>
+      ${post.user==="me"?`<button type="button" class="act" data-delete-post="${post.id}"><span>${esc(t("deletePost"))}</span></button>`:""}
       <button type="button" class="act ${saved?"saved":""}" data-save="${post.id}" aria-pressed="${saved}">${icon("bookmark",19,saved?"currentColor":"none")}<span>${esc(saved?t("savedLabel"):t("savePost"))}</span></button>
     </div>
     <div class="comments" id="comments-${post.id}">
@@ -862,6 +994,122 @@ function postHTML(post){
     </div>
   </article>`;
 }
+/* ---------- Video Short (IndexedDB) ---------- */
+const videoURLCache={};
+const viewedThisSession={};
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open("social-feed-videos",1);
+    req.onupgradeneeded=()=>{ req.result.createObjectStore("videos"); };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbPut(id,blob){
+  const db=await idbOpen();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("videos","readwrite");
+    tx.objectStore("videos").put(blob,id);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error||new Error("quota"));
+  });
+}
+async function idbGet(id){
+  const db=await idbOpen();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction("videos").objectStore("videos").get(id);
+    req.onsuccess=()=>resolve(req.result||null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbDelete(id){
+  try{ const db=await idbOpen();
+    db.transaction("videos","readwrite").objectStore("videos").delete(id);
+  }catch(e){}
+}
+function shortHTML(post){
+  const v=post.video;
+  return `<div class="short-wrap" data-short="${post.id}">
+    <span class="short-badge">SHORT</span>
+    <video data-short-video="${post.id}" data-blob="${esc(v.blobId)}" playsinline loop muted
+      preload="metadata" ${v.cover?`poster="${esc(v.cover)}"`:""}></video>
+    <div class="short-ui">
+      <button type="button" data-short-mute aria-label="Suara">🔇</button>
+      <button type="button" data-short-full aria-label="Layar penuh">⛶</button>
+      <span class="short-views">▶ <span data-short-views>${(v.views||0).toLocaleString(lang==="id"?"id-ID":"en-US")}</span> ${esc(t("viewsLabel"))}</span>
+    </div>
+    <div class="short-progress"><i data-short-bar></i></div>
+  </div>`;
+}
+const reducedMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const saveData = !!(navigator.connection && navigator.connection.saveData);
+let shortObserver=null;
+function ensureShortObserver(){
+  if(shortObserver || !("IntersectionObserver" in window)) return;
+  shortObserver=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      const vid=en.target;
+      if(en.isIntersecting && en.intersectionRatio>=0.55){
+        if(!reducedMotion && !saveData){
+          vid.play().then(()=>countView(vid)).catch(()=>{});
+        }
+      } else if(!vid.paused){ vid.pause(); }
+    });
+  },{threshold:[0,0.55,0.9]});
+}
+function countView(vid){
+  const postId=vid.dataset.shortVideo;
+  if(!postId || viewedThisSession[postId]) return;
+  viewedThisSession[postId]=true;
+  const post=state.posts.find(x=>x.id===postId);
+  if(post && post.video){
+    post.video.views=(post.video.views||0)+1; save();
+    document.querySelectorAll(`[data-short="${postId}"] [data-short-views]`).forEach(el=>{
+      el.textContent=post.video.views.toLocaleString(lang==="id"?"id-ID":"en-US");
+    });
+  }
+}
+async function hydrateShorts(root){
+  ensureShortObserver();
+  const vids=root.querySelectorAll("video[data-short-video]");
+  for(const vid of vids){
+    const blobId=vid.dataset.blob;
+    if(!vid.src){
+      try{
+        if(!videoURLCache[blobId]){
+          const blob=await idbGet(blobId);
+          if(blob) videoURLCache[blobId]=URL.createObjectURL(blob);
+        }
+        if(videoURLCache[blobId]) vid.src=videoURLCache[blobId];
+      }catch(e){}
+    }
+    if(shortObserver) shortObserver.observe(vid);
+    if(vid.dataset.bound) continue;
+    vid.dataset.bound="1";
+    const wrap=vid.closest(".short-wrap");
+    vid.addEventListener("click",()=>{
+      if(vid.paused){ vid.play().then(()=>countView(vid)).catch(()=>{}); }
+      else vid.pause();
+    });
+    vid.addEventListener("timeupdate",()=>{
+      const bar=wrap.querySelector("[data-short-bar]");
+      if(bar && vid.duration) bar.style.width=(vid.currentTime/vid.duration*100)+"%";
+    });
+    const muteBtn=wrap.querySelector("[data-short-mute]");
+    muteBtn.addEventListener("click",e=>{
+      e.stopPropagation();
+      vid.muted=!vid.muted;
+      muteBtn.textContent=vid.muted?"🔇":"🔊";
+      if(!vid.muted && vid.paused) vid.play().catch(()=>{});
+    });
+    wrap.querySelector("[data-short-full]").addEventListener("click",e=>{
+      e.stopPropagation();
+      if(vid.requestFullscreen) vid.requestFullscreen().catch(()=>{});
+      else if(vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();
+    });
+  }
+}
 function bindPosts(root){
   root.querySelectorAll("[data-like]").forEach(b=>b.addEventListener("click",()=>{
     const id=b.dataset.like;
@@ -873,6 +1121,28 @@ function bindPosts(root){
     if(state.saved[id]) delete state.saved[id]; else state.saved[id]=true;
     save(); renderAll(false);
   }));
+  root.querySelectorAll("[data-share]").forEach(b=>b.addEventListener("click",async()=>{
+    const url=location.origin+location.pathname+"#post-"+b.dataset.share;
+    try{
+      if(navigator.share){ await navigator.share({title:"Social Feed",url}); return; }
+      await navigator.clipboard.writeText(url); toast(t("shareCopied"));
+    }catch(e){ toast(url); }
+  }));
+  root.querySelectorAll("[data-delete-post]").forEach(b=>b.addEventListener("click",async()=>{
+    const id=b.dataset.deletePost;
+    const post=state.posts.find(x=>x.id===id);
+    state.posts=state.posts.filter(x=>x.id!==id);
+    delete state.liked[id]; delete state.saved[id];
+    save(); renderAll(false); toast(t("postDeleted"));
+    if(post && post.video){
+      if(videoURLCache[post.video.blobId]){
+        URL.revokeObjectURL(videoURLCache[post.video.blobId]);
+        delete videoURLCache[post.video.blobId];
+      }
+      await idbDelete(post.video.blobId);
+    }
+  }));
+  hydrateShorts(root);
   root.querySelectorAll("[data-toggle-comments]").forEach(b=>b.addEventListener("click",()=>{
     const box=$("#comments-"+b.dataset.toggleComments) ||
       b.closest(".post").querySelector(".comments");
@@ -914,14 +1184,14 @@ function renderSearch(){
   const hits=USERS.filter(u=>!q || u.name.toLowerCase().includes(q) || u.handle.toLowerCase().includes(q));
   $("#search-results").innerHTML = hits.length
     ? hits.map(u=>`<div class="card user-row">${avatar(u,44)}
-        <div class="who"><b>${esc(u.name)}</b><span>${esc(u.handle)} · ${esc(L(u.bio))}</span></div>${followBtn(u)}</div>`).join("")
+        <div class="who"><b>${nameHTML(u)}</b><span>${esc(u.handle)} · ${esc(L(u.bio))}</span></div>${followBtn(u)}</div>`).join("")
     : `<div class="card empty"><b>${esc(t("noResults"))}</b>${esc(t("noResultsSub"))}</div>`;
   bindFollow($("#search-results"));
 }
 function renderRail(){
   $("#suggest-list").innerHTML = USERS.filter(u=>!state.following[u.id]).slice(0,3)
     .concat(USERS.filter(u=>state.following[u.id]).slice(0,1))
-    .map(u=>`<div class="suggest">${avatar(u,38)}<div class="who"><b>${esc(u.name)}</b><span>${esc(u.handle)}</span></div>${followBtn(u)}</div>`).join("");
+    .map(u=>`<div class="suggest">${avatar(u,38)}<div class="who"><b>${nameHTML(u)}</b><span>${esc(u.handle)}</span></div>${followBtn(u)}</div>`).join("");
   bindFollow($("#suggest-list"));
   $("#trend-list").innerHTML = TRENDS.map(([tag,n])=>
     `<button type="button" class="tag" data-trend="${esc(tag)}">${esc(tag)}<span>${esc(t("trendPosts")(n.toLocaleString(lang==="id"?"id-ID":"en-US")))}</span></button>`).join("");
@@ -964,7 +1234,7 @@ function renderMessages(){
   $("#convo-list").innerHTML = ids.map(id=>{
     const u=userById(id);
     return `<button type="button" class="convo" data-convo="${id}" aria-current="${activeConvo===id}">
-      ${avatar(u,44)}<span class="who"><b>${esc(displayName(u))}</b><span>${esc(lastMsg(id))}</span></span></button>`;
+      ${avatar(u,44)}<span class="who"><b>${nameHTML(u)}</b><span>${esc(lastMsg(id))}</span></span></button>`;
   }).join("");
   document.querySelectorAll("[data-convo]").forEach(b=>b.addEventListener("click",()=>{
     activeConvo=b.dataset.convo;
@@ -977,7 +1247,7 @@ function renderMessages(){
   $("#thread").innerHTML = `
     <div class="thread-head">
       <button type="button" class="back-btn" id="thread-back">← ${esc(t("back"))}</button>
-      ${avatar(u,38)}<div><b>${esc(displayName(u))}</b><span>${esc(t("online"))}</span></div>
+      ${avatar(u,38)}<div><b>${nameHTML(u)}</b><span>${esc(t("online"))}</span></div>
     </div>
     <div class="thread-body" id="thread-body">${msgs}<div class="typing" id="typing" hidden>${esc(displayName(u).split(" ")[0])} ${esc(t("typing"))}</div></div>
     <form class="thread-form" id="thread-form">
@@ -1058,7 +1328,7 @@ function openStory(i){
   view.innerHTML=`
     <div class="progress"><i id="story-progress"></i></div>
     <div class="sv-head">${avatar(u,38)}
-      <div><b>${esc(displayName(u))}</b><span>${esc(u.handle)} · ${esc(fmtTime(2+i))}</span></div>
+      <div><b>${nameHTML(u)}</b><span>${esc(u.handle)} · ${esc(fmtTime(2+i))}</span></div>
       <button type="button" class="sv-close" id="story-close" aria-label="${esc(t("close"))}">✕</button>
     </div>
     <p class="sv-text">${esc(L(s.text))}</p>`;
@@ -1102,13 +1372,130 @@ $("#notif-read-all").addEventListener("click",()=>{
 $("#composer-text").addEventListener("input",e=>{
   $("#char-count").textContent=e.target.value.length+"/280";
 });
-$("#composer-post").addEventListener("click",()=>{
+let pendingVideo=null; // {blob,duration,cover}
+function clearPendingVideo(){
+  pendingVideo=null;
+  const box=$("#composer-video"); box.hidden=true;
+  const pv=$("#cv-preview"); pv.removeAttribute("src"); pv.load();
+  $("#video-input").value="";
+}
+function captureCover(videoEl){
+  try{
+    const c=document.createElement("canvas");
+    const w=270, h=Math.round(w*(videoEl.videoHeight||16)/(videoEl.videoWidth||9));
+    c.width=w; c.height=Math.min(h,480);
+    c.getContext("2d").drawImage(videoEl,0,0,c.width,c.height);
+    return c.toDataURL("image/jpeg",0.72);
+  }catch(e){ return null; }
+}
+function acceptVideoBlob(blob){
+  if(!blob) return;
+  if(blob.size>50*1024*1024){ toast(t("videoTooBig")); return; }
+  const url=URL.createObjectURL(blob);
+  const pv=$("#cv-preview");
+  pv.src=url;
+  pv.onloadedmetadata=()=>{
+    const dur=pv.duration||0;
+    if(dur>180){ toast(t("videoTooLong")); clearPendingVideo(); URL.revokeObjectURL(url); return; }
+    pendingVideo={blob,duration:Math.round(dur),cover:null};
+    $("#composer-video").hidden=false;
+    $("#cv-cover").textContent=t("videoCover");
+    $("#cv-remove").textContent=t("videoRemove");
+    $("#cv-meta").textContent=t("videoMeta")(Math.round(dur),(blob.size/1048576).toFixed(1))
+      +(dur>60?" · "+t("videoLongWarn"):"");
+    try{ pv.currentTime=Math.min(0.1,dur/2); }catch(e){}
+  };
+  pv.onseeked=()=>{ if(pendingVideo && !pendingVideo.cover) pendingVideo.cover=captureCover(pv); };
+  pv.onerror=()=>{ toast(t("videoBadType")); clearPendingVideo(); };
+}
+$("#video-upload-btn").addEventListener("click",()=>{ if(ssoUser) $("#video-input").click(); });
+$("#video-input").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];
+  if(!f) return;
+  if(!/^(video\/(mp4|webm|quicktime))$/.test(f.type) && !/\.(mp4|webm|mov)$/i.test(f.name)){
+    toast(t("videoBadType")); e.target.value=""; return;
+  }
+  acceptVideoBlob(f);
+});
+$("#cv-remove").addEventListener("click",clearPendingVideo);
+$("#cv-cover").addEventListener("click",()=>{
+  const pv=$("#cv-preview");
+  if(pendingVideo){ pendingVideo.cover=captureCover(pv); toast(t("coverSaved")); }
+});
+/* Rekam kamera (opsional, unggah tetap utama) */
+let recStream=null, recRecorder=null, recChunks=[], recTimer=null;
+function stopRecStream(){
+  if(recStream){ recStream.getTracks().forEach(tr=>tr.stop()); recStream=null; }
+  clearTimeout(recTimer);
+}
+$("#video-record-btn").addEventListener("click",async()=>{
+  if(!ssoUser) return;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder==="undefined"){
+    toast(t("recordUnsupported")); return;
+  }
+  try{
+    recStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:true});
+  }catch(e){ toast(t("recordDenied")); return; }
+  const box=$("#record-box"); box.hidden=false;
+  $("#record-preview").srcObject=recStream;
+  $("#record-meta").textContent=t("recordHint");
+  $("#record-start").textContent=t("recordStart");
+  $("#record-stop").textContent=t("recordStop");
+  $("#record-cancel").textContent=t("recordCancel");
+  $("#record-start").hidden=false; $("#record-stop").hidden=true;
+});
+$("#record-start").addEventListener("click",()=>{
+  if(!recStream) return;
+  recChunks=[];
+  const mime=["video/webm;codecs=vp9,opus","video/webm","video/mp4"].find(m=>{
+    try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; }
+  });
+  recRecorder=new MediaRecorder(recStream, mime?{mimeType:mime}:undefined);
+  recRecorder.ondataavailable=e=>{ if(e.data&&e.data.size) recChunks.push(e.data); };
+  recRecorder.onstop=()=>{
+    const blob=new Blob(recChunks,{type:recRecorder.mimeType||"video/webm"});
+    stopRecStream();
+    $("#record-box").hidden=true;
+    $("#record-preview").srcObject=null;
+    if(blob.size) acceptVideoBlob(blob);
+  };
+  recRecorder.start();
+  $("#record-start").hidden=true; $("#record-stop").hidden=false;
+  recTimer=setTimeout(()=>{ if(recRecorder&&recRecorder.state==="recording") recRecorder.stop(); },60000);
+});
+$("#record-stop").addEventListener("click",()=>{
+  if(recRecorder&&recRecorder.state==="recording") recRecorder.stop();
+});
+$("#record-cancel").addEventListener("click",()=>{
+  if(recRecorder&&recRecorder.state==="recording"){ recRecorder.onstop=null; recRecorder.stop(); }
+  stopRecStream();
+  $("#record-box").hidden=true;
+  $("#record-preview").srcObject=null;
+});
+$("#verify-request-btn").addEventListener("click",()=>{
+  const st=refreshVerified(); renderAll(false);
+  toast(ME.verified?t("verifyGranted"):t("verifyDenied"));
+});
+window.addEventListener("storage",e=>{
+  if(["chainlyid_security","chainlyid_passkeys"].includes(e.key)) renderAll(false);
+});
+$("#composer-post").addEventListener("click",async()=>{
   const ta=$("#composer-text"), text=ta.value.trim();
-  if(!text){ toast(t("emptyPost")); ta.focus(); return; }
-  state.posts.unshift({id:"u"+Date.now(),user:"me",hours:0,theme:composerTheme,likes:0,
-    text,scene:composerTheme==="none"?null:{id:"Postingan dari akun demo",en:"Post from the demo account"},comments:[]});
+  if(!text && !pendingVideo){ toast(t("emptyPost")); ta.focus(); return; }
+  const post={id:"u"+Date.now(),user:"me",hours:0,theme:pendingVideo?"none":composerTheme,likes:0,
+    text,scene:(!pendingVideo&&composerTheme!=="none")?{id:"Postingan dari akun demo",en:"Post from the demo account"}:null,
+    comments:[]};
+  if(pendingVideo){
+    const blobId="v"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
+    try{ await idbPut(blobId,pendingVideo.blob); }
+    catch(e){ toast(t("videoQuota")); return; }
+    post.video={blobId,duration:pendingVideo.duration,cover:pendingVideo.cover,views:0};
+  }
+  state.posts.unshift(post);
   save(); ta.value=""; $("#char-count").textContent="0/280";
-  renderAll(); toast(t("postPublished"));
+  const wasVideo=!!pendingVideo;
+  clearPendingVideo();
+  renderAll(); toast(wasVideo?t("videoPosted"):t("postPublished"));
   const first=$("#feed .post"); if(first) first.scrollIntoView({behavior:"smooth",block:"center"});
 });
 $("#tab-mine").addEventListener("click",()=>{ profileTab="mine"; renderProfile(); });
