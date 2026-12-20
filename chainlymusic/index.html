@@ -461,6 +461,7 @@ body:not(.playing) #audioArt .eq{display:none}
 .lyrics:fullscreen{background:#0a0a12;padding:28px;max-height:none}
 .lyrics:fullscreen .lyr-lines{max-height:calc(100vh - 260px)}
 .lyrics:fullscreen .lyr-line{font-size:1.35em;padding:10px 12px}
+.impbadge{display:inline-block;background:var(--blue);color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px}.sheet label{font-weight:650}.sheet code{background:rgba(255,255,255,.12);padding:1px 6px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -482,6 +483,7 @@ body:not(.playing) #audioArt .eq{display:none}
     <div class="grp" data-i18n="myplaylists">Playlist Saya</div>
     <div id="sidePlaylists"></div>
     <button id="newPlaylistBtn">＋ <span data-i18n="newplaylist">Playlist baru</span></button>
+    <button id="importPlaylistBtn">⬇ <span>Impor dari YouTube</span></button>
   </nav>
   <main id="main">
     <section class="view on" id="view-home">
@@ -1044,7 +1046,7 @@ function trackCard(tr,list){
 }
 function trackRow(tr,list,extra){
   const d=document.createElement("div");d.className="rowtrack"+(current&&current.id===tr.id?" playing":"");d.dataset.id=tr.id;
-  d.innerHTML="<img loading='lazy' src='"+esc(tr.thumb||thumb(tr.id))+"' alt=''><div class='meta'><div class='t'>"+esc(tr.title)+"</div><div class='a'>"+esc(tr.artist)+(tr.genre?" · "+esc(tr.genre):"")+(tr.source==="youtube"?"<span class='ytbadge'>YouTube</span>":"")+"</div></div>"+
+  d.innerHTML="<img loading='lazy' src='"+esc(tr.thumb||thumb(tr.id))+"' alt=''><div class='meta'><div class='t'>"+esc(tr.title)+"</div><div class='a'>"+esc(tr.artist)+(tr.genre?" · "+esc(tr.genre):"")+(tr.source==="youtube"?"<span class='ytbadge'>YouTube</span>":tr.source==="import"?"<span class='impbadge'>Impor YouTube</span>":"")+"</div></div>"+
    "<span class='eq'><i></i><i></i><i></i></span>"+(tr.duration?"<span class='dur'>"+esc(tr.duration)+"</span>":"")+
    "<button class='iconbtn"+(isFav(tr.id)?" liked":"")+"' data-act='fav' aria-label='Favorit'>"+(isFav(tr.id)?"♥":"♡")+"</button>"+
    (extra||"");
@@ -1111,11 +1113,15 @@ function renderLibrary(){
   const g=document.createElement("div");g.className="plgrid";
   DB.playlists.forEach(p=>{
     const c=document.createElement("button");c.className="plcard";
-    c.innerHTML="<div style='font-size:30px'>♪</div><div class='t'>"+esc(p.name)+"</div><div class='a'>"+p.tracks.length+" "+esc(t("songs"))+"</div>";
+    c.innerHTML="<div style='font-size:30px'>♪</div><div class='t'>"+esc(p.name)+"</div><div class='a'>"+p.tracks.length+" "+esc(t("songs"))+(p.source==="youtube-import"?" · Impor YouTube":"")+"</div>";
     c.onclick=()=>openPlaylist(p.id);g.appendChild(c);
   });
   w.appendChild(g);
-  const nb=document.createElement("button");nb.className="btn";nb.style.marginTop="18px";nb.textContent="＋ "+t("newplaylist");nb.onclick=newPlaylistModal;w.appendChild(nb);
+  const brow=document.createElement("div");brow.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px";
+  const nb=document.createElement("button");nb.className="btn";nb.textContent="＋ "+t("newplaylist");nb.onclick=newPlaylistModal;brow.appendChild(nb);
+  const ib=document.createElement("button");ib.className="btn ghost";ib.style.color="var(--txt)";ib.textContent="⬇ Impor playlist YouTube";ib.onclick=()=>openImportModal("link");brow.appendChild(ib);
+  const ab=document.createElement("button");ab.className="btn ghost";ab.style.color="var(--txt)";ab.textContent="🔐 Impor dari akun saya";ab.onclick=()=>openImportModal("account");brow.appendChild(ab);
+  w.appendChild(brow);
   renderSidePlaylists();
 }
 let openPlId=null;
@@ -1127,7 +1133,10 @@ function openPlaylist(id){
    "<div class='row' style='display:flex;gap:10px;margin:16px 0;flex-wrap:wrap'>"+
    "<button class='btn' id='plPlay'>▶ Putar semua</button>"+
    "<button class='btn ghost' id='plRename' style='color:var(--txt);border-color:var(--line)'>Ganti nama</button>"+
-   "<button class='btn danger' id='plDelete'>Hapus playlist</button></div><div class='list' id='plTracks'></div>";
+   "<button class='btn danger' id='plDelete'>Hapus playlist</button>"+
+   "<button class='btn ghost' id='plCopy' style='color:var(--txt);border-color:var(--line)'>⧉ Salin tautan YouTube</button>"+
+   "<button class='btn ghost' id='plTxt' style='color:var(--txt);border-color:var(--line)'>⬇ .txt</button>"+
+   "<button class='btn ghost' id='plM3u' style='color:var(--txt);border-color:var(--line)'>⬇ .m3u</button></div><div class='list' id='plTracks'></div>";
   const l=$("plTracks");
   if(!p.tracks.length)l.innerHTML="<div class='empty'>Playlist kosong. Tambahkan lagu dari beranda dengan tombol ≡.</div>";
   p.tracks.forEach(tr=>{
@@ -1138,6 +1147,9 @@ function openPlaylist(id){
   $("plPlay").onclick=()=>{if(p.tracks.length)playTrack(p.tracks[0],p.tracks);};
   $("plRename").onclick=()=>nameModal("Ganti nama playlist",p.name,name=>{p.name=name;saveDB();openPlaylist(id);renderSidePlaylists();});
   $("plDelete").onclick=()=>{DB.playlists=DB.playlists.filter(x=>x.id!==id);saveDB();showView("library");renderLibrary();toast(t("removed"));};
+  $("plCopy").onclick=()=>copyPlaylistLinks(p);
+  $("plTxt").onclick=()=>downloadText(p.name.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").toLowerCase()+".txt",exportPlaylistText(p,"txt"));
+  $("plM3u").onclick=()=>downloadText(p.name.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").toLowerCase()+".m3u",exportPlaylistText(p,"m3u"));
 }
 function renderQueue(){
   const w=$("queueList");w.innerHTML="";
@@ -1873,6 +1885,336 @@ loadDB();applyLang();waitSSO(0);
  var dock=document.getElementById("dock"),title=document.getElementById("npTitle");
  if(title&&dock)title.addEventListener("click",function(){if(innerWidth<=760)dock.classList.add("expanded");});
 })();
+</script>
+<script>
+/* ---------- Impor playlist YouTube + OAuth akun + ekspor ---------- */
+let ytOAuthToken="",ytOAuthExp=0,impState=null;
+const oauthClientId=()=>localStorage.getItem("chainlymusic.oauthClientId")||"";
+function parsePlaylistId(input){
+  input=String(input||"").trim();if(!input)return null;
+  if(/^(PL|UU|OLAK|RD|FL|LL|WL)[A-Za-z0-9_-]{10,}$/.test(input))return input;
+  if(/^[A-Za-z0-9_-]{24,42}$/.test(input)&&/^(PL|UU|OL)/.test(input))return input;
+  try{
+    const u=new URL(input.startsWith("http")?input:"https://"+input);
+    const list=u.searchParams.get("list");
+    if(list&&/^[A-Za-z0-9_-]{10,}$/.test(list))return list;
+  }catch(e){}
+  const m=input.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
+  return m?m[1]:null;
+}
+async function ytData(path,params,label,useOAuth){
+  const qs=new URLSearchParams(params);
+  const headers={};
+  if(useOAuth){
+    if(!ytOAuthToken||Date.now()>ytOAuthExp)throw new Error("Sesi akun YouTube sudah berakhir. Hubungkan lagi akunmu di tab Akun saya.");
+    headers.Authorization="Bearer "+ytOAuthToken;
+  }else{
+    if(!apiKey())throw new Error("Kunci YouTube Data API belum terpasang. Pasang dulu di Pengaturan atau tab Cari → YouTube, gratis dari Google Cloud Console.");
+    qs.set("key",apiKey());
+  }
+  if(typeof recordQuota==="function")recordQuota(1,label);
+  const r=await fetch("https://www.googleapis.com/youtube/v3/"+path+"?"+qs.toString(),{headers});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){
+    const reason=j&&j.error&&j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason;
+    if(reason==="playlistNotFound"||r.status===404)
+      throw new Error("Playlist tidak ditemukan atau bersifat privat. Playlist privat hanya bisa diimpor lewat tab Akun saya dengan login akun pemiliknya.");
+    if(r.status===401)throw new Error("Login akun YouTube ditolak atau kedaluwarsa. Hubungkan lagi akunmu.");
+    throw new Error(ytErrMsg(r.status,j));
+  }
+  return j;
+}
+async function fetchPlaylistMeta(id,useOAuth){
+  if(id==="LL")return {id,title:"Video yang disukai",channel:"Akun YouTube kamu",count:null,thumb:""};
+  const j=await ytData("playlists",{part:"snippet,contentDetails",id},"Impor playlist: info playlist",useOAuth);
+  const it=(j.items||[])[0];
+  if(!it)throw new Error("Playlist tidak ditemukan atau bersifat privat. Playlist privat hanya bisa diimpor lewat tab Akun saya dengan login akun pemiliknya.");
+  const sn=it.snippet||{};
+  return {id,title:sn.title||"Playlist YouTube",channel:sn.channelTitle||"",
+    count:it.contentDetails?it.contentDetails.itemCount:null,
+    thumb:sn.thumbnails&&sn.thumbnails.medium?sn.thumbnails.medium.url:""};
+}
+async function fetchPlaylistTracks(id,useOAuth,onProgress){
+  const raw=[];let pageToken="",fetched=0;
+  do{
+    const params={part:"snippet,contentDetails",maxResults:"50",playlistId:id};
+    if(pageToken)params.pageToken=pageToken;
+    const j=await ytData("playlistItems",params,"Impor playlist: daftar lagu",useOAuth);
+    (j.items||[]).forEach(it=>raw.push(it));
+    fetched+=(j.items||[]).length;
+    pageToken=j.nextPageToken||"";
+    if(onProgress)onProgress(fetched);
+  }while(pageToken&&raw.length<500);
+  let skipped=0,dupes=0;const seen=new Set(),tracks=[];
+  raw.slice(0,500).forEach(it=>{
+    const sn=it.snippet||{};
+    const vid=(sn.resourceId&&sn.resourceId.videoId)||(it.contentDetails&&it.contentDetails.videoId);
+    const title=sn.title||"";
+    if(!vid||title==="Deleted video"||title==="Private video"){skipped++;return;}
+    if(seen.has(vid)){dupes++;return;}
+    seen.add(vid);
+    tracks.push({id:vid,title,artist:sn.videoOwnerChannelTitle||sn.channelTitle||"YouTube",
+      thumb:(sn.thumbnails&&(sn.thumbnails.high||sn.thumbnails.medium||sn.thumbnails.default)||{}).url||thumb(vid),
+      genre:"Impor YouTube",source:"import",duration:""});
+  });
+  for(let i=0;i<tracks.length;i+=50){
+    const batch=tracks.slice(i,i+50);
+    try{
+      const j=await ytData("videos",{part:"contentDetails",id:batch.map(x=>x.id).join(",")},"Impor playlist: durasi lagu",useOAuth);
+      const dur={};(j.items||[]).forEach(v=>dur[v.id]=fmtDuration(v.contentDetails&&v.contentDetails.duration));
+      batch.forEach(x=>x.duration=dur[x.id]||"");
+    }catch(e){/* durasi opsional */}
+    if(onProgress)onProgress(fetched);
+  }
+  return {tracks,skipped,dupes,total:raw.length};
+}
+function quotaEstimate(count){
+  if(!count)return null;
+  const pages=Math.ceil(Math.min(count,500)/50);
+  return 1+pages+pages;
+}
+function openImportModal(tab){
+  tab=tab||"link";
+  openModal(
+   "<h3>⬇ Impor playlist dari YouTube</h3>"+
+   "<div class='tabs' style='margin:10px 0 4px'><button class='chipbtn"+(tab==="link"?" on":"")+"' id='impTabLink'>Dari tautan playlist</button>"+
+   "<button class='chipbtn"+(tab==="account"?" on":"")+"' id='impTabAccount'>Dari akun saya</button></div>"+
+   "<div id='impBody'></div>");
+  $("impTabLink").onclick=()=>openImportModal("link");
+  $("impTabAccount").onclick=()=>openImportModal("account");
+  if(tab==="link")renderImportLink();else renderImportAccount();
+}
+function renderImportLink(){
+  const w=$("impBody");
+  w.innerHTML=
+   "<p style='line-height:1.65;color:var(--mut)'>Tempel tautan playlist YouTube publik apa pun, misalnya playlist buatanmu yang disetel <b>Publik</b> atau <b>Tidak terdaftar</b>. Lagu-lagunya masuk jadi playlist ChainlyMusic dan diputar resmi lewat YouTube.</p>"+
+   (apiKey()?"":"<p style='line-height:1.65;color:#f5a524'>⚠ Kunci YouTube Data API belum terpasang. Impor lewat tautan memakai kunci gratis milikmu, pasang dulu di <b>Pengaturan ⚙</b> atau tab <b>Cari → YouTube</b>.</p>")+
+   "<label>Tautan atau ID playlist</label>"+
+   "<input id='impUrl' placeholder='https://www.youtube.com/playlist?list=PL…' inputmode='url' autocomplete='off' spellcheck='false'>"+
+   "<p style='color:var(--mut);font-size:13px;line-height:1.6;margin-top:8px'>Bisa juga tautan video yang berisi playlist (<code>watch?v=…&amp;list=…</code>), tautan YouTube Music, atau ID playlist mentah (PL…, UU…, OLAK…).</p>"+
+   "<p id='impStatus' style='margin-top:10px;line-height:1.65'></p>"+
+   "<div class='row' style='display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'><button class='btn' id='impCheck'>Periksa playlist</button>"+
+   "<button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Batal</button></div>";
+  $("impUrl").focus();
+  $("impCheck").onclick=async()=>{
+    const st=$("impStatus");
+    const id=parsePlaylistId($("impUrl").value);
+    if(!id){st.textContent="❌ Tautan playlist tidak dikenali. Pastikan tautannya berisi list=… atau tempel ID playlist-nya.";return;}
+    if(id==="WL"){st.textContent="❌ Playlist Tonton Nanti (Watch Later) tidak bisa diakses lewat API YouTube, bahkan oleh pemiliknya. Pindahkan lagu-lagunya ke playlist biasa di YouTube, lalu impor playlist itu.";return;}
+    if(!apiKey()){st.innerHTML="❌ Kunci API belum terpasang. <a href='#' id='impGoSettings'>Buka Pengaturan</a> untuk memasangnya, gratis dari Google Cloud Console.";$("impGoSettings").onclick=e=>{e.preventDefault();openSettings();wireInstall();};return;}
+    st.textContent="Memeriksa playlist ke YouTube…";
+    try{
+      const meta=await fetchPlaylistMeta(id,false);
+      const est=quotaEstimate(meta.count);
+      st.innerHTML="✅ <b>"+esc(meta.title)+"</b>"+(meta.channel?" · "+esc(meta.channel):"")+
+        (meta.count!=null?" · "+meta.count+" lagu":"")+
+        (est?"<br>Perkiraan kuota API: <b>±"+est+" unit</b> dari 10.000/hari (info 1 + daftar lagu + durasi).":"")+
+        (meta.count>500?"<br>Playlist lebih dari 500 lagu, yang diimpor 500 pertama.":"");
+      const row=document.createElement("div");row.className="row";row.style.cssText="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px";
+      row.innerHTML="<button class='btn' id='impFetch'>Ambil daftar lagu</button>";
+      w.appendChild(row);
+      $("impFetch").onclick=()=>runImportFetch(meta,false);
+    }catch(e){st.textContent="❌ "+e.message;}
+  };
+}
+async function runImportFetch(meta,useOAuth){
+  const w=$("impBody");
+  w.innerHTML="<h3 style='margin:6px 0'>"+esc(meta.title)+"</h3>"+
+   "<p id='impProg' style='line-height:1.65'>Mengambil daftar lagu dari YouTube…</p>"+
+   "<progress id='impBar' max='100' value='5' style='width:100%;height:14px'></progress>";
+  try{
+    const res=await fetchPlaylistTracks(meta.id,useOAuth,fetched=>{
+      const p=$("impProg"),b=$("impBar");if(!p)return;
+      p.textContent="Mengambil daftar lagu… "+fetched+(meta.count?" dari "+meta.count:"")+" lagu terbaca.";
+      if(b&&meta.count)b.value=Math.min(95,Math.round(fetched/Math.min(meta.count,500)*100));
+    });
+    if(!res.tracks.length)throw new Error("Playlist ini kosong atau semua videonya privat/terhapus.");
+    impState={meta,tracks:res.tracks,skipped:res.skipped,dupes:res.dupes};
+    renderImportPreview();
+  }catch(e){
+    w.innerHTML="<p style='line-height:1.65'>❌ "+esc(e.message)+"</p>"+
+     "<div class='row' style='display:flex;gap:10px;margin-top:12px'><button class='btn' id='impBack'>← Kembali</button></div>";
+    $("impBack").onclick=()=>openImportModal(useOAuth?"account":"link");
+  }
+}
+function renderImportPreview(){
+  const {meta,tracks,skipped,dupes}=impState;
+  const w=$("impBody");
+  w.innerHTML=
+   "<h3 style='margin:6px 0'>"+esc(meta.title)+"</h3>"+
+   "<p style='color:var(--mut);line-height:1.65'>"+(meta.channel?esc(meta.channel)+" · ":"")+tracks.length+" lagu siap impor"+
+   (skipped?" · "+skipped+" video privat/terhapus dilewati":"")+(dupes?" · "+dupes+" duplikat dilewati":"")+"</p>"+
+   "<label>Nama playlist di ChainlyMusic</label><input id='impName' value='"+esc(meta.title)+"' maxlength='80'>"+
+   "<label style='margin-top:12px;display:block'>Simpan ke</label><select id='impTarget'>"+
+   "<option value='new'>＋ Playlist baru</option>"+
+   DB.playlists.map(p=>"<option value='"+esc(p.id)+"'>Gabung ke: "+esc(p.name)+" ("+p.tracks.length+" lagu)</option>").join("")+
+   "</select>"+
+   "<div class='row' style='display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 8px;align-items:center'>"+
+   "<button class='chipbtn' id='impAll'>Pilih semua</button><button class='chipbtn' id='impNone'>Kosongkan</button>"+
+   "<span id='impSelCount' style='color:var(--mut);font-size:14px'></span></div>"+
+   "<div class='list' id='impList' style='max-height:320px;overflow:auto;padding-right:4px'></div>"+
+   "<div class='row' style='display:flex;gap:10px;flex-wrap:wrap;margin-top:14px'>"+
+   "<button class='btn' id='impDo'>⬇ Impor lagu terpilih</button>"+
+   "<button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Batal</button></div>";
+  const list=$("impList");
+  tracks.forEach((tr,i)=>{
+    const row=document.createElement("label");row.className="rowtrack";row.style.cursor="pointer";
+    row.innerHTML="<input type='checkbox' class='impChk' data-i='"+i+"' checked style='width:22px;height:22px;flex:none'>"+
+     "<img loading='lazy' src='"+esc(tr.thumb)+"' alt=''>"+
+     "<span class='meta'><span class='t'>"+esc(tr.title)+"</span><br><span class='a'>"+esc(tr.artist)+"</span></span>"+
+     (tr.duration?"<span class='dur'>"+esc(tr.duration)+"</span>":"");
+    list.appendChild(row);
+  });
+  const upd=()=>{
+    const n=w.querySelectorAll(".impChk:checked").length;
+    $("impSelCount").textContent=n+" dari "+tracks.length+" lagu dipilih";
+    $("impDo").disabled=!n;$("impDo").style.opacity=n?"":"0.5";
+  };
+  list.addEventListener("change",upd);upd();
+  $("impAll").onclick=()=>{w.querySelectorAll(".impChk").forEach(c=>c.checked=true);upd();};
+  $("impNone").onclick=()=>{w.querySelectorAll(".impChk").forEach(c=>c.checked=false);upd();};
+  $("impDo").onclick=()=>{
+    const chosen=[...w.querySelectorAll(".impChk:checked")].map(c=>tracks[+c.dataset.i]);
+    if(!chosen.length)return;
+    const target=$("impTarget").value;
+    let pl,added=0;
+    if(target==="new"){
+      pl={id:"pl"+Date.now(),name:$("impName").value.trim()||meta.title,tracks:[],source:"youtube-import",ytPlaylistId:meta.id};
+      DB.playlists.push(pl);
+    }else{
+      pl=DB.playlists.find(p=>p.id===target);if(!pl)return;
+    }
+    const have=new Set(pl.tracks.map(x=>x.id));
+    chosen.forEach(tr=>{if(!have.has(tr.id)){pl.tracks.push(tr);have.add(tr.id);added++;}});
+    saveDB();closeModal();renderLibrary();renderSidePlaylists();
+    toast("✅ Impor selesai: "+added+" lagu masuk ke playlist "+pl.name+(chosen.length-added?" ("+(chosen.length-added)+" sudah ada)":""));
+    openPlaylist(pl.id);
+  };
+}
+/* --- OAuth akun sendiri (Google Identity Services) --- */
+function loadGIS(){
+  return new Promise((res,rej)=>{
+    if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+    const s=document.createElement("script");
+    s.src="https://accounts.google.com/gsi/client";s.async=true;
+    s.onload=()=>res();s.onerror=()=>rej(new Error("Gagal memuat login Google. Periksa koneksi lalu coba lagi."));
+    document.head.appendChild(s);
+  });
+}
+function renderImportAccount(){
+  const w=$("impBody");
+  const connected=ytOAuthToken&&Date.now()<ytOAuthExp;
+  w.innerHTML=
+   "<p style='line-height:1.65;color:var(--mut)'>Impor playlist <b>milik akun YouTube kamu sendiri</b>, termasuk yang privat dan Video yang disukai. Ini butuh login Google resmi (OAuth, izin baca saja <code>youtube.readonly</code>). Kata sandi tidak pernah lewat ChainlyMusic, token hanya di memori browser ini dan hilang saat tab ditutup.</p>"+
+   "<label>OAuth Client ID milikmu</label>"+
+   "<input id='oauthClient' placeholder='1234567890-abc….apps.googleusercontent.com' value='"+esc(oauthClientId())+"' autocomplete='off' spellcheck='false'>"+
+   "<p style='color:var(--mut);font-size:13px;line-height:1.65;margin-top:8px'>Client ID bukan rahasia dan tidak perlu client secret. Buat sekali saja, gratis:</p>"+
+   "<ol style='margin:6px 0 0 20px;line-height:1.8;color:var(--mut);font-size:14px'>"+
+   "<li>Buka <a href='https://console.cloud.google.com/apis/credentials' target='_blank' rel='noopener'>Google Cloud Console → Credentials</a> (project yang sama dengan kunci API-mu).</li>"+
+   "<li>Di <b>OAuth consent screen</b>, isi nama aplikasi, lalu tambahkan email kamu sebagai <b>Test user</b>.</li>"+
+   "<li><b>Create Credentials → OAuth client ID → Web application</b>.</li>"+
+   "<li>Di <b>Authorized JavaScript origins</b> tambahkan <code>https://zmsg.my.id</code>.</li>"+
+   "<li>Salin <b>Client ID</b>-nya, tempel di kolom atas, lalu hubungkan akun.</li></ol>"+
+   "<p style='color:var(--mut);font-size:13px;line-height:1.65;margin-top:8px'>Catatan: playlist <b>Tonton Nanti (Watch Later)</b> tidak bisa diakses API YouTube sama sekali, bahkan oleh pemiliknya.</p>"+
+   "<p id='oauthStatus' style='margin-top:10px;line-height:1.65'>"+(connected?"✅ Akun YouTube terhubung.":"")+"</p>"+
+   "<div class='row' style='display:flex;gap:10px;flex-wrap:wrap;margin-top:12px'>"+
+   (connected
+     ?"<button class='btn' id='oauthList'>Lihat playlist saya</button><button class='btn danger' id='oauthDisc'>Putuskan akun</button>"
+     :"<button class='btn' id='oauthConnect'>🔐 Hubungkan akun YouTube</button>")+
+   "<button class='btn ghost' style='color:var(--txt)' onclick='closeModal()'>Tutup</button></div>"+
+   "<div id='oauthPlaylists' style='margin-top:14px'></div>";
+  const saveClient=()=>{const v=$("oauthClient").value.trim();if(v)localStorage.setItem("chainlymusic.oauthClientId",v);return v;};
+  const disc=$("oauthDisc");
+  if(disc)disc.onclick=()=>{
+    try{if(window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(ytOAuthToken,()=>{});}catch(e){}
+    ytOAuthToken="";ytOAuthExp=0;toast("Akun YouTube diputuskan.");renderImportAccount();
+  };
+  const listBtn=$("oauthList");
+  if(listBtn)listBtn.onclick=()=>listMyPlaylists();
+  const conn=$("oauthConnect");
+  if(conn)conn.onclick=async()=>{
+    const cid=saveClient();const st=$("oauthStatus");
+    if(!cid){st.textContent="❌ Tempel OAuth Client ID dulu, panduannya di atas.";return;}
+    if(!/\.apps\.googleusercontent\.com$/.test(cid)){st.textContent="❌ Client ID sepertinya salah, harus berakhiran .apps.googleusercontent.com. Yang ditempel jangan kunci API (AIza…) atau client secret.";return;}
+    st.textContent="Membuka login Google…";
+    try{
+      await loadGIS();
+      const client=google.accounts.oauth2.initTokenClient({
+        client_id:cid,
+        scope:"https://www.googleapis.com/auth/youtube.readonly",
+        callback:resp=>{
+          if(resp.error){st.textContent="❌ Login dibatalkan atau ditolak ("+resp.error+"). Pastikan email kamu sudah jadi Test user dan origin https://zmsg.my.id terdaftar.";return;}
+          ytOAuthToken=resp.access_token;
+          ytOAuthExp=Date.now()+((resp.expires_in||3600)-60)*1000;
+          toast("✅ Akun YouTube terhubung.");
+          renderImportAccount();listMyPlaylists();
+        },
+        error_callback:err=>{st.textContent="❌ Login Google gagal: "+(err&&err.type?err.type:"jendela ditutup")+". Coba lagi, dan pastikan origin https://zmsg.my.id sudah terdaftar di Client ID.";}
+      });
+      client.requestAccessToken();
+    }catch(e){st.textContent="❌ "+e.message;}
+  };
+  if(connected)listMyPlaylists();
+}
+async function listMyPlaylists(){
+  const w=$("oauthPlaylists");if(!w)return;
+  w.innerHTML="<p style='color:var(--mut)'>Mengambil playlist dari akunmu…</p>";
+  try{
+    const items=[];let pageToken="";
+    do{
+      const params={part:"snippet,contentDetails",mine:"true",maxResults:"50"};
+      if(pageToken)params.pageToken=pageToken;
+      const j=await ytData("playlists",params,"Impor akun: daftar playlist saya",true);
+      (j.items||[]).forEach(it=>items.push(it));
+      pageToken=j.nextPageToken||"";
+    }while(pageToken&&items.length<200);
+    const rows=[{id:"LL",title:"❤ Video yang disukai",count:null,channel:"Akun kamu"}].concat(items.map(it=>({
+      id:it.id,title:(it.snippet&&it.snippet.title)||"Playlist",
+      channel:(it.snippet&&it.snippet.channelTitle)||"",
+      count:it.contentDetails?it.contentDetails.itemCount:null,
+      thumb:it.snippet&&it.snippet.thumbnails&&it.snippet.thumbnails.medium?it.snippet.thumbnails.medium.url:""
+    })));
+    w.innerHTML="<h4 style='margin:4px 0 10px'>Playlist di akunmu ("+rows.length+")</h4><div class='list' id='myPlList'></div>";
+    const list=$("myPlList");
+    rows.forEach(p=>{
+      const b=document.createElement("button");b.className="rowtrack";
+      b.innerHTML=(p.thumb?"<img loading='lazy' src='"+esc(p.thumb)+"' alt=''>":"<span style='font-size:26px;width:72px;text-align:center;flex:none'>♪</span>")+
+       "<span class='meta'><span class='t'>"+esc(p.title)+"</span><br><span class='a'>"+esc(p.channel||"")+(p.count!=null?" · "+p.count+" lagu":"")+"</span></span>"+
+       "<span class='chipbtn' style='flex:none'>⬇ Impor</span>";
+      b.onclick=()=>runImportFetch({id:p.id,title:p.title.replace(/^❤ /,""),channel:p.channel,count:p.count},true);
+      list.appendChild(b);
+    });
+  }catch(e){w.innerHTML="<p style='line-height:1.65'>❌ "+esc(e.message)+"</p>";}
+}
+/* --- Ekspor playlist --- */
+function playlistLinks(p){return p.tracks.map(tr=>"https://www.youtube.com/watch?v="+tr.id);}
+function exportPlaylistText(p,format){
+  if(format==="m3u"){
+    return "#EXTM3U\n#PLAYLIST:"+p.name+"\n"+p.tracks.map(tr=>
+      "#EXTINF:-1,"+(tr.artist?tr.artist+" - ":"")+tr.title+"\nhttps://www.youtube.com/watch?v="+tr.id).join("\n")+"\n";
+  }
+  return p.name+"\n"+p.tracks.length+" lagu · diekspor dari ChainlyMusic\n\n"+
+    p.tracks.map((tr,i)=>(i+1)+". "+tr.title+(tr.artist?" — "+tr.artist:"")+"\n   https://www.youtube.com/watch?v="+tr.id).join("\n")+"\n";
+}
+function downloadText(filename,text){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+  a.download=filename;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+async function copyPlaylistLinks(p){
+  const text=playlistLinks(p).join("\n");
+  try{await navigator.clipboard.writeText(text);toast("✅ "+p.tracks.length+" tautan YouTube tersalin.");}
+  catch(e){
+    const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");toast("✅ "+p.tracks.length+" tautan YouTube tersalin.");}
+    catch(_){toast("Gagal menyalin, pakai tombol unduh .txt saja.");}
+    ta.remove();
+  }
+}
+window.openImportModal=openImportModal;
+const impSideBtn=$("importPlaylistBtn");
+if(impSideBtn)impSideBtn.onclick=()=>openImportModal("link");
 </script>
 <script>
 /* ---------- PWA, resume, background ---------- */
