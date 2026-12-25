@@ -4528,7 +4528,13 @@ function render(){
   document.getElementById("phone").scrollTop=0;
 }
 window.addEventListener("storage",function(e){
-  if(["chainlyid_session","chainlyid_profile","chainlyid_revoked","chainlybank_inbox","chainlybank_notifications","chainlybank_directory","chainly_va_registry_v1","chainlypay_directory_v1","chainlypay_state_v1"].indexOf(e.key)>=0)render();
+  if(["chainlybank_state","chainlybank_inbox","chainlybank_notifications","chainlybank_directory"].indexOf(e.key)>=0){
+    /* Sinkron antar-tab/aplikasi (mis. tarik saldo Chainly Games -> ChainlyBank):
+       muat ulang state terbaru + klaim inbox agar saldo & mutasi langsung tampil. */
+    var fresh=lsGet("chainlybank_state",null);if(fresh)S=fresh;
+    claimInbox();render();return;
+  }
+  if(["chainlyid_session","chainlyid_profile","chainlyid_revoked","chainly_va_registry_v1","chainlypay_directory_v1","chainlypay_state_v1"].indexOf(e.key)>=0)render();
 });
 
 /* ===== ChainlyMarketplace VA + ChainlyPay top-up (trio Chainly) ===== */
