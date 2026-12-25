@@ -139,11 +139,20 @@ nav.links a.eco-nav{
   margin-left:8px;white-space:nowrap;gap:5px;
 }
 nav.links a.eco-nav:hover{background:linear-gradient(135deg,#12306E,#0B1F4A);color:#FFE9A8}
+nav.links a.cti-nav{
+  background:var(--card);color:var(--ink);font-weight:800;
+  border:1.5px solid rgba(201,162,39,.8);box-shadow:0 6px 18px rgba(11,31,74,.14);
+  margin-left:8px;white-space:nowrap;gap:5px;
+}
+nav.links a.cti-nav:hover{background:linear-gradient(135deg,#C9A227,#E8C766);color:#0B1F4A}
+nav.links a.cti-nav .cti-short{display:none}
 nav.links a.eco-nav .eco-short{display:none}
 @media(max-width:1140px) and (min-width:1021px){
   nav.links a{padding:8px 10px;font-size:14.5px}
   nav.links a.eco-nav .eco-full{display:none}
   nav.links a.eco-nav .eco-short{display:inline}
+  nav.links a.cti-nav .cti-full{display:none}
+  nav.links a.cti-nav .cti-short{display:inline}
 }
 .theme-btn{
   min-height:40px;padding:8px 16px;background:var(--card);color:var(--ink);
@@ -191,6 +200,7 @@ html[data-theme="dark"] .lang-toggle button[aria-pressed="true"]{background:#3A3
   nav.links a{padding:13px 16px;font-size:17px;min-height:52px;border-radius:14px}
   nav.links a + a{border-top:1px solid var(--line-soft)}
   nav.links a.eco-nav{margin:8px 0 0;justify-content:center;border-top:none;border-radius:999px}
+  nav.links a.cti-nav{margin:8px 0 0;justify-content:center;border-top:1.5px solid rgba(201,162,39,.8);border-radius:999px}
   nav.links a:hover{background:var(--tint)}
 }
 
@@ -230,6 +240,11 @@ html[data-theme="dark"] .btn-solid:hover{background:#0A84FF}
   border-color:rgba(11,31,74,.25);box-shadow:0 12px 28px rgba(201,162,39,.38);
 }
 .btn-eco:hover{color:#0B1F4A;background:linear-gradient(135deg,#E8C766,#C9A227)}
+.btn-cti{
+  background:var(--card);color:var(--ink);
+  border:1.5px solid rgba(201,162,39,.85);box-shadow:0 12px 28px rgba(11,31,74,.14);
+}
+.btn-cti:hover{color:#0B1F4A;background:linear-gradient(135deg,#E8C766,#C9A227)}
 .cta-text{font-weight:700;font-size:16px;padding:13px 10px;min-height:52px;display:inline-flex;align-items:center;border-radius:999px}
 .portrait{
   background:var(--card);border:1px solid var(--hairline);border-radius:34px;
@@ -446,6 +461,7 @@ footer a{color:var(--accent);font-weight:600}
       <a href="#sertifikasi" data-i18n="navCert">Sertifikasi</a>
       <a href="#kontak" data-i18n="navContact">Kontak</a>
       <a class="eco-nav" href="/ecosystem/"><span class="eco-full" data-i18n="navEco">Ekosistem Chainly</span><span class="eco-short" data-i18n="navEcoShort">Ekosistem</span><span aria-hidden="true">↗</span></a>
+      <a class="cti-nav" href="/chainly-teknologi/"><span class="cti-full" data-i18n="navCti">Chainly Teknologi Indonesia</span><span class="cti-short" data-i18n="navCtiShort">Chainly Teknologi</span><span aria-hidden="true">↗</span></a>
     </nav>
     <div class="lang-toggle" role="group" data-i18n-aria="langAria" aria-label="Pilih bahasa">
       <button type="button" id="langId" aria-pressed="true">ID</button>
@@ -470,6 +486,7 @@ footer a{color:var(--accent);font-weight:600}
         <div class="cta-row">
           <a class="btn btn-solid" href="#proyek" data-i18n="ctaProj">Lihat proyek</a>
           <a class="btn btn-eco" href="/ecosystem/" data-i18n="ctaEco">Ekosistem Chainly ↗</a>
+          <a class="btn btn-cti" href="/chainly-teknologi/" data-i18n="ctaCti">Chainly Teknologi Indonesia ↗</a>
           <a class="btn btn-line" href="#kontak" data-i18n="ctaContact">Hubungi saya</a>
           <a class="cta-text" href="https://github.com/zicomarchellinos" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
@@ -1043,12 +1060,13 @@ footer a{color:var(--accent);font-weight:600}
       skip:'Lewati ke konten', navAria:'Navigasi utama', langAria:'Pilih bahasa',
       navAbout:'Tentang', navExp:'Pengalaman', navProj:'Proyek', navSkills:'Keahlian', navCert:'Sertifikasi', navContact:'Kontak',
       navEco:'Ekosistem Chainly', navEcoShort:'Ekosistem',
+      navCti:'Chainly Teknologi Indonesia', navCtiShort:'Chainly Teknologi',
       themeAria:'Ganti tema terang atau gelap', themeDark:'Gelap', themeLight:'Terang',
       menuOpen:'Buka menu navigasi', menuClose:'Tutup menu navigasi',
       kicker:'Portofolio, 2026',
       role:'Full Stack Developer. Lulusan S1 Sistem Informasi, Universitas Gunadarma. Junior Developer Intern di KPK RI.',
       lede:'Saya lulusan Sistem Informasi Universitas Gunadarma (2021–2025, IPK 3.75) dengan minat kuat pada pengembangan aplikasi, teknologi blockchain, dan Web 3.0. Saya terbiasa bekerja mandiri maupun dalam tim, dengan komitmen pada hasil yang optimal dan tepat waktu. Saat ini saya magang sebagai Junior Developer di Komisi Pemberantasan Korupsi, Jakarta.',
-      ctaProj:'Lihat proyek', ctaEco:'Ekosistem Chainly ↗', ctaContact:'Hubungi saya',
+      ctaProj:'Lihat proyek', ctaEco:'Ekosistem Chainly ↗', ctaCti:'Chainly Teknologi Indonesia ↗', ctaContact:'Hubungi saya',
       imgAlt:'Foto Zico Marchellino Sinaga mengenakan blazer navy dan kemeja putih',
       caption:'Zico Marchellino Sinaga. Bekasi, bekerja di Jakarta Selatan.',
       infoBasedK:'Berbasis', infoBasedV:'Bekasi<small>bekerja di Jakarta Selatan</small>',
@@ -1156,12 +1174,13 @@ footer a{color:var(--accent);font-weight:600}
       skip:'Skip to content', navAria:'Main navigation', langAria:'Choose language',
       navAbout:'About', navExp:'Experience', navProj:'Projects', navSkills:'Skills', navCert:'Certifications', navContact:'Contact',
       navEco:'Chainly Ecosystem', navEcoShort:'Ecosystem',
+      navCti:'Chainly Teknologi Indonesia', navCtiShort:'Chainly Teknologi',
       themeAria:'Switch between light and dark theme', themeDark:'Dark', themeLight:'Light',
       menuOpen:'Open navigation menu', menuClose:'Close navigation menu',
       kicker:'Portfolio, 2026',
       role:'Full Stack Developer. Information Systems graduate of Universitas Gunadarma. Junior Developer Intern at KPK RI.',
       lede:'I am an Information Systems graduate of Universitas Gunadarma (2021–2025, GPA 3.75) with a strong interest in application development, blockchain technology, and Web 3.0. I work well both independently and in a team, with a commitment to optimal, on-time results. I am currently a Junior Developer Intern at the Corruption Eradication Commission (KPK) in Jakarta.',
-      ctaProj:'View projects', ctaEco:'Chainly Ecosystem ↗', ctaContact:'Contact me',
+      ctaProj:'View projects', ctaEco:'Chainly Ecosystem ↗', ctaCti:'Chainly Teknologi Indonesia ↗', ctaContact:'Contact me',
       imgAlt:'Photo of Zico Marchellino Sinaga wearing a navy blazer and white shirt',
       caption:'Zico Marchellino Sinaga. Bekasi, working in South Jakarta.',
       infoBasedK:'Based in', infoBasedV:'Bekasi<small>working in South Jakarta</small>',
