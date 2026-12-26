@@ -289,6 +289,7 @@ function cardAvail(c){if(c.kind==="credit")return Math.max(0,(c.limit||0)-(c.use
 function cardLabel(c){var en=S.lang==="en";
  return (c.kind==="credit"?(en?"Credit":"Kredit"):"Debit")+" "+(c.form==="virtual"?"Virtual":(en?"Physical":"Fisik"))+" · "+esc(c.tier||"Classic")+" ••••"+String(c.number||"").slice(-4)}
 function cardUsable(c,total){var en=S.lang==="en";
+ if(c.status==="blocked")return{ok:false,reason:en?"Card blocked — unblock in ChainlyCard/Bank":"Kartu TERBLOKIR — buka blokir di ChainlyCard/Bank"};
  if(c.status==="frozen")return{ok:false,reason:en?"Frozen":"Dibekukan ❄️"};
  if(c.status==="lost")return{ok:false,reason:en?"Reported lost":"Dilaporkan hilang"};
  if(c.status==="closed")return{ok:false,reason:en?"Card closed":"Kartu ditutup"};
@@ -347,7 +348,8 @@ function mcValidate(total){var en=S.lang==="en",errs={};
  if(m&&!errs.cvv&&m.exact.cvv&&String(MANUAL_CARD.cvv)!==String(m.exact.cvv))
   errs.cvv=en?"CVV does not match your ChainlyCard":"CVV tidak sesuai kartu ChainlyCard kamu";
  if(m&&!Object.keys(errs).length){
-  if(m.exact.status==="frozen")errs.number=en?"This ChainlyCard is frozen":"Kartu ChainlyCard ini dibekukan ❄️";
+  if(m.exact.status==="blocked")errs.number=en?"This ChainlyCard is BLOCKED — unblock it in ChainlyCard/Bank":"Kartu ChainlyCard ini TERBLOKIR — buka blokir di ChainlyCard/Bank";
+  else if(m.exact.status==="frozen")errs.number=en?"This ChainlyCard is frozen":"Kartu ChainlyCard ini dibekukan ❄️";
   else if(m.exact.status==="lost")errs.number=en?"This ChainlyCard was reported lost":"Kartu ChainlyCard ini dilaporkan hilang";
   else{var u=cardUsable(m.card,total);if(!u.ok)errs.number=u.reason}}
  return{ok:!Object.keys(errs).length,errors:errs,digits:d,network:net,matched:m,last4:d.slice(-4)}}

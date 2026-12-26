@@ -2525,7 +2525,7 @@ function ccMigrateLegacy(){
   }
   var linked=v.ccId?find(v.ccId):null;
   if(linked){
-    var fr=linked.status==="frozen"||linked.status==="lost"||linked.status==="closed";
+    var fr=linked.status==="frozen"||linked.status==="blocked"||linked.status==="lost"||linked.status==="closed";
     if(v.frozen!==fr){v.frozen=fr;bankChanged=true}
     if(linked.limits){if(v.dailyLimit!==linked.limits.daily){v.dailyLimit=linked.limits.daily;bankChanged=true}
       if(v.onlineLimit!==linked.limits.online){v.onlineLimit=linked.limits.online;bankChanged=true}}
@@ -2535,7 +2535,7 @@ function ccMigrateLegacy(){
 }
 function ccStatus(c){var m={active:["#12805C",LT("Aktif","Active")],frozen:["#B45309",LT("Dibekukan ❄️","Frozen ❄️")],
   pending:["#5B718C",LT("Diajukan","Requested")],shipped:["#5B718C",LT("Dikirim","Shipped")],
-  delivered:["#B45309",LT("Tiba — aktivasi","Delivered — activate")],lost:["#B91C1C",LT("Hilang","Lost")],
+  delivered:["#B45309",LT("Tiba — aktivasi","Delivered — activate")],blocked:["#B91C1C",LT("TERBLOKIR ⛔","BLOCKED ⛔")],lost:["#B91C1C",LT("Hilang","Lost")],
   closed:["#5B718C",LT("Ditutup","Closed")]};
   return m[c.status]||m.pending}
 /* Desain Custom ChainlyCard (foto/galeri/editor) — sinkron dari chainlycard_state_v1 */
@@ -2591,6 +2591,7 @@ function ccVisual(c){
   +ccCustomSticker(c)+'<span style="position:absolute;right:16px;bottom:12px;transform:translateZ(30px)">'+ccMcBadge(false)+"</span>"
   +'<span class="cc3d-glare"></span>'
   +(c.status==="frozen"?'<span class="cc3d-veil">❄️ '+LT("DIBEKUKAN","FROZEN")+"</span>":"")
+  +(c.status==="blocked"?'<span class="cc3d-veil">⛔ '+LT("TERBLOKIR","BLOCKED")+"</span>":"")
   +(c.status==="lost"?'<span class="cc3d-veil">🚫 '+LT("HILANG","LOST")+"</span>":"")
   +(c.status==="closed"?'<span class="cc3d-veil">⛔ '+LT("DITUTUP","CLOSED")+"</span>":"")
   +"</div>"
@@ -2943,6 +2944,7 @@ function ccOpenDetail(id){
   +'<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">'
   +(c.status==="active"?'<button class="btn ghost" style="flex:1" onclick="ccToggleFreeze(\''+c.id+'\')">❄️ '+t("freeze")+"</button>":"")
   +(c.status==="frozen"?'<button class="btn" style="flex:1" onclick="ccToggleFreeze(\''+c.id+'\')">▶️ '+t("unfreeze")+"</button>":"")
+  +(c.status==="blocked"?'<button class="btn" style="flex:1" onclick="ccUnblock(\''+c.id+'\')">🔓 '+LT("Buka Blokir","Unblock")+"</button>":"")
   +(c.status!=="lost"&&c.status!=="closed"?'<button class="btn ghost" style="flex:1" onclick="ccReportLost(\''+c.id+'\')">🚫 '+LT("Lapor hilang","Report lost")+"</button>":"")
   +(over&&c.status!=="closed"?'<button class="btn ghost" style="flex:1" onclick="ccCloseExtra(\''+c.id+'\')">⛔ '+LT("Tutup kartu ekstra","Close extra card")+"</button>":"")
   +"</div>"
@@ -2993,6 +2995,56 @@ function ccToggleFreeze(id){
   ccSave(cs);ccMigrateLegacy();render();ccOpenDetail(id);
   toast(target==="frozen"?t("frozen"):t("unfreeze")+" ✓");
 }
+
+/* Buka blokir dari Bank: PIN (askPin) + OTP authenticator Chainly Secure */
+function ccTotpVerify(secret,code){
+ var B32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+ function dec(str){var clean=String(str||"").toUpperCase().replace(/[^A-Z2-7]/g,""),out=[],bits=0,val=0;
+  for(var i=0;i<clean.length;i++){val=(val<<5)|B32.indexOf(clean[i]);bits+=5;
+   if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8}}return new Uint8Array(out)}
+ function codeAt(atMs){var counter=Math.floor(atMs/30000),msg=new ArrayBuffer(8),view=new DataView(msg);
+  view.setUint32(0,Math.floor(counter/4294967296));view.setUint32(4,counter>>>0);
+  return crypto.subtle.importKey("raw",dec(secret),{name:"HMAC",hash:"SHA-1"},false,["sign"])
+   .then(function(k){return crypto.subtle.sign("HMAC",k,msg)})
+   .then(function(sig){var h=new Uint8Array(sig),off=h[h.length-1]&15;
+    var v=((h[off]&127)<<24)|((h[off+1]&255)<<16)|((h[off+2]&255)<<8)|(h[off+3]&255);
+    return String(v%1000000).padStart(6,"0")})}
+ code=String(code||"").replace(/\s/g,"");
+ if(!/^\d{6}$/.test(code)||!secret)return Promise.resolve(false);
+ var now=Date.now();
+ return Promise.all([codeAt(now-30000),codeAt(now),codeAt(now+30000)])
+  .then(function(cs){return cs.includes(code)}).catch(function(){return false})}
+function ccUnblock(id){
+ var cs=ccState(),c=ccFind(cs,id);if(!c||c.status!=="blocked")return;
+ askPin(function(){
+  var sec=(ccState().security)||{};
+  if(!sec.totpActive){ccDoUnblock(id);return}
+  document.getElementById("overlay").innerHTML='<div class="modal-bg"><div class="modal" style="text-align:center">'
+   +'<div style="font-size:2.6rem">🔓</div><h2>'+LT("Buka blokir kartu","Unblock card")+'</h2>'
+   +'<p class="muted">••••'+c.number.slice(-4)+' — '+LT("masukkan kode OTP authenticator Chainly Secure.","enter your Chainly Secure authenticator OTP.")+'</p>'
+   +'<input id="ccUnblockOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="••••••" '
+   +'style="width:100%;padding:13px;border:1.5px solid #D9E6F3;border-radius:13px;font-size:22px;letter-spacing:.35em;text-align:center">'
+   +'<div id="ccUnblockErr" style="color:#B42318;font-weight:700;min-height:20px"></div>'
+   +'<button class="btn block" onclick="ccConfirmUnblock(\''+id+'\')">'+LT("Verifikasi & buka blokir","Verify & unblock")+'</button>'
+   +'<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+LT("Batal","Cancel")+'</button></div></div>';
+  var inp=document.getElementById("ccUnblockOtp");if(inp)inp.focus();
+ })}
+function ccConfirmUnblock(id){
+ var sec=(ccState().security)||{};
+ var code=(document.getElementById("ccUnblockOtp")||{}).value||"";
+ ccTotpVerify(sec.totpSecret,code).then(function(ok){
+  if(!ok){var e=document.getElementById("ccUnblockErr");
+   if(e)e.textContent=LT("Kode OTP salah","Wrong OTP code");return}
+  ccDoUnblock(id)})}
+function ccDoUnblock(id){
+ var cs=ccState(),c=ccFind(cs,id);if(!c)return;
+ var now=new Date().toISOString();
+ ccGroupCards(cs,c).forEach(function(x){if(x.status==="blocked"){x.status="active";delete x.blockedAt;delete x.blockedReason}});
+ if(cs.security){cs.security.history=cs.security.history||[];
+  cs.security.history.unshift({at:now,merchant:"ChainlyBank",result:"unblocked",cardLast4:c.number.slice(-4)})}
+ ccNotifyBoth(cs,"🔓",LT("Blokir kartu ChainlyCard dibuka (demo)","ChainlyCard unblocked (demo)"),"••••"+c.number.slice(-4));
+ ccSave(cs);ccMigrateLegacy();closeModal();render();
+ toast(LT("Kartu aktif lagi ✓","Card active again ✓"))}
 function ccFreezeAll(){
   var cs=ccState(),n=0;
   cs.cards.forEach(function(c){if(c.status==="active"){c.status="frozen";n++}});

@@ -547,7 +547,7 @@ function disclaimerHTML(){return `<div class="disclaimer"><b>⚠️ ${L("DEMO FI
      "ChainlyCard here is a portfolio simulation only. Card numbers are randomly generated for demo (demo prefixes 5399/4111) and cannot be used for real purchases. NEVER enter a real card number, real CVV, real PIN, or real personal data. All data stays in this browser (localStorage).")}</div>`}
 function statusTag(c){const m={active:["green",L("Aktif","Active")],frozen:["amber",L("Dibekukan ❄️","Frozen ❄️")],
   pending:["amber",L("Diajukan","Requested")],shipped:["amber",L("Dikirim","Shipped")],
-  delivered:["amber",L("Tiba — aktivasi","Delivered — activate")],lost:["red",L("Hilang","Lost")],
+  delivered:["amber",L("Tiba — aktivasi","Delivered — activate")],blocked:["red",L("TERBLOKIR ⛔","BLOCKED ⛔")],lost:["red",L("Hilang","Lost")],
   closed:["",L("Ditutup","Closed")]};
   const x=m[c.status]||["",c.status];return `<span class="tag ${x[0]}">${x[1]}</span>`}
 const masked=c=>"•••• •••• •••• "+c.number.slice(-4);
@@ -598,6 +598,7 @@ function cardVisual(c){
     ${customSticker(c)}${mcBadge()}
     <div class="glare"></div>
     ${c.status==="frozen"?`<div class="frozen-veil">❄️ ${L("DIBEKUKAN","FROZEN")}</div>`:""}
+    ${c.status==="blocked"?`<div class="frozen-veil">⛔ ${L("TERBLOKIR","BLOCKED")}</div>`:""}
     ${c.status==="lost"?`<div class="frozen-veil">🚫 ${L("HILANG","LOST")}</div>`:""}
     ${c.status==="closed"?`<div class="frozen-veil">⛔ ${L("DITUTUP","CLOSED")}</div>`:""}
    </div>
@@ -733,6 +734,7 @@ function cardManageHTML(c){
      <button class="chipbtn" onclick="copyNum('${c.id}')">📋 ${L("Salin nomor","Copy number")}</button>
      ${c.status==="active"?`<button class="chipbtn" onclick="toggleFreeze('${c.id}')">❄️ ${L("Bekukan","Freeze")}</button>`:""}
      ${c.status==="frozen"?`<button class="chipbtn" onclick="toggleFreeze('${c.id}')">▶️ ${L("Aktifkan lagi","Unfreeze")}</button>`:""}
+     ${c.status==="blocked"?`<button class="chipbtn" onclick="openUnblock('${c.id}')">🔓 ${L("Buka Blokir","Unblock")}</button>`:""}
      ${c.form==="virtual"&&c.status!=="lost"?`<button class="chipbtn" onclick="regenUI('${c.id}')">🔁 ${L("Ganti nomor virtual","Regenerate number")}</button>`:""}
      ${c.status!=="lost"&&c.status!=="closed"?`<button class="chipbtn" onclick="reportLost('${c.id}')">🚫 ${L("Lapor hilang","Report lost")}</button>`:""}
      ${over&&c.status!=="closed"?`<button class="chipbtn" onclick="closeExtra('${c.id}')">⛔ ${L("Tutup kartu ekstra ini","Close this extra card")}</button>`:""}
@@ -928,6 +930,41 @@ function toggleFreeze(id){const c=cardById(id);if(!c)return;
   bankNotify(target==="frozen"?"❄️":"▶️",target==="frozen"?L("Kartu ChainlyCard dibekukan (demo)","ChainlyCard frozen (demo)"):L("Kartu ChainlyCard aktif lagi (demo)","ChainlyCard unfrozen (demo)"),"••••"+c.number.slice(-4));
   save();render();
   toast(c.status==="frozen"?L("Kartu dibekukan ❄️","Card frozen ❄️"):L("Kartu aktif lagi ✓","Card unfrozen ✓"))}
+
+/* Buka blokir kartu: wajib PIN ChainlyBank + OTP authenticator (bila aktif) */
+let unblockCtx=null;
+function openUnblock(id){const c=cardById(id);if(!c||c.status!=="blocked")return;
+ unblockCtx={id};const sec=security();
+ openModal(`<div style="text-align:center">
+  <div style="font-size:2.6rem">🔓</div><h2>${L("Buka blokir kartu","Unblock card")}</h2>
+  <p class="muted">••••${c.number.slice(-4)} ${L("terblokir karena 3x salah OTP. Verifikasi PIN ChainlyBank","blocked after 3 wrong OTPs. Verify your ChainlyBank PIN")}${sec.totpActive?L(" + kode authenticator"," + authenticator code"):""}.</p>
+  <label style="display:block;text-align:left;font-weight:700">${L("PIN ChainlyBank (demo)","ChainlyBank PIN (demo)")}</label>
+  <input class="inp" id="unblockPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">
+  ${sec.totpActive?`<label style="display:block;text-align:left;font-weight:700">${L("Kode OTP authenticator","Authenticator OTP code")}</label>
+  <input class="inp" id="unblockOtp" inputmode="numeric" maxlength="9" autocomplete="one-time-code" placeholder="••••••">`:""}
+  <div id="unblockErr" style="color:#B42318;font-weight:700;min-height:20px"></div>
+  <button class="btn block" onclick="confirmUnblock()">${L("Verifikasi & buka blokir","Verify & unblock")}</button>
+  <div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">${L("Batal","Cancel")}</button>
+ </div>`)}
+function confirmUnblock(){if(!unblockCtx)return;const c=cardById(unblockCtx.id);if(!c)return;
+ const pin=(document.getElementById("unblockPin")||{}).value||"";
+ const err=document.getElementById("unblockErr");
+ if(!checkPin(pin)){if(err)err.textContent=L("PIN demo salah","Wrong demo PIN");return}
+ const sec=security();
+ const done=()=>{const now=new Date().toISOString();
+  groupCards(c).forEach(x=>{if(x.status==="blocked"){x.status="active";delete x.blockedAt;delete x.blockedReason}});
+  if(S.security){S.security.history=S.security.history||[];
+   S.security.history.unshift({at:now,merchant:"ChainlyCard",result:"unblocked",cardLast4:c.number.slice(-4)})}
+  notify("🔓",L("Blokir kartu dibuka (demo)","Card unblocked (demo)"),"••••"+c.number.slice(-4));
+  bankNotify("🔓",L("Blokir kartu ChainlyCard dibuka (demo)","ChainlyCard unblocked (demo)"),"••••"+c.number.slice(-4));
+  unblockCtx=null;save();closeModal();render();
+  toast(L("Kartu aktif lagi ✓","Card active again ✓"))};
+ if(sec.totpActive){
+  const code=(document.getElementById("unblockOtp")||{}).value||"";
+  verifyTotp(sec.totpSecret,code).then(ok=>{
+   if(!ok){if(err)err.textContent=L("Kode OTP salah","Wrong OTP code");return}
+   done()});
+ }else done()}
 function freezeAll(){let n=0;S.cards.forEach(c=>{if(c.status==="active"){c.status="frozen";n++}});
   if(n)bankNotify("❄️",L("Semua kartu ChainlyCard dibekukan (demo)","All ChainlyCards frozen (demo)"),n+" "+L("kartu","card(s)"));
   save();render();

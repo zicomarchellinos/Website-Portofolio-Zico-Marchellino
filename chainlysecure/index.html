@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chainly Secure — Verifikasi Pembayaran Kartu</title>
+<meta name="description" content="Halaman verifikasi Chainly Secure (demo) ala 3-D Secure bank penerbit untuk pembayaran kartu di ekosistem Chainly.">
+<link rel="icon" href="/chainlymarketplace/icon.svg"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#EEF4FF,#fff 55%);color:#0B1F4A;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:28px 16px 48px}
+.brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px}
+.brand .word{font-size:1.5rem;font-weight:900;letter-spacing:-.5px}.brand .word span{color:#0B6BFF}
+.sub{text-align:center;color:#5B6B8C;margin:0 0 20px;font-size:.92rem}
+.card{background:#fff;border:1px solid #DCE8FF;border-radius:20px;box-shadow:0 14px 36px rgba(10,42,107,.12);padding:24px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.head h1{font-size:1.25rem;margin:0}
+.mc{display:flex;align-items:center;gap:5px;font-weight:800;font-size:.8rem;white-space:nowrap}
+.mc i{width:22px;height:22px;border-radius:50%;display:block}.mc i:first-child{background:#EB001B}.mc i:nth-child(2){background:#F79E1B;margin-left:-16px;opacity:.92}
+table{width:100%;border-collapse:collapse;margin:8px 0 4px}
+td{padding:9px 2px;border-bottom:1px solid #E6EEFC}td:last-child{text-align:right;font-weight:800}
+.muted{color:#5B6B8C}.small{font-size:.85rem}
+.demo{background:#FFF8E6;border:1.5px dashed #F5AF02;border-radius:14px;padding:14px;margin:16px 0;text-align:left}
+.demo b.code{font-size:1.35rem;letter-spacing:.25em}
+input{width:100%;padding:14px;border:1.5px solid #C7DBFF;border-radius:14px;font-size:22px;letter-spacing:.35em;text-align:center;margin:10px 0 4px;font-family:inherit}
+input:focus{outline:2px solid #0B6BFF;border-color:#0B6BFF}
+.err{color:#B42318;font-weight:700;min-height:22px;text-align:center}
+.btn{width:100%;background:#3665F3;color:#fff;border:0;border-radius:999px;padding:16px;font-size:1.02rem;font-weight:800;cursor:pointer;margin-top:10px}
+.btn.ghost{background:#fff;border:1.5px solid #C7DBFF;color:#0A2A6B}
+.foot{text-align:center;color:#5B6B8C;font-size:.8rem;margin-top:18px;line-height:1.6}
+.ibs{display:flex;align-items:center;gap:10px;justify-content:center;background:#0A2A6B;color:#fff;border-radius:14px;padding:10px 14px;margin:0 auto 16px;max-width:420px}
+.ibs .t{text-align:left;line-height:1.25}.ibs .t b{font-size:.95rem;letter-spacing:.4px}.ibs .t span{display:block;font-size:.72rem;color:#BFD9FF;letter-spacing:1.6px;font-weight:800}
+.ibs-foot{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:14px;color:#0A2A6B;font-weight:800;font-size:.82rem}
+.timer{font-variant-numeric:tabular-nums}
+</style></head><body>
+<main class="wrap">
+ <div class="brand">
+  <svg width="40" height="27" viewBox="0 0 36 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#0B6BFF" stroke-width="3.6"/><rect x="14.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#FFC94D" stroke-width="3.6"/></svg>
+  <span class="word">Chainly<span>Secure</span></span>
+ </div>
+ <p class="sub">Verifikasi pembayaran kartu • gaya 3-D Secure bank penerbit (demo)</p>
+ <div class="ibs" role="img" aria-label="International Bank Security — Verified Secure, 3D Secure">
+  <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true">
+   <path d="M24 3 41 9v13c0 11-7.5 19.5-17 23C14.5 41.5 7 33 7 22V9Z" fill="#0B6BFF" stroke="#FFC94D" stroke-width="2.4"/>
+   <circle cx="24" cy="22" r="10.5" fill="none" stroke="#fff" stroke-width="2.2"/>
+   <ellipse cx="24" cy="22" rx="4.6" ry="10.5" fill="none" stroke="#fff" stroke-width="1.8"/>
+   <path d="M13.5 22h21M15.6 15.5h16.8M15.6 28.5h16.8" stroke="#fff" stroke-width="1.8" fill="none"/>
+   <path d="m19.5 33.5 3.2 3.2 6-6.4" stroke="#FFC94D" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span class="t"><b>International Bank Security</b><span>VERIFIED SECURE • 3D SECURE</span></span>
+ </div>
+ <section class="card" id="box"></section>
+ <div class="ibs-foot">
+  <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 41 9v13c0 11-7.5 19.5-17 23C14.5 41.5 7 33 7 22V9Z" fill="#0A2A6B" stroke="#FFC94D" stroke-width="2.4"/><circle cx="24" cy="22" r="10.5" fill="none" stroke="#fff" stroke-width="2.2"/><ellipse cx="24" cy="22" rx="4.6" ry="10.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M13.5 22h21" stroke="#fff" stroke-width="1.8"/></svg>
+  International Bank Security • Verified Secure • 3D Secure
+ </div>
+ <p class="foot">🔒 Halaman verifikasi demo ekosistem Chainly. Jangan pernah bagikan OTP asli ke siapa pun.<br>
+ Data kartu penuh tidak pernah dikirim ke halaman ini.</p>
+</main>
+<script>
+"use strict";
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+var params=new URLSearchParams(location.search);
+var pending=null;
+try{pending=JSON.parse(sessionStorage.getItem("chainlysecure_pending_v1")||"null")}catch(e){}
+var ref=params.get("ref")||(pending&&pending.ref)||"";
+var merchant=(pending&&pending.merchant)||params.get("merchant")||"ChainlyMarketplace";
+var amount=pending?pending.total:+params.get("amount")||0;
+var last4=pending?pending.last4:String(params.get("card")||"").replace(/\D/g,"").slice(-4);
+var network=(pending&&pending.network)||"Mastercard";
+var external=!!(pending&&pending.external);
+var returnUrl=(pending&&pending.returnUrl)||params.get("return")||"/chainlymarketplace/";
+if(!/^\/[a-z0-9\-\/]*$/i.test(returnUrl))returnUrl="/chainlymarketplace/";
+var attempts=3,expiresAt=Date.now()+5*60*1000,done=false,timer=null;
+var demoCode=external?String(100000+Math.floor(Math.random()*900000)):"";
+
+function cardState(){return lsGet("chainlycard_state_v1",null)}
+function secureState(){var cs=cardState();
+ if(!cs||!cs.security)return{secureEnabled:true,totpSecret:"",totpActive:false,backupHashes:[],history:[],onlineFrozenUntil:0};
+ return cs.security}
+function saveSecurity(mut){var cs=cardState();if(!cs)return;
+ if(!cs.security)cs.security={secureEnabled:true,totpSecret:"",totpActive:false,backupHashes:[],history:[],onlineFrozenUntil:0};
+ mut(cs.security);cs.security.history=(cs.security.history||[]).slice(0,50);
+ lsSet("chainlycard_state_v1",cs)}
+function history(entry){saveSecurity(function(sec){sec.history=sec.history||[];
+ sec.history.unshift(Object.assign({at:new Date().toISOString(),merchant:merchant},entry))})}
+
+var B32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function b32decode(str){var clean=String(str||"").toUpperCase().replace(/[^A-Z2-7]/g,""),out=[],bits=0,val=0;
+ for(var i=0;i<clean.length;i++){val=(val<<5)|B32.indexOf(clean[i]);bits+=5;
+  if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8}}
+ return new Uint8Array(out)}
+function totpCode(secret,atMs){var counter=Math.floor((atMs||Date.now())/30000);
+ var msg=new ArrayBuffer(8),view=new DataView(msg);
+ view.setUint32(0,Math.floor(counter/4294967296));view.setUint32(4,counter>>>0);
+ return crypto.subtle.importKey("raw",b32decode(secret),{name:"HMAC",hash:"SHA-1"},false,["sign"])
+  .then(function(key){return crypto.subtle.sign("HMAC",key,msg)})
+  .then(function(sig){var h=new Uint8Array(sig),off=h[h.length-1]&15;
+   var code=((h[off]&127)<<24)|((h[off+1]&255)<<16)|((h[off+2]&255)<<8)|(h[off+3]&255);
+   return String(code%1000000).padStart(6,"0")})}
+function verifyTotp(secret,code){code=String(code||"").replace(/\s/g,"");
+ if(!/^\d{6}$/.test(code)||!secret)return Promise.resolve(false);
+ var now=Date.now();
+ return Promise.all([totpCode(secret,now-30000),totpCode(secret,now),totpCode(secret,now+30000)])
+  .then(function(codes){return codes.includes(code)}).catch(function(){return false})}
+function sha256Hex(str){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(str))
+ .then(function(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")})}
+
+function finish(status){if(done)return;done=true;
+ if(timer)clearInterval(timer);
+ try{sessionStorage.setItem("chainlysecure_result_v1",
+  JSON.stringify({ref:ref,status:status,at:Date.now()}))}catch(e){}
+ location.href=returnUrl+"?secure="+status+"&ref="+encodeURIComponent(ref)}
+function txDateTime(){var t=pending&&pending.createdAt?new Date(pending.createdAt):new Date();
+ try{return t.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})+" WIB"}
+ catch(e){return t.toLocaleString("id-ID")+" WIB"}}
+function timerText(){var left=Math.max(0,expiresAt-Date.now());
+ return String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left%60000/1000)).padStart(2,"0")}
+
+function render(err){
+ var box=document.getElementById("box");
+ if(!pending||pending.ref!==ref){
+  box.innerHTML='<h1 style="margin-top:0">Transaksi tidak ditemukan</h1>'
+   +'<p class="muted">Sesi verifikasi tidak ada atau sudah kedaluwarsa. Kembali ke merchant dan checkout lagi — tidak ada dana yang terdebit.</p>'
+   +'<button class="btn" onclick="location.href=\'/chainlymarketplace/\'">Kembali ke ChainlyMarketplace</button>';
+  return}
+ var sec=secureState();
+ box.innerHTML=
+  '<div class="head"><h1>🛡️ Masukkan kode OTP</h1>'
+  +'<span class="mc" aria-label="ChainlyCard '+esc(network)+'"><svg width="26" height="17" viewBox="0 0 36 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#0B6BFF" stroke-width="3.6"/><rect x="14.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#FFC94D" stroke-width="3.6"/></svg>ChainlyCard <i></i><i></i>'+esc(network.toLowerCase())+'</span></div>'
+  +'<table>'
+  +'<tr><td>Nama merchant</td><td>'+esc(merchant)+'</td></tr>'
+  +'<tr><td>Nominal belanja</td><td>'+rp(amount)+'</td></tr>'
+  +'<tr><td>Tanggal &amp; waktu transaksi</td><td>'+esc(txDateTime())+'</td></tr>'
+  +'<tr><td>Nomor kartu</td><td>•••• •••• •••• '+esc(last4)+'</td></tr>'
+  +'<tr><td>Jaringan</td><td>ChainlyCard '+esc(network)+'</td></tr>'
+  +'<tr><td>Referensi</td><td>'+esc(ref)+'</td></tr>'
+  +'<tr><td>Sisa waktu</td><td class="timer" id="timer">'+timerText()+'</td></tr>'
+  +'<tr><td>Sisa percobaan</td><td id="attempts">'+attempts+'</td></tr>'
+  +'</table>'
+  +(external
+    ?'<div class="demo">🧪 <b>Simulasi bank penerbit (demo)</b><br>Kode demo: <b class="code" id="demoCode">'+demoCode+'</b><br>'
+     +'<span class="muted small">Di bank asli kode ini dikirim bank penerbit kartu kamu. Di sini tidak ada tagihan asli.</span></div>'
+    :'<p class="muted small">Buka aplikasi authenticator dan masukkan kode Chainly Secure 6 digit, atau pakai kode cadangan sekali pakai (XXXX-XXXX).</p>')
+  +(!external&&sec.secureEnabled&&!sec.totpActive
+    ?'<p style="color:#B54708;font-weight:800">Authenticator belum disiapkan di ChainlyCard. Verifikasi tidak bisa dilanjutkan.</p>'
+     +'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="/chainlycard/?tab=profil&secure=setup">📱 Siapkan authenticator di ChainlyCard</a>'
+    :'<label for="otp" style="display:block;text-align:left;font-weight:800;margin-top:14px">Kode OTP</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="••••••" '
+     +'onkeydown="if(event.key===\'Enter\')verify()">'
+     +'<div class="err" id="err">'+esc(err||"")+'</div>'
+     +'<button class="btn" onclick="verify()">Verifikasi &amp; bayar '+rp(amount)+'</button>')
+  +'<button class="btn ghost" onclick="cancel()">Batalkan pembayaran</button>';
+ var inp=document.getElementById("otp");if(inp)inp.focus();
+}
+function blockCard(){var cs=cardState();if(!cs||!pending||!pending.cardId)return;
+ var target=cs.cards.filter(function(c){return c.id===pending.cardId})[0];if(!target)return;
+ var g=target.groupId||("G"+target.id),now=new Date().toISOString();
+ cs.cards.forEach(function(c){if((c.groupId||("G"+c.id))===g&&(c.status==="active"||c.status==="frozen")){
+  c.status="blocked";c.blockedAt=now;c.blockedReason="3x salah OTP Chainly Secure"}});
+ cs.notifications=cs.notifications||[];
+ cs.notifications.unshift({id:"N"+Date.now(),at:now,read:false,icon:"⛔",
+  title:"Kartu ChainlyCard TERBLOKIR (demo)",
+  body:"••••"+last4+" diblokir karena 3x salah OTP. Buka blokir di ChainlyCard/ChainlyBank dengan PIN + authenticator."});
+ if(cs.security){cs.security.history=cs.security.history||[];
+  cs.security.history.unshift({at:now,merchant:merchant,result:"blocked",amount:amount,cardLast4:last4})}
+ lsSet("chainlycard_state_v1",cs);
+ var b=lsGet("chainlybank_state",null);
+ if(b&&b.account&&b.account.number){
+  var bn=lsGet("chainlybank_notifications",{});bn[b.account.number]=bn[b.account.number]||[];
+  bn[b.account.number].unshift({id:"N"+Date.now()+"B",at:now,read:false,icon:"⛔",
+   title:"Kartu ChainlyCard TERBLOKIR (demo)",
+   body:"••••"+last4+" diblokir karena 3x salah OTP. Buka blokir di tab Kartu dengan PIN + authenticator."});
+  lsSet("chainlybank_notifications",bn)}}
+function renderBlocked(){
+ document.getElementById("box").innerHTML=
+  '<div style="text-align:center"><div style="font-size:3rem">⛔</div>'
+  +'<h1 style="margin:6px 0">Kartu diblokir karena 3x salah OTP</h1>'
+  +'<p class="muted">Kartu <b>•••• •••• •••• '+esc(last4)+'</b> sekarang <b>TERBLOKIR</b> dan tidak bisa dipakai checkout/transfer kartu. '
+  +'Tidak ada dana yang terdebit untuk transaksi ini.</p>'
+  +'<p class="muted small">Buka blokir hanya lewat <b>ChainlyCard</b> atau tab Kartu <b>ChainlyBank</b> dengan verifikasi PIN + authenticator.</p>'
+  +'<button class="btn" onclick="finish(\'failed\')">Kembali ke '+esc(merchant)+'</button></div>'}
+function fail(msg){attempts--;
+ var a=document.getElementById("attempts");if(a)a.textContent=attempts;
+ if(attempts<=0){
+  if(!external){blockCard();renderBlocked();return}
+  finish("failed");return}
+ render(msg)}
+function verify(){if(done)return;
+ if(Date.now()>=expiresAt){if(!external)history({result:"expired",amount:amount});finish("failed");return}
+ var raw=((document.getElementById("otp")||{}).value||"").trim();
+ if(external){
+  if(raw===demoCode){finish("success")}
+  else fail("❌ Kode salah. Sisa percobaan: "+(attempts-1));
+  return}
+ var sec=secureState(),backupNorm=raw.toUpperCase().replace(/[^A-Z0-9]/g,""),check;
+ if(/^\d{6}$/.test(raw.replace(/\s/g,"")))
+  check=verifyTotp(sec.totpSecret,raw).then(function(ok){return{ok:ok,via:"totp"}});
+ else if(backupNorm.length===8)
+  check=sha256Hex("chainlysecure-backup:"+backupNorm).then(function(h){
+   return{ok:(sec.backupHashes||[]).includes(h),via:"backup",hash:h}});
+ else check=Promise.resolve({ok:false,via:"format"});
+ check.then(function(res){if(done)return;
+  if(Date.now()>=expiresAt){history({result:"expired",amount:amount});finish("failed");return}
+  if(res.ok){
+   if(res.via==="backup")saveSecurity(function(s){
+    s.backupHashes=(s.backupHashes||[]).filter(function(h){return h!==res.hash})});
+   history({result:"success",via:res.via,amount:amount});
+   finish("success");return}
+  history({result:"failed",amount:amount});
+  fail("❌ Kode OTP salah. Sisa percobaan: "+(attempts-1))})}
+function cancel(){if(!external)history({result:"cancelled",amount:amount});finish("cancelled")}
+render("");
+timer=setInterval(function(){if(done)return;
+ if(Date.now()>=expiresAt){if(!external)history({result:"expired",amount:amount});finish("failed");return}
+ var el=document.getElementById("timer");if(el)el.textContent=timerText()},500);
+window.__chainlySecureTest={ref:function(){return ref},external:function(){return external},
+ attempts:function(){return attempts}};
+</script>
+</body></html>
