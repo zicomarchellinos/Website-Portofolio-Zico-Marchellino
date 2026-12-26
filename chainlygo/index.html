@@ -424,7 +424,7 @@ function renderChrome(){
  var unread=S.notifs.filter(function(n){return!n.read}).length;
  document.getElementById("notifDot").textContent=unread?" ("+unread+")":"";
  var id=identity();document.getElementById("avatarBtn").textContent=(id.name||"?").trim().charAt(0).toUpperCase()||"?";
- var bn=[["home","🏠","Beranda"],["bookings","🎟️","Pesanan"],["vouchers","🎟️","Voucher"],["wallet","💰","Saldo"],["notifs","🔔","Notifikasi"],["profile","👤","Akun"]];
+ var bn=[["home","🏠","Beranda"],["bookings","🎟️","Pesanan"],["vouchers","🎟️","Voucher"],["wallet","💰","Saldo"],["track","📍","Track"],["live","📡","Live"],["notifs","🔔","Notifikasi"],["profile","👤","Akun"]];
  document.getElementById("bottomnav").innerHTML=bn.map(function(b){
   return '<button class="'+(UI.view===b[0]?"on":"")+'" onclick="'+(b[0]==="profile"?"profileModal()":"go('"+b[0]+"')")+'"><span class="ic">'+b[1]+"</span>"+b[2]+"</button>"}).join("");
 }
@@ -1222,6 +1222,93 @@ function downloadEticketPdf(id){var b=bookingById(id||UI.bookingId);if(!b)return
  a.download="etiket-chainlygo-"+b.code+".pdf";document.body.appendChild(a);a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
  toast("PDF e-tiket diunduh")}
+
+/* ---------- track e-tiket ---------- */
+function trackTarget(b){var d=(b.item&&b.item.date)||todayPlus(1);var dep=(b.item&&b.item.dep)||"09.00";
+ var t=new Date(d+"T"+dep.replace(".",":")+":00");return isNaN(t)?Date.now()+86400000:t.getTime()}
+function trackSteps(b){var target=trackTarget(b),now=Date.now();var rental=b.cat==="rental";
+ var labels=rental?["Dibayar","E-tiket terbit","Unit siap diambil","Rental berjalan","Dikembalikan"]
+  :["Dibayar","E-tiket terbit","Check-in dibuka","Boarding / masuk","Selesai"];
+ var times=[new Date(b.createdAt).getTime(),new Date(b.createdAt).getTime(),
+  target-(rental?2:24)*3600000,target-(rental?0:1)*3600000,target+(rental?(b.item.days||1)*86400000:3*3600000)];
+ if(b.status!=="aktif")return{labels:labels,done:0,cancelled:true,target:target};
+ var done=times.filter(function(t){return now>=t}).length;
+ return{labels:labels,done:Math.max(2,done),target:target}}
+function doTrack(){var code=((document.getElementById("trackCode")||{}).value||"").trim().toUpperCase();
+ var contact=((document.getElementById("trackContact")||{}).value||"").trim().toLowerCase();
+ var b=S.bookings.filter(function(x){return x.code.toUpperCase()===code})[0];
+ var err=document.getElementById("trackErr");
+ if(!b){if(err)err.textContent="Kode booking tidak ditemukan. Cek lagi kode di e-tiket kamu.";return}
+ var emails=(b.passengers||[]).map(function(x){return (x.email||"").toLowerCase()});
+ if(contact&&emails.indexOf(contact)<0&&contact!==(identity().email||"").toLowerCase()){
+  if(err)err.textContent="Email/HP tidak cocok dengan pemesanan ini.";return}
+ UI.trackId=b.id;render()}
+function viewTrack(){var b=S.bookings.filter(function(x){return x.id===UI.trackId})[0];
+ var html='<div class="wrap"><h1 class="page">Track E-Tiket</h1>'
+ +'<section class="panel" style="margin-bottom:14px"><div class="formgrid">'
+ +fld("Kode booking",'<input id="trackCode" placeholder="Contoh CTPEABC123" style="text-transform:uppercase" value="'+esc(UI.trackCode||"")+'">',"c6")
+ +fld("Email / HP pemesan",'<input id="trackContact" placeholder="nama@email.com">',"c6")
+ +'</div><button class="btn" onclick="doTrack()">Lacak e-tiket</button><div class="err" id="trackErr"></div></section>';
+ if(b){var st=trackSteps(b);var left=st.target-Date.now();
+  var cd=left>0?Math.floor(left/86400000)+" hari "+Math.floor(left%86400000/3600000)+" jam "+Math.floor(left%3600000/60000)+" menit":"sudah lewat / sedang berjalan";
+  html+='<section class="panel"><h2 style="margin-top:0;font-size:18px">'+catIcon(b.cat)+" "+esc(b.title)+'</h2>'
+  +'<p class="note">'+esc(detailLine(b.item))+' · kode <b>'+b.code+'</b> · '+(b.status==="aktif"?"Aktif":"Dibatalkan")+'</p>'
+  +'<p>Countdown keberangkatan: <b>'+cd+'</b></p>'
+  +'<div style="display:flex;gap:0;margin:18px 0">'+st.labels.map(function(l,i){
+     var on=!st.cancelled&&i<st.done;var cur=!st.cancelled&&i===st.done-1;
+     return '<div style="flex:1;text-align:center;position:relative"><div style="height:6px;background:'
+      +(on?"var(--blue)":"#dfe5ea")+';border-radius:99px;transition:width .6s"></div>'
+      +'<div style="width:26px;height:26px;margin:-16px auto 6px;border-radius:50%;background:'
+      +(on?"var(--blue)":"#fff")+';border:2px solid var(--blue);color:#fff;line-height:22px;font-size:13px;'
+      +(cur?"animation:pulse 1.2s infinite":"")+'">'+(on?"✓":"")+'</div>'
+      +'<div style="font-size:11px;font-weight:'+(cur?"800":"600")+'">'+l+'</div></div>'}).join("")+'</div>'
+  +'<style>@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,100,210,.5)}70%{box-shadow:0 0 0 10px rgba(0,100,210,0)}100%{box-shadow:0 0 0 0 rgba(0,100,210,0)}}</style>'
+  +'<div class="kv"><span>Penumpang / penyewa</span><b>'+esc((b.passengers||[]).map(function(x){return x.name}).join(", "))+'</b></div>'
+  +'<div class="kv"><span>Total bayar</span><b>'+rp(b.total)+'</b></div>'
+  +'<div class="kv"><span>Metode</span><b>'+esc(b.method)+'</b></div>'
+  +'<div class="toolbar"><button class="btn btn-blue" onclick="downloadEticketPdf(\''+b.id+'\')">Unduh PDF e-tiket</button>'
+  +'<button class="btn btn-ghost" onclick="notify(\'Perubahan jadwal (demo)\',\'Jadwal '+esc(b.title)+' digeser 30 menit (simulasi).\');toast(\'Notifikasi perubahan jadwal demo terkirim\')">Simulasi notifikasi jadwal</button></div></section>'}
+ return html+"</div>"}
+/* ---------- live penerbangan & KRL (simulasi demo) ---------- */
+function viewLive(){var tab=UI.liveTab||"flight";var q=(UI.liveQ||"").toLowerCase();
+ var flights=[["GA-402","Jakarta → Denpasar","Boarding","Gate 12","On time"],["JT-610","Jakarta → Surabaya","Terbang","Gate 5","Delay 20 mnt"],
+  ["ID-6512","Jakarta → Medan","Check-in","Gate 8","On time"],["QZ-8501","Jakarta → Kuala Lumpur","Terbang","Gate 21","On time"],
+  ["GA-88","Jakarta → Singapore","Mendarat","Gate 3","Tiba 14.05"],["JT-356","Jakarta → Makassar","Delay","Gate 9","Delay 45 mnt"]]
+  .filter(function(f){return !q||f.join(" ").toLowerCase().indexOf(q)>=0});
+ var krl=[["Bogor Line","Jakarta Kota → Bogor","Manggarai","Padat"],["Cikarang Line","Cikarang → Duri","Bekasi","Sedang"],
+  ["Rangkasbitung Line","Tanah Abang → Rangkasbitung","Kebayoran","Lengang"],["Tangerang Line","Duri → Tangerang","Grogol","Sedang"],
+  ["Tanjung Priok Line","Jakarta Kota → Tanjung Priok","Ancol","Lengang"]]
+  .filter(function(f){return !q||f.join(" ").toLowerCase().indexOf(q)>=0});
+ var head='<div class="wrap"><h1 class="page">Live Penerbangan & KRL</h1>'
+ +'<p class="note">Data simulasi demo, bukan data live asli.</p>'
+ +'<div class="toolbar"><button class="btn '+(tab==="flight"?"":"btn-ghost")+'" onclick="UI.liveTab=\'flight\';render()">✈️ Live Penerbangan</button>'
+ +'<button class="btn '+(tab==="krl"?"":"btn-ghost")+'" onclick="UI.liveTab=\'krl\';render()">🚆 Live KRL</button></div>'
+ +fld("Cari nomor penerbangan / stasiun / rute",'<input id="liveQ" value="'+esc(UI.liveQ||"")+'" placeholder="GA-402 / Manggarai" oninput="UI.liveQ=this.value;render();var e=document.getElementById(\'liveQ\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">',"c12");
+ if(tab==="flight"){
+  return head+'<section class="panel" style="margin:14px 0"><svg viewBox="0 0 360 150" style="width:100%;height:auto" role="img" aria-label="Peta rute pesawat demo">'
+  +'<rect width="360" height="150" fill="#e8f2fd"/><path d="M30 120 Q180 10 330 110" fill="none" stroke="#0064d2" stroke-width="2" stroke-dasharray="6 5"/>'
+  +'<circle cx="30" cy="120" r="6" fill="#0064d2"/><circle cx="330" cy="110" r="6" fill="#ff7a00"/>'
+  +'<text x="18" y="142" font-size="12">Jakarta</text><text x="292" y="142" font-size="12">Denpasar</text>'
+  +'<text font-size="20">✈️<animateMotion dur="8s" repeatCount="indefinite" path="M30 120 Q180 10 330 110"/></text></svg></section>'
+  +flights.map(function(f){return '<div class="panel" style="margin-bottom:10px"><div class="kv"><span><b>'+f[0]+'</b> · '+f[1]
+   +'<br><span class="note">'+f[3]+' · '+f[4]+'</span></span><span class="badge ok">'+f[2]+'</span></div></div>'}).join("")
+  +(flights.length?"":'<div class="empty">Penerbangan tidak ditemukan.</div>')+"</div>"}
+ return head+'<section class="panel" style="margin:14px 0"><svg viewBox="0 0 360 170" style="width:100%;height:auto" role="img" aria-label="Peta jalur KRL demo">'
+ +'<rect width="360" height="170" fill="#f4f7fa"/>'
+ +'<path d="M30 30 H330" stroke="#e33" stroke-width="4"/><path d="M30 85 H330" stroke="#06c" stroke-width="4"/><path d="M30 140 H330" stroke="#0a7d4f" stroke-width="4"/>'
+ +[30,105,180,255,330].map(function(x){return '<circle cx="'+x+'" cy="85" r="6" fill="#fff" stroke="#06c" stroke-width="3"/>'}).join("")
+ +'<text x="20" y="20" font-size="11">Bogor Line</text><text x="20" y="75" font-size="11">Cikarang Line</text><text x="20" y="130" font-size="11">Rangkasbitung Line</text>'
+ +'<text x="150" y="108" font-size="11">Manggarai</text>'
+ +'<text font-size="18">🚆<animateMotion dur="10s" repeatCount="indefinite" path="M30 85 H330"/></text>'
+ +'<text font-size="18">🚆<animateMotion dur="12s" repeatCount="indefinite" path="M330 30 H30"/></text></svg></section>'
+ +krl.map(function(f){var pct=f[3]==="Padat"?90:f[3]==="Sedang"?55:25;
+   return '<div class="panel" style="margin-bottom:10px"><div class="kv"><span><b>'+f[0]+'</b> · '+f[1]
+   +'<br><span class="note">Stasiun berikutnya: '+f[2]+' · tiba ±'+(2+pct%5)+' menit</span></span>'
+   +'<span class="badge '+(f[3]==="Padat"?"":"ok")+'">'+f[3]+'</span></div>'
+   +'<div style="height:8px;background:#dfe5ea;border-radius:99px"><div style="height:100%;width:'+pct+'%;background:'
+   +(f[3]==="Padat"?"var(--bad)":"var(--ok)")+';border-radius:99px"></div></div>'
+   +'<p class="note">Kepadatan gerbong '+pct+'% (demo)</p></div>'}).join("")
+ +(krl.length?"":'<div class="empty">Jalur/stasiun tidak ditemukan.</div>')+"</div>"}
 function viewEticket(){var b=bookingById(UI.bookingId);
  if(!b)return '<div class="wrap"><div class="empty" style="margin-top:24px"><h2>E-tiket tidak ditemukan</h2></div></div>';
  return '<div class="wrap"><h1 class="page">E-tiket kamu</h1><p class="note">Juga tersimpan di Pesanan Saya.</p>'
@@ -1296,13 +1383,16 @@ function render(){renderChrome();var app=document.getElementById("app");
  var v=UI.view;
  app.innerHTML=v==="home"?viewHome():v==="results"?viewResults():v==="detail"?viewDetail()
   :v==="queue"?viewQueue():v==="checkout"?viewCheckout():v==="eticket"?viewEticket()
-  :v==="bookings"?viewBookings():v==="booking"?viewBooking():v==="vouchers"?viewVouchers():v==="wallet"?viewWallet():v==="notifs"?viewNotifs()
+  :v==="bookings"?viewBookings():v==="booking"?viewBooking():v==="vouchers"?viewVouchers():v==="wallet"?viewWallet():v==="track"?viewTrack():v==="live"?viewLive():v==="notifs"?viewNotifs()
   :v==="rental"?viewRental():viewHome();
  if(v==="rental"&&window.ChainlyRental)ChainlyRental.mount(document.getElementById("rentalTab"));
  if(v==="notifs"){S.notifs.forEach(function(n){n.read=true});save();renderChrome()}
  var qr=document.getElementById("qrCanvas");
  if(qr){var b=bookingById(UI.bookingId);if(b)drawQR(qr,b.code)}}
 cgRestoreResume();
+(function(){try{var tp=new URLSearchParams(location.search).get("track");
+ if(tp){UI.trackCode=tp.toUpperCase();var tb=S.bookings.filter(function(x){return x.code.toUpperCase()===UI.trackCode})[0];
+  if(tb)UI.trackId=tb.id;UI.view="track"}}catch(e){}})();
 render();
 handleSecureReturn();
 window.addEventListener("pageshow",function(e){if(e.persisted&&UI.view==="checkout")cgEnsureFresh(function(){})});
