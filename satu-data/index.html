@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Satu Data Chainly — Dashboard Layanan</title>
-<meta name="description" content="Dashboard Satu Data Layanan Chainly: grafik garis tren transaksi dan pengguna, volume per layanan, komposisi pengguna, heatmap jam sibuk, dan peringkat 16 layanan ekosistem Chainly. Data agregat bersifat demo/simulasi.">
+<meta name="description" content="Dashboard Satu Data Layanan Chainly: grafik garis tren transaksi dan pengguna, volume per layanan, komposisi pengguna, heatmap jam sibuk, dan peringkat 17 layanan ekosistem Chainly. Data agregat bersifat demo/simulasi.">
 <link rel="canonical" href="https://zmsg.my.id/satu-data/">
 <meta property="og:title" content="Satu Data Chainly — Dashboard Layanan">
 <meta property="og:description" content="Satu dashboard data untuk seluruh layanan Chainly: grafik garis, volume, pengguna, dan peringkat layanan.">
@@ -328,13 +328,13 @@ body.embed #embedWidget{display:block!important}
   </aside>
   <main class="main">
     <section id="embedWidget"><div class="embed-card" id="embedCard"></div></section>
-    <div class="large-title"><div class="lt-date" id="ltDate"></div><h1 data-i18n="ltH1">Satu Data</h1><p data-i18n="ltP">Dashboard layanan Chainly — grafik garis, volume, dan peringkat 16 layanan dalam satu tempat.</p></div>
+    <div class="large-title"><div class="lt-date" id="ltDate"></div><h1 data-i18n="ltH1">Satu Data</h1><p data-i18n="ltP">Dashboard layanan Chainly — grafik garis, volume, dan peringkat 17 layanan dalam satu tempat.</p></div>
     <section class="hero" style="margin-top:16px">
       <div class="kicker" data-i18n="heroKicker">Satu Data · Layanan Chainly</div>
       <h2 data-i18n="heroH1" style="margin:8px 0">Satu dashboard untuk seluruh layanan Chainly.</h2>
-      <p data-i18n="heroP">Konsep Satu Data untuk ekosistem Chainly: pengguna, transaksi, dan volume dari 16 layanan — keuangan, layanan publik, edukasi, hiburan, sampai identitas — dirangkum dalam grafik garis dan peringkat yang bisa disaring per kategori dan rentang waktu.</p>
+      <p data-i18n="heroP">Konsep Satu Data untuk ekosistem Chainly: pengguna, transaksi, dan volume dari 17 layanan — keuangan, layanan publik, edukasi, hiburan, sampai identitas — dirangkum dalam grafik garis dan peringkat yang bisa disaring per kategori dan rentang waktu.</p>
       <div class="hero-meta">
-        <span class="pill" id="heroServices">16 layanan terhubung</span>
+        <span class="pill" id="heroServices">17 layanan terhubung</span>
         <span class="pill warn" data-i18n="heroDemo">⚠ Data agregat = demo/simulasi</span>
         <span class="pill" data-i18n="heroDevice">Data perangkat ini ditandai terpisah</span>
       </div>
@@ -521,6 +521,7 @@ var SERVICES=[
  {id:'market',name:'ChainlyMarketplace',cat:'keuangan',url:'/chainlymarketplace/',color:'#F59E0B',users:9860,tx:4720,vol:2874,growth:8.3},
  {id:'finance',name:'ChainlyFinance',cat:'keuangan',url:'/chainlyfinance/',color:'#6D28D9',users:7840,tx:3260,vol:1935,growth:14.6},
  {id:'card',name:'ChainlyCard',cat:'keuangan',url:'/chainlycard/',color:'#005BAC',users:5120,tx:2140,vol:986,growth:16.2},
+ {id:'global',name:'ChainlyGlobal',cat:'keuangan',url:'/chainlyglobal/',color:'#E77600',users:4380,tx:1960,vol:1240,growth:21.4},
  {id:'super',name:'Chainly SuperApp',cat:'hiburan',url:'/chainly-superapp/',color:'#7C4DFF',users:14510,tx:12640,vol:1548,growth:7.6},
  {id:'music',name:'ChainlyMusic',cat:'hiburan',url:'/chainlymusic/',color:'#E64A8A',users:8730,tx:15920,vol:96,growth:13.2},
  {id:'jobs',name:'ChainlyJobs',cat:'publik',url:'/chainlyjobs/',color:'#12805C',users:6210,tx:1840,vol:0,growth:5.8},
@@ -535,8 +536,8 @@ var SERVICES=[
 var CATS=['semua','keuangan','publik','edukasi','hiburan','identitas'];
 var CAT_COLORS={keuangan:'#1673E6',publik:'#12805C',edukasi:'#F5B301',hiburan:'#E64A8A',identitas:'#0B1F4A'};
 var I18N={
-id:{brandSub:'Dashboard Layanan Terpadu',ltH1:'Satu Data',ltP:'Dashboard layanan Chainly — grafik garis, volume, dan peringkat 16 layanan dalam satu tempat.',tabSummary:'Ringkasan',tabChart:'Grafik',tabServices:'Layanan',tabData:'Data',liveSim:'Simulasi langsung',sideDash:'Dashboard',sideSummary:'Ringkasan',sideTrend:'Tren Layanan',sideRank:'Peringkat Layanan',sideDevice:'Data Perangkat Ini',sideServices:'Layanan Chainly',sideLinks:'Tautan',sidePortfolio:'Portofolio Zico',
-heroKicker:'Satu Data · Layanan Chainly',heroH1:'Satu dashboard untuk seluruh layanan Chainly.',heroP:'Konsep Satu Data untuk ekosistem Chainly: pengguna, transaksi, dan volume dari 16 layanan — keuangan, layanan publik, edukasi, hiburan, sampai identitas — dirangkum dalam grafik garis dan peringkat yang bisa disaring per kategori dan rentang waktu.',heroDemo:'⚠ Data agregat = demo/simulasi',heroDevice:'Data perangkat ini ditandai terpisah',
+id:{brandSub:'Dashboard Layanan Terpadu',ltH1:'Satu Data',ltP:'Dashboard layanan Chainly — grafik garis, volume, dan peringkat 17 layanan dalam satu tempat.',tabSummary:'Ringkasan',tabChart:'Grafik',tabServices:'Layanan',tabData:'Data',liveSim:'Simulasi langsung',sideDash:'Dashboard',sideSummary:'Ringkasan',sideTrend:'Tren Layanan',sideRank:'Peringkat Layanan',sideDevice:'Data Perangkat Ini',sideServices:'Layanan Chainly',sideLinks:'Tautan',sidePortfolio:'Portofolio Zico',
+heroKicker:'Satu Data · Layanan Chainly',heroH1:'Satu dashboard untuk seluruh layanan Chainly.',heroP:'Konsep Satu Data untuk ekosistem Chainly: pengguna, transaksi, dan volume dari 17 layanan — keuangan, layanan publik, edukasi, hiburan, sampai identitas — dirangkum dalam grafik garis dan peringkat yang bisa disaring per kategori dan rentang waktu.',heroDemo:'⚠ Data agregat = demo/simulasi',heroDevice:'Data perangkat ini ditandai terpisah',
 fRange:'Rentang',fCat:'Kategori',days:'hari',searchPh:'Cari layanan…',updated:'Terakhir diperbarui',refresh:'Muat ulang',tickerNote:'Angka hari ini bergerak sebagai simulasi langsung.',
 mainChartH:'Tren Transaksi & Pengguna Aktif',mainChartSub:'Grafik garis harian seluruh layanan terpilih. Arahkan kursor atau sentuh untuk detail per tanggal.',mTx:'Transaksi',mUsers:'Pengguna aktif',mVolume:'Volume Rp',
 multiH:'Grafik Garis per Layanan',multiSub:'Transaksi harian tiap layanan. Klik legenda untuk tampil/sembunyi garis.',donutH:'Komposisi Pengguna',donutSub:'Pangsa pengguna terdaftar (demo) per kategori layanan.',
@@ -548,14 +549,14 @@ honestyNote:'Catatan data: angka agregat pengguna, transaksi, dan volume di dash
 footerL:'Satu Data Chainly — dashboard demo portofolio Zico Marchellino Sinaga.',
 cat_semua:'Semua',cat_keuangan:'Keuangan',cat_publik:'Publik',cat_edukasi:'Edukasi',cat_hiburan:'Hiburan',cat_identitas:'Identitas',
 kServices:'Layanan terhubung',kUsers:'Pengguna terdaftar (demo)',kTxToday:'Transaksi hari ini (simulasi)',kVolume:'Volume rentang terpilih',kSso:'Sesi login SSO (demo)',kAduan:'Aduan masuk (demo)',kCourse:'Kursus selesai (demo)',kGame:'Skor game tercatat (demo)',
-ofServices:'dari 16 layanan',vsPrev:'vs periode sebelumnya',todayNote:'bergerak tiap beberapa detik',demoTag:'Demo',
+ofServices:'dari 17 layanan',vsPrev:'vs periode sebelumnya',todayNote:'bergerak tiap beberapa detik',demoTag:'Demo',
 thService:'Layanan',thUsers:'Pengguna',thTx:'Transaksi',thVolume:'Volume',thGrowth:'Pertumbuhan',thStatus:'Status',live:'● Live',
 dSession:'Status ChainlySSO',dLoggedIn:'Sudah masuk',dLoggedOut:'Belum masuk',dActivity:'Aktivitas tercatat',dWallet:'Saldo dompet demo',dPoints:'Poin Chainly',dGame:'Skor terbaik NYELIP',dSurvival:'Skor survival terbaik',dBoard:'Entri leaderboard game',
 deviceEmpty:'Belum ada data Chainly di browser ini. Masuk lewat ChainlySSO atau main NYELIP LISTRIK dulu, lalu kembali ke sini — angkanya akan muncul dari perangkatmu sendiri.',
 deviceFound:'Data di atas dibaca dari browser ini saja (localStorage zmsg.my.id) dan tidak dikirim ke server mana pun.',
 perDay:'/hari',usersUnit:'pengguna',txUnit:'transaksi',noData:'Tidak ada layanan cocok dengan saringan.'},
-en:{brandSub:'Integrated Services Dashboard',ltH1:'One Data',ltP:'Chainly services dashboard — line charts, volume, and the ranking of 16 services in one place.',tabSummary:'Summary',tabChart:'Charts',tabServices:'Services',tabData:'Data',liveSim:'Live simulation',sideDash:'Dashboard',sideSummary:'Summary',sideTrend:'Service Trends',sideRank:'Service Ranking',sideDevice:'This Device Data',sideServices:'Chainly Services',sideLinks:'Links',sidePortfolio:'Zico Portfolio',
-heroKicker:'One Data · Chainly Services',heroH1:'One dashboard for every Chainly service.',heroP:'A One Data concept for the Chainly ecosystem: users, transactions, and volume from 16 services — finance, public services, education, entertainment, and identity — summarized in line charts and a ranking you can filter by category and time range.',heroDemo:'⚠ Aggregate data = demo/simulation',heroDevice:'This-device data is labeled separately',
+en:{brandSub:'Integrated Services Dashboard',ltH1:'One Data',ltP:'Chainly services dashboard — line charts, volume, and the ranking of 17 services in one place.',tabSummary:'Summary',tabChart:'Charts',tabServices:'Services',tabData:'Data',liveSim:'Live simulation',sideDash:'Dashboard',sideSummary:'Summary',sideTrend:'Service Trends',sideRank:'Service Ranking',sideDevice:'This Device Data',sideServices:'Chainly Services',sideLinks:'Links',sidePortfolio:'Zico Portfolio',
+heroKicker:'One Data · Chainly Services',heroH1:'One dashboard for every Chainly service.',heroP:'A One Data concept for the Chainly ecosystem: users, transactions, and volume from 17 services — finance, public services, education, entertainment, and identity — summarized in line charts and a ranking you can filter by category and time range.',heroDemo:'⚠ Aggregate data = demo/simulation',heroDevice:'This-device data is labeled separately',
 fRange:'Range',fCat:'Category',days:'days',searchPh:'Search services…',updated:'Last updated',refresh:'Refresh',tickerNote:'Today\u2019s figures move as a live simulation.',
 mainChartH:'Transaction & Active User Trend',mainChartSub:'Daily line chart for all selected services. Hover or tap for per-date detail.',mTx:'Transactions',mUsers:'Active users',mVolume:'Volume Rp',
 multiH:'Line Chart per Service',multiSub:'Daily transactions per service. Click the legend to show/hide a line.',donutH:'User Composition',donutSub:'Share of registered users (demo) by service category.',
@@ -567,7 +568,7 @@ honestyNote:'Data note: the aggregate user, transaction, and volume figures on t
 footerL:'Satu Data Chainly — portfolio demo dashboard by Zico Marchellino Sinaga.',
 cat_semua:'All',cat_keuangan:'Finance',cat_publik:'Public',cat_edukasi:'Education',cat_hiburan:'Entertainment',cat_identitas:'Identity',
 kServices:'Connected services',kUsers:'Registered users (demo)',kTxToday:'Transactions today (simulated)',kVolume:'Volume in selected range',kSso:'SSO login sessions (demo)',kAduan:'Reports received (demo)',kCourse:'Courses completed (demo)',kGame:'Recorded game scores (demo)',
-ofServices:'of 16 services',vsPrev:'vs previous period',todayNote:'moves every few seconds',demoTag:'Demo',
+ofServices:'of 17 services',vsPrev:'vs previous period',todayNote:'moves every few seconds',demoTag:'Demo',
 thService:'Service',thUsers:'Users',thTx:'Transactions',thVolume:'Volume',thGrowth:'Growth',thStatus:'Status',live:'● Live',
 dSession:'ChainlySSO status',dLoggedIn:'Signed in',dLoggedOut:'Not signed in',dActivity:'Recorded activity',dWallet:'Demo wallet balance',dPoints:'Chainly points',dGame:'NYELIP best score',dSurvival:'Best survival score',dBoard:'Game leaderboard entries',
 deviceEmpty:'No Chainly data in this browser yet. Sign in via ChainlySSO or play NYELIP LISTRIK first, then come back — the figures will appear from your own device.',
