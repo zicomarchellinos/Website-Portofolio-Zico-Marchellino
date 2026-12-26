@@ -2285,7 +2285,11 @@ function vcardHtml(revealed){
 }
 function viewCard(){
   var v=S.account.vcard,p=S.account.physical;
-  var html='<div class="pad"><h2 style="margin-bottom:14px">💳 '+t("card")+'</h2><h3 style="margin-bottom:10px">'+t("vcard")+'</h3>'+
+  var html='<div class="pad"><h2 style="margin-bottom:14px">💳 '+t("card")+'</h2>'
+  +'<a href="/chainlycard/" style="display:block;text-decoration:none;background:linear-gradient(125deg,#0B2A52,#005BAC 60%,#1B8FE0);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:18px"><b>💳 ChainlyCard</b><br><span style="opacity:.9;font-size:13px">'
+  +(S.lang==="en"?"Debit & credit cards (virtual + physical) for the whole Chainly ecosystem — checkout at ChainlyMarketplace, bills in ChainlyFinance. Fictional demo.":"Kartu debit & kredit (virtual + fisik) untuk seluruh ekosistem Chainly — checkout di ChainlyMarketplace, tagihan di ChainlyFinance. Demo fiktif.")
+  +' →</span></a>'
+  +'<h3 style="margin-bottom:10px">'+t("vcard")+'</h3>'+
   vcardHtml(S.cardRevealed)+
   (v.frozen?'<div class="err">'+t("frozen")+'</div>':"")+
   '<div style="display:flex;gap:10px;margin-top:16px">'+
