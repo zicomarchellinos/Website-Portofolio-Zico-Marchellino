@@ -132,6 +132,7 @@ var amount=pending?pending.total:+params.get("amount")||0;
 var last4=pending?pending.last4:String(params.get("card")||"").replace(/\D/g,"").slice(-4);
 var network=(pending&&pending.network)||"Mastercard";
 var external=!!(pending&&pending.external);
+var cardVerify=!!(pending&&pending.purpose==="card-verify");
 var returnUrl=(pending&&pending.returnUrl)||params.get("return")||"/chainlymarketplace/";
 if(!/^\/[a-z0-9\-\/]*$/i.test(returnUrl))returnUrl="/chainlymarketplace/";
 var attempts=3,expiresAt=Date.now()+5*60*1000,done=false,timer=null;
@@ -279,6 +280,9 @@ function recordSecure(status,via,attemptsUsed){
    method:"",riskScore:null,riskReasons:[],deviceTrusted:false,fx:pending&&pending.fx||null,
    device:deviceInfo(),ua:String(navigator.userAgent||"").slice(0,240),
    refundedAmount:0,refunds:[],reports:[],dispute:null,
+   purpose:pending&&pending.purpose||"",
+   verificationChargeUsd:cardVerify?1:0,
+   verificationChargeIdr:cardVerify?amount:0,verificationRefunded:false,
    sso:(function(){var d=ssoData();return d.loggedIn?{name:d.name,email:d.email}:null})()};
   h.entries.unshift(e)}
  if(pending&&pending.fx&&!e.fx)e.fx=pending.fx;
@@ -396,6 +400,8 @@ function renderDetail(r){
   +'<tr><td>Merchant</td><td>'+esc(e.merchant)+'</td></tr>'
   +(e.orderId?'<tr><td>Pesanan Marketplace</td><td>#'+esc(e.orderId)+'</td></tr>':"")
   +'<tr><td>Nominal</td><td>'+rp(e.amount)+'</td></tr>'+fxRowsS(e.fx,0)
+  +(e.purpose==="card-verify"?'<tr><td>Jenis</td><td>Verifikasi kartu US$1.00 — hold '+rp(e.verificationChargeIdr||e.amount)
+    +(e.verificationRefunded?', sudah dikembalikan penuh, net Rp0':', refund otomatis setelah selesai')+'</td></tr>':"")
   +((e.refundedAmount||0)>0?'<tr><td>Sudah refund</td><td>'+rp(e.refundedAmount)+' • sisa '+rp(remaining)+'</td></tr>':"")
   +'<tr><td>Kartu</td><td>•••• •••• •••• '+esc(e.last4||"----")+' • '+esc(e.network||"")+(e.kind?' • '+esc(e.kind==="credit"?"Kredit":e.kind==="debit"?"Debit":"Eksternal"):"")+'</td></tr>'
   +'<tr><td>Tanggal &amp; waktu</td><td>'+esc(fmtWIB(e.at))+'</td></tr>'
@@ -942,12 +948,13 @@ function render(err){
   return}
  var sec=secureState();
  box.innerHTML=
-  '<div class="head"><h1>🛡️ Verifikasi pembayaran</h1>'
+  '<div class="head"><h1>🛡️ '+(cardVerify?"Verifikasi kartu US$1":"Verifikasi pembayaran")+'</h1>'
   +'<span class="mc" aria-label="ChainlyCard '+esc(network)+'"><svg width="26" height="17" viewBox="0 0 36 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#0B6BFF" stroke-width="3.6"/><rect x="14.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#FFC94D" stroke-width="3.6"/></svg>ChainlyCard <i></i><i></i>'+esc(network.toLowerCase())+'</span></div>'
   +'<table>'
   +'<tr><td>Nama merchant</td><td>'+esc(merchant)+'</td></tr>'
-  +'<tr><td>Nominal belanja</td><td>'+(pending&&pending.fx&&pending.fx.ccy!=="IDR"?fmtCcyS(pending.fx.ccy,pending.fx.foreignAmt):rp(amount))+'</td></tr>'
+  +'<tr><td>'+(cardVerify?"Hold verifikasi kartu":"Nominal belanja")+'</td><td>'+(pending&&pending.fx&&pending.fx.ccy!=="IDR"?fmtCcyS(pending.fx.ccy,pending.fx.foreignAmt):rp(amount))+'</td></tr>'
   +fxRowsS(pending&&pending.fx,amount)
+  +(cardVerify?'<tr><td>Refund verifikasi</td><td>US$1.00 dikembalikan penuh setelah verifikasi, net Rp0</td></tr>':"")
   +'<tr><td>Tanggal &amp; waktu transaksi</td><td>'+esc(txDateTime())+'</td></tr>'
   +'<tr><td>Nomor kartu</td><td>•••• •••• •••• '+esc(last4)+'</td></tr>'
   +'<tr><td>Jaringan</td><td>ChainlyCard '+esc(network)+'</td></tr>'
@@ -972,10 +979,10 @@ function render(err){
      +'<a class="btn" style="display:block;text-align:center;text-decoration:none" href="/chainlycard/?tab=profil&secure=setup">📱 Siapkan authenticator di ChainlyCard</a>'
     :'<label for="otp" style="display:block;text-align:left;font-weight:800;margin-top:14px">Kode OTP</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="9" placeholder="••••••" '
      +'onkeydown="if(event.key===\'Enter\')verify()">'
-     +'<button class="btn" onclick="verify()">Verifikasi &amp; bayar '+rp(amount)+'</button>'))
+     +'<button class="btn" onclick="verify()">'+(cardVerify?"Verifikasi kartu US$1":"Verifikasi &amp; bayar "+rp(amount))+'</button>'))
   +'<p class="muted small">🌐 IP publik perangkat dicatat di riwayat keamanan lokal browser ini (demo) untuk detail transaksi &amp; dispute.</p>'
   +settingsHtml()
-  +'<button class="btn ghost" onclick="cancel()">Batalkan pembayaran</button>'
+  +'<button class="btn ghost" onclick="cancel()">'+(cardVerify?"Batalkan verifikasi kartu":"Batalkan pembayaran")+'</button>'
   +'<button class="btn ghost" onclick="renderHistory()">🧾 Riwayat transaksi</button>';
  var inp=document.getElementById("otp");if(inp)inp.focus();
 }
