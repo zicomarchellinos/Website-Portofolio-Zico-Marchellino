@@ -190,6 +190,27 @@ nav.tabs{background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(1.
 nav.tabs .qrbtn .ic{box-shadow:0 12px 24px rgba(11,94,215,.4)}
 @media(min-width:900px){body[data-view=home] .shell::before{height:528px}}
 @media(prefers-reduced-motion:reduce){body[data-view=home] .shell::before{animation:none}#view-home .wallet{transform:none;transition:none}}
+/* Profil editable (antislop): grouped iOS, foto lingkaran, form besar */
+.profcard{background:#fff;border:.5px solid rgba(60,60,67,.14);border-radius:20px;padding:20px 16px 16px;text-align:center;margin-bottom:14px}
+.profava{width:96px;height:96px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:800;margin:0 auto 10px;overflow:hidden}
+.profava img{width:100%;height:100%;object-fit:cover}
+.profname{font-size:21px;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
+.profmail{color:var(--mut);font-size:14px;overflow-wrap:anywhere;margin:2px 0 8px}
+.profbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.profbtns .btn{min-height:48px}
+.sheet input[type=email],.sheet input[type=password]{width:100%;min-height:54px;border:1px solid #c9c9d1;border-radius:12px;padding:0 14px;font-size:16px;background:#fff;color:var(--ink)}
+.sheet .err{display:none;background:#fdecea;color:var(--red);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;font-weight:600}
+.sheet .err.on{display:block}
+.sheet .ok{display:none;background:#e6f4ea;color:var(--green);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;font-weight:600}
+.sheet .ok.on{display:block}
+.sheet .hint{color:var(--mut);font-size:13px;margin:10px 2px 0}
+.cropwrap{text-align:center;margin-top:6px}
+.cropstage{width:min(280px,78vw);aspect-ratio:1;margin:0 auto;border-radius:50%;overflow:hidden;background:#e9e9ee;position:relative;touch-action:none;cursor:grab}
+.cropstage img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none}
+.cropstage:active{cursor:grabbing}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--blue)}
+.pwrow{position:relative}.pwrow .showpw{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--blue);font-weight:700;font-size:14px;min-height:44px;padding:0 10px}
+.pwrow input{padding-right:84px!important}
 </style></head><body data-view="home">
 <div class="login" id="loginGate" role="main" aria-label="Masuk ChainlySSO">
  <div class="wrap">
@@ -333,6 +354,10 @@ nav.tabs .qrbtn .ic{box-shadow:0 12px 24px rgba(11,94,215,.4)}
 
 <section class="view" id="view-akun">
  <h1>Akun</h1><p class="sub" id="akunSub">Satu akun ChainlySSO untuk semua layanan.</p>
+ <div class="profcard" id="profCard"></div>
+ <input type="file" id="photoFile" accept="image/*" hidden aria-label="Pilih foto profil">
+ <h2>Profil &amp; keamanan</h2><div class="list" id="profList"></div>
+ <h2>Layanan akun</h2>
  <div class="list" id="akunList"></div>
  <h2>Pengaturan</h2><div class="list" id="settingList"></div>
  <div style="height:16px"></div>
@@ -466,7 +491,12 @@ function txs(){
 }
 function addTx(){renderAll()}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},3200)}
-function account(){var s=ls("chainlyid_session",null),p=ls("chainlyid_profile",null);return{name:(p&&p.name)||(s&&s.name)||"Pengguna Chainly",email:(s&&s.email)||"",photo:p&&p.photoDataUrl,logged:!!(s&&s.email)}}
+function account(){var s=ls("chainlyid_session",null),p=ls("chainlyid_profile",null),acc=ls("chainlyid_account",null);
+ return{name:(p&&p.name)||(acc&&acc.name)||(s&&s.name)||"Pengguna Chainly",
+  email:(s&&s.email)||(acc&&acc.email)||"",
+  phone:(p&&p.phone)||(acc&&acc.phone)||"",
+  address:(p&&p.address)||(acc&&acc.address)||"",
+  photo:p&&p.photoDataUrl,logged:!!(s&&s.email)}}
 function verifyLevel(){var v=ls("chainlyverify_status_v1",null);return v&&v.level?v.level:"none"}
 
 function renderHead(){
@@ -667,11 +697,212 @@ function simNameFor(phone){
  var h=0;for(var i=0;i<phone.length;i++)h=(h*31+phone.charCodeAt(i))>>>0;
  return F[h%F.length]+" "+L[Math.floor(h/7)%L.length];
 }
+/* ===== Profil editable: data akun, email, kata sandi, foto. Sinkron ChainlySSO semua app ===== */
+function profMsg(id,msg,ok){var e=$(id);if(!e)return;e.textContent=msg;e.classList.add("on");if(ok)e.classList.add("ok")}
+function logActivity(type){
+ var a=account(),act=ls("chainlyid_activity",[]);
+ if(Array.isArray(act)){act.push({app:"Chainly Super App",path:"/chainly-superapp/",at:new Date().toISOString(),email:a.email,type:type});save("chainlyid_activity",act.slice(-100))}
+}
+function verifyCurrentPw(pw){
+ var acc=ls("chainlyid_account",null);
+ if(!acc||!acc.passwordHash||!pw)return Promise.resolve(false);
+ return hashPw(pw).then(function(r){
+  return acc.hashAlgo==="djb2"?djb2(pw)===acc.passwordHash:r.hash===acc.passwordHash;
+ });
+}
+function syncIdentity(patch){
+ var acc=ls("chainlyid_account",null)||{};
+ ["name","email","phone","address"].forEach(function(k){if(patch[k]!=null)acc[k]=patch[k]});
+ acc.updatedAt=new Date().toISOString();save("chainlyid_account",acc);
+ var p=ls("chainlyid_profile",null)||{};
+ ["name","phone","address"].forEach(function(k){if(patch[k]!=null)p[k]=patch[k]});
+ if(patch.photoDataUrl!==undefined)p.photoDataUrl=patch.photoDataUrl;
+ if(patch.appliedApps)p.appliedApps=patch.appliedApps;
+ p.updatedAt=new Date().toISOString();save("chainlyid_profile",p);
+ var s=ls("chainlyid_session",null);
+ if(s){if(patch.name)s.name=patch.name;if(patch.email)s.email=patch.email;save("chainlyid_session",s)}
+ var s2=ls("chainlysso.session.v1",null);
+ if(s2){if(patch.name)s2.name=patch.name;if(patch.email){s2.email=patch.email;s2.id=patch.email}
+  if(s2.sid&&s2.epoch&&s2.expiresAt)s2.integrity=djb2([s2.email,s2.sid,s2.expiresAt,s2.epoch].join("|"));
+  save("chainlysso.session.v1",s2)}
+ renderAll();
+}
+function bindShowPw(){
+ $$(".showpw").forEach(function(b){b.onclick=function(){
+  var i=$("#"+b.dataset.for);if(!i)return;
+  var show=i.type==="password";i.type=show?"text":"password";b.textContent=show?"Sembunyi":"Lihat";
+ }});
+}
+function pwField(id,label,ac){
+ return '<label for="'+id+'">'+label+'</label><div class="pwrow"><input id="'+id+'" type="password" autocomplete="'+ac+'">'+
+  '<button type="button" class="showpw" data-for="'+id+'" aria-label="Tampilkan '+label.toLowerCase()+'">Lihat</button></div>';
+}
+function openEditData(){
+ var a=account();
+ openSheet('<h2 style="margin-top:0">Data akun</h2>'+
+  '<p class="hint" style="margin-top:0">Nama, nomor HP, dan alamat tampil sama di semua aplikasi Chainly.</p>'+
+  '<label for="pfName">Nama lengkap</label><input id="pfName" type="text" autocomplete="name" maxlength="60" value="'+esc(a.name)+'">'+
+  '<label for="pfPhone">Nomor HP</label><input id="pfPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="18" placeholder="08xxxxxxxxxx" value="'+esc(a.phone)+'">'+
+  '<label for="pfAddress">Alamat</label><textarea id="pfAddress" rows="3" maxlength="200" placeholder="Jalan, kota, kode pos">'+esc(a.address)+'</textarea>'+
+  '<div class="err" id="pfErr" role="alert"></div>'+
+  '<div style="height:16px"></div><button class="btn" id="pfSave">Simpan data akun</button>');
+ $("#pfSave").onclick=function(){
+  var name=$("#pfName").value.trim(),phone=$("#pfPhone").value.trim(),address=$("#pfAddress").value.trim();
+  if(name.length<2){profMsg("#pfErr","Isi nama lengkap dulu.");return}
+  if(phone&&!/^\+?[0-9][0-9\s-]{7,16}$/.test(phone)){profMsg("#pfErr","Nomor HP tidak valid. Contoh: 081234567890.");return}
+  syncIdentity({name:name,phone:phone,address:address});
+  logActivity("profile_update");closeSheet();toast("Data akun tersimpan dan sinkron ke semua aplikasi.");
+ };
+}
+function openEditEmail(){
+ var a=account();
+ openSheet('<h2 style="margin-top:0">Ganti email</h2>'+
+  '<p class="hint" style="margin-top:0">Email sekarang: <b>'+esc(a.email)+'</b>. Email baru langsung dipakai masuk ChainlySSO di semua aplikasi.</p>'+
+  '<label for="emNew">Email baru</label><input id="emNew" type="email" autocomplete="email" placeholder="nama@email.com">'+
+  pwField("emPw","Kata sandi saat ini","current-password")+
+  '<div class="err" id="emErr" role="alert"></div><div class="ok" id="emOk" role="status"></div>'+
+  '<div style="height:16px"></div><button class="btn" id="emSave">Ganti email</button>');
+ bindShowPw();
+ $("#emSave").onclick=function(){
+  var email=$("#emNew").value.trim().toLowerCase(),pw=$("#emPw").value;
+  $("#emErr").classList.remove("on");
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){profMsg("#emErr","Isi email baru yang valid.");return}
+  if(email===a.email){profMsg("#emErr","Email baru sama dengan email sekarang.");return}
+  if(!pw){profMsg("#emErr","Isi kata sandi saat ini untuk konfirmasi.");return}
+  verifyCurrentPw(pw).then(function(ok){
+   if(!ok){profMsg("#emErr","Kata sandi saat ini salah. Email tidak diganti.");return}
+   syncIdentity({email:email});logActivity("email_change");
+   profMsg("#emOk","Email diganti ke "+email+". Pakai email ini untuk masuk berikutnya.",true);
+   $("#emSave").textContent="Selesai";$("#emSave").onclick=closeSheet;
+   toast("Email ChainlySSO sudah diganti.");
+  });
+ };
+}
+function openEditPassword(){
+ var sec=ls("chainlyid_security",null)||{};
+ var last=sec.passwordChangedAt?new Date(sec.passwordChangedAt).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):null;
+ openSheet('<h2 style="margin-top:0">Ganti kata sandi</h2>'+
+  '<p class="hint" style="margin-top:0">Kata sandi baru berlaku untuk ChainlySSO di semua aplikasi.'+(last?" Terakhir diganti "+esc(last)+".":"")+'</p>'+
+  pwField("pwCur","Kata sandi saat ini","current-password")+
+  pwField("pwNew","Kata sandi baru (minimal 8 karakter)","new-password")+
+  pwField("pwConf","Ulangi kata sandi baru","new-password")+
+  '<div class="err" id="pwErr" role="alert"></div><div class="ok" id="pwOk" role="status"></div>'+
+  '<div style="height:16px"></div><button class="btn" id="pwSave">Ganti kata sandi</button>');
+ bindShowPw();
+ $("#pwSave").onclick=function(){
+  var cur=$("#pwCur").value,nw=$("#pwNew").value,cf=$("#pwConf").value;
+  $("#pwErr").classList.remove("on");
+  if(!cur){profMsg("#pwErr","Isi kata sandi saat ini.");return}
+  if(nw.length<8){profMsg("#pwErr","Kata sandi baru minimal 8 karakter.");return}
+  if(nw!==cf){profMsg("#pwErr","Ulangi kata sandi baru tidak sama.");return}
+  if(nw===cur){profMsg("#pwErr","Kata sandi baru harus beda dari yang sekarang.");return}
+  verifyCurrentPw(cur).then(function(ok){
+   if(!ok){profMsg("#pwErr","Kata sandi saat ini salah. Kata sandi tidak diganti.");return}
+   return hashPw(nw).then(function(r){
+    var acc=ls("chainlyid_account",null)||{};
+    acc.passwordHash=r.hash;acc.hashAlgo=r.algo;acc.updatedAt=new Date().toISOString();
+    save("chainlyid_account",acc);
+    var s=ls("chainlyid_security",null)||{};s.passwordChangedAt=new Date().toISOString();save("chainlyid_security",s);
+    logActivity("password_change");renderAll();
+    profMsg("#pwOk","Kata sandi sudah diganti. Sesi ini tetap masuk.",true);
+    $("#pwSave").textContent="Selesai";$("#pwSave").onclick=closeSheet;
+    toast("Kata sandi ChainlySSO sudah diganti.");
+   });
+  });
+ };
+}
+var crop={img:null,zoom:1,ox:0,oy:0};
+function openPhotoCrop(img){
+ crop={img:img,zoom:1,ox:0,oy:0};
+ openSheet('<h2 style="margin-top:0">Atur foto profil</h2>'+
+  '<p class="hint" style="margin-top:0">Geser foto untuk posisi, pakai slider untuk zoom. Foto tampil di semua aplikasi Chainly.</p>'+
+  '<div class="cropwrap"><div class="cropstage" id="cropStage"><img id="cropImg" alt="Pratinjau foto profil"></div></div>'+
+  '<label for="cropZoom">Zoom</label><input id="cropZoom" type="range" min="1" max="3" step="0.01" value="1">'+
+  '<div style="height:8px"></div><button class="btn" id="cropSave">Simpan foto profil</button>'+
+  '<div style="height:10px"></div><button class="btn plain" id="cropCancel">Batal</button>');
+ var stage=$("#cropStage"),el=$("#cropImg");el.src=img.src;
+ function draw(){
+  var S=stage.clientWidth,base=Math.max(S/img.naturalWidth,S/img.naturalHeight)*crop.zoom;
+  var w=img.naturalWidth*base,h=img.naturalHeight*base;
+  crop.ox=Math.max(-(w-S)/2,Math.min((w-S)/2,crop.ox));
+  crop.oy=Math.max(-(h-S)/2,Math.min((h-S)/2,crop.oy));
+  el.style.width=w+"px";el.style.height=h+"px";
+  el.style.transform="translate(calc(-50% + "+crop.ox+"px),calc(-50% + "+crop.oy+"px))";
+ }
+ draw();
+ $("#cropZoom").oninput=function(){crop.zoom=+this.value;draw()};
+ var drag=null;
+ stage.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,ox:crop.ox,oy:crop.oy};stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener("pointermove",function(e){if(!drag)return;crop.ox=drag.ox+(e.clientX-drag.x);crop.oy=drag.oy+(e.clientY-drag.y);draw()});
+ stage.addEventListener("pointerup",function(){drag=null});
+ stage.addEventListener("pointercancel",function(){drag=null});
+ $("#cropCancel").onclick=closeSheet;
+ $("#cropSave").onclick=function(){
+  var S=stage.clientWidth,base=Math.max(S/img.naturalWidth,S/img.naturalHeight)*crop.zoom;
+  var w=img.naturalWidth*base,h=img.naturalHeight*base,k=512/S;
+  var cv=document.createElement("canvas");cv.width=512;cv.height=512;
+  cv.getContext("2d").drawImage(img,(512-w*k)/2+crop.ox*k,(512-h*k)/2+crop.oy*k,w*k,h*k);
+  var url=cv.toDataURL("image/jpeg",0.85);
+  syncIdentity({photoDataUrl:url,appliedApps:APPS.map(function(x){return x.url})});
+  logActivity("photo_update");closeSheet();toast("Foto profil tersimpan dan sinkron ke semua aplikasi.");
+ };
+}
+function pickPhoto(){$("#photoFile").click()}
+$("#photoFile").addEventListener("change",function(){
+ var f=this.files&&this.files[0];this.value="";
+ if(!f)return;
+ if(f.type.indexOf("image/")!==0){toast("File harus gambar.");return}
+ if(f.size>8*1024*1024){toast("Foto maksimal 8 MB.");return}
+ var url=URL.createObjectURL(f),img=new Image();
+ img.onload=function(){openPhotoCrop(img)};
+ img.onerror=function(){URL.revokeObjectURL(url);toast("Foto tidak bisa dibaca. Coba gambar lain.")};
+ img.src=url;
+});
+function removePhoto(){
+ syncIdentity({photoDataUrl:null});logActivity("photo_remove");closeSheet();
+ toast("Foto profil dihapus dari semua aplikasi.");
+}
+function renderProfile(){
+ var a=account(),lvl=verifyLevel();
+ var names={none:"Belum terverifikasi",basic:"Verify Basic",verified:"Verify Verified",pro:"Verify Pro"};
+ $("#profCard").innerHTML=
+  '<div class="profava">'+(a.photo?'<img alt="Foto profil" src="'+esc(a.photo)+'">':esc(a.name.trim().charAt(0).toUpperCase()||"C"))+'</div>'+
+  '<div class="profname">'+esc(a.name)+'</div>'+
+  '<div class="profmail">'+esc(a.email||"Belum masuk ChainlySSO")+'</div>'+
+  '<span class="badge'+(lvl==="none"?" warn":"")+'">'+names[lvl]+'</span>'+
+  '<div class="profbtns"><button class="btn ghost" id="profEditBtn">Edit profil</button>'+
+  '<button class="btn plain" id="profPhotoBtn">Ganti foto</button></div>';
+ var sec=ls("chainlyid_security",null)||{};
+ var pwSub=sec.passwordChangedAt?"Terakhir diganti "+new Date(sec.passwordChangedAt).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"Untuk masuk ChainlySSO";
+ var rows=[
+  {t:"Data akun",s:a.name+(a.phone?" · "+a.phone:" · nomor HP belum diisi"),act:"data"},
+  {t:"Email",s:a.email||"Belum masuk",act:"email"},
+  {t:"Kata sandi",s:pwSub,act:"password"},
+  {t:"Foto profil",s:a.photo?"Sudah diatur, tampil di semua aplikasi":"Belum ada foto",act:"photo"}
+ ];
+ if(a.photo)rows.push({t:"Hapus foto profil",s:"Kembali ke inisial nama",act:"photoRemove"});
+ $("#profList").innerHTML=rows.map(function(r){return '<button class="rowitem" data-prof="'+r.act+'"><span class="grow"><b>'+esc(r.t)+'</b><small>'+esc(r.s)+'</small></span><span aria-hidden="true">›</span></button>'}).join("");
+ $("#profEditBtn").onclick=openEditData;
+ $("#profPhotoBtn").onclick=pickPhoto;
+ $$("#profList [data-prof]").forEach(function(b){b.onclick=function(){
+  var act=b.dataset.prof;
+  if(act==="data")openEditData();
+  else if(act==="email")openEditEmail();
+  else if(act==="password")openEditPassword();
+  else if(act==="photo")pickPhoto();
+  else if(act==="photoRemove"){
+   openSheet('<h2 style="margin-top:0">Hapus foto profil?</h2><p class="hint">Foto hilang dari Super App dan semua aplikasi Chainly. Akun tetap sama.</p>'+
+    '<div style="height:16px"></div><button class="btn" id="photoDelYes">Ya, hapus foto</button>'+
+    '<div style="height:10px"></div><button class="btn plain" onclick="closeSheet()">Batal</button>');
+   $("#photoDelYes").onclick=removePhoto;
+  }
+ }});
+}
 function renderAkun(){
+ renderProfile();
  var a=account(),lvl=verifyLevel();
  var rows=[
-  {t:a.name,s:a.email||"Belum masuk ChainlySSO",act:"sso"},
-  {t:"ChainlyVerify",s:lvl==="none"?"Belum terverifikasi — verifikasi sekali untuk semua app":"Level "+lvl,act:"verify"},
+  {t:"ChainlyVerify",s:lvl==="none"?"Belum terverifikasi, verifikasi sekali untuk semua app":"Level "+lvl,act:"verify"},
   {t:"ChainlySSO",s:"Kelola akun, PIN, passkey",act:"sso"},
   {t:"Ekosistem Chainly",s:"Semua aplikasi Chainly",act:"eco"},
   {t:"ChainlySecure",s:"Payment gateway & keamanan transaksi",act:"secure"}
@@ -1321,7 +1552,7 @@ $("#passkeyBtn").onclick=function(){
 
 window.addEventListener("storage",function(e){
  if(e.key==="chainlyid_session"||e.key==="chainlysso.session.v1"){applyAuth();return}
- if(["chainlybank_state","chainly_wallet","chainly_points","chainlyid_profile","chainlybank_qris_settlements","chainlycard_state_v1","chainlyverify_status_v1","chainlybank_directory","chainlybank_inbox"].indexOf(e.key)>=0)renderAll();
+ if(["chainlybank_state","chainly_wallet","chainly_points","chainlyid_profile","chainlyid_account","chainlybank_qris_settlements","chainlycard_state_v1","chainlyverify_status_v1","chainlybank_directory","chainlybank_inbox"].indexOf(e.key)>=0)renderAll();
 });
 $("#editBtn").onclick=function(){state.edit=!state.edit;renderGrid()};renderGrid("");renderPromo();renderDemoMerchants();renderAll();makeQR();applyAuth();
 </script></body></html>
