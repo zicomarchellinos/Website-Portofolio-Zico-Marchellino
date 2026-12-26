@@ -297,6 +297,7 @@ function issueCard(kind,form,opts){
     status:form==="virtual"?"active":"pending",
     limits:{online:kind==="credit"?creditLimit():5000000,daily:10000000,atm:5000000},
     contactless:true,onlineTx:true,createdAt:now.toISOString(),
+    fxEnabled:true,fxCurrencies:["USD","EUR","SGD","JPY","AUD","GBP","MYR","CNY","SAR","KRW","THB"],fxLimit:10000000,
     limit:kind==="credit"?(opts.inheritLimit||creditLimit()):0,used:opts.inheritUsed||0,billingDay:20,dueDay:5,
     tracking:form==="physical"?[{stage:0,at:now.toISOString()}]:[],
     addressLabel:opts.addressLabel||"",holder:holderName()};
@@ -754,6 +755,12 @@ function cardManageHTML(c){
    </div>
    <div class="kv"><span>📶 Contactless</span><label class="switch"><input type="checkbox" ${c.contactless?"checked":""} onchange="setToggle('${c.id}','contactless',this.checked)"><i></i></label></div>
    <div class="kv"><span>🌐 ${L("Transaksi online","Online transactions")}</span><label class="switch"><input type="checkbox" ${c.onlineTx!==false?"checked":""} onchange="setToggle('${c.id}','onlineTx',this.checked)"><i></i></label></div>
+   <div class="kv"><span>${L("Transaksi mata uang asing","Foreign-currency transactions")}</span><label class="switch"><input type="checkbox" ${c.fxEnabled!==false?"checked":""} onchange="setToggle('${c.id}','fxEnabled',this.checked)"><i></i></label></div>
+   ${c.fxEnabled!==false?`<p class="muted small" style="margin:6px 0">${L("Mata uang / negara yang diizinkan untuk belanja valas (kurs live + spread 0,5% + biaya FX 1%, terdebit ekuivalen IDR):","Currencies / countries allowed for foreign-currency shopping (live rate + 0.5% spread + 1% FX fee, debited as IDR equivalent):")}</p>
+   <div class="chips">${[["USD","🇺🇸"],["EUR","🇪🇺"],["SGD","🇸🇬"],["JPY","🇯🇵"],["AUD","🇦🇺"],["GBP","🇬🇧"],["MYR","🇲🇾"],["CNY","🇨🇳"],["SAR","🇸🇦"],["KRW","🇰🇷"],["THB","🇹🇭"]].map(([code,flag])=>`<label class="chipbtn" style="cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px"><input type="checkbox" ${(c.fxCurrencies||[]).includes(code)?"checked":""} onchange="setFxCurrency('${c.id}','${code}',this.checked)"> ${flag} ${code}</label>`).join("")}</div>
+   <label class="fl">${L("Limit FX per transaksi (ekuivalen IDR)","FX limit per transaction (IDR equivalent)")}</label>
+   <input class="inp" type="number" id="fx-limit-${c.id}" value="${typeof c.fxLimit==="number"?c.fxLimit:10000000}">
+   <button class="btn ghost block" style="margin-top:10px" onclick="saveFxLimit('${c.id}')">${L("Simpan limit FX","Save FX limit")}</button>`:""}
    <h3 style="margin-top:16px">${L("Limit kartu","Card limits")}</h3>
    <label class="fl">${L("Limit online (Rp)","Online limit (Rp)")}</label>
    <input class="inp" type="number" id="lim-online-${c.id}" value="${c.limits.online}">
@@ -991,6 +998,14 @@ function saveLimits(id){const c=cardById(id);if(!c)return;
   const o=+document.getElementById("lim-online-"+id).value,d=+document.getElementById("lim-daily-"+id).value,a=+document.getElementById("lim-atm-"+id).value;
   if(!(o>=0)||!(d>=0)||!(a>=0)){toast(L("Limit tidak valid.","Invalid limits."));return}
   groupCards(c).forEach(x=>x.limits={online:o,daily:d,atm:a});save();toast(L("Limit kartu disimpan ✓","Card limits saved ✓"))}
+function setFxCurrency(id,code,on){const c=cardById(id);if(!c)return;
+  groupCards(c).forEach(x=>{const cur=new Set(x.fxCurrencies||[]);
+   if(on)cur.add(code);else cur.delete(code);x.fxCurrencies=[...cur]});
+  save();toast(L("Mata uang FX disimpan","FX currencies saved"))}
+function saveFxLimit(id){const c=cardById(id);if(!c)return;
+  const v=+document.getElementById("fx-limit-"+id).value;
+  if(!(v>=0)){toast(L("Limit FX tidak valid.","Invalid FX limit."));return}
+  groupCards(c).forEach(x=>x.fxLimit=v);save();toast(L("Limit FX disimpan ✓","FX limit saved ✓"))}
 function upgradeTier(id,tier){const c=cardById(id);if(!c||!tierEligible(tier))return;
   groupCards(c).forEach(x=>{x.tier=tier;
     if(tier==="Gold"&&x.kind==="credit")x.design="emas";
@@ -1019,6 +1034,10 @@ function txDetail(id){const t=S.txs.find(x=>x.id===id);if(!t)return;const c=card
   openModal(`<h2>🧾 ${L("Detail transaksi","Transaction details")}</h2>
    <div class="kv"><span>${L("Merchant","Merchant")}</span><b>${esc(t.merchant)}</b></div>
    <div class="kv"><span>${L("Jumlah","Amount")}</span><b>${t.amount<0?"+":"−"}${rp(Math.abs(t.amount))}</b></div>
+   ${t.fx&&t.fx.ccy!=="IDR"?`<div class="kv"><span>${L("Nominal valas","Foreign amount")}</span><b>${t.fx.ccy} ${Number(t.fx.foreignAmt).toLocaleString("id-ID")}</b></div>
+   <div class="kv"><span>${L("Kurs bank","Bank rate")}</span><b>1 ${t.fx.ccy} = ${rp(Math.round(t.fx.bankRate))}</b></div>
+   <div class="kv"><span>${L("Biaya FX 1%","FX fee 1%")}</span><b>${rp(t.fx.fxFee)}</b></div>
+   <div class="kv"><span>${L("Sumber kurs","Rate source")}</span><b>${esc(t.fx.rateSource||"-")}</b></div>`:""}
    <div class="kv"><span>${L("Kartu","Card")}</span><b>${t.kind==="credit"?L("Kredit","Credit"):"Debit"}${c?" ••••"+c.number.slice(-4):""}</b></div>
    <div class="kv"><span>${L("Kategori","Category")}</span><b>${esc(t.category||"Lainnya")}</b></div>
    <div class="kv"><span>${L("Waktu","Time")}</span><b>${fmtDT(t.at)}</b></div>

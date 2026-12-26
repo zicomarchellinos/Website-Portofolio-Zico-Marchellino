@@ -112,6 +112,17 @@ function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null
 function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+function fmtCcyS(code,amt){var dec=(code==="JPY"||code==="KRW")?0:2;
+ try{return new Intl.NumberFormat("id-ID",{style:"currency",currency:code,minimumFractionDigits:dec,maximumFractionDigits:dec}).format(amt)}
+ catch(e){return code+" "+Number(amt).toLocaleString("id-ID",{minimumFractionDigits:dec,maximumFractionDigits:dec})}}
+function fxRowsS(fx,amountIdr){if(!fx||fx.ccy==="IDR")return "";
+ var dec=fx.bankRate<100?2:0;
+ return '<tr><td>💱 Nominal valas</td><td>'+fmtCcyS(fx.ccy,fx.foreignAmt)+'</td></tr>'
+ +'<tr><td>Kurs bank (tengah + spread 0,5%)</td><td>1 '+esc(fx.ccy)+' = Rp'+Number(fx.bankRate).toLocaleString("id-ID",{minimumFractionDigits:dec,maximumFractionDigits:dec})+'</td></tr>'
+ +'<tr><td>Setara IDR</td><td>'+rp(fx.idrEquivalent)+'</td></tr>'
+ +'<tr><td>Biaya FX 1%</td><td>'+rp(fx.fxFee)+'</td></tr>'
+ +'<tr><td>Sumber kurs</td><td>'+esc(fx.rateSource||"-")+'</td></tr>'
+ +(amountIdr?'<tr><td><b>Total terdebit (IDR)</b></td><td><b>'+rp(amountIdr)+'</b></td></tr>':"")}
 var params=new URLSearchParams(location.search);
 var pending=null;
 try{pending=JSON.parse(sessionStorage.getItem("chainlysecure_pending_v1")||"null")}catch(e){}
@@ -265,11 +276,12 @@ function recordSecure(status,via,attemptsUsed){
    kind:external?"external":((pending&&pending.kind)||""),
    cardId:pending&&pending.cardId||"",external:external,
    ip:ipInfo.ip||"",ipSource:ipInfo.source,location:ipInfo.location||"",country:ipInfo.country||"",
-   method:"",riskScore:null,riskReasons:[],deviceTrusted:false,
+   method:"",riskScore:null,riskReasons:[],deviceTrusted:false,fx:pending&&pending.fx||null,
    device:deviceInfo(),ua:String(navigator.userAgent||"").slice(0,240),
    refundedAmount:0,refunds:[],reports:[],dispute:null,
    sso:(function(){var d=ssoData();return d.loggedIn?{name:d.name,email:d.email}:null})()};
   h.entries.unshift(e)}
+ if(pending&&pending.fx&&!e.fx)e.fx=pending.fx;
  e.status=status;e.at=now;e.via=via||e.via||"";e.method=via||e.method||"";
  if(typeof risk!=="undefined"&&risk){e.riskScore=risk.score;e.riskReasons=risk.reasons.slice();e.deviceTrusted=!!risk.trusted}
  if(ipInfo.country&&!e.country)e.country=ipInfo.country;
@@ -286,7 +298,7 @@ function backfillHistory(){
    orderId:(String(tx.merchant||"").match(/#(\S+)/)||[])[1]||"",amount:tx.amount||0,
    last4:card?String(card.number).slice(-4):"",network:"Mastercard",kind:tx.kind||"",
    cardId:tx.cardId||"",external:false,status:tx.status==="success"?"success":(tx.status||"success"),
-   via:"backfill",attemptsUsed:null,ip:"",ipSource:"IP tidak tercatat (data sebelum fitur riwayat)",
+   via:"backfill",attemptsUsed:null,fx:tx.fx||null,ip:"",ipSource:"IP tidak tercatat (data sebelum fitur riwayat)",
    location:"",device:"Tidak tercatat",ua:"",refundedAmount:0,refunds:[],reports:[],dispute:null,backfill:true})});
  if(cs&&cs.security&&Array.isArray(cs.security.history))cs.security.history.forEach(function(x,i){
   if(["success","failed","cancelled","expired","blocked"].indexOf(x.result)<0)return;
@@ -345,7 +357,9 @@ function renderHistory(){
       +'<span class="hic">'+(e.status==="success"?"🛡️":e.status==="blocked"?"⛔":e.status.indexOf("refund")>=0?"💸":"🧾")+'</span>'
       +'<span class="hmid"><b>'+esc(e.merchant)+'</b><small>'+esc(fmtWIB(e.at))+' • •••• '+esc(e.last4||"----")
       +(e.dispute?' • ⚖️ Dispute '+esc(e.dispute.status):"")+'</small></span>'
-      +'<span class="hright"><b>'+rp(e.amount)+'</b><small>'+statusLabel(e.status)+'</small></span></button>'}).join("")
+      +'<span class="hright"><b>'+rp(e.amount)+'</b>'
+      +(e.fx&&e.fx.ccy!=="IDR"?'<small>'+fmtCcyS(e.fx.ccy,e.fx.foreignAmt)+'</small>':"")
+      +'<small>'+statusLabel(e.status)+'</small></span></button>'}).join("")
    }).join("")
   :'<p class="muted" style="text-align:center;padding:24px 0">Belum ada transaksi yang cocok. Checkout kartu di ChainlyMarketplace, lalu riwayatnya muncul di sini.</p>')
   +'<a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="/chainlymarketplace/">🛒 Ke ChainlyMarketplace</a>';
@@ -381,7 +395,7 @@ function renderDetail(r){
   +(e.payRef?'<tr><td>Ref pembayaran</td><td>'+esc(e.payRef)+'</td></tr>':"")
   +'<tr><td>Merchant</td><td>'+esc(e.merchant)+'</td></tr>'
   +(e.orderId?'<tr><td>Pesanan Marketplace</td><td>#'+esc(e.orderId)+'</td></tr>':"")
-  +'<tr><td>Nominal</td><td>'+rp(e.amount)+'</td></tr>'
+  +'<tr><td>Nominal</td><td>'+rp(e.amount)+'</td></tr>'+fxRowsS(e.fx,0)
   +((e.refundedAmount||0)>0?'<tr><td>Sudah refund</td><td>'+rp(e.refundedAmount)+' • sisa '+rp(remaining)+'</td></tr>':"")
   +'<tr><td>Kartu</td><td>•••• •••• •••• '+esc(e.last4||"----")+' • '+esc(e.network||"")+(e.kind?' • '+esc(e.kind==="credit"?"Kredit":e.kind==="debit"?"Debit":"Eksternal"):"")+'</td></tr>'
   +'<tr><td>Tanggal &amp; waktu</td><td>'+esc(fmtWIB(e.at))+'</td></tr>'
@@ -932,7 +946,8 @@ function render(err){
   +'<span class="mc" aria-label="ChainlyCard '+esc(network)+'"><svg width="26" height="17" viewBox="0 0 36 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#0B6BFF" stroke-width="3.6"/><rect x="14.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#FFC94D" stroke-width="3.6"/></svg>ChainlyCard <i></i><i></i>'+esc(network.toLowerCase())+'</span></div>'
   +'<table>'
   +'<tr><td>Nama merchant</td><td>'+esc(merchant)+'</td></tr>'
-  +'<tr><td>Nominal belanja</td><td>'+rp(amount)+'</td></tr>'
+  +'<tr><td>Nominal belanja</td><td>'+(pending&&pending.fx&&pending.fx.ccy!=="IDR"?fmtCcyS(pending.fx.ccy,pending.fx.foreignAmt):rp(amount))+'</td></tr>'
+  +fxRowsS(pending&&pending.fx,amount)
   +'<tr><td>Tanggal &amp; waktu transaksi</td><td>'+esc(txDateTime())+'</td></tr>'
   +'<tr><td>Nomor kartu</td><td>•••• •••• •••• '+esc(last4)+'</td></tr>'
   +'<tr><td>Jaringan</td><td>ChainlyCard '+esc(network)+'</td></tr>'
