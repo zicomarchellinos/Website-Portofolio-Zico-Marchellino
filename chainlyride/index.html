@@ -1,0 +1,189 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChainlyRide — Demo Chainly</title><style>:root{--acc:#00aa13}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;background:#f2f2f7;color:#1c1c1e}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e5e5ea;padding:14px 16px 10px}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+h1{font-size:28px;margin:0;letter-spacing:-.5px}h2{font-size:20px;margin:22px 0 10px}h3{margin:0 0 4px;font-size:16px}
+.muted{color:#6e6e73;font-size:13px}.demo{background:#fff4d6;border:1px solid #f0d48a;border-radius:10px;padding:10px 12px;font-size:13px;margin:12px 0}
+.badge{display:inline-block;border:1px solid #d1d1d6;border-radius:999px;padding:5px 10px;font-size:12px;color:#1c1c1e;text-decoration:none;background:#fff;margin:8px 6px 0 0}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;border:1px solid #e9e9ee}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #f0f0f3}
+.row:last-child{border-bottom:0}.row small{display:block;color:#6e6e73;margin-top:2px}
+input,select,textarea{width:100%;min-height:52px;font-size:16px;border:1px solid #d1d1d6;border-radius:12px;padding:12px;background:#fff}
+label{font-size:13px;font-weight:600;display:block;margin:14px 0 6px}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:16px;font-weight:700;cursor:pointer;padding:14px;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.45}.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.small{width:auto;min-height:40px;padding:9px 16px;font-size:14px;display:inline-block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.chip{flex:0 0 auto;border:1px solid #d1d1d6;background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.thumb{height:92px;border-radius:12px;display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:800;font-size:20px;margin-bottom:10px}
+.price{color:var(--acc);font-weight:800}.strike{text-decoration:line-through;color:#8e8e93;font-weight:400;font-size:13px}
+.qty{display:flex;align-items:center;gap:10px}.qty button{width:36px;height:36px;border-radius:50%;border:1px solid var(--acc);background:#fff;color:var(--acc);font-size:18px;cursor:pointer}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e5ea;display:flex;z-index:20}
+nav.tabs button{flex:1;background:none;border:0;padding:10px 2px 14px;font-size:12px;color:#6e6e73;cursor:pointer}
+nav.tabs button.on{color:var(--acc);font-weight:700}nav.tabs svg{display:block;margin:0 auto 3px}
+.view{display:none}.view.on{display:block}
+.sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none;align-items:flex-end}
+.sheetwrap.on{display:flex}.sheet{background:#fff;width:100%;max-width:760px;margin:0 auto;border-radius:20px 20px 0 0;padding:10px 18px 24px;max-height:92vh;overflow:auto}
+.grab{width:40px;height:5px;border-radius:3px;background:#d1d1d6;margin:6px auto 14px}
+.payopt{display:flex;gap:12px;align-items:center;border:1px solid #e5e5ea;border-radius:14px;padding:14px;margin:10px 0;cursor:pointer}
+.payopt.on{border-color:var(--acc);background:#f7fbf7}.payopt input{width:20px;min-height:20px}
+.picon{width:52px;height:34px;flex:0 0 52px;border:1px solid #d1d1d6;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;background:#fff}
+.qrislogo{color:#d32f2f}.mc i{width:16px;height:16px;border-radius:50%;display:inline-block}.mc i:first-child{background:#eb001b}.mc i:last-child{background:#f79e1b;margin-left:-7px;opacity:.9}
+.steps{list-style:none;padding:0;margin:0}.steps li{display:flex;gap:12px;padding:10px 0;color:#8e8e93}
+.steps li b{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:2px solid #d1d1d6;display:flex;align-items:center;justify-content:center;font-size:12px;background:#fff}
+.steps li.done{color:#1c1c1e}.steps li.done b{background:var(--acc);border-color:var(--acc);color:#fff}
+.err{color:#c62828;font-size:14px;min-height:20px}.okbox{background:#e8f6ec;border:1px solid #a9d8b4;border-radius:12px;padding:14px;margin:12px 0}
+table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid #f0f0f3}td:last-child{text-align:right;font-weight:600}
+.search{margin-top:12px}.hero{color:#fff;border-radius:18px;padding:20px;margin-top:4px}.hero h2{margin:0 0 6px;color:#fff}
+.map{background:#e8f0e6;border-radius:16px;border:1px solid #d8e2d4;overflow:hidden}
+.stars button{font-size:30px;background:none;border:0;cursor:pointer;color:#d1d1d6}.stars button.on{color:#f5a623}
+</style></head><body>
+<header><h1>ChainlyRide</h1><div><a class="badge" href="/chainlyid/" id="ssoBadge">ChainlySSO</a><a class="badge" href="/chainlyverify/" id="verifyBadge">ChainlyVerify</a><span class="badge">QRIS · ChainlySecure</span></div></header>
+<main class="wrap"><div class="demo">Demo fiktif satu browser. Saldo, driver, kurir, dan pesanan simulasi; tidak ada uang atau pengiriman sungguhan.</div><div id="notice"></div>
+
+<section class="view on" id="v-home">
+ <div class="map"><svg viewBox="0 0 700 300" width="100%" role="img" aria-label="Peta rute demo">
+ <rect width="700" height="300" fill="#e8f0e6"/><path d="M0 210 C180 170 260 250 430 150 S640 60 700 80" stroke="#fff" stroke-width="34" fill="none"/>
+ <path d="M0 210 C180 170 260 250 430 150 S640 60 700 80" stroke="#c9d6c5" stroke-width="2" fill="none"/>
+ <path id="routeLine" d="M110 215 C250 190 380 160 560 95" stroke="#00aa13" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <circle cx="110" cy="215" r="12" fill="#fff" stroke="#00aa13" stroke-width="5"/><circle cx="560" cy="95" r="12" fill="#00aa13"/>
+ <text x="90" y="250" font-size="15" font-weight="700">Jemput</text><text x="525" y="70" font-size="15" font-weight="700">Tujuan</text></svg></div>
+ <div class="card"><label>Titik jemput</label><select id="from" onchange="calc()"></select>
+ <label>Tujuan</label><select id="to" onchange="calc()"></select>
+ <p class="muted" id="distLine"></p><div id="vehicles"></div>
+ <label>Voucher</label><div style="display:flex;gap:8px"><input id="voucher" placeholder="RIDE10"><button class="btn small" onclick="applyVoucher()">Pakai</button></div><p class="err" id="vErr"></p>
+ <div id="totals"></div><button class="btn" onclick="checkout()">Pesan perjalanan</button></div>
+</section>
+<section class="view" id="v-trip"><h2>Perjalanan</h2><div id="tripList"></div><div id="tripBox"></div></section>
+<section class="view" id="v-akun"><h2>Akun</h2><div class="card">
+ <div class="row"><span>Saldo ChainlyRide</span><b id="walletBal"></b></div>
+ <div class="row"><span>Poin Chainly</span><b id="pointsBal"></b></div>
+ <button class="btn ghost" onclick="topup()">Top up saldo demo Rp200.000</button></div></section>
+
+<p class="muted" style="text-align:center;margin-top:24px">ChainlyRide demo · <a href="/ecosystem/">Ekosistem Chainly</a> · <a href="/chainlybank/">ChainlyBank</a> · <a href="/chainlysecure/">ChainlySecure</a></p></main>
+<div class="sheetwrap" id="sheet" onclick="if(event.target===this)closeReview()"><div class="sheet"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<nav class="tabs"><button data-v="home" class="on" onclick="show('home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="3"/></svg>Pesan</button><button data-v="trip" class="" onclick="show('trip')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Perjalanan</button><button data-v="akun" class="" onclick="show('akun')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Akun</button></nav>
+<script>
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function rp(n){return "Rp"+Math.round(n).toLocaleString("id-ID")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function wallet(){var w=lsGet(APP.walletKey,null);if(!w){w={balance:500000,ledger:[]};lsSet(APP.walletKey,w)}return w}
+function points(){var p=lsGet("chainly_points",null)||{balance:0,ledger:[]};p.ledger=p.ledger||[];return p}
+function addPoints(n,label){if(n<=0)return;var p=points();p.balance+=n;p.ledger.unshift({id:"PT"+Date.now(),at:new Date().toISOString(),title:label,amount:n,kind:"earn",source:APP.slug});lsSet("chainly_points",p)}
+function spendPoints(n,label){var p=points();if(p.balance<n)return false;p.balance-=n;p.ledger.unshift({id:"PT"+Date.now(),at:new Date().toISOString(),title:label,amount:-n,kind:"redeem",source:APP.slug});lsSet("chainly_points",p);return true}
+function tlv(id,v){return id+String(v.length).padStart(2,"0")+v}
+function crc16(s){var c=0xFFFF;for(var i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(var j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021):(c<<1);c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+function qrisPayload(ref,amount,name){var mai=tlv("00","ID.CO.QRIS.WWW")+tlv("01","9360091530999999999")+tlv("02",APP.merchantCode)+tlv("03","UMI");
+ var add=tlv("01",ref)+tlv("05","CS:"+ref+":"+Math.floor((Date.now()+300000)/1000));
+ var p=tlv("00","01")+tlv("01","12")+tlv("26",mai)+tlv("52","5812")+tlv("53","360")+tlv("54",String(amount))+tlv("55","01")+tlv("58","ID")+tlv("59",name.slice(0,25).toUpperCase())+tlv("60","BEKASI")+tlv("61","17110")+tlv("62",add);
+ p+="6304";return p+crc16(p)}
+var REVIEW=null;
+function openReview(o){REVIEW=o;REVIEW.method="saldo";REVIEW.usePoints=false;
+ document.getElementById("sheet").classList.add("on");renderReview()}
+function closeReview(){document.getElementById("sheet").classList.remove("on")}
+function payable(){var pts=REVIEW.usePoints?Math.min(points().balance,Math.floor(REVIEW.total/10)):0;
+ return{pts:pts,disc:pts*10,due:REVIEW.total-pts*10}}
+function renderReview(){var p=payable(),w=wallet(),pt=points();
+ var lines=REVIEW.lines.map(function(l){return "<tr><td>"+esc(l[0])+"</td><td>"+esc(l[1])+"</td></tr>"}).join("");
+ if(p.disc)lines+="<tr><td>Poin ("+p.pts.toLocaleString("id-ID")+" poin)</td><td>-"+rp(p.disc)+"</td></tr>";
+ lines+="<tr><td><b>Total bayar</b></td><td><b>"+rp(p.due)+"</b></td></tr>";
+ function opt(v,icon,title,sub){return '<label class="payopt '+(REVIEW.method===v?"on":"")+'"><input type="radio" name="pm" '+(REVIEW.method===v?"checked":"")+' onchange="REVIEW.method=\''+v+'\';renderReview()">'+icon+"<span><b>"+title+"</b><small style='display:block;color:#6e6e73'>"+sub+"</small></span></label>"}
+ document.getElementById("sheetBody").innerHTML="<h2 style='margin-top:0'>Review sebelum bayar</h2><p class='muted'>"+esc(REVIEW.title)+"</p><table>"+lines+"</table>"
+ +'<label class="payopt '+(REVIEW.usePoints?"on":"")+'"><input type="checkbox" '+(REVIEW.usePoints?"checked":"")+' onchange="REVIEW.usePoints=this.checked;renderReview()"><span class="picon">POIN</span><span><b>Pakai poin sebagian</b><small style="display:block;color:#6e6e73">Saldo '+pt.balance.toLocaleString("id-ID")+' poin · 100 poin = Rp1.000</small></span></label>'
+ +opt("saldo",'<span class="picon">SALDO</span>',"Saldo "+APP.name,rp(w.balance))
+ +opt("qris",'<span class="picon qrislogo">QRIS</span>',"QRIS by ChainlySecure","Scan di ChainlyBank, PIN, Payment Successfully")
+ +opt("card",'<span class="picon mc"><i></i><i></i></span>',"Kartu ChainlyCard","Manual, verifikasi OTP ChainlySecure")
+ +'<div id="cardForm" style="display:'+(REVIEW.method==="card"?"block":"none")+'"><label>Nomor kartu</label><input id="ccNum" inputmode="numeric" placeholder="5xxx xxxx xxxx xxxx" maxlength="19"><label>Nama di kartu</label><input id="ccName" placeholder="Nama pemilik"><div style="display:flex;gap:10px"><div style="flex:1"><label>Kedaluwarsa</label><input id="ccExp" placeholder="MM/YY" maxlength="5"></div><div style="flex:1"><label>CVV</label><input id="ccCvv" inputmode="numeric" maxlength="3" placeholder="123"></div></div></div>'
+ +'<p class="err" id="payErr"></p><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="agree" style="width:22px;min-height:22px" onchange="document.getElementById(\'payBtn\').disabled=!this.checked"> Saya sudah cek pesanan dan totalnya.</label>'
+ +'<button class="btn" id="payBtn" disabled onclick="doPay()">Sudah oke, bayar '+rp(p.due)+'</button><p class="muted" style="text-align:center">Powered by ChainlySecure Payment Gateway · demo</p>'}
+function doPay(){var p=payable(),err=document.getElementById("payErr");
+ var ref=APP.refPrefix+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+ var order=Object.assign({},REVIEW.data,{ref:ref,total:REVIEW.total,due:p.due,pointsUsed:p.pts,method:REVIEW.method,at:new Date().toISOString(),statusIdx:0});
+ if(REVIEW.method==="saldo"){var w=wallet();if(w.balance<p.due){err.textContent="Saldo tidak cukup. Top up demo di menu Akun.";return}
+  w.balance-=p.due;w.ledger.unshift({ref:ref,amount:-p.due,at:order.at});lsSet(APP.walletKey,w);
+  if(p.pts)spendPoints(p.pts,APP.name+" "+ref);addPoints(Math.floor(p.due/10000),APP.name+" "+ref);
+  closeReview();APP.onPaid(order);return}
+ if(REVIEW.method==="card"){var num=document.getElementById("ccNum").value.replace(/\D/g,"");
+  if(num.length<15||!document.getElementById("ccName").value.trim()||document.getElementById("ccCvv").value.length<3){err.textContent="Lengkapi nomor kartu, nama, dan CVV.";return}
+  order.last4=num.slice(-4)}
+ lsSet(APP.pendingKey,order);
+ var ends=Date.now()+300000,payload=REVIEW.method==="qris"?qrisPayload(ref,p.due,APP.name):"";
+ if(REVIEW.method==="qris"){var store=lsGet(APP.qrisKey,{});store[ref]={ref:ref,amount:p.due,title:REVIEW.title,merchant:APP.merchantCode,status:"pending",createdAt:Date.now(),expiresAt:ends,payload:payload,detail:{lines:REVIEW.lines.concat([["Total bayar",rp(p.due)]]),total:p.due}};lsSet(APP.qrisKey,store)}
+ var pending={purpose:REVIEW.method==="qris"?"qris":"payment",merchant:APP.name,returnUrl:"/"+APP.slug+"/",total:p.due,createdAt:Date.now(),expiresAt:ends,ref:ref,qrisRef:ref,qrisPayload:payload,qrisTitle:REVIEW.title,orderDetail:{lines:REVIEW.lines.concat([["Total bayar",rp(p.due)]]),total:p.due},storeKey:APP.qrisKey,last4:order.last4||"",network:REVIEW.method==="qris"?"QRIS":"Mastercard",qrisSuccessNote:"untuk menyelesaikan pesanan "+APP.name};
+ try{sessionStorage.setItem("chainlysecure_pending_v1",JSON.stringify(pending));sessionStorage.removeItem("chainlysecure_result_v1")}catch(e){}
+ location.assign("/chainlysecure/?ref="+encodeURIComponent(ref)+"&merchant="+encodeURIComponent(APP.name)+"&amount="+p.due+"&method="+REVIEW.method+"&return="+encodeURIComponent("/"+APP.slug+"/"))}
+function handleReturn(){var q=new URLSearchParams(location.search),st=q.get("secure"),ref=q.get("ref");if(!st||!ref)return;
+ var result=null;try{result=JSON.parse(sessionStorage.getItem("chainlysecure_result_v1")||"null")}catch(e){}
+ try{sessionStorage.removeItem("chainlysecure_pending_v1");sessionStorage.removeItem("chainlysecure_result_v1")}catch(e){}
+ history.replaceState(null,"",location.pathname);
+ var order=lsGet(APP.pendingKey,null);
+ var qrisOk=true;if(order&&order.method==="qris"){var rec=(lsGet(APP.qrisKey,{})||{})[ref];qrisOk=!!(rec&&rec.status==="paid")}
+ if(st==="success"&&result&&result.ref===ref&&order&&order.ref===ref&&qrisOk){
+  if(order.pointsUsed)spendPoints(order.pointsUsed,APP.name+" "+ref);
+  addPoints(Math.floor(order.due/10000),APP.name+" "+ref);
+  localStorage.removeItem(APP.pendingKey);APP.onPaid(order);
+ }else{var n=document.getElementById("notice");if(n)n.innerHTML='<div class="demo">Pembayaran belum selesai ('+esc(st)+'). Pesanan belum dibuat, tidak ada saldo terpotong.</div>'}}
+function badges(){var sess=lsGet("chainlyid_session",null),prof=lsGet("chainlyid_profile",null)||{};
+ var name=(sess&&(sess.name||sess.email))||prof.name;
+ var a=document.getElementById("ssoBadge");if(a)a.textContent=name?("ChainlySSO · "+name):"Masuk ChainlySSO";
+ var vs=lsGet("chainlyverify_status_v1",null),b=document.getElementById("verifyBadge");
+ if(b)b.textContent=vs?"✓ ChainlyVerify":"Verifikasi ChainlyVerify";
+ var bal=document.getElementById("walletBal");if(bal)bal.textContent=rp(wallet().balance);
+ var pb=document.getElementById("pointsBal");if(pb)pb.textContent=points().balance.toLocaleString("id-ID")+" poin"}
+function topup(){var w=wallet();w.balance+=200000;lsSet(APP.walletKey,w);badges();alert("Saldo demo ditambah Rp200.000")}
+function show(v,btn){document.querySelectorAll(".view").forEach(function(e){e.classList.remove("on")});
+ document.getElementById("v-"+v).classList.add("on");
+ document.querySelectorAll("nav.tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});window.scrollTo(0,0);if(APP.onShow)APP.onShow(v)}
+
+var APP={};
+
+var PLACES=[["Stasiun Bekasi",0,0],["Summarecon Bekasi",3.2,1.1],["Galaxy Bekasi",5.4,-2.0],["Harapan Indah",7.8,3.4],["Cikarang",18.5,-4.2],["Bandara Halim",16.0,6.0],["Monas Jakarta",24.0,8.0],["Kampus Gunadarma Kalimalang",9.5,2.2]];
+var VEH=[{id:"motor",name:"ChainlyMotor",desc:"1 penumpang, cepat di macet",perKm:2500,min:8000,eta:"3 mnt"},
+{id:"mobil",name:"ChainlyCar",desc:"4 penumpang, AC",perKm:4500,min:15000,eta:"6 mnt"},
+{id:"xl",name:"ChainlyCar XL",desc:"6 penumpang, bagasi besar",perKm:6000,min:22000,eta:"8 mnt"}];
+var S=lsGet("chainlyride_state_v1",{trips:[],voucher:"",veh:"motor"});
+function save(){lsSet("chainlyride_state_v1",S)}
+function dist(){var a=PLACES[+document.getElementById("from").value],b=PLACES[+document.getElementById("to").value];
+ return Math.max(1,Math.round(Math.hypot(a[1]-b[1],a[2]-b[2])*1.3*10)/10)}
+function fare(v){return Math.max(v.min,Math.round(dist()*v.perKm/500)*500)}
+function totals(){var v=VEH.filter(function(x){return x.id===S.veh})[0],f=fare(v),disc=S.voucher==="RIDE10"?Math.min(15000,Math.round(f*.1)):0;
+ return{v:v,fare:f,disc:disc,total:f-disc,km:dist()}}
+function calc(){var t=totals();
+ document.getElementById("distLine").textContent="Jarak "+t.km.toLocaleString("id-ID")+" km · estimasi "+Math.round(t.km*2.4+5)+" menit";
+ document.getElementById("vehicles").innerHTML=VEH.map(function(v){return '<label class="payopt '+(S.veh===v.id?"on":"")+'"><input type="radio" name="veh" '+(S.veh===v.id?"checked":"")+' onchange="S.veh=\''+v.id+'\';save();calc()"><span style="flex:1"><b>'+v.name+'</b><small style="display:block;color:#6e6e73">'+v.desc+" · driver "+v.eta+'</small></span><b>'+rp(fare(v))+"</b></label>"}).join("");
+ document.getElementById("totals").innerHTML="<table><tr><td>Tarif "+t.v.name+"</td><td>"+rp(t.fare)+"</td></tr>"+(t.disc?"<tr><td>Voucher RIDE10</td><td>-"+rp(t.disc)+"</td></tr>":"")+"<tr><td><b>Total</b></td><td><b>"+rp(t.total)+"</b></td></tr></table>"}
+function applyVoucher(){var c=document.getElementById("voucher").value.trim().toUpperCase();
+ if(c&&c!=="RIDE10"){document.getElementById("vErr").textContent="Voucher tidak dikenal. Coba RIDE10.";return}
+ document.getElementById("vErr").textContent="";S.voucher=c;save();calc()}
+function checkout(){var t=totals(),a=PLACES[+document.getElementById("from").value][0],b=PLACES[+document.getElementById("to").value][0];
+ if(a===b){alert("Titik jemput dan tujuan sama.");return}
+ var lines=[[t.v.name+" · "+a+" → "+b,rp(t.fare)]];if(t.disc)lines.push(["Voucher RIDE10","-"+rp(t.disc)]);
+ openReview({title:"ChainlyRide · "+t.km+" km",lines:lines,total:t.total,data:{kind:"ride",from:a,to:b,veh:t.v.name,km:t.km}})}
+var STEPS=["Mencari driver","Driver ditemukan, menuju titik jemput","Driver tiba","Dalam perjalanan","Sampai tujuan"];
+var DRIVERS={motor:{name:"Andi Pratama",plate:"B 4812 KZA",rating:"4.9",vehicle:"Honda Vario 160"},
+mobil:{name:"Rina Wijaya",plate:"B 1720 FKA",rating:"4.95",vehicle:"Toyota Avanza"},
+xl:{name:"Dedi Kurniawan",plate:"B 9034 PKA",rating:"4.88",vehicle:"Toyota Innova"}};
+function onPaid(order){order.driver=DRIVERS[S.veh];S.trips.unshift(order);S.voucher="";save();
+ document.getElementById("notice").innerHTML='<div class="okbox"><b>Payment Successfully · '+rp(order.due)+'</b><br><span class="muted">Mencari driver terdekat…</span></div>';
+ renderTrips();show("trip");track(order.ref);
+ setTimeout(function(){var o=S.trips.filter(function(x){return x.ref===order.ref})[0];
+  if(o&&o.statusIdx===0){o.statusIdx=1;save();renderTrips();track(order.ref)}},2500)}
+function renderTrips(){document.getElementById("tripList").innerHTML=S.trips.map(function(o){
+ return '<div class="card"><div class="row"><span><b>'+esc(o.from)+" → "+esc(o.to)+'</b><small>'+esc(o.veh)+" · "+o.km+' km · '+esc(o.ref)+'</small></span><b>'+rp(o.due)+'</b></div><div class="muted">'+esc(STEPS[Math.min(o.statusIdx,4)])+'</div><button class="btn small ghost" onclick="track(\''+o.ref+'\')">Lihat perjalanan</button></div>'}).join("")||'<p class="muted">Belum ada perjalanan.</p>'}
+function track(ref){var o=S.trips.filter(function(x){return x.ref===ref})[0];if(!o)return;
+ document.getElementById("tripBox").innerHTML='<div class="card"><h3>'+esc(o.from)+" → "+esc(o.to)+'</h3><p class="muted">Driver '+esc(o.driver.name)+" · ★ "+o.driver.rating+"<br>"+esc(o.driver.vehicle)+" · "+esc(o.driver.plate)+'</p><ul class="steps">'
+ +STEPS.map(function(s,i){return '<li class="'+(i<=o.statusIdx?"done":"")+'"><b>'+(i<o.statusIdx?"✓":i+1)+"</b><span>"+s+"</span></li>"}).join("")+'</ul>'
+ +(o.statusIdx<4?'<button class="btn" onclick="advance(\''+ref+'\')">Simulasi status berikutnya</button>'
+ :'<div class="okbox">Sampai tujuan. Beri rating driver:</div><div class="stars" id="stars">'+[1,2,3,4,5].map(function(n){return '<button onclick="rate(\''+ref+"',"+n+')" class="'+(o.rating>=n?"on":"")+'">★</button>'}).join("")+"</div>")+"</div>"}
+function advance(ref){var o=S.trips.filter(function(x){return x.ref===ref})[0];o.statusIdx=Math.min(4,o.statusIdx+1);save();renderTrips();track(ref)}
+function rate(ref,n){var o=S.trips.filter(function(x){return x.ref===ref})[0];o.rating=n;save();track(ref)}
+var APP={name:"ChainlyRide",slug:"chainlyride",walletKey:"chainlyride_wallet_v1",pendingKey:"chainlyride_pending_v1",qrisKey:"chainlyride_qris_v1",refPrefix:"CR",merchantCode:"CHAINLYRIDE",onPaid:onPaid,
+ init:function(){var opts=PLACES.map(function(p,i){return '<option value="'+i+'">'+esc(p[0])+"</option>"}).join("");
+  document.getElementById("from").innerHTML=opts;document.getElementById("to").innerHTML=opts;
+  document.getElementById("to").value="1";document.getElementById("voucher").value=S.voucher||"";calc();renderTrips()},
+ onShow:function(v){if(v==="trip")renderTrips();badges()}};
+
+badges();handleReturn();if(APP.init)APP.init();</script></body></html>
