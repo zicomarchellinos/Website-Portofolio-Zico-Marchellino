@@ -44,6 +44,12 @@ label{font-weight:800;font-size:.9rem}
 .timeline{margin:10px 0;padding-left:22px;line-height:1.7}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow .btn{flex:1;min-width:150px}
 .btn.sm{width:auto;padding:12px 18px;margin-top:0}
+.ssobar{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #DCE8FF;border-radius:16px;padding:12px 16px;margin:0 0 14px;box-shadow:0 6px 18px rgba(10,42,107,.08)}
+.ssobar img,.ssoava{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
+.ssoava{display:flex;align-items:center;justify-content:center;background:#0B6BFF;color:#fff;font-weight:900;font-size:1.15rem}
+.ssobar .grow{flex:1;min-width:0}.ssobar small{display:block;color:#5B6B8C;word-break:break-all}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chips span{background:#EEF4FF;border:1px solid #C7DBFF;border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:700}
 </style></head><body>
 <main class="wrap">
  <div class="brand">
@@ -61,6 +67,7 @@ label{font-weight:800;font-size:.9rem}
   </svg>
   <span class="t"><b>International Bank Security</b><span>VERIFIED SECURE • 3D SECURE</span></span>
  </div>
+ <div id="ssoBar"></div>
  <nav class="tabs">
   <a href="/chainlysecure/" id="tabVerify">🛡️ Verifikasi</a>
   <a href="/chainlysecure/?view=history" id="tabHistory">🧾 Riwayat transaksi</a>
@@ -127,6 +134,77 @@ function sha256Hex(str){return crypto.subtle.digest("SHA-256",new TextEncoder().
  .then(function(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")})}
 
 
+
+/* ===== Data ChainlySSO (shared localStorage, tanpa password/hash/secret) ===== */
+function ssoData(){
+ var sess=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);
+ var acc=lsGet("chainlyid_account",null);
+ var prof=lsGet("chainlysso.profile.v1",null)||lsGet("chainlyid_profile",null)||{};
+ var cons=lsGet("chainlyid_consents",{})||{};
+ var act=lsGet("chainlyid_activity",[]);if(!Array.isArray(act))act=[];
+ var loggedIn=!!(sess&&sess.email);
+ var email=loggedIn?sess.email:"";
+ var name=prof.name||(acc&&acc.email===email&&acc.name)||(sess&&sess.name)||email;
+ var apps={};
+ Object.keys(cons).forEach(function(k){apps[k]=1});
+ (Array.isArray(prof.appliedApps)?prof.appliedApps:[]).forEach(function(k){apps[String(k).replace(/\//g,"")]=1});
+ act.forEach(function(a){if(a&&a.app&&(!email||a.email===email))apps[a.app]=1});
+ var sec=lsGet("chainlyid_security",{})||{};
+ var pk=lsGet("chainlyid_passkeys",[]);
+ return{loggedIn:loggedIn,name:name||"",email:email,
+  photo:prof.photoDataUrl||prof.photo||(sess&&sess.photo)||"",
+  loginAt:(sess&&(sess.issuedAt||sess.loginAt))||"",via:(sess&&(sess.provider||sess.via))||"ChainlySSO",
+  createdAt:(acc&&acc.email===email&&acc.createdAt)||"",
+  connectedApps:Object.keys(apps),
+  activity:act.filter(function(a){return a&&(!email||a.email===email)}).slice(0,8),
+  totpEnabled:!!sec.totpEnabled,passkeyCount:Array.isArray(pk)?pk.length:0}}
+function renderSsoBar(){
+ var d=ssoData(),el=document.getElementById("ssoBar");if(!el)return;
+ if(!d.loggedIn){el.innerHTML='<div class="ssobar"><span class="ssoava">?</span>'
+  +'<span class="grow"><b>🔴 Belum login ChainlySSO</b>'
+  +'<small>Login dulu untuk melihat riwayat, dispute, dan laporan atas namamu.</small></span>'
+  +'<a class="btn sm" style="text-decoration:none" href="/chainlyid/">Login ChainlySSO</a></div>';return}
+ var initial=esc((d.name||d.email||"?").trim().charAt(0).toUpperCase());
+ el.innerHTML='<div class="ssobar">'
+  +(d.photo?'<img src="'+esc(d.photo)+'" alt="Foto profil ChainlySSO" onerror="this.style.display='none'">':'<span class="ssoava">'+initial+'</span>')
+  +'<span class="grow"><b>'+esc(d.name)+'</b>'
+  +'<small>'+esc(d.email)+'</small>'
+  +'<small>🟢 Login &amp; tersinkron ChainlySSO • '+d.connectedApps.length+' aplikasi terhubung'
+  +(d.totpEnabled?' • 2FA aktif':"")+(d.passkeyCount?' • '+d.passkeyCount+' passkey':"")+'</small></span>'
+  +'<a class="btn ghost sm" style="text-decoration:none" href="/chainlyid/">Portal SSO</a></div>'}
+function ssoGateHtml(){
+ return '<div style="text-align:center"><div style="font-size:3rem">🔐</div>'
+  +'<h1 style="margin:6px 0">Login ChainlySSO dulu</h1>'
+  +'<p class="muted">Riwayat transaksi, dispute, laporan, dan refund hanya tampil untuk akun ChainlySSO yang login di browser ini.</p>'
+  +'<a class="btn" style="display:block;text-decoration:none" href="/chainlyid/">Login di ChainlySSO</a>'
+  +'<p class="muted small">Setelah login, kembali ke halaman ini dan buka tab Riwayat transaksi.</p></div>'}
+function ssoDetailHtml(){
+ var d=ssoData();
+ if(!d.loggedIn)return '<h3 class="sec">👤 Akun ChainlySSO</h3><p class="muted small">Belum login.</p>';
+ return '<h3 class="sec">👤 Akun ChainlySSO</h3><div class="panel">'
+  +'<div class="ssobar" style="box-shadow:none;margin:0 0 8px">'
+  +(d.photo?'<img src="'+esc(d.photo)+'" alt="Foto profil ChainlySSO" onerror="this.style.display='none'">'
+    :'<span class="ssoava">'+esc((d.name||"?").charAt(0).toUpperCase())+'</span>')
+  +'<span class="grow"><b>'+esc(d.name)+'</b><small>'+esc(d.email)+'</small>'
+  +'<small>🟢 Tersinkron • login via '+esc(d.via)
+  +(d.loginAt?' • sejak '+esc(fmtWIB(d.loginAt)):"")
+  +(d.createdAt?' • akun dibuat '+esc(fmtWIB(d.createdAt)):"")+'</small></span></div>'
+  +'<b class="small">Aplikasi terhubung ('+d.connectedApps.length+')</b>'
+  +'<div class="chips">'+(d.connectedApps.length
+    ?d.connectedApps.map(function(a){return '<span>'+esc(a)+'</span>'}).join("")
+    :'<span>belum ada</span>')+'</div>'
+  +(d.activity.length?'<b class="small">Aktivitas login terakhir</b><ol class="timeline">'
+    +d.activity.slice(0,5).map(function(a){
+      return '<li>'+esc(a.type||"visit")+' • '+esc(a.app||a.path||"")+' <small class="muted">'+esc(fmtWIB(a.at))+'</small></li>'}).join("")
+    +'</ol>':"")
+  +'</div>'}
+window.addEventListener("storage",function(e){
+ if(["chainlysso.session.v1","chainlyid_session","chainlyid_account","chainlyid_profile",
+     "chainlysso.profile.v1","chainlyid_activity","chainlyid_consents"].indexOf(e.key)>=0){
+  renderSsoBar();
+  renderSsoBar();
+if(viewMode==="history"){if(detailRef)renderDetail(detailRef);else renderHistory()}}});
+
 /* ===== Chainly Secure transaction history / dispute / report / refund ===== */
 var HIST_KEY="chainlysecure_history_v1";
 var ipInfo={ip:"",source:"mencari IP publik…",location:""};
@@ -162,7 +240,8 @@ function recordSecure(status,via,attemptsUsed){
    cardId:pending&&pending.cardId||"",external:external,
    ip:ipInfo.ip||"",ipSource:ipInfo.source,location:ipInfo.location||"",
    device:deviceInfo(),ua:String(navigator.userAgent||"").slice(0,240),
-   refundedAmount:0,refunds:[],reports:[],dispute:null};
+   refundedAmount:0,refunds:[],reports:[],dispute:null,
+   sso:(function(){var d=ssoData();return d.loggedIn?{name:d.name,email:d.email}:null})()};
   h.entries.unshift(e)}
  e.status=status;e.at=now;e.via=via||e.via||"";
  if(typeof attemptsUsed==="number")e.attemptsUsed=attemptsUsed;
@@ -205,6 +284,8 @@ function dateGroup(iso){var d=new Date(iso),now=new Date();
  return d.toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 var histFilter={status:"",card:"",q:""};
 function renderHistory(){
+ renderSsoBar();
+ if(!ssoData().loggedIn){document.getElementById("box").innerHTML=ssoGateHtml();return}
  backfillHistory();
  var h=histState(),box=document.getElementById("box");
  var cards=[];h.entries.forEach(function(e){if(e.last4&&cards.indexOf(e.last4)<0)cards.push(e.last4)});
@@ -255,6 +336,8 @@ function notifyBoth(icon,title,body){
   bn[b.account.number].unshift({id:"N"+Date.now()+"B",at:new Date().toISOString(),read:false,icon:icon,title:title,body:body});
   lsSet("chainlybank_notifications",bn)}}
 function renderDetail(r){
+ renderSsoBar();
+ if(!ssoData().loggedIn){document.getElementById("box").innerHTML=ssoGateHtml();return}
  var e=entryByRef(r),box=document.getElementById("box");
  if(!e){renderHistory();return}
  var remaining=Math.max(0,(e.amount||0)-(e.refundedAmount||0));
@@ -281,10 +364,11 @@ function renderDetail(r){
   +(e.ua?'<tr><td>User agent</td><td><small style="word-break:break-all">'+esc(e.ua)+'</small></td></tr>':"")
   +'</table>'
   +(e.orderId?'<a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="/chainlymarketplace/">🛒 Lihat pesanan di Marketplace</a>':"")
+  +ssoDetailHtml()
   /* dispute */
   +'<h3 class="sec">⚖️ Dispute transaksi</h3>'
   +(d?'<div class="panel"><b>Kasus '+esc(d.caseNo)+'</b> • status <b>'+esc(d.status)+'</b><br>'
-    +'<span class="muted small">Alasan: '+esc(d.reason)+(d.evidence?' • bukti: '+esc(d.evidence):"")+'</span>'
+    +'<span class="muted small">Pelapor: '+esc(d.name||ssoData().name)+' ('+esc(d.email||ssoData().email)+')<br>Alasan: '+esc(d.reason)+(d.evidence?' • bukti: '+esc(d.evidence):"")+'</span>'
     +(d.description?'<br>'+esc(d.description):"")
     +'<ol class="timeline">'+d.timeline.map(function(t){
       return '<li>'+esc(t.label)+' <small class="muted">'+esc(fmtWIB(t.at))+'</small></li>'}).join("")+'</ol>'
@@ -295,7 +379,11 @@ function renderDetail(r){
       :"")
     +'</div>'
    :(e.status==="success"||e.status==="partially_refunded"
-    ?'<div class="panel"><label>Alasan dispute</label>'
+    ?'<div class="panel"><label>Nama (ChainlySSO)</label>'
+     +'<input class="txt" id="dspName" value="'+esc(ssoData().name)+'">'
+     +'<label>Email (ChainlySSO)</label>'
+     +'<input class="txt" id="dspEmail" value="'+esc(ssoData().email)+'">'
+     +'<label>Alasan dispute</label>'
      +'<select id="dspReason" class="txt"><option>Tidak dikenal / bukan saya</option>'
      +'<option>Nominal salah</option><option>Barang tidak diterima</option>'
      +'<option>Transaksi dobel</option><option>Lainnya</option></select>'
@@ -332,7 +420,7 @@ function detailMsg(m){var el=document.getElementById("detailMsg");if(el)el.textC
 function submitDispute(r){var e=entryByRef(r);if(!e||e.dispute)return;
  var file=(document.getElementById("dspFile")||{}).files;
  var now=new Date().toISOString();
- e.dispute={caseNo:"DSP"+Date.now().toString(36).toUpperCase(),
+ e.dispute={name:String((document.getElementById("dspName")||{}).value||ssoData().name),email:String((document.getElementById("dspEmail")||{}).value||ssoData().email),caseNo:"DSP"+Date.now().toString(36).toUpperCase(),
   reason:(document.getElementById("dspReason")||{}).value||"Lainnya",
   description:String((document.getElementById("dspDesc")||{}).value||"").slice(0,500),
   evidence:file&&file[0]?file[0].name:"",status:"ditinjau",at:now,
@@ -354,7 +442,10 @@ function reportText(e,caseNo){
  "Nomor kasus: "+caseNo,
  "Dibuat: "+fmtWIB(new Date().toISOString()),
  "","Ditujukan kepada: otoritas lokal (kepolisian / OJK) — SIMULASI DEMO, TIDAK TERKIRIM SUNGGUHAN",
- "","Referensi transaksi: "+e.ref,
+ "","Pelapor (ChainlySSO): "+((e.dispute&&e.dispute.name)||ssoData().name||"-")+" <"+((e.dispute&&e.dispute.email)||ssoData().email||"-")+">",
+ "Status login: "+(ssoData().loggedIn?"login & tersinkron ChainlySSO":"belum login"),
+ "Aplikasi terhubung: "+(ssoData().connectedApps.join(", ")||"-"),
+ "Referensi transaksi: "+e.ref,
  "Merchant: "+e.merchant,
  "Nominal: "+rp(e.amount),
  "Kartu: **** **** **** "+(e.last4||"----")+" ("+(e.network||"")+" "+(e.kind||"")+")",
@@ -381,7 +472,7 @@ function reportChainlyCard(r){var e=entryByRef(r);if(!e)return;
  e.reports.push({type:"chainlycard",caseNo:caseNo,at:new Date().toISOString(),status:"diterima pihak ChainlyCard (simulasi)"});
  saveEntry(e);
  notifyBoth("🚨","Laporan transaksi ke ChainlyCard (demo)",
-  caseNo+" • "+e.merchant+" • "+rp(e.amount)+" • ••••"+e.last4+" • ref "+e.ref);
+  caseNo+" • "+ssoData().name+" ("+ssoData().email+") • "+e.merchant+" • "+rp(e.amount)+" • ••••"+e.last4+" • ref "+e.ref);
  renderDetail(r);detailMsg("💳 Laporan "+caseNo+" masuk ke pihak ChainlyCard (notifikasi ChainlyCard & ChainlyBank).")}
 function doRefund(r){var e=entryByRef(r);if(!e)return;
  var remaining=Math.max(0,(e.amount||0)-(e.refundedAmount||0));
@@ -556,6 +647,6 @@ timer=setInterval(function(){if(done||viewMode==="history")return;
  var el=document.getElementById("timer");if(el)el.textContent=timerText()},500);
 window.__chainlySecureTest={ref:function(){return ref},external:function(){return external},
  attempts:function(){return attempts},history:function(){return histState()},
- ip:function(){return ipInfo},renderHistory:renderHistory,renderDetail:renderDetail};
+ ip:function(){return ipInfo},sso:ssoData,renderHistory:renderHistory,renderDetail:renderDetail};
 </script>
 </body></html>
