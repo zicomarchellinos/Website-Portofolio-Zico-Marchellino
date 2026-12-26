@@ -28,7 +28,7 @@ button,input,select{font:inherit}
 
 /* Frosted nav */
 header.nav{position:sticky;top:0;z-index:50;background:rgba(238,242,247,.82);
-  backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);
+  
   border-bottom:1px solid var(--line)}
 .nav-in{display:flex;align-items:center;gap:12px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);font-weight:800;font-size:1.08rem;letter-spacing:-.01em}
@@ -211,7 +211,7 @@ footer .btn.secondary:hover{background:rgba(255,255,255,.2)}
 <div class="banner" role="note">
   <div class="wrap">
     <span class="dot" aria-hidden="true"></span>
-    <div data-i18n-html="banner"><strong>Demo interaktif.</strong> Semua data contoh bersifat fiktif dan tersimpan hanya di browser ini (localStorage). File yang Anda pilih di-hash dengan SHA-256 langsung di browser — file tidak pernah diunggah dan isinya tidak disimpan. Hash transaksi &amp; nomor blok Sepolia di halaman ini adalah <strong>simulasi</strong>, bukan transaksi on-chain sungguhan.</div>
+    <div data-i18n-html="banner"><strong>Demo interaktif.</strong> Semua data contoh bersifat fiktif dan tersimpan hanya di browser ini (localStorage). File yang Anda pilih di-hash dengan SHA-256 langsung di browser. File tidak pernah diunggah dan isinya tidak disimpan. Hash transaksi &amp; nomor blok Sepolia di halaman ini adalah <strong>simulasi</strong>, bukan transaksi on-chain sungguhan.</div>
   </div>
 </div>
 
@@ -265,7 +265,7 @@ footer .btn.secondary:hover{background:rgba(255,255,255,.2)}
 <section class="cvhub" id="kyc">
   <div class="top">
     <h1>Satu verifikasi, semua aplikasi Chainly.</h1>
-    <p>ChainlySSO mengurus login. ChainlyVerify mengurus identitas: verifikasi sekali di sini, statusnya dipakai ChainlyGo, ChainlyBank, ChainlyCard, ChainlyGlobal, ChainlyMarketplace, dan Chainly Games — tanpa upload KTP berulang di tiap aplikasi.</p>
+    <p>ChainlySSO mengurus login. ChainlyVerify mengurus identitas: verifikasi sekali di sini, statusnya dipakai ChainlyGo, ChainlyBank, ChainlyCard, ChainlyGlobal, ChainlyMarketplace, dan Chainly Games, tanpa upload KTP berulang di tiap aplikasi.</p>
     <div class="duo">
       <div><b>ChainlySSO</b>1 login untuk semua aplikasi</div>
       <div><b>ChainlyVerify</b>1 verifikasi untuk semua aplikasi</div>
@@ -348,14 +348,13 @@ function maybeReturn(s){
   if(n<=0){clearInterval(t);location.href=ret}},1000);
 }
 function stepHtml(n,kind,title,desc,body,done){
- return '<div class="step'+(done?' done':'')+'"><div class="st">'+(done?"✓":n)+'</div><div class="grow"><b>'+title+'</b><p>'+desc+'</p>'+(done?'<span class="msg ok">Selesai</span>':body)+'</div></div>';
+ return '<div class="step'+(done?' done':'')+'"><div class="st" aria-hidden="true">'+(done?"✓":n)+'</div><div class="grow"><div class="step-head"><b>'+title+'</b><span class="step-status '+(done?'ok':'todo')+'">'+(done?'Selesai':'Belum')+'</span></div><p>'+desc+'</p>'+(done?'':body)+'</div></div>';
 }
 function render(){
  var s=load()||blank(),acc=account(),p=params();
  $("cvAccount").textContent=acc.name+" · "+acc.email+" (akun ChainlySSO yang sama)";
- $("cvLevels").innerHTML=["basic","verified","pro"].map(function(l){
-  return '<span class="'+(RANK[s.level]>=RANK[l]?"on":"")+'">'+(RANK[s.level]>=RANK[l]?"✓ ":"")+LABEL[l]+'</span>'}).join("")+
-  '<span class="'+(s.level==="none"?"on":"")+'">'+LABEL[s.level]+'</span>';
+ $("cvLevels").innerHTML=(s.level==="none"?'<span class="on">'+LABEL.none+'</span>':"")+["basic","verified","pro"].map(function(l){
+  return '<span class="'+(RANK[s.level]>=RANK[l]?"on":"")+'">'+(RANK[s.level]>=RANK[l]?"✓ ":"")+LABEL[l]+'</span>'}).join("");
  $("cvMeta").textContent=s.nikMasked?("NIK "+s.nikMasked+" · berlaku sampai "+new Date(s.expiresAt).toLocaleDateString("id-ID")+" · token "+s.token):"Mulai dari NIK untuk level Basic.";
  var c=s.checks||{};
  var appObj=APPS.filter(function(a){return a.id===p.get("app")})[0];
@@ -641,7 +640,7 @@ var CATEGORIES = ["Sertifikat","Ijazah","Kontrak","Lainnya"];
 var I18N = {
 id:{
   demoBadge:"Demo", navRegister:"Daftar", navVerify:"Verifikasi", navRegistry:"Registry", navStats:"Statistik",
-  banner:"<strong>Demo interaktif.</strong> Semua data contoh bersifat fiktif dan tersimpan hanya di browser ini (localStorage). File yang Anda pilih di-hash dengan SHA-256 langsung di browser — file tidak pernah diunggah dan isinya tidak disimpan. Hash transaksi &amp; nomor blok Sepolia di halaman ini adalah <strong>simulasi</strong>, bukan transaksi on-chain sungguhan.",
+  banner:"<strong>Demo interaktif.</strong> Semua data contoh bersifat fiktif dan tersimpan hanya di browser ini (localStorage). File yang Anda pilih di-hash dengan SHA-256 langsung di browser. File tidak pernah diunggah dan isinya tidak disimpan. Hash transaksi &amp; nomor blok Sepolia di halaman ini adalah <strong>simulasi</strong>, bukan transaksi on-chain sungguhan.",
   eyebrow:"Verifikasi dokumen berbasis hash",
   heroTitle:"Buktikan dokumen asli, tanpa mengunggah isinya.",
   heroLede:"ChainlyVerify mencatat sidik jari SHA-256 sebuah dokumen ke registry. Siapa pun bisa memeriksa keaslian salinan dokumen dengan meng-hash ulang filenya — satu byte saja berubah, hash-nya tidak akan cocok.",
@@ -1395,10 +1394,10 @@ window.__chainlyVerify = {
 #cidMenu .cid-apps a{background:#EEF2F7;color:#0B1F4A;border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:600;text-decoration:none}
 #cidMenu .cid-apps a:hover{background:#dfe8f5}
 #cidOut{margin-top:12px;width:100%;background:#fff;border:1px solid #d8e0ee;color:#b3261e;border-radius:10px;padding:8px;font-weight:700;cursor:pointer}
-#cidOverlay{position:fixed;inset:0;background:rgba(6,16,40,.62);backdrop-filter:blur(3px);z-index:10000;display:none;align-items:center;justify-content:center;padding:16px}
+#cidOverlay{position:fixed;inset:0;background:rgba(10,26,20,.62);z-index:10000;display:none;align-items:center;justify-content:center;padding:16px}
 #cidOverlay.open{display:flex}
 #cidModal{background:#fff;color:#14213d;width:100%;max-width:400px;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.4);font-family:inherit}
-#cidModal .cid-head{background:linear-gradient(135deg,#0B1F4A,#16336e);color:#fff;padding:22px 24px 18px;text-align:center}
+#cidModal .cid-head{background:#0b3d2a;color:#fff;padding:22px 24px 18px;text-align:center}
 #cidModal .cid-logo{font-size:26px;font-weight:900;letter-spacing:-.02em}
 #cidModal .cid-logo span{color:#C9A227}
 #cidModal .cid-sub{font-size:12.5px;color:#c6d3ee;margin-top:4px}
@@ -1631,5 +1630,67 @@ document.addEventListener("click",function(e){
 </script>
 
 <script src="/chainlyid/chainlysso.js" data-app="chainlyverify" data-app-name="ChainlyVerify" defer></script>
+
+<style id="cv-kyc-redesign">
+/* ChainlyVerify redesign 2026-12-26: flat KYC provider. ENERGY 1 RHYTHM 1 MOTION 1.
+   Palette: deep green identity + ink + warm grey ground. No gradient, glass, glow, emoji. */
+:root{--navy:#12312a;--navy2:#0b5d3b;--blue:#0b5d3b;--bg:#f4f5f3;--bg2:#e8ece9;
+--card:#fff;--ink:#17211c;--muted:#4c5a54;--line:#d7ddd9;--green:#0b5d3b;--green-bg:#e7f2eb;
+--amber:#8a5a00;--amber-bg:#fbf0d3;--red:#b3261e;--red-bg:#fbeae8;--radius:8px;--shadow:none}
+body{background:var(--bg)}
+header.nav{background:#fff;border-bottom:1px solid var(--line)}
+.brand{color:var(--ink)} .brand .mark{background:var(--green);border-radius:6px;width:34px;height:34px}
+.badge{border-radius:4px;letter-spacing:.04em}
+.nav-links a{border-radius:6px;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+.seg{border-radius:6px;background:var(--bg2)} .seg button{border-radius:4px;min-height:36px}
+.seg button[aria-pressed="true"]{box-shadow:none;border:1px solid var(--line)}
+.banner{background:#fff8e6;color:#4a3a10;border-bottom:1px solid #ead9a8}
+.banner strong{color:#4a3a10}.banner .dot{background:var(--amber);border-radius:2px}
+.btn{border-radius:6px;background:var(--green);min-height:48px;padding:12px 18px}
+.btn:hover{background:#084a2f}.btn:active{transform:none}
+.btn.secondary{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #b9c4be}
+.btn.small{min-height:44px;border-radius:6px;padding:10px 16px}
+.card,.stat,.doc{border:1px solid var(--line);border-radius:8px;box-shadow:none}
+h1,.section-head h2,.hero-card h2,.doc h3,.stat .num{color:var(--ink)}
+.eyebrow{letter-spacing:.02em;text-transform:none;color:var(--green)}
+.privacy,.sample,.result,.file-info,.key-box{border-radius:8px}
+input[type=text],select{border:1px solid #aebbb4;border-radius:6px;background:#fff;min-height:52px;font-size:16px}
+input[type=text]:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(11,93,59,.18)}
+.drop{border-radius:8px;background:#fff;border-color:#aebbb4}
+.pill,.copy-btn{border-radius:4px}
+.cat-row .bar,.cat-row .fill{border-radius:2px}
+footer{background:#12312a}
+/* Hub */
+.cvhub{padding-top:22px}
+.cvhub .top{background:#fff;color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:8px;padding:22px}
+.cvhub .top h1{color:var(--ink);font-size:clamp(1.55rem,4vw,2.15rem);letter-spacing:-.015em}
+.cvhub .top p{color:var(--muted)}
+.cvhub .duo{gap:0;margin-top:18px;border-top:1px solid var(--line)}
+.cvhub .duo div{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px;color:var(--muted)}
+.cvhub .duo b{color:var(--ink);display:inline;margin-right:8px}
+.cvhub .duo div:last-child b{color:var(--green)}
+.cvhub .card{padding:20px}
+.cvhub h2{color:var(--ink);font-size:1.08rem}
+.cvhub .lvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px;margin:14px 0 10px}
+.cvhub .lvl span{border:0;border-top:4px solid #cfd8d2;border-radius:0;background:none;padding:7px 2px 0;font-size:.84rem;color:var(--muted);text-align:left}
+.cvhub .lvl span.on{border-top-color:var(--green);background:none;color:var(--green)}
+.cvhub .step{gap:14px;padding:16px 0}
+.cvhub .st{width:32px;height:32px;border-radius:6px;background:#fff;border:1.5px solid #aebbb4;color:var(--muted)}
+.cvhub .step.done .st{background:var(--green);border-color:var(--green);color:#fff}
+.cvhub .step-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cvhub .step b{color:var(--ink)}
+.cvhub .step-status{font-size:.8rem;font-weight:700;white-space:nowrap}
+.cvhub .step-status.ok{color:var(--green)} .cvhub .step-status.todo{color:var(--muted)}
+.cvhub input[type=text],.cvhub select{border:1px solid #aebbb4;border-radius:6px;background:#fff;min-height:52px}
+.cvhub input[type=file]{border:1.5px dashed #aebbb4;border-radius:6px;background:#fbfcfb;padding:14px;margin-bottom:10px;min-height:52px}
+.cvhub .face{width:112px;height:112px;border:2px dashed var(--green);border-radius:8px;background:#fbfcfb;color:var(--green);font-size:40px}
+.cvhub .app{padding:13px 0}.cvhub .app b{color:var(--ink)}
+.cvhub .switch i{border-radius:6px}.cvhub .switch i:after{border-radius:4px}
+.cvhub .switch input:focus-visible+i{outline:3px solid rgba(11,93,59,.45);outline-offset:2px}
+.cvhub .ret{border-radius:8px}
+@media(max-width:760px){.cvhub .top{padding:18px}.cvhub .lvl{grid-template-columns:repeat(2,1fr)}
+.cvhub .row .btn{flex:1}.wrap{padding:0 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </body>
 </html>
