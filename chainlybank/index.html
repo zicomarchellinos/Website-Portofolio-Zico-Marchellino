@@ -4219,6 +4219,8 @@ function handleQrPayload(text,source){
   if(parsed.qrisRef){
     var qmap={"CHAINLYGO":["chainlygo_qris_v1","ChainlyGo"],
       "CHAINLYGLOBAL":["chainlyglobal_qris_v1","ChainlyGlobal"],
+      "CHAINLYMERCHANT":["chainlymerchant_qris_v1","ChainlyMerchant"],
+      "CHAINLYPOS":["chainlypos_qris_v1","ChainlyPOS"],
       "CHAINLYMARKETPLACE":["chainlymarketplace_qris_v1","ChainlyMarketplace"]};
     qrisMeta=qmap[parsed.merchantId]||null;
     var goStore=qrisMeta?(lsGet(qrisMeta[0],{})||{}):{};

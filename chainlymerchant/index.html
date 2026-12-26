@@ -1,0 +1,192 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ChainlyMerchant — Terima QRIS, Settlement &amp; Laporan Harian (Demo)</title>
+<meta name="description" content="ChainlyMerchant (demo): merchant terima QRIS dinamis lewat ChainlySecure, settlement H+1 ke ChainlyBank, laporan harian dan ekspor CSV.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23065F5B'/%3E%3Ctext x='32' y='42' font-size='28' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:#EEF6F4;color:#0B2B28}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 110px}
+header{position:sticky;top:0;z-index:5;background:rgba(238,246,244,.85);backdrop-filter:blur(14px);padding:14px 0 10px}
+.hrow{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#065F5B,#0E9F8A);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+h1{font-size:20px;margin:0;letter-spacing:-.02em}.sub{color:#5A7370;font-size:12.5px;margin:2px 0 0}
+.badge{display:inline-flex;align-items:center;gap:5px;background:#E2F3EE;color:#065F5B;border:1px solid #BFE6DA;border-radius:99px;padding:4px 10px;font-size:11.5px;font-weight:700;text-decoration:none}
+.demo{background:#FFF6DE;border:1px solid #F0DFA3;color:#6B5510;border-radius:14px;padding:10px 13px;font-size:12.5px;margin:10px 0}
+.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(6,95,91,.08)}
+.hero{background:linear-gradient(140deg,#05403D,#0E9F8A);color:#fff;border-radius:24px;padding:20px;margin:12px 0}
+.hero small{opacity:.85}.hero .amt{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:4px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi{background:#fff;border-radius:18px;padding:14px;box-shadow:0 1px 3px rgba(6,95,91,.08)}
+.kpi small{color:#5A7370;display:block}.kpi b{font-size:18px}
+label{font-size:12.5px;font-weight:700;color:#33514D;display:block;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border:1.5px solid #CFE3DE;border-radius:14px;font-size:16px;font-family:inherit;background:#FBFEFD}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:800;background:#065F5B;color:#fff;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn.alt{background:#E2F3EE;color:#065F5B}.btn:disabled{opacity:.5}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.quick button{border:1px solid #BFE6DA;background:#F2FAF7;border-radius:99px;padding:7px 12px;font-weight:700;color:#065F5B;cursor:pointer}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #EDF3F1;font-size:14px}.row:last-child{border:0}
+.row small{color:#5A7370;display:block}.pill{font-size:11px;font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.pill.ok{background:#E2F7EA;color:#137333}.pill.wait{background:#FFF3D6;color:#8A6400}.pill.pend{background:#E8EEFB;color:#2B4C9B}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:10px}.bar{flex:1;text-align:center;font-size:10.5px;color:#5A7370}
+.bar i{display:block;background:linear-gradient(180deg,#0E9F8A,#065F5B);border-radius:8px 8px 3px 3px;margin:0 auto 5px;width:70%}
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(528px,calc(100% - 24px));background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border:1px solid #DCEBE6;border-radius:22px;display:flex;padding:6px;box-shadow:0 8px 28px rgba(6,95,91,.18);z-index:6}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 2px;border-radius:16px;font-weight:700;font-size:12px;color:#5A7370;cursor:pointer}
+nav.tabs button.on{background:#065F5B;color:#fff}
+.view{display:none}.view.on{display:block}.muted{color:#5A7370;font-size:13px}.okbox{background:#E9F8EF;border:1px solid #B9E6C8;border-radius:16px;padding:14px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:8px 0;border-bottom:1px solid #EDF3F1}td:last-child{text-align:right;font-weight:700}
+@media(prefers-color-scheme:dark){body{background:#0A1B19;color:#E6F2EF}.card,.kpi{background:#122B28}.sub,.muted,.kpi small,.row small{color:#9DB8B2}header{background:rgba(10,27,25,.85)}input,select{background:#0E2421;color:#E6F2EF;border-color:#24504A}.row,td{border-color:#1D3A36}nav.tabs{background:rgba(18,43,40,.94);border-color:#24504A}}
+</style></head><body><div class="wrap">
+<header><div class="hrow"><div class="logo">M</div><div style="flex:1"><h1>ChainlyMerchant</h1><p class="sub">Kopi Senja Bekasi · NMID demo ID1026CM0001</p></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><a class="badge" href="/chainlyid/" id="ssoBadge">ChainlySSO</a><a class="badge" href="/chainlyverify/" id="verifyBadge">ChainlyVerify</a><span class="badge">QRIS · ChainlySecure</span></div></header>
+<div class="demo"><b>Demo fiktif.</b> QRIS, settlement, dan laporan hanya simulasi di browser ini. Jangan masukkan data usaha/rekening asli.</div>
+<div id="notice"></div>
+
+<section class="view on" id="v-home">
+ <div class="hero"><small>Saldo settlement tersedia</small><div class="amt" id="avail">Rp0</div><small id="pendingLine">Menunggu settlement H+1: Rp0</small>
+ <button class="btn" style="background:#fff;color:#065F5B" id="settleBtn" onclick="runSettlement()">Simulasikan settlement sekarang</button></div>
+ <div class="grid"><div class="kpi"><small>Penjualan hari ini (bruto)</small><b id="kGross">Rp0</b></div>
+ <div class="kpi"><small>Transaksi hari ini</small><b id="kCount">0</b></div>
+ <div class="kpi"><small>MDR demo 0,7% hari ini</small><b id="kFee">Rp0</b></div>
+ <div class="kpi"><small>Neto hari ini</small><b id="kNet">Rp0</b></div></div>
+ <div class="card"><b>7 hari terakhir (bruto)</b><div class="bars" id="bars"></div></div>
+ <div class="card"><b>Transaksi terakhir</b><div id="recent"></div></div>
+</section>
+
+<section class="view" id="v-receive">
+ <div class="card"><h2 style="margin:0">Terima QRIS dinamis</h2>
+ <p class="muted">Nominal terkunci di QR. Pembeli diarahkan ke ChainlySecure, scan/tempel kode di ChainlyBank, lalu konfirmasi PIN. Status kembali otomatis ke sini.</p>
+ <label for="amt">Nominal (Rp)</label><input id="amt" inputmode="numeric" placeholder="mis. 45000">
+ <div class="quick"><button onclick="setAmt(15000)">15 rb</button><button onclick="setAmt(25000)">25 rb</button><button onclick="setAmt(45000)">45 rb</button><button onclick="setAmt(100000)">100 rb</button></div>
+ <label for="note">Catatan / nama pesanan</label><input id="note" placeholder="mis. Kopi susu + roti" maxlength="60">
+ <button class="btn" id="payBtn" onclick="createQris()">Buat QRIS &amp; lanjut ke ChainlySecure</button>
+ <p class="muted" id="recvErr" role="alert"></p></div>
+ <div class="card"><b>Rekening settlement</b><div class="row"><span>ChainlyBank<small>KOPI SENJA BEKASI (demo)</small></span><b>•••• 2626</b></div>
+ <div class="row"><span>Jadwal</span><b>H+1 · 08.00 WIB</b></div><div class="row"><span>MDR demo</span><b>0,7%</b></div></div>
+</section>
+
+<section class="view" id="v-report">
+ <div class="card"><h2 style="margin:0">Laporan harian</h2>
+ <label for="repDate">Tanggal</label><input type="date" id="repDate" onchange="render()">
+ <div id="repSummary" style="margin-top:10px"></div>
+ <button class="btn alt" onclick="exportCsv()">Unduh CSV laporan</button></div>
+ <div class="card"><b>Rincian transaksi</b><div id="repRows"></div></div>
+</section>
+
+<section class="view" id="v-settle">
+ <div class="card"><h2 style="margin:0">Settlement</h2><p class="muted">Dana QRIS yang terbayar masuk antrean H+1 setelah MDR demo 0,7%. Tombol simulasi memindahkan antrean ke saldo tersedia (demo, tanpa uang asli).</p>
+ <div id="settleRows"></div>
+ <button class="btn" onclick="runSettlement()">Simulasikan settlement sekarang</button></div>
+</section>
+<p class="muted" style="text-align:center;margin-top:18px">ChainlyMerchant demo · <a href="/ecosystem/">Ekosistem Chainly</a> · <a href="/chainlypos/">ChainlyPOS</a> · <a href="/chainlybank/">ChainlyBank</a></p>
+</div>
+<nav class="tabs" aria-label="ChainlyMerchant">
+<button class="on" data-v="home" onclick="show('home',this)">Beranda</button>
+<button data-v="receive" onclick="show('receive',this)">Terima QRIS</button>
+<button data-v="report" onclick="show('report',this)">Laporan</button>
+<button data-v="settle" onclick="show('settle',this)">Settlement</button></nav>
+<script>
+"use strict";
+var STORE="chainlymerchant_qris_v1",STATE="chainlymerchant_state_v1",MDR=0.007;
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rp(n){return "Rp"+Math.round(n||0).toLocaleString("id-ID")}
+function dayKey(t){var d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function feeOf(a){return Math.round(a*MDR)}
+function seed(){var s=lsGet(STATE,null);if(s&&s.txs)return s;
+ var txs=[],now=Date.now(),notes=["Kopi susu gula aren","Es americano","Matcha latte","Roti bakar cokelat","Nasi ayam geprek","Teh melati"];
+ for(var d=6;d>=0;d--){var n=d===0?2:3;for(var i=0;i<n;i++){var amt=15000+((d*7+i*13)%9)*5000,at=now-d*864e5-(i+2)*36e5;
+  txs.push({ref:"CMSEED"+d+i,at:new Date(at).toISOString(),amount:amt,fee:feeOf(amt),net:amt-feeOf(amt),note:notes[(d+i)%notes.length]+" (seed demo)",payer:"Pelanggan demo",settled:d>0})}}
+ s={available:txs.filter(function(t){return t.settled}).reduce(function(a,t){return a+t.net},0),txs:txs};lsSet(STATE,s);return s}
+var S=seed();
+function save(){lsSet(STATE,S)}
+function show(v,btn){document.querySelectorAll(".view").forEach(function(e){e.classList.remove("on")});
+ document.getElementById("v-"+v).classList.add("on");
+ document.querySelectorAll("nav.tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});window.scrollTo(0,0)}
+function setAmt(n){document.getElementById("amt").value=n}
+function tlv(id,v){return id+String(v.length).padStart(2,"0")+v}
+function crc16(str){var crc=0xFFFF;for(var i=0;i<str.length;i++){crc^=str.charCodeAt(i)<<8;
+ for(var j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF}
+ return crc.toString(16).toUpperCase().padStart(4,"0")}
+function buildPayload(ref,amount,ends){
+ var mai=tlv("00","ID.CO.QRIS.WWW")+tlv("01","9360091530999999999")+tlv("02","CHAINLYMERCHANT")+tlv("03","UMI");
+ var add=tlv("01",ref)+tlv("05","CS:"+ref+":"+Math.floor(ends/1000));
+ var p=tlv("00","01")+tlv("01","12")+tlv("26",mai)+tlv("52","5812")+tlv("53","360")+tlv("54",String(amount))
+  +tlv("55","01")+tlv("58","ID")+tlv("59","KOPI SENJA BEKASI")+tlv("60","BEKASI")+tlv("61","17110")+tlv("62",add);
+ p+="6304";return p+crc16(p)}
+function createQris(){
+ var amount=Math.floor(Number(String(document.getElementById("amt").value).replace(/\D/g,""))||0);
+ var note=document.getElementById("note").value.trim()||"Pembayaran QRIS Kopi Senja Bekasi";
+ var err=document.getElementById("recvErr");
+ if(amount<1000){err.textContent="Nominal minimum demo Rp1.000.";return}
+ err.textContent="";
+ var ref="CM"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+ var ends=Date.now()+5*60*1000,payload=buildPayload(ref,amount,ends);
+ var store=lsGet(STORE,{});store[ref]={ref:ref,amount:amount,title:note,merchant:"CHAINLYMERCHANT",
+  status:"pending",createdAt:Date.now(),expiresAt:ends,payload:payload,
+  detail:{lines:[[note,rp(amount)],["MDR demo 0,7% (dipotong dari merchant)","-"+rp(feeOf(amount))],["Total bayar pembeli",rp(amount)]],total:amount}};
+ lsSet(STORE,store);
+ var pending={purpose:"qris",merchant:"ChainlyMerchant",returnUrl:"/chainlymerchant/",total:amount,
+  createdAt:Date.now(),expiresAt:ends,ref:ref,qrisRef:ref,qrisPayload:payload,qrisTitle:note,
+  orderDetail:store[ref].detail,storeKey:STORE,last4:"",network:"QRIS",
+  qrisSuccessNote:"untuk mencatat settlement merchant"};
+ try{sessionStorage.setItem("chainlysecure_pending_v1",JSON.stringify(pending));
+  sessionStorage.removeItem("chainlysecure_result_v1")}catch(e){}
+ location.assign("/chainlysecure/?ref="+encodeURIComponent(ref)+"&merchant=ChainlyMerchant&amount="+amount
+  +"&method=qris&return="+encodeURIComponent("/chainlymerchant/"))}
+function handleReturn(){
+ var q=new URLSearchParams(location.search),status=q.get("secure"),ref=q.get("ref");if(!status||!ref)return;
+ var result=null;try{result=JSON.parse(sessionStorage.getItem("chainlysecure_result_v1")||"null")}catch(e){}
+ try{sessionStorage.removeItem("chainlysecure_pending_v1");sessionStorage.removeItem("chainlysecure_result_v1")}catch(e){}
+ history.replaceState(null,"",location.pathname);
+ var store=lsGet(STORE,{}),rec=store[ref],box=document.getElementById("notice");
+ if(status==="success"&&result&&result.ref===ref&&rec&&rec.status==="paid"){
+  if(!S.txs.some(function(t){return t.ref===ref})){
+   S.txs.unshift({ref:ref,at:new Date(rec.paidAt||Date.now()).toISOString(),amount:rec.amount,
+    fee:feeOf(rec.amount),net:rec.amount-feeOf(rec.amount),note:rec.title,
+    payer:rec.payerName||"Pembeli ChainlyBank",settled:false});save()}
+  box.innerHTML='<div class="okbox"><b>QRIS terbayar '+rp(rec.amount)+'</b><br><span class="muted">Ref '+esc(ref)
+   +' · MDR -'+rp(feeOf(rec.amount))+' · neto '+rp(rec.amount-feeOf(rec.amount))+' masuk antrean settlement H+1.</span></div>';
+  show("settle");
+ }else box.innerHTML='<div class="demo">Pembayaran belum selesai ('+esc(status)+'). Buat QRIS baru dari menu Terima QRIS.</div>'}
+function runSettlement(){var moved=0;S.txs.forEach(function(t){if(!t.settled){t.settled=true;moved+=t.net}});
+ S.available+=moved;save();render();
+ document.getElementById("notice").innerHTML=moved?'<div class="okbox"><b>Settlement simulasi selesai: '+rp(moved)+'</b><br><span class="muted">Dana neto masuk saldo tersedia merchant (demo).</span></div>':'<div class="demo">Tidak ada antrean settlement.</div>'}
+function txRow(t){return '<div class="row"><span><b>'+esc(t.note)+'</b><small>'+esc(new Date(t.at).toLocaleString("id-ID"))+' · '+esc(t.payer)+' · '+esc(t.ref)+'</small></span>'
+ +'<span style="text-align:right"><b>'+rp(t.amount)+'</b><small>neto '+rp(t.net)+'</small>'
+ +'<span class="pill '+(t.settled?"ok":"wait")+'">'+(t.settled?"Settled":"H+1")+'</span></span></div>'}
+function render(){
+ var today=dayKey(Date.now()),tt=S.txs.filter(function(t){return dayKey(t.at)===today});
+ var gross=tt.reduce(function(a,t){return a+t.amount},0),fee=tt.reduce(function(a,t){return a+t.fee},0);
+ var pend=S.txs.filter(function(t){return !t.settled}).reduce(function(a,t){return a+t.net},0);
+ document.getElementById("avail").textContent=rp(S.available);
+ document.getElementById("pendingLine").textContent="Menunggu settlement H+1: "+rp(pend);
+ document.getElementById("settleBtn").disabled=!pend;
+ document.getElementById("kGross").textContent=rp(gross);document.getElementById("kCount").textContent=tt.length;
+ document.getElementById("kFee").textContent=rp(fee);document.getElementById("kNet").textContent=rp(gross-fee);
+ var days=[];for(var d=6;d>=0;d--){var k=dayKey(Date.now()-d*864e5);
+  days.push({k:k,v:S.txs.filter(function(t){return dayKey(t.at)===k}).reduce(function(a,t){return a+t.amount},0)})}
+ var max=Math.max.apply(null,days.map(function(x){return x.v}).concat([1]));
+ document.getElementById("bars").innerHTML=days.map(function(x){
+  return '<div class="bar"><i style="height:'+Math.max(6,Math.round(x.v/max*78))+'px"></i>'+x.k.slice(8)+"/"+x.k.slice(5,7)+"<br>"+rp(x.v)+"</div>"}).join("");
+ document.getElementById("recent").innerHTML=S.txs.slice(0,6).map(txRow).join("")||'<p class="muted">Belum ada transaksi.</p>';
+ var rd=document.getElementById("repDate");if(!rd.value)rd.value=today;
+ var rt=S.txs.filter(function(t){return dayKey(t.at)===rd.value});
+ var rg=rt.reduce(function(a,t){return a+t.amount},0),rf=rt.reduce(function(a,t){return a+t.fee},0);
+ document.getElementById("repSummary").innerHTML="<table><tr><td>Transaksi</td><td>"+rt.length+"</td></tr>"
+  +"<tr><td>Bruto</td><td>"+rp(rg)+"</td></tr><tr><td>MDR demo 0,7%</td><td>-"+rp(rf)+"</td></tr>"
+  +"<tr><td>Neto settlement</td><td>"+rp(rg-rf)+"</td></tr></table>";
+ document.getElementById("repRows").innerHTML=rt.map(txRow).join("")||'<p class="muted">Tidak ada transaksi pada tanggal ini.</p>';
+ document.getElementById("settleRows").innerHTML=S.txs.slice(0,12).map(txRow).join("")}
+function exportCsv(){var rd=document.getElementById("repDate").value;
+ var rows=[["ref","waktu","catatan","pembeli","bruto","mdr","neto","status"]];
+ S.txs.filter(function(t){return dayKey(t.at)===rd}).forEach(function(t){
+  rows.push([t.ref,t.at,t.note,t.payer,t.amount,t.fee,t.net,t.settled?"settled":"menunggu_h1"])});
+ var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+ a.download="laporan-chainlymerchant-"+rd+".csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}
+(function badges(){var sess=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);
+ var prof=lsGet("chainlysso.profile.v1",null)||lsGet("chainlyid_profile",null)||{};
+ var name=(sess&&(sess.name||sess.email))||prof.name;
+ document.getElementById("ssoBadge").textContent=name?("ChainlySSO · "+name):"Masuk ChainlySSO";
+ var vs=lsGet("chainlyverify_status_v1",null);
+ document.getElementById("verifyBadge").textContent=vs?"✓ ChainlyVerify":"Verifikasi ChainlyVerify"})();
+handleReturn();render();
+</script></body></html>
