@@ -93,8 +93,9 @@ nav.tabs .qrbtn svg{stroke:#fff}
   <button data-go="qris"><span class="ic"><svg viewBox="0 0 24 24" stroke="#0b5ed7"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 20h.01"/></svg></span>QRIS</button>
   <button data-go="transaksi"><span class="ic"><svg viewBox="0 0 24 24" stroke="#0b5ed7"><path d="M5 4h14v16l-2-1.5L15 20l-3-1.5L9 20l-2-1.5L5 20z"/><path d="M9 9h6M9 13h6"/></svg></span>Riwayat</button>
  </div>
- <h2>Layanan Chainly</h2>
- <div class="grid" id="grid"></div>
+ <div class="editrow"><h2 id="svcHead">Semua layanan Chainly</h2><button class="barbtn" id="editBtn">Atur</button></div>
+ <div class="chips" id="catChips"></div>
+ <div id="grid"></div>
  <p class="empty" id="noSvc" hidden>Tidak ada layanan yang cocok.</p>
  <h2>Promo untukmu</h2>
  <div class="promo" id="promo"></div>
@@ -174,16 +175,44 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function rp(n){return "Rp"+Math.round(n).toLocaleString("id-ID")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var APPS=[
- {id:"bank",name:"Bank",sub:"Saldo & transfer",url:"/chainlybank/",bg:"#e8f0fe",stroke:"#0b3d91",icon:'<path d="M4 9l8-5 8 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>'},
- {id:"card",name:"Card",sub:"Debit & kredit",url:"/chainlycard/",bg:"#eef0ff",stroke:"#3b4bb5",icon:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'},
- {id:"finance",name:"Finance",sub:"Pinjaman & PayLater",url:"/chainlyfinance/",bg:"#e6f4ea",stroke:"#178a4c",icon:'<path d="M4 19V9M9 19V5M14 19v-8M19 19V7"/>'},
- {id:"food",name:"Food",sub:"Pesan makanan",url:"/chainlyfood/",bg:"#fdecea",stroke:"#c4320a",icon:'<path d="M6 3v8M3.5 3v4a2.5 2.5 0 0 0 5 0V3M6 11v10M17 3c-2 2-2.5 5-2.5 8H17v10M17 3v18"/>'},
- {id:"ride",name:"Ride",sub:"Motor & mobil",url:"/chainlyride/",bg:"#e6f7f4",stroke:"#0e7c66",icon:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l3-7h4l3 5M9 6h3l1 4"/>'},
- {id:"go",name:"Go",sub:"Tiket & rental",url:"/chainlygo/",bg:"#e8f4fd",stroke:"#0194f3",icon:'<path d="M3 12l18-7-5 14-4-5-6 2 2-5z"/>'},
- {id:"edu",name:"Edu",sub:"Kursus & sertifikat",url:"/chainlyedu/",bg:"#fdf3e3",stroke:"#b54708",icon:'<path d="M3 9l9-4 9 4-9 4zM7 11v5c0 1.5 10 1.5 10 0v-5M21 9v6"/>'},
- {id:"games",name:"Games",sub:"19 game + poin",url:"/nyelip-listrik/",bg:"#f3eafd",stroke:"#6941c6",icon:'<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 11h.01M18.5 13.5h.01"/>'}
+ {id:"bank",name:"Bank",sub:"Saldo & transfer",url:"/chainlybank/",cat:"Keuangan",bg:"#e8f0fe",stroke:"#0b3d91",icon:'<path d="M4 9l8-5 8 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>'},
+ {id:"card",name:"Card",sub:"Debit & kredit",url:"/chainlycard/",cat:"Keuangan",bg:"#eef0ff",stroke:"#3b4bb5",icon:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'},
+ {id:"finance",name:"Finance",sub:"Pinjaman & PayLater",url:"/chainlyfinance/",cat:"Keuangan",bg:"#e6f4ea",stroke:"#178a4c",icon:'<path d="M4 19V9M9 19V5M14 19v-8M19 19V7"/>'},
+ {id:"pay",name:"Pay",sub:"Dompet digital",url:"/chainlypay/",cat:"Keuangan",bg:"#e8f0fe",stroke:"#0b5ed7",icon:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h.01M3 10h18"/>'},
+ {id:"secure",name:"Secure",sub:"Payment gateway",url:"/chainlysecure/",cat:"Keuangan",bg:"#eef0ff",stroke:"#1a1f71",icon:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'},
+ {id:"verify",name:"Verify",sub:"1 verifikasi semua app",url:"/chainlyverify/",cat:"Keuangan",bg:"#e6f4ea",stroke:"#0e7c66",icon:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>'},
+ {id:"sso",name:"SSO",sub:"1 akun semua app",url:"/chainlyid/",cat:"Keuangan",bg:"#e8f4fd",stroke:"#0194f3",icon:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/>'},
+ {id:"marketplace",name:"Marketplace",sub:"Belanja & lelang",url:"/chainlymarketplace/",cat:"Belanja",bg:"#fdf3e3",stroke:"#b54708",icon:'<path d="M4 7l1.5-3h13L20 7M4 7v13h16V7M4 7h16M9 20v-6h6v6"/>'},
+ {id:"global",name:"Global",sub:"Belanja luar negeri",url:"/chainlyglobal/",cat:"Belanja",bg:"#fdecea",stroke:"#e11d2e",icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'},
+ {id:"tokoku",name:"Tokoku",sub:"Toko online",url:"/tokoku/",cat:"Belanja",bg:"#e6f4ea",stroke:"#178a4c",icon:'<path d="M4 7l1.5-3h13L20 7M4 7v13h16V7M4 7h16M9 20v-6h6v6"/>'},
+ {id:"food",name:"Food",sub:"Pesan makanan",url:"/chainlyfood/",cat:"Travel & Mobilitas",bg:"#fdecea",stroke:"#c4320a",icon:'<path d="M6 3v8M3.5 3v4a2.5 2.5 0 0 0 5 0V3M6 11v10M17 3c-2 2-2.5 5-2.5 8H17v10M17 3v18"/>'},
+ {id:"ride",name:"Ride",sub:"Motor & mobil",url:"/chainlyride/",cat:"Travel & Mobilitas",bg:"#e6f7f4",stroke:"#0e7c66",icon:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l3-7h4l3 5M9 6h3l1 4"/>'},
+ {id:"express",name:"Express",sub:"Kirim paket",url:"/chainlyexpress/",cat:"Travel & Mobilitas",bg:"#fdf3e3",stroke:"#b54708",icon:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>'},
+ {id:"go",name:"Go",sub:"Tiket & rental",url:"/chainlygo/",cat:"Travel & Mobilitas",bg:"#e8f4fd",stroke:"#0194f3",icon:'<path d="M3 12l18-7-5 14-4-5-6 2 2-5z"/>'},
+ {id:"merchant",name:"Merchant",sub:"Terima QRIS",url:"/chainlymerchant/",cat:"QRIS & Merchant",bg:"#e6f4ea",stroke:"#178a4c",icon:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 20h.01"/>'},
+ {id:"pos",name:"POS",sub:"Kasir toko",url:"/chainlypos/",cat:"QRIS & Merchant",bg:"#e8f0fe",stroke:"#0b3d91",icon:'<path d="M4 7l1.5-3h13L20 7M4 7v13h16V7M4 7h16M9 20v-6h6v6"/>'},
+ {id:"qr",name:"QR",sub:"Generator QRIS",url:"/chainlyqr/",cat:"QRIS & Merchant",bg:"#fdecea",stroke:"#c4320a",icon:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 20h.01"/>'},
+ {id:"split",name:"Split QR",sub:"Patungan QR",url:"/chainlysplit/",cat:"QRIS & Merchant",bg:"#eef0ff",stroke:"#3b4bb5",icon:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M10.5 10.5l3 3M18 5l-4 4M6 19l4-4"/>'},
+ {id:"donasi",name:"Donasi",sub:"Galang dana QRIS",url:"/chainlydonasi/",cat:"QRIS & Merchant",bg:"#fdecea",stroke:"#d92d20",icon:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>'},
+ {id:"parkir",name:"Parkir",sub:"Bayar parkir QR",url:"/chainlyparkir/",cat:"QRIS & Merchant",bg:"#fdf3e3",stroke:"#b54708",icon:'<path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16M5 16h14M5 16v3M19 16v3"/><circle cx="8" cy="13" r=".5"/><circle cx="16" cy="13" r=".5"/>'},
+ {id:"tiketqr",name:"Tiket QR",sub:"Gate e-tiket",url:"/chainlytiketqr/",cat:"QRIS & Merchant",bg:"#e8f4fd",stroke:"#0194f3",icon:'<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 3"/>'},
+ {id:"invoice",name:"Invoice",sub:"Tagihan B2B",url:"/chainlyinvoice/",cat:"QRIS & Merchant",bg:"#eef0ff",stroke:"#3b4bb5",icon:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>'},
+ {id:"games",name:"Games",sub:"19 game + poin",url:"/nyelip-listrik/",cat:"Hiburan",bg:"#f3eafd",stroke:"#6941c6",icon:'<rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 11v4M6 13h4M16 11h.01M18.5 13.5h.01"/>'},
+ {id:"music",name:"Music",sub:"Musik & playlist",url:"/chainlymusic/",cat:"Hiburan",bg:"#e8f4fd",stroke:"#0b5ed7",icon:'<path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>'},
+ {id:"social",name:"Social Feed",sub:"Feed sosial",url:"/social-feed/",cat:"Hiburan",bg:"#fdecea",stroke:"#c4320a",icon:'<path d="M4 5h16v11H9l-5 4z"/>'},
+ {id:"solpump",name:"SolPump",sub:"Token & trading demo",url:"/solpump/",cat:"Hiburan",bg:"#fdf3e3",stroke:"#b54708",icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.8 1.8 0 0 1 0 3.6h-3"/>'},
+ {id:"edu",name:"Edu",sub:"Kursus & sertifikat",url:"/chainlyedu/",cat:"Edukasi & Karier",bg:"#e6f7f4",stroke:"#0e7c66",icon:'<path d="M3 9l9-4 9 4-9 4zM7 11v5c0 1.5 10 1.5 10 0v-5M21 9v6"/>'},
+ {id:"belajarku",name:"BelajarKu",sub:"LMS & poin",url:"/belajarku/",cat:"Edukasi & Karier",bg:"#e8f0fe",stroke:"#0b3d91",icon:'<path d="M3 9l9-4 9 4-9 4zM7 11v5c0 1.5 10 1.5 10 0v-5M21 9v6"/>'},
+ {id:"kampusku",name:"KampusKu",sub:"Layanan kampus",url:"/kampusku/",cat:"Edukasi & Karier",bg:"#eef0ff",stroke:"#3b4bb5",icon:'<path d="M4 21h16M6 21v-8M10 21v-8M14 21v-8M18 21v-8M3 10l9-6 9 6z"/>'},
+ {id:"jobs",name:"Jobs",sub:"Lowongan kerja",url:"/chainlyjobs/",cat:"Edukasi & Karier",bg:"#e6f4ea",stroke:"#178a4c",icon:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/>'},
+ {id:"docs",name:"Docs",sub:"Dokumen & file",url:"/chainlydocs/",cat:"Edukasi & Karier",bg:"#fdf3e3",stroke:"#b54708",icon:'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>'},
+ {id:"lacakaduan",name:"LacakAduan",sub:"Lapor & lacak",url:"/lacakaduan/",cat:"Publik & Data",bg:"#fdecea",stroke:"#d92d20",icon:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>'},
+ {id:"layananpublik",name:"LayananPublik",sub:"Layanan pemerintah",url:"/layananpublik/",cat:"Publik & Data",bg:"#e8f4fd",stroke:"#0194f3",icon:'<path d="M4 21h16M6 21v-8M10 21v-8M14 21v-8M18 21v-8M3 10l9-6 9 6z"/>'},
+ {id:"satudata",name:"Satu Data",sub:"Dashboard data",url:"/satu-data/",cat:"Publik & Data",bg:"#e8f0fe",stroke:"#0b3d91",icon:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 14 1.7 14 0V6M5 12c0 1.7 14 1.7 14 0"/>'},
+ {id:"ecosystem",name:"Ecosystem",sub:"Hub semua aplikasi",url:"/ecosystem/",cat:"Publik & Data",bg:"#e6f7f4",stroke:"#0e7c66",icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'},
+ {id:"teknologi",name:"Teknologi",sub:"Company profile",url:"/chainly-teknologi/",cat:"Publik & Data",bg:"#eef0ff",stroke:"#0b3d91",icon:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/>'}
 ];
-var state={hide:false,qrAmt:0,txFilter:"all"};
+var state={hide:false,qrAmt:0,txFilter:"all",cat:"Semua",edit:false,q:""};
 function wallet(){var w=ls("chainly_wallet",null);if(!w||typeof w.balance!=="number"){w={balance:250000};save("chainly_wallet",w)}return w}
 function points(){var p=ls("chainly_points",null);if(!p||typeof p.balance!=="number"){p={balance:1250,ledger:[]};save("chainly_points",p)}return p}
 function txs(){return ls("chainlysuperapp_tx_v1",[])}
@@ -209,12 +238,53 @@ function renderWallet(){
  $("#poinBig").textContent=p.balance.toLocaleString("id-ID");
  $("#poinTier").textContent=p.balance>=5000?"Tier Platinum":p.balance>=2000?"Tier Gold":p.balance>=500?"Tier Silver":"Tier Bronze";
 }
+function favs(){return ls("chainlysuperapp_favs_v1",["bank","food","ride","go"])}
+function hiddenApps(){return ls("chainlysuperapp_hidden_v1",[])}
+function tileHTML(a){
+ var fav=favs().indexOf(a.id)>=0,hid=hiddenApps().indexOf(a.id)>=0;
+ return '<div class="tilewrap"><button class="favbtn'+(fav?" on":"")+'" data-fav="'+a.id+'" aria-label="Favorit Chainly'+a.name+'">'+(fav?"★":"☆")+'</button>'+
+ '<button class="tile" data-app="'+a.id+'" aria-label="Buka Chainly'+a.name+'"'+(hid?' style="opacity:.38"':"")+'><span class="ic" style="background:'+a.bg+'"><svg viewBox="0 0 24 24" stroke="'+a.stroke+'">'+a.icon+'</svg></span>'+a.name+'<small>'+(state.edit?(hid?"Tersembunyi — ketuk untuk tampilkan":"Ketuk untuk sembunyikan"):a.sub)+'</small></button></div>';
+}
 function renderGrid(q){
- q=(q||"").toLowerCase();var n=0;
- $("#grid").innerHTML=APPS.filter(function(a){return !q||(a.name+" "+a.sub).toLowerCase().indexOf(q)>=0}).map(function(a){n++;
-  return '<button class="tile" data-app="'+a.id+'" aria-label="Buka Chainly'+a.name+'"><span class="ic" style="background:'+a.bg+'"><svg viewBox="0 0 24 24" stroke="'+a.stroke+'">'+a.icon+'</svg></span>Chainly'+a.name+'<small>'+a.sub+'</small></button>'}).join("");
- $("#noSvc").hidden=n>0;
- $$("#grid .tile").forEach(function(b){b.onclick=function(){openApp(b.dataset.app)}});
+ if(q!==undefined)state.q=q;
+ var cats=["Semua","Favorit"].concat(APPS.map(function(a){return a.cat}).filter(function(v,i,arr){return arr.indexOf(v)===i}));
+ $("#catChips").innerHTML=cats.map(function(c){return '<button class="'+(c===state.cat?"on":"")+'" data-cat="'+c+'">'+c+'</button>'}).join("");
+ $$("#catChips button").forEach(function(b){b.onclick=function(){state.cat=b.dataset.cat;renderGrid()}});
+ $("#editBtn").textContent=state.edit?"Selesai":"Atur";
+ var query=(state.q||"").toLowerCase(),hid=hiddenApps(),fav=favs();
+ var list=APPS.filter(function(a){
+  if(!state.edit&&hid.indexOf(a.id)>=0)return false;
+  if(state.cat==="Favorit"&&fav.indexOf(a.id)<0)return false;
+  if(state.cat!=="Semua"&&state.cat!=="Favorit"&&a.cat!==state.cat)return false;
+  return !query||(a.name+" "+a.sub+" "+a.cat).toLowerCase().indexOf(query)>=0;
+ });
+ var html="";
+ if(state.cat==="Semua"&&!query){
+  var favList=list.filter(function(a){return fav.indexOf(a.id)>=0});
+  if(favList.length&&!state.edit)html+='<h3 class="cathead">Favorit</h3><div class="grid">'+favList.map(tileHTML).join("")+'</div>';
+  cats.slice(2).forEach(function(c){
+   var inCat=list.filter(function(a){return a.cat===c});
+   if(inCat.length)html+='<h3 class="cathead">'+c+'</h3><div class="grid">'+inCat.map(tileHTML).join("")+'</div>';
+  });
+ }else{
+  html=list.length?'<div class="grid">'+list.map(tileHTML).join("")+'</div>':"";
+ }
+ $("#grid").innerHTML=html;
+ $("#noSvc").hidden=list.length>0;
+ $("#svcHead").textContent="Semua layanan Chainly ("+APPS.length+")";
+ $$("#grid .tile").forEach(function(b){b.onclick=function(){
+  if(state.edit){
+   var h=hiddenApps(),i=h.indexOf(b.dataset.app);
+   if(i>=0)h.splice(i,1);else h.push(b.dataset.app);
+   save("chainlysuperapp_hidden_v1",h);renderGrid();return;
+  }
+  openApp(b.dataset.app);
+ }});
+ $$("#grid [data-fav]").forEach(function(b){b.onclick=function(e){
+  e.stopPropagation();var f=favs(),i=f.indexOf(b.dataset.fav);
+  if(i>=0)f.splice(i,1);else f.push(b.dataset.fav);
+  save("chainlysuperapp_favs_v1",f);renderGrid();
+ }});
 }
 var PROMOS=[
  {t:"Diskon Food 40%",p:"Pakai voucher SUPERFOOD di ChainlyFood, maks. Rp30.000.",app:"food",cta:"Pesan makanan"},
@@ -398,5 +468,5 @@ $("#payBtn").onclick=function(){
  $("#payAmt").value="";toast("Bayar QRIS "+rp(amt)+" berhasil. +"+earn+" poin.");
 };
 
-renderGrid("");renderPromo();renderAll();makeQR();
+$("#editBtn").onclick=function(){state.edit=!state.edit;renderGrid()};renderGrid("");renderPromo();renderAll();makeQR();
 </script></body></html>
