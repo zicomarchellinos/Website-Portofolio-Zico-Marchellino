@@ -1154,10 +1154,17 @@ function cbLookup(number){
 function registerOwnAccount(){
   if(!S.account||!S.account.number)return;
   var dir=cbDirectory(),b=branchByCode(S.account.branchCode);
-  dir[S.account.number]={name:S.account.holder,branch:b.name,branchCode:S.account.branchCode,
+  var entry={name:S.account.holder,branch:b.name,branchCode:S.account.branchCode,
     accountType:S.account.type||"reguler",avatarInitials:initialsOf(S.account.holder),
     balance:S.account.balance,ownerEmail:S.account.owner||"",color:"#005BAC"};
-  lsSet("chainlybank_directory",dir);
+  var cur=dir[S.account.number];
+  /* Hanya tulis bila entri sendiri berubah: menulis ulang seluruh direktori
+     pada setiap render bisa menimpa kredit QRIS dari tab/aplikasi lain
+     (mis. Chainly Super App) yang baru saja masuk. */
+  if(!cur||Object.keys(entry).some(function(k){return cur[k]!==entry[k]})){
+    var freshDir=cbDirectory();freshDir[S.account.number]=entry;
+    lsSet("chainlybank_directory",freshDir);
+  }
   if(typeof publishOwnProfile==="function"&&typeof QR_SYNC!=="undefined"&&QR_SYNC.state==="on")publishOwnProfile();
 }
 function cbInbox(){var v=lsGet("chainlybank_inbox",{});return v&&typeof v==="object"?v:{}}
@@ -1293,7 +1300,15 @@ function openNotifications(){
 }
 
 var S=lsGet("chainlybank_state",null)||{lang:"id",session:null,kyc:null,account:null,txs:[],tab:"home",showBal:true};
-function save(){lsSet("chainlybank_state",S);if(S.account&&S.account.number){var d=cbDirectory();if(d[S.account.number]&&d[S.account.number].balance!==S.account.balance){d[S.account.number].balance=S.account.balance;lsSet("chainlybank_directory",d)}}}
+/* Saldo ChainlyBank = sumber tunggal saldo Chainly (Super App membaca/menulis rekening ini).
+   chainly_wallet hanya mirror untuk app lain; bankBalance = nilai mirror terakhir yang sinkron. */
+function syncWalletMirror(){
+ if(!S.account||typeof S.account.balance!=="number")return;
+ var m=lsGet("chainly_wallet",null);
+ if(!m||m.balance!==S.account.balance||m.bankBalance!==S.account.balance)
+  lsSet("chainly_wallet",{balance:S.account.balance,bankBalance:S.account.balance,source:"chainlybank",account:S.account.number||"",updatedAt:new Date().toISOString()});
+}
+function save(){lsSet("chainlybank_state",S);if(S.account&&S.account.number){var d=cbDirectory();if(d[S.account.number]&&d[S.account.number].balance!==S.account.balance){d[S.account.number].balance=S.account.balance;lsSet("chainlybank_directory",d)}}syncWalletMirror()}
 function t(k){return (I18N[S.lang]&&I18N[S.lang][k])||I18N.id[k]||k}
 function setLang(l){S.lang=l;save();render()}
 function identity(){
@@ -5580,7 +5595,36 @@ function render(){
   if(tab==="chainlypay")lookupPayDest();
   document.getElementById("phone").scrollTop=0;
 }
+var __storageTimer=0,__storageKeys={};
 window.addEventListener("storage",function(e){
+  /* Gabungkan rentetan tulis dari aplikasi/tab lain (mis. Super App bayar QRIS
+     menulis state+direktori+inbox berurutan) agar render tidak membaca/menulis
+     direktori di tengah jalan dan menimpa kredit yang baru masuk. */
+  __storageKeys[e.key]=1;
+  clearTimeout(__storageTimer);
+  __storageTimer=setTimeout(function(){
+    var keys=__storageKeys;__storageKeys={};
+    Object.keys(keys).forEach(function(k){handleStorageKey(k)});
+  },150);
+});
+function handleStorageKey(key){
+  var e={key:key};
+  if(e.key==="chainly_wallet"){
+    /* App lain (Edu/Global) mengubah mirror saldo: terapkan deltanya ke rekening Bank. */
+    var m=lsGet("chainly_wallet",null);
+    if(S.account&&m&&typeof m.balance==="number"&&typeof m.bankBalance==="number"&&m.balance!==m.bankBalance){
+      var delta=m.balance-m.bankBalance,ref="SA"+Date.now();
+      S.account.balance+=delta;
+      S.txs.unshift({id:ref,ref:ref,at:new Date().toISOString(),icon:delta>=0?"📥":"📤",
+        title:"Saldo Chainly (aplikasi lain)",type:delta>=0?"in":"out",kind:"superapp",
+        amount:delta,nominal:Math.abs(delta),fee:0,balance:S.account.balance,status:"success",
+        senderName:delta>=0?"Chainly Super App":S.account.holder,senderBank:"ChainlyBank",senderAcct:S.account.number||"-",
+        recipientName:delta>=0?S.account.holder:"Chainly Super App",recipientBank:"ChainlyBank",recipientAcct:S.account.number||"-",
+        channel:"Chainly Super App",note:"Sinkron saldo Super App \u2194 ChainlyBank"});
+      save();render();
+    }
+    return;
+  }
   if(["chainlybank_state","chainlybank_inbox","chainlybank_notifications","chainlybank_directory"].indexOf(e.key)>=0){
     /* Sinkron antar-tab/aplikasi (mis. tarik saldo Chainly Games -> ChainlyBank):
        muat ulang state terbaru + klaim inbox agar saldo & mutasi langsung tampil. */
@@ -5588,7 +5632,7 @@ window.addEventListener("storage",function(e){
     claimInbox();render();return;
   }
   if(["chainlyid_session","chainlyid_profile","chainlyid_revoked","chainly_va_registry_v1","chainlypay_directory_v1","chainlypay_state_v1","chainlycard_state_v1","chainlyfinance_state_v1"].indexOf(e.key)>=0)render();
-});
+}
 
 /* ===== ChainlyMarketplace VA + ChainlyPay top-up (trio Chainly) ===== */
 function vaRegistry(){return lsGet("chainly_va_registry_v1",{})}
