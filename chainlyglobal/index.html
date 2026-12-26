@@ -96,7 +96,17 @@ input,select,textarea{font-family:inherit;font-size:14px}
 .chip.on{background:#131921;color:#fff;border-color:#131921}
 /* detail */
 .detail{display:grid;grid-template-columns:420px 1fr 300px;gap:26px;background:#fff;border-radius:4px;padding:22px;margin:14px 2px}
-.gal .main{height:380px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:150px}
+.gal .main{height:380px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:150px;overflow:hidden;cursor:zoom-in}
+.gal .main span{display:inline-block;transition:transform .35s ease}
+.gal .main.zoom span{transform:scale(1.9)}
+.gal .main.zoom{cursor:zoom-out}
+.varbtn{border:1px solid #d5d9d9;background:#fff;border-radius:4px;padding:8px 12px;min-height:44px;margin:0 6px 8px 0}
+.varbtn.on{border-color:#e77600;box-shadow:inset 0 0 0 1px #e77600;background:#fef8e7;font-weight:700}
+.rbar{display:grid;grid-template-columns:52px 1fr 44px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.rbar .bar{height:14px;background:#f0f2f2;border:1px solid #d5d9d9;border-radius:3px;overflow:hidden}
+.rbar .bar i{display:block;height:100%;background:#ffa41c}
+.review{border-top:1px solid #e7e7e7;padding:14px 0}
+.avatar{width:34px;height:34px;border-radius:50%;background:#232f3e;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
 .thumbs{display:flex;gap:8px;margin-top:10px}
 .thumbs button{width:56px;height:56px;border:1px solid #d5d9d9;border-radius:4px;background:#fff;font-size:26px}
 .thumbs button.on{border-color:#e77600;box-shadow:0 0 0 2px #fbd8b4}
@@ -141,6 +151,42 @@ footer .base{background:#131921;text-align:center;padding:18px;font-size:12.5px;
 .modal h2{margin:0 0 8px;font-size:20px}
 .bottomnav{display:none}
 .empty{background:#fff;border-radius:4px;padding:34px 22px;margin:14px 2px;text-align:left}
+/* tracking DHL Express (simulasi demo) + progress order */
+.dhlbrand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-style:italic;color:#d40511;letter-spacing:.2px}
+.dhlbrand .tag{background:#ffcc00;color:#d40511;padding:2px 8px;border-radius:3px;font-style:italic}
+.awb{font-variant-numeric:tabular-nums;letter-spacing:1px;font-weight:700}
+.stepper{position:relative;margin:22px 4px 8px;padding:0 2px}
+.stepper .track{position:absolute;left:7%;right:7%;top:17px;height:5px;background:#e3e6e6;border-radius:3px}
+.stepper .fill{height:100%;width:0;background:#067d62;border-radius:3px;transition:width 1.1s cubic-bezier(.22,.8,.3,1)}
+.stepper .plane{position:absolute;top:-9px;font-size:19px;transform:translateX(-50%) rotate(8deg);transition:left 1.1s cubic-bezier(.22,.8,.3,1);z-index:2}
+.stepper ol{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);margin:0;padding:0;position:relative}
+.stepper li{text-align:center;padding:0 1px}
+.stepper .dot{width:35px;height:35px;margin:0 auto;border-radius:50%;background:#fff;border:2px solid #c8cccc;color:#8a9292;display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;z-index:1}
+.stepper li.done .dot{background:#067d62;border-color:#067d62;color:#fff;animation:pop .45s ease both}
+.stepper li.now .dot{background:#ffcc00;border-color:#d40511;color:#7a030a;animation:pulse 1.6s ease-in-out infinite}
+.stepper li.cancelled .dot{background:#b12704;border-color:#b12704;color:#fff}
+.stepper .sl{display:block;font-size:10.5px;line-height:1.25;margin-top:6px;color:#565959}
+.stepper li.done .sl,.stepper li.now .sl{color:#0f1111;font-weight:700}
+.stepper .sd{display:block;font-size:9.5px;color:#767676;margin-top:2px}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,5,17,.35)}50%{box-shadow:0 0 0 8px rgba(212,5,17,0)}}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid #e7e7e7}
+.timeline .tdot{width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid #c8cccc;margin-top:3px}
+.timeline li.done .tdot{background:#067d62;border-color:#067d62}
+.timeline li.now .tdot{background:#ffcc00;border-color:#d40511}
+.timeline li{color:#767676}
+.timeline li.done,.timeline li.now{color:#0f1111}
+.route{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;margin:10px 0}
+.route b{background:#f0f2f2;border:1px solid #d5d9d9;border-radius:4px;padding:5px 9px}
+.route .arr{color:#d40511;font-weight:800}
+.actrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.actrow .btn-yellow,.actrow .btn-white,.actrow .btn-orange{width:auto}
+.btn-danger{background:#fff;border:1px solid #b12704;color:#b12704;border-radius:20px;padding:9px 16px;font-size:14px;min-height:44px}
+.statuschip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#fef8e7;border:1px solid #f0c14b;color:#7a5b00}
+.statuschip.ok{background:#f0f7f0;border-color:#067d62;color:#067d62}
+.statuschip.bad{background:#fdf0ec;border-color:#b12704;color:#b12704}
+@media(max-width:760px){.stepper .sl{font-size:9px}.stepper .sd{display:none}.stepper .dot{width:29px;height:29px;font-size:12px}.stepper .track{top:14px}.stepper .plane{font-size:15px;top:-8px}}
 .empty h2{margin:0 0 6px}
 @media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}.herocards{grid-template-columns:repeat(2,1fr)}.detail{grid-template-columns:340px 1fr}.buybox{grid-column:1/-1}}
 @media(max-width:760px){
@@ -260,7 +306,7 @@ var PRODUCTS=[
 function prod(id){return PRODUCTS.filter(function(p){return p.id===id})[0]}
 
 var S=lsGet("chainlyglobal_state_v1",null)||{ccy:"USD",view:"home",cat:"Semua",q:"",sort:"relevan",
- cart:{},orders:[],watch:[],seq:1000,shipSpeed:"standard",payMethod:"card",tenor:3,
+ cart:{},orders:[],watch:[],notifs:[],seq:1000,shipSpeed:"standard",payMethod:"card",tenor:3,
  addr:{name:"",street:"",city:"Bekasi",zip:"",phone:""}};
 if(!ccyInfo(S.ccy))S.ccy="USD";
 function save(){lsSet("chainlyglobal_state_v1",S)}
@@ -286,7 +332,8 @@ function shipNote(p){
 }
 function cartCount(){return Object.values(S.cart).reduce(function(a,b){return a+b},0)}
 function cartItems(){return Object.keys(S.cart).map(function(id){var p=prod(id);return p?{p:p,qty:S.cart[id]}:null}).filter(Boolean)}
-var SHIP={standard:{label:"Standar (7-14 hari)",usd:9.99},express:{label:"Ekspres (3-6 hari)",usd:24.99},priority:{label:"Prioritas (2-3 hari)",usd:39.99}};
+var SHIP={standard:{label:"Standar (7-14 hari)",usd:9.99,days:14},express:{label:"Ekspres (3-6 hari)",usd:24.99,days:6},priority:{label:"Prioritas (2-3 hari)",usd:39.99,days:3},dhl:{label:"DHL Express (2-4 hari)",usd:49.99,days:4}};
+function shipDays(k){return (SHIP[k]||SHIP.standard).days}
 function totals(){
  var items=cartItems();
  var subUsd=items.reduce(function(a,x){return a+x.p.usd*x.qty},0);
@@ -300,7 +347,9 @@ function totals(){
   foreign:foreign,idrTotal:idrTotal,allPrime:allPrime};
 }
 function addCart(id,qty){
- S.cart[id]=(S.cart[id]||0)+(qty||1);save();
+ S.cart[id]=(S.cart[id]||0)+(qty||1);
+ if(DETAIL===id&&DETAIL_VARIANT){S.cartVariant=S.cartVariant||{};S.cartVariant[id]=DETAIL_VARIANT}
+ save();
  toast(prod(id).name.slice(0,42)+"... masuk keranjang");
  render();
 }
@@ -323,7 +372,7 @@ function header(){
  +'<button type="submit" aria-label="Cari">⌕</button></form>'
  +'<select class="ccysel" aria-label="Mata uang harga" onchange="setCcy(this.value)">'
  +CCY.map(function(c){return '<option value="'+c.code+'"'+(S.ccy===c.code?" selected":"")+'>'+c.code+'</option>'}).join("")+'</select>'
- +'<button class="hlink" onclick="location.href=\'/chainlyid/?authorize=chainlyglobal&redirect=%2Fchainlyglobal%2F&scope=openid%20profile%20email\'"><small>Halo, '+(id?esc(String(id.name||id.email).split(" ")[0]):"masuk")+'</small><b>Akun ChainlySSO</b></button>'
+ +'<button class="hlink" onclick="go(\'profile\')"><small>Halo, '+(id?esc(String(id.name||id.email).split(" ")[0]):"masuk")+'</small><b>Akun &amp; Pengaturan</b></button>'
  +'<button class="hlink" onclick="go(\'orders\')"><small>Retur</small><b>&amp; Pesanan</b></button>'
  +'<button class="cartbtn" onclick="go(\'cart\')" aria-label="Keranjang, '+cartCount()+' barang"><span class="n">'+cartCount()+'</span>🛒</button>'
  +'</header>'
@@ -332,6 +381,7 @@ function header(){
  +'<button onclick="scrollDeals()">Penawaran Hari Ini</button>'
  +cats.slice(1).map(function(c){return '<button class="'+(S.cat===c?"on":"")+'" onclick="S.cat=\''+c+'\';S.view=\'home\';save();render()">'+esc(c)+'</button>'}).join("")
  +'<button onclick="go(\'watch\')">Watchlist</button>'
+ +'<button onclick="openTrack(\'\')">Lacak DHL Express</button>'
  +'<button onclick="location.href=\'/chainlymarketplace/\'">ChainlyMarketplace (IDR)</button>'
  +'<button onclick="location.href=\'/ecosystem/\'">Ekosistem Chainly</button>'
  +'</nav>'
@@ -408,7 +458,173 @@ function viewHome(){
    :'<p>Tidak ada produk yang cocok. Coba kata kunci lain atau <a href="#" onclick="S.q=\'\';S.cat=\'Semua\';save();render();return false">lihat semua produk</a>.</p>')
  +'</section>';
 }
-function openDetail(id){DETAIL=id;DETAIL_QTY=1;DETAIL_IMG=0;S.view="detail";save();render();window.scrollTo(0,0)}
+var DETAIL_VARIANT="",REVIEW_FILTER=0,REVIEW_SORT="terbaru";
+function variantsOf(p){
+ if(p.cat==="Fashion"||p.cat==="Olahraga")
+  return {label:"Ukuran",opts:["S","M","L","XL"],label2:"Warna",opts2:["Hitam","Putih","Biru"]};
+ if(p.cat==="Kecantikan")return {label:"Varian",opts:["Standar","Kemasan besar","Set hadiah"]};
+ return {label:"Warna",opts:["Hitam","Putih","Biru","Abu-abu"]};
+}
+function stockOf(p){return p.stock+((S.stockBack||{})[p.id]||0)}
+function userReviews(pid){return (S.reviews||[]).filter(function(r){return r.pid===pid})}
+function ratingOf(p){
+ var ur=userReviews(p.id);
+ if(!ur.length)return {avg:p.rating,count:p.reviews};
+ var sum=p.rating*p.reviews+ur.reduce(function(a,r){return a+r.rating},0);
+ return {avg:Math.round(sum/(p.reviews+ur.length)*10)/10,count:p.reviews+ur.length};
+}
+function seedReviews(p){
+ var names=[["Rani P.","Jakarta"],["Bima A.","Surabaya"],["Sinta D.","Bandung"]];
+ var bodies=[
+  "Barang sampai sesuai deskripsi, kemasan rapi dan segel utuh. Kualitas terasa sepadan dengan harganya.",
+  "Sudah dipakai dua minggu, tidak ada keluhan. Pengiriman dari luar negeri ternyata lebih cepat dari estimasi.",
+  "Bagus, cuma kemasan luar agak penyok di sudut. Isinya aman dan berfungsi normal."];
+ var v=variantsOf(p);
+ return names.map(function(n,i){
+  return {id:"seed-"+p.id+"-"+i,pid:p.id,name:n[0],city:n[1],
+   rating:Math.max(3,Math.round(p.rating)-(i===2?1:0)),
+   title:["Sesuai deskripsi","Puas, akan beli lagi","Bagus, kemasan saja yang kurang"][i],
+   body:bodies[i],date:new Date(Date.now()-(12+i*17)*86400000).toISOString(),
+   variant:v.label+": "+v.opts[i%v.opts.length],verified:true,helpful:18-i*6,seed:true}});
+}
+function allReviews(p){return userReviews(p.id).concat(seedReviews(p))}
+function breakdown(p){
+ var base=[68,19,8,3,2];
+ if(p.rating<4.5)base=[55,24,12,6,3];
+ if(p.rating>=4.8)base=[78,14,5,2,1];
+ var counts=base.map(function(x){return Math.round(p.reviews*x/100)});
+ userReviews(p.id).forEach(function(r){counts[5-r.rating]++});
+ var total=counts.reduce(function(a,b){return a+b},0);
+ return counts.map(function(c){return {count:c,pct:Math.round(c/total*100)}});
+}
+function helpful(rid){
+ S.helpfulDone=S.helpfulDone||[];
+ if(S.helpfulDone.indexOf(rid)>=0){toast("Kamu sudah menandai ulasan ini");return}
+ S.helpfulDone.push(rid);
+ (S.reviews||[]).forEach(function(r){if(r.id===rid)r.helpful=(r.helpful||0)+1});
+ S.seedHelpful=S.seedHelpful||{};
+ if(rid.indexOf("seed-")===0)S.seedHelpful[rid]=(S.seedHelpful[rid]||0)+1;
+ save();render();toast("Terima kasih, tanda membantu tersimpan");
+}
+function deliveredOrderFor(pid){
+ ensureShipments();
+ return (S.orders||[]).filter(function(o){
+  return !o.cancelled&&o.shipment&&o.shipment.stage>=6&&
+   o.items.some(function(i){return i.id===pid})&&
+   !(S.reviews||[]).some(function(r){return r.orderId===o.id&&r.pid===pid})})[0];
+}
+function submitReview(pid){
+ var o=deliveredOrderFor(pid);
+ if(!o){toast("Ulasan hanya bisa ditulis setelah pesanan terkirim");return}
+ var rating=+((document.getElementById("rvRating")||{}).value||5);
+ var title=((document.getElementById("rvTitle")||{}).value||"").trim();
+ var body=((document.getElementById("rvBody")||{}).value||"").trim();
+ var photo=((document.getElementById("rvPhoto")||{}).value||"").split(/[\\/]/).pop();
+ if(title.length<3||body.length<10){toast("Isi judul dan ulasan minimal 10 karakter");return}
+ var idn=identity();
+ S.reviews=S.reviews||[];
+ S.reviews.unshift({id:"rv"+Date.now(),pid:pid,orderId:o.id,
+  name:idn?(idn.name||idn.email):"Pembeli ChainlyGlobal",city:(o.addr&&o.addr.city)||"",
+  rating:rating,title:title,body:body,date:new Date().toISOString(),
+  variant:(o.items.filter(function(i){return i.id===pid})[0]||{}).variant||"",
+  verified:true,helpful:0,photoName:photo||""});
+ var pts=lsGet("chainly_points",null)||{balance:0,ledger:[]};
+ if(typeof pts!=="object")pts={balance:+pts||0,ledger:[]};
+ pts.balance=(pts.balance||0)+100;pts.ledger=pts.ledger||[];
+ pts.ledger.unshift({at:new Date().toISOString(),amount:100,
+  note:"Reward ulasan ChainlyGlobal "+o.id});
+ lsSet("chainly_points",pts);
+ notifyUser("Ulasan terkirim","Kamu dapat 100 poin Chainly (demo).");
+ save();render();toast("Ulasan terkirim, +100 poin Chainly (demo)");
+}
+function askQuestion(pid){
+ var q=((document.getElementById("qaIn")||{}).value||"").trim();
+ if(q.length<5){toast("Tulis pertanyaan dulu");return}
+ S.qa=S.qa||[];S.qa.unshift({pid:pid,q:q,at:new Date().toISOString(),
+  a:"Penjual biasanya menjawab dalam 1 hari kerja (demo)."});
+ save();render();toast("Pertanyaan terkirim (demo)");
+}
+function specsOf(p){
+ var rows=[["Merek",p.seller.replace(/ (Official|Store|Sports|Camera|Toys|Eyewear|Music)$/,"")],
+  ["Kategori",p.cat],["Dikirim dari",p.from],["Penjual",p.seller],
+  ["Garansi","Garansi internasional sesuai keterangan produk (demo)"],
+  ["Retur","30 hari sejak diterima, ongkir retur ditanggung pembeli (demo)"]];
+ if(p.cat==="Elektronik")rows.splice(2,0,["Daya","Sesuai keterangan produk, periksa voltase sebelum dipakai"]);
+ if(p.cat==="Fashion"||p.cat==="Olahraga")rows.splice(2,0,["Ukuran","S, M, L, XL. Ukuran internasional, cek panduan penjual"]);
+ return rows;
+}
+function reviewsHtml(p){
+ var rt=ratingOf(p),bd=breakdown(p);
+ var list=allReviews(p).filter(function(r){return !REVIEW_FILTER||r.rating===REVIEW_FILTER});
+ if(REVIEW_SORT==="membantu")list=list.slice().sort(function(a,b){
+  return ((b.helpful||0)+((S.seedHelpful||{})[b.id]||0))-
+   ((a.helpful||0)+((S.seedHelpful||{})[a.id]||0))});
+ else if(REVIEW_SORT==="tinggi")list=list.slice().sort(function(a,b){return b.rating-a.rating});
+ else if(REVIEW_SORT==="rendah")list=list.slice().sort(function(a,b){return a.rating-b.rating});
+ else list=list.slice().sort(function(a,b){return new Date(b.date)-new Date(a.date)});
+ var elig=deliveredOrderFor(p.id);
+ return '<h2 id="ulasan" style="font-size:18px;margin:22px 0 6px">Ulasan pembeli</h2>'
+  +'<div style="display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:start">'
+  +'<div><div style="font-size:30px;font-weight:700">'+rt.avg+' dari 5</div>'
+  +stars(rt.avg)+'<div class="note">'+rt.count.toLocaleString("id-ID")+' rating global (demo)</div></div>'
+  +'<div>'+bd.map(function(b,i){
+    return '<div class="rbar"><button class="varbtn" style="min-height:32px;margin:0;padding:2px 6px" '
+     +'onclick="REVIEW_FILTER='+(REVIEW_FILTER===5-i?0:5-i)+';render()">'+(5-i)+' bintang</button>'
+     +'<span class="bar"><i style="width:'+b.pct+'%"></i></span><span>'+b.pct+'%</span></div>'}).join("")
+  +'</div></div>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0">'
+  +'<label for="rvSort">Urutkan ulasan</label>'
+  +'<select id="rvSort" onchange="REVIEW_SORT=this.value;render()" style="height:44px;border:1px solid #d5d9d9;border-radius:8px;background:#f0f2f2;padding:0 8px">'
+  +[["terbaru","Terbaru"],["membantu","Paling membantu"],["tinggi","Rating tertinggi"],["rendah","Rating terendah"]]
+   .map(function(o){return '<option value="'+o[0]+'"'+(REVIEW_SORT===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")
+  +'</select>'
+  +(REVIEW_FILTER?'<button class="chip on" onclick="REVIEW_FILTER=0;render()">Filter '+REVIEW_FILTER+' bintang, hapus</button>':"")
+  +'</div>'
+  +(list.length?list.map(function(r){
+    var help=(r.helpful||0)+((S.seedHelpful||{})[r.id]||0);
+    return '<article class="review"><div style="display:flex;gap:10px;align-items:center">'
+     +'<span class="avatar" aria-hidden="true">'+esc(String(r.name||"P").charAt(0))+'</span>'
+     +'<span><b>'+esc(r.name)+'</b>'+(r.city?' <span class="note">'+esc(r.city)+'</span>':"")+'</span></div>'
+     +'<div style="margin-top:6px">'+stars(r.rating)+' <b>'+esc(r.title)+'</b></div>'
+     +'<div class="note">Diulas '+esc(fmtDT(r.date))+(r.variant?' • '+esc(r.variant):"")
+     +(r.verified?' • <span style="color:#c7511f;font-weight:700">Pembelian terverifikasi</span>':"")
+     +(r.seed?' • ulasan contoh demo':"")+'</div>'
+     +'<p style="margin:8px 0">'+esc(r.body)+'</p>'
+     +(r.photoName?'<p class="note">Foto pembeli: '+esc(r.photoName)+' (nama file demo)</p>':"")
+     +'<button class="btn-white" onclick="helpful(\''+r.id+'\')">Membantu ('+help+')</button>'
+     +'</article>'}).join("")
+   :'<p>Tidak ada ulasan dengan filter ini.</p>')
+  +'<h3 style="margin:18px 0 6px">Tulis ulasan</h3>'
+  +(elig
+    ?'<p class="note">Pesanan '+esc(elig.id)+' sudah terkirim. Ulasanmu tampil di sini dan kamu dapat 100 poin Chainly (demo).</p>'
+     +'<div class="field"><label for="rvRating">Rating</label><select id="rvRating">'
+     +[5,4,3,2,1].map(function(n){return '<option value="'+n+'">'+n+' bintang</option>'}).join("")
+     +'</select></div>'
+     +'<div class="field"><label for="rvTitle">Judul ulasan</label>'
+     +'<input id="rvTitle" placeholder="cth. Kualitas bagus, pengiriman cepat"></div>'
+     +'<div class="field"><label for="rvBody">Isi ulasan</label>'
+     +'<textarea id="rvBody" rows="4" placeholder="Ceritakan pengalaman memakai produk ini"></textarea></div>'
+     +'<div class="field"><label for="rvPhoto">Foto produk (opsional, demo)</label>'
+     +'<input id="rvPhoto" type="file" accept="image/*"></div>'
+     +'<button class="btn-yellow" style="width:auto" onclick="submitReview(\''+p.id+'\')">Kirim ulasan</button>'
+    :'<p class="note">Tombol tulis ulasan aktif setelah pesanan produk ini terkirim. '
+     +'Ulasan contoh di atas adalah data demo katalog.</p>');
+}
+function qaHtml(p){
+ var mine=(S.qa||[]).filter(function(x){return x.pid===p.id});
+ var seed=[{q:"Apakah harga sudah termasuk bea impor?",
+   a:"Sudah. Estimasi bea 8% dihitung di checkout, tidak ada tagihan tambahan saat barang tiba (demo)."},
+  {q:"Bisa kirim pakai DHL Express?",
+   a:"Bisa, pilih DHL Express di checkout. Estimasi tiba 2-4 hari dan ada nomor resi untuk tracking."}];
+ return '<h2 style="font-size:18px;margin:22px 0 6px">Tanya jawab</h2>'
+  +mine.concat(seed).map(function(x){
+    return '<p style="margin:10px 0"><b>Tanya:</b> '+esc(x.q)+'<br><b>Jawab:</b> '+esc(x.a)+'</p>'}).join("")
+  +'<div class="field"><label for="qaIn">Ajukan pertanyaan</label>'
+  +'<input id="qaIn" placeholder="Tanya tentang produk, varian, atau pengiriman"></div>'
+  +'<button class="btn-white" onclick="askQuestion(\''+p.id+'\')">Kirim pertanyaan</button>';
+}
+function openDetail(id){DETAIL=id;DETAIL_QTY=1;DETAIL_IMG=0;DETAIL_VARIANT="";
+ REVIEW_FILTER=0;S.view="detail";save();render();window.scrollTo(0,0)}
 function viewDetail(){
  var p=prod(DETAIL);if(!p)return viewHome();
  var watched=S.watch.indexOf(p.id)>=0;
@@ -417,29 +633,50 @@ function viewDetail(){
  var shipUsd=p.prime?0:SHIP.standard.usd;
  var imp=Math.round(t.subUsd*0.08*100)/100;
  var totUsd=Math.round((t.subUsd+shipUsd+imp)*100)/100;
+ var vr=variantsOf(p),rt=ratingOf(p);
+ if(!DETAIL_VARIANT)DETAIL_VARIANT=vr.label+": "+vr.opts[0]+
+  (vr.opts2?" • "+vr.label2+": "+vr.opts2[0]:"");
+ var galIcons=[p.icon,"📦","🌍","✈️"];
  return '<p style="margin:14px 2px 0"><a href="#" onclick="go(\'home\');return false">Kembali ke hasil</a> &rsaquo; '+esc(p.cat)+'</p>'
- +'<div class="detail"><div class="gal"><div class="main" style="background:'+p.bg+'">'+p.icon+'</div>'
- +'<div class="thumbs">'+[p.icon,"📦","🌍"].map(function(ic,i){
+ +'<div class="detail"><div class="gal">'
+ +'<div class="main" id="galMain" style="background:'+p.bg+'" role="button" tabindex="0" '
+ +'aria-label="Perbesar gambar produk" onclick="this.classList.toggle(\'zoom\')" '
+ +'onkeydown="if(event.key===\'Enter\')this.classList.toggle(\'zoom\')"><span>'+galIcons[DETAIL_IMG]+'</span></div>'
+ +'<div class="thumbs">'+galIcons.map(function(ic,i){
    return '<button class="'+(DETAIL_IMG===i?"on":"")+'" aria-label="Gambar '+(i+1)+'" onclick="DETAIL_IMG='+i+';render()">'+ic+'</button>'}).join("")+'</div>'
- +'<p class="note">Gambar produk ilustrasi demo.</p></div>'
+ +'<p class="note">Ketuk gambar untuk zoom. Gambar produk ilustrasi demo.</p></div>'
  +'<div><h1 style="font-size:24px;line-height:1.3;margin:0 0 6px">'+esc(p.name)+'</h1>'
- +'<div>'+stars(p.rating)+' <a href="#ulasan">'+p.rating+' dari '+p.reviews.toLocaleString("id-ID")+' ulasan</a></div>'
+ +'<div>'+stars(rt.avg)+' <a href="#ulasan">'+rt.avg+' dari '+rt.count.toLocaleString("id-ID")+' ulasan</a>'
+ +' <span class="note">• Dijual oleh '+esc(p.seller)+'</span></div>'
  +'<hr style="border:0;border-top:1px solid #e7e7e7;margin:14px 0">'
  +priceHtml(p.usd,p.was)
  +(p.deal?'<p><span class="badge-deal" style="position:static">-'+discountPct(p)+'%</span> <span class="note">Penawaran hari ini</span></p>':"")
- +'<p>'+esc(p.desc)+'</p>'
- +'<table class="kv"><tr><td>Merek / penjual</td><td>'+esc(p.seller)+'</td></tr>'
- +'<tr><td>Dikirim dari</td><td>'+esc(p.from)+'</td></tr>'
- +'<tr><td>Estimasi tiba</td><td>'+eta+' setelah pembayaran</td></tr>'
- +'<tr><td>Stok</td><td>'+p.stock+' unit</td></tr>'
- +'<tr><td>Retur</td><td>30 hari, ongkir retur ditanggung pembeli (demo)</td></tr></table>'
- +'<h2 id="ulasan" style="font-size:18px;margin:20px 0 6px">Ulasan pembeli</h2>'
- +'<p class="note">Rating dan jumlah ulasan adalah data katalog demo. Ulasan tertulis belum tersedia di demo ini.</p></div>'
+ +'<p class="note">Kurs bank 1 '+S.ccy+' = '+rp(bankRate(S.ccy))+'. '+esc(fxLine())+'</p>'
+ +'<div><b>'+esc(vr.label)+':</b> <span id="varSel">'+esc(DETAIL_VARIANT)+'</span><br>'
+ +vr.opts.map(function(op){
+   return '<button class="varbtn'+(DETAIL_VARIANT.indexOf(vr.label+": "+op)>=0?" on":"")+'" '
+    +'onclick="DETAIL_VARIANT=\''+vr.label+': '+op+'\'+(DETAIL_VARIANT.indexOf(\' • \')>=0?\' • \'+DETAIL_VARIANT.split(\' • \')[1]:\'\');render()">'+esc(op)+'</button>'}).join("")
+ +(vr.opts2?'<br><b>'+esc(vr.label2)+':</b><br>'+vr.opts2.map(function(op){
+   return '<button class="varbtn'+(DETAIL_VARIANT.indexOf(vr.label2+": "+op)>=0?" on":"")+'" '
+    +'onclick="DETAIL_VARIANT=DETAIL_VARIANT.split(\' • \')[0]+\' • '+vr.label2+': '+op+'\';render()">'+esc(op)+'</button>'}).join(""):"")
+ +'</div>'
+ +'<h2 style="font-size:18px;margin:18px 0 6px">Tentang produk ini</h2><p>'+esc(p.desc)+'</p>'
+ +'<h2 style="font-size:18px;margin:18px 0 6px">Spesifikasi</h2>'
+ +'<table class="kv">'+specsOf(p).map(function(r){
+   return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'}).join("")
+ +'<tr><td>Estimasi tiba</td><td>Standar '+eta+' setelah pembayaran. DHL Express 2-4 hari.</td></tr>'
+ +'<tr><td>Stok</td><td>'+stockOf(p)+' unit</td></tr></table>'
+ +reviewsHtml(p)
+ +qaHtml(p)
+ +'</div>'
  +'<aside class="buybox">'+priceHtml(p.usd,null)
  +'<p class="ship">'+(p.prime?'<span class="prime">✓prime</span> Gratis ongkir standar. ':'')
  +'Ongkir impor '+esc(fmt(S.ccy,usdTo(shipUsd,S.ccy)))+', estimasi bea '+esc(fmt(S.ccy,usdTo(imp,S.ccy)))+'.</p>'
+ +'<p class="ship"><span class="dhlbrand"><span class="tag">DHL</span> Express</span> '
+ +esc(fmt(S.ccy,usdTo(SHIP.dhl.usd,S.ccy)))+' ('+rp(Math.round(usdTo(SHIP.dhl.usd,S.ccy)*bankRate(S.ccy)))+
+ '), tiba '+esc(etaDate(4))+' dengan nomor resi dan tracking.</p>'
  +'<p class="note">Total perkiraan '+DETAIL_QTY+' barang: <b>'+esc(fmt(S.ccy,usdTo(totUsd,S.ccy)))+'</b> ('+rp(Math.round(usdTo(totUsd,S.ccy)*bankRate(S.ccy)))+')</p>'
- +'<p style="color:#067d62;font-weight:700">Stok tersedia</p>'
+ +'<p style="color:#067d62;font-weight:700">'+(stockOf(p)>0?"Stok tersedia, "+stockOf(p)+" unit":"Stok habis")+'</p>'
  +'<label for="dqty">Jumlah</label><select id="dqty" onchange="DETAIL_QTY=+this.value;render()">'
  +[1,2,3,4,5].map(function(n){return '<option'+(DETAIL_QTY===n?" selected":"")+'>'+n+'</option>'}).join("")+'</select>'
  +'<button class="btn-yellow" onclick="addCart(\''+p.id+'\','+DETAIL_QTY+')">Tambah ke Keranjang</button>'
@@ -449,8 +686,14 @@ function viewDetail(){
  +'<button class="btn-white" style="width:100%" onclick="toggleWatch(\''+p.id+'\')">'+(watched?"♥ Di Watchlist":"♡ Tambah ke Watchlist")+'</button>'
  +'<table class="kv" style="margin-top:12px"><tr><td>Dikirim dari</td><td>'+esc(p.from)+'</td></tr>'
  +'<tr><td>Dijual oleh</td><td>'+esc(p.seller)+'</td></tr>'
- +'<tr><td>Pembayaran</td><td>ChainlyCard / PayLater</td></tr></table>'
- +'</aside></div>';
+ +'<tr><td>Garansi</td><td>Garansi internasional (demo)</td></tr>'
+ +'<tr><td>Retur</td><td>30 hari sejak diterima</td></tr>'
+ +'<tr><td>Pembayaran</td><td>ChainlyCard / PayLater / ChainlyPay</td></tr></table>'
+ +'</aside></div>'
+ +'<section class="panel"><h2 style="font-size:18px">Produk terkait</h2>'
+ +'<div class="grid">'+PRODUCTS.filter(function(x){return x.id!==p.id&&x.cat===p.cat})
+   .concat(PRODUCTS.filter(function(x){return x.id!==p.id&&x.cat!==p.cat&&x.deal}))
+   .slice(0,4).map(pcard).join("")+'</div></section>';
 }
 function summaryBox(btnHtml){
  var t=totals();
@@ -459,7 +702,7 @@ function summaryBox(btnHtml){
  return '<aside class="panel" style="margin:0"><h2 style="font-size:18px">Ringkasan pesanan</h2>'
  +'<table class="kv">'
  +line("Barang ("+cartCount()+")",t.subUsd)
- +line("Ongkir impor ("+SHIP[S.shipSpeed].label.split(" ")[0]+")",t.shipUsd)
+ +line("Ongkir impor ("+(S.shipSpeed==="dhl"?"DHL Express":SHIP[S.shipSpeed].label.split(" ")[0])+")",t.shipUsd)
  +line("Estimasi bea impor 8%",t.importUsd)
  +'</table><div class="total">Total pesanan: <b>'+esc(fmt(S.ccy,t.foreign))+'</b></div>'
  +'<p class="note">Dibayar setara <b>'+rp(t.idrTotal)+'</b> dengan kurs bank 1 '+S.ccy+' = '+rp(bankRate(S.ccy))+'. '+esc(fxLine())+'</p>'
@@ -499,25 +742,753 @@ function etaDate(days){
  var d=new Date(Date.now()+days*86400000);
  return d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 }
+/* ---------- pengiriman DHL Express (simulasi demo) + progress order ---------- */
+var STAGES=[
+ {k:"created",label:"Pesanan dibuat",icon:"🧾"},
+ {k:"paid",label:"Dibayar",icon:"💳"},
+ {k:"processing",label:"Diproses penjual",icon:"📦"},
+ {k:"shipped",label:"Dikirim DHL",icon:"✈️"},
+ {k:"customs",label:"Bea cukai",icon:"🛃"},
+ {k:"out",label:"Diantar",icon:"🚚"},
+ {k:"delivered",label:"Terkirim",icon:"✅"}];
+var STAGE_HOURS={dhl:[0,0,2,8,30,58,84],priority:[0,0,3,12,36,60,72],
+ express:[0,0,6,24,72,120,144],standard:[0,0,12,48,168,288,336]};
+var ORIGIN_CITY={"Jerman":"Frankfurt","Jepang":"Tokyo","Amerika Serikat":"Los Angeles",
+ "Singapura":"Singapore","Korea Selatan":"Seoul","Belanda":"Amsterdam","Italia":"Milan",
+ "Denmark":"Copenhagen","Prancis":"Paris","Taiwan":"Taipei"};
+function hashStr(s){var h=5381;for(var i=0;i<String(s).length;i++)h=((h<<5)+h+String(s).charCodeAt(i))>>>0;return h}
+function makeAwb(seed){
+ var h=hashStr(seed),out="";
+ for(var i=0;i<10;i++){h=(h*1103515245+12345)>>>0;out+=String(h%10)}
+ return out;
+}
+function fmtAwb(a){return String(a||"").replace(/(\d{4})(\d{3})(\d{3})/,"$1 $2 $3")}
+function fmtDT(iso){
+ if(!iso)return "-";
+ return new Date(iso).toLocaleString("id-ID",{day:"numeric",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit"})+" WIB";
+}
+function stageLabel(o,i){
+ if(i===3&&o.shipment&&o.shipment.carrier!=="DHL Express")return "Dikirim";
+ return STAGES[i].label;
+}
+function stageLoc(o,i){
+ var sh=o.shipment,origin=sh.originCity+", "+sh.originCountry;
+ var city=(o.addr&&o.addr.city)||"Bekasi";
+ return [origin,origin,origin,origin,"Jakarta, Indonesia (bea cukai)",
+  city+", Indonesia",city+", Indonesia"][i];
+}
+function stageNote(o,i){
+ var sh=o.shipment;
+ return ["Pesanan diterima ChainlyGlobal.",
+  "Pembayaran terkonfirmasi: "+o.methodLabel+".",
+  "Penjual menyiapkan dan mengemas barang.",
+  "Paket diserahkan ke "+sh.carrier+", nomor resi "+fmtAwb(sh.awb)+".",
+  "Pemeriksaan bea cukai. Estimasi bea "+fmt(o.ccy,usdTo(o.importUsd||0,o.ccy))+
+   " ("+rp(Math.round((o.importUsd||0)*usdTo(1,o.ccy)*o.rate))+") sudah dibayar saat checkout.",
+  "Kurir membawa paket ke alamat kamu.",
+  "Paket diterima."][i];
+}
+function newShipment(o){
+ var from=(o.items[0]&&o.items[0].from)||"Singapura";
+ var created=new Date(o.createdAt||Date.now()).getTime();
+ var sh={carrier:o.shipSpeed==="dhl"?"DHL Express":"Chainly Global Logistics",
+  awb:makeAwb(o.id+o.createdAt),stage:1,originCountry:from,
+  originCity:ORIGIN_CITY[from]||from,
+  etaAt:new Date(created+shipDays(o.shipSpeed)*86400000).toISOString(),
+  customs:{status:"Menunggu tiba di Indonesia",dutyPaid:true},
+  events:[],pod:null};
+ o.shipment=sh;
+ [0,1].forEach(function(i){
+  sh.events.push({stage:i,at:new Date(created+i*60000).toISOString(),
+   loc:stageLoc(o,i),note:stageNote(o,i)})});
+ return sh;
+}
+function syncOrderStatus(o){
+ if(o.cancelled){o.status="Dibatalkan";return}
+ var st=o.shipment?o.shipment.stage:1;
+ o.status=["Diproses","Diproses","Diproses penjual","Dikirim","Bea cukai","Diantar","Terkirim"][st];
+}
+function notifyUser(title,body){
+ S.notifs=S.notifs||[];
+ S.notifs.unshift({id:"N"+Date.now()+Math.floor(Math.random()*999),at:new Date().toISOString(),
+  title:title,body:body,read:false});
+ if(window.Notification&&Notification.permission==="granted"){
+  try{new Notification(title,{body:body})}catch(e){}}
+}
+function advanceTo(o,idx,manual){
+ var sh=o.shipment;
+ if(!sh||o.cancelled||idx<=sh.stage)return false;
+ idx=Math.min(idx,6);
+ for(var i=sh.stage+1;i<=idx;i++){
+  sh.events.push({stage:i,at:new Date().toISOString(),loc:stageLoc(o,i),note:stageNote(o,i)});
+  if(i===4)sh.customs.status="Lolos bea cukai, bea sudah dibayar";
+  if(i===6)sh.pod={name:(o.addr&&o.addr.name)||"Penerima",at:new Date().toISOString(),
+   signature:"Ditandatangani penerima (demo)"};
+  notifyUser("Status pesanan "+o.id+": "+stageLabel(o,i),
+   stageNote(o,i)+" Resi "+sh.carrier+" "+fmtAwb(sh.awb)+".");
+ }
+ sh.stage=idx;syncOrderStatus(o);save();
+ if(manual)toast("Status maju: "+stageLabel(o,idx));
+ return true;
+}
+function autoAdvance(o){
+ if(!o.shipment||o.cancelled)return;
+ var hours=(Date.now()-new Date(o.createdAt).getTime())/3600000;
+ var th=STAGE_HOURS[o.shipSpeed]||STAGE_HOURS.standard,due=1;
+ th.forEach(function(h,i){if(hours>=h)due=i});
+ if(due>o.shipment.stage)advanceTo(o,due,false);
+}
+function ensureShipments(){
+ S.notifs=S.notifs||[];S.payMethods=S.payMethods||[];S.addresses=S.addresses||[];
+ S.reviews=S.reviews||[];S.settings=S.settings||{lang:"id",notifOrder:true,notifPromo:false};
+ var changed=false;
+ (S.orders||[]).forEach(function(o){
+  if(!o.shipment){newShipment(o);changed=true}
+  var before=o.shipment.stage;autoAdvance(o);
+  if(o.shipment.stage!==before)changed=true;
+  syncOrderStatus(o);
+ });
+ if(changed)save();
+}
+function stepperHtml(o){
+ var sh=o.shipment,st=sh?sh.stage:1;
+ var pct=Math.round(st/6*100);
+ var evAt={};(sh?sh.events:[]).forEach(function(e){evAt[e.stage]=e.at});
+ return '<div class="stepper" role="img" aria-label="Progress pesanan: '+
+  (o.cancelled?"Dibatalkan":stageLabel(o,st))+'">'
+  +'<div class="track"><div class="fill" style="width:'+pct+'%"></div></div>'
+  +'<span class="plane" style="left:calc(7% + '+(st/6*86)+'%)" aria-hidden="true">'
+  +(st>=5?"🚚":"✈️")+'</span>'
+  +'<ol>'+STAGES.map(function(s,i){
+    var cls=o.cancelled&&i===st?"cancelled":i<st?"done":i===st?"now":"";
+    var icon=o.cancelled&&i===st?"✕":i<st?"✓":s.icon;
+    return '<li class="'+cls+'"><span class="dot" style="animation-delay:'+(i*90)+'ms">'+icon+'</span>'
+     +'<span class="sl">'+esc(stageLabel(o,i))+'</span>'
+     +(evAt[i]?'<span class="sd">'+esc(fmtDT(evAt[i]).replace(" WIB",""))+'</span>':"")
+     +'</li>'}).join("")+'</ol></div>'
+  +(o.cancelled?'<p class="err" style="font-size:13.5px">Pesanan dibatalkan'+
+     (o.cancelReason?": "+esc(o.cancelReason):"")+'. Refund: '+esc(o.refundNote||"-")+'</p>'
+    :st<6?'<p class="note">Tahap berikutnya: <b>'+esc(stageLabel(o,st+1))+'</b>, estimasi '+
+     esc(fmtDT(new Date(new Date(o.createdAt).getTime()+
+      (STAGE_HOURS[o.shipSpeed]||STAGE_HOURS.standard)[st+1]*3600000).toISOString()))+
+     '. Estimasi tiba: <b>'+esc(o.eta)+'</b>.</p>'
+    :'<p class="note">Terkirim '+esc(fmtDT(sh.pod&&sh.pod.at))+', diterima oleh <b>'+
+     esc(sh.pod?sh.pod.name:"-")+'</b>.</p>');
+}
+function timelineHtml(o){
+ var sh=o.shipment,ev={};
+ (sh?sh.events:[]).forEach(function(e){ev[e.stage]=e});
+ return '<ol class="timeline">'+STAGES.map(function(s,i){
+   var e=ev[i],cls=o.cancelled&&i===(sh?sh.stage:1)?"now":e?(i===sh.stage?"now":"done"):"";
+   return '<li class="'+cls+'"><span class="tdot"></span><div>'
+    +'<b>'+esc(stageLabel(o,i))+'</b> <span class="note">'+esc(e?stageLoc(o,i):"")+'</span>'
+    +'<div class="note">'+esc(e?fmtDT(e.at):"Belum terjadi")+'</div>'
+    +(e?'<div style="font-size:13px">'+esc(e.note)+'</div>':"")
+    +'</div></li>'}).reverse().join("")+'</ol>';
+}
+function statusChip(o){
+ var cls=o.cancelled?"bad":o.shipment&&o.shipment.stage>=6?"ok":"";
+ return '<span class="statuschip '+cls+'">'+esc(o.status)+'</span>';
+}
+function orderById(id){return (S.orders||[]).filter(function(o){return o.id===id})[0]}
+function orderByAwb(awb){
+ var d=String(awb||"").replace(/\D/g,"");
+ return (S.orders||[]).filter(function(o){return o.shipment&&o.shipment.awb===d})[0];
+}
+function setUrl(q){
+ try{history.replaceState(null,"",location.pathname+q)}catch(e){}
+}
+var DETAIL_ORDER=null,TRACK_AWB="",TRACK_ERR="";
+function openOrder(id){DETAIL_ORDER=id;S.view="orderDetail";save();setUrl("?order="+encodeURIComponent(id));render();window.scrollTo(0,0)}
+function openTrack(awb){TRACK_AWB=awb||"";TRACK_ERR="";S.view="track";save();
+ setUrl(awb?"?track="+encodeURIComponent(awb):"");render();window.scrollTo(0,0)}
+function copyText(t,msg){
+ function done(){toast(msg||"Disalin")}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(t).then(done,function(){toast(t)});
+ else toast(t);
+}
+function shareTrack(awb){
+ var url=location.origin+location.pathname+"?track="+awb;
+ if(navigator.share)navigator.share({title:"Lacak pengiriman DHL Express (demo)",
+  text:"Nomor resi "+fmtAwb(awb),url:url}).catch(function(){});
+ else copyText(url,"Link tracking disalin");
+}
+function downloadFile(name,html){
+ var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function barcodeHtml(seed){
+ var h=hashStr(seed),bars="";
+ for(var i=0;i<48;i++){h=(h*1103515245+12345)>>>0;
+  bars+='<span style="display:inline-block;width:'+(1+h%4)+'px;height:52px;background:#111;margin-right:'+(1+h%3)+'px"></span>'}
+ return '<div aria-hidden="true">'+bars+'</div>';
+}
+function downloadLabel(id){
+ var o=orderById(id);if(!o||!o.shipment)return;
+ var sh=o.shipment;
+ downloadFile("label-"+sh.carrier.replace(/\s+/g,"-").toLowerCase()+"-"+sh.awb+".html",
+  '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Label pengiriman '+
+  esc(sh.awb)+'</title></head><body style="font-family:Arial,sans-serif;max-width:520px;margin:24px auto;border:2px solid #111;padding:20px">'
+  +'<div style="background:#ffcc00;padding:10px 14px"><b style="color:#d40511;font-size:26px;font-style:italic">'+
+  esc(sh.carrier.toUpperCase())+'</b></div>'
+  +'<p style="font-size:13px">Label simulasi demo ChainlyGlobal. Bukan label resmi dan tidak terhubung ke sistem kurir.</p>'
+  +'<table style="width:100%;font-size:14px;line-height:1.6">'
+  +'<tr><td><b>Dari</b></td><td>'+esc(sh.originCity)+', '+esc(sh.originCountry)+'</td></tr>'
+  +'<tr><td><b>Kepada</b></td><td>'+esc(o.addr.name)+'<br>'+esc(o.addr.street)+'<br>'+
+  esc(o.addr.city)+' '+esc(o.addr.zip)+', Indonesia<br>'+esc(o.addr.phone||"")+'</td></tr>'
+  +'<tr><td><b>Pesanan</b></td><td>'+esc(o.id)+'</td></tr>'
+  +'<tr><td><b>Estimasi tiba</b></td><td>'+esc(o.eta)+'</td></tr></table>'
+  +'<div style="text-align:center;margin-top:16px">'+barcodeHtml(sh.awb)
+  +'<div style="font-size:22px;letter-spacing:3px;font-weight:700">'+esc(fmtAwb(sh.awb))+'</div>'
+  +'<div style="font-size:12px">Nomor resi / airwaybill (demo)</div></div></body></html>');
+ toast("Label pengiriman diunduh");
+}
+function downloadInvoice(id){
+ var o=orderById(id);if(!o)return;
+ function row(a,b){return '<tr><td style="padding:6px 0">'+a+'</td><td style="text-align:right">'+b+'</td></tr>'}
+ downloadFile("invoice-"+o.id+".html",
+  '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Invoice '+esc(o.id)+
+  '</title></head><body style="font-family:Arial,sans-serif;max-width:640px;margin:24px auto;color:#111">'
+  +'<h1 style="font-size:22px">Invoice ChainlyGlobal</h1>'
+  +'<p>Pesanan <b>'+esc(o.id)+'</b> • '+esc(fmtDT(o.createdAt))+'<br>Status: '+esc(o.status)+
+  '<br>Pembeli: '+esc(o.addr.name)+' ('+esc(o.buyer)+')<br>Kirim ke: '+esc(o.addr.street)+', '+
+  esc(o.addr.city)+' '+esc(o.addr.zip)+'</p>'
+  +'<table style="width:100%;border-collapse:collapse;font-size:14px">'
+  +o.items.map(function(i){return row(esc(i.name)+" x"+i.qty,
+    esc(fmt(o.ccy,i.priceForeign*i.qty))+"<br><small>"+rp(Math.round(i.priceForeign*i.qty*o.rate))+"</small>")}).join("")
+  +row("Ongkir impor ("+esc(o.shipment?o.shipment.carrier:"")+ ")",esc(fmt(o.ccy,usdTo(o.shipUsd,o.ccy))))
+  +row("Estimasi bea impor 8%",esc(fmt(o.ccy,usdTo(o.importUsd,o.ccy))))
+  +row("<b>Total</b>","<b>"+esc(fmt(o.ccy,o.foreign))+"</b><br><small>setara "+rp(o.idrTotal)+
+    ", kurs 1 "+o.ccy+" = "+rp(o.rate)+"</small>")
+  +'</table><p>Pembayaran: '+esc(o.methodLabel)+
+  (o.shipment?'<br>Resi '+esc(o.shipment.carrier)+': '+esc(fmtAwb(o.shipment.awb)):"")+
+  '</p><p style="font-size:12px;color:#555">Invoice demo fiktif ekosistem Chainly, bukan dokumen pajak.</p></body></html>');
+ toast("Invoice diunduh");
+}
+function buyAgain(id){
+ var o=orderById(id);if(!o)return;
+ o.items.forEach(function(i){if(prod(i.id))S.cart[i.id]=(S.cart[i.id]||0)+i.qty});
+ save();toast("Barang dimasukkan lagi ke keranjang");go("cart");
+}
+function advanceDemo(id){
+ var o=orderById(id);if(!o||!o.shipment)return;
+ if(o.cancelled){toast("Pesanan sudah dibatalkan");return}
+ if(o.shipment.stage>=6){toast("Sudah terkirim");return}
+ advanceTo(o,o.shipment.stage+1,true);render();
+}
+function enableNotif(){
+ if(!window.Notification){toast("Browser ini tidak mendukung notifikasi");return}
+ Notification.requestPermission().then(function(p){
+  toast(p==="granted"?"Notifikasi status diaktifkan":"Izin notifikasi tidak diberikan")});
+}
+function refundOrder(o){
+ var amt=o.idrTotal,note="";
+ if(o.method==="card-debit"){
+  var b=lsObj("chainlybank_state");
+  if(b&&b.account){b.account.balance=(b.account.balance||0)+amt;
+   b.txs=b.txs||[];b.txs.unshift({id:"RFD"+Date.now().toString(36),at:new Date().toISOString(),
+    title:"Refund pembatalan ChainlyGlobal "+o.id,type:"in",kind:"refund",amount:amt,
+    nominal:amt,fee:0,balance:b.account.balance,status:"success",
+    senderName:"ChainlyGlobal (demo)",recipientName:b.account.holder,channel:"ChainlyCard",
+    note:"Refund kartu debit ••••"+(o.cardLast4||"")});
+   lsSet("chainlybank_state",b);
+   var dir=lsObj("chainlybank_directory")||{};
+   if(dir[b.account.number]){dir[b.account.number].balance=b.account.balance;
+    lsSet("chainlybank_directory",dir)}}
+  note="Saldo ChainlyBank kembali "+rp(amt);
+ }else if(o.method==="card-credit"){
+  var cs=cardState();
+  if(cs&&Array.isArray(cs.cards)){
+   var c=cs.cards.filter(function(x){return x.id===o.cardId})[0]||
+    cs.cards.filter(function(x){return x.kind==="credit"&&
+     String(x.number||"").slice(-4)===o.cardLast4})[0];
+   if(c){var gid=c.groupId||("G"+c.id);
+    cs.cards.forEach(function(x){
+     if((x.groupId||("G"+x.id))===gid)x.used=Math.max(0,(x.used||0)-amt)});
+    cs.notifications=cs.notifications||[];
+    cs.notifications.unshift({id:"N"+Date.now(),at:new Date().toISOString(),read:false,
+     icon:"↩️",title:"Refund kartu kredit (demo)",
+     body:"ChainlyGlobal "+o.id+" dibatalkan, limit kembali "+rp(amt)+"."});
+    lsSet("chainlycard_state_v1",cs)}}
+  var f=finState();
+  if(f){f.history=f.history||[];f.history.unshift({id:"RFD"+Date.now().toString(36),
+   at:new Date().toISOString(),icon:"↩️",
+   title:"Refund kartu kredit ChainlyGlobal "+o.id,amount:-amt,type:"in"});
+   lsSet("chainlyfinance_state_v1",f)}
+  note="Limit kartu kredit kembali "+rp(amt);
+ }else if(o.method==="paylater"){
+  var f2=finState();
+  if(f2&&Array.isArray(f2.paylaterOrders)){
+   f2.paylaterOrders.forEach(function(x){
+    if(x.orderId===o.id){x.status="dibatalkan";
+     (x.schedule||[]).forEach(function(s){if(s.status!=="lunas")s.status="dibatalkan"})}});
+   f2.notifications=f2.notifications||[];
+   f2.notifications.unshift({id:"N"+Date.now(),at:new Date().toISOString(),read:false,
+    icon:"↩️",title:"Tagihan PayLater dibatalkan (demo)",
+    body:"ChainlyGlobal "+o.id+" dibatalkan, tagihan "+rp(amt)+" dihapus."});
+   lsSet("chainlyfinance_state_v1",f2)}
+  note="Tagihan PayLater "+rp(amt)+" dibatalkan";
+ }else if(o.method==="chainlypay"){
+  var w=lsObj("chainly_wallet")||{balance:0};
+  w.balance=(w.balance||0)+amt;w.updatedAt=new Date().toISOString();
+  lsSet("chainly_wallet",w);
+  note="Saldo ChainlyPay kembali "+rp(amt);
+ }else{
+  note="Refund ke kartu luar disimulasikan "+rp(amt)+" (demo)";
+ }
+ return note;
+}
+function cancelFlow(id){
+ var o=orderById(id);if(!o)return;
+ if(o.cancelled){toast("Pesanan sudah dibatalkan");return}
+ if(o.shipment&&o.shipment.stage>=3){
+  modal('<h2>Sudah dikirim, tidak bisa dibatalkan</h2>'
+   +'<p>Paket sudah diserahkan ke '+esc(o.shipment.carrier)+' dengan resi <b class="awb">'+
+   esc(fmtAwb(o.shipment.awb))+'</b>. Pembatalan hanya bisa sebelum dikirim.</p>'
+   +'<p class="note">Kalau barang sudah tiba dan ada masalah, ajukan retur dari detail pesanan.</p>'
+   +'<button class="btn-yellow" onclick="closeModal();openTrack(\''+o.shipment.awb+'\')">Lacak paket</button>'
+   +'<div style="height:8px"></div><button class="btn-white" style="width:100%" onclick="closeModal()">Tutup</button>');
+  return;
+ }
+ modal('<h2>Batalkan pesanan '+esc(o.id)+'?</h2>'
+  +'<p>Total <b>'+esc(fmt(o.ccy,o.foreign))+'</b> ('+rp(o.idrTotal)+') akan direfund otomatis: '
+  +(o.method==="card-debit"?"saldo ChainlyBank kembali":
+    o.method==="card-credit"?"limit kartu kredit kembali":
+    o.method==="paylater"?"tagihan PayLater dibatalkan":
+    o.method==="chainlypay"?"saldo ChainlyPay kembali":"refund simulasi ke kartu luar")+'.</p>'
+  +'<div class="field"><label for="cancelReason">Alasan pembatalan</label>'
+  +'<select id="cancelReason"><option>Berubah pikiran</option>'
+  +'<option>Salah pilih produk atau varian</option><option>Menemukan harga lebih murah</option>'
+  +'<option>Alamat pengiriman salah</option><option>Lainnya</option></select></div>'
+  +'<button class="btn-danger" style="width:100%" onclick="doCancel(\''+o.id+'\')">Ya, batalkan dan refund</button>'
+  +'<div style="height:8px"></div><button class="btn-white" style="width:100%" onclick="closeModal()">Tidak jadi</button>');
+}
+function doCancel(id){
+ var o=orderById(id);if(!o)return;
+ if(o.cancelled){closeModal();toast("Pesanan sudah dibatalkan");return}
+ if(o.shipment&&o.shipment.stage>=3){cancelFlow(id);return}
+ var reason=(document.getElementById("cancelReason")||{}).value||"Berubah pikiran";
+ o.cancelled=true;o.cancelReason=reason;o.cancelledAt=new Date().toISOString();
+ o.refundNote=refundOrder(o);
+ S.stockBack=S.stockBack||{};
+ o.items.forEach(function(i){S.stockBack[i.id]=(S.stockBack[i.id]||0)+i.qty});
+ syncOrderStatus(o);
+ notifyUser("Pesanan "+o.id+" dibatalkan",o.refundNote+". Alasan: "+reason);
+ save();closeModal();render();
+ toast("Pesanan dibatalkan. "+o.refundNote);
+}
+function returnFlow(id){
+ var o=orderById(id);if(!o)return;
+ if(o.returnReq){toast("Retur sudah diajukan: "+o.returnReq.status);return}
+ modal('<h2>Ajukan retur / refund</h2>'
+  +'<p class="note">Retur demo. Barang dikirim balik ke penjual, refund diproses setelah barang diterima (simulasi).</p>'
+  +'<div class="field"><label for="retReason">Alasan retur</label>'
+  +'<select id="retReason"><option>Barang rusak atau cacat</option>'
+  +'<option>Barang tidak sesuai deskripsi</option><option>Salah kirim varian</option>'
+  +'<option>Berubah pikiran</option></select></div>'
+  +'<button class="btn-yellow" onclick="doReturn(\''+o.id+'\')">Kirim pengajuan retur</button>'
+  +'<div style="height:8px"></div><button class="btn-white" style="width:100%" onclick="closeModal()">Tutup</button>');
+}
+function doReturn(id){
+ var o=orderById(id);if(!o)return;
+ o.returnReq={reason:(document.getElementById("retReason")||{}).value||"",
+  at:new Date().toISOString(),status:"Menunggu persetujuan penjual (demo)"};
+ notifyUser("Retur diajukan untuk "+o.id,o.returnReq.reason);
+ save();closeModal();render();toast("Pengajuan retur terkirim (demo)");
+}
+function contactSeller(id){
+ var o=orderById(id);if(!o)return;
+ var sellers=Array.from(new Set(o.items.map(function(i){
+  var p=prod(i.id);return p?p.seller:i.from}))).join(", ");
+ modal('<h2>Hubungi penjual</h2><p class="note">'+esc(sellers)+
+  '. Pesan demo, tersimpan di browser ini dan tidak terkirim ke penjual sungguhan.</p>'
+  +'<div class="field"><label for="sellerMsg">Pesan</label>'
+  +'<textarea id="sellerMsg" rows="4" placeholder="Tulis pertanyaan tentang pesanan '+esc(o.id)+'"></textarea></div>'
+  +'<button class="btn-yellow" onclick="sendSellerMsg(\''+o.id+'\')">Kirim pesan</button>'
+  +'<div style="height:8px"></div><button class="btn-white" style="width:100%" onclick="closeModal()">Tutup</button>');
+}
+function sendSellerMsg(id){
+ var o=orderById(id);if(!o)return;
+ var msg=((document.getElementById("sellerMsg")||{}).value||"").trim();
+ if(msg.length<3){toast("Tulis pesan dulu");return}
+ o.sellerMsgs=o.sellerMsgs||[];
+ o.sellerMsgs.push({at:new Date().toISOString(),msg:msg});
+ save();closeModal();render();toast("Pesan tersimpan (demo)");
+}
+/* ---------- akun: profil, alamat, metode pembayaran tersimpan ---------- */
+function ssoProfile(){
+ var id=identity(),prof=lsGet("chainlyid_profile",null)||{};
+ return {name:(id&&id.name)||"Tamu ChainlyGlobal",email:(id&&id.email)||"",
+  photo:prof.photoDataUrl||(id&&id.photo)||"",loggedIn:!!id};
+}
+function addrModal(id){
+ var a=(S.addresses||[]).filter(function(x){return x.id===id})[0]||
+  {id:"",name:"",street:"",city:"Bekasi",zip:"",phone:""};
+ function f(k,label,ph){
+  return '<div class="field"><label for="pa_'+k+'">'+label+'</label>'
+   +'<input id="pa_'+k+'" value="'+esc(a[k]||"")+'" placeholder="'+ph+'"></div>'}
+ modal('<h2>'+(id?"Ubah alamat":"Tambah alamat pengiriman")+'</h2>'
+  +f("name","Nama penerima","Nama lengkap")+f("street","Alamat lengkap","Jalan, nomor rumah, RT/RW, kelurahan, kecamatan")
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+  +f("city","Kota","Bekasi")+f("zip","Kode pos","17111")+'</div>'
+  +f("phone","Nomor HP","08xxxxxxxxxx")
+  +'<label style="display:flex;gap:8px;align-items:center;min-height:44px">'
+  +'<input type="checkbox" id="pa_def" '+(a.def?"checked":"")+'> Jadikan alamat utama</label>'
+  +'<button class="btn-yellow" onclick="saveAddress(\''+id+'\')">Simpan alamat</button>'
+  +'<div style="height:8px"></div><button class="btn-white" style="width:100%" onclick="closeModal()">Batal</button>');
+}
+function saveAddress(id){
+ function v(k){return ((document.getElementById("pa_"+k)||{}).value||"").trim()}
+ var a={id:id||"addr"+Date.now(),name:v("name"),street:v("street"),city:v("city"),
+  zip:v("zip"),phone:v("phone"),def:!!(document.getElementById("pa_def")||{}).checked};
+ if(a.name.length<3||a.street.length<8||a.city.length<3||!/^\d{5}$/.test(a.zip)){
+  toast("Lengkapi nama, alamat, kota, dan kode pos 5 digit");return}
+ S.addresses=S.addresses||[];
+ if(a.def)S.addresses.forEach(function(x){x.def=false});
+ var i=S.addresses.findIndex(function(x){return x.id===a.id});
+ if(i>=0)S.addresses[i]=a;else S.addresses.push(a);
+ if(a.def||S.addresses.length===1){a.def=true;
+  S.addr={name:a.name,street:a.street,city:a.city,zip:a.zip,phone:a.phone}}
+ save();closeModal();render();toast("Alamat tersimpan");
+}
+function setDefaultAddr(id){
+ S.addresses.forEach(function(x){x.def=x.id===id});
+ var a=S.addresses.filter(function(x){return x.id===id})[0];
+ if(a)S.addr={name:a.name,street:a.street,city:a.city,zip:a.zip,phone:a.phone};
+ save();render();toast("Alamat utama diganti");
+}
+function deleteAddr(id){
+ S.addresses=S.addresses.filter(function(x){return x.id!==id});
+ if(S.addresses.length&&!S.addresses.some(function(x){return x.def}))
+  setDefaultAddr(S.addresses[0].id);
+ save();render();toast("Alamat dihapus");
+}
+function payMethodModal(){
+ modal('<h2>Tambah metode pembayaran</h2>'
+  +'<p class="note">Kartu disimpan aman sebagai token demo: hanya 4 digit terakhir, jaringan, '
+  +'dan masa berlaku. Nomor penuh dan CVV tidak disimpan di browser. '
+  +'Demo saja, jangan masukkan kartu asli.</p>'
+  +'<div class="field"><label for="pm_number">Nomor kartu</label>'
+  +'<input id="pm_number" inputmode="numeric" maxlength="23" placeholder="5399 0000 0000 0000" autocomplete="off">'
+  +'<div class="err" id="pmErr_number"></div></div>'
+  +'<div class="field"><label for="pm_name">Nama di kartu</label>'
+  +'<input id="pm_name" maxlength="40" placeholder="cth. ZICO MARCHELLINO" autocomplete="off"></div>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+  +'<div class="field"><label for="pm_expiry">Masa berlaku (MM/YY)</label>'
+  +'<input id="pm_expiry" inputmode="numeric" maxlength="5" placeholder="12/28" autocomplete="off">'
+  +'<div class="err" id="pmErr_expiry"></div></div>'
+  +'<div class="field"><label for="pm_cvv">CVV</label>'
+  +'<input id="pm_cvv" type="password" inputmode="numeric" maxlength="4" placeholder="•••" autocomplete="off">'
+  +'<div class="err" id="pmErr_cvv"></div></div></div>'
+  +'<label style="display:flex;gap:8px;align-items:center;min-height:44px">'
+  +'<input type="checkbox" id="pm_def"> Jadikan metode utama</label>'
+  +'<button class="btn-yellow" onclick="savePayMethod()">Simpan metode pembayaran</button>'
+  +'<div style="height:8px"></div><button class="btn-white" style="width:100%" onclick="closeModal()">Batal</button>');
+}
+function savePayMethod(){
+ function v(k){return ((document.getElementById("pm_"+k)||{}).value||"").trim()}
+ var num=digits(v("number")),name=v("name"),expiry=v("expiry"),cvv=v("cvv");
+ var errs={};
+ if(num.length<13||num.length>19||!mcLuhn(num))errs.number="Nomor kartu tidak valid";
+ var m=expiry.match(/^(\d{2})\/(\d{2})$/);
+ if(!m||+m[1]<1||+m[1]>12||new Date(2000+ +m[2],+m[1],0)<new Date())
+  errs.expiry="Masa berlaku tidak valid atau sudah lewat";
+ if(!/^\d{3,4}$/.test(cvv))errs.cvv="CVV harus 3-4 digit";
+ if(name.length<3)errs.number=errs.number||"Isi nama di kartu";
+ ["number","expiry","cvv"].forEach(function(k){
+  var e=document.getElementById("pmErr_"+k);if(e)e.textContent=errs[k]||""});
+ if(Object.keys(errs).length){toast("Periksa lagi data kartu");return}
+ var matched=mcMatched(num);
+ var isDef=!!(document.getElementById("pm_def")||{}).checked;
+ S.payMethods=S.payMethods||[];
+ if(isDef)S.payMethods.forEach(function(x){x.def=false});
+ var method={id:"pm"+Date.now(),type:"card",token:"tok_demo_"+hashStr(num+Date.now()).toString(16),
+  last4:num.slice(-4),network:mcNetwork(num)||"Kartu",expiry:expiry,
+  name:name.toUpperCase(),def:isDef||!S.payMethods.length,
+  cardId:matched?matched.card.id:"",kind:matched?matched.card.kind:"external",
+  label:matched?cardLabel(matched.card):(mcNetwork(num)||"Kartu")+" ••••"+num.slice(-4)};
+ S.payMethods.push(method);
+ if(method.def)S.savedPayId=method.id;
+ save();closeModal();render();
+ toast("Metode pembayaran tersimpan, hanya ••••"+method.last4+" yang disimpan");
+}
+function setDefaultPay(id){
+ S.payMethods.forEach(function(x){x.def=x.id===id});
+ S.savedPayId=id;save();render();toast("Metode pembayaran utama diganti");
+}
+function deletePay(id){
+ S.payMethods=S.payMethods.filter(function(x){return x.id!==id});
+ if(S.savedPayId===id)S.savedPayId=S.payMethods.length?S.payMethods[0].id:"";
+ save();render();toast("Metode pembayaran dihapus");
+}
+function walletBalance(){
+ var w=lsObj("chainly_wallet");
+ return w&&typeof w.balance==="number"?w.balance:0;
+}
+function viewProfile(){
+ ensureShipments();
+ var pr=ssoProfile();
+ S.settings=S.settings||{lang:"id",notifOrder:true,notifPromo:false};
+ var myReviews=(S.reviews||[]).length;
+ var returns=(S.orders||[]).filter(function(o){return o.returnReq}).length;
+ function card(title,body){
+  return '<section class="panel" style="margin:0"><h2 style="font-size:17px">'+title+'</h2>'+body+'</section>'}
+ return '<section class="panel" style="margin-top:14px">'
+  +'<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'
+  +(pr.photo?'<img src="'+esc(pr.photo)+'" alt="Foto profil" width="56" height="56" style="border-radius:50%;object-fit:cover">'
+    :'<span class="avatar" style="width:56px;height:56px;font-size:24px" aria-hidden="true">'+
+     esc(String(pr.name).charAt(0))+'</span>')
+  +'<div><h2 style="margin:0">Halo, '+esc(pr.name)+'</h2>'
+  +'<p class="sub" style="margin:2px 0">'+(pr.loggedIn
+    ?esc(pr.email)+' • terhubung ChainlySSO'
+    :'Belum masuk. Profil diambil dari ChainlySSO setelah kamu masuk.')+'</p></div>'
+  +'<span style="margin-left:auto" class="statuschip '+(S.primeActive?"ok":"")+'">'
+  +(S.primeActive?"Chainly Prime aktif (demo)":"Chainly Prime belum aktif")+'</span></div>'
+  +'<div class="actrow">'
+  +(pr.loggedIn
+    ?'<a class="btn-white" style="text-decoration:none" href="/chainlyid/">Kelola profil ChainlySSO</a>'
+    :'<a class="btn-yellow" style="width:auto;text-decoration:none" href="/chainlyid/?authorize=chainlyglobal&redirect=%2Fchainlyglobal%2F&scope=openid%20profile%20email">Masuk dengan ChainlySSO</a>')
+  +'<button class="btn-white" onclick="S.primeActive=!S.primeActive;save();render()">'
+  +(S.primeActive?"Berhenti Prime (demo)":"Aktifkan Prime (demo)")+'</button></div></section>'
+  +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:14px 2px">'
+  +card("Pesanan, retur, dan ulasan",
+    '<p class="note">'+S.orders.length+' pesanan • '+returns+' retur • '+
+    S.watch.length+' watchlist • '+myReviews+' ulasan saya</p>'
+    +'<div class="actrow"><button class="btn-white" onclick="go(\'orders\')">Pesanan saya</button>'
+    +'<button class="btn-white" onclick="openTrack(\'\')">Lacak DHL Express</button>'
+    +'<button class="btn-white" onclick="go(\'watch\')">Watchlist</button></div>')
+  +card("Alamat pengiriman",
+    ((S.addresses||[]).length
+      ?S.addresses.map(function(a){
+        return '<div style="border-top:1px solid #e7e7e7;padding:10px 0"><b>'+esc(a.name)+'</b>'
+         +(a.def?' <span class="statuschip ok">Utama</span>':"")
+         +'<div class="note">'+esc(a.street)+', '+esc(a.city)+' '+esc(a.zip)+
+         (a.phone?' • '+esc(a.phone):"")+'</div>'
+         +'<div class="actrow" style="margin-top:6px">'
+         +'<button class="btn-white" onclick="addrModal(\''+a.id+'\')">Ubah</button>'
+         +(a.def?"":'<button class="btn-white" onclick="setDefaultAddr(\''+a.id+'\')">Jadikan utama</button>')
+         +'<button class="btn-danger" onclick="deleteAddr(\''+a.id+'\')">Hapus</button></div></div>'}).join("")
+      :'<p class="note">Belum ada alamat tersimpan.</p>')
+    +'<button class="btn-yellow" style="width:auto;margin-top:10px" onclick="addrModal(\'\')">Tambah alamat</button>')
+  +card("Metode pembayaran",
+    '<p class="note">Kartu tersimpan hanya sebagai token demo dan 4 digit terakhir. '
+    +'Nomor penuh dan CVV tidak disimpan. Saat checkout tetap diminta CVV atau PIN dan verifikasi Chainly Secure.</p>'
+    +((S.payMethods||[]).length
+      ?S.payMethods.map(function(m){
+        return '<div style="border-top:1px solid #e7e7e7;padding:10px 0"><b>'+esc(m.label)+'</b>'
+         +(m.def?' <span class="statuschip ok">Utama</span>':"")
+         +'<div class="note">'+esc(m.network)+' ••••'+esc(m.last4)+' • berlaku '+esc(m.expiry)+
+         ' • '+esc(m.name)+'</div>'
+         +'<div class="actrow" style="margin-top:6px">'
+         +(m.def?"":'<button class="btn-white" onclick="setDefaultPay(\''+m.id+'\')">Jadikan utama</button>')
+         +'<button class="btn-danger" onclick="deletePay(\''+m.id+'\')">Hapus</button></div></div>'}).join("")
+      :'<p class="note">Belum ada metode pembayaran tersimpan.</p>')
+    +'<div class="actrow"><button class="btn-yellow" onclick="payMethodModal()">Tambah metode pembayaran</button>'
+    +'<a class="btn-white" style="text-decoration:none" href="/chainlycard/">ChainlyCard saya</a></div>'
+    +'<p class="note" style="margin-top:10px">ChainlyPay: saldo '+rp(walletBalance())+
+    ' • Chainly PayLater: '+(finApproved()?"sisa limit "+rp(finRemaining()):"belum ada limit")+'</p>')
+  +card("Mata uang dan bahasa",
+    '<div class="field"><label for="setCcy">Mata uang default</label>'
+    +'<select id="setCcy" onchange="setCcy(this.value)">'
+    +CCY.map(function(c){return '<option value="'+c.code+'"'+(S.ccy===c.code?" selected":"")+'>'+
+      c.code+' - '+esc(c.name)+'</option>'}).join("")+'</select></div>'
+    +'<div class="field"><label for="setLang">Bahasa</label>'
+    +'<select id="setLang" onchange="S.settings.lang=this.value;save();toast(\'Preferensi bahasa tersimpan\')">'
+    +'<option value="id"'+(S.settings.lang==="id"?" selected":"")+'>Bahasa Indonesia</option>'
+    +'<option value="en"'+(S.settings.lang==="en"?" selected":"")+'>English</option></select>'
+    +'<p class="note">Preferensi tersimpan. Antarmuka demo ini saat ini berbahasa Indonesia.</p></div>')
+  +card("Notifikasi",
+    '<label style="display:flex;gap:8px;align-items:center;min-height:44px">'
+    +'<input type="checkbox" '+(S.settings.notifOrder?"checked":"")+
+    ' onchange="S.settings.notifOrder=this.checked;save()"> Status pesanan dan pengiriman DHL</label>'
+    +'<label style="display:flex;gap:8px;align-items:center;min-height:44px">'
+    +'<input type="checkbox" '+(S.settings.notifPromo?"checked":"")+
+    ' onchange="S.settings.notifPromo=this.checked;save()"> Promo dan penawaran</label>'
+    +'<button class="btn-white" onclick="enableNotif()">Aktifkan notifikasi browser</button>'
+    +((S.notifs||[]).length
+      ?'<h3 style="margin:14px 0 4px">Notifikasi terakhir</h3>'
+       +S.notifs.slice(0,5).map(function(n){
+         return '<p class="note"><b>'+esc(n.title)+'</b><br>'+esc(n.body)+'</p>'}).join("")
+      :""))
+  +card("Keamanan",
+    '<p class="note">Verifikasi pembayaran, riwayat transaksi, dispute, dan refund ada di Chainly Secure. '
+    +'Authenticator dan kartu dikelola di ChainlyCard.</p>'
+    +'<div class="actrow"><a class="btn-white" style="text-decoration:none" href="/chainlysecure/?view=history">Chainly Secure</a>'
+    +'<a class="btn-white" style="text-decoration:none" href="/chainlycard/">ChainlyCard</a>'
+    +'<a class="btn-white" style="text-decoration:none" href="/chainlyid/">ChainlySSO</a></div>')
+  +'</div>';
+}
 function viewOrders(){
+ ensureShipments();
  if(!S.orders.length)return '<div class="empty"><h2>Belum ada pesanan</h2>'
   +'<p>Pesanan ChainlyGlobal kamu akan muncul di sini lengkap dengan mata uang dan setara rupiahnya.</p>'
-  +'<button class="btn-yellow" style="width:auto" onclick="go(\'home\')">Mulai belanja</button></div>';
+  +'<button class="btn-yellow" style="width:auto" onclick="go(\'home\')">Mulai belanja</button>'
+  +'<div style="height:8px"></div><button class="btn-white" onclick="openTrack(\'\')">Lacak paket DHL Express</button></div>';
  return '<section class="panel" style="margin-top:14px"><h2>Pesanan Kamu</h2>'
- +'<p class="sub">'+S.orders.length+' pesanan (demo, tersimpan di browser ini).</p>'
+ +'<p class="sub">'+S.orders.length+' pesanan (demo, tersimpan di browser ini). Ketuk pesanan untuk detail orderan.</p>'
  +S.orders.map(function(o){
+   var sh=o.shipment;
    return '<div style="border:1px solid #d5d9d9;border-radius:8px;margin-bottom:14px;overflow:hidden">'
    +'<div style="background:#f0f2f2;padding:10px 14px;display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px">'
    +'<span>PESANAN<br><b>'+esc(o.id)+'</b></span>'
+   +'<span>TANGGAL<br><b>'+esc(fmtDT(o.createdAt))+'</b></span>'
    +'<span>TOTAL<br><b>'+esc(fmt(o.ccy,o.foreign))+'</b> ('+rp(o.idrTotal)+')</span>'
-   +'<span>STATUS<br><b>'+esc(o.status)+'</b></span>'
+   +'<span>STATUS<br>'+statusChip(o)+'</span>'
    +'<span>ESTIMASI TIBA<br><b>'+esc(o.eta)+'</b></span></div>'
    +'<div style="padding:12px 14px">'
+   +stepperHtml(o)
    +o.items.map(function(i){return '<div style="display:flex;gap:12px;padding:6px 0"><span style="font-size:30px">'+i.icon+'</span>'
      +'<span><b>'+esc(i.name)+'</b><br><span class="note">x'+i.qty+' dari '+esc(i.from)+' • '+esc(fmt(o.ccy,i.priceForeign))+'</span></span></div>'}).join("")
-   +'<p class="note">Pembayaran: '+esc(o.methodLabel)+' • kurs 1 '+o.ccy+' = '+rp(o.rate)+'</p>'
-   +'</div></div>'}).join("")
+   +(sh?'<p class="note">'+(sh.carrier==="DHL Express"
+     ?'<span class="dhlbrand"><span class="tag">DHL</span> Express</span>'
+     :esc(sh.carrier))+' • resi <b class="awb">'+esc(fmtAwb(sh.awb))+'</b></p>':"")
+   +'<div class="actrow">'
+   +'<button class="btn-yellow" onclick="openOrder(\''+o.id+'\')">Detail orderan</button>'
+   +(sh?'<button class="btn-white" onclick="openTrack(\''+sh.awb+'\')">Lacak paket</button>':"")
+   +'<button class="btn-white" onclick="buyAgain(\''+o.id+'\')">Beli lagi</button>'
+   +(!o.cancelled&&sh&&sh.stage<3
+     ?'<button class="btn-danger" onclick="cancelFlow(\''+o.id+'\')">Batalkan pesanan</button>':"")
+   +'</div></div></div>'}).join("")
  +'</section>';
+}
+function trackingCard(o){
+ var sh=o.shipment;
+ return '<section class="panel" style="margin:0 0 14px">'
+  +'<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">'
+  +(sh.carrier==="DHL Express"
+    ?'<span class="dhlbrand" style="font-size:19px"><span class="tag">DHL</span> Express</span>'
+    :'<b>'+esc(sh.carrier)+'</b>')
+  +statusChip(o)+'</div>'
+  +'<p style="margin:10px 0 2px">Nomor resi / airwaybill<br><b class="awb" style="font-size:20px">'
+  +esc(fmtAwb(sh.awb))+'</b></p>'
+  +'<p class="note">Tracking simulasi demo ChainlyGlobal. Nomor ini tidak terhubung ke sistem DHL sungguhan.</p>'
+  +'<div class="route"><b>'+esc(sh.originCity)+', '+esc(sh.originCountry)+'</b>'
+  +'<span class="arr">✈</span><b>Jakarta, Indonesia</b>'
+  +'<span class="arr">🚚</span><b>'+esc((o.addr&&o.addr.city)||"Bekasi")+', Indonesia</b></div>'
+  +stepperHtml(o)
+  +'<table class="kv">'
+  +'<tr><td>Estimasi tiba</td><td><b>'+esc(o.eta)+'</b></td></tr>'
+  +'<tr><td>Bea cukai</td><td>'+esc(sh.customs.status)+'. Estimasi bea '+
+   esc(fmt(o.ccy,usdTo(o.importUsd||0,o.ccy)))+' sudah dibayar saat checkout.</td></tr>'
+  +(sh.pod?'<tr><td>Bukti terima</td><td>'+esc(sh.pod.name)+', '+esc(fmtDT(sh.pod.at))+
+   '<br><span class="note">'+esc(sh.pod.signature)+'</span></td></tr>':"")
+  +'</table>'
+  +'<h3 style="margin:16px 0 4px">Riwayat perjalanan paket</h3>'
+  +timelineHtml(o)
+  +'<div class="actrow">'
+  +'<button class="btn-white" onclick="copyText(\''+sh.awb+'\',\'Nomor resi disalin\')">Salin resi</button>'
+  +'<button class="btn-white" onclick="shareTrack(\''+sh.awb+'\')">Bagikan tracking</button>'
+  +'<button class="btn-white" onclick="downloadLabel(\''+o.id+'\')">Unduh label pengiriman</button>'
+  +'<button class="btn-white" onclick="enableNotif()">Aktifkan notifikasi</button>'
+  +(!o.cancelled&&sh.stage<6
+    ?'<button class="btn-yellow" onclick="advanceDemo(\''+o.id+'\')">Simulasi: majukan status</button>':"")
+  +'</div>'
+  +((S.notifs||[]).length
+    ?'<h3 style="margin:18px 0 4px">Notifikasi status</h3>'
+     +S.notifs.slice(0,5).map(function(n){
+       return '<p class="note" style="margin:6px 0"><b>'+esc(n.title)+'</b><br>'+
+        esc(n.body)+' <span>'+esc(fmtDT(n.at))+'</span></p>'}).join("")
+    :"")
+  +'</section>';
+}
+function viewTrack(){
+ ensureShipments();
+ var o=TRACK_AWB?orderByAwb(TRACK_AWB):null;
+ var head='<section class="panel" style="margin-top:14px">'
+  +'<span class="dhlbrand" style="font-size:21px"><span class="tag">DHL</span> Express</span>'
+  +'<h2 style="margin:8px 0 4px">Lacak pengiriman</h2>'
+  +'<p class="sub">Masukkan nomor resi 10 digit dari pesanan ChainlyGlobal kamu. '
+  +'Tracking ini simulasi demo, bukan data DHL sungguhan.</p>'
+  +'<form onsubmit="event.preventDefault();var v=document.getElementById(\'awbIn\').value;'
+  +'TRACK_AWB=v.replace(/\\D/g,\'\');TRACK_ERR=orderByAwb(TRACK_AWB)?\'\':\'Nomor resi tidak ditemukan. Periksa lagi 10 digit resi dari detail pesanan kamu.\';'
+  +'setUrl(TRACK_AWB?\'?track=\'+TRACK_AWB:\'\');render()">'
+  +'<div class="field"><label for="awbIn">Nomor resi / airwaybill</label>'
+  +'<input id="awbIn" inputmode="numeric" autocomplete="off" placeholder="cth. 1234 567 890" value="'
+  +esc(TRACK_AWB?fmtAwb(TRACK_AWB):"")+'"></div>'
+  +(TRACK_ERR?'<p class="err" role="alert">'+esc(TRACK_ERR)+'</p>':"")
+  +'<button class="btn-yellow" style="width:auto" type="submit">Lacak paket</button></form>'
+  +'</section>';
+ if(!TRACK_AWB)return head;
+ if(!o)return head+'<div class="empty"><h2>Resi tidak ditemukan</h2>'
+  +'<p>Nomor resi <b class="awb">'+esc(fmtAwb(TRACK_AWB))+'</b> tidak ada di pesanan browser ini. '
+  +'Coba buka daftar pesanan, lalu ketuk Lacak paket dari pesananmu.</p>'
+  +'<button class="btn-yellow" style="width:auto" onclick="go(\'orders\')">Lihat pesanan saya</button></div>';
+ return head+trackingCard(o)
+  +'<div class="actrow"><button class="btn-yellow" onclick="openOrder(\''+o.id+'\')">Detail orderan</button>'
+  +'<button class="btn-white" onclick="go(\'orders\')">Semua pesanan</button></div>';
+}
+function viewOrderDetail(){
+ ensureShipments();
+ var o=orderById(DETAIL_ORDER)||S.orders[0];
+ if(!o)return viewOrders();
+ var sh=o.shipment;
+ function line(a,b){return '<tr><td>'+a+'</td><td style="text-align:right">'+b+'</td></tr>'}
+ return '<p style="margin:14px 2px 0"><a href="#" onclick="go(\'orders\');return false">Pesanan kamu</a>'
+  +' &rsaquo; Detail orderan</p>'
+  +'<section class="panel" style="margin-top:10px">'
+  +'<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">'
+  +'<div><h2 style="margin:0">Detail orderan '+esc(o.id)+'</h2>'
+  +'<p class="sub" style="margin:4px 0">Dipesan '+esc(fmtDT(o.createdAt))+' • estimasi tiba <b>'+esc(o.eta)+'</b></p></div>'
+  +statusChip(o)+'</div>'
+  +stepperHtml(o)
+  +'<h3 style="margin:16px 0 6px">Barang yang dipesan</h3>'
+  +o.items.map(function(i){
+    var p=prod(i.id);
+    return '<div class="rowitem" style="grid-template-columns:84px 1fr auto">'
+     +'<div class="tile" style="height:84px;font-size:40px;background:'+(p?p.bg:"#f0f2f2")+'">'+i.icon+'</div>'
+     +'<div><b>'+esc(i.name)+'</b>'
+     +(i.variant?'<div class="note">Varian: '+esc(i.variant)+'</div>':"")
+     +'<div class="note">Jumlah '+i.qty+' • dikirim dari '+esc(i.from)+
+     (p?' • dijual oleh '+esc(p.seller):"")+'</div>'
+     +(p?'<a href="#" onclick="openDetail(\''+p.id+'\');return false">Lihat produk</a>':"")
+     +'</div><div style="text-align:right"><b>'+esc(fmt(o.ccy,i.priceForeign*i.qty))+'</b>'
+     +'<div class="note">'+rp(Math.round(i.priceForeign*i.qty*o.rate))+'</div>'
+     +'<div class="note">'+esc(fmt(o.ccy,i.priceForeign))+' / barang</div></div></div>'}).join("")
+  +'<div class="cols" style="margin:14px 0 0">'
+  +'<div><h3 style="margin:0 0 6px">Alamat pengiriman</h3>'
+  +'<p style="margin:0">'+esc(o.addr.name)+'<br>'+esc(o.addr.street)+'<br>'
+  +esc(o.addr.city)+' '+esc(o.addr.zip)+', Indonesia'
+  +(o.addr.phone?'<br>'+esc(o.addr.phone):"")+'</p>'
+  +'<h3 style="margin:16px 0 6px">Metode pembayaran</h3>'
+  +'<p style="margin:0">'+esc(o.methodLabel)
+  +(o.cardLast4?'<br><span class="note">Kartu ••••'+esc(o.cardLast4)+
+    (o.cardNetwork?" • "+esc(o.cardNetwork):"")+'</span>':"")
+  +(o.payRef?'<br><span class="note">Referensi '+esc(o.payRef)+'</span>':"")+'</p></div>'
+  +'<aside><h3 style="margin:0 0 6px">Rincian pembayaran</h3><table class="kv">'
+  +line("Barang",esc(fmt(o.ccy,usdTo(o.subUsd,o.ccy))))
+  +line("Ongkir impor ("+esc(sh?sh.carrier:"")+")",esc(fmt(o.ccy,usdTo(o.shipUsd,o.ccy))))
+  +line("Estimasi bea impor 8%",esc(fmt(o.ccy,usdTo(o.importUsd,o.ccy))))
+  +line("<b>Total</b>","<b>"+esc(fmt(o.ccy,o.foreign))+"</b>")
+  +line("Setara rupiah","<b>"+rp(o.idrTotal)+"</b>")
+  +line("Kurs bank","1 "+o.ccy+" = "+rp(o.rate))
+  +'</table>'
+  +(o.cancelled?'<p class="note">Refund: '+esc(o.refundNote||"-")+'</p>':"")
+  +(o.returnReq?'<p class="note">Retur: '+esc(o.returnReq.reason)+' • '+esc(o.returnReq.status)+'</p>':"")
+  +'</aside></div>'
+  +'<div class="actrow">'
+  +'<button class="btn-yellow" onclick="buyAgain(\''+o.id+'\')">Beli lagi</button>'
+  +'<button class="btn-white" onclick="downloadInvoice(\''+o.id+'\')">Unduh invoice</button>'
+  +(sh?'<button class="btn-white" onclick="openTrack(\''+sh.awb+'\')">Lacak '+
+    esc(sh.carrier)+'</button>':"")
+  +'<button class="btn-white" onclick="contactSeller(\''+o.id+'\')">Hubungi penjual</button>'
+  +(!o.cancelled&&sh&&sh.stage<3
+    ?'<button class="btn-danger" onclick="cancelFlow(\''+o.id+'\')">Batalkan pesanan</button>':"")
+  +(!o.cancelled&&sh&&sh.stage>=6&&!o.returnReq
+    ?'<button class="btn-white" onclick="returnFlow(\''+o.id+'\')">Retur / refund</button>':"")
+  +(!o.cancelled&&sh&&sh.stage>=3&&sh.stage<6
+    ?'<button class="btn-white" onclick="cancelFlow(\''+o.id+'\')">Batalkan pesanan</button>':"")
+  +'</div>'
+  +((o.sellerMsgs||[]).length
+    ?'<h3 style="margin:18px 0 4px">Pesan ke penjual</h3>'
+     +o.sellerMsgs.map(function(m){return '<p class="note"><b>'+esc(fmtDT(m.at))+'</b> '+
+       esc(m.msg)+'</p>'}).join("")
+    :"")
+  +'</section>'
+  +(sh?trackingCard(o):"");
 }
 /* ---------- pembayaran: kartu manual + Chainly Secure ---------- */
 function lsObj(k){return lsGet(k,null)}
@@ -540,9 +1511,9 @@ function finApproved(){var f=finState();if(!f)return false;
 function finLimit(){var f=finState();return finApproved()&&f&&typeof f.paylaterLimit==="number"?f.paylaterLimit:0}
 function finUsed(){var f=finState();if(!f||!Array.isArray(f.paylaterOrders))return 0;
  return f.paylaterOrders.reduce(function(a,o){
-  if(!o||o.status==="lunas")return a;
+  if(!o||o.status==="lunas"||o.status==="dibatalkan")return a;
   if(Array.isArray(o.schedule)&&o.schedule.length)
-   return a+o.schedule.reduce(function(b,x){return b+((x.status==="lunas"||x.status==="paid")?0:(+x.amount||0))},0);
+   return a+o.schedule.reduce(function(b,x){return b+((x.status==="lunas"||x.status==="paid"||x.status==="dibatalkan")?0:(+x.amount||0))},0);
   return a+(+o.total||0)},0)}
 function finRemaining(){return Math.max(0,finLimit()-finUsed())}
 function cardAvail(c){
@@ -683,7 +1654,10 @@ function checkoutCard(){
   redirectToSecure({external:true,kind:"external",total:t.idrTotal,network:v.network,
    last4:v.last4,expiry:MANUAL.expiry});
   return}
- var card=v.matched.card;
+ payWithCard(v.matched.card);
+}
+function payWithCard(card){
+ var t=totals();
  if(secureGate(card,t.idrTotal))return;
  if(card.kind==="credit"){
   var sec=secureState();
@@ -707,6 +1681,42 @@ function checkoutCard(){
   +'<button class="btn-yellow" onclick="confirmDebitPin(\''+card.id+'\')">Bayar '+esc(fmt(S.ccy,t.foreign))+'</button>'
   +'<div style="height:8px"></div><button class="btn-white" style="width:100%" onclick="closeModal()">Batal</button>');
  var inp=document.getElementById("cardPin");if(inp)inp.focus();
+}
+function checkoutSaved(){
+ var t=totals();
+ if(!t.items.length)return;
+ if(!addrValid()){toast("Lengkapi alamat pengiriman dulu");render();return}
+ var m=(S.payMethods||[]).filter(function(x){return x.id===S.savedPayId})[0]||
+  (S.payMethods||[])[0];
+ if(!m){toast("Tambah metode pembayaran dulu di Akun");go("profile");return}
+ var cvv=((document.getElementById("savedCvv")||{}).value||"").trim();
+ if(!/^\d{3,4}$/.test(cvv)){toast("Masukkan CVV 3-4 digit untuk kartu tersimpan");return}
+ if(!m.cardId){
+  redirectToSecure({external:true,kind:"external",total:t.idrTotal,network:m.network,
+   last4:m.last4,expiry:m.expiry});
+  return}
+ var card=allCards().filter(function(c){return c.id===m.cardId})[0];
+ if(!card){toast("Kartu tersimpan tidak ditemukan di ChainlyCard");return}
+ if(card.cvv&&cvv!==String(card.cvv)){toast("CVV tidak cocok");return}
+ var u=cardUsable(card,t.idrTotal);
+ if(!u.ok){toast(u.reason);return}
+ payWithCard(card);
+}
+function checkoutChainlyPay(){
+ var t=totals();
+ if(!t.items.length)return;
+ if(!addrValid()){toast("Lengkapi alamat pengiriman dulu");render();return}
+ var w=lsObj("chainly_wallet")||{balance:0};
+ if((w.balance||0)<t.idrTotal){
+  toast("Saldo ChainlyPay kurang, saldo "+rp(w.balance||0));return}
+ w.balance-=t.idrTotal;w.updatedAt=new Date().toISOString();
+ lsSet("chainly_wallet",w);
+ var order=makeOrder("chainlypay",
+  "ChainlyPay • "+fmt(S.ccy,t.foreign),
+  {payRef:"CPAY"+Date.now().toString().slice(-10)});
+ notifyUser("Dibayar dengan ChainlyPay",
+  "Pesanan "+order.id+" sebesar "+rp(t.idrTotal)+". Sisa saldo "+rp(w.balance)+".");
+ save();
 }
 function pinHash(secret){
  var h=5381,s="pin:"+secret;
@@ -733,14 +1743,20 @@ function makeOrder(method,methodLabel,extra){
  S.seq++;
  var oid="CG"+Date.now().toString().slice(-8)+S.seq;
  var order={id:oid,items:t.items.map(function(x){return{id:x.p.id,name:x.p.name,icon:x.p.icon,
-   qty:x.qty,from:x.p.from,priceForeign:Math.round(usdTo(x.p.usd,S.ccy)*100)/100}}),
+   qty:x.qty,from:x.p.from,variant:(S.cartVariant||{})[x.p.id]||"",
+   priceForeign:Math.round(usdTo(x.p.usd,S.ccy)*100)/100}}),
   ccy:S.ccy,foreign:Math.round(t.foreign*100)/100,idrTotal:t.idrTotal,totalUsd:t.totalUsd,
+  variantNote:"",
   subUsd:t.subUsd,shipUsd:t.shipUsd,importUsd:t.importUsd,shipSpeed:S.shipSpeed,
   rate:Math.round(bankRate(S.ccy)*100)/100,method:method,methodLabel:methodLabel,
   status:"Diproses",createdAt:now.toISOString(),
-  eta:etaDate(S.shipSpeed==="priority"?3:S.shipSpeed==="express"?6:14),
+  eta:etaDate(shipDays(S.shipSpeed)),
   addr:Object.assign({},S.addr),buyer:(identity()||{}).email||"tamu"};
  Object.assign(order,extra||{});
+ newShipment(order);syncOrderStatus(order);
+ notifyUser("Pesanan "+oid+" dibuat",
+  "Resi "+order.shipment.carrier+" "+fmtAwb(order.shipment.awb)+
+  ". Estimasi tiba "+order.eta+".");
  S.orders.unshift(order);S.cart={};
  MANUAL={number:"",name:"",expiry:"",cvv:""};
  save();
@@ -922,6 +1938,14 @@ function viewCheckout(){
  return '<div class="steps"><span>1 Keranjang</span><span class="on">2 Alamat &amp; pembayaran</span><span>3 Selesai</span></div>'
  +'<div class="cols"><div>'
  +'<section class="panel" style="margin:0 0 14px"><h2 style="font-size:18px">Alamat pengiriman</h2>'
+ +((S.addresses||[]).length
+   ?'<div class="field"><label for="addrSel">Alamat tersimpan</label>'
+    +'<select id="addrSel" onchange="setDefaultAddr(this.value)">'
+    +S.addresses.map(function(a){
+      return '<option value="'+a.id+'"'+(a.def?" selected":"")+'>'+
+       esc(a.name)+', '+esc(a.city)+' '+esc(a.zip)+'</option>'}).join("")
+    +'</select></div>'
+   :'<p class="note">Simpan alamat untuk checkout berikutnya di <a href="#" onclick="go(\'profile\');return false">Akun dan pengaturan</a>.</p>')
  +addrField("name","Nama penerima","Nama lengkap")
  +addrField("street","Alamat lengkap","Jalan, nomor rumah, RT/RW, kelurahan, kecamatan")
  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
@@ -933,14 +1957,18 @@ function viewCheckout(){
    var free=k==="standard"&&t.allPrime;
    return '<label style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e7e7e7;min-height:44px">'
    +'<input type="radio" name="ship" '+(S.shipSpeed===k?"checked":"")+' onchange="S.shipSpeed=\''+k+'\';save();render()">'
-   +'<span><b>'+esc(fmt(S.ccy,usdTo(free?0:SHIP[k].usd,S.ccy)))+'</b> '+SHIP[k].label
+   +'<span><b>'+esc(fmt(S.ccy,usdTo(free?0:SHIP[k].usd,S.ccy)))+'</b> '
+   +(k==="dhl"?'<span class="dhlbrand"><span class="tag">DHL</span> Express</span> (2-4 hari), tercepat, ada nomor resi dan tracking'
+     :SHIP[k].label)
    +(free?' <span class="prime">prime gratis</span>':"")
-   +'<br><span class="note">Estimasi tiba '+etaDate(k==="priority"?3:k==="express"?6:14)+'</span></span></label>'}).join("")
+   +'<br><span class="note">Estimasi tiba '+etaDate(shipDays(k))+
+   (k==="dhl"?' • setara '+rp(Math.round(usdTo(SHIP[k].usd,S.ccy)*bankRate(S.ccy))):"")
+   +'</span></span></label>'}).join("")
  +'</section>'
  +'<section class="panel" style="margin:0"><h2 style="font-size:18px">Metode pembayaran</h2>'
  +'<div class="payopt'+(S.payMethod==="card"?" on":"")+'">'
  +'<button class="head" onclick="S.payMethod=\'card\';save();render()">Kartu debit / kredit (input manual)</button>'
- +'<p class="note">Ketik data kartu saat checkout. Kartu tidak disimpan di ChainlyGlobal. '
+ +'<p class="note">Ketik data kartu saat checkout, atau simpan sebagai token masked di Akun. '
  +'Total '+esc(fmt(S.ccy,t.foreign))+' dibayar setara '+rp(t.idrTotal)+'.</p>'
  +(S.payMethod==="card"
    ?'<div style="position:relative">'+fld("number","Nomor kartu","5399 0000 0000 0000",'inputmode="numeric" maxlength="23"',digits(MANUAL.number).replace(/(.{4})/g,"$1 ").trim())
@@ -954,6 +1982,27 @@ function viewCheckout(){
      +'<p class="note">Demo saja, jangan masukkan kartu asli. Setelah ini kamu dialihkan ke Chainly Secure '
      +'untuk OTP, push approval, atau biometrik. Salah OTP 3x kartu terblokir.</p>'
    :"")
+ +'</div>'
+ +'<div class="payopt'+(S.payMethod==="saved"?" on":"")+'">'
+ +'<button class="head" onclick="S.payMethod=\'saved\';save();render()">Metode pembayaran tersimpan</button>'
+ +((S.payMethods||[]).length
+   ?'<p class="note">Hanya token masked yang tersimpan. Tetap masukkan CVV, lalu PIN dan verifikasi Chainly Secure bila diminta.</p>'
+    +S.payMethods.map(function(m){
+      var sel=(S.savedPayId||(S.payMethods[0]||{}).id)===m.id;
+      return '<label style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #e7e7e7;min-height:44px">'
+       +'<input type="radio" name="savedpay" '+(sel?"checked":"")+
+       ' onchange="S.savedPayId=\''+m.id+'\';S.payMethod=\'saved\';save();render()">'
+       +'<span><b>'+esc(m.label)+'</b>'+(m.def?' <span class="statuschip ok">Utama</span>':"")
+       +'<br><span class="note">'+esc(m.network)+' ••••'+esc(m.last4)+' • berlaku '+esc(m.expiry)+'</span></span></label>'}).join("")
+    +(S.payMethod==="saved"
+      ?'<div class="field" style="margin-top:10px"><label for="savedCvv">CVV kartu tersimpan</label>'
+       +'<input id="savedCvv" type="password" inputmode="numeric" maxlength="4" placeholder="•••" autocomplete="off"></div>'
+      :"")
+   :'<p class="note">Belum ada metode tersimpan. <a href="#" onclick="go(\'profile\');return false">Tambah di Akun dan pengaturan</a>.</p>')
+ +'</div>'
+ +'<div class="payopt'+(S.payMethod==="chainlypay"?" on":"")+'">'
+ +'<button class="head" onclick="S.payMethod=\'chainlypay\';save();render()">ChainlyPay</button>'
+ +'<p class="note">Saldo ChainlyPay '+rp(walletBalance())+'. Total setara rupiah '+rp(t.idrTotal)+' dipotong dari saldo.</p>'
  +'</div>'
  +'<div class="payopt'+(S.payMethod==="paylater"?" on":"")+'">'
  +'<button class="head" onclick="S.payMethod=\'paylater\';save();render()">Chainly PayLater</button>'
@@ -973,7 +2022,9 @@ function viewCheckout(){
  +'<div class="warn">Semua transaksi demo fiktif. Saldo, limit, dan kurs bank di halaman ini hanya simulasi di browser kamu.</div>'
  +'</section></div>'
  +summaryBox('<button class="btn-yellow" onclick="'
-   +(S.payMethod==="paylater"?"checkoutPaylater()":"checkoutCard()")
+   +(S.payMethod==="paylater"?"checkoutPaylater()":
+     S.payMethod==="saved"?"checkoutSaved()":
+     S.payMethod==="chainlypay"?"checkoutChainlyPay()":"checkoutCard()")
    +'">Konfirmasi dan Bayar '+esc(fmt(S.ccy,t.foreign))+'</button>'
    +'<p class="note" style="text-align:center;margin-top:8px">Setara '+rp(t.idrTotal)+' • kurs bank 1 '+S.ccy+' = '+rp(bankRate(S.ccy))+'</p>')
  +'</div>';
@@ -992,13 +2043,20 @@ function viewSuccess(){
  +'<tr><td>Pembayaran</td><td>'+esc(o.methodLabel)+'</td></tr>'
  +'<tr><td>Total mata uang asing</td><td><b>'+esc(fmt(o.ccy,o.foreign))+'</b></td></tr>'
  +'<tr><td>Setara rupiah dibayar</td><td><b>'+rp(o.idrTotal)+'</b> (kurs 1 '+o.ccy+' = '+rp(o.rate)+')</td></tr>'
+ +(o.shipment?'<tr><td>Pengiriman</td><td>'+esc(o.shipment.carrier)+
+   ' • resi <b class="awb">'+esc(fmtAwb(o.shipment.awb))+'</b></td></tr>':"")
  +'</table>'
+ +(o.shipment?stepperHtml(o):"")
  +o.items.map(function(i){
    return '<div style="display:flex;gap:12px;padding:10px 0;border-top:1px solid #e7e7e7">'
    +'<span style="font-size:34px">'+i.icon+'</span><span><b>'+esc(i.name)+'</b>'
    +'<br><span class="note">x'+i.qty+' dikirim dari '+esc(i.from)+' • '+esc(fmt(o.ccy,i.priceForeign))+'</span></span></div>'}).join("")
- +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'
- +'<button class="btn-yellow" style="width:auto" onclick="go(\'orders\')">Lihat pesanan</button>'
+ +'<div class="actrow">'
+ +'<button class="btn-yellow" onclick="openOrder(\''+o.id+'\')">Detail orderan</button>'
+ +(o.shipment?'<button class="btn-white" onclick="openTrack(\''+o.shipment.awb+'\')">Lacak '+
+   esc(o.shipment.carrier)+'</button>'
+   +'<button class="btn-white" onclick="downloadLabel(\''+o.id+'\')">Unduh label</button>':"")
+ +'<button class="btn-white" onclick="go(\'orders\')">Lihat pesanan</button>'
  +'<button class="btn-white" onclick="go(\'home\')">Belanja lagi</button></div>'
  +'</section>'
  +'<aside class="panel" style="margin:0"><h2 style="font-size:18px">Mungkin kamu suka</h2>'
@@ -1015,7 +2073,9 @@ function footer(){
  +'<div><h3>Belanja Global</h3><a href="#" onclick="go(\'home\');return false">Semua produk impor</a>'
  +'<a href="#" onclick="scrollDeals();return false">Penawaran Hari Ini</a>'
  +'<a href="#" onclick="go(\'watch\');return false">Watchlist</a>'
- +'<a href="#" onclick="go(\'orders\');return false">Pesanan kamu</a></div>'
+ +'<a href="#" onclick="go(\'orders\');return false">Pesanan kamu</a>'
+ +'<a href="#" onclick="openTrack(\'\');return false">Lacak DHL Express</a>'
+ +'<a href="#" onclick="go(\'profile\');return false">Akun dan pengaturan</a></div>'
  +'<div><h3>Pembayaran</h3><a href="/chainlycard/">ChainlyCard</a>'
  +'<a href="/chainlysecure/?view=history">Chainly Secure</a>'
  +'<a href="/chainlyfinance/?tab=paylater">Chainly PayLater</a>'
@@ -1029,10 +2089,12 @@ function footer(){
  +'</div><div class="base">ChainlyGlobal, bagian dari ekosistem Chainly. Satu akun ChainlySSO untuk semua aplikasi.</div></footer>';
 }
 function bottomNav(){
- var items=[["home","⌂","Beranda"],["watch","♡","Watchlist"],["cart","🛒","Keranjang"],["orders","📦","Pesanan"]];
+ var items=[["home","⌂","Beranda"],["track","✈️","Lacak"],["cart","🛒","Keranjang"],["orders","📦","Pesanan"],["profile","👤","Akun"]];
  return '<nav class="bottomnav" aria-label="Navigasi bawah">'
  +items.map(function(it){
-   return '<button class="'+(S.view===it[0]?"on":"")+'" onclick="go(\''+it[0]+'\')">'
+   var on=S.view===it[0]||(it[0]==="orders"&&S.view==="orderDetail");
+   return '<button class="'+(on?"on":"")+'" onclick="'+
+    (it[0]==="track"?"openTrack(TRACK_AWB)":"go('"+it[0]+"')")+'">'
    +'<span class="ic">'+it[1]+'</span>'+it[2]+(it[0]==="cart"&&cartCount()?" ("+cartCount()+")":"")+'</button>'}).join("")
  +'</nav>';
 }
@@ -1043,6 +2105,9 @@ function render(){
  else if(view==="checkout")html=viewCheckout();
  else if(view==="success")html=viewSuccess();
  else if(view==="orders")html=viewOrders();
+ else if(view==="orderDetail")html=viewOrderDetail();
+ else if(view==="track")html=viewTrack();
+ else if(view==="profile")html=viewProfile();
  else if(view==="watch")html=viewWatch();
  else html=viewHome();
  document.getElementById("app").innerHTML=header()+'<main class="wrap">'+html+'</main>'+footer()+bottomNav();
@@ -1050,7 +2115,15 @@ function render(){
 window.__globalTest={totals:totals,products:PRODUCTS,setCcy:function(c){S.ccy=c;save();render()},
  state:function(){return S},mid:mid,bankRate:bankRate,fmt:fmt,
  setManual:function(o){Object.assign(MANUAL,o)},
- validate:function(){return mcValidate(totals().idrTotal)}};
+ validate:function(){return mcValidate(totals().idrTotal)},
+ orderByAwb:orderByAwb,advanceDemo:advanceDemo,doCancel:doCancel,
+ ratingOf:ratingOf,savePayMethod:savePayMethod};
+(function(){
+ var q=new URLSearchParams(location.search);
+ if(q.get("track")){TRACK_AWB=q.get("track").replace(/\D/g,"");S.view="track"}
+ else if(q.get("order")){DETAIL_ORDER=q.get("order");S.view="orderDetail"}
+ ensureShipments();save();
+})();
 render();
 handleSecureReturn();
 fetchFx();
