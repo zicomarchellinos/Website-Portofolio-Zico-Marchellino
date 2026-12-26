@@ -101,7 +101,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .listrow:last-child{border-bottom:0}
 .avatar{width:44px;height:44px;border-radius:14px;background:var(--sky);display:grid;place-items:center;font-size:20px;flex:none}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabsin{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.tabsin{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .tabs button{border:0;background:none;color:var(--muted);font-size:11.5px;font-weight:700;padding:9px 2px 11px}
 .tabs button .ic{display:block;font-size:21px;margin-bottom:2px}
 .tabs button.on{color:var(--blue)}
@@ -146,6 +146,16 @@ input.inp,select.inp{width:100%;border:1.5px solid var(--line);border-radius:13p
 .donut .hole{width:92px;height:92px;border-radius:50%;background:var(--card);display:grid;place-items:center;text-align:center;font-size:12px;font-weight:800;padding:6px}
 .bar-row{display:grid;grid-template-columns:92px 1fr 74px;gap:10px;align-items:center;font-size:12.5px;margin:8px 0}
 .bar-track{height:12px;background:var(--sky);border-radius:7px;overflow:hidden}.bar-track i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--blue3))}
+.pts-hero{background:#0B2A52;color:#fff;border-radius:20px;padding:20px;margin:16px 0}
+.pts-hero .lbl{font-size:12.5px;color:#B9CFE8}.pts-hero .big{font-size:34px;font-weight:900;line-height:1.1;margin:2px 0}
+.pts-hero .sub{font-size:13px;color:#D7E6F5}
+.tierbar{height:8px;background:rgba(255,255,255,.22);border-radius:5px;margin:12px 0 6px;overflow:hidden}
+.tierbar i{display:block;height:100%;background:#FFC94D;border-radius:5px}
+.pts-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pts-opt{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--card);text-align:left;color:var(--ink);width:100%}
+.pts-opt b{font-size:14.5px}.pts-opt .muted{font-size:12.5px}
+.pts-opt:disabled{opacity:.45;cursor:not-allowed}
+.pts-amt{font-weight:900;white-space:nowrap}
 @media(max-width:560px){.top .sub{display:none}.topin{gap:7px;padding:10px 12px}.langtog button{padding:8px 9px}.iconbtn{width:38px;height:38px}}
 @media(max-width:420px){.qa{grid-template-columns:repeat(4,1fr)}.qa button,.qa a{font-size:11px}}
 </style>
@@ -678,6 +688,10 @@ function viewHome(){
     <button onclick="goTab('cards')"><span class="ic">🪪</span>${L("Kartu Fisik","Physical Card")}</button>
     <button onclick="freezeAll()"><span class="ic">❄️</span>${L("Bekukan Semua","Freeze All")}</button>
   </div>
+  <div class="card" style="padding:14px 16px"><div class="row"><div class="avatar">⭐</div>
+    <div class="grow"><b style="font-size:14px">${L("Poin Chainly","Chainly points")} · ${pointsSync().balance.toLocaleString("id-ID")} poin</b>
+    <div class="muted">${L("Setara","Worth")} ${rp(pointsSync().balance*PTS_RATE)} · ${L("tukar ke saldo Bank/Pay, voucher, miles","redeem to Bank/Pay balance, vouchers, miles")}</div></div>
+    <button class="btn sm ghost" onclick="goTab('points')">${L("Buka Poin","Open Points")}</button></div></div>
   ${!a?`<div class="card"><h3>🏦 ${L("Kartu debit butuh ChainlyBank","Debit cards need ChainlyBank")}</h3>
     <p class="muted">${L("Buka rekening demo ChainlyBank dulu — saldo & PIN bank dipakai untuk kartu debit ChainlyCard. Gratis & fiktif, jangan pakai PIN asli.","Open a demo ChainlyBank account first — its balance & PIN power your ChainlyCard debit card. Free & fictional, never use a real PIN.")}</p>
     <a class="btn block" href="/chainlybank/">${L("Buka ChainlyBank","Open ChainlyBank")} →</a></div>`:""}
@@ -829,6 +843,394 @@ function viewTxs(){
      :`<p class="muted">${L("Belum ada transaksi kartu.","No card transactions yet.")}</p>`}
   </div>`;
 }
+
+/* ---------- Poin Chainly (menu Poin) ----------
+   Saldo poin ekosistem: localStorage chainly_points {balance,ledger,lots}
+   (dipakai juga ChainlyGlobal cashback/ulasan & Chainly Games).
+   Earn kartu: debit 1 poin/Rp10.000, kredit 1 poin/Rp5.000, kategori
+   Belanja 2x. Tukar: 100 poin = Rp1.000. Poin kedaluwarsa 12 bulan (FIFO). */
+const POINTS_KEY="chainly_points";
+const PTS_RATE=10; /* 1 poin = Rp10 -> 100 poin = Rp1.000 */
+const PTS_MIN=500;
+const PTS_CATALOG=[
+ {kind:"bank",icon:"🏦",title:["Saldo ChainlyBank","ChainlyBank balance"],desc:["100 poin = Rp1.000, min 500 poin","100 points = Rp1,000, min 500 points"],custom:true},
+ {kind:"pay",icon:"👛",title:["Saldo ChainlyPay","ChainlyPay balance"],desc:["100 poin = Rp1.000, min 500 poin","100 points = Rp1,000, min 500 points"],custom:true},
+ {kind:"bill",icon:"🧾",title:["Potong tagihan kredit","Credit bill credit"],desc:["100 poin = Rp1.000, min 500 poin","100 points = Rp1,000, min 500 points"],custom:true},
+ {kind:"market",icon:"🛒",title:["Voucher ChainlyMarketplace Rp25.000","ChainlyMarketplace Rp25,000 voucher"],desc:["2.500 poin, kode promo sekali pakai","2,500 points, one-time promo code"],cost:2500},
+ {kind:"global",icon:"🌐",title:["Voucher ChainlyGlobal US$5","ChainlyGlobal US$5 voucher"],desc:["8.000 poin, masuk Saldo & Voucher Global","8,000 points, lands in Global wallet vouchers"],cost:8000},
+ {kind:"prime",icon:"👑",title:["Diskon ChainlyPrime US$5","ChainlyPrime US$5 discount"],desc:["8.000 poin, voucher Prime di ChainlyGlobal","8,000 points, Prime voucher in ChainlyGlobal"],cost:8000},
+ {kind:"miles",icon:"✈️",title:["Chainly Miles (demo)","Chainly Miles (demo)"],desc:["1.000 poin = 100 miles","1,000 points = 100 miles"],cost:1000}];
+function pointsRaw(){let p=readJSON(POINTS_KEY,null);
+  if(!p||typeof p!=="object")p={balance:+p||0,ledger:[]};
+  p.balance=Math.max(0,Math.floor(p.balance||0));p.ledger=Array.isArray(p.ledger)?p.ledger:[];
+  p.lots=Array.isArray(p.lots)?p.lots:[];return p}
+function pointsSave(p){writeJSON(POINTS_KEY,p)}
+function pointsSync(){
+  /* samakan lots (FIFO expiry) dengan balance, termasuk earn/spend dari app lain,
+     lalu proses kedaluwarsa 12 bulan */
+  const p=pointsRaw();let changed=false;
+  let lotSum=p.lots.reduce((a,l)=>a+(l.remaining||0),0);
+  if(p.balance>lotSum){const diff=p.balance-lotSum;
+    p.lots.push({id:uid("LOT"),amount:diff,remaining:diff,at:new Date().toISOString(),
+      expiresAt:new Date(Date.now()+365*86400000).toISOString(),source:"ekosistem"});changed=true}
+  else if(p.balance<lotSum){let cut=lotSum-p.balance;
+    for(const l of p.lots){if(cut<=0)break;const take=Math.min(l.remaining||0,cut);l.remaining-=take;cut-=take}
+    changed=true}
+  const now=Date.now();let expired=0;
+  p.lots.forEach(l=>{if(l.remaining>0&&l.expiresAt&&new Date(l.expiresAt).getTime()<now){
+    expired+=l.remaining;l.remaining=0}});
+  if(expired>0){p.balance=Math.max(0,p.balance-expired);
+    p.ledger.unshift({at:new Date().toISOString(),amount:-expired,kind:"expire",
+      note:L("Poin kedaluwarsa (12 bulan)","Points expired (12 months)")});
+    notify("⏳",L("Poin kedaluwarsa","Points expired"),
+      expired.toLocaleString("id-ID")+" "+L("poin hangus karena lewat 12 bulan (demo).","points expired after 12 months (demo)."));
+    changed=true}
+  p.lots=p.lots.filter(l=>(l.remaining||0)>0);
+  if(changed)pointsSave(p);
+  return p}
+function pointsEarn(amount,note,kind){
+  amount=Math.floor(amount);if(amount<=0)return 0;
+  const p=pointsSync();p.balance+=amount;
+  p.lots.push({id:uid("LOT"),amount,remaining:amount,at:new Date().toISOString(),
+    expiresAt:new Date(Date.now()+365*86400000).toISOString(),source:kind||"earn"});
+  p.ledger.unshift({at:new Date().toISOString(),amount,kind:kind||"earn",note});
+  pointsSave(p);return amount}
+function pointsSpend(amount,note,kind){
+  amount=Math.floor(amount);const p=pointsSync();
+  if(amount<=0||p.balance<amount)return{ok:false,error:"insufficient",balance:p.balance};
+  let cut=amount;
+  for(const l of p.lots){if(cut<=0)break;const take=Math.min(l.remaining||0,cut);l.remaining-=take;cut-=take}
+  p.lots=p.lots.filter(l=>(l.remaining||0)>0);
+  p.balance-=amount;
+  p.ledger.unshift({at:new Date().toISOString(),amount:-amount,kind:kind||"redeem",note});
+  pointsSave(p);return{ok:true,balance:p.balance}}
+function pointsForTx(t){
+  if(!t||!(t.amount>0)||t.status!=="success")return 0;
+  if(["Tagihan","Verifikasi kartu"].includes(t.category||""))return 0;
+  const base=Math.floor(t.amount/(t.kind==="credit"?5000:10000));
+  const bonus=/belanja/i.test(t.category||"")?2:1;
+  return base*bonus}
+function earnFromCardTxs(){
+  S.pointsEarned=S.pointsEarned||{};let total=0;
+  S.txs.forEach(t=>{if(S.pointsEarned[t.id])return;
+    const pts=pointsForTx(t);S.pointsEarned[t.id]=pts;
+    if(pts>0){const c=cardById(t.cardId);
+      pointsEarn(pts,L("Poin transaksi kartu ","Card transaction points ")
+        +(t.kind==="credit"?L("kredit","credit"):L("debit","debit"))
+        +(c?" ••••"+c.number.slice(-4):"")+" — "+t.merchant,"earn-card");
+      total+=pts}});
+  if(total>0){save();
+    notify("⭐",L("Poin kartu masuk","Card points earned"),
+      "+"+total.toLocaleString("id-ID")+" "+L("poin dari transaksi kartu (demo).","points from card transactions (demo)."))}
+  return total}
+const pointsLifetime=()=>pointsRaw().ledger.filter(e=>e.amount>0).reduce((a,e)=>a+e.amount,0);
+function pointsTier(){const life=pointsLifetime();
+  if(life>=20000)return{name:"Platinum",life,next:null,need:0};
+  if(life>=5000)return{name:"Gold",life,next:"Platinum",need:20000-life,floor:5000,ceil:20000};
+  return{name:"Silver",life,next:"Gold",need:5000-life,floor:0,ceil:5000}}
+function pointsExpiringSoon(){const limit=Date.now()+30*86400000;
+  return pointsSync().lots.filter(l=>l.expiresAt&&new Date(l.expiresAt).getTime()<limit)
+    .reduce((a,l)=>a+(l.remaining||0),0)}
+function creditBankFromPoints(idr,note){
+  const b=bankState();if(!b||!b.account)return{ok:false,error:"no-bank"};
+  b.account.balance=(b.account.balance||0)+idr;b.txs=b.txs||[];
+  const ref=uid("PTS"),at=new Date().toISOString();
+  const tx={id:ref+"-IN",ref,at,icon:"⭐",title:note,type:"in",kind:"points_redeem",
+    amount:idr,nominal:idr,fee:0,balance:b.account.balance,status:"success",
+    senderName:"ChainlyCard Poin (demo)",senderBank:"ChainlyCard",senderAcct:"POINTS",
+    recipientName:b.account.holder,recipientBank:"ChainlyBank",recipientAcct:b.account.number,
+    channel:"ChainlyCard",branch:"ChainlyBank ("+(b.account.branchCode||"-")+")",note,fx:null};
+  b.txs.unshift(tx);writeJSON("chainlybank_state",b);
+  bankSync(b.account,tx,note,rp(idr)+" "+L("masuk dari tukar poin ChainlyCard (demo).","credited from ChainlyCard points (demo)."));
+  return{ok:true,balance:b.account.balance}}
+function creditPayFromPoints(idr,note){
+  let p=readJSON("chainlypay_state_v1",null);
+  if(!p||typeof p!=="object")p={lang:S.lang,view:"home",balance:0,txs:[],accountId:"081234567890",showBal:true};
+  p.balance=(p.balance||0)+idr;p.txs=p.txs||[];
+  p.txs.unshift({id:uid("CP"),at:new Date().toISOString(),icon:"⭐",title:note,
+    amount:idr,balance:p.balance,kind:"points_redeem"});
+  writeJSON("chainlypay_state_v1",p);
+  const dir=readJSON("chainlypay_directory_v1",{});
+  if(p.accountId){dir[p.accountId]={name:(dir[p.accountId]||{}).name||holderName(),
+    balance:p.balance,email:(ssoUser()||{}).email||""};
+    writeJSON("chainlypay_directory_v1",dir)}
+  return{ok:true,balance:p.balance}}
+function redeemPoints(kind,amountPts){
+  const opt=PTS_CATALOG.find(o=>o.kind===kind);if(!opt)return{ok:false,error:"unknown"};
+  amountPts=opt.cost||Math.floor(amountPts||0);
+  const p=pointsSync();
+  if(amountPts<PTS_MIN&&!opt.cost)return{ok:false,error:"min",min:PTS_MIN};
+  if(!opt.cost&&amountPts%100!==0)return{ok:false,error:"step"};
+  if(p.balance<amountPts)return{ok:false,error:"insufficient",balance:p.balance};
+  const idr=amountPts*PTS_RATE;let result={ok:true,kind,points:amountPts,idr};
+  if(kind==="bank"){if(!bankAccount())return{ok:false,error:"no-bank"}}
+  if(kind==="bill"){const c=S.cards.find(x=>x.kind==="credit"&&x.used>0);
+    if(!c)return{ok:false,error:"no-bill"};
+    if(idr>c.used)return{ok:false,error:"over-bill",used:c.used};result.card=c}
+  const spent=pointsSpend(amountPts,L("Tukar poin: ","Points redeemed: ")+L(opt.title[0],opt.title[1]),"redeem");
+  if(!spent.ok)return spent;result.balance=spent.balance;
+  const note=L("Tukar poin ChainlyCard","ChainlyCard points redemption")+" ("+amountPts.toLocaleString("id-ID")+" poin)";
+  if(kind==="bank"){const r=creditBankFromPoints(idr,note);result.destBalance=r.balance}
+  else if(kind==="pay"){const r=creditPayFromPoints(idr,note);result.destBalance=r.balance}
+  else if(kind==="bill"){const c=result.card;
+    groupCards(c).forEach(x=>x.used=Math.max(0,(x.used||0)-idr));
+    S.txs.unshift({id:uid("TX"),cardId:c.id,kind:"credit",
+      merchant:L("Potongan tagihan dari poin","Bill credit from points"),category:"Tagihan",
+      amount:-idr,at:new Date().toISOString(),status:"success",ref:uid("PTS"),note});
+    result.usedLeft=c.used;save()}
+  else if(kind==="global"||kind==="prime"){
+    const g=readJSON("chainlyglobal_state_v1",null)||{};
+    const code=(kind==="global"?"CGV":"PRIME")+"-"+Math.random().toString(36).slice(2,6).toUpperCase()
+      +"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+    if(kind==="global"){g.wallet=g.wallet||{balanceUsd:0,ledger:[],vouchers:[]};
+      g.wallet.vouchers=g.wallet.vouchers||[];
+      g.wallet.vouchers.unshift({code,amountUsd:5,orderId:"POIN",
+        issuedAt:new Date().toISOString(),
+        expiresAt:new Date(Date.now()+365*86400000).toISOString(),
+        status:"belum",redeemedAt:null,gift:null,source:"chainlycard-points"});
+    }else{g.prime=g.prime||{};g.prime.vouchers=g.prime.vouchers||[];
+      g.prime.vouchers.unshift({code,amountUsd:5,issuedAt:new Date().toISOString(),
+        expiresAt:new Date(Date.now()+90*86400000).toISOString(),
+        usedAt:null,orderId:"",source:"chainlycard-points"})}
+    writeJSON("chainlyglobal_state_v1",g);result.code=code}
+  else if(kind==="market"){
+    const code="POIN"+Math.random().toString(36).slice(2,8).toUpperCase();
+    const reg=readJSON("chainly_promo_codes_v1",{});
+    reg[code]={amount:25000,used:false,source:"chainlycard-points",
+      issuedAt:new Date().toISOString(),
+      expiresAt:new Date(Date.now()+90*86400000).toISOString()};
+    writeJSON("chainly_promo_codes_v1",reg);result.code=code}
+  else if(kind==="miles"){S.miles=(S.miles||0)+100;result.miles=S.miles;save()}
+  notify("⭐",L("Poin ditukar (demo)","Points redeemed (demo)"),
+    amountPts.toLocaleString("id-ID")+" poin → "+L(opt.title[0],opt.title[1])
+    +(result.code?" · "+result.code:""));
+  return result}
+/* kirim poin / saldo hasil tukar ke sesama ChainlyBank/ChainlyPay */
+const PAY_FRIENDS_SEED=[{id:"081298765432",name:"Budi Santoso"},{id:"085711223344",name:"Citra Lestari"},{id:"082155667788",name:"Anna Danielle"}];
+function lookupChainlyUser(input){
+  const raw=String(input||"").trim();if(!raw)return null;
+  const digits=raw.replace(/\D/g,"");
+  const bankDir=readJSON("chainlybank_directory",{});
+  const payDir=readJSON("chainlypay_directory_v1",{});
+  PAY_FRIENDS_SEED.forEach(f=>{if(!payDir[f.id])payDir[f.id]={name:f.name,balance:150000}});
+  if(raw.includes("@")){const em=raw.toLowerCase();
+    for(const num in bankDir)if(String(bankDir[num].ownerEmail||"").toLowerCase()===em)
+      return{type:"bank",id:num,name:bankDir[num].name};
+    for(const id in payDir)if(String(payDir[id].email||"").toLowerCase()===em)
+      return{type:"pay",id,name:payDir[id].name};
+    return null}
+  let phone=digits;if(phone.startsWith("62"))phone="0"+phone.slice(2);
+  if(payDir[phone])return{type:"pay",id:phone,name:payDir[phone].name};
+  if(bankDir[digits])return{type:"bank",id:digits,name:bankDir[digits].name};
+  return null}
+function sendPoints(input,amountPts,mode){
+  /* mode: points | bank | pay (saldo hasil tukar 100 poin=Rp1.000) */
+  mode=mode||"points";amountPts=Math.floor(amountPts||0);
+  const dest=lookupChainlyUser(input);
+  if(!dest)return{ok:false,error:"not-found"};
+  const me=ssoUser(),myBank=bankAccount();
+  const myPay=readJSON("chainlypay_state_v1",null);
+  if((dest.type==="bank"&&myBank&&dest.id===String(myBank.number))
+    ||(dest.type==="pay"&&myPay&&dest.id===String(myPay.accountId))
+    ||(me&&me.email&&String(input).trim().toLowerCase()===String(me.email).toLowerCase()))
+    return{ok:false,error:"self"};
+  if(amountPts<100)return{ok:false,error:"min",min:100};
+  if(mode!=="points"&&amountPts%100!==0)return{ok:false,error:"step"};
+  const p=pointsSync();
+  if(p.balance<amountPts)return{ok:false,error:"insufficient",balance:p.balance};
+  const idr=amountPts*PTS_RATE,ref=uid("SND"),at=new Date().toISOString();
+  const spent=pointsSpend(amountPts,
+    (mode==="points"?L("Kirim poin ke ","Points sent to ")
+      :L("Tukar & kirim saldo ke ","Converted & sent balance to "))+dest.name,"send");
+  if(!spent.ok)return spent;
+  const inbox=readJSON("chainly_points_inbox_v1",{});
+  inbox[dest.id]=inbox[dest.id]||[];
+  if(mode==="points"){
+    const dirKey=dest.type==="bank"?"chainlybank_directory":"chainlypay_directory_v1";
+    const dir=readJSON(dirKey,{});
+    if(dest.type==="pay")PAY_FRIENDS_SEED.forEach(f=>{if(!dir[f.id])dir[f.id]={name:f.name,balance:150000}});
+    dir[dest.id]=dir[dest.id]||{name:dest.name,balance:0};
+    dir[dest.id].points=(dir[dest.id].points||0)+amountPts;
+    writeJSON(dirKey,dir);
+    inbox[dest.id].unshift({id:ref,at,from:holderName(),points:amountPts,
+      note:L("Poin masuk dari sesama Chainly (demo)","Points received from a Chainly user (demo)")});
+    var destPoints=dir[dest.id].points;
+  }else if(mode==="bank"){
+    const dir=readJSON("chainlybank_directory",{});
+    if(!dir[dest.id]){pointsEarn(amountPts,L("Refund kirim poin gagal","Failed points send refund"),"refund");
+      return{ok:false,error:"no-bank-dest"}}
+    dir[dest.id].balance=(dir[dest.id].balance||0)+idr;writeJSON("chainlybank_directory",dir);
+    const bin=readJSON("chainlybank_inbox",{});bin[dest.id]=bin[dest.id]||[];
+    bin[dest.id].unshift({id:ref+"-IN",ref,at,icon:"⭐",
+      title:L("Saldo masuk dari poin ","Balance from points of ")+holderName(),
+      type:"in",kind:"points_send",amount:idr,nominal:idr,fee:0,
+      balance:dir[dest.id].balance,status:"success",senderName:holderName(),
+      senderBank:"ChainlyCard",senderAcct:"POINTS",recipientName:dest.name,
+      recipientBank:"ChainlyBank",recipientAcct:dest.id,channel:"ChainlyCard",
+      note:L("Hasil tukar poin sesama Chainly, gratis (demo)","Converted Chainly points, free (demo)"),fx:null});
+    writeJSON("chainlybank_inbox",bin);
+    const bn=readJSON("chainlybank_notifications",{});bn[dest.id]=bn[dest.id]||[];
+    bn[dest.id].unshift({id:ref+"-N",at,read:false,icon:"⭐",
+      title:L("Saldo masuk dari poin (demo)","Balance received from points (demo)"),
+      body:rp(idr)+" "+L("dari","from")+" "+holderName()});
+    writeJSON("chainlybank_notifications",bn);
+    inbox[dest.id].unshift({id:ref,at,from:holderName(),idr,mode,
+      note:L("Saldo ChainlyBank masuk dari poin (demo)","ChainlyBank balance from points (demo)")});
+    var destBalance=dir[dest.id].balance;
+  }else{
+    const dir=readJSON("chainlypay_directory_v1",{});
+    PAY_FRIENDS_SEED.forEach(f=>{if(!dir[f.id])dir[f.id]={name:f.name,balance:150000}});
+    dir[dest.id]=dir[dest.id]||{name:dest.name,balance:0};
+    dir[dest.id].balance=(dir[dest.id].balance||0)+idr;
+    writeJSON("chainlypay_directory_v1",dir);
+    inbox[dest.id].unshift({id:ref,at,from:holderName(),idr,mode,
+      note:L("Saldo ChainlyPay masuk dari poin (demo)","ChainlyPay balance from points (demo)")});
+    var destBalance=dir[dest.id].balance;
+  }
+  writeJSON("chainly_points_inbox_v1",inbox);
+  notify("⭐",L("Poin terkirim (demo)","Points sent (demo)"),
+    amountPts.toLocaleString("id-ID")+" poin → "+dest.name
+    +(mode==="points"?"":" ("+rp(idr)+")")+" · "+L("gratis sesama Chainly","free within Chainly"));
+  return{ok:true,dest,points:amountPts,idr,mode,balance:spent.balance,
+    destPoints:typeof destPoints!=="undefined"?destPoints:null,
+    destBalance:typeof destBalance!=="undefined"?destBalance:null}}
+let redeemCtx=null,sendCtx=null;
+function openRedeem(kind){
+  const opt=PTS_CATALOG.find(o=>o.kind===kind);if(!opt)return;
+  const bal=pointsSync().balance;
+  redeemCtx={kind};
+  openModal(`<h2>${opt.icon} ${L(opt.title[0],opt.title[1])}</h2>
+   <p class="muted">${L(opt.desc[0],opt.desc[1])}. ${L("Saldo poin kamu","Your points")}: <b>${bal.toLocaleString("id-ID")}</b>. ${L("Demo fiktif.","Fictional demo.")}</p>
+   ${opt.custom?`<label class="fl">${L("Jumlah poin (kelipatan 100, min 500)","Points (multiples of 100, min 500)")}</label>
+   <input class="inp" id="redeemAmt" type="number" inputmode="numeric" min="500" step="100" value="1000"
+     oninput="document.getElementById('redeemVal').textContent='= '+rp((+this.value||0)*${PTS_RATE})">
+   <p class="muted" id="redeemVal">= ${rp(1000*PTS_RATE)}</p>`
+   :`<div class="kv"><span>${L("Biaya","Cost")}</span><b>${opt.cost.toLocaleString("id-ID")} poin</b></div>`}
+   <div id="redeemErr"></div>
+   <button class="btn block" style="margin-top:14px" onclick="confirmRedeem()">${L("Tukar sekarang","Redeem now")}</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Batal","Cancel")}</button>`)}
+function confirmRedeem(){
+  const opt=PTS_CATALOG.find(o=>o.kind===redeemCtx.kind);
+  const amt=opt.cost||Math.floor(+document.getElementById("redeemAmt").value||0);
+  const bal=pointsSync().balance;
+  const err=m=>{document.getElementById("redeemErr").innerHTML=`<div class="err">${m}</div>`};
+  if(!opt.cost&&amt<PTS_MIN)return err(L("Minimal tukar 500 poin.","Minimum redemption is 500 points."));
+  if(!opt.cost&&amt%100!==0)return err(L("Jumlah harus kelipatan 100 poin.","Amount must be a multiple of 100 points."));
+  if(bal<amt)return err(L("Poin tidak cukup. Saldo kamu ","Not enough points. Your balance is ")+bal.toLocaleString("id-ID")+" poin.");
+  if(opt.kind==="bank"&&!bankAccount())return err(L("Belum ada rekening ChainlyBank. Buka ChainlyBank dulu.","No ChainlyBank account yet. Open ChainlyBank first."));
+  if(opt.kind==="bill"){const c=S.cards.find(x=>x.kind==="credit"&&x.used>0);
+    if(!c)return err(L("Tidak ada tagihan kartu kredit.","No credit card bill to pay."));
+    if(amt*PTS_RATE>c.used)return err(L("Melebihi tagihan ","Exceeds your bill of ")+rp(c.used)+".")}
+  askPin(L("Konfirmasi tukar ","Confirm redeeming ")+amt.toLocaleString("id-ID")
+    +L(" poin ke "," points to ")+L(opt.title[0],opt.title[1]),()=>{
+    const r=redeemPoints(opt.kind,amt);
+    if(!r.ok){toast(L("Tukar poin gagal: ","Redemption failed: ")+r.error);render();return}
+    openModal(`<h2>✅ ${L("Poin berhasil ditukar","Points redeemed")}</h2>
+     <div class="kv"><span>${L("Poin ditukar","Points redeemed")}</span><b>${r.points.toLocaleString("id-ID")} poin</b></div>
+     <div class="kv"><span>${L("Tujuan","Destination")}</span><b>${L(opt.title[0],opt.title[1])}</b></div>
+     ${r.idr&&opt.custom?`<div class="kv"><span>${L("Nominal masuk","Amount credited")}</span><b>${rp(r.idr)}</b></div>`:""}
+     ${r.destBalance!=null?`<div class="kv"><span>${L("Saldo tujuan sekarang","Destination balance now")}</span><b>${rp(r.destBalance)}</b></div>`:""}
+     ${r.code?`<div class="kv"><span>${L("Kode voucher","Voucher code")}</span><b>${esc(r.code)}</b></div>
+       <button class="btn ghost block" style="margin-top:10px" onclick="copyText('${r.code}')">${L("Salin kode","Copy code")}</button>`:""}
+     ${r.miles!=null?`<div class="kv"><span>Chainly Miles</span><b>${r.miles.toLocaleString("id-ID")} miles</b></div>`:""}
+     <div class="kv"><span>${L("Sisa poin","Points left")}</span><b>${r.balance.toLocaleString("id-ID")} poin</b></div>
+     <button class="btn block" style="margin-top:14px" onclick="closeModal();render()">${L("Selesai","Done")}</button>`);
+    render()})}
+function openSendPoints(){
+  sendCtx={dest:null};
+  openModal(`<h2>⭐ ${L("Kirim ke sesama Chainly","Send within Chainly")}</h2>
+   <p class="muted">${L("Kirim poin, atau tukar dulu jadi saldo ChainlyBank/ChainlyPay penerima (100 poin = Rp1.000). Gratis sesama Chainly. Demo satu browser.","Send points, or convert to the recipient's ChainlyBank/ChainlyPay balance (100 points = Rp1,000). Free within Chainly. Same-browser demo.")}</p>
+   <label class="fl">${L("Nomor HP ChainlyPay / nomor rekening ChainlyBank / email","ChainlyPay phone / ChainlyBank account / email")}</label>
+   <input class="inp" id="sendDest" inputmode="text" placeholder="0812… / 2012932626 / email@…"
+     oninput="checkSendDest()">
+   <div id="sendDestInfo" class="muted" style="margin-top:8px"></div>
+   <label class="fl">${L("Kirim sebagai","Send as")}</label>
+   <select class="inp" id="sendMode">
+     <option value="points">${L("Poin Chainly","Chainly points")}</option>
+     <option value="bank">${L("Saldo ChainlyBank penerima","Recipient ChainlyBank balance")}</option>
+     <option value="pay">${L("Saldo ChainlyPay penerima","Recipient ChainlyPay balance")}</option>
+   </select>
+   <label class="fl">${L("Jumlah poin (min 100)","Points (min 100)")}</label>
+   <input class="inp" id="sendAmt" type="number" inputmode="numeric" min="100" step="100" value="500">
+   <p class="muted">${L("Saldo poin kamu","Your points")}: <b>${pointsSync().balance.toLocaleString("id-ID")}</b></p>
+   <div id="sendErr"></div>
+   <button class="btn block" style="margin-top:10px" onclick="confirmSendPoints()">${L("Kirim","Send")}</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Batal","Cancel")}</button>`)}
+function checkSendDest(){
+  const v=document.getElementById("sendDest").value;
+  const d=lookupChainlyUser(v);sendCtx.dest=d;
+  document.getElementById("sendDestInfo").innerHTML=d
+    ?`✅ <b>${esc(d.name)}</b> · ${d.type==="bank"?"ChainlyBank":"ChainlyPay"} ${esc(d.id)}`
+    :(v.trim().length>=4?L("Penerima tidak ditemukan di direktori demo.","Recipient not found in the demo directory."):"")}
+function confirmSendPoints(){
+  const dest=document.getElementById("sendDest").value;
+  const mode=document.getElementById("sendMode").value;
+  const amt=Math.floor(+document.getElementById("sendAmt").value||0);
+  const err=m=>{document.getElementById("sendErr").innerHTML=`<div class="err">${m}</div>`};
+  const d=lookupChainlyUser(dest);
+  if(!d)return err(L("Penerima tidak ditemukan. Cek nomor HP/rekening/email.","Recipient not found. Check the phone/account/email."));
+  if(amt<100)return err(L("Minimal kirim 100 poin.","Minimum send is 100 points."));
+  if(mode!=="points"&&amt%100!==0)return err(L("Kirim saldo harus kelipatan 100 poin.","Balance sends must be multiples of 100 points."));
+  if(pointsSync().balance<amt)return err(L("Poin tidak cukup.","Not enough points."));
+  askPin(L("Konfirmasi kirim ","Confirm sending ")+amt.toLocaleString("id-ID")
+    +L(" poin ke "," points to ")+d.name,()=>{
+    const r=sendPoints(dest,amt,mode);
+    if(!r.ok){toast(L("Kirim gagal: ","Send failed: ")+r.error);render();return}
+    openModal(`<h2>✅ ${L("Terkirim","Sent")}</h2>
+     <div class="kv"><span>${L("Penerima","Recipient")}</span><b>${esc(r.dest.name)}</b></div>
+     <div class="kv"><span>${L("Jumlah","Amount")}</span><b>${r.points.toLocaleString("id-ID")} poin${r.mode==="points"?"":" = "+rp(r.idr)}</b></div>
+     <div class="kv"><span>${L("Biaya","Fee")}</span><b>Rp0 (${L("sesama Chainly","within Chainly")})</b></div>
+     <div class="kv"><span>${L("Sisa poin kamu","Your points left")}</span><b>${r.balance.toLocaleString("id-ID")} poin</b></div>
+     <button class="btn block" style="margin-top:14px" onclick="closeModal();render()">${L("Selesai","Done")}</button>`);
+    render()})}
+function viewPoints(){
+  earnFromCardTxs();
+  const p=pointsSync(),tier=pointsTier(),soon=pointsExpiringSoon();
+  const pct=tier.next?Math.min(100,Math.max(0,(tier.life-tier.floor)/(tier.ceil-tier.floor)*100)):100;
+  const ledger=p.ledger.slice(0,30);
+  return `${disclaimerHTML()}
+  <section class="pts-hero">
+    <div class="lbl">⭐ ${L("Poin Chainly kamu","Your Chainly points")} · ${tier.name}</div>
+    <div class="big">${p.balance.toLocaleString("id-ID")} <span style="font-size:16px">poin</span></div>
+    <div class="sub">${L("Setara","Worth")} ${rp(p.balance*PTS_RATE)} · 100 poin = Rp1.000${S.miles?` · ✈️ ${S.miles.toLocaleString("id-ID")} miles`:""}</div>
+    <div class="tierbar"><i style="width:${pct}%"></i></div>
+    <div class="sub">${tier.next
+      ?tier.need.toLocaleString("id-ID")+" "+L("poin lagi ke tier","more points to")+ " "+tier.next
+        +" · "+L("total terkumpul","lifetime earned")+" "+tier.life.toLocaleString("id-ID")
+      :L("Tier tertinggi Platinum","Top tier Platinum")+" · "+L("total terkumpul","lifetime earned")+" "+tier.life.toLocaleString("id-ID")}</div>
+    <div class="sub" style="margin-top:4px">Silver &lt; 5.000 · Gold ≥ 5.000 · Platinum ≥ 20.000 ${L("poin terkumpul","lifetime points")}</div>
+    ${soon>0?`<div class="sub" style="margin-top:8px;color:#FFD9A0">⏳ ${soon.toLocaleString("id-ID")} ${L("poin kedaluwarsa dalam 30 hari. Tukar sekarang biar tidak hangus.","points expire within 30 days. Redeem them before they lapse.")}</div>`:""}
+  </section>
+  <button class="btn block" onclick="openSendPoints()">⭐ ${L("Kirim poin / saldo ke sesama Chainly","Send points / balance within Chainly")}</button>
+  <div class="card"><h3>🎁 ${L("Tukar poin","Redeem points")}</h3>
+    <div class="pts-grid">${PTS_CATALOG.map(o=>{
+      const cost=o.cost||PTS_MIN,dis=p.balance<cost;
+      return `<button class="pts-opt" ${dis?"disabled":""} onclick="openRedeem('${o.kind}')">
+        <div style="font-size:22px">${o.icon}</div><b>${L(o.title[0],o.title[1])}</b>
+        <div class="muted">${L(o.desc[0],o.desc[1])}</div>
+        ${dis?`<div class="muted" style="color:var(--amber)">${L("Butuh min","Needs at least")} ${cost.toLocaleString("id-ID")} poin</div>`:""}
+      </button>`}).join("")}</div>
+    <p class="muted small" style="margin-top:12px">${L("Tukar ke saldo ChainlyBank atau ChainlyPay, potong tagihan kredit, voucher Global/Marketplace, diskon Prime, atau miles. Konfirmasi PIN ChainlyBank demo.","Redeem to ChainlyBank or ChainlyPay balance, credit bill credit, Global/Marketplace vouchers, Prime discount, or miles. Demo ChainlyBank PIN confirms.")}</p>
+  </div>
+  <div class="card"><h3>⭐ ${L("Cara dapat poin","How to earn")}</h3>
+    <div class="kv"><span>💳 ${L("Kartu debit","Debit card")}</span><b>1 poin / Rp10.000</b></div>
+    <div class="kv"><span>✨ ${L("Kartu kredit","Credit card")}</span><b>1 poin / Rp5.000</b></div>
+    <div class="kv"><span>🛒 ${L("Kategori Belanja (Marketplace/Global)","Shopping category (Marketplace/Global)")}</span><b>2× poin</b></div>
+    <div class="kv"><span>👑 ChainlyPrime cashback</span><b>${L("bisa masuk poin di Global","can land as points in Global")}</b></div>
+    <div class="kv"><span>🎮 Chainly Games</span><b>${L("poin play-to-earn masuk sini","play-to-earn points land here")}</b></div>
+    <div class="kv"><span>⏳ ${L("Masa berlaku","Validity")}</span><b>12 ${L("bulan sejak didapat","months from earning")}</b></div>
+    <p class="muted small">${L("Poin transaksi kartu tercatat otomatis saat kamu membuka menu ini. Saldo poin yang sama dipakai di seluruh ekosistem Chainly (satu browser demo).","Card transaction points post automatically when you open this menu. The same points balance is shared across the Chainly ecosystem (same-browser demo).")}</p>
+  </div>
+  <div class="card"><h3>🧾 ${L("Riwayat poin","Points history")}</h3>
+    ${ledger.length?ledger.map(e=>`<div class="listrow">
+      <div class="avatar">${e.amount>0?"⭐":e.kind==="expire"?"⏳":"🎁"}</div>
+      <div class="grow"><b style="font-size:14px">${esc(e.note||"Poin Chainly")}</b>
+      <div class="muted">${fmtDT(e.at)}</div></div>
+      <b class="pts-amt" style="color:${e.amount>0?"var(--green)":"var(--ink)"}">${e.amount>0?"+":"−"}${Math.abs(e.amount).toLocaleString("id-ID")}</b>
+    </div>`).join("")
+    :`<p class="muted">${L("Belum ada riwayat poin. Belanja pakai kartu ChainlyCard di Marketplace/Global, atau main Chainly Games.","No points history yet. Shop with your ChainlyCard on Marketplace/Global, or play Chainly Games.")}</p>`}
+  </div>`}
+
 function viewProfile(){
   const u=ssoUser(),a=bankAccount(),f=finState();
   return `${disclaimerHTML()}
@@ -1234,6 +1636,7 @@ function renderDrawer(){
    ${u?"":`<a class="btn block" style="margin:10px 0" href="${LOGIN_URL}">🔐 ${L("Login ChainlySSO","Sign in with ChainlySSO")}</a>`}
    <button class="mi" onclick="goTab('home')">🏠 ${L("Beranda","Home")}</button>
    <button class="mi" onclick="goTab('cards')">💳 ${L("Kartu","Cards")}</button>
+   <button class="mi" onclick="goTab('points')">⭐ ${L("Poin","Points")}</button>
    <button class="mi" onclick="goTab('txs')">🧾 ${L("Transaksi","Transactions")}</button>
    <button class="mi" onclick="goTab('profile')">👤 ${L("Profil","Profile")}</button>
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
@@ -1317,7 +1720,7 @@ function openNotifications(){
 function render(){
   normalizeCards();
   const tab=S.settings.tab||"home";
-  const tabs=[["home","🏠",L("Beranda","Home")],["cards","💳",L("Kartu","Cards")],["txs","🧾",L("Transaksi","Transactions")],["profile","👤",L("Profil","Profile")]];
+  const tabs=[["home","🏠",L("Beranda","Home")],["cards","💳",L("Kartu","Cards")],["points","⭐",L("Poin","Points")],["txs","🧾",L("Transaksi","Transactions")],["profile","👤",L("Profil","Profile")]];
   $("#tabs").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="goTab('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join("");
   $("#langId").className=S.lang==="id"?"on":"";$("#langEn").className=S.lang==="en"?"on":"";
   $("#darkBtn").textContent=S.settings.dark?"☀️":"🌙";
@@ -1325,7 +1728,7 @@ function render(){
                              "⚠️ Fictional demo — not a real card, no real money. Never enter a real card number/PIN.");
   $("#topSub").textContent=L("Debit & kredit demo ekosistem Chainly","Chainly ecosystem demo debit & credit");
   renderBell();renderDrawer();
-  $("#app").innerHTML=tab==="cards"?viewCards():tab==="txs"?viewTxs():tab==="profile"?viewProfile():viewHome();
+  $("#app").innerHTML=tab==="cards"?viewCards():tab==="points"?viewPoints():tab==="txs"?viewTxs():tab==="profile"?viewProfile():viewHome();
 }
 $("#menuBtn").onclick=()=>toggleMenu();
 $("#drawerBg").onclick=()=>toggleMenu(false);
@@ -1335,12 +1738,12 @@ $("#bellBtn").onclick=openNotifications;
 $("#langId").onclick=()=>setLang("id");
 $("#langEn").onclick=()=>setLang("en");
 window.addEventListener("storage",e=>{
-  if(["chainlybank_state","chainlyfinance_state_v1","chainlysso.session.v1","chainlyid_session"].includes(e.key))render();
+  if(["chainlybank_state","chainlyfinance_state_v1","chainlysso.session.v1","chainlyid_session","chainly_points","chainlypay_state_v1"].includes(e.key))render();
   if(e.key===KEY){const fresh=readJSON(KEY,null);if(fresh){S=fresh;render()}}
 });
 applyTheme();document.documentElement.lang=S.lang;
 try{const q=new URLSearchParams(location.search);const qt=q.get("tab");
-  const map={beranda:"home",home:"home",kartu:"cards",cards:"cards",transaksi:"txs",txs:"txs",profil:"profile",profile:"profile"};
+  const map={beranda:"home",home:"home",kartu:"cards",cards:"cards",transaksi:"txs",txs:"txs",poin:"points",points:"points",profil:"profile",profile:"profile"};
   if(map[qt]){S.settings.tab=map[qt];save()}}catch(e){}
 render();
 try{const q3=new URLSearchParams(location.search);
@@ -1352,7 +1755,7 @@ try{const q2=new URLSearchParams(location.search);
     const el=document.getElementById("chainlySecure");if(el)el.scrollIntoView()}}catch(e){}
 window.__cardTest={issue:issueCard,advance:advanceTracking,activate:activateCard,payBill,state:()=>S,
   groupsOf,overLimit,normalizeCards,flipCard,closeExtra:confirmCloseExtra,
-  creditLimit,finApproved,bankAccount,freezeAll,version:"1.2.0",design:{open:openDesign,apply:applyDesign,reset:resetDesign,reprint:reprintPhysical,advanceReprint,activateReprint,ctx:()=>designCtx,customBg},
+  creditLimit,finApproved,bankAccount,freezeAll,version:"1.3.0",points:{state:pointsSync,earn:pointsEarn,spend:pointsSpend,redeem:redeemPoints,send:sendPoints,lookup:lookupChainlyUser,earnFromCardTxs,pointsForTx,tier:pointsTier,catalog:PTS_CATALOG},design:{open:openDesign,apply:applyDesign,reset:resetDesign,reprint:reprintPhysical,advanceReprint,activateReprint,ctx:()=>designCtx,customBg},
   secure:{state:()=>security(),setEnabled:setSecureEnabled,openSetup:openSecureSetup,
     pending:()=>secureCtx?{secret:secureCtx.pendingSecret,uri:otpauthUri(secureCtx.pendingSecret),qrDataUrl:secureCtx.qrDataUrl||""}:null,
     activate:secureActivate,verify:code=>verifyTotp(security().totpSecret,code),

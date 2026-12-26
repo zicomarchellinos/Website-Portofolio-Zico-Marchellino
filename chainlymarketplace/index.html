@@ -252,7 +252,7 @@ function checkoutPaylater(items,sub,ship){var total=sub+ship,tenor=S.paylaterTen
  var order={id:oid,items:items.map(function(x){return{id:x.p.id,name:x.p.name,icon:x.p.icon,price:x.p.price,qty:x.qty}}),
   subtotal:sub,shipping:ship,unique:0,amount:total,va:"",status:"processing",method:"paylater",paidAt:iso,payRef:payRef,
   paylaterTenor:tenor,paylaterMonthly:monthly,created:Date.now(),expiry:Date.now(),buyer:(identity()||{}).email||"tamu",credited:true};
- S.orders.unshift(order);S.cart={};S.sellerBalance+=total;
+ consumePromoCode();S.orders.unshift(order);S.cart={};S.sellerBalance+=total;
  var f=finState();if(!f)return;
  if(!Array.isArray(f.paylaterOrders))f.paylaterOrders=[];
  var balance=total,schedule=[];
@@ -538,7 +538,7 @@ function executeExternalManual(ctx){var en=S.lang==="en";if(!ctx)return;
   buyer:(identity()||{}).email||"tamu",credited:true,secureRef:ctx.ref||"",addr:Object.assign({},S.addr||{}),shipOpt:S.shipOpt,
   fx:ctx.fx&&ctx.fx.ccy!=="IDR"?ctx.fx:null};
  updateSecureHistory(ctx.ref,oid,ref);
- S.orders.unshift(order);S.cart={};S.sellerBalance+=(ctx.baseTotal||ctx.total);
+ consumePromoCode();S.orders.unshift(order);S.cart={};S.sellerBalance+=(ctx.baseTotal||ctx.total);
  MANUAL_CARD={number:"",name:"",expiry:"",cvv:""};
  save();showSuccessPage(oid)}
 window.__manualCardTest={validate:mcValidate,network:mcNetwork,luhn:mcLuhn,matched:mcMatched,
@@ -795,7 +795,7 @@ function executeCardCheckout(cardId,secret,secureRef,quote){
   fx:quote&&quote.ccy!=="IDR"?quote:null};
  updateSecureHistory(secureRef,oid,ref);
  S.payMethod="card-manual";MANUAL_CARD={number:"",name:"",expiry:"",cvv:""};
- S.orders.unshift(order);S.cart={};S.sellerBalance+=(quote?quote.baseTotal:total);save();showSuccessPage(oid);if(false)document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="text-align:center">'
+ consumePromoCode();S.orders.unshift(order);S.cart={};S.sellerBalance+=(quote?quote.baseTotal:total);save();showSuccessPage(oid);if(false)document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="text-align:center">'
   +'<div style="font-size:3rem">✅</div><h2>'+(en?"Card checkout successful":"Checkout kartu berhasil")+'</h2>'
   +'<p class="muted">'+(en?"Order":"Pesanan")+' <b>#'+oid+'</b> • '+rp(total)+' • '+cardLabel(card)+'<br>Ref '+ref+'</p>'
   +(kind==="credit"?'<p class="muted small">'+(en?"Added to your credit card bill — pay it in ChainlyCard or ChainlyFinance → Bills.":"Masuk tagihan kartu kredit — bayar di ChainlyCard atau ChainlyFinance → Tagihan.")+'</p>':"")
@@ -813,7 +813,7 @@ function checkout(){var items=cartItems();if(!items.length)return;
  var order={id:oid,items:items.map(function(x){return{id:x.p.id,name:x.p.name,icon:x.p.icon,price:x.p.price,qty:x.qty}}),
   subtotal:sub,shipping:ship,unique:unique,amount:amount,va:va,status:"waiting",method:S.payMethod,
   created:Date.now(),expiry:Date.now()+2*3600*1000,buyer:(identity()||{}).email||"tamu",credited:false};
- S.orders.unshift(order);S.cart={};
+ consumePromoCode();S.orders.unshift(order);S.cart={};
  var r=vaRegistry();r[va]={va:va,orderId:oid,amount:amount,status:"waiting",expiry:order.expiry,
   name:"ChainlyMarketplace — Order #"+oid,merchant:"ChainlyMarketplace",created:order.created};vaSave(r);
  mqttPub(vaTopic(va),JSON.stringify(r[va]));mqttSub(vaTopic(va));
@@ -1026,7 +1026,16 @@ function buyNow(id){addQty(id);closeModal();go("cart")}
 function makeOffer(id){var p=prod(id);var v=prompt("Tawar harga untuk "+p.name+" (harga "+rp(p.price)+"):",Math.round(p.price*.85));if(!v)return;
  if(+v>=p.price*.8)toast("✅ Tawaran diterima penjual (demo): "+rp(+v));else toast("Penjual menolak, coba lebih tinggi dari "+rp(Math.round(p.price*.8)))}
 function shipCost(sub){if(S.shipOpt==="ekspres")return 35000;if(S.shipOpt==="sameday")return 55000;return sub>=500000?0:15000}
-function discount(sub){return S.promo.trim().toUpperCase()==="CHAINLY10"?Math.min(100000,Math.round(sub*.1)):0}
+function discount(sub){var code=S.promo.trim().toUpperCase();
+ if(code==="CHAINLY10")return Math.min(100000,Math.round(sub*.1));
+ var reg=lsGet("chainly_promo_codes_v1",{}),v=reg[code];
+ if(v&&!v.used&&(!v.expiresAt||new Date(v.expiresAt).getTime()>Date.now()))
+  return Math.min(v.amount||0,sub);
+ return 0}
+function consumePromoCode(){var code=S.promo.trim().toUpperCase();
+ var reg=lsGet("chainly_promo_codes_v1",{});
+ if(reg[code]&&!reg[code].used){reg[code].used=true;reg[code].usedAt=new Date().toISOString();
+  lsSet("chainly_promo_codes_v1",reg);S.promo=""}}
 function viewCart(){var items=cartItems(),en=S.lang==="en";
  if(!items.length)return '<div class="panel" style="text-align:center;padding:44px"><div style="font-size:3rem">🛒</div><h2>Keranjang kosong</h2><button class="btn" onclick="go(\'home\')">Belanja lagi</button></div>';
  var sub=cartTotal(),ship=shipCost(sub),disc=discount(sub),total=sub+ship-disc;
@@ -1068,7 +1077,7 @@ checkout=function(){var items=cartItems();if(!items.length)return;
  var order={id:oid,items:items.map(function(x){return{id:x.p.id,name:x.p.name,icon:x.p.icon,price:x.p.price,qty:x.qty}}),
   subtotal:sub-disc,shipping:ship,unique:unique,amount:amount,va:va,status:"waiting",method:S.payMethod,
   created:Date.now(),expiry:Date.now()+2*3600*1000,buyer:(identity()||{}).email||"tamu",credited:false,addr:Object.assign({},S.addr),shipOpt:S.shipOpt};
- S.orders.unshift(order);S.cart={};
+ consumePromoCode();S.orders.unshift(order);S.cart={};
  var r=vaRegistry();r[va]={va:va,orderId:oid,amount:amount,status:"waiting",expiry:order.expiry,
   name:"ChainlyMarketplace — Order #"+oid,merchant:"ChainlyMarketplace",created:order.created};vaSave(r);
  mqttPub(vaTopic(va),JSON.stringify(r[va]));mqttSub(vaTopic(va));save();
