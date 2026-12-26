@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ChainlyDonasi — Galang dana & donasi QRIS</title>
+<meta name="description" content="ChainlyDonasi: galang dana dengan progress realtime, donasi QRIS dari saldo ChainlyBank/ChainlyPay pakai PIN, satu akun ChainlySSO. Demo fiktif.">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:#FBF6EC;color:#17352E;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+a{color:#0B6B57}button{font:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:30;background:rgba(251,246,236,.92);backdrop-filter:blur(14px);border-bottom:1px solid #EADFC8;padding:12px 16px;display:flex;gap:10px;align-items:center}
+.logo{font-weight:900;font-size:1.22rem;letter-spacing:-.02em}.logo span{color:#0B6B57}
+.pill{border:1px solid #D9C9A3;background:#FFFDF7;border-radius:999px;padding:7px 12px;font-weight:700;font-size:.85rem;color:#17352E}
+.pill.on{background:#0B6B57;color:#fff;border-color:#0B6B57}
+.wrap{max-width:920px;margin:0 auto;padding:18px 16px 30px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.9rem,6vw,3rem);line-height:1.08;margin:8px 0 8px;letter-spacing:-.01em}
+h2{margin:0 0 10px;font-size:1.25rem}h3{margin:0 0 6px}
+.muted{color:#6E7A6B}.small{font-size:.86rem}
+.hero{border-bottom:2px solid #17352E;padding-bottom:18px;margin-bottom:18px}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:14px}.stats b{font-size:1.3rem;display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chip{flex:0 0 auto;border:1px solid #D9C9A3;background:#FFFDF7;border-radius:999px;padding:8px 14px;font-weight:700}
+.chip.on{background:#17352E;color:#FBF6EC;border-color:#17352E}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
+.card{background:#FFFDF7;border:1px solid #EADFC8;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card .cat{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B7791F}
+.bar{height:10px;background:#EFE6D2;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:#0B6B57;border-radius:99px;transition:width .5s ease}
+.bar.hot i{background:#D97706}
+.amt{font-weight:900;font-size:1.12rem}.pct{font-weight:900;color:#0B6B57}
+.btn{background:#0B6B57;color:#fff;border:0;border-radius:14px;padding:13px 18px;font-weight:800;min-height:48px}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.45}
+.btn.ghost{background:#EFE6D2;color:#17352E}.btn.amber{background:#D97706}.btn.block{width:100%}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid #D9C9A3;border-radius:12px;font:inherit;background:#FFFDF7;margin:4px 0 12px;color:#17352E}
+label{font-weight:700;font-size:.9rem}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}
+.badge{white-space:nowrap;display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:800;background:#E3F2EC;color:#0B6B57}
+.badge.warn{background:#FDF0DC;color:#92580A}
+.list{background:#FFFDF7;border:1px solid #EADFC8;border-radius:20px;overflow:hidden}
+.li{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid #F1E8D4}.li:last-child{border-bottom:0}
+.avatar{width:42px;height:42px;border-radius:50%;background:#0B6B57;color:#fff;display:grid;place-items:center;font-weight:900;flex:0 0 auto}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,253,247,.96);border-top:1px solid #EADFC8;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom button{flex:1;background:none;border:0;padding:9px 2px 7px;font-weight:700;font-size:.78rem;color:#6E7A6B;min-height:56px}
+nav.bottom button.on{color:#0B6B57}nav.bottom svg{display:block;margin:0 auto 3px}
+.sheet-bg{position:fixed;inset:0;background:rgba(23,53,46,.5);z-index:50;display:grid;place-items:end center}
+.sheet{background:#FBF6EC;width:min(560px,100%);max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:14px 20px calc(20px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:5px;border-radius:99px;background:#D9C9A3;margin:0 auto 14px}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:0 auto}
+.pinpad button{padding:16px;font-size:1.25rem;font-weight:800;border-radius:16px;border:1px solid #EADFC8;background:#FFFDF7;min-height:60px}
+.pindots{text-align:center;font-size:1.7rem;letter-spacing:12px;margin:12px 0;color:#0B6B57}
+.qrbox{background:#fff;border:1px solid #EADFC8;border-radius:18px;padding:16px;text-align:center}
+.qrbox canvas{width:190px;height:190px;image-rendering:pixelated}
+table{width:100%;border-collapse:collapse}td{padding:9px 4px;border-bottom:1px solid #F1E8D4}td:last-child{text-align:right;font-weight:700}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:#17352E;color:#FBF6EC;padding:12px 18px;border-radius:999px;z-index:80;font-weight:700;max-width:92vw;text-align:center}
+.method{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#FFFDF7;border:1.5px solid #EADFC8;border-radius:16px;padding:14px;margin-bottom:10px;font-weight:700}
+.method.on{border-color:#0B6B57;background:#EFF8F3}
+.amts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.amts button{padding:13px 4px;border-radius:12px;border:1px solid #D9C9A3;background:#FFFDF7;font-weight:800}
+.amts button.on{background:#0B6B57;color:#fff;border-color:#0B6B57}
+@media(max-width:520px){.amts{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header class="top"><div class="logo">Chainly<span>Donasi</span></div><span style="flex:1"></span>
+<button class="pill" id="langId" onclick="setLang('id')">ID</button><button class="pill" id="langEn" onclick="setLang('en')">EN</button><span id="ssoSlot"></span></header>
+<main class="wrap" id="app"></main><nav class="bottom" id="bnav"></nav><div id="overlay"></div>
+<script>
+"use strict";
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function djb2(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
+var DAY=864e5;
+function seedCampaigns(){var now=Date.now();return[
+ {id:"CDN-001",cat:"Kesehatan",title:"Operasi jantung untuk Pak Darma",org:"Yayasan Peduli Sehat",verified:true,target:85000000,collected:61250000,donors:1243,endsAt:now+12*DAY,story:"Pak Darma (58), penjaga sekolah, butuh operasi bypass. Dana untuk biaya RS, obat, dan pendampingan keluarga selama pemulihan.",updates:[{at:now-2*DAY,text:"Jadwal operasi dikonfirmasi RS, menunggu pelunasan deposit."},{at:now-6*DAY,text:"Hasil kateterisasi keluar, dokter menyarankan operasi bulan ini."}]},
+ {id:"CDN-002",cat:"Bencana",title:"Dapur umum banjir Bekasi",org:"Relawan Chainly Care",verified:true,target:40000000,collected:38750000,donors:986,endsAt:now+3*DAY,story:"1.200 porsi makanan hangat per hari untuk warga terdampak banjir, plus air bersih dan selimut.",updates:[{at:now-1*DAY,text:"Hari ke-4: 4.800 porsi sudah dibagikan."}]},
+ {id:"CDN-003",cat:"Pendidikan",title:"Beasiswa laptop untuk 30 siswa",org:"Komunitas Guru Digital",verified:true,target:60000000,collected:18900000,donors:412,endsAt:now+25*DAY,story:"Laptop refurbished layak pakai untuk siswa SMK jurusan RPL yang belum punya perangkat untuk praktik.",updates:[{at:now-4*DAY,text:"10 laptop pertama sudah diterima sekolah mitra."}]},
+ {id:"CDN-004",cat:"Lingkungan",title:"Tanam 5.000 mangrove pesisir",org:"Hijau Pesisir ID",verified:false,target:25000000,collected:7250000,donors:268,endsAt:now+40*DAY,story:"Bibit mangrove + perawatan 6 bulan untuk menahan abrasi dan jadi rumah kepiting bakau.",updates:[]},
+ {id:"CDN-005",cat:"Hewan",title:"Steril & vaksin kucing jalanan",org:"PawSquad Jakarta",verified:true,target:15000000,collected:14200000,donors:731,endsAt:now+5*DAY,story:"Program TNR untuk 120 kucing jalanan di 6 titik pasar, termasuk rawat inap pasca-steril.",updates:[{at:now-3*DAY,text:"68 kucing sudah disteril dan dilepas kembali."}]},
+ {id:"CDN-006",cat:"Zakat & Wakaf",title:"Wakaf sumur bor desa kering",org:"Wakaf Air Bersih",verified:true,target:120000000,collected:45500000,donors:1530,endsAt:now+60*DAY,story:"Sumur bor 80 meter + tandon untuk 300 KK yang selama ini membeli air tangki tiap minggu.",updates:[]}]}
+var S=lsGet("chainlydonasi_state_v1",null)||{lang:"id",view:"home",cat:"Semua",q:"",sort:"urgent",campaigns:seedCampaigns(),my:[],donorFeed:{}};
+function save(){lsSet("chainlydonasi_state_v1",S)}
+function L(id,en){return S.lang==="en"?en:id}
+function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);return s&&(s.name||s.email)?s:null}
+function myName(){var i=identity();return (i&&(i.name||i.email))||L("Tamu","Guest")}
+function verifyLevel(){var v=lsGet("chainlyverify_status_v1",null);return v&&v.level?v.level:"none"}
+function progress(c){return c.target>0?Math.min(100,c.collected/c.target*100):0}
+function pctText(c){return progress(c).toFixed(1).replace(".",",")+"%"}
+function daysLeft(c){return Math.max(0,Math.ceil((c.endsAt-Date.now())/DAY))}
+function camp(id){return S.campaigns.find(function(c){return c.id===id})}
+function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3400)}
+function setLang(l){S.lang=l;save();render()}
+function go(v){S.view=v;save();render();window.scrollTo(0,0)}
+function demoLogin(){lsSet("chainlysso.session.v1",{name:"Chainly Demo",email:"chainly@chainly.id",at:new Date().toISOString()});toast(L("Masuk sebagai akun demo ChainlySSO","Signed in as ChainlySSO demo"));render()}
+/* ---- ChainlyBank debit: pola sama dgn ChainlyFinance/Card (idempotent ref, PIN hash, mutasi+inbox+notif) ---- */
+function bankSync(acct,tx,title,body){var dir=lsGet("chainlybank_directory",{});if(dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet("chainlybank_directory",dir)}
+ var inbox=lsGet("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(tx);lsSet("chainlybank_inbox",inbox);
+ var n=lsGet("chainlybank_notifications",{});n[acct.number]=n[acct.number]||[];n[acct.number].unshift({id:tx.ref+"-N",at:tx.at,read:false,icon:tx.icon,title:title,body:body,txId:tx.id});lsSet("chainlybank_notifications",n)}
+function debitBank(amount,ref,title,pin){var b=lsGet("chainlybank_state",null);if(!b||!b.account)return{ok:false,error:"no-account"};
+ if((b.txs||[]).some(function(t){return t.ref===ref}))return{ok:true,duplicate:true,balance:b.account.balance};
+ if(b.account.pinHash&&b.account.pinHash!==djb2("pin:"+pin))return{ok:false,error:"pin"};
+ if((b.account.balance||0)<amount)return{ok:false,error:"balance",balance:b.account.balance||0};
+ b.account.balance-=amount;b.txs=b.txs||[];var acct=b.account,at=new Date().toISOString();
+ var tx={id:ref+"-OUT",ref:ref,at:at,icon:"💚",title:title,type:"out",kind:"donasi_qris",amount:-amount,nominal:amount,fee:0,balance:acct.balance,status:"success",senderName:acct.holder,senderBank:"ChainlyBank",senderAcct:acct.number,recipientName:"ChainlyDonasi (demo)",recipientBank:"ChainlyDonasi",recipientAcct:"DONASI",channel:"QRIS ChainlyDonasi",branch:"ChainlyBank ("+(acct.branchCode||"-")+")",note:title,fx:null};
+ b.txs.unshift(tx);lsSet("chainlybank_state",b);bankSync(acct,tx,title,rp(amount)+" "+L("terdonasi via QRIS (demo).","donated via QRIS (demo)."));
+ return{ok:true,tx:tx,balance:acct.balance}}
+function payState(){var p=lsGet("chainlypay_state_v1",null);if(!p){p={lang:"id",view:"home",balance:250000,txs:[{id:"CPseed1",at:new Date(Date.now()-2*DAY).toISOString(),icon:"🏦",title:"Isi saldo dari ChainlyBank",amount:300000,balance:300000,kind:"topup"},{id:"CPseed2",at:new Date(Date.now()-DAY).toISOString(),icon:"📱",title:"Pulsa 0812••••7890",amount:-50000,balance:250000,kind:"pulsa"}],accountId:"081234567890",showBal:true};lsSet("chainlypay_state_v1",p)}return p}
+function debitPay(amount,ref,title,pin){var p=payState();if((p.txs||[]).some(function(t){return t.id===ref}))return{ok:true,duplicate:true,balance:p.balance};
+ if(pin!=="123456")return{ok:false,error:"pin"};if((p.balance||0)<amount)return{ok:false,error:"balance",balance:p.balance||0};
+ p.balance-=amount;p.txs=p.txs||[];p.txs.unshift({id:ref,at:new Date().toISOString(),icon:"💚",title:title,amount:-amount,balance:p.balance,kind:"donasi_qris"});lsSet("chainlypay_state_v1",p);
+ return{ok:true,balance:p.balance}}
+function bankBalance(){var b=lsGet("chainlybank_state",null);return b&&b.account?b.account.balance:null}
+/* ---- QR demo deterministik (bukan QRIS asli) ---- */
+function drawQR(cv,text){var n=25,ctx=cv.getContext("2d"),cell=cv.width/n,h=5381;for(var i=0;i<text.length;i++)h=((h<<5)+h+text.charCodeAt(i))>>>0;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle="#17352E";
+ function rnd(){h=(h*1103515245+12345)>>>0;return h/4294967296}
+ for(var y=0;y<n;y++)for(var x=0;x<n;x++){var finder=(x<8&&y<8)||(x>n-9&&y<8)||(x<8&&y>n-9);if(!finder&&rnd()>0.52)ctx.fillRect(x*cell,y*cell,cell,cell)}
+ function eye(ex,ey){ctx.fillRect(ex*cell,ey*cell,7*cell,7*cell);ctx.fillStyle="#fff";ctx.fillRect((ex+1)*cell,(ey+1)*cell,5*cell,5*cell);ctx.fillStyle="#17352E";ctx.fillRect((ex+2)*cell,(ey+2)*cell,3*cell,3*cell)}
+ eye(0,0);eye(n-7,0);eye(0,n-7)}
+/* ---- PIN sheet ---- */
+var PINBUF="",PINCB=null;
+function askPin(title,cb){PINBUF="";PINCB=cb;drawPin(title)}
+function drawPin(title){document.getElementById("overlay").innerHTML='<div class="sheet-bg"><div class="sheet" style="text-align:center"><div class="grab"></div><h2>'+esc(title)+'</h2><div class="pindots">'+("●".repeat(PINBUF.length)+"○".repeat(6-PINBUF.length))+'</div><div class="pinpad">'+[1,2,3,4,5,6,7,8,9,"C",0,"⌫"].map(function(k){return '<button onclick="pinKey(\''+k+'\',\''+esc(title)+'\')">'+k+'</button>'}).join("")+'</div><p class="muted small">'+L("PIN demo ChainlyPay: 123456 · ChainlyBank: PIN rekeningmu","ChainlyPay demo PIN: 123456 · ChainlyBank: your account PIN")+'</p><button class="btn ghost block" onclick="closeSheet()">'+L("Batal","Cancel")+'</button></div></div>'}
+function pinKey(k,title){if(k==="C")PINBUF="";else if(k==="⌫")PINBUF=PINBUF.slice(0,-1);else if(PINBUF.length<6)PINBUF+=k;
+ if(PINBUF.length===6){var cb=PINCB,p=PINBUF;PINCB=null;closeSheet();cb&&cb(p)}else drawPin(title)}
+function closeSheet(){document.getElementById("overlay").innerHTML=""}
+</script>
+<script>
+var CATS=["Semua","Kesehatan","Bencana","Pendidikan","Lingkungan","Hewan","Zakat & Wakaf"];
+var SEED_DONORS=[["Sari W.",50000],["Hamba Allah",100000],["Budi S.",25000],["Rina M.",75000],["Dimas P.",20000]];
+function filtered(){var list=S.campaigns.filter(function(c){return (S.cat==="Semua"||c.cat===S.cat)&&(c.title+" "+c.org).toLowerCase().includes(S.q.toLowerCase())});
+ if(S.sort==="urgent")list.sort(function(a,b){return daysLeft(a)-daysLeft(b)});
+ if(S.sort==="almost")list.sort(function(a,b){return progress(b)-progress(a)});
+ if(S.sort==="big")list.sort(function(a,b){return b.collected-a.collected});
+ return list}
+function campCard(c){var p=progress(c);return '<article class="card"><span class="cat">'+esc(c.cat)+'</span><h3>'+esc(c.title)+'</h3>'+
+ '<div class="small muted">'+esc(c.org)+(c.verified?' <span class="badge">✓ '+L("Terverifikasi","Verified")+'</span>':' <span class="badge warn">'+L("Belum verifikasi","Unverified")+'</span>')+'</div>'+
+ '<p class="small muted" style="margin:0">'+esc(c.story)+'</p>'+
+ '<div class="bar'+(p>=90?" hot":"")+'"><i style="width:'+p.toFixed(1)+'%"></i></div>'+
+ '<div class="row spread"><span class="amt">'+rp(c.collected)+'</span><span class="pct">'+pctText(c)+'</span></div>'+
+ '<div class="small muted">'+L("dari","of")+' '+rp(c.target)+' · '+c.donors.toLocaleString("id-ID")+' '+L("donatur","donors")+' · '+daysLeft(c)+' '+L("hari lagi","days left")+'</div>'+
+ '<div class="row" style="margin-top:auto"><button class="btn" style="flex:1" onclick="openDonate(\''+c.id+'\')">'+L("Donasi QRIS","Donate QRIS")+'</button><button class="btn ghost" onclick="openDetail(\''+c.id+'\')">'+L("Detail","Details")+'</button></div></article>'}
+function viewHome(){var total=S.campaigns.reduce(function(a,c){return a+c.collected},0),donors=S.campaigns.reduce(function(a,c){return a+c.donors},0);
+ return '<div class="hero"><h1>'+L("Kebaikan kecil, tercatat jelas.","Small kindness, clearly recorded.")+'</h1>'+
+ '<p class="muted">'+L("Donasi via QRIS dari saldo ChainlyBank / ChainlyPay. Progress kampanye bergerak persis sebesar nominalmu — tanpa biaya platform (demo).","Donate via QRIS from ChainlyBank / ChainlyPay balance. Campaign progress moves by exactly your amount — no platform fee (demo).")+'</p>'+
+ '<div class="stats"><span><b>'+rp(total)+'</b><span class="muted small">'+L("terkumpul (demo)","raised (demo)")+'</span></span><span><b>'+donors.toLocaleString("id-ID")+'</b><span class="muted small">'+L("donatur","donors")+'</span></span><span><b>'+S.campaigns.length+'</b><span class="muted small">'+L("kampanye aktif","active campaigns")+'</span></span></div></div>'+
+ '<div class="chips">'+CATS.map(function(c){return '<button class="chip'+(S.cat===c?" on":"")+'" onclick="S.cat=\''+c+'\';save();render()">'+c+'</button>'}).join("")+'</div>'+
+ '<div class="grid">'+filtered().map(campCard).join("")+'</div>'+
+ '<div style="height:18px"></div><div class="card"><h3>'+L("Kalkulator zakat maal","Zakat calculator")+'</h3><p class="small muted">'+L("2,5% dari harta simpanan setahun (nisab ±85 gram emas).","2.5% of yearly savings (nisab ≈85g gold).")+'</p>'+
+ '<label>'+L("Harta simpanan (Rp)","Savings (IDR)")+'</label><input id="zakatIn" type="number" placeholder="100000000" oninput="zakatCalc()"><div id="zakatOut" class="amt"></div></div>'}
+function zakatCalc(){var v=+document.getElementById("zakatIn").value||0;document.getElementById("zakatOut").textContent=v>0?L("Zakat: ","Zakat: ")+rp(Math.round(v*0.025)):""}
+function viewExplore(){return '<h1>'+L("Jelajahi kampanye","Explore campaigns")+'</h1>'+
+ '<input type="search" placeholder="'+L("Cari kampanye / penggalang…","Search campaigns…")+'" value="'+esc(S.q)+'" oninput="S.q=this.value;save();renderListOnly()">'+
+ '<label>'+L("Urutkan","Sort")+'</label><select onchange="S.sort=this.value;save();render()">'+
+ [["urgent",L("Paling mendesak","Most urgent")],["almost",L("Hampir tercapai","Almost funded")],["big",L("Terkumpul terbesar","Most raised")]].map(function(o){return '<option value="'+o[0]+'"'+(S.sort===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>'+
+ '<div class="chips">'+CATS.map(function(c){return '<button class="chip'+(S.cat===c?" on":"")+'" onclick="S.cat=\''+c+'\';save();render()">'+c+'</button>'}).join("")+'</div>'+
+ '<div class="grid" id="campGrid">'+filtered().map(campCard).join("")+'</div>'+
+ (filtered().length?"":'<p class="muted">'+L("Tidak ada kampanye cocok.","No matching campaigns.")+'</p>')+
+ '<div style="height:18px"></div><div class="card"><h3>'+L("Galang dana sendiri","Start a campaign")+'</h3><p class="small muted">'+L("Masuk ChainlySSO, isi target, kampanye langsung tampil dengan progress 0%.","Sign in with ChainlySSO, set a target, your campaign appears at 0%.")+'</p>'+
+ '<label>'+L("Judul kampanye","Title")+'</label><input id="ncTitle" placeholder="'+L("cth. Bantu renovasi musholla","e.g. Help renovate the prayer room")+'">'+
+ '<label>'+L("Kategori","Category")+'</label><select id="ncCat">'+CATS.slice(1).map(function(c){return '<option>'+c+'</option>'}).join("")+'</select>'+
+ '<label>'+L("Target (Rp)","Target (IDR)")+'</label><input id="ncTarget" type="number" placeholder="10000000">'+
+ '<label>'+L("Durasi (hari)","Duration (days)")+'</label><input id="ncDays" type="number" value="30">'+
+ '<label>'+L("Cerita","Story")+'</label><textarea id="ncStory" rows="3"></textarea>'+
+ '<button class="btn block" onclick="createCampaign()">'+L("Terbitkan kampanye","Publish campaign")+'</button></div>'}
+function renderListOnly(){var g=document.getElementById("campGrid");if(g)g.innerHTML=filtered().map(campCard).join("")}
+function createCampaign(){if(!identity()){toast(L("Masuk ChainlySSO dulu (tombol Akun)","Sign in with ChainlySSO first (Account tab)"));go("akun");return}
+ var t=document.getElementById("ncTitle").value.trim(),target=+document.getElementById("ncTarget").value||0,days=+document.getElementById("ncDays").value||30;
+ if(!t||target<100000){toast(L("Judul wajib & target minimal Rp100.000","Title required & target at least Rp100,000"));return}
+ var c={id:"CDN-"+Date.now().toString(36).toUpperCase(),cat:document.getElementById("ncCat").value,title:t,org:myName(),verified:verifyLevel()!=="none",target:target,collected:0,donors:0,endsAt:Date.now()+days*DAY,story:document.getElementById("ncStory").value.trim()||L("Kampanye galang dana demo.","Demo fundraising campaign."),updates:[],mine:true};
+ S.campaigns.unshift(c);save();toast(L("Kampanye terbit: ","Campaign published: ")+c.id);go("home")}
+function openDetail(id){var c=camp(id);if(!c)return;var feed=(S.donorFeed[id]||[]).concat(SEED_DONORS.map(function(d){return{name:d[0],amount:d[1]}}));
+ document.getElementById("overlay").innerHTML='<div class="sheet-bg"><div class="sheet"><div class="grab"></div><span class="cat" style="font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B7791F">'+esc(c.cat)+' · '+c.id+'</span><h2>'+esc(c.title)+'</h2>'+
+ '<p class="small muted">'+esc(c.org)+(c.verified?' <span class="badge">✓ ChainlyVerify</span>':"")+'</p><p>'+esc(c.story)+'</p>'+
+ '<div class="bar'+(progress(c)>=90?" hot":"")+'"><i style="width:'+progress(c).toFixed(1)+'%"></i></div>'+
+ '<table><tr><td>'+L("Terkumpul","Raised")+'</td><td>'+rp(c.collected)+' ('+pctText(c)+')</td></tr><tr><td>Target</td><td>'+rp(c.target)+'</td></tr><tr><td>'+L("Kekurangan","Remaining")+'</td><td>'+rp(Math.max(0,c.target-c.collected))+'</td></tr><tr><td>'+L("Donatur","Donors")+'</td><td>'+c.donors.toLocaleString("id-ID")+'</td></tr><tr><td>'+L("Sisa waktu","Time left")+'</td><td>'+daysLeft(c)+' '+L("hari","days")+'</td></tr></table>'+
+ (c.updates&&c.updates.length?'<h3 style="margin-top:14px">'+L("Kabar terbaru","Updates")+'</h3>'+c.updates.map(function(u){return '<p class="small"><b>'+new Date(u.at).toLocaleDateString("id-ID")+'</b> — '+esc(u.text)+'</p>'}).join(""):"")+
+ '<h3 style="margin-top:14px">'+L("Donatur terakhir","Recent donors")+'</h3><div class="list">'+feed.slice(0,6).map(function(d){return '<div class="li"><span class="avatar">'+esc(d.name.slice(0,1))+'</span><span><b>'+esc(d.name)+'</b>'+(d.msg?'<br><span class="muted small">"'+esc(d.msg)+'"</span>':"")+'</span><span style="margin-left:auto;font-weight:800">'+rp(d.amount)+'</span></div>'}).join("")+'</div>'+
+ '<div style="height:14px"></div><button class="btn block" onclick="openDonate(\''+c.id+'\')">'+L("Donasi QRIS sekarang","Donate via QRIS now")+'</button>'+
+ '<div style="height:8px"></div><button class="btn ghost block" onclick="shareCamp(\''+c.id+'\')">'+L("Salin tautan kampanye","Copy campaign link")+'</button>'+
+ '<div style="height:8px"></div><button class="btn ghost block" onclick="closeSheet()">'+L("Tutup","Close")+'</button></div></div>'}
+function shareCamp(id){var url=location.origin+"/chainlydonasi/?c="+id;if(navigator.clipboard)navigator.clipboard.writeText(url);toast(L("Tautan disalin: ","Link copied: ")+url)}
+/* ---- Donate flow ---- */
+var DON={id:null,amount:50000,method:"bank"};
+function openDonate(id){DON={id:id,amount:50000,method:bankBalance()!=null?"bank":"pay"};drawDonate()}
+function drawDonate(){var c=camp(DON.id),bb=bankBalance(),pb=payState().balance;
+ document.getElementById("overlay").innerHTML='<div class="sheet-bg"><div class="sheet"><div class="grab"></div><h2>'+L("Donasi untuk","Donate to")+'</h2><p style="margin:0 0 4px"><b>'+esc(c.title)+'</b></p>'+
+ '<p class="small muted">'+L("Terkumpul","Raised")+' '+rp(c.collected)+' · '+pctText(c)+' '+L("dari","of")+' '+rp(c.target)+'</p>'+
+ '<div class="amts">'+[10000,25000,50000,100000,250000,500000].map(function(a){return '<button class="'+(DON.amount===a?" on":"")+'" onclick="DON.amount='+a+';drawDonate()">'+rp(a)+'</button>'}).join("")+'</div>'+
+ '<label>'+L("Nominal lain (Rp, min 10.000)","Other amount (IDR, min 10,000)")+'</label><input id="donAmt" type="number" value="'+DON.amount+'" oninput="DON.amount=+this.value||0;drawPreview()">'+
+ '<div id="donPreview" class="small" style="margin-bottom:12px"></div>'+
+ '<label>'+L("Nama tampil","Display name")+'</label><input id="donName" value="'+esc(identity()?myName():"")+'" placeholder="'+L("Kosongkan = Hamba Allah","Blank = anonymous")+'">'+
+ '<label>'+L("Pesan / doa (opsional)","Message (optional)")+'</label><input id="donMsg" placeholder="'+L("Semoga lekas tercapai","Wishing you well")+'">'+
+ '<h3>'+L("Bayar pakai QRIS","Pay with QRIS")+'</h3>'+
+ '<button class="method'+(DON.method==="bank"?" on":"")+'" onclick="DON.method=\'bank\';drawDonate()">🏦 <span>QRIS · ChainlyBank<br><span class="muted small">'+(bb==null?L("Belum ada rekening — buka di ChainlyBank","No account yet — open one in ChainlyBank"):L("Saldo","Balance")+" "+rp(bb))+'</span></span></button>'+
+ '<button class="method'+(DON.method==="pay"?" on":"")+'" onclick="DON.method=\'pay\';drawDonate()">👛 <span>QRIS · ChainlyPay<br><span class="muted small">'+L("Saldo","Balance")+' '+rp(pb)+' · PIN demo 123456</span></span></button>'+
+ '<button class="method'+(DON.method==="ext"?" on":"")+'" onclick="DON.method=\'ext\';drawDonate()">▦ <span>'+L("QRIS aplikasi lain (demo)","QRIS other app (demo)")+'<br><span class="muted small">'+L("Tampilkan QR, lalu konfirmasi sudah bayar","Show QR, then confirm paid")+'</span></span></button>'+
+ '<div id="qrSlot"></div>'+
+ '<button class="btn block" id="donGo" onclick="confirmDonate()">'+L("Lanjut bayar","Continue to pay")+'</button>'+
+ '<div style="height:8px"></div><button class="btn ghost block" onclick="closeSheet()">'+L("Batal","Cancel")+'</button></div></div>';
+ drawPreview();if(DON.method==="ext")drawExtQR()}
+function drawPreview(){var c=camp(DON.id),el=document.getElementById("donPreview");if(!el)return;
+ var after=c.collected+(DON.amount||0),p=c.target>0?Math.min(100,after/c.target*100):0;
+ el.innerHTML=L("Progress setelah donasimu: ","Progress after your donation: ")+"<b>"+rp(after)+"</b> ("+p.toFixed(1).replace(".",",")+"%)"}
+function drawExtQR(){var c=camp(DON.id),slot=document.getElementById("qrSlot");if(!slot)return;
+ slot.innerHTML='<div class="qrbox"><div style="font-weight:900;letter-spacing:.08em">QRIS</div><canvas id="qrCv" width="250" height="250"></canvas><div class="small muted">CHAINLYDONASI · '+esc(c.id)+' · '+rp(DON.amount)+'<br>'+L("QR demo — tidak bisa dipindai aplikasi asli","Demo QR — not scannable by real apps")+'</div></div><div style="height:10px"></div>';
+ drawQR(document.getElementById("qrCv"),"QRIS|CHAINLYDONASI|"+c.id+"|"+DON.amount)}
+function confirmDonate(){var c=camp(DON.id),amt=Math.floor(DON.amount||0);
+ if(amt<10000){toast(L("Donasi minimal Rp10.000","Minimum donation Rp10,000"));return}
+ var name=(document.getElementById("donName").value||"").trim()||"Hamba Allah",msg=(document.getElementById("donMsg").value||"").trim();
+ var ref="CDN"+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*900+100);
+ var title=L("Donasi QRIS: ","QRIS donation: ")+c.title;
+ function done(balanceAfter){var before=c.collected;c.collected+=amt;c.donors+=1;
+  S.donorFeed[c.id]=S.donorFeed[c.id]||[];S.donorFeed[c.id].unshift({name:name,amount:amt,msg:msg,at:Date.now()});
+  var rec={ref:ref,campaignId:c.id,title:c.title,amount:amt,method:DON.method,at:new Date().toISOString(),name:name,msg:msg,progressBefore:before,progressAfter:c.collected,target:c.target,balanceAfter:balanceAfter};
+  S.my.unshift(rec);save();receipt(rec,c)}
+ if(DON.method==="ext"){done(null);return}
+ askPin(DON.method==="bank"?"PIN ChainlyBank":"PIN ChainlyPay",function(pin){
+  var r=DON.method==="bank"?debitBank(amt,ref,title,pin):debitPay(amt,ref,title,pin);
+  if(!r.ok){toast(r.error==="pin"?L("PIN salah, donasi dibatalkan","Wrong PIN, donation cancelled"):r.error==="no-account"?L("Belum ada rekening ChainlyBank — buka dulu di /chainlybank/","No ChainlyBank account — open one at /chainlybank/"):L("Saldo tidak cukup: ","Insufficient balance: ")+rp(r.balance));return}
+  done(r.balance)})}
+function receipt(rec,c){document.getElementById("overlay").innerHTML='<div class="sheet-bg"><div class="sheet" style="text-align:center"><div class="grab"></div><div style="font-size:2.6rem">💚</div><h2>'+L("Donasi terkirim","Donation sent")+'</h2>'+
+ '<p style="font-size:1.7rem;font-weight:900;margin:6px 0">'+rp(rec.amount)+'</p><p class="muted">'+esc(c.title)+'</p>'+
+ '<div class="bar"><i style="width:'+progress(c).toFixed(1)+'%"></i></div>'+
+ '<table><tr><td>'+L("Progress","Progress")+'</td><td>'+rp(rec.progressBefore)+' → '+rp(rec.progressAfter)+' ('+pctText(c)+')</td></tr>'+
+ '<tr><td>'+L("Metode","Method")+'</td><td>QRIS · '+(rec.method==="bank"?"ChainlyBank":rec.method==="pay"?"ChainlyPay":L("Aplikasi lain (demo)","Other app (demo)"))+'</td></tr>'+
+ (rec.balanceAfter!=null?'<tr><td>'+L("Sisa saldo","Remaining balance")+'</td><td>'+rp(rec.balanceAfter)+'</td></tr>':"")+
+ '<tr><td>Ref</td><td>'+rec.ref+'</td></tr></table>'+
+ '<div style="height:12px"></div><button class="btn block" onclick="closeSheet();render()">'+L("Selesai","Done")+'</button></div></div>'}
+function viewMine(){var total=S.my.reduce(function(a,d){return a+d.amount},0);
+ return '<h1>'+L("Donasiku","My donations")+'</h1><p class="muted">'+L("Total donasi di perangkat ini: ","Total donated on this device: ")+'<b>'+rp(total)+'</b> · '+S.my.length+'×</p>'+
+ (S.my.length?'<div class="list">'+S.my.map(function(d){return '<div class="li"><span class="avatar">💚</span><span><b>'+esc(d.title)+'</b><br><span class="muted small">'+new Date(d.at).toLocaleString("id-ID")+' · QRIS '+(d.method==="bank"?"ChainlyBank":d.method==="pay"?"ChainlyPay":L("eksternal demo","external demo"))+' · '+d.ref+'</span></span><span style="margin-left:auto;font-weight:800">'+rp(d.amount)+'</span></div>'}).join("")+'</div>'
+ :'<div class="card"><p>'+L("Belum ada donasi. Pilih kampanye di Beranda, donasi pertama mulai Rp10.000.","No donations yet. Pick a campaign on Home, first donation from Rp10,000.")+'</p><button class="btn" onclick="go(\'home\')">'+L("Lihat kampanye","Browse campaigns")+'</button></div>')}
+function viewAkun(){var id=identity(),bb=bankBalance(),pb=payState().balance,vl=verifyLevel();
+ return '<h1>'+L("Akun","Account")+'</h1><div class="card"><h3>ChainlySSO</h3>'+
+ (id?'<p><b>'+esc(myName())+'</b><br><span class="muted small">'+esc(id.email||"")+'</span></p>':'<p class="muted">'+L("Belum masuk. Satu akun untuk semua aplikasi Chainly.","Not signed in. One account for all Chainly apps.")+'</p><div class="row"><button class="btn" onclick="demoLogin()">'+L("Masuk akun demo","Use demo account")+'</button><a class="btn ghost" style="text-decoration:none" href="/chainlyid/?authorize=chainlydonasi&redirect=%2Fchainlydonasi%2F">ChainlySSO ↗</a></div>')+
+ '<table><tr><td>ChainlyVerify</td><td>'+(vl==="none"?L("Belum terverifikasi","Not verified"):vl)+' · <a href="/chainlyverify/">'+L("Kelola","Manage")+' ↗</a></td></tr>'+
+ '<tr><td>'+L("Saldo ChainlyBank","ChainlyBank balance")+'</td><td>'+(bb==null?'<a href="/chainlybank/">'+L("Buka rekening","Open account")+' ↗</a>':rp(bb))+'</td></tr>'+
+ '<tr><td>'+L("Saldo ChainlyPay","ChainlyPay balance")+'</td><td>'+rp(pb)+' · <a href="/chainlypay/">'+L("Buka","Open")+' ↗</a></td></tr></table></div>'+
+ '<div style="height:14px"></div><div class="card"><h3>'+L("Tentang demo ini","About this demo")+'</h3><p class="small muted">'+L("Semua kampanye, saldo, dan QR bersifat fiktif untuk portofolio. Donasi memotong saldo demo ChainlyBank/ChainlyPay di browser yang sama dan menaikkan progress persis sebesar nominal. Data hanya di localStorage perangkat ini.","All campaigns, balances and QR codes are fictional portfolio demo data. Donations debit the demo ChainlyBank/ChainlyPay balance in the same browser and raise progress by exactly that amount. Data stays in this device's localStorage.")+'</p></div>'}
+function navItems(){return[["home",L("Beranda","Home"),"M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"],["explore",L("Jelajahi","Explore"),"M11 4a7 7 0 1 0 4.4 12.4l4.6 4.6 1.4-1.4-4.6-4.6A7 7 0 0 0 11 4zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"],["mine",L("Donasiku","Mine"),"M12 21s-7.5-4.6-9.8-9C.6 8.9 2.4 5 5.8 5c2 0 3.4 1.1 4.2 2.4h4C14.8 6.1 16.2 5 18.2 5c3.4 0 5.2 3.9 3.6 7-2.3 4.4-9.8 9-9.8 9z"],["akun",L("Akun","Account"),"M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"]]}
+function render(){document.getElementById("langId").className="pill"+(S.lang==="id"?" on":"");document.getElementById("langEn").className="pill"+(S.lang==="en"?" on":"");
+ var id=identity();document.getElementById("ssoSlot").innerHTML=id?'<span class="badge">✓ '+esc(myName())+'</span>':'<button class="pill" onclick="go(\'akun\')">'+L("Masuk","Sign in")+'</button>';
+ document.getElementById("app").innerHTML=S.view==="explore"?viewExplore():S.view==="mine"?viewMine():S.view==="akun"?viewAkun():viewHome();
+ document.getElementById("bnav").innerHTML=navItems().map(function(n){return '<button class="'+(S.view===n[0]?" on":"")+'" onclick="go(\''+n[0]+'\')"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="'+n[2]+'"/></svg>'+n[1]+'</button>'}).join("")}
+window.addEventListener("storage",function(e){if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyverify_status_v1"].includes(e.key))render()});
+render();
+var deep=new URLSearchParams(location.search).get("c");if(deep&&camp(deep))openDetail(deep);
+window.__CD={progress:progress,pctText:pctText,debitBank:debitBank,debitPay:debitPay,state:function(){return S},camp:camp};
+</script></body></html>
