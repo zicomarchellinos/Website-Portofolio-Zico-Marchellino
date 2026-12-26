@@ -2976,6 +2976,8 @@ function ccOpenDetail(id){
     :'<p class="muted">'+LT("Belum ada transaksi kartu ini.","No transactions on this card yet.")+"</p>")
   +'<div style="height:14px"></div><a class="btn ghost block" href="/chainlycard/?card='+c.id+'">💳 '
   +LT("Kelola di ChainlyCard","Manage in ChainlyCard")+" →</a>"
+  +'<div style="height:10px"></div><a class="btn ghost block" href="/chainlysecure/?view=history">🧾 '
+  +LT("Riwayat Chainly Secure — detail, IP, dispute & refund","Chainly Secure history — detail, IP, dispute & refund")+" →</a>"
   +'<div style="height:10px"></div><button class="btn block" onclick="closeModal()">'+t("done")+"</button>"
   +"</div></div>";
   document.getElementById("overlay").innerHTML=html;

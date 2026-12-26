@@ -431,7 +431,8 @@ function executeExternalManual(ctx){var en=S.lang==="en";if(!ctx)return;
   subtotal:ctx.sub,shipping:ctx.ship,unique:0,amount:ctx.total,va:"",status:"processing",
   method:"card-manual-external",paidAt:iso,payRef:ref,cardNetwork:ctx.network,cardLast4:ctx.last4,
   cardExpiry:ctx.expiry,created:Date.now(),expiry:Date.now(),
-  buyer:(identity()||{}).email||"tamu",credited:true,addr:Object.assign({},S.addr||{}),shipOpt:S.shipOpt};
+  buyer:(identity()||{}).email||"tamu",credited:true,secureRef:ctx.ref||"",addr:Object.assign({},S.addr||{}),shipOpt:S.shipOpt};
+ updateSecureHistory(ctx.ref,oid,ref);
  S.orders.unshift(order);S.cart={};S.sellerBalance+=ctx.total;
  MANUAL_CARD={number:"",name:"",expiry:"",cvv:""};
  save();showSuccessPage(oid)}
@@ -554,6 +555,10 @@ function redirectToSecure(pending){
  toast(S.lang==="en"?"Redirecting to Chainly Secure…":"Mengalihkan ke Chainly Secure…");
  location.href="/chainlysecure/"+q;
 }
+function updateSecureHistory(ref,orderId,payRef){if(!ref)return;
+ var h=lsGet("chainlysecure_history_v1",null);if(!h||!Array.isArray(h.entries))return;
+ h.entries.forEach(function(e){if(e.ref===ref){e.orderId=orderId;e.payRef=payRef;e.status="success"}});
+ lsSet("chainlysecure_history_v1",h)}
 function handleSecureReturn(){
  var params;try{params=new URLSearchParams(location.search)}catch(e){return}
  var status=params.get("secure"),ref=params.get("ref");
@@ -576,7 +581,7 @@ function handleSecureReturn(){
   return}
  /* sukses: PIN/CVV sudah divalidasi sebelum redirect, OTP di halaman secure */
  if(pending.external){executeExternalManual(pending);return}
- executeCardCheckout(pending.cardId,"__secure_verified__");
+ executeCardCheckout(pending.cardId,"__secure_verified__",pending.ref);
 }
 window.__cardPickerTest={allCards:allCards,selectedCard:selectedCard,cardUsable:cardUsable};
 window.__secureTest={state:function(){return secureState()}};
@@ -616,7 +621,7 @@ function confirmCardCheckout(cardId){
  if(sec.secureEnabled&&sec.totpActive){redirectToSecure({kind:v.card.kind,cardId:v.card.id,total:v.total,sub:v.sub,ship:v.ship,last4:v.card.number.slice(-4),network:"Mastercard"});return}
  executeCardCheckout(cardId,secret); // Chainly Secure off: PIN/CVV only
 }
-function executeCardCheckout(cardId,secret){
+function executeCardCheckout(cardId,secret,secureRef){
  var en=S.lang==="en";
  var v=validateCardPay(cardId,secret);
  if(!v.ok){closeModal();toast(v.error);return}
@@ -632,7 +637,7 @@ function executeCardCheckout(cardId,secret){
    type:"out",kind:"card_debit",amount:-total,nominal:total,fee:0,balance:acct.balance,status:"success",
    senderName:acct.holder,senderBank:"ChainlyBank",senderAcct:acct.number,recipientName:"ChainlyMarketplace (demo)",
    recipientBank:"ChainlyCard",recipientAcct:"CARD",channel:"ChainlyCard",branch:"ChainlyBank ("+(acct.branchCode||"-")+")",
-   note:"Kartu "+cardLabel(card),fx:null,cardId:card.id,cardLast4:card.number.slice(-4)};
+   note:"Kartu "+cardLabel(card),fx:null,cardId:card.id,cardLast4:card.number.slice(-4),secureRef:secureRef||""};
   b.txs.unshift(btx);lsSet("chainlybank_state",b);
   var dir=lsGet("chainlybank_directory",{});if(dir&&dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet("chainlybank_directory",dir)}
   var inbox=lsGet("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(btx);lsSet("chainlybank_inbox",inbox);
@@ -648,7 +653,7 @@ function executeCardCheckout(cardId,secret){
    cs.cards.forEach(function(x){if((x.groupId||("G"+x.id))===gid&&x.status!=="lost"&&x.status!=="closed")x.used=(x.used||0)+total})}
   cs.txs=cs.txs||[];
   cs.txs.unshift({id:"TX"+Date.now().toString(36)+S.seq,cardId:card.id,kind:kind,
-   merchant:"ChainlyMarketplace #"+oid,category:"Belanja",amount:total,at:iso,status:"success",ref:ref,
+   merchant:"ChainlyMarketplace #"+oid,category:"Belanja",amount:total,at:iso,status:"success",ref:ref,secureRef:secureRef||"",
    note:items.map(function(x){return x.p.name+" x"+x.qty}).join(", ")});
   cs.notifications=cs.notifications||[];
   cs.notifications.unshift({id:"N"+Date.now(),at:iso,read:false,icon:kind==="credit"?"✨":"💳",
@@ -675,7 +680,8 @@ function executeCardCheckout(cardId,secret){
  var order={id:oid,items:items.map(function(x){return{id:x.p.id,name:x.p.name,icon:x.p.icon,price:x.p.price,qty:x.qty}}),
   subtotal:sub,shipping:ship,unique:0,amount:total,va:"",status:"processing",method:"card-"+kind,
   paidAt:iso,payRef:ref,cardId:card.id,cardKind:kind,cardForm:card.form,cardTier:card.tier,cardLast4:card.number.slice(-4),created:Date.now(),expiry:Date.now(),
-  buyer:(identity()||{}).email||"tamu",credited:true};
+  buyer:(identity()||{}).email||"tamu",credited:true,secureRef:secureRef||""};
+ updateSecureHistory(secureRef,oid,ref);
  S.payMethod="card-manual";MANUAL_CARD={number:"",name:"",expiry:"",cvv:""};
  S.orders.unshift(order);S.cart={};S.sellerBalance+=total;save();showSuccessPage(oid);if(false)document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="text-align:center">'
   +'<div style="font-size:3rem">✅</div><h2>'+(en?"Card checkout successful":"Checkout kartu berhasil")+'</h2>'

@@ -532,6 +532,7 @@ function secureCardHTML(){
    <p class="muted small">⚠️ ${L("Secret authenticator demo hanya tersimpan di localStorage browser ini — bukan untuk akun asli. Kode cadangan tersimpan sebagai hash dan hanya ditampilkan sekali saat setup/ganti authenticator.",
      "The demo authenticator secret lives only in this browser's localStorage — not for real accounts. Backup codes are stored hashed and shown once at setup/replace.")}</p>
    <h3 style="margin-top:16px">${L("Riwayat verifikasi","Verification history")}</h3>
+   <a class="btn ghost block" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px" href="/chainlysecure/?view=history">🧾 ${L("Riwayat transaksi Chainly Secure — detail, IP, dispute & refund","Chainly Secure transaction history — detail, IP, dispute & refund")} →</a>
    ${hist.length?hist.slice(0,10).map(h=>`<div class="listrow"><div class="grow">
       <b style="font-size:14px">${histLabel(h.result)}</b>
       <div class="muted">${esc(h.merchant||"")}${h.amount?" · "+rp(h.amount):""}${h.via==="backup"?" · "+L("kode cadangan","backup code"):""}<br>${fmtDT(h.at)}</div>
