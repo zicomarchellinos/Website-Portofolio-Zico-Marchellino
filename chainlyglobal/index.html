@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ChainlyGlobal - Belanja dari luar negeri, harga mata uang asing</title>
 <meta name="description" content="ChainlyGlobal: marketplace khusus mata uang luar negeri. Harga USD, EUR, SGD, JPY dan lainnya, estimasi ongkir impor dan bea transparan, bayar pakai ChainlyCard lewat Chainly Secure. Demo fiktif ekosistem Chainly.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131921'/%3E%3Ctext x='16' y='21' font-family='Arial' font-size='15' font-weight='700' fill='%23febd69' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131921'/%3E%3Ctext x='16' y='21' font-family='Arial' font-size='15' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 <style>
 /* ChainlyGlobal - arah desain: marketplace ritel nyata (referensi layout Amazon
    atas permintaan pengguna, branding orisinal Chainly). Palet fungsional:
@@ -227,6 +227,132 @@ footer .base{background:#131921;text-align:center;padding:18px;font-size:12.5px;
  .bottomnav .ic{display:block;font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== ChainlyGlobal redesign: marketplace global ala AliExpress (26 Des 2026)
+   Referensi layout atas permintaan pengguna; branding orisinal Chainly,
+   tanpa aset/logo AliExpress. Aksen merah-oranye #ff4747 + putih, kartu rapat,
+   badge diskon/Choice, harga merah. Radius 8-12px, bayangan tipis hanya kartu. */
+body{background:#f5f5f5;color:#191919}
+a{color:#191919}a:hover{color:#ff4747}
+:focus-visible{outline-color:#ff4747}
+.topbar{background:#fff;color:#666;font-size:12px;display:flex;gap:16px;flex-wrap:wrap;padding:5px 14px;border-bottom:1px solid #eee}
+.topbar b{color:#191919}.topbar .tb-right{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
+.top{background:#fff;color:#191919;position:sticky;top:0;z-index:45;border-bottom:1px solid #f0f0f0;padding:8px 14px}
+.logo{color:#ff4747;font-size:24px;font-style:italic}
+.logo:hover{border-color:transparent;color:#ff4747}
+.logo .dot{color:#191919}.logo small{color:#999;font-style:normal}
+.deliver{color:#191919}.deliver small{color:#999}.deliver:hover{border-color:#eee}
+.search{border:2px solid #ff4747;border-radius:24px;height:46px}
+.search select{background:#fff;border-right:1px solid #eee;border-radius:24px 0 0 24px}
+.search button{background:#ff4747;color:#fff;width:64px;border-radius:0 24px 24px 0;font-size:20px}
+.search button:hover{background:#e63b3b}
+.search .cam{background:#fff;color:#666;width:44px;border-radius:0;font-size:18px}
+.search .cam:hover{background:#fff5f5}
+.hlink{color:#191919}.hlink small{color:#999}.hlink:hover{border-color:#eee}
+.ccysel{background:#fff;color:#191919;border:1px solid #ddd;border-radius:24px}
+.walletchip{background:#fff5f5;color:#191919;border:1px solid #ffd7d7;border-radius:24px}
+.walletchip small{color:#999}.walletchip b{color:#ff4747}
+.cartbtn{color:#191919}.cartbtn:hover{border-color:#eee}
+.cartbtn .n{color:#fff;background:#ff4747;border-radius:10px;padding:0 6px;font-size:12px;top:-2px}
+.subnav{background:#fff;color:#191919;border-bottom:1px solid #f0f0f0;padding:2px 14px}
+.subnav button{color:#333;border-radius:16px}
+.subnav button:hover{border-color:transparent;color:#ff4747}
+.subnav button.on{background:#fff0f0;color:#ff4747;font-weight:700}
+.fxbar{background:#fff8f0;border-bottom:1px solid #ffe8d6;color:#7a4a12}
+.wrap{max-width:1280px;padding:0 10px 90px}
+.hero{margin:10px 0 0;border-radius:12px;background:#ff4747;color:#fff;padding:20px 22px}
+.hero h1{color:#fff}.hero p{color:#ffe9e9}
+.herocards{margin:8px 2px 12px;gap:10px}
+.hcard{border-radius:12px;padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.hcard h2{font-size:15px}
+.catrail{display:flex;gap:6px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+.catrail::-webkit-scrollbar{display:none}
+.catrail button{flex:0 0 auto;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:#333;min-width:64px;min-height:44px;padding:2px}
+.catrail .cic{width:48px;height:48px;border-radius:50%;background:#fff;border:1px solid #f0e2e2;display:flex;align-items:center;justify-content:center;font-size:23px}
+.catrail button.on{color:#ff4747;font-weight:700}
+.catrail button.on .cic{border-color:#ff4747;background:#fff0f0}
+.panel{border-radius:12px;margin:0 0 12px;padding:14px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.panel h2{font-size:18px}
+.flashhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flashhead h2{color:#ff4747;font-style:italic}
+.countbox{display:inline-flex;gap:3px;align-items:center;font-weight:700}
+.countbox i{font-style:normal;background:#191919;color:#fff;border-radius:4px;padding:2px 6px;font-variant-numeric:tabular-nums}
+.dealrow{grid-auto-columns:minmax(158px,1fr);gap:10px}
+.grid{grid-template-columns:repeat(5,1fr);gap:10px}
+.pcard{border:0;border-radius:12px;padding:0 0 10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.pcard .tile{height:158px;border-radius:12px 12px 0 0}
+.pcard .pname,.pcard .stars,.pcard .price,.pcard .idr,.pcard .ship,.pcard .from,.pcard .addcart,.pcard .badge-spon,.pcard .tagrow{margin-left:10px;margin-right:10px}
+.badge-spon{margin-top:6px}
+.pname{font-size:13.5px;min-height:36px;margin-top:8px}
+.pname button{font-size:13.5px}
+.pname button:hover{color:#ff4747}
+.badge-deal{background:#ff4747;border-radius:0 10px 10px 0;bottom:auto;top:10px;font-size:13px;padding:3px 9px}
+.tagrow{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.tag-choice{background:#191919;color:#fff;font-size:10.5px;font-weight:700;border-radius:3px;padding:2px 6px}
+.tag-choice b{color:#ffb02e}
+.tag-free{background:#fff0f0;color:#ff4747;font-size:10.5px;font-weight:700;border-radius:3px;padding:2px 6px}
+.tag-coin{background:#fff7e0;color:#8a5a00;font-size:10.5px;font-weight:700;border-radius:3px;padding:2px 6px}
+.price .amt{color:#ff4747;font-weight:700;font-size:21px}
+.price .cur{color:#ff4747;font-weight:700}
+.stars{color:#ffb02e;font-size:12.5px}
+.stars .cnt{color:#999}
+.ship{color:#00a650;font-size:12px}
+.prime{color:#ff4747}
+.from{color:#999;font-size:11.5px}
+.btn-yellow{background:#fff0f0;border:1px solid #ff4747;color:#ff4747;border-radius:24px;font-weight:700}
+.btn-yellow:hover{background:#ffe3e3}
+.btn-orange{background:#ff4747;border:1px solid #ff4747;color:#fff;border-radius:24px;font-weight:700}
+.btn-orange:hover{background:#e63b3b}
+.btn-white{border-radius:24px;box-shadow:none}
+.heart.on{color:#ff4747}
+.chip{border-radius:18px;border-color:#eee}
+.chip.on{background:#ff4747;border-color:#ff4747;color:#fff}
+.toolbar select{border-radius:18px;background:#fff;border-color:#eee}
+.detail{border-radius:12px;margin:10px 0}
+.gal .main{border-radius:12px}
+.thumbs button{border-radius:8px}
+.thumbs button.on{border-color:#ff4747;box-shadow:0 0 0 2px #ffd7d7}
+.varbtn{border-radius:8px}
+.varbtn.on{border-color:#ff4747;box-shadow:inset 0 0 0 1px #ff4747;background:#fff5f5}
+.buybox{border-radius:12px;border-color:#f0e2e2}
+.rbar .bar i{background:#ffb02e}
+.avatar{background:#ff4747}
+.protect{background:#f6fff9;border:1px solid #c9ecd6;border-radius:10px;padding:11px 13px;margin:12px 0;font-size:13px}
+.protect b{color:#00713c}
+.storerow{display:flex;align-items:center;gap:10px;border:1px solid #f0f0f0;border-radius:10px;padding:10px 12px;margin:12px 0;flex-wrap:wrap}
+.storerow .savatar{width:40px;height:40px;border-radius:50%;background:#fff0f0;color:#ff4747;display:flex;align-items:center;justify-content:center;font-weight:800}
+.storerow button{margin-left:auto}
+.cols{margin:10px 0}
+.payopt{border-radius:12px}
+.payopt.on{border-color:#ff4747;background:#fff8f8;box-shadow:inset 0 0 0 1px #ff4747}
+.field input,.field select,.field textarea{border-radius:10px;border-color:#ddd}
+.field input:focus{border-color:#ff4747;box-shadow:0 0 0 3px #ffe3e3}
+.steps span.on{background:#ff4747}
+.primebanner{border-radius:12px}
+footer{background:#fff;color:#666;border-top:1px solid #eee}
+footer h3{color:#191919}footer a{color:#666}
+footer .base{background:#f5f5f5;color:#999}
+.toast{background:#191919;border-radius:24px}
+.modal{border-radius:16px}
+.empty{border-radius:12px}
+.giftcode{background:#191919;color:#ffb02e;border-radius:12px}
+.amtchips button{border-radius:18px}
+.amtchips button.on{background:#fff0f0;border-color:#ff4747}
+.voucher{border-color:#ffb3b3;background:#fff8f8;border-radius:12px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:760px){
+ .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+ .pcard{padding:0 0 8px}.pcard .tile{height:132px}
+ .price .amt{font-size:18px}
+ .hero{padding:16px}
+ .herocards{gap:8px;margin-top:8px}
+ .search select{display:none}
+ .hlink{padding:4px 5px}.hlink b{font-size:12px}
+ .topbar .tb-right{display:none}
+ .bottomnav{box-shadow:0 -1px 8px rgba(0,0,0,.07)}
+ .bottomnav button.on{color:#ff4747}
+ .dealrow{grid-auto-columns:minmax(142px,1fr)}
+}
 </style>
 </head>
 <body>
@@ -416,12 +542,15 @@ function toggleWatch(id){
 var DETAIL=null,DETAIL_QTY=1,DETAIL_IMG=0,LAST_ORDER=null;
 function header(){
  var id=identity(),cats=["Semua"].concat(Array.from(new Set(PRODUCTS.map(function(p){return p.cat}))));
- return '<header class="top">'
+ return '<div class="topbar"><span>Kirim ke <b>Indonesia</b></span><span>Bahasa <b>Indonesia</b></span><span>Mata uang <b>'+S.ccy+'</b></span>'
+ +'<span class="tb-right"><span>Perlindungan Pembeli</span><span>ChainlyChoice</span><span>Demo fiktif</span></span></div>'
+ +'<header class="top">'
  +'<a class="logo" href="#" onclick="go(\'home\');return false">chainly<span class="dot">global</span><small>belanja lintas negara</small></a>'
  +'<button class="deliver" onclick="go(\'checkout\')"><small>Kirim ke</small><b>'+esc(S.addr.city||"Bekasi")+', Indonesia</b></button>'
  +'<form class="search" onsubmit="doSearch(event)">'
  +'<select id="searchCat" aria-label="Kategori pencarian">'+cats.map(function(c){return '<option'+(S.cat===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select>'
  +'<input id="q" type="search" placeholder="Cari produk impor, merek, kategori" value="'+esc(S.q)+'" aria-label="Cari produk">'
+ +'<label class="cam" style="display:flex;align-items:center;justify-content:center;cursor:pointer" aria-label="Cari pakai foto" title="Cari pakai foto">📷<input type="file" accept="image/*" hidden onchange="camSearch(this)"></label>'
  +'<button type="submit" aria-label="Cari">⌕</button></form>'
  +'<select class="ccysel" aria-label="Mata uang harga" onchange="setCcy(this.value)">'
  +CCY.map(function(c){return '<option value="'+c.code+'"'+(S.ccy===c.code?" selected":"")+'>'+c.code+'</option>'}).join("")+'</select>'
@@ -451,6 +580,9 @@ function doSearch(e){e.preventDefault();
  S.cat=document.getElementById("searchCat").value;
  S.view="home";save();render();
  var el=document.getElementById("results");if(el)el.scrollIntoView({behavior:"smooth"})}
+function camSearch(inp){var f=inp.files&&inp.files[0];if(!f)return;
+ toast("Foto \""+f.name+"\" diterima. Pencarian visual demo: menampilkan produk populer.");
+ S.q="";S.cat="Semua";S.sort="laris";S.view="home";save();render()}
 function scrollDeals(){S.view="home";save();render();
  setTimeout(function(){var el=document.getElementById("deals");if(el)el.scrollIntoView({behavior:"smooth"})},30)}
 function discountPct(p){return p.was?Math.round((1-p.usd/p.was)*100):0}
@@ -459,9 +591,12 @@ function pcard(p){
  return '<article class="pcard">'
  +(p.spon?'<span class="badge-spon">Bersponsor</span>':"")
  +'<div class="tile" style="background:'+p.bg+'">'+p.icon
- +(p.deal?'<span class="badge-deal">-'+discountPct(p)+'% Penawaran</span>':"")+'</div>'
+ +(discountPct(p)?'<span class="badge-deal">-'+discountPct(p)+'%</span>':"")+'</div>'
  +'<h3 class="pname"><button onclick="openDetail(\''+p.id+'\')">'+esc(p.name)+'</button></h3>'
- +stars(p.rating)+' <span class="stars"><span class="cnt">'+p.reviews.toLocaleString("id-ID")+'</span></span>'
+ +'<div class="tagrow">'+(p.rating>=4.6?'<span class="tag-choice">Chainly<b>Choice</b></span>':"")
+ +(primeActive()||p.prime?'<span class="tag-free">Gratis ongkir</span>':"")
+ +'<span class="tag-coin">Koin +'+Math.max(1,Math.round(p.usd))+'</span></div>'
+ +stars(p.rating)+' <span class="stars"><span class="cnt">'+p.reviews.toLocaleString("id-ID")+' ulasan · '+(p.reviews*3).toLocaleString("id-ID")+' terjual</span></span>'
  +priceHtml(p.usd,p.was)
  +shipNote(p)
  +'<div class="from">Dijual oleh '+esc(p.seller)+'</div>'
@@ -481,6 +616,12 @@ function filtered(){
  if(S.sort==="laris")list.sort(function(a,b){return b.reviews-a.reviews});
  return list;
 }
+function dealCountdownBoxes(){
+ var end=new Date();end.setHours(23,59,59,999);
+ var ms=Math.max(0,end-Date.now());
+ var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);
+ function z(n){return String(n).padStart(2,"0")}
+ return "<i>"+z(h)+"</i>:<i>"+z(m)+"</i>:<i>"+z(sec)+"</i>"}
 function dealCountdown(){
  var end=new Date();end.setHours(23,59,59,999);
  var ms=Math.max(0,end-Date.now());
@@ -491,8 +632,14 @@ function viewHome(){
  var deals=PRODUCTS.filter(function(p){return p.deal});
  var list=filtered();
  var cats=["Semua"].concat(Array.from(new Set(PRODUCTS.map(function(p){return p.cat}))));
- return '<section class="hero"><h1>Produk dari luar negeri, harga jelas sejak awal.</h1>'
+ var catIcons={"Semua":"🛍️","Elektronik":"🎧","Fashion":"👕","Kecantikan":"💄","Gaming":"🎮","Dapur":"🍳","Olahraga":"🏃","Mainan":"🧸","Musik":"🎵","Voucher":"🎟️"};
+ return '<section class="hero"><h1>Belanja global, harga lokal yang jelas.</h1>'
  +'<p>Harga tampil dalam '+S.ccy+' dengan setara rupiah di bawahnya. Ongkir impor dan estimasi bea dihitung sebelum kamu bayar, bukan sesudah barang sampai.</p></section>'
+ +'<nav class="catrail" aria-label="Kategori cepat">'
+ +cats.map(function(c){return '<button class="'+(S.cat===c?"on":"")+'" onclick="S.cat=\''+c+'\';S.view=\'home\';save();render()"><span class="cic">'+(catIcons[c]||"📦")+'</span>'+esc(c)+'</button>'}).join("")
+ +'<button onclick="go(\'prime\')"><span class="cic">👑</span>Prime</button>'
+ +'<button onclick="go(\'wallet\')"><span class="cic">🪙</span>Koin &amp; Saldo</button>'
+ +'<button onclick="openTrack(\'\')"><span class="cic">✈️</span>Lacak DHL</button></nav>'
  +'<div class="herocards">'
  +'<div class="hcard"><h2>Elektronik impor</h2><div class="tile" style="background:#e8eef2">🎧</div><a href="#" onclick="S.cat=\'Elektronik\';save();render();return false">Lihat elektronik</a></div>'
  +'<div class="hcard"><h2>Harga '+S.ccy+', bayar rupiah</h2><div class="tile" style="background:#fdf3e0;font-size:34px;font-weight:700;color:#8a5a00">'+S.ccy+'</div><a href="#" onclick="go(\'checkout\');return false">Cara checkout dan kurs bank</a></div>'
@@ -503,9 +650,14 @@ function viewHome(){
   +'<p>Gratis semua ongkir termasuk DHL Express, voucher US$10 tiap bulan, dan cashback 50% '
   +'(maks US$20 per transaksi, US$100 per bulan). Bea impor tetap dibayar.</p></div>'
   +'<button class="btn-yellow" onclick="go(\'prime\')">Lihat ChainlyPrime</button></section>')
- +'<section class="panel" id="deals"><h2>Penawaran Hari Ini</h2>'
- +'<p class="sub">Berakhir dalam '+dealCountdown()+'. Harga dalam '+S.ccy+'.</p>'
+ +'<section class="panel" id="deals"><div class="flashhead"><h2>⚡ Flash Sale</h2>'
+ +'<span class="countbox" aria-label="Sisa waktu flash sale">'+dealCountdownBoxes()+'</span>'
+ +'<span class="note">Penawaran Hari Ini · harga dalam '+S.ccy+'</span></div>'
+ +'<p class="sub">Berakhir dalam '+dealCountdown()+'. Stok promo terbatas.</p>'
  +'<div class="dealrow">'+deals.map(pcard).join("")+'</div></section>'
+ +'<section class="panel"><div class="flashhead"><h2>Super Deals &amp; Bundle</h2><span class="note">Beli lebih, hemat lebih</span></div>'
+ +'<div class="dealrow">'+PRODUCTS.filter(function(p){return discountPct(p)>=30}).slice(0,8).map(pcard).join("")+'</div>'
+ +'<p class="note">Bundle: gabungkan barang dalam satu pesanan, ongkir impor dihitung sekali per pesanan. Pengguna baru: voucher ChainlyPrime US$10 dan cashback 50% untuk anggota.</p></section>'
  +'<section class="panel" id="results"><h2>'+(S.q?'Hasil untuk "'+esc(S.q)+'"':S.cat==="Semua"?"Semua produk impor":esc(S.cat))+'</h2>'
  +'<p class="sub">'+list.length+' produk. Harga belum termasuk ongkir impor dan estimasi bea, keduanya muncul di checkout.</p>'
  +'<div class="toolbar" role="group" aria-label="Filter kategori">'
@@ -707,7 +859,10 @@ function viewDetail(){
  +'<p class="note">Ketuk gambar untuk zoom. Gambar produk ilustrasi demo.</p></div>'
  +'<div><h1 style="font-size:24px;line-height:1.3;margin:0 0 6px">'+esc(p.name)+'</h1>'
  +'<div>'+stars(rt.avg)+' <a href="#ulasan">'+rt.avg+' dari '+rt.count.toLocaleString("id-ID")+' ulasan</a>'
- +' <span class="note">• Dijual oleh '+esc(p.seller)+'</span></div>'
+ +' <span class="note">• '+(p.reviews*3).toLocaleString("id-ID")+' terjual • Dijual oleh '+esc(p.seller)+'</span></div>'
+ +'<div class="tagrow">'+(p.rating>=4.6?'<span class="tag-choice">Chainly<b>Choice</b></span>':"")
+ +(primeActive()||p.prime?'<span class="tag-free">Gratis ongkir</span>':"")
+ +'<span class="tag-coin">Koin +'+Math.max(1,Math.round(p.usd))+'</span></div>'
  +'<hr style="border:0;border-top:1px solid #e7e7e7;margin:14px 0">'
  +priceHtml(p.usd,p.was)
  +(p.deal?'<p><span class="badge-deal" style="position:static">-'+discountPct(p)+'%</span> <span class="note">Penawaran hari ini</span></p>':"")
@@ -720,6 +875,9 @@ function viewDetail(){
    return '<button class="varbtn'+(DETAIL_VARIANT.indexOf(vr.label2+": "+op)>=0?" on":"")+'" '
     +'onclick="DETAIL_VARIANT=DETAIL_VARIANT.split(\' • \')[0]+\' • '+vr.label2+': '+op+'\';render()">'+esc(op)+'</button>'}).join(""):"")
  +'</div>'
+ +'<div class="storerow"><span class="savatar">'+esc(p.seller.slice(0,1))+'</span><span><b>'+esc(p.seller)+'</b><br><span class="note">Toko dari '+esc(p.from)+' · rating toko '+p.rating+' · demo</span></span>'
+ +'<button class="btn-white" onclick="contactSeller(\''+p.id+'\')">Kunjungi toko</button></div>'
+ +'<div class="protect"><b>Perlindungan Pembeli Chainly</b> — barang tidak sampai atau tidak sesuai deskripsi, dana kembali sesuai kebijakan demo. Pembayaran kartu diverifikasi Chainly Secure.</div>'
  +'<h2 style="font-size:18px;margin:18px 0 6px">Tentang produk ini</h2><p>'+esc(p.desc)+'</p>'
  +'<h2 style="font-size:18px;margin:18px 0 6px">Spesifikasi</h2>'
  +'<table class="kv">'+specsOf(p).map(function(r){
@@ -3488,12 +3646,12 @@ function footer(){
  +'</div><div class="base">ChainlyGlobal, bagian dari ekosistem Chainly. Satu akun ChainlySSO untuk semua aplikasi.</div></footer>';
 }
 function bottomNav(){
- var items=[["home","⌂","Beranda"],["track","✈️","Lacak"],["cart","🛒","Keranjang"],["orders","📦","Pesanan"],["profile","👤","Akun"]];
+ var items=[["home","⌂","Beranda"],["cats","▦","Kategori"],["cart","🛒","Keranjang"],["orders","📦","Pesanan"],["profile","👤","Akun"]];
  return '<nav class="bottomnav" aria-label="Navigasi bawah">'
  +items.map(function(it){
    var on=S.view===it[0]||(it[0]==="orders"&&S.view==="orderDetail");
    return '<button class="'+(on?"on":"")+'" onclick="'+
-    (it[0]==="track"?"openTrack(TRACK_AWB)":"go('"+it[0]+"')")+'">'
+    (it[0]==="cats"?"S.view='home';save();render();setTimeout(function(){var e=document.getElementById('results');if(e)e.scrollIntoView({behavior:'smooth'})},30)":"go('"+it[0]+"')")+'">'
    +'<span class="ic">'+it[1]+'</span>'+it[2]+(it[0]==="cart"&&cartCount()?" ("+cartCount()+")":"")+'</button>'}).join("")
  +'</nav>';
 }
