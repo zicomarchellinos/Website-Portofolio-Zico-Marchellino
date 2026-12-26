@@ -4235,7 +4235,7 @@ function handleQrPayload(text,source){
     payload:parsed.payload,destinationAccount:parsed.destinationAccount||null,
     destinationToken:parsed.destinationToken||null,
     merchantId:parsed.merchantId||null,goRef:parsed.goRef||null,
-    goTitle:goRec?goRec.title:null,goExpiry:parsed.goExpiry||0};
+    goTitle:goRec?goRec.title:null,goDetail:goRec?goRec.detail||null:null,goExpiry:parsed.goExpiry||0};
   qrPayConfirm();
   return true;
 }
@@ -4259,6 +4259,23 @@ function qrPayConfirm(){
   '<small>QRIS'+(p.city?" • "+esc(p.city):"")+' • '+t("source")+": "+esc(p.source)+'</small><br>'+
   '<span class="dest-verified">✓ '+t("qrisValid")+'</span>'+destLine+goLine+'</span></div>'+
   amtField+
+  (p.goDetail?'<h3 style="margin:16px 0 4px">🎫 Detail pemesanan ChainlyGo</h3><table class="review-table">'
+   +svcRow("Item",esc(p.goDetail.title)+(p.goDetail.cat?" ("+esc(p.goDetail.cat)+")":""))
+   +(p.goDetail.line?svcRow("Jadwal / lokasi",esc(p.goDetail.line)):"")
+   +(p.goDetail.qty?svcRow("Jumlah",esc(p.goDetail.qty)):"")
+   +(p.goDetail.seats&&p.goDetail.seats.length?svcRow("Kursi",esc(p.goDetail.seats.join(", "))):"")
+   +(p.goDetail.room?svcRow("Kamar",esc(p.goDetail.room)):"")
+   +(p.goDetail.zone?svcRow("Zona",esc(p.goDetail.zone)):"")
+   +(p.goDetail.cabin?svcRow("Kabin / kelas",esc(p.goDetail.cabin)):"")
+   +(p.goDetail.showtime?svcRow("Jam tayang",esc(p.goDetail.showtime)):"")
+   +(p.goDetail.passengers&&p.goDetail.passengers.length?svcRow("Penumpang / penyewa",esc(p.goDetail.passengers.join(", "))):"")
+   +(p.goDetail.addons||[]).map(function(a){return svcRow("Bundling: "+esc(a.name),rp(a.price))}).join("")
+   +svcRow("Harga item",rp(p.goDetail.base))+svcRow("Pajak 11%",rp(p.goDetail.tax))
+   +svcRow("Biaya layanan",rp(p.goDetail.fee))
+   +(p.goDetail.discount?svcRow("Promo "+esc(p.goDetail.promo||""),"-"+rp(p.goDetail.discount)):"")
+   +(p.goDetail.pointsValue?svcRow("Poin dipakai","-"+rp(p.goDetail.pointsValue)):"")
+   +svcRow("<b>Total bayar</b>","<b>"+rp(p.goDetail.total)+"</b>")
+   +svcRow("Ref pesanan",esc(p.goRef))+'</table>':"")+
   '<table class="review-table" style="margin-top:14px">'+
   svcRow(t("fee"),rp(0))+svcRow(t("balance"),rp(S.account.balance))+'</table>'+
   (own?'<p class="muted small" style="margin-top:12px">ℹ️ '+t("qrisOwnNote")+'</p>':"")+

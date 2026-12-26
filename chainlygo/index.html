@@ -789,7 +789,7 @@ function viewCheckout(){var d=UI.draft,t=totals();var b=bankState();
  +'</div><div class="err" id="promoErr"></div></section>'
  +'<section class="panel"><h2 style="margin-top:0;font-size:18px">Metode pembayaran</h2>'
  +payOpt("bank","🏦 Saldo ChainlyBank","Saldo "+rp(bal)+(bal<t.total?" (kurang)":""),d.pay==="bank"?fld("PIN ChainlyBank (demo)",'<div class="pinboxes"><input class="pinbox" data-i="0" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 1" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="1" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 2" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="2" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 3" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="3" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 4" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="4" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 5" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="5" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 6" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><button type="button" aria-label="Tampil atau sembunyi PIN" onclick="togglePinShow(this)">👁</button></div><input id="bankPin" type="hidden"><div class="pinhint" id="pinHint">Masukkan 6 digit PIN demo.</div>',"c6"):"")
- +payOpt("qris","▦ QRIS ChainlyBank","Scan QR di ChainlyBank, saldo terdebit exact. Saldo "+rp(bal))
+ +payOpt("qris","▦ QRIS via Chainly Secure","Dialihkan ke Chainly Secure, QR muncul di sana, scan pakai ChainlyBank. Saldo "+rp(bal))
  +payOpt("card","💳 Kartu manual ChainlyCard / kartu lain","Verifikasi 3D Secure lewat Chainly Secure",cardExtra)
  +(saved.length?payOpt("saved","💳 Kartu tersimpan","Dari ChainlyGlobal, tetap verifikasi Chainly Secure",savedExtra):"")
  +payOpt("paylater","🗓️ Chainly PayLater","Sisa limit "+rp(finRemaining())+(finApproved()?"":" (ajukan profil ChainlyFinance dulu)"),
@@ -856,7 +856,7 @@ function payNow(){var d=UI.draft,t=totals();var pax=readPassengers();
    recipientName:"ChainlyTiket (demo)",channel:"ChainlyTiket"});
   lsSet("chainlybank_state",b);
   finishBooking("Saldo ChainlyBank","");return}
- if(d.pay==="qris"){qrisModal();return}
+ if(d.pay==="qris"){qrisSecureRedirect();return}
  if(d.pay==="paylater"){
   if(!finApproved()){payErr("Ajukan profil ChainlyFinance dulu untuk PayLater");return}
   if(t.total>finRemaining()){payErr("Sisa limit PayLater kurang, sisa "+rp(finRemaining()));return}
@@ -917,6 +917,31 @@ function drawRealQR(canvas,text){try{var qr=qrcode(0,"M");qr.addData(text,"Byte"
  x.fillStyle="#fff";x.fillRect(0,0,size,size);x.fillStyle="#111";
  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))
   x.fillRect((c+quiet)*cell,(r+quiet)*cell,Math.ceil(cell),Math.ceil(cell));return true}catch(e){return false}}
+function qrisOrderDetail(t){var d=UI.draft;
+ return{title:d.item.title,cat:catLabel(d.item.cat),line:detailLine(d.item),qty:d.qty,
+  seats:(d.seats||[]).slice(),room:d.room||"",zone:d.zone||"",cabin:d.cabin||"",showtime:d.showtime||"",
+  passengers:(d.passengers||[]).map(function(p){return p.name}),
+  addons:t.addons.map(function(a){return{name:a.name,price:a.price}}),
+  base:t.base,tax:t.tax,fee:t.fee,discount:t.discount,promo:(d.promo||"").toUpperCase(),
+  pointsUse:t.pointsUse,pointsValue:t.pointsValue,total:t.total}}
+function qrisSecureRedirect(){var t=totals();var detail=qrisOrderDetail(t);
+ var ref="CG"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+ var ends=Date.now()+5*60*1000;
+ var payload=buildGoQrisPayload(ref,t.total,ends);
+ var store=goQrisStore();
+ store[ref]={ref:ref,amount:t.total,title:UI.draft.item.title,merchant:"CHAINLYGO",
+  status:"pending",createdAt:Date.now(),expiresAt:ends,payload:payload,detail:detail};
+ goQrisSave(store);
+ lsSet("chainlytiket_draft_v1",{draft:UI.draft,queueSlotEnds:QUEUE?QUEUE.slotEnds:0,qrisRef:ref});
+ var pending={purpose:"qris",merchant:"ChainlyGo",returnUrl:"/chainlygo/",total:t.total,
+  createdAt:Date.now(),expiresAt:ends,ref:ref,qrisRef:ref,qrisPayload:payload,
+  qrisTitle:UI.draft.item.title,orderDetail:detail,storeKey:"chainlygo_qris_v1",last4:"",network:"QRIS"};
+ try{sessionStorage.setItem("chainlysecure_pending_v1",JSON.stringify(pending));
+     sessionStorage.removeItem("chainlysecure_result_v1")}catch(e){}
+ toast("Mengalihkan ke Chainly Secure untuk QRIS...");
+ location.href="/chainlysecure/?ref="+encodeURIComponent(ref)
+  +"&merchant=ChainlyGo&amount="+encodeURIComponent(t.total)
+  +"&method=qris&return="+encodeURIComponent("/chainlygo/")}
 function qrisModal(){var t=totals();
  var ref="CG"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
  var ends=Date.now()+5*60*1000;QRIS_REF=ref;
@@ -1027,6 +1052,16 @@ function handleSecureReturn(){var params;try{params=new URLSearchParams(location
  history.replaceState(null,"",location.pathname);
  var saved=lsObj("chainlytiket_draft_v1");
  if(saved&&saved.draft)UI.draft=saved.draft;
+ if(pending&&pending.purpose==="qris"){
+  var rec=goQrisStore()[ref];
+  if(status==="success"&&result&&result.ref===ref&&rec&&rec.status==="paid"&&!rec.consumed){
+   rec.consumed=true;var stq=goQrisStore();stq[ref]=rec;goQrisSave(stq);
+   notify("QRIS terbayar","Pembayaran QRIS "+rp(rec.amount)+" via ChainlyBank berhasil (demo).");
+   finishBooking("QRIS ChainlyBank",ref);return}
+  UI.view=UI.draft?"checkout":"home";render();
+  toast(status==="cancelled"?"Pembayaran QRIS dibatalkan di Chainly Secure. Tidak ada dana terdebit."
+   :status==="expired"?"QRIS kedaluwarsa di Chainly Secure. Buat ulang dari checkout, tidak ada dana terdebit."
+   :"Pembayaran QRIS belum terkonfirmasi. Tidak ada e-tiket terbit.");return}
  if(!pending||pending.ref!==ref||pending.purpose!=="chainlytiket"||!result||result.ref!==ref||result.status!==status){
   UI.view=UI.draft?"checkout":"home";render();toast("Hasil verifikasi tidak valid. Tidak ada dana terdebit.");return}
  if(status!=="success"){UI.view="checkout";render();
