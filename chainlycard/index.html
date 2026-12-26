@@ -48,8 +48,25 @@ header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--b
 .tag.green{background:#E3F4EC;color:var(--green)}.tag.amber{background:#FFF1DC;color:var(--amber)}.tag.red{background:#FDECEA;color:var(--red)}
 /* card visual */
 .carousel{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
-.ccard{flex:0 0 min(340px,86vw);scroll-snap-align:start;perspective:900px}
-.ccard .inner{position:relative;aspect-ratio:1.586;transform-style:preserve-3d;transition:transform .55s}
+.ccard{flex:0 0 min(340px,86vw);scroll-snap-align:start;perspective:1200px;filter:drop-shadow(0 14px 18px rgba(4,32,72,.28));transition:filter .35s}
+.ccard .inner{position:relative;aspect-ratio:1.586;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,.75,.28,1.12);will-change:transform}
+.ccard .inner::before,.ccard .inner::after{content:"";position:absolute;inset:0;border-radius:22px;background:linear-gradient(90deg,#0a1830,#39506e 50%,#0a1830);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ccard .inner::before{transform:translateZ(-3px)}
+.ccard .inner::after{transform:rotateY(180deg) translateZ(-3px)}
+.ccard .glare{position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:3;background:radial-gradient(420px circle at var(--gx,78%) var(--gy,12%),rgba(255,255,255,.42),rgba(255,255,255,.10) 38%,transparent 62%);mix-blend-mode:screen}
+.face{transform-style:preserve-3d}
+.face .lyr-logo{transform:translateZ(38px)}.face .lyr-chip{transform:translateZ(28px)}
+.face .num{transform:translateZ(22px)}.face .meta{transform:translateZ(16px);padding-right:104px}
+.face .mc-badge{position:absolute;right:16px;bottom:12px;z-index:2;text-align:center;transform:translateZ(30px);line-height:1}
+.face .mc-badge .circles{display:flex;justify-content:center}
+.face .mc-badge .circles i{width:27px;height:27px;border-radius:50%;display:block}
+.face .mc-badge .circles i:first-child{background:#EB001B}
+.face .mc-badge .circles i:last-child{background:#F79E1B;margin-left:-11px;opacity:.92}
+.face .mc-badge b{display:block;font-size:10.5px;letter-spacing:.02em;margin-top:2px;font-weight:700}
+.cc-logo{display:inline-flex;align-items:center;gap:7px;font-weight:900;letter-spacing:-.01em;position:relative;z-index:1}
+.cc-logo svg{flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.sigstrip{background:repeating-linear-gradient(0deg,#fff,#fff 3px,#e8eef5 3px,#e8eef5 4px);color:#24344d;border-radius:6px;padding:7px 12px;font-family:"Segoe Script",cursive;font-size:17px;flex:1;min-height:38px}
+@media (prefers-reduced-motion:reduce){.ccard .inner{transition:none}.ccard{transition:none}}
 .ccard.flipped .inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:22px;padding:20px;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:var(--shadow)}
 .face::after{content:"";position:absolute;right:-55px;bottom:-85px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.14)}
@@ -65,7 +82,7 @@ header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--b
 .face .meta b{display:block;font-size:13px;text-transform:none;letter-spacing:0}
 .chip{width:42px;height:30px;border-radius:7px;background:linear-gradient(135deg,#F6D97B,#C9A227);position:relative;z-index:1}
 .chip::after{content:"";position:absolute;inset:7px 6px;border:1.5px solid rgba(90,65,0,.55);border-radius:4px}
-.stripe{height:38px;background:rgba(0,0,0,.75);margin:0 -20px}
+.stripe{flex:none;height:34px;background:rgba(0,0,0,.75);margin:0 -20px}
 .cvvbox{background:#fff;color:#111;border-radius:8px;padding:8px 12px;font-weight:800;letter-spacing:.2em;text-align:right}
 .frozen-veil{position:absolute;inset:0;background:rgba(190,225,255,.45);backdrop-filter:grayscale(.4);display:grid;place-items:center;font-weight:900;font-size:20px;color:#0B2A52;z-index:2;border-radius:22px}
 .listrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -202,6 +219,32 @@ function debitBank(amount,ref,title,kind,pin){
   return{ok:true,tx};
 }
 const checkPin=pin=>{const a=bankAccount();if(!a)return /^\d{6}$/.test(pin);return !a.pinHash||a.pinHash===djb2("pin:"+pin)};
+const BRANCH_NAMES={"101":"Jakarta Sudirman","102":"Jakarta Thamrin","201":"Bekasi Galaxy","301":"Bandung Dago","401":"Surabaya Tunjungan","501":"Semarang Pemuda","502":"Yogyakarta Malioboro","601":"Medan Merdeka","602":"Palembang Sudirman","701":"Makassar Pettarani","801":"Denpasar Renon","802":"Balikpapan MT Haryono"};
+const branchName=a=>a?(BRANCH_NAMES[a.branchCode]||("Cabang "+(a.branchCode||"-"))):"-";
+function bankNotify(icon,title,body){const a=bankAccount();if(!a)return;const all=readJSON("chainlybank_notifications",{});
+  all[a.number]=all[a.number]||[];all[a.number].unshift({id:uid("N"),at:new Date().toISOString(),read:false,icon,title,body});
+  writeJSON("chainlybank_notifications",all)}
+/* Logo original ChainlyCard: dua mata rantai (chain) saling terkait + wordmark. */
+const ccLogo=(size)=>`<span class="cc-logo"><svg width="${size||27}" height="${size||27}" viewBox="0 0 36 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="3.6"/><rect x="14.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#FFC94D" stroke-width="3.6"/></svg><span>ChainlyCard</span></span>`;
+const mcBadge=()=>`<span class="mc-badge" aria-label="Mastercard"><span class="circles"><i></i><i></i></span><b>mastercard</b></span>`;
+/* Aturan maks 1 debit + 1 kredit: virtual & fisik = bentuk kartu yang sama (groupId sama). */
+const groupOf=c=>c.groupId||("G"+c.id);
+const liveCards=()=>S.cards.filter(c=>c.status!=="lost"&&c.status!=="closed");
+function groupsOf(kind){const m={};liveCards().filter(c=>c.kind===kind).forEach(c=>{const g=groupOf(c);m[g]=m[g]||[];m[g].push(c)});return Object.values(m)}
+const overLimit=kind=>groupsOf(kind).length>1;
+function normalizeCards(){let changed=false;
+  ["debit","credit"].forEach(kind=>{const list=liveCards().filter(c=>c.kind===kind&&!c.groupId);
+    const v=list.filter(c=>c.form==="virtual"),p=list.filter(c=>c.form==="physical");
+    if(v.length===1&&p.length===1){const g="G"+v[0].id;v[0].groupId=g;p[0].groupId=g;changed=true}});
+  S.cards.forEach(c=>{if(!c.groupId){c.groupId="G"+c.id;changed=true}});
+  const byG={};S.cards.forEach(c=>{const g=groupOf(c);byG[g]=byG[g]||[];byG[g].push(c)});
+  Object.values(byG).forEach(g=>{const live=g.filter(c=>c.status!=="lost"&&c.status!=="closed");if(live.length<2)return;
+    const used=Math.max.apply(null,live.map(c=>c.used||0)),limit=Math.max.apply(null,live.map(c=>c.limit||0));
+    live.forEach(c=>{if(c.used!==used){c.used=used;changed=true}
+      if(c.kind==="credit"&&c.limit!==limit){c.limit=limit;changed=true}})});
+  if(changed)save();
+}
+const groupCards=c=>S.cards.filter(x=>groupOf(x)===groupOf(c)&&x.status!=="lost"&&x.status!=="closed");
 
 /* ---------- kartu ---------- */
 const DESIGNS={debit:[["biru","Biru Klasik","Classic Blue"],["langit","Langit","Sky"],["hitam","Hitam Premium","Premium Black"]],
@@ -223,21 +266,33 @@ function issueCard(kind,form,opts){
   opts=opts||{};
   if(kind==="debit"&&!bankAccount())return{ok:false,error:"no-bank"};
   if(kind==="credit"&&!finApproved())return{ok:false,error:"not-approved"};
+  normalizeCards();
+  const groups=groupsOf(kind);
+  if(groups.length>1)return{ok:false,error:"limit-"+kind};
+  if(groups.length===1){
+    if(groups[0].some(c=>c.form===form))return{ok:false,error:"limit-"+kind};
+    /* request bentuk lain dari kartu yang sama (virtual<->fisik), bukan kartu baru */
+    opts.groupId=groupOf(groups[0][0]);opts.tier=opts.tier||groups[0][0].tier;
+    opts.inheritUsed=groups[0][0].used||0;opts.inheritLimit=groups[0][0].limit||0;
+  }
   const now=new Date(),exp=new Date(now);exp.setFullYear(exp.getFullYear()+4);
   const design=opts.design||DESIGNS[kind][0][0];
-  const card={id:uid("CC"),kind,form,tier:opts.tier||"Classic",design,
-    number:luhnNumber(kind==="credit"?"4111":"5399"),
+  const newId=uid("CC");
+  const card={id:newId,groupId:opts.groupId||("G"+newId),kind,form,tier:opts.tier||"Classic",design,
+    number:luhnNumber(kind==="credit"?"5299":"5399"),
     expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
     cvv:String(100+Math.floor(Math.random()*900)),
     status:form==="virtual"?"active":"pending",
     limits:{online:kind==="credit"?creditLimit():5000000,daily:10000000,atm:5000000},
     contactless:true,onlineTx:true,createdAt:now.toISOString(),
-    limit:kind==="credit"?creditLimit():0,used:0,billingDay:20,dueDay:5,
+    limit:kind==="credit"?(opts.inheritLimit||creditLimit()):0,used:opts.inheritUsed||0,billingDay:20,dueDay:5,
     tracking:form==="physical"?[{stage:0,at:now.toISOString()}]:[],
     addressLabel:opts.addressLabel||"",holder:holderName()};
   S.cards.unshift(card);
   notify("💳",L("Kartu baru diterbitkan (demo)","New card issued (demo)"),
     (kind==="credit"?L("Kredit","Credit"):L("Debit","Debit"))+" "+form+" ••••"+card.number.slice(-4)+" · "+card.tier);
+  bankNotify("💳",L("Kartu ChainlyCard diterbitkan (demo)","ChainlyCard issued (demo)"),
+    (kind==="credit"?L("Kredit","Credit"):L("Debit","Debit"))+" "+form+" ••••"+card.number.slice(-4));
   save();return{ok:true,card};
 }
 function advanceTracking(id){const c=cardById(id);if(!c||c.form!=="physical")return{ok:false};
@@ -252,6 +307,7 @@ function activateCard(id,pin){const c=cardById(id);if(!c)return{ok:false,error:"
   if(!checkPin(pin))return{ok:false,error:"pin"};
   c.status="active";c.tracking.push({stage:4,at:new Date().toISOString()});
   notify("✅",L("Kartu fisik aktif (demo)","Physical card active (demo)"),"••••"+c.number.slice(-4));
+  bankNotify("✅",L("Kartu fisik ChainlyCard aktif (demo)","ChainlyCard physical card active (demo)"),"••••"+c.number.slice(-4));
   save();return{ok:true,card:c}}
 function dueDateFor(c){const now=new Date();let d=new Date(now.getFullYear(),now.getMonth(),c.dueDay||5);
   if(d<=now)d=new Date(now.getFullYear(),now.getMonth()+1,c.dueDay||5);return d}
@@ -479,39 +535,63 @@ function disclaimerHTML(){return `<div class="disclaimer"><b>⚠️ ${L("DEMO FI
      "ChainlyCard here is a portfolio simulation only. Card numbers are randomly generated for demo (demo prefixes 5399/4111) and cannot be used for real purchases. NEVER enter a real card number, real CVV, real PIN, or real personal data. All data stays in this browser (localStorage).")}</div>`}
 function statusTag(c){const m={active:["green",L("Aktif","Active")],frozen:["amber",L("Dibekukan ❄️","Frozen ❄️")],
   pending:["amber",L("Diajukan","Requested")],shipped:["amber",L("Dikirim","Shipped")],
-  delivered:["amber",L("Tiba — aktivasi","Delivered — activate")],lost:["red",L("Hilang","Lost")]};
+  delivered:["amber",L("Tiba — aktivasi","Delivered — activate")],lost:["red",L("Hilang","Lost")],
+  closed:["",L("Ditutup","Closed")]};
   const x=m[c.status]||["",c.status];return `<span class="tag ${x[0]}">${x[1]}</span>`}
 const masked=c=>"•••• •••• •••• "+c.number.slice(-4);
 const fullNum=c=>c.number.replace(/(.{4})/g,"$1 ").trim();
 function cardVisual(c){
   const rev=revealed[c.id];
-  return `<div class="ccard ${flipped[c.id]?"flipped":""}" id="cc-${c.id}"><div class="inner">
-   <div class="face d-${esc(c.design)}" onclick="tiltCard(event,'${c.id}')">
-    <div class="row"><b style="position:relative;z-index:1">ChainlyCard</b>
+  return `<div class="ccard ${flipped[c.id]?"flipped":""}" id="cc-${c.id}" data-flipped="${flipped[c.id]?"back":"front"}"><div class="inner">
+   <div class="face d-${esc(c.design)}" onclick="flipCard('${c.id}')" onpointermove="tiltCard(event,'${c.id}')" onpointerleave="untiltCard('${c.id}')" title="${L("Ketuk untuk lihat belakang kartu","Tap to see card back")}">
+    <div class="row lyr-logo">${ccLogo(27)}
       <span class="grow"></span><span style="position:relative;z-index:1;font-weight:800">${c.kind==="credit"?L("KREDIT","CREDIT"):L("DEBIT","DEBIT")} · ${esc(c.tier.toUpperCase())}</span></div>
-    <div class="row"><div class="chip"></div><span style="position:relative;z-index:1;font-size:20px">${c.contactless?"📶":""}</span>
+    <div class="row lyr-chip"><div class="chip"></div><span style="position:relative;z-index:1;font-size:20px">${c.contactless?"📶":""}</span>
       <span class="tag" style="position:relative;z-index:1">${c.form==="virtual"?"VIRTUAL":L("FISIK","PHYSICAL")} · DEMO</span></div>
     <div class="num">${rev?fullNum(c):masked(c)}</div>
     <div class="meta"><span>${L("Pemegang kartu","Cardholder")}<b>${esc(c.holder||holderName())}</b></span>
       <span>${L("Berlaku s/d","Valid thru")}<b>${esc(c.expiry)}</b></span>
       <span>CVV<b>${rev?esc(c.cvv):"•••"}</b></span></div>
+    ${mcBadge()}
+    <div class="glare"></div>
     ${c.status==="frozen"?`<div class="frozen-veil">❄️ ${L("DIBEKUKAN","FROZEN")}</div>`:""}
     ${c.status==="lost"?`<div class="frozen-veil">🚫 ${L("HILANG","LOST")}</div>`:""}
+    ${c.status==="closed"?`<div class="frozen-veil">⛔ ${L("DITUTUP","CLOSED")}</div>`:""}
    </div>
-   <div class="face back d-${esc(c.design)}">
+   <div class="face back d-${esc(c.design)}" onclick="flipCard('${c.id}')" onpointermove="tiltCard(event,'${c.id}')" onpointerleave="untiltCard('${c.id}')" title="${L("Ketuk untuk lihat depan kartu","Tap to see card front")}">
     <div class="stripe"></div>
-    <div><div class="small" style="opacity:.85">CVV (demo)</div><div class="cvvbox">${rev?esc(c.cvv):"•••"}</div></div>
-    <div class="small" style="position:relative;z-index:1">${L("Kartu demo fiktif ChainlyCard — tidak berlaku untuk transaksi sungguhan. Jangan tulis PIN asli di mana pun.","Fictional ChainlyCard demo card — not valid for real transactions. Never write a real PIN anywhere.")}<br>${masked(c)} · ${esc(c.expiry)}</div>
+    <div class="row lyr-logo">${ccLogo(23)}<span class="grow"></span><span class="tag" style="position:relative;z-index:1">DEMO</span></div>
+    <div>
+      <div class="small" style="opacity:.85;margin-bottom:5px">${L("Tanda tangan pemegang kartu","Cardholder signature")}</div>
+      <div class="row" style="align-items:stretch;gap:10px"><div class="sigstrip">${esc(c.holder||holderName())}</div>
+      <div style="min-width:74px"><div class="small" style="opacity:.85">CVV (demo)</div><div class="cvvbox">${rev?esc(c.cvv):"•••"}</div></div></div>
+    </div>
+    <div class="small" style="position:relative;z-index:1;line-height:1.55">${L("Diterbitkan di jaringan Mastercard (demo fiktif) oleh ChainlyCard · ChainlyBank. Bukan kartu Mastercard asli, tidak berlaku untuk transaksi sungguhan. Jangan tulis PIN asli di mana pun.","Issued on the Mastercard network (fictional demo) by ChainlyCard · ChainlyBank. Not a real Mastercard, not valid for real transactions. Never write a real PIN anywhere.")}<br>${masked(c)} · ${esc(c.expiry)} · ${c.kind==="credit"?L("Kredit","Credit"):L("Debit","Debit")} ${c.form==="virtual"?"Virtual":L("Fisik","Physical")}</div>
+    ${mcBadge()}
+    <div class="glare"></div>
    </div>
   </div></div>`;
 }
+function flipCard(id){flipped[id]=!flipped[id];
+  const el=document.getElementById("cc-"+id);
+  if(el){el.classList.toggle("flipped",!!flipped[id]);el.dataset.flipped=flipped[id]?"back":"front";
+    const i=el.querySelector(".inner");if(i)i.style.transform="";
+    el.style.filter=flipped[id]?"drop-shadow(-14px 18px 20px rgba(4,32,72,.34))":"";}
+  const btn=document.getElementById("flipbtn-"+id);
+  if(btn)btn.textContent=flipped[id]?("🔄 "+L("Lihat depan","See front")):("🔄 "+L("Lihat belakang","See back"));}
 function tiltCard(e,id){const el=document.getElementById("cc-"+id);if(!el)return;
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-  el.querySelector(".inner").style.transform=(flipped[id]?"rotateY(180deg) ":"")+`rotateY(${x*10}deg) rotateX(${-y*8}deg)`;
-  setTimeout(()=>{const i=el.querySelector(".inner");if(i)i.style.transform=""},450)}
+  const inner=el.querySelector(".inner");
+  inner.style.transition="transform .12s ease-out";
+  inner.style.transform=(flipped[id]?"rotateY(180deg) ":"")+`rotateY(${x*16}deg) rotateX(${-y*12}deg) translateZ(0)`;
+  el.querySelectorAll(".glare").forEach(g=>{g.style.setProperty("--gx",((x+.5)*100)+"%");g.style.setProperty("--gy",((y+.5)*100)+"%")});
+  el.style.filter=`drop-shadow(${-x*26}px ${16+Math.abs(y)*14}px 20px rgba(4,32,72,.34))`;}
+function untiltCard(id){const el=document.getElementById("cc-"+id);if(!el)return;
+  const inner=el.querySelector(".inner");inner.style.transition="";inner.style.transform="";el.style.filter="";}
 
 /* ---------- views ---------- */
-function totals(){const credit=S.cards.filter(c=>c.kind==="credit"&&c.status!=="lost");
+function totals(){const credit=S.cards.filter(c=>c.kind==="credit"&&c.status!=="lost"&&c.status!=="closed");
   const limit=credit.reduce((a,c)=>a+(c.limit||0),0),used=credit.reduce((a,c)=>a+(c.used||0),0);
   return{limit,used,available:Math.max(0,limit-used)}}
 function viewHome(){
@@ -529,6 +609,11 @@ function viewHome(){
     <span>${L("Saldo ChainlyBank","ChainlyBank balance")}<br><b>${a?rp(a.balance||0):"—"}</b></span></div>
     ${u?"":`<a class="btn ghost block" style="margin-top:14px;position:relative;z-index:1" href="${LOGIN_URL}">🔐 ${L("Login ChainlySSO","Sign in with ChainlySSO")}</a>`}
   </section>
+  ${a?`<div class="card" style="padding:14px 16px"><div class="row"><div class="avatar">🏦</div>
+    <div class="grow"><b style="font-size:14px">${L("Terhubung ke ChainlyBank","Connected to ChainlyBank")} ••••${esc(String(a.number).slice(-4))}</b>
+    <div class="muted">${L("Cabang","Branch")} ${esc(branchName(a))} · ${L("Saldo","Balance")} <b>${rp(a.balance||0)}</b> · 🟢 ${L("sinkron","synced")}</div></div>
+    <a class="btn sm ghost" href="/chainlybank/?tab=card">${L("Buka Bank","Open Bank")}</a></div></div>`:""}
+  ${overLimit("debit")||overLimit("credit")?`<div class="disclaimer">⚠️ ${L("Kartu melebihi batas maks 1 debit + 1 kredit (data lama). Pengajuan baru diblokir — tutup kartu ekstra di tab Kartu, pilih mana yang dipertahankan.","Cards exceed the max 1 debit + 1 credit limit (legacy data). New applications are blocked — close the extra card in the Cards tab, choose which to keep.")}</div>`:""}
   <div class="qa">
     <button onclick="openIssue('debit','virtual')"><span class="ic">💳</span>${L("Debit Virtual","Virtual Debit")}</button>
     <button onclick="openIssue('credit','virtual')"><span class="ic">✨</span>${L("Kredit Virtual","Virtual Credit")}</button>
@@ -586,9 +671,11 @@ function trackingHTML(c){if(c.form!=="physical")return "";
   </div>`}
 function cardManageHTML(c){
   const isCredit=c.kind==="credit";
-  return `<div class="card"><div class="row"><div class="grow">
+  const grp=groupCards(c),over=overLimit(c.kind);
+  return `<div class="card" id="card-${c.id}" ${window.__ccFocus===c.id?'style="outline:3px solid var(--blue);outline-offset:2px"':""}><div class="row"><div class="grow">
      <b>${isCredit?L("Kartu Kredit","Credit Card"):L("Kartu Debit","Debit Card")} ${c.form==="virtual"?"Virtual":L("Fisik","Physical")} · ${esc(c.tier)}</b>
-     <div class="muted">••••${c.number.slice(-4)} · ${esc(c.expiry)} · ${L("dibuat","created")} ${fmtDate(c.createdAt)}</div></div>
+     <div class="muted">••••${c.number.slice(-4)} · ${esc(c.expiry)} · ${L("dibuat","created")} ${fmtDate(c.createdAt)}<br>
+     ${grp.length>1?L("1 kartu "+(c.kind==="credit"?"kredit":"debit")+" — bentuk Virtual + Fisik","1 "+c.kind+" card — Virtual + Physical forms"):L("Maks 1 debit + 1 kredit","Max 1 debit + 1 credit")} · ${L("Diterbitkan di jaringan Mastercard (demo)","Issued on the Mastercard network (demo)")}</div></div>
      ${statusTag(c)}</div>
    <div style="margin:14px 0">${cardVisual(c)}</div>
    ${isCredit?`<div class="kv"><span>${L("Limit","Limit")}</span><b>${rp(c.limit)}</b></div>
@@ -597,13 +684,14 @@ function cardManageHTML(c){
      <div class="kv"><span>${L("Tanggal cetak / jatuh tempo","Billing / due day")}</span><b>${c.billingDay} / ${c.dueDay}</b></div>
      ${c.used>0?billRowHTML(c):""}`:""}
    <div class="chips">
-     <button class="chipbtn" onclick="flipped['${c.id}']=!flipped['${c.id}'];render()">🔄 ${L("Balik kartu","Flip card")}</button>
+     <button class="chipbtn" id="flipbtn-${c.id}" onclick="flipCard('${c.id}')">🔄 ${flipped[c.id]?L("Lihat depan","See front"):L("Lihat belakang","See back")}</button>
      <button class="chipbtn" onclick="revealUI('${c.id}')">👁️ ${revealed[c.id]?L("Sembunyikan nomor","Hide number"):L("Lihat nomor & CVV","Show number & CVV")}</button>
      <button class="chipbtn" onclick="copyNum('${c.id}')">📋 ${L("Salin nomor","Copy number")}</button>
      ${c.status==="active"?`<button class="chipbtn" onclick="toggleFreeze('${c.id}')">❄️ ${L("Bekukan","Freeze")}</button>`:""}
      ${c.status==="frozen"?`<button class="chipbtn" onclick="toggleFreeze('${c.id}')">▶️ ${L("Aktifkan lagi","Unfreeze")}</button>`:""}
      ${c.form==="virtual"&&c.status!=="lost"?`<button class="chipbtn" onclick="regenUI('${c.id}')">🔁 ${L("Ganti nomor virtual","Regenerate number")}</button>`:""}
-     ${c.status!=="lost"?`<button class="chipbtn" onclick="reportLost('${c.id}')">🚫 ${L("Lapor hilang","Report lost")}</button>`:""}
+     ${c.status!=="lost"&&c.status!=="closed"?`<button class="chipbtn" onclick="reportLost('${c.id}')">🚫 ${L("Lapor hilang","Report lost")}</button>`:""}
+     ${over&&c.status!=="closed"?`<button class="chipbtn" onclick="closeExtra('${c.id}')">⛔ ${L("Tutup kartu ekstra ini","Close this extra card")}</button>`:""}
    </div>
    <div class="kv"><span>📶 Contactless</span><label class="switch"><input type="checkbox" ${c.contactless?"checked":""} onchange="setToggle('${c.id}','contactless',this.checked)"><i></i></label></div>
    <div class="kv"><span>🌐 ${L("Transaksi online","Online transactions")}</span><label class="switch"><input type="checkbox" ${c.onlineTx!==false?"checked":""} onchange="setToggle('${c.id}','onlineTx',this.checked)"><i></i></label></div>
@@ -625,12 +713,13 @@ function cardManageHTML(c){
 function viewCards(){
   const a=bankAccount(),approved=finApproved();
   return `${disclaimerHTML()}
-  <div class="card"><h3>➕ ${L("Terbitkan kartu baru","Issue a new card")}</h3>
+  ${overLimit("debit")||overLimit("credit")?`<div class="disclaimer">⚠️ ${L("Melebihi batas maks 1 debit + 1 kredit. Pengajuan baru diblokir sampai kartu ekstra ditutup — pilih kartu mana yang dipertahankan, tutup sisanya di bawah. Data lama tidak dihapus otomatis.","Over the max 1 debit + 1 credit limit. New applications are blocked until extra cards are closed — choose which card to keep, close the rest below. Legacy data is never deleted automatically.")}</div>`:""}
+  <div class="card"><h3>➕ ${L("Terbitkan kartu baru","Issue a new card")} <span class="muted small">${L("(maks 1 debit + 1 kredit)","(max 1 debit + 1 credit)")}</span></h3>
    <div class="choice-grid">
-     <button class="choice" onclick="openIssue('debit','virtual')"><b>💳 ${L("Debit Virtual","Virtual Debit")}</b><div class="muted small">${a?L("Langsung aktif · saldo ChainlyBank","Active instantly · ChainlyBank balance"):L("Butuh ChainlyBank","Needs ChainlyBank")}</div></button>
-     <button class="choice" onclick="openIssue('debit','physical')"><b>🪪 ${L("Debit Fisik","Physical Debit")}</b><div class="muted small">${L("3 desain · lacak pengiriman demo","3 designs · demo delivery tracking")}</div></button>
-     <button class="choice" onclick="openIssue('credit','virtual')"><b>✨ ${L("Kredit Virtual","Virtual Credit")}</b><div class="muted small">${approved?L("Limit ","Limit ")+rp(creditLimit()):L("Butuh profil ChainlyFinance disetujui","Needs approved ChainlyFinance profile")}</div></button>
-     <button class="choice" onclick="openIssue('credit','physical')"><b>👑 ${L("Kredit Fisik Premium","Premium Physical Credit")}</b><div class="muted small">${L("Desain premium · lacak pengiriman demo","Premium designs · demo delivery tracking")}</div></button>
+     ${issueChoice("debit","virtual","💳")}
+     ${issueChoice("debit","physical","🪪")}
+     ${issueChoice("credit","virtual","✨")}
+     ${issueChoice("credit","physical","👑")}
    </div>
    <button class="btn danger block" style="margin-top:14px" onclick="freezeAll()">❄️ ${L("Bekukan semua kartu","Freeze all cards")}</button>
   </div>
@@ -683,7 +772,7 @@ function viewProfile(){
    ${u?`<a class="btn ghost block" style="margin-top:14px" href="/chainlyid/">${L("Kelola akun ChainlySSO","Manage ChainlySSO account")}</a>`
       :`<a class="btn block" style="margin-top:14px" href="${LOGIN_URL}">🔐 ${L("Login ChainlySSO","Sign in with ChainlySSO")}</a>`}</div>
   <div class="card"><h3>🔗 ${L("Koneksi ekosistem","Ecosystem connections")}</h3>
-   <div class="kv"><span>🏦 ChainlyBank</span><b>${a?"••••"+esc(String(a.number).slice(-4))+" · "+rp(a.balance||0):L("Belum terhubung","Not linked")}</b></div>
+   <div class="kv"><span>🏦 ChainlyBank</span><b>${a?"••••"+esc(String(a.number).slice(-4))+" · "+esc(branchName(a))+" · "+rp(a.balance||0)+" · 🟢 "+L("sinkron","synced"):L("Belum terhubung","Not linked")}</b></div>
    <div class="kv"><span>💸 ChainlyFinance</span><b>${finApproved()?L("Disetujui","Approved")+" · "+L("limit kartu","card limit")+" "+rp(creditLimit()):L("Belum disetujui","Not approved")}</b></div>
    <div class="kv"><span>🛒 ChainlyMarketplace</span><b>${L("Checkout kartu aktif","Card checkout active")}</b></div>
    ${a?"":`<a class="btn block" style="margin-top:12px" href="/chainlybank/">${L("Buka ChainlyBank","Open ChainlyBank")}</a>`}
@@ -707,7 +796,37 @@ function viewProfile(){
 }
 
 /* ---------- actions ---------- */
+function issueChoice(kind,form,icon){
+  const a=bankAccount(),approved=finApproved(),groups=groupsOf(kind);
+  const kindName=kind==="credit"?L("kredit","credit"):L("debit","debit");
+  const formName=form==="virtual"?"Virtual":L("Fisik","Physical");
+  let title=(kind==="credit"?L("Kredit","Credit"):L("Debit","Debit"))+" "+formName,sub="",disabled=false;
+  if(groups.length>1){disabled=true;sub=L("Melebihi batas — tutup kartu ekstra dulu","Over limit — close extra cards first")}
+  else if(groups.length===1&&groups[0].some(c=>c.form===form)){disabled=true;
+    sub=L("Sudah punya 1 kartu "+kindName,"Already have 1 "+kindName+" card")}
+  else if(groups.length===1){title=L("Request "+formName.toLowerCase()+" "+kindName+" saya","Request my "+kindName+" "+formName.toLowerCase());
+    sub=L("Bentuk lain dari kartu yang sama","Other form of the same card")}
+  else sub=kind==="debit"?(a?L("Langsung aktif · saldo ChainlyBank","Active instantly · ChainlyBank balance"):L("Butuh ChainlyBank","Needs ChainlyBank"))
+    :(approved?L("Limit ","Limit ")+rp(creditLimit()):L("Butuh profil ChainlyFinance disetujui","Needs approved ChainlyFinance profile"));
+  return `<button class="choice" ${disabled?'disabled style="opacity:.55"':`onclick="openIssue('${kind}','${form}')"`}><b>${icon} ${title}</b><div class="muted small">${sub}</div></button>`;
+}
+function closeExtra(id){const c=cardById(id);if(!c)return;
+  openModal(`<h2>⛔ ${L("Tutup kartu ekstra ini?","Close this extra card?")}</h2>
+   <p class="muted">${c.kind==="credit"?L("Kredit","Credit"):L("Debit","Debit")} ${c.form==="virtual"?"Virtual":L("Fisik","Physical")} ••••${c.number.slice(-4)} ${L("beserta bentuk pasangannya akan ditutup (demo) agar kembali maks 1 debit + 1 kredit. Riwayat transaksi tetap tersimpan.","and its paired form will be closed (demo) to return to max 1 debit + 1 credit. Transaction history is kept.")}</p>
+   <button class="btn danger block" onclick="confirmCloseExtra('${id}')">${L("Ya, tutup kartu ini","Yes, close this card")}</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Batal","Cancel")}</button>`)}
+function confirmCloseExtra(id){const c=cardById(id);if(!c)return;
+  groupCards(c).forEach(x=>x.status="closed");
+  notify("⛔",L("Kartu ekstra ditutup (demo)","Extra card closed (demo)"),"••••"+c.number.slice(-4));
+  bankNotify("⛔",L("Kartu ekstra ChainlyCard ditutup (demo)","Extra ChainlyCard closed (demo)"),"••••"+c.number.slice(-4));
+  save();closeModal();render();toast(L("Kartu ekstra ditutup ✓","Extra card closed ✓"))}
 function openIssue(kind,form){
+  normalizeCards();
+  const groups=groupsOf(kind);
+  if(groups.length>1||(groups.length===1&&groups[0].some(c=>c.form===form))){
+    openModal(`<h2>💳 ${L("Sudah punya 1 kartu "+(kind==="credit"?"kredit":"debit"),"Already have 1 "+kind+" card")}</h2>
+     <p class="muted">${L("Batas maks 1 kartu debit + 1 kartu kredit. Virtual & fisik adalah bentuk kartu yang sama — request bentuk lainnya dari kartu yang sudah ada, atau tutup kartu ekstra bila melebihi batas.","Max 1 debit + 1 credit card. Virtual & physical are forms of the same card — request the other form of your existing card, or close extra cards if over the limit.")}</p>
+     <button class="btn block" onclick="closeModal();goTab('cards')">${L("Lihat kartu saya","View my cards")}</button>`);return}
   if(kind==="debit"&&!bankAccount()){
     openModal(`<h2>🏦 ${L("Butuh ChainlyBank demo","Demo ChainlyBank needed")}</h2>
      <p class="muted">${L("Kartu debit ChainlyCard memakai saldo & PIN ChainlyBank demo (satu browser). Buka rekening demo dulu — gratis & fiktif, jangan pakai PIN asli.","ChainlyCard debit cards use your demo ChainlyBank balance & PIN (same browser). Open a demo account first — free & fictional, never use a real PIN.")}</p>
@@ -748,7 +867,9 @@ function submitIssue(){
   if(form==="physical")addressLabel=delivery==="cabang"?L("Ambil di cabang ChainlyBank (demo)","ChainlyBank branch pickup (demo)")
     :((document.getElementById("issueAddr")||{}).value||"").trim()||L("Alamat demo","Demo address");
   const res=issueCard(kind,form,{design,addressLabel});
-  if(!res.ok){toast(L("Tidak bisa menerbitkan kartu.","Could not issue card."));return}
+  if(!res.ok){toast(res.error&&res.error.indexOf("limit-")===0
+    ?L("Sudah punya 1 kartu "+(kind==="credit"?"kredit":"debit")+" — maks 1 debit + 1 kredit.","Already have 1 "+kind+" card — max 1 debit + 1 credit.")
+    :L("Tidak bisa menerbitkan kartu.","Could not issue card."));return}
   closeModal();goTab("cards");
   toast(form==="virtual"?L("Kartu virtual aktif ✓ (demo)","Virtual card active ✓ (demo)"):L("Kartu fisik diajukan ✓ lacak di bawah","Physical card requested ✓ track below"));
 }
@@ -758,22 +879,28 @@ function activateUI(id,pin){const r=activateCard(id,pin);
   if(!r.ok){toast(r.error==="pin"?L("PIN demo salah.","Wrong demo PIN."):L("Kartu belum tiba.","Card not delivered yet."));return}
   toast(L("Kartu fisik aktif ✓ (demo)","Physical card active ✓ (demo)"));render()}
 function toggleFreeze(id){const c=cardById(id);if(!c)return;
-  c.status=c.status==="frozen"?"active":"frozen";save();render();
+  const target=c.status==="frozen"?"active":"frozen";
+  groupCards(c).forEach(x=>{if(x.status==="active"||x.status==="frozen")x.status=target});
+  bankNotify(target==="frozen"?"❄️":"▶️",target==="frozen"?L("Kartu ChainlyCard dibekukan (demo)","ChainlyCard frozen (demo)"):L("Kartu ChainlyCard aktif lagi (demo)","ChainlyCard unfrozen (demo)"),"••••"+c.number.slice(-4));
+  save();render();
   toast(c.status==="frozen"?L("Kartu dibekukan ❄️","Card frozen ❄️"):L("Kartu aktif lagi ✓","Card unfrozen ✓"))}
-function freezeAll(){let n=0;S.cards.forEach(c=>{if(c.status==="active"){c.status="frozen";n++}});save();render();
+function freezeAll(){let n=0;S.cards.forEach(c=>{if(c.status==="active"){c.status="frozen";n++}});
+  if(n)bankNotify("❄️",L("Semua kartu ChainlyCard dibekukan (demo)","All ChainlyCards frozen (demo)"),n+" "+L("kartu","card(s)"));
+  save();render();
   toast(n?L(n+" kartu dibekukan ❄️",n+" card(s) frozen ❄️"):L("Tidak ada kartu aktif untuk dibekukan","No active cards to freeze"))}
 function regenUI(id){const c=cardById(id);if(!c)return;
-  c.number=luhnNumber(c.kind==="credit"?"4111":"5399");c.cvv=String(100+Math.floor(Math.random()*900));
+  c.number=luhnNumber(c.kind==="credit"?"5299":"5399");c.cvv=String(100+Math.floor(Math.random()*900));
   revealed[id]=false;notify("🔁",L("Nomor virtual diganti (demo)","Virtual number regenerated (demo)"),"••••"+c.number.slice(-4));
   save();render();toast(L("Nomor virtual baru: ","New virtual number: ")+"••••"+c.number.slice(-4))}
-function setToggle(id,key,val){const c=cardById(id);if(c){c[key]=val;save();toast(L("Pengaturan kartu disimpan","Card setting saved"))}}
+function setToggle(id,key,val){const c=cardById(id);if(c){groupCards(c).forEach(x=>x[key]=val);save();toast(L("Pengaturan kartu disimpan","Card setting saved"))}}
 function saveLimits(id){const c=cardById(id);if(!c)return;
   const o=+document.getElementById("lim-online-"+id).value,d=+document.getElementById("lim-daily-"+id).value,a=+document.getElementById("lim-atm-"+id).value;
   if(!(o>=0)||!(d>=0)||!(a>=0)){toast(L("Limit tidak valid.","Invalid limits."));return}
-  c.limits={online:o,daily:d,atm:a};save();toast(L("Limit kartu disimpan ✓","Card limits saved ✓"))}
+  groupCards(c).forEach(x=>x.limits={online:o,daily:d,atm:a});save();toast(L("Limit kartu disimpan ✓","Card limits saved ✓"))}
 function upgradeTier(id,tier){const c=cardById(id);if(!c||!tierEligible(tier))return;
-  c.tier=tier;if(tier==="Gold"&&c.kind==="credit")c.design="emas";
-  if(tier==="Platinum"&&c.kind==="credit")c.design="platinum";
+  groupCards(c).forEach(x=>{x.tier=tier;
+    if(tier==="Gold"&&x.kind==="credit")x.design="emas";
+    if(tier==="Platinum"&&x.kind==="credit")x.design="platinum"});
   notify("⭐",L("Upgrade tier disetujui (demo)","Tier upgrade approved (demo)"),tier+" · ••••"+c.number.slice(-4));
   save();render();toast(L("Tier kartu naik ke ","Card tier upgraded to ")+tier+" ✓")}
 function reportLost(id){const c=cardById(id);if(!c)return;
@@ -786,6 +913,7 @@ function confirmLost(id){const c=cardById(id);if(!c)return;
   const res=issueCard(c.kind,c.form,{design:c.design,tier:c.tier,addressLabel:c.addressLabel});
   if(res.ok&&c.kind==="credit"){res.card.used=c.used;res.card.limit=c.limit;c.used=0}
   notify("🚫",L("Kartu dilaporkan hilang (demo)","Card reported lost (demo)"),"••••"+c.number.slice(-4));
+  bankNotify("🚫",L("Kartu ChainlyCard dilaporkan hilang (demo)","ChainlyCard reported lost (demo)"),"••••"+c.number.slice(-4));
   save();closeModal();render();toast(L("Kartu lama dinonaktifkan, pengganti diterbitkan ✓","Old card deactivated, replacement issued ✓"))}
 function copyNum(id){const c=cardById(id);if(!c)return;
   const done=()=>toast(L("Nomor kartu demo disalin","Demo card number copied"));
@@ -906,6 +1034,7 @@ function openNotifications(){
    <button class="btn ghost block" style="margin-top:12px" onclick="S.notifications=[];save();closeModal();render()">${L("Hapus semua","Clear all")}</button>`);
 }
 function render(){
+  normalizeCards();
   const tab=S.settings.tab||"home";
   const tabs=[["home","🏠",L("Beranda","Home")],["cards","💳",L("Kartu","Cards")],["txs","🧾",L("Transaksi","Transactions")],["profile","👤",L("Profil","Profile")]];
   $("#tabs").innerHTML=tabs.map(t=>`<button class="${tab===t[0]?"on":""}" onclick="goTab('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join("");
@@ -933,11 +1062,15 @@ try{const q=new URLSearchParams(location.search);const qt=q.get("tab");
   const map={beranda:"home",home:"home",kartu:"cards",cards:"cards",transaksi:"txs",txs:"txs",profil:"profile",profile:"profile"};
   if(map[qt]){S.settings.tab=map[qt];save()}}catch(e){}
 render();
+try{const q3=new URLSearchParams(location.search);
+  if(q3.get("card")){window.__ccFocus=q3.get("card");S.settings.tab="cards";save();render();
+    const el=document.getElementById("card-"+window.__ccFocus);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})}}catch(e){}
 try{const q2=new URLSearchParams(location.search);
   if(q2.get("secure")==="setup"){S.settings.tab="profile";save();render();
     if(!security().totpActive)openSecureSetup();
     const el=document.getElementById("chainlySecure");if(el)el.scrollIntoView()}}catch(e){}
 window.__cardTest={issue:issueCard,advance:advanceTracking,activate:activateCard,payBill,state:()=>S,
+  groupsOf,overLimit,normalizeCards,flipCard,closeExtra:confirmCloseExtra,
   creditLimit,finApproved,bankAccount,freezeAll,version:"1.1.0",
   secure:{state:()=>security(),setEnabled:setSecureEnabled,openSetup:openSecureSetup,
     pending:()=>secureCtx?{secret:secureCtx.pendingSecret,uri:otpauthUri(secureCtx.pendingSecret),qrDataUrl:secureCtx.qrDataUrl||""}:null,

@@ -159,6 +159,20 @@ a{color:var(--blue)}
 .vcard{background:linear-gradient(125deg,#0B1F4A,var(--blue) 60%,var(--blue3));color:#fff;border-radius:22px;padding:24px;aspect-ratio:1.586;max-width:430px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .vcard::after{content:"";position:absolute;right:-60px;bottom:-90px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.14)}
 .vcard .num{font-size:clamp(1.05rem,4vw,1.35rem);letter-spacing:.16em;font-weight:700}
+.cc3d{perspective:1200px;filter:drop-shadow(0 14px 18px rgba(4,32,72,.28));transition:filter .35s;max-width:430px;margin:0 auto}
+.cc3d-inner{position:relative;aspect-ratio:1.586;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,.75,.28,1.12);will-change:transform}
+.cc3d-inner::before,.cc3d-inner::after{content:"";position:absolute;inset:0;border-radius:22px;background:linear-gradient(90deg,#0a1830,#39506e 50%,#0a1830);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cc3d-inner::before{transform:translateZ(-3px)}
+.cc3d-inner::after{transform:rotateY(180deg) translateZ(-3px)}
+.cc3d.flipped .cc3d-inner{transform:rotateY(180deg)}
+.cc3d-face{position:absolute;inset:0;border-radius:22px;padding:20px;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:var(--shadow);transform-style:preserve-3d;cursor:pointer}
+.cc3d-face::after{content:"";position:absolute;right:-55px;bottom:-85px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.14)}
+.cc3d-face.back{transform:rotateY(180deg)}
+.cc3d-face .num{font-size:clamp(1.05rem,4vw,1.35rem);letter-spacing:.16em;font-weight:700;position:relative;z-index:1}
+.cc3d-glare{position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:3;background:radial-gradient(420px circle at var(--gx,78%) var(--gy,12%),rgba(255,255,255,.42),rgba(255,255,255,.10) 38%,transparent 62%);mix-blend-mode:screen}
+.cc3d-veil{position:absolute;inset:0;background:rgba(190,225,255,.45);display:grid;place-items:center;font-weight:900;font-size:20px;color:#0B2A52;z-index:4;border-radius:22px}
+.cc3d-sig{background:repeating-linear-gradient(0deg,#fff,#fff 3px,#e8eef5 3px,#e8eef5 4px);color:#24344d;border-radius:6px;padding:7px 12px;font-family:"Segoe Script",cursive;font-size:17px;flex:1;min-height:38px}
+@media (prefers-reduced-motion:reduce){.cc3d-inner{transition:none}.cc3d{transition:none}}
 .bottom-nav{display:flex;position:sticky;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:50;padding:6px 4px calc(8px + env(safe-area-inset-bottom));margin-top:-76px}
 .bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;font-weight:700;color:var(--muted);padding:6px 0;border-radius:12px}
 .bottom-nav button span{font-size:1.28rem;line-height:1}
@@ -1688,6 +1702,7 @@ function enrichTx(x){
 }
 function enrichAllTxs(){(S.txs||[]).forEach(enrichTx)}
 function txTypeLabel(x){
+  if(txKind(x)==="card_debit"||txKind(x)==="card_bill")return LT("Kartu ChainlyCard","ChainlyCard card");
   var m={transfer:"transfer",topup:"topup",payment:"pay",qris:"qris",income:"income",opening:"opening",ewallet:"ewallet",pulsa:"pulsa",data:"dataPackage",crypto:"crypto"};
   return t(m[txKind(x)]||"pay");
 }
@@ -1703,7 +1718,8 @@ function txHtml(x){
   var st=x.status!=="success"?'<small style="color:'+(x.status==="pending"?"var(--amber)":"var(--red)")+';font-weight:700">'+t(x.status==="pending"?"stPending":"stFailed")+'</small>':"";
   return '<button class="tx" onclick="openTxDetail(\''+x.id+'\')" aria-label="'+esc(t("txDetail"))+'"><div class="ic">'+x.icon+'</div><div><b>'+esc(x.title)+'</b><small>'+
     d.toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",year:"numeric"})+" • "+
-    d.toLocaleTimeString(S.lang==="id"?"id-ID":"en-GB",{hour:"2-digit",minute:"2-digit"})+'</small>'+st+'</div>'+
+    d.toLocaleTimeString(S.lang==="id"?"id-ID":"en-GB",{hour:"2-digit",minute:"2-digit"})+'</small>'
+    +(x.cardLast4?'<small style="display:block">💳 ChainlyCard ••••'+esc(x.cardLast4)+'</small>':"")+st+'</div>'+
     '<div class="val '+(x.amount>0?"pos":"neg")+'">'+(x.amount>0?"+":"−")+rp(Math.abs(x.amount))+
     '<small class="muted">'+rp(x.balance)+'</small></div><span class="chev">›</span></button>';
 }
@@ -1733,6 +1749,7 @@ function openTxDetail(id){
   var stLabel=t(x.status==="success"?"stSuccess":x.status==="pending"?"stPending":"stFailed");
   var rows=[
     [t("txType"),txTypeLabel(x)],
+    ...(x.cardLast4?[[LT("Kartu ChainlyCard","ChainlyCard card"),"•••• "+esc(x.cardLast4)]]:[]),
     [t("dateTime"),txDateTime(x)],
     [t("refNo"),'<span class="mono">'+esc(x.ref)+'</span>'],
     [t("sender"),esc(x.senderName)+"<br><small class=\"muted\">"+esc(x.senderBank)+" "+esc(maskAcct(x.senderAcct))+"</small>"],
@@ -1901,7 +1918,7 @@ function viewHome(id){
     '<div class="income-row">'+income.map(function(x){
       return '<div class="income-card"><div class="ic">'+x[2]+'</div><small>'+x[0]+'</small><b>'+rp(x[1])+'</b></div>';
     }).join("")+'</div></div>'+
-  fxHomeWidget()+
+  fxHomeWidget()+ccHomeWidget()+
   '<div class="section"><div class="section-head"><h3>'+t("transactions")+'</h3><button onclick="go(\'history\')">'+t("viewAll")+'</button></div>'+
     '<div class="tx-flat">'+(S.txs.length?S.txs.slice(0,5).map(txHtml).join(""):'<p class="muted">'+t("noTx")+'</p>')+'</div></div>';
 }
@@ -2255,11 +2272,12 @@ function viewHistory(){
     if(f==="pulsa")return k==="pulsa"||k==="data";
     if(f==="qrisin")return k==="qris"&&x.type==="in";
     if(f==="qrisout")return k==="qris"&&x.type==="out";
+    if(f==="card")return k==="card_debit"||k==="card_bill"||!!x.cardLast4;
     return k===f;
   });
   var chips=[["all",t("allTx")],["in",t("inTx")],["out",t("outTx")],["ewallet","E-Wallet"],
     ["pulsa",t("pulsaData")],["qris","QRIS"],["qrisin",t("qrisIn")],
-    ["qrisout",t("qrisOut")],["crypto",t("cryptoShort")]];
+    ["qrisout",t("qrisOut")],["crypto",t("cryptoShort")],["card","💳 "+LT("Kartu","Card")]];
   return '<div class="pad"><div class="back-row"><button onclick="go(\'home\')">←</button><h2>🧾 '+t("history")+'</h2></div>'+
   '<div class="hist-chips">'+chips.map(function(x){
     return '<button class="btn small '+(f===x[0]?"":"ghost")+'" onclick="S.histFilter=\''+x[0]+'\';save();render()">'+x[1]+'</button>';
@@ -2283,55 +2301,579 @@ function vcardHtml(revealed){
   '<div><div class="small" style="opacity:.8">'+t("expiry")+'</div><b>'+v.expiry+'</b></div>'+
   '<div><div class="small" style="opacity:.8">CVV</div><b>'+(revealed?v.cvv:"•••")+'</b></div></div></div>';
 }
-function viewCard(){
-  var v=S.account.vcard,p=S.account.physical;
-  var html='<div class="pad"><h2 style="margin-bottom:14px">💳 '+t("card")+'</h2>'
-  +'<a href="/chainlycard/" style="display:block;text-decoration:none;background:linear-gradient(125deg,#0B2A52,#005BAC 60%,#1B8FE0);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:18px"><b>💳 ChainlyCard</b><br><span style="opacity:.9;font-size:13px">'
-  +(S.lang==="en"?"Debit & credit cards (virtual + physical) for the whole Chainly ecosystem — checkout at ChainlyMarketplace, bills in ChainlyFinance. Fictional demo.":"Kartu debit & kredit (virtual + fisik) untuk seluruh ekosistem Chainly — checkout di ChainlyMarketplace, tagihan di ChainlyFinance. Demo fiktif.")
-  +' →</span></a>'
-  +'<h3 style="margin-bottom:10px">'+t("vcard")+'</h3>'+
-  vcardHtml(S.cardRevealed)+
-  (v.frozen?'<div class="err">'+t("frozen")+'</div>':"")+
-  '<div style="display:flex;gap:10px;margin-top:16px">'+
-  '<button class="btn ghost" style="flex:1" onclick="revealCard()">👁️ '+t("reveal")+'</button>'+
-  '<button class="btn '+(v.frozen?"":"ghost")+'" style="flex:1" onclick="toggleFreeze()">'+(v.frozen?"▶️ "+t("unfreeze"):"❄️ "+t("freeze"))+'</button></div>'+
-  '<div class="card" style="margin-top:18px"><h3>'+t("limits")+'</h3>'+
-  field("limDaily",t("dailyLimit"),v.dailyLimit,"number")+
-  field("limOnline",t("onlineLimit"),v.onlineLimit,"number")+
-  '<div style="height:14px"></div><button class="btn block" onclick="saveLimits()">'+t("saveLimits")+'</button></div>'+
-  changeCardTypeHtml()+changeAcctTypeHtml();
-  html+='<h3 style="margin:24px 0 10px">'+t("physical")+'</h3>';
-  if(!p){
-    var addr=S.kyc&&S.kyc.address?S.kyc.address.street+", "+S.kyc.address.city+" "+(S.kyc.address.postal||""):"";
-    html+='<div class="card"><label style="margin-top:0">'+t("design")+'</label><div class="choice-grid">'+
-      [["biru-klasik","design1"],["biru-gradasi","design2"],["hitam-premium","design3"]].map(function(d){
-        return '<button class="choice '+((S.cardDesign||"biru-klasik")===d[0]?"on":"")+'" onclick="S.cardDesign=\''+d[0]+'\';save();render()"><b>💳 '+t(d[1])+'</b></button>';
-      }).join("")+'</div>'+
-      '<label>'+t("delivery")+'</label><div class="choice-grid">'+
-      '<button class="choice '+((S.cardDelivery||"kurir")==="kurir"?"on":"")+'" onclick="S.cardDelivery=\'kurir\';save();render()"><b>🚚 '+t("courier")+'</b></button>'+
-      '<button class="choice '+(S.cardDelivery==="cabang"?"on":"")+'" onclick="S.cardDelivery=\'cabang\';save();render()"><b>🏦 '+t("pickup")+'</b></button></div>'+
-      ((S.cardDelivery||"kurir")==="kurir"
-        ? field("cardAddr",t("delivAddr"),addr)
-        : '<p class="muted small" style="margin-top:12px">🏦 ChainlyBank '+esc(branchByCode(S.account.branchCode).name)+'</p>')+
-      '<div style="height:16px"></div><button class="btn block" onclick="requestPhysical()">'+t("reqPhysical")+'</button></div>';
-  }else{
-    var stages=[t("st1"),t("st2"),t("st3"),t("st4"),t("st5")];
-    html+='<div class="card"><h3>'+t("trackT")+'</h3>'+
-      '<p class="muted small" style="margin:6px 0 14px">'+esc(p.designLabel)+" • "+(p.delivery==="kurir"?"🚚 "+esc(p.address):"🏦 "+esc(branchByCode(S.account.branchCode).name))+'</p>'+
-      stages.map(function(s,i){
-        var done=i<p.stage,cur=i===p.stage;
-        return '<div style="display:flex;gap:12px;align-items:center;padding:8px 0">'+
-        '<span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;background:'+(done||cur?"var(--blue)":"var(--sky2)")+';color:#fff;font-weight:800">'+(done?"✓":i+1)+'</span>'+
-        '<b style="'+(cur?"color:var(--blue)":done?"":"color:var(--muted)")+'">'+s+'</b>'+
-        (p.at&&p.at[i]?'<small class="muted" style="margin-left:auto">'+new Date(p.at[i]).toLocaleDateString(S.lang==="id"?"id-ID":"en-GB")+'</small>':"")+'</div>';
-      }).join("")+
-      (p.stage<3?'<div style="height:12px"></div><button class="btn ghost block" onclick="advancePhysical()">⏩ '+t("advanceSim")+'</button>':"")+
-      (p.stage===3?'<div style="height:12px"></div><button class="btn block" onclick="activatePhysical()">🔐 '+t("activateCard")+'</button>':"")+
-      (p.stage===4?'<div class="okbox">'+t("cardActive")+'</div>':"")+
-      '</div>';
+/* ===== ChainlyCard ↔ ChainlyBank: sinkron penuh dua arah (shared chainlycard_state_v1) =====
+   Maks 1 kartu debit + 1 kartu kredit; virtual & fisik = bentuk kartu yang sama (groupId sama).
+   Logo ChainlyCard (rantai original) + badge jaringan Mastercard (demo fiktif). */
+var CC_KEY="chainlycard_state_v1";
+var CC_REVEALED={},CC_FLIPPED={},CC_ISSUE=null;
+function ccState(){var cs=lsGet(CC_KEY,null);
+  if(!cs||!Array.isArray(cs.cards))cs={lang:S.lang,cards:[],txs:[],notifications:[],settings:{tab:"home"},security:{secureEnabled:true,totpSecret:"",totpActive:false,backupHashes:[],history:[],onlineFrozenUntil:0}};
+  cs.txs=cs.txs||[];cs.notifications=cs.notifications||[];return cs}
+function ccSave(cs){lsSet(CC_KEY,cs)}
+function ccUid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function ccNotifyCard(cs,icon,title,body){cs.notifications.unshift({id:ccUid("N"),at:new Date().toISOString(),read:false,icon:icon,title:title,body:body})}
+function ccNotifyBank(icon,title,body){if(!S.account)return;var all=cbNotifications();all[S.account.number]=all[S.account.number]||[];
+  all[S.account.number].unshift({id:ccUid("N"),at:new Date().toISOString(),read:false,icon:icon,title:title,body:body});
+  lsSet("chainlybank_notifications",all)}
+function ccNotifyBoth(cs,icon,title,body){ccNotifyCard(cs,icon,title,body);ccNotifyBank(icon,title,body)}
+function ccLogo(size,word){return '<span style="display:inline-flex;align-items:center;gap:7px;font-weight:900;position:relative;z-index:1">'
+  +'<svg width="'+(size||27)+'" height="'+Math.round((size||27)*2/3)+'" viewBox="0 0 36 24" aria-hidden="true">'
+  +'<rect x="2.5" y="5" width="19" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="3.6"/>'
+  +'<rect x="14.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#FFC94D" stroke-width="3.6"/></svg>'
+  +(word===false?"":"<span>ChainlyCard</span>")+"</span>"}
+function ccMcBadge(small){var d=small?17:27;
+  return '<span aria-label="Mastercard" style="display:inline-block;text-align:center;line-height:1;position:relative;z-index:2">'
+  +'<span style="display:flex;justify-content:center"><i style="width:'+d+'px;height:'+d+'px;border-radius:50%;background:#EB001B;display:block"></i>'
+  +'<i style="width:'+d+'px;height:'+d+'px;border-radius:50%;background:#F79E1B;display:block;margin-left:'+(-Math.round(d*0.42))+'px;opacity:.92"></i></span>'
+  +(small?"":'<b style="display:block;font-size:10.5px;margin-top:2px">mastercard</b>')+"</span>"}
+function ccTierOf(type){return type==="gold"?"Gold":type==="platinum"?"Platinum":"Classic"}
+function ccDesignOf(d){return d==="biru-gradasi"?"langit":d==="hitam-premium"?"hitam":"biru"}
+function ccGroupOf(c){return c.groupId||("G"+c.id)}
+function ccLive(cs){return cs.cards.filter(function(c){return c.status!=="lost"&&c.status!=="closed"})}
+function ccGroups(cs,kind){var m={};ccLive(cs).filter(function(c){return c.kind===kind}).forEach(function(c){
+  var g=ccGroupOf(c);m[g]=m[g]||[];m[g].push(c)});return Object.keys(m).map(function(k){return m[k]})}
+function ccOverLimit(cs,kind){return ccGroups(cs,kind).length>1}
+function ccGroupCards(cs,c){return cs.cards.filter(function(x){return ccGroupOf(x)===ccGroupOf(c)&&x.status!=="lost"&&x.status!=="closed"})}
+function ccNormalize(cs){var changed=false;
+  ["debit","credit"].forEach(function(kind){
+    var list=ccLive(cs).filter(function(c){return c.kind===kind&&!c.groupId});
+    var v=list.filter(function(c){return c.form==="virtual"}),p=list.filter(function(c){return c.form==="physical"});
+    if(v.length===1&&p.length===1){var g="G"+v[0].id;v[0].groupId=g;p[0].groupId=g;changed=true}});
+  cs.cards.forEach(function(c){if(!c.groupId){c.groupId="G"+c.id;changed=true}});
+  var byG={};cs.cards.forEach(function(c){var g=ccGroupOf(c);byG[g]=byG[g]||[];byG[g].push(c)});
+  Object.keys(byG).forEach(function(k){var live=byG[k].filter(function(c){return c.status!=="lost"&&c.status!=="closed"});
+    if(live.length<2)return;
+    var used=Math.max.apply(null,live.map(function(c){return c.used||0}));
+    var limit=Math.max.apply(null,live.map(function(c){return c.limit||0}));
+    live.forEach(function(c){if(c.used!==used){c.used=used;changed=true}
+      if(c.kind==="credit"&&c.limit!==limit){c.limit=limit;changed=true}})});
+  return changed}
+function ccLuhnNumber(prefix){var n=prefix;while(n.length<15)n+=Math.floor(Math.random()*10);
+  var sum=0;for(var i=0;i<15;i++){var d=+n[14-i];if(i%2===0){d*=2;if(d>9)d-=9}sum+=d}
+  return n+((10-sum%10)%10)}
+function ccMigrateLegacy(){
+  if(!S.account||!S.account.vcard)return;
+  var cs=ccState(),changed=ccNormalize(cs),bankChanged=false,v=S.account.vcard;
+  function find(id){return cs.cards.filter(function(c){return c.id===id})[0]}
+  var groupId="Gbank"+S.account.number;
+  if(!v.ccId){
+    var ex=cs.cards.filter(function(c){return c.number===v.number})[0];
+    if(ex){v.ccId=ex.id;bankChanged=true}
+    else{
+      var card={id:ccUid("CC"),groupId:groupId,kind:"debit",form:"virtual",tier:ccTierOf(v.type),design:ccDesignOf(v.design),
+        number:v.number,expiry:v.expiry,cvv:v.cvv,status:v.frozen?"frozen":"active",
+        limits:{online:v.onlineLimit||10000000,daily:v.dailyLimit||25000000,atm:5000000},
+        contactless:true,onlineTx:true,createdAt:new Date().toISOString(),limit:0,used:0,
+        billingDay:20,dueDay:5,tracking:[],addressLabel:"",holder:S.account.holder,legacyBank:true};
+      cs.cards.unshift(card);v.ccId=card.id;changed=true;bankChanged=true;
+      ccNotifyBoth(cs,"🔗",LT("Kartu bank terhubung ke ChainlyCard (demo)","Bank card linked to ChainlyCard (demo)"),
+        "Debit Virtual ••••"+v.number.slice(-4)+" · "+LT("sekarang sinkron di ChainlyBank & ChainlyCard","now synced in ChainlyBank & ChainlyCard"));
+    }
   }
-  return html+'</div>';
+  var p=S.account.physical;
+  if(p&&!p.ccId){
+    var exp=new Date();exp.setFullYear(exp.getFullYear()+4);
+    var stages=[];(p.at||[]).forEach(function(at,i){if(at)stages.push({stage:i,at:at})});
+    if(!stages.length)stages=[{stage:0,at:new Date().toISOString()}];
+    var linkedV=v.ccId?find(v.ccId):null;
+    var pc={id:ccUid("CC"),groupId:linkedV?ccGroupOf(linkedV):groupId,kind:"debit",form:"physical",tier:ccTierOf(v.type),design:ccDesignOf(p.design),
+      number:ccLuhnNumber("5399"),expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
+      cvv:String(100+Math.floor(Math.random()*900)),
+      status:p.stage>=4?"active":p.stage===3?"delivered":p.stage===2?"shipped":"pending",
+      limits:{online:v.onlineLimit||10000000,daily:v.dailyLimit||25000000,atm:5000000},
+      contactless:true,onlineTx:true,createdAt:(p.at&&p.at[0])||new Date().toISOString(),limit:0,used:0,
+      billingDay:20,dueDay:5,tracking:stages,
+      addressLabel:p.delivery==="cabang"?LT("Ambil di cabang ChainlyBank (demo)","ChainlyBank branch pickup (demo)"):(p.address||""),
+      holder:S.account.holder,legacyBank:true};
+    cs.cards.unshift(pc);p.ccId=pc.id;changed=true;bankChanged=true;
+    ccNotifyBoth(cs,"🔗",LT("Kartu fisik bank terhubung ke ChainlyCard (demo)","Physical bank card linked to ChainlyCard (demo)"),
+      "Debit "+LT("Fisik","Physical")+" ••••"+pc.number.slice(-4)+" · "+LT("bentuk fisik dari kartu debit yang sama","physical form of the same debit card"));
+  }
+  var linked=v.ccId?find(v.ccId):null;
+  if(linked){
+    var fr=linked.status==="frozen"||linked.status==="lost"||linked.status==="closed";
+    if(v.frozen!==fr){v.frozen=fr;bankChanged=true}
+    if(linked.limits){if(v.dailyLimit!==linked.limits.daily){v.dailyLimit=linked.limits.daily;bankChanged=true}
+      if(v.onlineLimit!==linked.limits.online){v.onlineLimit=linked.limits.online;bankChanged=true}}
+  }
+  if(changed)ccSave(cs);
+  if(bankChanged)save();
 }
+function ccStatus(c){var m={active:["#12805C",LT("Aktif","Active")],frozen:["#B45309",LT("Dibekukan ❄️","Frozen ❄️")],
+  pending:["#5B718C",LT("Diajukan","Requested")],shipped:["#5B718C",LT("Dikirim","Shipped")],
+  delivered:["#B45309",LT("Tiba — aktivasi","Delivered — activate")],lost:["#B91C1C",LT("Hilang","Lost")],
+  closed:["#5B718C",LT("Ditutup","Closed")]};
+  return m[c.status]||m.pending}
+function ccGrad(c){if(c.kind==="credit")return c.design==="emas"?"linear-gradient(130deg,#7A4D00,#D9A62E 55%,#F2CE6B);color:#3A2800"
+    :c.design==="platinum"?"linear-gradient(130deg,#2B3444,#7E8CA3 55%,#D7DEE8);color:#16233A"
+    :"linear-gradient(130deg,#2A1052,#6D28D9 55%,#B388FF)";
+  return c.design==="hitam"?"linear-gradient(130deg,#11161F,#2B3444 55%,#54657E)"
+    :c.design==="langit"?"linear-gradient(130deg,#003E7E,#0A7BD6 55%,#7BD8FF)"
+    :"linear-gradient(130deg,#0B1F4A,#005BAC 58%,#1B8FE0)"}
+function ccLabel(c){return (c.kind==="credit"?LT("Kredit","Credit"):LT("Debit","Debit"))+" "
+  +(c.form==="virtual"?"Virtual":LT("Fisik","Physical"))+" · "+esc(c.tier||"Classic")}
+function ccDue(c){var now=new Date();var d=new Date(now.getFullYear(),now.getMonth(),c.dueDay||5);
+  if(d<=now)d=new Date(now.getFullYear(),now.getMonth()+1,c.dueDay||5);return d}
+function ccFmtDate(d){return d.toLocaleDateString(S.lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"long",year:"numeric"})}
+function ccVisual(c){
+  var rev=CC_REVEALED[c.id],flipped=CC_FLIPPED[c.id];
+  var num=rev?fmtCard(c.number):"•••• •••• •••• "+c.number.slice(-4);
+  return '<div class="cc3d '+(flipped?"flipped":"")+'" id="cc3d-'+c.id+'" data-flipped="'+(flipped?"back":"front")+'"><div class="cc3d-inner">'
+  +'<div class="cc3d-face" style="background:'+ccGrad(c)+'" onclick="ccFlip(\''+c.id+'\')" onpointermove="ccTilt(event,\''+c.id+'\')" onpointerleave="ccUntilt(\''+c.id+'\')" title="'+LT("Ketuk untuk lihat belakang kartu","Tap to see card back")+'">'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;transform:translateZ(38px)">'+ccLogo(27)
+  +'<span style="font-weight:800;position:relative;z-index:1">'+(c.kind==="credit"?LT("KREDIT","CREDIT"):LT("DEBIT","DEBIT"))+" · "+esc(String(c.tier||"Classic").toUpperCase())+"</span></div>"
+  +'<div style="display:flex;align-items:center;gap:12px;transform:translateZ(28px)"><span style="width:42px;height:30px;border-radius:7px;background:linear-gradient(135deg,#F6D97B,#C9A227);display:inline-block;position:relative;z-index:1"></span>'
+  +'<span style="font-size:20px;position:relative;z-index:1">'+(c.contactless?"📶":"")+'</span>'
+  +'<span class="tag" style="position:relative;z-index:1">'+(c.form==="virtual"?"VIRTUAL":LT("FISIK","PHYSICAL"))+" · DEMO</span></div>"
+  +'<div class="num mono" style="transform:translateZ(22px)">'+num+"</div>"
+  +'<div style="display:flex;justify-content:space-between;gap:10px;transform:translateZ(16px);padding-right:104px;position:relative;z-index:1">'
+  +'<div><div class="small" style="opacity:.8">'+t("cardHolder")+"</div><b>"+esc(String(c.holder||S.account.holder).toUpperCase())+"</b></div>"
+  +'<div><div class="small" style="opacity:.8">'+t("expiry")+"</div><b>"+esc(c.expiry)+"</b></div>"
+  +'<div><div class="small" style="opacity:.8">CVV</div><b>'+(rev?esc(c.cvv):"•••")+"</b></div></div>"
+  +'<span style="position:absolute;right:16px;bottom:12px;transform:translateZ(30px)">'+ccMcBadge(false)+"</span>"
+  +'<span class="cc3d-glare"></span>'
+  +(c.status==="frozen"?'<span class="cc3d-veil">❄️ '+LT("DIBEKUKAN","FROZEN")+"</span>":"")
+  +(c.status==="lost"?'<span class="cc3d-veil">🚫 '+LT("HILANG","LOST")+"</span>":"")
+  +(c.status==="closed"?'<span class="cc3d-veil">⛔ '+LT("DITUTUP","CLOSED")+"</span>":"")
+  +"</div>"
+  +'<div class="cc3d-face back" style="background:'+ccGrad(c)+'" onclick="ccFlip(\''+c.id+'\')" onpointermove="ccTilt(event,\''+c.id+'\')" onpointerleave="ccUntilt(\''+c.id+'\')" title="'+LT("Ketuk untuk lihat depan kartu","Tap to see card front")+'">'
+  +'<div style="flex:none;height:34px;background:rgba(0,0,0,.75);margin:-6px -20px 0"></div>'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;transform:translateZ(38px)">'+ccLogo(23)
+  +'<span class="tag" style="position:relative;z-index:1">DEMO</span></div>'
+  +'<div><div class="small" style="opacity:.85;margin-bottom:5px">'+LT("Tanda tangan pemegang kartu","Cardholder signature")+"</div>"
+  +'<div style="display:flex;gap:10px;align-items:stretch"><div class="cc3d-sig">'+esc(c.holder||S.account.holder)+"</div>"
+  +'<div style="min-width:74px"><div class="small" style="opacity:.85">CVV (demo)</div>'
+  +'<div style="background:#fff;color:#111;border-radius:8px;padding:8px 12px;font-weight:800;letter-spacing:.2em;text-align:right">'+(rev?esc(c.cvv):"•••")+"</div></div></div></div>"
+  +'<div class="small" style="position:relative;z-index:1;font-size:11px;line-height:1.45;padding-right:96px">'
+  +LT("Diterbitkan di jaringan Mastercard (demo fiktif) oleh ChainlyCard · ChainlyBank. Bukan kartu Mastercard asli, tidak berlaku untuk transaksi sungguhan. Jangan tulis PIN asli di mana pun.",
+      "Issued on the Mastercard network (fictional demo) by ChainlyCard · ChainlyBank. Not a real Mastercard, not valid for real transactions. Never write a real PIN anywhere.")
+  +"<br>•••• •••• •••• "+c.number.slice(-4)+" · "+esc(c.expiry)+" · "+ccLabel(c)+"</div>"
+  +'<span style="position:absolute;right:16px;bottom:12px;transform:translateZ(30px)">'+ccMcBadge(false)+"</span>"
+  +'<span class="cc3d-glare"></span>'
+  +"</div></div></div>";
+}
+function ccFlip(id){CC_FLIPPED[id]=!CC_FLIPPED[id];
+  var el=document.getElementById("cc3d-"+id);
+  if(el){el.classList.toggle("flipped",!!CC_FLIPPED[id]);el.dataset.flipped=CC_FLIPPED[id]?"back":"front";
+    var i=el.querySelector(".cc3d-inner");if(i)i.style.transform="";
+    el.style.filter=CC_FLIPPED[id]?"drop-shadow(-14px 18px 20px rgba(4,32,72,.34))":""}
+  var btn=document.getElementById("ccflipbtn-"+id);
+  if(btn)btn.textContent=CC_FLIPPED[id]?("🔄 "+LT("Lihat depan","See front")):("🔄 "+LT("Lihat belakang","See back"))}
+function ccTilt(e,id){var el=document.getElementById("cc3d-"+id);if(!el)return;
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  var inner=el.querySelector(".cc3d-inner");
+  inner.style.transition="transform .12s ease-out";
+  inner.style.transform=(CC_FLIPPED[id]?"rotateY(180deg) ":"")+"rotateY("+(x*16)+"deg) rotateX("+(-y*12)+"deg)";
+  el.querySelectorAll(".cc3d-glare").forEach(function(g){g.style.setProperty("--gx",((x+.5)*100)+"%");g.style.setProperty("--gy",((y+.5)*100)+"%")});
+  el.style.filter="drop-shadow("+(-x*26)+"px "+(16+Math.abs(y)*14)+"px 20px rgba(4,32,72,.34))"}
+function ccUntilt(id){var el=document.getElementById("cc3d-"+id);if(!el)return;
+  var inner=el.querySelector(".cc3d-inner");inner.style.transition="";inner.style.transform="";el.style.filter=""}
+function ccCardRow(c){
+  var st=ccStatus(c);
+  var right=c.kind==="credit"
+    ?"<b>"+rp(Math.max(0,(c.limit||0)-(c.used||0)))+'</b><small style="display:block">'+LT("sisa limit","available")
+      +(c.used>0?" · "+LT("tagihan","bill")+" "+rp(c.used):"")+"</small>"
+    :"<b>"+rp(S.account.balance)+'</b><small style="display:block">'+LT("saldo ChainlyBank","ChainlyBank balance")+"</small>";
+  return '<button class="tx" onclick="ccOpenDetail(\''+c.id+'\')" aria-label="'+esc(ccLabel(c))+'">'
+  +'<span style="flex:none;width:70px;height:46px;border-radius:10px;background:'+ccGrad(c)+';color:#fff;padding:5px 7px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden">'
+  +'<span style="display:flex;justify-content:space-between;align-items:flex-start">'+ccLogo(15,false)+ccMcBadge(true)+"</span>"
+  +'<span style="font-size:9.5px;font-weight:900;letter-spacing:.02em">ChainlyCard ••••'+c.number.slice(-4)+"</span></span>"
+  +'<span style="flex:1;min-width:0"><b>'+ccLabel(c)+"</b>"
+  +"<small style=\"display:block\">•••• "+c.number.slice(-4)+" · "+LT("berlaku","exp")+" "+esc(c.expiry)+"</small>"
+  +'<small style="color:'+st[0]+';font-weight:800">'+st[1]+"</small></span>"
+  +'<span class="val">'+right+"</span><span class=\"chev\">›</span></button>";
+}
+function ccIssueChoice(form){
+  var cs=ccState(),groups=ccGroups(cs,"debit");
+  var formName=form==="virtual"?"Virtual":LT("Fisik","Physical");
+  var title="Debit "+formName,sub="",disabled=false;
+  if(groups.length>1){disabled=true;sub=LT("Melebihi batas — tutup kartu ekstra dulu","Over limit — close extra cards first")}
+  else if(groups.length===1&&groups[0].some(function(c){return c.form===form})){disabled=true;
+    sub=LT("Sudah punya 1 kartu debit","Already have 1 debit card")}
+  else if(groups.length===1){title=LT("Request "+formName.toLowerCase()+" debit saya","Request my debit "+formName.toLowerCase());
+    sub=LT("Bentuk lain dari kartu yang sama","Other form of the same card")}
+  else sub=form==="virtual"?LT("Langsung aktif · saldo ChainlyBank","Active instantly · ChainlyBank balance")
+    :LT("3 desain · lacak pengiriman demo","3 designs · demo delivery tracking");
+  return '<button class="choice" '+(disabled?'disabled style="opacity:.55"':'onclick="ccIssueOpen(\''+form+'\')"')
+    +"><b>"+(form==="virtual"?"💳":"🪪")+" "+title+'</b><span>'+sub+"</span></button>";
+}
+function viewCard(){
+  ccMigrateLegacy();
+  var cs=ccState(),cards=cs.cards;
+  var bills=cards.filter(function(c){return c.kind==="credit"&&c.used>0&&c.status!=="lost"&&c.status!=="closed"});
+  var over=ccOverLimit(cs,"debit")||ccOverLimit(cs,"credit");
+  var html='<div class="pad"><h2 style="margin-bottom:14px">💳 '+t("card")+"</h2>"
+  +'<a href="/chainlycard/" style="display:block;text-decoration:none;background:linear-gradient(125deg,#0B2A52,#005BAC 60%,#1B8FE0);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:14px">'
+  +ccLogo(27)+'<br><span style="opacity:.92;font-size:13px">'
+  +LT("Kartu debit & kredit (virtual + fisik) terhubung & sinkron dua arah dengan ChainlyBank — ubah di sini atau di ChainlyCard, langsung sama. Checkout di ChainlyMarketplace, tagihan di ChainlyFinance. Demo fiktif, jaringan Mastercard (demo).",
+      "Debit & credit cards (virtual + physical) connected & synced both ways with ChainlyBank — change here or in ChainlyCard, instantly the same. Checkout at ChainlyMarketplace, bills in ChainlyFinance. Fictional demo, Mastercard network (demo).")
+  +" →</span></a>"
+  +'<div class="card" style="padding:14px 16px;margin-bottom:14px"><b>🏦 '+LT("Rekening terhubung","Connected account")
+  +" ••••"+String(S.account.number).slice(-4)+"</b>"
+  +'<div class="muted small">'+LT("Cabang","Branch")+" "+esc(branchByCode(S.account.branchCode).name)
+  +" · "+LT("Saldo","Balance")+" <b>"+rp(S.account.balance)+"</b> · 🟢 "+LT("sinkron ChainlyCard","ChainlyCard synced")
+  +" · "+LT("maks 1 debit + 1 kredit","max 1 debit + 1 credit")+"</div></div>"
+  +(over?'<div class="err" style="margin:0 0 14px">⚠️ '+LT("Kartu melebihi batas maks 1 debit + 1 kredit (data lama). Pengajuan baru diblokir — buka kartu ekstra di bawah lalu tutup, pilih mana yang dipertahankan. Data lama tidak dihapus otomatis.",
+      "Cards exceed the max 1 debit + 1 credit limit (legacy data). New applications are blocked — open an extra card below and close it, choose which to keep. Legacy data is never deleted automatically.")+"</div>":"")
+  +'<div class="card" style="margin-bottom:14px"><h3>➕ '+LT("Terbitkan kartu debit","Issue a debit card")
+  +' <span class="muted small">'+LT("(maks 1 debit + 1 kredit)","(max 1 debit + 1 credit)")+'</span></h3><div class="choice-grid">'
+  +ccIssueChoice("virtual")+ccIssueChoice("physical")+"</div>"
+  +'<div style="height:10px"></div><a class="btn ghost block" href="/chainlycard/?tab=kartu">✨ '
+  +LT("Kartu kredit di ChainlyCard","Credit card in ChainlyCard")+" →</a>"
+  +(cards.some(function(c){return c.status==="active"})
+    ?'<div style="height:10px"></div><button class="btn ghost block" onclick="ccFreezeAll()">❄️ '+LT("Bekukan semua kartu","Freeze all cards")+"</button>":"")
+  +"</div>";
+  if(bills.length){
+    html+='<div class="card" style="margin-bottom:14px"><h3>🧾 '+LT("Tagihan kartu kredit mendatang","Upcoming credit card bills")+"</h3>"
+    +bills.map(function(c){
+      return '<div class="tx"><span class="ic">🧾</span><span style="flex:1"><b>'+LT("Kartu kredit","Credit card")+" ••••"+c.number.slice(-4)+"</b>"
+      +"<small style=\"display:block\">"+LT("Jatuh tempo","Due")+" "+ccFmtDate(ccDue(c))+" · "+LT("belum memotong saldo","balance not debited yet")+"</small></span>"
+      +'<span class="val"><b>'+rp(c.used)+'</b><small><button class="btn small" style="margin-top:4px" onclick="ccOpenDetail(\''+c.id+'\')">'
+      +LT("Bayar","Pay")+"</button></small></span></div>"}).join("")+"</div>";
+  }
+  html+='<h3 style="margin:6px 0 10px">💳 '+LT("Semua kartu saya","All my cards")+" ("+cards.length+")</h3>";
+  if(cards.length){
+    html+='<div class="card" style="padding:6px 16px">'+cards.map(ccCardRow).join("")+"</div>";
+  }else{
+    html+='<div class="card"><p class="muted">'+LT("Belum ada kartu. Terbitkan kartu debit virtual di atas — langsung aktif (demo), atau buat di ChainlyCard.",
+      "No cards yet. Issue a virtual debit card above — active instantly (demo), or create one in ChainlyCard.")+"</p>"
+    +(S.account.vcard&&S.account.vcard.ccId
+      ?'<div style="height:10px"></div><button class="btn block" onclick="ccRelinkLegacy()">🔗 '
+        +LT("Hubungkan lagi kartu bank saya","Relink my bank card")+"</button>":"")
+    +"</div>";
+  }
+  html+=changeCardTypeHtml()+changeAcctTypeHtml();
+  return html+"</div>";
+}
+function ccRelinkLegacy(){
+  if(S.account.vcard)S.account.vcard.ccId=null;
+  if(S.account.physical)S.account.physical.ccId=null;
+  save();ccMigrateLegacy();render();toast(LT("Kartu bank terhubung lagi ✓","Bank card relinked ✓"));
+}
+function ccHomeWidget(){
+  ccMigrateLegacy();
+  var cs=ccState(),cards=ccLive(cs);
+  var dg=ccGroups(cs,"debit").length,cg=ccGroups(cs,"credit").length;
+  var credit=cards.filter(function(c){return c.kind==="credit"});
+  var used=0,seen={};
+  credit.forEach(function(c){var g=ccGroupOf(c);if(!seen[g]){seen[g]=1;used+=c.used||0}});
+  var bills=credit.filter(function(c){return c.used>0});
+  var nearest=bills.sort(function(a,b){return ccDue(a)-ccDue(b)})[0];
+  var active=cards.filter(function(c){return c.status==="active"}).length;
+  return '<div class="section"><div class="section-head"><h3>💳 ChainlyCard</h3>'
+  +'<button onclick="go(\'card\')">'+t("viewAll")+"</button></div>"
+  +'<div class="tx-flat" style="padding:14px 16px">'
+  +(cards.length
+    ?'<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">'
+      +"<span><small class=\"muted\">"+LT("Kartu saya","My cards")+"</small><br><b>"+dg+" debit · "+cg+" "+LT("kredit","credit")
+      +" <span class=\"muted small\">("+active+" "+LT("aktif","active")+")</span></b></span>"
+      +"<span><small class=\"muted\">"+LT("Kredit terpakai","Credit used")+"</small><br><b>"+rp(used)+"</b></span>"
+      +"<span><small class=\"muted\">"+LT("Tagihan terdekat","Nearest bill")+"</small><br><b>"
+      +(nearest?rp(nearest.used)+" · ••••"+nearest.number.slice(-4)+"<br><small class=\"muted\">"+LT("jatuh tempo","due")+" "+ccFmtDate(ccDue(nearest))+"</small>"
+        :LT("Tidak ada tagihan","No bill"))+"</b></span></div>"
+      +'<div style="display:flex;gap:10px;margin-top:12px"><button class="btn ghost" style="flex:1" onclick="go(\'card\')">💳 '
+      +LT("Lihat Kartu","View Cards")+"</button>"
+      +(active?'<button class="btn ghost" style="flex:1" onclick="ccFreezeAll()">❄️ '+LT("Bekukan Semua","Freeze All")+"</button>":"")
+      +"</div>"
+    :'<p class="muted" style="margin:0 0 10px">'+LT("Belum ada kartu ChainlyCard. Terbitkan kartu debit virtual — langsung aktif (demo).",
+        "No ChainlyCard yet. Issue a virtual debit card — active instantly (demo).")+"</p>"
+      +'<button class="btn block" onclick="go(\'card\')">💳 '+LT("Terbitkan Kartu","Issue a Card")+"</button>")
+  +"</div></div>";
+}
+function ccFind(cs,id){return cs.cards.filter(function(c){return c.id===id})[0]}
+function ccOpenDetail(id){
+  var cs=ccState(),c=ccFind(cs,id);if(!c)return;
+  var st=ccStatus(c),grp=ccGroupCards(cs,c),over=ccOverLimit(cs,c.kind);
+  var txs=cs.txs.filter(function(x){return x.cardId===id}).slice(0,8);
+  var stages=[LT("Diajukan","Requested"),LT("Dicetak","Printed"),LT("Dikirim kurir (demo)","Shipped (demo courier)"),
+    LT("Tiba — siap aktivasi","Delivered — ready to activate"),LT("Aktif","Active")];
+  var cur=c.tracking&&c.tracking.length?c.tracking[c.tracking.length-1].stage:-1;
+  var kv=function(k,v){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)"><span class="muted">'+k+"</span><b style=\"text-align:right\">"+v+"</b></div>"};
+  var html='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'
+  +'<div class="back-row" style="margin-bottom:10px"><button onclick="closeModal()" aria-label="'+esc(t("back"))+'">←</button><h2>💳 '+ccLabel(c)+"</h2></div>"
+  +ccVisual(c)
+  +'<p class="muted small" style="text-align:center;margin:8px 0 0">'+LT("Ketuk kartu untuk flip 3D depan/belakang","Tap the card for a 3D front/back flip")+"</p>"
+  +'<div style="margin-top:12px">'
+  +kv(LT("Status","Status"),'<span style="color:'+st[0]+'">'+st[1]+"</span>")
+  +kv(LT("Jaringan","Network"),LT("Diterbitkan di jaringan Mastercard (demo)","Issued on the Mastercard network (demo)"))
+  +kv(LT("Bentuk kartu","Card forms"),grp.length>1?LT("1 kartu — Virtual + Fisik","1 card — Virtual + Physical"):ccLabel(c))
+  +(c.kind==="credit"
+    ?kv(LT("Limit","Limit"),rp(c.limit||0))+kv(LT("Terpakai / tagihan","Used / bill"),rp(c.used||0))
+     +kv(LT("Sisa limit","Available"),rp(Math.max(0,(c.limit||0)-(c.used||0))))
+     +kv(LT("Jatuh tempo","Due date"),ccFmtDate(ccDue(c)))
+    :kv(LT("Saldo ChainlyBank","ChainlyBank balance"),rp(S.account.balance))
+     +kv(LT("Rekening terhubung","Connected account"),"••••"+String(S.account.number).slice(-4)+" · "+esc(branchByCode(S.account.branchCode).name)))
+  +"</div>";
+  if(c.form==="physical"&&c.status!=="lost"&&c.status!=="closed"){
+    html+='<h3 style="margin:16px 0 8px">📦 '+LT("Pelacakan kartu fisik","Physical card tracking")+"</h3>"
+    +(c.addressLabel?'<p class="muted small">'+esc(c.addressLabel)+"</p>":"")
+    +stages.map(function(s,i){
+      var tr=(c.tracking||[]).filter(function(x){return x.stage===i})[0];
+      var done=i<cur||(c.status==="active"&&i<=4),isCur=i===cur;
+      return '<div style="display:flex;gap:12px;align-items:center;padding:6px 0">'
+      +'<span style="width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:'
+      +(done||isCur?"var(--blue)":"var(--sky2)")+';color:#fff;font-weight:800;font-size:13px">'+(done?"✓":i+1)+"</span>"
+      +'<b style="'+(isCur?"color:var(--blue)":done?"":"color:var(--muted)")+'">'+s+"</b>"
+      +(tr?'<small class="muted" style="margin-left:auto">'+ccFmtDate(new Date(tr.at))+"</small>":"")+"</div>"}).join("")
+    +(cur<3?'<div style="height:10px"></div><button class="btn ghost block" onclick="ccAdvance(\''+c.id+'\')">⏩ '+t("advanceSim")+"</button>":"")
+    +(c.status==="delivered"?'<div style="height:10px"></div><button class="btn block" onclick="ccActivate(\''+c.id+'\')">🔐 '+t("activateCard")+"</button>":"");
+  }
+  html+='<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">'
+  +'<button class="btn ghost" style="flex:1" id="ccflipbtn-'+c.id+'" onclick="ccFlip(\''+c.id+'\')">🔄 '
+  +(CC_FLIPPED[c.id]?LT("Lihat depan","See front"):LT("Lihat belakang","See back"))+"</button>"
+  +'<button class="btn ghost" style="flex:1" onclick="ccReveal(\''+c.id+'\')">👁️ '
+  +(CC_REVEALED[c.id]?LT("Sembunyikan nomor","Hide number"):LT("Lihat nomor & CVV","Show number & CVV"))+"</button></div>"
+  +'<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">'
+  +(c.status==="active"?'<button class="btn ghost" style="flex:1" onclick="ccToggleFreeze(\''+c.id+'\')">❄️ '+t("freeze")+"</button>":"")
+  +(c.status==="frozen"?'<button class="btn" style="flex:1" onclick="ccToggleFreeze(\''+c.id+'\')">▶️ '+t("unfreeze")+"</button>":"")
+  +(c.status!=="lost"&&c.status!=="closed"?'<button class="btn ghost" style="flex:1" onclick="ccReportLost(\''+c.id+'\')">🚫 '+LT("Lapor hilang","Report lost")+"</button>":"")
+  +(over&&c.status!=="closed"?'<button class="btn ghost" style="flex:1" onclick="ccCloseExtra(\''+c.id+'\')">⛔ '+LT("Tutup kartu ekstra","Close extra card")+"</button>":"")
+  +"</div>"
+  +'<div style="margin-top:14px">'
+  +'<label style="display:flex;justify-content:space-between;align-items:center;font-weight:700;padding:8px 0">📶 Contactless'
+  +'<input type="checkbox" style="width:21px;height:21px;accent-color:var(--blue)" '+(c.contactless?"checked":"")
+  +' onchange="ccSetToggle(\''+c.id+'\',\'contactless\',this.checked)"></label>'
+  +'<label style="display:flex;justify-content:space-between;align-items:center;font-weight:700;padding:8px 0">🌐 '+LT("Transaksi online","Online transactions")
+  +'<input type="checkbox" style="width:21px;height:21px;accent-color:var(--blue)" '+(c.onlineTx!==false?"checked":"")
+  +' onchange="ccSetToggle(\''+c.id+'\',\'onlineTx\',this.checked)"></label></div>'
+  +'<h3 style="margin:14px 0 4px">'+t("limits")+"</h3>"
+  +field("ccOnline",t("onlineLimit"),c.limits?c.limits.online:0,"number")
+  +field("ccDaily",t("dailyLimit"),c.limits?c.limits.daily:0,"number")
+  +field("ccAtm",LT("Limit ATM","ATM limit"),c.limits?c.limits.atm:0,"number")
+  +'<div style="height:12px"></div><button class="btn ghost block" onclick="ccSaveLimits(\''+c.id+'\')">'+t("saveLimits")+"</button>";
+  if(c.kind==="credit"&&c.used>0){
+    html+='<h3 style="margin:18px 0 4px">🧾 '+LT("Bayar tagihan kartu kredit","Pay credit card bill")+"</h3>"
+    +'<p class="muted small">'+LT("Dibayar dari saldo ChainlyBank dengan PIN. Tagihan juga tampil di ChainlyFinance → Tagihan.",
+      "Paid from your ChainlyBank balance with PIN. This bill also appears in ChainlyFinance → Bills.")+"</p>"
+    +field("ccBillAmt",LT("Jumlah bayar (Rp)","Payment amount (Rp)"),c.used,"number")
+    +'<div style="height:12px"></div><button class="btn block" onclick="ccPayBill(\''+c.id+'\')">🧾 '
+    +LT("Bayar dari ChainlyBank","Pay from ChainlyBank")+"</button>";
+  }
+  html+='<h3 style="margin:18px 0 6px">🧾 '+LT("Transaksi kartu ini","This card's transactions")+"</h3>"
+  +(txs.length?txs.map(function(x){
+      return '<div class="tx"><span class="ic">💳</span><span style="flex:1"><b>'+esc(x.merchant)+"</b>"
+      +"<small style=\"display:block\">"+ccFmtDate(new Date(x.at))+" · ••••"+c.number.slice(-4)+"</small></span>"
+      +'<span class="val">'+(x.amount<0?"+":"−")+rp(Math.abs(x.amount))+"</span></div>"}).join("")
+    :'<p class="muted">'+LT("Belum ada transaksi kartu ini.","No transactions on this card yet.")+"</p>")
+  +'<div style="height:14px"></div><a class="btn ghost block" href="/chainlycard/?card='+c.id+'">💳 '
+  +LT("Kelola di ChainlyCard","Manage in ChainlyCard")+" →</a>"
+  +'<div style="height:10px"></div><button class="btn block" onclick="closeModal()">'+t("done")+"</button>"
+  +"</div></div>";
+  document.getElementById("overlay").innerHTML=html;
+  var m=document.querySelector(".modal");if(m)m.scrollTop=0;
+}
+function ccReveal(id){
+  if(CC_REVEALED[id]){CC_REVEALED[id]=false;ccOpenDetail(id);return}
+  askPin(function(){CC_REVEALED[id]=true;ccOpenDetail(id)});
+}
+function ccToggleFreeze(id){
+  var cs=ccState(),c=ccFind(cs,id);if(!c)return;
+  var target=c.status==="frozen"?"active":"frozen";
+  ccGroupCards(cs,c).forEach(function(x){if(x.status==="active"||x.status==="frozen")x.status=target});
+  ccNotifyBoth(cs,target==="frozen"?"❄️":"▶️",
+    target==="frozen"?LT("Kartu ChainlyCard dibekukan (demo)","ChainlyCard frozen (demo)"):LT("Kartu ChainlyCard aktif lagi (demo)","ChainlyCard unfrozen (demo)"),
+    "••••"+c.number.slice(-4));
+  ccSave(cs);ccMigrateLegacy();render();ccOpenDetail(id);
+  toast(target==="frozen"?t("frozen"):t("unfreeze")+" ✓");
+}
+function ccFreezeAll(){
+  var cs=ccState(),n=0;
+  cs.cards.forEach(function(c){if(c.status==="active"){c.status="frozen";n++}});
+  if(n)ccNotifyBoth(cs,"❄️",LT("Semua kartu ChainlyCard dibekukan (demo)","All ChainlyCards frozen (demo)"),n+" "+LT("kartu","card(s)"));
+  ccSave(cs);ccMigrateLegacy();render();
+  toast(n?LT(n+" kartu dibekukan ❄️",n+" card(s) frozen ❄️"):LT("Tidak ada kartu aktif","No active cards"));
+}
+function ccSetToggle(id,key,val){
+  var cs=ccState(),c=ccFind(cs,id);if(!c)return;
+  ccGroupCards(cs,c).forEach(function(x){x[key]=val});
+  ccSave(cs);toast(LT("Pengaturan kartu disimpan","Card setting saved"));
+}
+function ccSaveLimits(id){
+  var cs=ccState(),c=ccFind(cs,id);if(!c)return;
+  var o=+document.getElementById("f_ccOnline").value,d=+document.getElementById("f_ccDaily").value,a=+document.getElementById("f_ccAtm").value;
+  if(!(o>=0)||!(d>=0)||!(a>=0)){toast(LT("Limit tidak valid.","Invalid limits."));return}
+  ccGroupCards(cs,c).forEach(function(x){x.limits={online:o,daily:d,atm:a}});
+  ccSave(cs);ccMigrateLegacy();toast(t("limitsSaved"));
+}
+function ccAdvance(id){
+  var cs=ccState(),c=ccFind(cs,id);if(!c||c.form!=="physical")return;
+  var cur=c.tracking&&c.tracking.length?c.tracking[c.tracking.length-1].stage:0;
+  if(cur>=3)return;
+  var next=cur+1;c.tracking=c.tracking||[];c.tracking.push({stage:next,at:new Date().toISOString()});
+  c.status=next===3?"delivered":next===2?"shipped":"pending";
+  if(next===3)ccNotifyBoth(cs,"📦",LT("Kartu fisik tiba (demo)","Physical card delivered (demo)"),
+    "••••"+c.number.slice(-4)+" — "+LT("aktifkan dengan PIN ChainlyBank.","activate with your ChainlyBank PIN."));
+  ccSave(cs);render();ccOpenDetail(id);toast(LT("Status pengiriman demo diperbarui","Demo delivery status updated"));
+}
+function ccActivate(id){
+  askPin(function(){
+    var cs=ccState(),c=ccFind(cs,id);if(!c||c.status!=="delivered")return;
+    c.status="active";c.tracking=c.tracking||[];c.tracking.push({stage:4,at:new Date().toISOString()});
+    if(S.account.physical&&S.account.physical.ccId===id){S.account.physical.stage=4;save()}
+    ccNotifyBoth(cs,"✅",LT("Kartu fisik ChainlyCard aktif (demo)","ChainlyCard physical card active (demo)"),"••••"+c.number.slice(-4));
+    ccSave(cs);render();ccOpenDetail(id);toast(t("cardActive"));
+  });
+}
+function ccCreateDebit(form,design,addressLabel){
+  var cs=ccState();ccNormalize(cs);
+  var groups=ccGroups(cs,"debit");
+  if(groups.length>1)return{ok:false,error:"limit-debit"};
+  var groupId=null,tier=ccTierOf(S.account.vcard?S.account.vcard.type:"classic");
+  if(groups.length===1){
+    if(groups[0].some(function(c){return c.form===form}))return{ok:false,error:"limit-debit"};
+    groupId=ccGroupOf(groups[0][0]);tier=groups[0][0].tier||tier;
+  }
+  var now=new Date(),exp=new Date(now);exp.setFullYear(exp.getFullYear()+4);
+  var id=ccUid("CC");
+  var card={id:id,groupId:groupId||("G"+id),kind:"debit",form:form,tier:tier,design:design||"biru",
+    number:ccLuhnNumber("5399"),expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
+    cvv:String(100+Math.floor(Math.random()*900)),status:form==="virtual"?"active":"pending",
+    limits:{online:5000000,daily:10000000,atm:5000000},contactless:true,onlineTx:true,
+    createdAt:now.toISOString(),limit:0,used:0,billingDay:20,dueDay:5,
+    tracking:form==="physical"?[{stage:0,at:now.toISOString()}]:[],addressLabel:addressLabel||"",
+    holder:S.account.holder};
+  cs.cards.unshift(card);
+  ccNotifyBoth(cs,"💳",LT("Kartu debit ChainlyCard diterbitkan (demo)","ChainlyCard debit card issued (demo)"),
+    "Debit "+(form==="virtual"?"Virtual":LT("Fisik","Physical"))+" ••••"+card.number.slice(-4));
+  ccSave(cs);
+  return{ok:true,card:card};
+}
+function ccIssueOpen(form){
+  var cs=ccState(),groups=ccGroups(cs,"debit");
+  if(groups.length>1||(groups.length===1&&groups[0].some(function(c){return c.form===form}))){
+    toast(LT("Sudah punya 1 kartu debit — maks 1 debit + 1 kredit.","Already have 1 debit card — max 1 debit + 1 credit."));return}
+  CC_ISSUE={form:form,design:"biru",delivery:"kurir"};
+  ccIssueRender();
+}
+function ccIssueRender(){
+  var form=CC_ISSUE.form;
+  var addr=S.kyc&&S.kyc.address?S.kyc.address.street+", "+S.kyc.address.city+" "+(S.kyc.address.postal||""):"";
+  document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'
+  +'<div class="back-row" style="margin-bottom:10px"><button onclick="closeModal()" aria-label="'+esc(t("back"))+'">←</button><h2>💳 Debit '
+  +(form==="virtual"?"Virtual":LT("Fisik","Physical"))+"</h2></div>"
+  +'<p class="muted">'+(form==="virtual"
+      ?LT("Langsung aktif, terhubung saldo ChainlyBank, sinkron ke ChainlyCard (demo fiktif, jaringan Mastercard demo).",
+          "Active instantly, linked to your ChainlyBank balance, synced to ChainlyCard (fictional demo, Mastercard demo network).")
+      :LT("Kartu fisik demo dikirim dengan pelacakan kurir simulasi, lalu diaktifkan pakai PIN ChainlyBank. Bentuk fisik dari kartu debit yang sama.",
+          "Demo physical card ships with simulated courier tracking, then activates with your ChainlyBank PIN. Physical form of the same debit card."))
+  +'</p><label>'+t("design")+'</label><div class="choice-grid">'
+  +[["biru",LT("Biru Klasik","Classic Blue")],["langit",LT("Langit","Sky")],["hitam",LT("Hitam Premium","Premium Black")]].map(function(d){
+      return '<button class="choice '+(CC_ISSUE.design===d[0]?"on":"")+'" onclick="CC_ISSUE.design=\''+d[0]+'\';ccIssueRender()"><b>💳 '+d[1]+"</b></button>"}).join("")
+  +"</div>"
+  +(form==="physical"
+    ?'<label>'+t("delivery")+'</label><div class="choice-grid">'
+      +'<button class="choice '+(CC_ISSUE.delivery==="kurir"?"on":"")+'" onclick="CC_ISSUE.delivery=\'kurir\';ccIssueRender()"><b>🚚 '+t("courier")+"</b></button>"
+      +'<button class="choice '+(CC_ISSUE.delivery==="cabang"?"on":"")+'" onclick="CC_ISSUE.delivery=\'cabang\';ccIssueRender()"><b>🏦 '+t("pickup")+"</b></button></div>"
+      +(CC_ISSUE.delivery==="kurir"
+        ?field("ccAddr",t("delivAddr"),addr)
+        :'<p class="muted small" style="margin-top:12px">🏦 ChainlyBank '+esc(branchByCode(S.account.branchCode).name)+"</p>")
+    :"")
+  +'<div style="height:16px"></div><button class="btn block" onclick="ccIssueSubmit()">'
+  +(form==="virtual"?LT("Terbitkan kartu virtual","Issue virtual card"):LT("Ajukan kartu fisik","Request physical card"))+"</button>"
+  +'<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+LT("Batal","Cancel")+"</button>"
+  +"</div></div>";
+}
+function ccIssueSubmit(){
+  var form=CC_ISSUE.form,addressLabel="";
+  if(form==="physical")addressLabel=CC_ISSUE.delivery==="cabang"
+    ?LT("Ambil di cabang ChainlyBank (demo)","ChainlyBank branch pickup (demo)")
+    :((document.getElementById("f_ccAddr")||{}).value||"").trim();
+  if(form==="physical"&&CC_ISSUE.delivery==="kurir"&&!addressLabel){toast(t("required"));return}
+  var res=ccCreateDebit(form,CC_ISSUE.design,addressLabel);
+  if(!res.ok){toast(LT("Sudah punya 1 kartu debit — maks 1 debit + 1 kredit.","Already have 1 debit card — max 1 debit + 1 credit."));return}
+  closeModal();render();
+  toast(form==="virtual"?LT("Kartu debit virtual aktif ✓ (demo)","Virtual debit card active ✓ (demo)")
+    :LT("Kartu debit fisik diajukan ✓ lacak di tab Kartu","Physical debit card requested ✓ track in Cards tab"));
+  ccOpenDetail(res.card.id);
+}
+function ccReportLost(id){
+  var cs=ccState(),c=ccFind(cs,id);if(!c)return;
+  document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'
+  +"<h2>🚫 "+LT("Lapor kartu hilang?","Report card lost?")+"</h2>"
+  +'<p class="muted">'+ccLabel(c)+" ••••"+c.number.slice(-4)+" "
+  +LT("akan dinonaktifkan permanen (demo) dan kartu pengganti bentuk yang sama diterbitkan — jumlah kartu tidak bertambah.",
+      "will be permanently deactivated (demo) and a same-form replacement issued — card count does not increase.")+"</p>"
+  +'<button class="btn block" style="background:var(--red)" onclick="ccConfirmLost(\''+id+'\')">'
+  +LT("Ya, laporkan & terbitkan pengganti","Yes, report & issue replacement")+"</button>"
+  +'<div style="height:10px"></div><button class="btn ghost block" onclick="ccOpenDetail(\''+id+'\')">'
+  +LT("Batal","Cancel")+"</button></div></div>";
+}
+function ccConfirmLost(id){
+  var cs=ccState(),c=ccFind(cs,id);if(!c)return;
+  var kind=c.kind,form=c.form,design=c.design,tier=c.tier,used=c.used||0,limit=c.limit||0,groupId=ccGroupOf(c);
+  c.status="lost";CC_REVEALED[id]=false;
+  var now=new Date(),exp=new Date(now);exp.setFullYear(exp.getFullYear()+4);
+  var nid=ccUid("CC");
+  var repl={id:nid,groupId:groupId,kind:kind,form:form,tier:tier,design:design,
+    number:ccLuhnNumber(kind==="credit"?"5299":"5399"),
+    expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
+    cvv:String(100+Math.floor(Math.random()*900)),status:form==="virtual"?"active":"pending",
+    limits:c.limits||{online:5000000,daily:10000000,atm:5000000},contactless:true,onlineTx:true,
+    createdAt:now.toISOString(),limit:limit,used:used,billingDay:c.billingDay||20,dueDay:c.dueDay||5,
+    tracking:form==="physical"?[{stage:0,at:now.toISOString()}]:[],addressLabel:c.addressLabel||"",
+    holder:c.holder||S.account.holder};
+  if(kind==="credit")c.used=0;
+  cs.cards.unshift(repl);
+  if(S.account.vcard&&S.account.vcard.ccId===id){S.account.vcard.ccId=repl.id;S.account.vcard.number=repl.number;
+    S.account.vcard.expiry=repl.expiry;S.account.vcard.cvv=repl.cvv;save()}
+  if(S.account.physical&&S.account.physical.ccId===id){S.account.physical.ccId=repl.id;S.account.physical.stage=0;save()}
+  ccNotifyBoth(cs,"🚫",LT("Kartu ChainlyCard dilaporkan hilang (demo)","ChainlyCard reported lost (demo)"),
+    "••••"+c.number.slice(-4)+" → "+LT("pengganti","replacement")+" ••••"+repl.number.slice(-4));
+  ccSave(cs);ccMigrateLegacy();render();
+  toast(LT("Kartu lama dinonaktifkan, pengganti diterbitkan ✓","Old card deactivated, replacement issued ✓"));
+  ccOpenDetail(repl.id);
+}
+function ccCloseExtra(id){
+  var cs=ccState(),c=ccFind(cs,id);if(!c)return;
+  document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'
+  +"<h2>⛔ "+LT("Tutup kartu ekstra ini?","Close this extra card?")+"</h2>"
+  +'<p class="muted">'+ccLabel(c)+" ••••"+c.number.slice(-4)+" "
+  +LT("beserta bentuk pasangannya akan ditutup (demo) agar kembali maks 1 debit + 1 kredit. Riwayat transaksi tetap tersimpan.",
+      "and its paired form will be closed (demo) to return to max 1 debit + 1 credit. Transaction history is kept.")+"</p>"
+  +'<button class="btn block" style="background:var(--red)" onclick="ccConfirmCloseExtra(\''+id+'\')">'
+  +LT("Ya, tutup kartu ini","Yes, close this card")+"</button>"
+  +'<div style="height:10px"></div><button class="btn ghost block" onclick="ccOpenDetail(\''+id+'\')">'
+  +LT("Batal","Cancel")+"</button></div></div>";
+}
+function ccConfirmCloseExtra(id){
+  var cs=ccState(),c=ccFind(cs,id);if(!c)return;
+  ccGroupCards(cs,c).forEach(function(x){x.status="closed"});
+  ccNotifyBoth(cs,"⛔",LT("Kartu ekstra ChainlyCard ditutup (demo)","Extra ChainlyCard closed (demo)"),"••••"+c.number.slice(-4));
+  ccSave(cs);ccMigrateLegacy();closeModal();render();
+  toast(LT("Kartu ekstra ditutup ✓","Extra card closed ✓"));
+}
+function ccPayBill(id){
+  var cs=ccState(),c=ccFind(cs,id);if(!c||c.kind!=="credit")return;
+  var amount=Math.min(Math.round(+((document.getElementById("f_ccBillAmt")||{}).value||c.used)),c.used||0);
+  if(!(amount>0)){toast(LT("Tidak ada tagihan.","Nothing due."));return}
+  if(amount>S.account.balance){toast(LT("Saldo ChainlyBank tidak cukup.","Insufficient ChainlyBank balance."));return}
+  askPin(function(){
+    var cs2=ccState(),c2=ccFind(cs2,id);if(!c2)return;
+    amount=Math.min(amount,c2.used||0);
+    if(!(amount>0)||amount>S.account.balance){toast(LT("Pembayaran gagal.","Payment failed."));return}
+    var ref="CCBILL-"+id+"-"+Date.now().toString(36);
+    var title=LT("Bayar tagihan kartu kredit","Credit card bill payment")+" ••••"+c2.number.slice(-4)+" (ChainlyCard demo)";
+    pushTx("💳",title,-amount,{kind:"card_bill",cardId:id,cardLast4:c2.number.slice(-4),channel:"ChainlyCard",
+      recipientName:"ChainlyCard (demo)",recipientBank:"ChainlyCard",recipientAcct:"CARD",note:title});
+    ccGroupCards(cs2,c2).forEach(function(x){x.used=Math.max(0,(x.used||0)-amount)});
+    cs2.txs.unshift({id:ccUid("TX"),cardId:id,kind:"credit",merchant:LT("Pembayaran tagihan","Bill payment"),
+      category:"Tagihan",amount:-amount,at:new Date().toISOString(),status:"success",ref:ref,
+      note:LT("Dibayar dari ChainlyBank","Paid from ChainlyBank")});
+    var f=lsGet("chainlyfinance_state_v1",null);
+    if(f){f.history=f.history||[];f.history.unshift({id:ccUid("H"),at:new Date().toISOString(),icon:"💳",
+        title:LT("Tagihan kartu kredit ChainlyCard","ChainlyCard credit card bill")+" ••••"+c2.number.slice(-4),amount:amount,type:"out"});
+      f.notifications=f.notifications||[];f.notifications.unshift({id:ccUid("N"),at:new Date().toISOString(),read:false,icon:"💳",
+        title:LT("Tagihan kartu kredit terbayar (demo)","Credit card bill paid (demo)"),body:rp(amount)+" · ••••"+c2.number.slice(-4)});
+      lsSet("chainlyfinance_state_v1",f)}
+    ccNotifyBoth(cs2,"🧾",LT("Tagihan kartu kredit terbayar (demo)","Credit card bill paid (demo)"),
+      rp(amount)+" · ••••"+c2.number.slice(-4));
+    ccSave(cs2);render();
+    toast(LT("Tagihan terbayar ✓ ","Bill paid ✓ ")+rp(amount));
+    ccOpenDetail(id);
+  });
+}
+
 function changeCardTypeHtml(){
   var cur=cardTypeOf(),sel=S.pendingCardType||cur.id;
   var html='<div class="card" style="margin-top:18px"><h3>💳 '+t("changeCardType")+'</h3>'+
@@ -2355,7 +2897,11 @@ function confirmCardTypeChange(){
   var ct=cardTypeById(sel),replace=!!S.replacePhysical;
   askPin(function(){
     var exp=new Date();exp.setFullYear(exp.getFullYear()+4);
-    S.account.vcard={number:genCardNumber(),type:ct.id,design:ct.design,
+    var _cs=ccState(),_old=_cs.cards.filter(function(c){return c.id===(S.account.vcard&&S.account.vcard.ccId)})[0];
+    if(_old&&_old.status!=="lost"){_old.status="lost";
+      ccNotifyBoth(_cs,"🔁",LT("Tipe kartu bank diganti (demo)","Bank card type changed (demo)"),"••••"+_old.number.slice(-4));
+      ccSave(_cs)}
+    S.account.vcard={number:ccLuhnNumber("5399"),type:ct.id,design:ct.design,
       expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
       cvv:String(Math.floor(100+Math.random()*900)),frozen:false,dailyLimit:ct.dailyLimit,onlineLimit:ct.onlineLimit};
     if(ct.id==="virtual")S.account.physical=null;
@@ -4501,6 +5047,7 @@ function render(){
     history.replaceState(null,"",location.pathname);
     setTimeout(function(){toast("Akses ChainlySSO ditolak")},300);
   }
+  if(params.get("tab")==="card"){S.tab="card";save();history.replaceState(null,"",location.pathname);}
   if(params.get("va")){S.vaPrefill={va:params.get("va").replace(/\D/g,"")};S.tab="va";save();
     history.replaceState(null,"",location.pathname);}
   if(params.get("topupPay")){S.payPrefill={id:params.get("topupPay"),amount:params.get("amount")||""};S.tab="chainlypay";save();
@@ -4512,7 +5059,7 @@ function render(){
     }
     document.body.classList.remove("cb-authed");startWizard(id);return;
   }
-  claimInbox();registerOwnAccount();startQrisSync();
+  claimInbox();registerOwnAccount();startQrisSync();ccMigrateLegacy();
   var views={home:viewHome,transfer:viewTransfer,topup:viewTopup,pay:viewBills,qris:viewQris,ewallet:viewEwallet,pulsa:viewPulsa,crypto:viewCrypto,
     history:viewHistory,card:viewCard,profile:viewProfile,kurs:viewKurs,about:viewAbout,
     dashboard:viewDashboard,goals:viewGoals,split:viewSplit,va:viewVA,chainlypay:viewChainlyPayTopup};
@@ -4538,7 +5085,7 @@ window.addEventListener("storage",function(e){
     var fresh=lsGet("chainlybank_state",null);if(fresh)S=fresh;
     claimInbox();render();return;
   }
-  if(["chainlyid_session","chainlyid_profile","chainlyid_revoked","chainly_va_registry_v1","chainlypay_directory_v1","chainlypay_state_v1"].indexOf(e.key)>=0)render();
+  if(["chainlyid_session","chainlyid_profile","chainlyid_revoked","chainly_va_registry_v1","chainlypay_directory_v1","chainlypay_state_v1","chainlycard_state_v1","chainlyfinance_state_v1"].indexOf(e.key)>=0)render();
 });
 
 /* ===== ChainlyMarketplace VA + ChainlyPay top-up (trio Chainly) ===== */

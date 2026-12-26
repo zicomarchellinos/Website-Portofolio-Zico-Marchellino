@@ -191,7 +191,13 @@ function cardState(){return lsGet("chainlycard_state_v1",null)}
 function activeCards(kind){var cs=cardState();if(!cs||!Array.isArray(cs.cards))return[];
  return cs.cards.filter(function(c){return c.kind===kind&&c.status==="active"})}
 function bankAcct(){var b=lsGet("chainlybank_state",null);return b&&b.account&&b.account.number?b.account:null}
-function allCards(){var cs=cardState();return cs&&Array.isArray(cs.cards)?cs.cards:[]}
+function rawCards(){var cs=cardState();return cs&&Array.isArray(cs.cards)?cs.cards:[]}
+function allCards(){var cards=rawCards().filter(function(c){return c.status!=="closed"});
+ var byG={};cards.forEach(function(c){var g=c.groupId||("G"+c.id);byG[g]=byG[g]||[];byG[g].push(c)});
+ return Object.keys(byG).map(function(g){var list=byG[g];
+   var usable=list.filter(function(c){return c.status==="active"});
+   var pool=usable.length?usable:list;
+   return pool.filter(function(c){return c.form==="virtual"})[0]||pool[0]})}
 function cardAvail(c){if(c.kind==="credit")return Math.max(0,(c.limit||0)-(c.used||0));
  var a=bankAcct();return a?a.balance||0:0}
 function cardLabel(c){var en=S.lang==="en";
@@ -199,6 +205,7 @@ function cardLabel(c){var en=S.lang==="en";
 function cardUsable(c,total){var en=S.lang==="en";
  if(c.status==="frozen")return{ok:false,reason:en?"Frozen":"Dibekukan ❄️"};
  if(c.status==="lost")return{ok:false,reason:en?"Reported lost":"Dilaporkan hilang"};
+ if(c.status==="closed")return{ok:false,reason:en?"Card closed":"Kartu ditutup"};
  if(c.status!=="active")return{ok:false,reason:c.form==="physical"?(en?"Not activated yet":"Belum aktivasi"):(en?"Not active":"Belum aktif")};
  if(c.onlineTx===false)return{ok:false,reason:en?"Online transactions off":"Transaksi online dimatikan"};
  if(c.kind==="debit"&&!bankAcct())return{ok:false,reason:en?"No ChainlyBank account":"Belum ada rekening ChainlyBank"};
@@ -228,7 +235,11 @@ function cardPickerHtml(total){var en=S.lang==="en",cards=allCards(),sel=selecte
   var tierCls=String(c.tier||"").toLowerCase();
   return '<button type="button" class="cardpick '+(on?"on":"")+(u.ok?"":" dis")+'" '+(u.ok?'onclick="event.stopPropagation();pickCard(\''+c.id+'\')"':'disabled aria-disabled="true"')+'>'
    +'<input type="radio" name="chainlycard-pick" '+(on?"checked":"")+(u.ok?"":" disabled")+' tabindex="-1">'
-   +'<span class="minicard '+(c.kind==="credit"?"credit":"")+" "+tierCls+'"><span>ChainlyCard</span><span>••••'+String(c.number||"").slice(-4)+'</span></span>'
+   +'<span class="minicard '+(c.kind==="credit"?"credit":"")+" "+tierCls+'">'
+   +'<span style="display:flex;justify-content:space-between;align-items:flex-start">'
+   +'<svg width="17" height="12" viewBox="0 0 36 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#fff" stroke-width="3.6"/><rect x="14.5" y="5" width="19" height="14" rx="7" fill="none" stroke="#FFC94D" stroke-width="3.6"/></svg>'
+   +'<span style="display:flex" aria-label="Mastercard"><i style="width:13px;height:13px;border-radius:50%;background:#EB001B;display:block"></i><i style="width:13px;height:13px;border-radius:50%;background:#F79E1B;display:block;margin-left:-5px;opacity:.92"></i></span></span>'
+   +'<span>ChainlyCard ••••'+String(c.number||"").slice(-4)+'</span></span>'
    +'<span style="flex:1;min-width:0"><b>'+cardLabel(c)+'</b><br>'
    +'<span class="muted small">'+status+' · '+(en?"valid thru ":"berlaku s/d ")+esc(c.expiry||"-")+'<br>'+money
    +(u.ok?"":'<br><span style="color:#B42318;font-weight:800">'+u.reason+'</span>')+'</span></span>'
@@ -505,7 +516,7 @@ function executeCardCheckout(cardId,secret){
    type:"out",kind:"card_debit",amount:-total,nominal:total,fee:0,balance:acct.balance,status:"success",
    senderName:acct.holder,senderBank:"ChainlyBank",senderAcct:acct.number,recipientName:"ChainlyMarketplace (demo)",
    recipientBank:"ChainlyCard",recipientAcct:"CARD",channel:"ChainlyCard",branch:"ChainlyBank ("+(acct.branchCode||"-")+")",
-   note:"Kartu "+cardLabel(card),fx:null};
+   note:"Kartu "+cardLabel(card),fx:null,cardId:card.id,cardLast4:card.number.slice(-4)};
   b.txs.unshift(btx);lsSet("chainlybank_state",b);
   var dir=lsGet("chainlybank_directory",{});if(dir&&dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet("chainlybank_directory",dir)}
   var inbox=lsGet("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(btx);lsSet("chainlybank_inbox",inbox);
@@ -517,7 +528,8 @@ function executeCardCheckout(cardId,secret){
  var cs=cardState();
  if(cs&&Array.isArray(cs.cards)){
   var c2=cs.cards.filter(function(x){return x.id===card.id})[0];
-  if(c2&&kind==="credit")c2.used=(c2.used||0)+total;
+  if(c2&&kind==="credit"){var gid=c2.groupId||("G"+c2.id);
+   cs.cards.forEach(function(x){if((x.groupId||("G"+x.id))===gid&&x.status!=="lost"&&x.status!=="closed")x.used=(x.used||0)+total})}
   cs.txs=cs.txs||[];
   cs.txs.unshift({id:"TX"+Date.now().toString(36)+S.seq,cardId:card.id,kind:kind,
    merchant:"ChainlyMarketplace #"+oid,category:"Belanja",amount:total,at:iso,status:"success",ref:ref,
@@ -537,6 +549,13 @@ function executeCardCheckout(cardId,secret){
     body:"ChainlyMarketplace #"+oid+" • "+rp(total)+" • ••••"+card.number.slice(-4)});
    f.history.unshift({id:ref,at:iso,icon:"💳",title:(en?"ChainlyCard credit ":"Kartu kredit ChainlyCard ")+cardLabel(card)+" — ChainlyMarketplace #"+oid,amount:total,type:"out"});
    lsSet("chainlyfinance_state_v1",f)}
+  var ba=bankAcct();
+  if(ba){var bn=lsGet("chainlybank_notifications",{});bn[ba.number]=bn[ba.number]||[];
+   bn[ba.number].unshift({id:ref+"-BN",at:iso,read:false,icon:"🧾",
+    title:en?"Upcoming credit card bill (demo)":"Tagihan kartu kredit mendatang (demo)",
+    body:"ChainlyMarketplace #"+oid+" • "+rp(total)+" • ••••"+card.number.slice(-4)
+      +(en?" — balance not debited yet, pay in ChainlyBank Cards tab.":" — saldo belum terpotong, bayar di tab Kartu ChainlyBank.")});
+   lsSet("chainlybank_notifications",bn)}
  }
  var order={id:oid,items:items.map(function(x){return{id:x.p.id,name:x.p.name,icon:x.p.icon,price:x.p.price,qty:x.qty}}),
   subtotal:sub,shipping:ship,unique:0,amount:total,va:"",status:"processing",method:"card-"+kind,
