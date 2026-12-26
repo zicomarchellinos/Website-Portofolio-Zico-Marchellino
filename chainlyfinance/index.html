@@ -946,6 +946,7 @@ window.addEventListener("storage",e=>{
 });
 applyTheme();
 document.documentElement.lang=S.lang;
+try{const _qt=new URLSearchParams(location.search).get("tab");if(["home","loans","paylater","bills","profile"].includes(_qt)){S.tab=_qt;save()}}catch(e){}
 render();
 window.ChainlyFinance={state:()=>S,calcAnnuity,version:"1.0.0"};
 </script>
