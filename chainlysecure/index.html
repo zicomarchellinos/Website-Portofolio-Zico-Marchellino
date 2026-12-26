@@ -1017,10 +1017,13 @@ function qrisCheck(manual){if(done||qrisDoneView)return;
   recordSecure("success","qris",0);
   document.getElementById("box").innerHTML=
    '<div style="text-align:center;padding:12px 0"><div style="font-size:3rem">✅</div>'
-   +'<h1 style="margin:6px 0;color:#1a1f71">Pembayaran QRIS berhasil</h1>'
-   +'<p class="muted">'+esc(merchant)+' &middot; <b>'+rp(amount)+'</b><br>Ref '+esc(ref)+'</p>'
-   +'<p class="muted">Mengembalikan ke '+esc(merchant)+' untuk menerbitkan e-tiket…</p></div>';
-  setTimeout(function(){finish("success")},1200);return}
+   +'<h1 style="margin:6px 0;color:#1a1f71">Payment Successfully</h1>'
+   +'<p class="muted">Pembayaran QRIS berhasil &middot; '+esc(merchant)+' &middot; <b>'+rp(amount)+'</b><br>Ref '+esc(ref)+'</p>'
+   +'<p class="muted">Mengalihkan ke halaman '+esc(merchant)+' dalam <b id="qrisSuccessCountdown">3</b> detik untuk menerbitkan e-tiket…</p>'
+   +'<button class="btn" onclick="finish(\'success\')">Kembali ke '+esc(merchant)+' sekarang</button></div>'
+   +qrisDetailHtml();
+  var left=3;var cdT=setInterval(function(){left--;var el=document.getElementById("qrisSuccessCountdown");
+   if(el)el.textContent=Math.max(0,left);if(left<=0){clearInterval(cdT);finish("success")}},1000);return}
  if(Date.now()>=expiresAt){if(qrisPoll)clearInterval(qrisPoll);qrisSetStatus("expired");
   recordSecure("expired","qris",0);
   document.getElementById("box").innerHTML=
