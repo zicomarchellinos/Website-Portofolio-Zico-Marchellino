@@ -1555,4 +1555,275 @@ window.addEventListener("storage",function(e){
  if(["chainlybank_state","chainly_wallet","chainly_points","chainlyid_profile","chainlyid_account","chainlybank_qris_settlements","chainlycard_state_v1","chainlyverify_status_v1","chainlybank_directory","chainlybank_inbox"].indexOf(e.key)>=0)renderAll();
 });
 $("#editBtn").onclick=function(){state.edit=!state.edit;renderGrid()};renderGrid("");renderPromo();renderDemoMerchants();renderAll();makeQR();applyAuth();
-</script></body></html>
+</script>
+<style>
+body.dark{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mut:#98989f;--line:#38383a;background:#000;color:#f5f5f7}
+body.dark .shell{background:#000}body.dark .card,body.dark .list,body.dark .profcard,body.dark .grid,body.dark .promo article{background:#1c1c1e;color:#f5f5f7}
+body.dark .rowitem,body.dark .cardrow,body.dark .merchant-row{background:#1c1c1e;color:#f5f5f7}
+body.dark input,body.dark textarea,body.dark select{background:#2c2c2e;color:#f5f5f7;border-color:#48484a}
+body.dark nav.tabs{background:rgba(28,28,30,.88)}body.dark .sheet .box,body.dark .mini .bar{background:#1c1c1e;color:#f5f5f7}
+body.dark .chips button{background:#2c2c2e;color:#f5f5f7;border-color:#48484a}body.dark .chips button.on{background:#0b5ed7;color:#fff}
+body.dark .tile{color:#f5f5f7}body.dark .search{background:#2c2c2e!important;color:#f5f5f7}
+#aifab{position:fixed;right:max(16px,calc(50% - 224px));bottom:104px;z-index:45;width:56px;height:56px;border-radius:50%;border:0;background:#0b3d91;color:#fff;font-weight:800;box-shadow:0 14px 30px rgba(11,61,145,.4)}
+body.locked #aifab{display:none}
+.chatlog{display:flex;flex-direction:column;gap:8px;max-height:46dvh;overflow:auto;padding:4px 0 12px}
+.bubble{max-width:85%;padding:11px 14px;border-radius:18px;line-height:1.45;background:#e9e9ee;color:#1c1c1e}
+body.dark .bubble{background:#2c2c2e;color:#f5f5f7}.bubble.me{align-self:flex-end;background:#0b5ed7;color:#fff}
+.chatrow{display:flex;gap:8px}.chatrow input{flex:1}.chatrow button{flex:none}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.wtile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 6px;text-align:center;color:var(--ink);font-weight:700;font-size:13px;touch-action:none}
+.wtile .ic{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 6px;border-radius:14px}
+.wtile svg{width:24px;height:24px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wtile.drag{opacity:.45;outline:2px dashed #0b5ed7}
+.offbar{display:none;background:#b54708;color:#fff;text-align:center;padding:10px 14px;font-weight:700;font-size:14px}
+.offbar.on{display:block}
+#facelock{position:fixed;inset:0;z-index:90;background:#071c42;color:#fff;display:none;place-items:center;padding:24px;text-align:center}
+#facelock.on{display:grid}
+.f8row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-bottom:.5px solid var(--line);padding:14px 16px;min-height:62px;color:var(--ink)}
+.f8row:last-child{border-bottom:0}.f8row .grow{flex:1}.f8row small{color:var(--mut);display:block}
+</style>
+<script>
+(function(){
+"use strict";
+var PKEY="chainlysuperapp_prefs_v1";
+function prefs(){var p=ls(PKEY,{});return Object.assign({dark:false,lang:"id",cur:"IDR",faceLock:false,widgets:["bank","food","go","games"],notifRead:0,invited:[]},p)}
+function setPref(k,v){var p=prefs();p[k]=v;save(PKEY,p);return p}
+var RATES={IDR:1,USD:16000,SGD:11900,MYR:3400};
+var SYM={IDR:"Rp",USD:"US$",SGD:"S$",MYR:"RM"};
+function conv(n){var p=prefs();if(p.cur==="IDR")return rp(n);return SYM[p.cur]+(n/RATES[p.cur]).toLocaleString("en-US",{maximumFractionDigits:2})}
+var off=document.createElement("div");off.className="offbar";off.id="offbar";
+off.textContent="Mode offline — menampilkan saldo & data terakhir yang tersimpan.";
+document.body.insertBefore(off,document.body.firstChild);
+var fab=document.createElement("button");fab.id="aifab";fab.textContent="AI";fab.setAttribute("aria-label","Asisten AI Chainly");
+document.body.appendChild(fab);
+var lock=document.createElement("div");lock.id="facelock";
+lock.innerHTML='<div><div style="font-size:56px" aria-hidden="true">◉</div><h1>Chainly terkunci</h1><p>Verifikasi Face ID untuk membuka Super App.</p><button class="btn" id="faceBtn" style="max-width:320px;margin:16px auto">Buka dengan Face ID</button><p id="faceMsg" role="alert"></p><button class="btn plain" id="faceLogout" style="color:#fff">Keluar dari ChainlySSO</button></div>';
+document.body.appendChild(lock);
+var home=document.querySelector("#view-home"),quick=home.querySelector(".quick");
+var wsec=document.createElement("div");wsec.id="widgetSec";
+wsec.innerHTML='<div class="editrow"><h2 id="widgetHead">Widget saya</h2><button class="barbtn" id="widgetEdit">Atur</button></div><div class="wgrid" id="wgrid"></div><p class="sub" id="widgetHint" hidden>Tahan &amp; geser untuk urutan. Ketuk untuk membuka.</p>';
+quick.parentNode.insertBefore(wsec,quick.nextSibling);
+var wEdit=false;
+function renderWidgets(){
+ var ids=prefs().widgets.filter(function(id){return APPS.some(function(a){return a.id===id})});
+ document.querySelector("#wgrid").innerHTML=ids.map(function(id){
+  var a=APPS.filter(function(x){return x.id===id})[0];
+  return '<button class="wtile" draggable="true" data-w="'+id+'" aria-label="Widget '+esc(a.name)+'"><span class="ic" style="background:'+a.bg+'"><svg viewBox="0 0 24 24" stroke="'+a.stroke+'">'+a.icon+'</svg></span>'+esc(a.name)+'</button>';
+ }).join("");
+ document.querySelector("#widgetHint").hidden=!wEdit;
+ document.querySelector("#widgetEdit").textContent=wEdit?"Selesai":"Atur";
+ $$("#wgrid .wtile").forEach(function(el){
+  el.onclick=function(){if(!wEdit)openApp(el.dataset.w)};
+  el.addEventListener("dragstart",function(e){el.classList.add("drag");e.dataTransfer.setData("text/plain",el.dataset.w)});
+  el.addEventListener("dragend",function(){el.classList.remove("drag")});
+  el.addEventListener("dragover",function(e){e.preventDefault()});
+  el.addEventListener("drop",function(e){e.preventDefault();moveWidget(e.dataTransfer.getData("text/plain"),el.dataset.w)});
+  var sx=0,sy=0,dragging=false;
+  el.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY;dragging=false});
+  el.addEventListener("pointermove",function(e){
+   if(!wEdit)return;
+   if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>24)dragging=true;
+   if(dragging){el.classList.add("drag");
+    var t=document.elementFromPoint(e.clientX,e.clientY);
+    var over=t&&t.closest?t.closest(".wtile"):null;
+    if(over&&over!==el)moveWidget(el.dataset.w,over.dataset.w,true);
+   }});
+  el.addEventListener("pointerup",function(){el.classList.remove("drag")});
+ });
+}
+function moveWidget(from,to,quiet){
+ var ids=prefs().widgets.slice(),i=ids.indexOf(from),j=ids.indexOf(to);
+ if(i<0||j<0||i===j)return;
+ ids.splice(i,1);ids.splice(j,0,from);setPref("widgets",ids);renderWidgets();
+ if(!quiet)toast("Urutan widget disimpan.");
+}
+document.querySelector("#widgetEdit").onclick=function(){wEdit=!wEdit;renderWidgets()};
+function aiAnswer(q){
+ q=q.toLowerCase();var w=wallet(),p=points(),a=account();
+ if(/buka qris/.test(q)){closeSheet();go("qris");return "Tab QRIS dibuka."}
+ if(/saldo|balance|uang/.test(q))return "Saldo ChainlyBank kamu "+rp(w.balance)+(prefs().cur!=="IDR"?" ("+conv(w.balance)+")":"")+", sinkron dengan Super App.";
+ if(/poin|points/.test(q))return "Kamu punya "+p.balance.toLocaleString("id-ID")+" Chainly Points. 1.000 poin bisa ditukar saldo Rp10.000 di menu Poin.";
+ if(/promo|diskon|voucher/.test(q))return PROMOS.map(function(x){return "• "+x.t+": "+x.p}).join("\n");
+ if(/qris|bayar/.test(q))return "Bayar QRIS dari tab QRIS di bawah — saldo yang terpotong saldo ChainlyBank yang sama. Ketik \"buka qris\" dan aku bukakan.";
+ if(/food|makan|lapar/.test(q)){openApp("food");closeSheet();return "Membuka ChainlyFood…"}
+ if(/ride|ojek|taksi/.test(q)){openApp("ride");closeSheet();return "Membuka ChainlyRide…"}
+ if(/tiket|travel|hotel|\bgo\b/.test(q)){openApp("go");closeSheet();return "Membuka ChainlyGo…"}
+ if(/halo|hai|hello/.test(q))return "Halo "+(a.name||"")+"! Tanya saldo, poin, promo, atau minta bukakan Food/Ride/Go.";
+ return "Aku bisa bantu cek saldo, poin, promo, QRIS, atau membuka aplikasi. Coba: \"saldo saya berapa?\"";
+}
+function openAI(){
+ openSheet('<h2 style="margin-top:0">Asisten AI Chainly</h2><p class="sub" style="margin-left:0">Tanya saldo, poin, promo — atau perintah suara.</p>'
+ +'<div class="chatlog" id="chatlog"><div class="bubble">Halo! Mau cek apa hari ini?</div></div>'
+ +'<div class="chips"><button data-q="Saldo saya berapa?">Saldo</button><button data-q="Poin saya berapa?">Poin</button><button data-q="Promo apa saja?">Promo</button><button data-q="Buka Food">Food</button></div>'
+ +'<div class="chatrow"><input id="chatIn" type="text" placeholder="Tulis pesan…" aria-label="Pesan untuk asisten"><button class="btn ghost" id="voiceBtn" aria-label="Perintah suara">Suara</button><button class="btn" id="chatSend" style="width:auto;padding:0 20px">Kirim</button></div>');
+ function send(text){
+  text=(text||document.querySelector("#chatIn").value).trim();if(!text)return;
+  var log=document.querySelector("#chatlog");
+  log.innerHTML+='<div class="bubble me">'+esc(text)+'</div>';
+  var ans=aiAnswer(text);
+  if(document.querySelector("#chatlog")){
+   log.innerHTML+='<div class="bubble">'+esc(ans).replace(/\n/g,"<br>")+'</div>';
+   log.scrollTop=log.scrollHeight;document.querySelector("#chatIn").value="";
+  }
+ }
+ document.querySelector("#chatSend").onclick=function(){send()};
+ document.querySelector("#chatIn").addEventListener("keydown",function(e){if(e.key==="Enter")send()});
+ $$("#sheetBody [data-q]").forEach(function(b){b.onclick=function(){send(b.dataset.q)}});
+ document.querySelector("#voiceBtn").onclick=function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("Perintah suara tidak didukung browser ini — ketik saja ya.");return}
+  var r=new SR();r.lang=prefs().lang==="en"?"en-US":"id-ID";
+  r.onresult=function(e){send(e.results[0][0].transcript)};
+  r.onerror=function(){toast("Suara tidak terdengar, coba lagi.")};
+  r.start();toast("Mendengarkan…");
+ };
+}
+fab.onclick=openAI;
+function notifs(){
+ var out=[];
+ txs().slice(0,6).forEach(function(t){out.push({app:"Transaksi",t:t.title,s:(t.amount>=0?"+":"−")+(t.kind==="poin"?Math.abs(t.amount)+" poin":rp(Math.abs(t.amount))),at:t.at})});
+ PROMOS.forEach(function(p){out.push({app:"Promo",t:p.t,s:p.p,at:null})});
+ var act=ls("chainlyid_activity",[]);
+ if(Array.isArray(act))act.slice(-4).reverse().forEach(function(x){out.push({app:"Aktivitas",t:x.app||"ChainlySSO",s:x.type||"Dibuka dari Super App",at:x.at})});
+ return out;
+}
+function renderBell(){
+ var unread=Math.max(0,notifs().length-(prefs().notifRead||0));
+ var d=document.querySelector("#bellDot");
+ if(d){d.textContent=unread>9?"9+":String(unread||"");
+  d.style.cssText=unread?"display:grid;place-items:center;min-width:18px;height:18px;border-radius:999px;background:#d92d20;color:#fff;font-size:11px;font-weight:800;position:absolute;top:2px;right:2px":"display:none"}
+}
+document.querySelector("#bell").onclick=function(){
+ var list=notifs();
+ openSheet('<h2 style="margin-top:0">Notifikasi</h2><p class="sub" style="margin-left:0">Semua aplikasi, satu inbox.</p><div class="list">'
+  +list.map(function(n){return '<div class="rowitem"><div class="grow"><b>'+esc(n.t)+'</b><small>'+esc(n.app)+" · "+esc(n.s)+'</small></div></div>'}).join("")
+  +'</div><div style="height:12px"></div><button class="btn ghost" id="notifReadBtn">Tandai semua dibaca</button>');
+ document.querySelector("#notifReadBtn").onclick=function(){setPref("notifRead",list.length);renderBell();closeSheet();toast("Semua notifikasi ditandai dibaca.")};
+};
+function applyPrefs(){
+ var p=prefs();
+ document.body.classList.toggle("dark",!!p.dark);
+ document.documentElement.lang=p.lang;
+ $$("nav.tabs button").forEach(function(b){
+  var map={home:["Beranda","Home"],transaksi:["Transaksi","Transactions"],qris:["QRIS","QRIS"],poin:["Poin","Points"],akun:["Akun","Account"]};
+  var m=map[b.dataset.go];if(!m)return;
+  var node=[].slice.call(b.childNodes).filter(function(n){return n.nodeType===3})[0];
+  if(node)node.textContent=p.lang==="en"?m[1]:m[0];
+ });
+ var h=document.querySelector("#view-home>h1");if(h)h.textContent=p.lang==="en"?"Home":"Beranda";
+ var wh=document.querySelector("#widgetHead");if(wh)wh.textContent=p.lang==="en"?"My widgets":"Widget saya";
+ var w=wallet(),el=document.querySelector("#convLine");
+ if(!el){el=document.createElement("small");el.id="convLine";document.querySelector(".wallet").appendChild(el)}
+ el.textContent=p.cur==="IDR"?"":"≈ "+conv(w.balance)+" (kurs demo)";
+ renderBell();
+}
+function snapshot(){
+ try{save("chainlysuperapp_offline_v1",{at:new Date().toISOString(),balance:wallet().balance,points:points().balance,recent:txs().slice(0,5)})}catch(e){}
+}
+function applyOnline(){
+ var on=navigator.onLine;
+ off.classList.toggle("on",!on);
+ if(on)snapshot();
+}
+window.addEventListener("online",function(){applyOnline();toast("Kembali online — data disinkronkan.");renderAll()});
+window.addEventListener("offline",applyOnline);
+function refCode(){
+ var a=account(),seed=(a.email||"chainly")+"";
+ var h=0;for(var i=0;i<seed.length;i++)h=((h<<5)-h+seed.charCodeAt(i))>>>0;
+ return "CHAINLY-"+h.toString(36).toUpperCase().slice(0,6);
+}
+function openReferral(){
+ var code=refCode(),inv=prefs().invited||[];
+ openSheet('<h2 style="margin-top:0">Undang teman, dapat poin</h2><p class="sub" style="margin-left:0">Teman daftar pakai kodemu: kamu +500 poin, teman +250 poin (demo).</p>'
+ +'<div class="card" style="text-align:center"><small>Kode referral kamu</small><div style="font-size:28px;font-weight:800;letter-spacing:1px" id="refCode">'+code+'</div>'
+ +'<p class="payload">https://zmsg.my.id/chainlysuperapp/?ref='+code+'</p>'
+ +'<button class="btn ghost" id="refCopy">Salin link undangan</button></div>'
+ +'<label for="refName">Simulasikan teman bergabung (nama)</label><input id="refName" type="text" placeholder="Nama teman">'
+ +'<div style="height:12px"></div><button class="btn" id="refSim">Teman bergabung</button>'
+ +'<h2>Sudah bergabung ('+inv.length+')</h2><div class="list">'+(inv.length?inv.map(function(n){return '<div class="rowitem"><div class="grow"><b>'+esc(n)+'</b><small>+500 poin masuk</small></div></div>'}).join(""):'<p class="empty">Belum ada. Bagikan kodemu!</p>')+'</div>');
+ document.querySelector("#refCopy").onclick=function(){
+  var link="https://zmsg.my.id/chainlysuperapp/?ref="+code;
+  if(navigator.share){navigator.share({title:"Chainly Super App",text:"Gabung Chainly pakai kode "+code,url:link}).catch(function(){})}
+  else if(navigator.clipboard)navigator.clipboard.writeText(link).then(function(){toast("Link undangan disalin.")});
+ };
+ document.querySelector("#refSim").onclick=function(){
+  var name=document.querySelector("#refName").value.trim();
+  if(!name){toast("Isi nama teman dulu.");return}
+  var p=prefs();if(p.invited.indexOf(name)>=0){toast(name+" sudah pernah bergabung.");return}
+  p.invited.push(name);save(PKEY,p);
+  earnPoints(500,"Referral: "+name+" bergabung");
+  renderAll();openReferral();toast("+500 poin dari referral "+name+".");
+ };
+}
+function openSecurity(){
+ var sec=ls("chainlyid_security",null)||{},sessions=Array.isArray(sec.sessions)?sec.sessions:[];
+ var cur=ls("chainlyid_session",null)||{};
+ openSheet('<h2 style="margin-top:0">Keamanan</h2>'
+ +'<div class="list"><div class="rowitem"><div class="grow"><b>Kunci Face ID</b><small>Minta Face ID setiap membuka Super App</small></div><button class="switch" role="switch" aria-checked="'+!!prefs().faceLock+'" id="faceToggle" aria-label="Kunci Face ID"></button></div></div>'
+ +'<h2>Sesi perangkat ('+sessions.length+')</h2><div class="list">'
+ +(sessions.length?sessions.map(function(s,i){return '<div class="rowitem"><div class="grow"><b>'+esc((s.device||"Perangkat").slice(0,42))+'</b><small>'+esc(s.via||"")+" · "+esc((s.createdAt||"").slice(0,16).replace("T"," "))+(s.sid===cur.sid?" · perangkat ini":"")+'</small></div>'+(s.sid===cur.sid?"":'<button class="barbtn" data-revoke="'+i+'">Keluarkan</button>')+'</div>'}).join(""):'<p class="empty">Belum ada sesi tercatat.</p>')
+ +'</div>');
+ document.querySelector("#faceToggle").onclick=function(){
+  setPref("faceLock",!prefs().faceLock);openSecurity();
+  toast(prefs().faceLock?"Kunci Face ID aktif.":"Kunci Face ID mati.");
+ };
+ $$("#sheetBody [data-revoke]").forEach(function(b){b.onclick=function(){
+  var s2=ls("chainlyid_security",null)||{};
+  var gone=(s2.sessions||[])[+b.dataset.revoke];
+  s2.sessions=(s2.sessions||[]).filter(function(_,i){return i!==+b.dataset.revoke});
+  s2.revokedSids=(s2.revokedSids||[]);if(gone&&gone.sid)s2.revokedSids.push(gone.sid);
+  save("chainlyid_security",s2);openSecurity();toast("Sesi perangkat dikeluarkan.");
+ }});
+}
+document.querySelector("#faceBtn").onclick=function(){
+ var msg=document.querySelector("#faceMsg");
+ var list=ls("chainlyid_passkeys",[]);
+ function unlock(how){lock.classList.remove("on");toast("Terbuka dengan "+how+".")}
+ if(Array.isArray(list)&&list.length&&window.PublicKeyCredential&&navigator.credentials){
+  var challenge=new Uint8Array(32);crypto.getRandomValues(challenge);
+  navigator.credentials.get({publicKey:{challenge:challenge,rpId:location.hostname,timeout:60000,userVerification:"required"}})
+   .then(function(){unlock("Face ID")})
+   .catch(function(){msg.textContent="Face ID dibatalkan. Coba lagi."});
+ }else{
+  msg.textContent="Memindai wajah (simulasi demo)…";
+  setTimeout(function(){unlock("Face ID (demo)")},700);
+ }
+};
+document.querySelector("#faceLogout").onclick=function(){lock.classList.remove("on");var b=document.querySelector("#logoutBtn");if(b)b.click()};
+function injectAkun(){
+ var logout=document.querySelector("#logoutBtn");
+ if(document.querySelector("#f8List"))return;
+ var h=document.createElement("h2");h.textContent="Super App";
+ var list=document.createElement("div");list.className="list";list.id="f8List";
+ logout.parentNode.insertBefore(h,logout);logout.parentNode.insertBefore(list,logout);
+ function renderRows(){
+  var p=prefs(),snap=ls("chainlysuperapp_offline_v1",null);
+  var rows=[
+   ["ai","Asisten AI","Chat & perintah suara",function(){openAI()}],
+   ["dark","Mode gelap",p.dark?"Aktif":"Mati",function(){setPref("dark",!prefs().dark);applyPrefs();renderRows()}],
+   ["lang","Bahasa",p.lang==="en"?"English":"Indonesia",function(){setPref("lang",prefs().lang==="en"?"id":"en");applyPrefs();renderRows();toast(prefs().lang==="en"?"Language: English":"Bahasa: Indonesia")}],
+   ["cur","Mata uang tampilan",p.cur+" (kurs demo)",function(){var order=["IDR","USD","SGD","MYR"];setPref("cur",order[(order.indexOf(prefs().cur)+1)%4]);applyPrefs();renderRows();toast("Mata uang: "+prefs().cur)}],
+   ["notif","Notifikasi","Semua aplikasi, satu inbox",function(){document.querySelector("#bell").click()}],
+   ["sec","Keamanan & sesi","Face ID lock, perangkat login",openSecurity],
+   ["off","Mode offline",snap?("Snapshot "+snap.at.slice(0,16).replace("T"," ")+" · "+rp(snap.balance)+" · "+snap.points+" poin"):"Belum ada snapshot",function(){
+     var s=ls("chainlysuperapp_offline_v1",null);
+     openSheet('<h2 style="margin-top:0">Mode offline</h2><p class="sub" style="margin-left:0">Saat internet mati, Super App menampilkan data terakhir ini.</p><div class="card"><p>Saldo terakhir<br><b style="font-size:24px">'+(s?rp(s.balance):"-")+'</b></p><p>Poin: <b>'+(s?s.points:0)+'</b></p><p><small>Snapshot: '+(s?esc(s.at.slice(0,16).replace("T"," ")):"-")+'</small></p></div><button class="btn ghost" id="snapNow">Perbarui snapshot sekarang</button>');
+     document.querySelector("#snapNow").onclick=function(){snapshot();closeSheet();renderRows();toast("Snapshot offline diperbarui.")};
+   }],
+   ["ref","Undang teman","Kode "+refCode()+" · +500 poin/teman",openReferral]
+  ];
+  list.innerHTML=rows.map(function(r){return '<button class="f8row" data-f8="'+r[0]+'"><span class="grow"><b>'+esc(r[1])+'</b><small>'+esc(r[2])+'</small></span><span aria-hidden="true">›</span></button>'}).join("");
+  $$("#f8List [data-f8]").forEach(function(b){b.onclick=function(){
+   rows.filter(function(r){return r[0]===b.dataset.f8})[0][3]();
+  }});
+ }
+ renderRows();
+}
+renderWidgets();injectAkun();applyPrefs();applyOnline();snapshot();
+if(prefs().faceLock&&validSession())lock.classList.add("on");
+var _renderAll=renderAll;
+renderAll=function(){_renderAll();applyPrefs();snapshot()};
+window.__super8={prefs:prefs,aiAnswer:aiAnswer,refCode:refCode,notifs:notifs};
+})();
+</script>
+</body></html>
