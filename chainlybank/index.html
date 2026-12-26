@@ -1213,15 +1213,61 @@ function myNotifications(){
   return cbNotifications()[S.account.number]||[];
 }
 function unreadNotifCount(){return myNotifications().filter(function(n){return !n.read}).length}
+
+/* Chainly Secure 1/5: push approval + alert Bukan saya dari notifikasi bank */
+function securePushPending(){try{var p=JSON.parse(localStorage.getItem("chainlysecure_push_v1")||"null");
+ return p&&p.status==="pending"&&Date.now()<p.expiresAt?p:null}catch(e){return null}}
+function secureAlertsPending(){try{var a=JSON.parse(localStorage.getItem("chainlysecure_alerts_v1")||"[]");
+ return Array.isArray(a)?a.filter(function(x){return !x.ack}):[]}catch(e){return[]}}
+function decideSecurePush(id,approved){try{
+ var p=JSON.parse(localStorage.getItem("chainlysecure_push_v1")||"null");
+ if(!p||p.id!==id||p.status!=="pending")return;
+ p.status=approved?"approved":"rejected";p.decidedAt=Date.now();p.source="chainlybank";
+ localStorage.setItem("chainlysecure_push_v1",JSON.stringify(p));
+ closeModal();toast(approved?"✅ Pembayaran disetujui":"🚫 Pembayaran ditolak");render()}catch(e){}}
+function ackSecureAlert(id,mine){try{
+ var alerts=JSON.parse(localStorage.getItem("chainlysecure_alerts_v1")||"[]");
+ var alert=null;alerts.forEach(function(a){if(a.id===id)alert=a});
+ if(!alert||alert.ack)return;
+ alert.ack=mine?"mine":"not-mine";alert.ackAt=new Date().toISOString();
+ localStorage.setItem("chainlysecure_alerts_v1",JSON.stringify(alerts));
+ if(!mine){var cs=lsGet("chainlycard_state_v1",null);
+  if(cs&&Array.isArray(cs.cards)){var target=null;
+   cs.cards.forEach(function(c){if(String(c.number).slice(-4)===alert.last4)target=c});
+   if(target){var g=target.groupId||("G"+target.id),now=new Date().toISOString();
+    cs.cards.forEach(function(c){if((c.groupId||("G"+c.id))===g&&(c.status==="active"||c.status==="frozen")){
+     c.status="blocked";c.blockedAt=now;c.blockedReason="Dilaporkan Bukan saya dari alert Chainly Secure"}});
+    lsSet("chainlycard_state_v1",cs)}}
+  var h=lsGet("chainlysecure_history_v1",{entries:[]}),e=null;
+  (h.entries||[]).forEach(function(x){if(x.ref===alert.ref)e=x});
+  if(e&&!e.dispute){var now2=new Date().toISOString();
+   e.dispute={name:"",email:"",caseNo:"DSP"+Date.now().toString(36).toUpperCase(),
+    reason:"Tidak dikenal / bukan saya",description:"Otomatis dari alert: Bukan saya di ChainlyBank.",
+    evidence:"",status:"ditinjau",at:now2,
+    timeline:[{label:"Alert Bukan saya — kartu diblokir",at:now2},{label:"Dispute otomatis diajukan",at:now2}]};
+   e.reports=e.reports||[];e.reports.push({type:"chainlycard",
+    caseNo:"RPT-CC-"+Date.now().toString(36).toUpperCase(),at:now2,
+    status:"otomatis dari alert Bukan saya (simulasi)"});
+   lsSet("chainlysecure_history_v1",h)}}
+ closeModal();toast(mine?"✅ Dikonfirmasi ini kamu":"🚫 Kartu diblokir + dispute dibuat");render()}catch(e){}}
+function secureActionButtonsHTML(n){var out="",p=securePushPending();
+ if(n.pushId&&p&&p.id===n.pushId)out+='<span style="display:flex;gap:8px;margin-top:8px">'
+  +'<button class="btn sm" onclick="event.stopPropagation();decideSecurePush(\''+p.id+'\',true)">✅ Setujui</button>'
+  +'<button class="btn ghost sm" onclick="event.stopPropagation();decideSecurePush(\''+p.id+'\',false)">🚫 Tolak</button></span>';
+ var a=null;secureAlertsPending().forEach(function(x){if(x.id===n.alertId)a=x});
+ if(a)out+='<span style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'
+  +'<button class="btn sm" onclick="event.stopPropagation();ackSecureAlert(\''+a.id+'\',true)">✅ Ini saya</button>'
+  +'<button class="btn ghost sm" onclick="event.stopPropagation();ackSecureAlert(\''+a.id+'\',false)">🚫 Bukan saya</button></span>';
+ return out}
 function openNotifications(){
   var list=myNotifications();
   document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+
   '<div class="back-row" style="margin-bottom:8px"><button onclick="closeModal()" aria-label="'+esc(t("back"))+'">←</button><h2>🔔 '+t("notifications")+'</h2></div>'+
   (list.length?list.map(function(n){
     var d=new Date(n.at);
-    return '<button class="notif-item" onclick="closeModal();go(\'history\')"><span class="ic">'+n.icon+'</span><span><b>'+esc(n.title)+'</b><small>'+esc(n.body)+'</small><small>'+
+    return '<div class="notif-item" onclick="closeModal();go(\'history\')"><span class="ic">'+n.icon+'</span><span><b>'+esc(n.title)+'</b><small>'+esc(n.body)+'</small>'+secureActionButtonsHTML(n)+'<small>'+
       d.toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{day:"numeric",month:"short",year:"numeric"})+" • "+
-      d.toLocaleTimeString(S.lang==="id"?"id-ID":"en-GB",{hour:"2-digit",minute:"2-digit"})+' WIB</small></span></button>';
+      d.toLocaleTimeString(S.lang==="id"?"id-ID":"en-GB",{hour:"2-digit",minute:"2-digit"})+' WIB</small></span></div>';
   }).join(""):'<p class="muted" style="padding:16px 0">'+t("noNotif")+'</p>')+
   '<div style="height:14px"></div><button class="btn block" onclick="closeModal()">'+t("done")+'</button></div></div>';
   var all=cbNotifications();

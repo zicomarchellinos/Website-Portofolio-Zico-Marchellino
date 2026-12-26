@@ -531,6 +531,18 @@ function secureCardHTML(){
      :"📱 "+L("Siapkan authenticator (QR)","Set up authenticator (QR)")}</button>
    <p class="muted small">⚠️ ${L("Secret authenticator demo hanya tersimpan di localStorage browser ini — bukan untuk akun asli. Kode cadangan tersimpan sebagai hash dan hanya ditampilkan sekali saat setup/ganti authenticator.",
      "The demo authenticator secret lives only in this browser's localStorage — not for real accounts. Backup codes are stored hashed and shown once at setup/replace.")}</p>
+   ${(()=>{const s=secureSettings123();const row=(k,label)=>`<div class="kv"><span>${label}</span>
+     <label class="switch"><input type="checkbox" ${s[k]?"checked":""}
+      onchange="setSecureSetting123('${k}',this.checked)"><i></i></label></div>`;
+    return `<h3 style="margin-top:16px">🛡️ ${L("Push, biometrik, deteksi & alert","Push, biometric, detection & alerts")}</h3>`
+     +row("pushEnabled","📱 Push approval")+row("bioEnabled","👆 "+L("Biometrik","Biometric"))
+     +row("riskEnabled","🌍 "+L("Deteksi lokasi/perangkat mencurigakan","Suspicious location/device detection"))
+     +row("alertEnabled","🔔 "+L("Alert transaksi real-time","Real-time transaction alerts"))
+     +`<div class="kv"><span>${L("Sensitivitas deteksi","Detection sensitivity")}</span>
+       <select class="inp" style="width:auto;padding:8px" onchange="setSecureSetting123('sensitivity',this.value)">
+       ${[["low",L("Rendah","Low")],["normal","Normal"],["high",L("Tinggi","High")]].map(o=>
+        `<option value="${o[0]}" ${s.sensitivity===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></div>`
+     +`<p class="muted small">${L("Pengaturan sama dengan halaman Chainly Secure. Alert Bukan saya langsung memblokir kartu.","Same settings as the Chainly Secure page. A Not-me alert blocks the card immediately.")}</p>`})()}
    <h3 style="margin-top:16px">${L("Riwayat verifikasi","Verification history")}</h3>
    <a class="btn ghost block" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px" href="/chainlysecure/?view=history">🧾 ${L("Riwayat transaksi Chainly Secure — detail, IP, dispute & refund","Chainly Secure transaction history — detail, IP, dispute & refund")} →</a>
    ${hist.length?hist.slice(0,10).map(h=>`<div class="listrow"><div class="grow">
@@ -1223,13 +1235,62 @@ function toggleDark(){S.settings.dark=!S.settings.dark;save();applyTheme();rende
 function applyTheme(){document.documentElement.dataset.theme=S.settings.dark?"dark":"light"}
 function setLang(l){S.lang=l;save();document.documentElement.lang=l;render()}
 function goTab(t){S.settings.tab=t;save();toggleMenu(false);window.scrollTo(0,0);render()}
+
+/* Chainly Secure 1/5: push approval + alert Bukan saya dari notifikasi */
+function securePushPending(){try{const p=JSON.parse(localStorage.getItem("chainlysecure_push_v1")||"null");
+ return p&&p.status==="pending"&&Date.now()<p.expiresAt?p:null}catch(e){return null}}
+function secureAlertsPending(){try{const a=JSON.parse(localStorage.getItem("chainlysecure_alerts_v1")||"[]");
+ return Array.isArray(a)?a.filter(x=>!x.ack):[]}catch(e){return[]}}
+function decideSecurePush(id,approved){try{const p=JSON.parse(localStorage.getItem("chainlysecure_push_v1")||"null");
+ if(!p||p.id!==id||p.status!=="pending")return;
+ p.status=approved?"approved":"rejected";p.decidedAt=Date.now();p.source="chainlycard";
+ localStorage.setItem("chainlysecure_push_v1",JSON.stringify(p));
+ toast(approved?"✅ Pembayaran disetujui":"🚫 Pembayaran ditolak");closeModal();render()}catch(e){}}
+function ackSecureAlert(id,mine){try{
+ const alerts=JSON.parse(localStorage.getItem("chainlysecure_alerts_v1")||"[]");
+ const alert=alerts.find(a=>a.id===id);if(!alert||alert.ack)return;
+ alert.ack=mine?"mine":"not-mine";alert.ackAt=new Date().toISOString();
+ localStorage.setItem("chainlysecure_alerts_v1",JSON.stringify(alerts));
+ if(!mine){const target=S.cards.find(c=>String(c.number).slice(-4)===alert.last4);
+  if(target){const g=target.groupId||("G"+target.id),now=new Date().toISOString();
+   S.cards.forEach(c=>{if((c.groupId||("G"+c.id))===g&&(c.status==="active"||c.status==="frozen")){
+    c.status="blocked";c.blockedAt=now;c.blockedReason="Dilaporkan Bukan saya dari alert Chainly Secure"}});
+   save()}
+  const h=JSON.parse(localStorage.getItem("chainlysecure_history_v1")||'{"entries":[]}');
+  const e=(h.entries||[]).find(x=>x.ref===alert.ref);
+  if(e&&!e.dispute){const now=new Date().toISOString();
+   e.dispute={name:"",email:"",caseNo:"DSP"+Date.now().toString(36).toUpperCase(),
+    reason:"Tidak dikenal / bukan saya",description:"Otomatis dari alert: Bukan saya di ChainlyCard.",
+    evidence:"",status:"ditinjau",at:now,
+    timeline:[{label:"Alert Bukan saya — kartu diblokir",at:now},{label:"Dispute otomatis diajukan",at:now}]};
+   e.reports=e.reports||[];e.reports.push({type:"chainlycard",
+    caseNo:"RPT-CC-"+Date.now().toString(36).toUpperCase(),at:now,
+    status:"otomatis dari alert Bukan saya (simulasi)"});
+   localStorage.setItem("chainlysecure_history_v1",JSON.stringify(h))}}
+ toast(mine?"✅ Dikonfirmasi ini kamu":"🚫 Kartu diblokir + dispute dibuat");closeModal();render()}catch(e){}}
+function secureActionButtonsHTML(n){
+ let out="";
+ const p=securePushPending();
+ if(n.pushId&&p&&p.id===n.pushId)out+=`<div style="margin-top:8px;display:flex;gap:8px">
+  <button class="btn sm" onclick="decideSecurePush('${p.id}',true)">✅ Setujui</button>
+  <button class="btn ghost sm" onclick="decideSecurePush('${p.id}',false)">🚫 Tolak</button></div>`;
+ const a=secureAlertsPending().find(x=>x.id===n.alertId);
+ if(a)out+=`<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+  <button class="btn sm" onclick="ackSecureAlert('${a.id}',true)">✅ Ini saya</button>
+  <button class="btn ghost sm" onclick="ackSecureAlert('${a.id}',false)">🚫 Bukan saya</button></div>`;
+ return out}
+function secureSettings123(){try{return Object.assign(
+ {pushEnabled:true,bioEnabled:true,riskEnabled:true,alertEnabled:true,alertMin:0,sensitivity:"normal"},
+ JSON.parse(localStorage.getItem("chainlysecure_settings_v1")||"{}"))}catch(e){return{}}}
+function setSecureSetting123(k,v){const s=secureSettings123();s[k]=v;
+ localStorage.setItem("chainlysecure_settings_v1",JSON.stringify(s));render()}
 function openNotifications(){
   const items=S.notifications.slice();
   S.notifications.forEach(n=>n.read=true);save();renderBell();
   openModal(`<h2>🔔 ${L("Notifikasi","Notifications")}</h2>
    ${items.length?items.map(n=>`<div class="listrow"><div class="avatar">${esc(n.icon||"🔔")}</div>
      <div class="grow"><b style="font-size:14px">${esc(n.title)}</b>
-     <div class="muted">${esc(n.body||"")}<br>${fmtDT(n.at)}</div></div>
+     <div class="muted">${esc(n.body||"")}<br>${fmtDT(n.at)}</div>${secureActionButtonsHTML(n)}</div>
      ${n.read?"":`<span class="tag">${L("baru","new")}</span>`}</div>`).join("")
     :`<p class="muted">${L("Belum ada notifikasi.","No notifications yet.")}</p>`}
    <button class="btn ghost block" style="margin-top:12px" onclick="S.notifications=[];save();closeModal();render()">${L("Hapus semua","Clear all")}</button>`);
