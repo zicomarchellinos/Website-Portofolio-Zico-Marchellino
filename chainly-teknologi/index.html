@@ -37,7 +37,7 @@ nav.links a.pill{background:linear-gradient(135deg,#0B1F4A,#12306E);color:#F5D67
 .lang-toggle{display:inline-flex;flex:none;gap:2px;padding:3px;border-radius:999px;background:rgba(120,134,156,.18);border:1px solid var(--line)}
 .lang-toggle button{border:none;background:transparent;color:var(--ink);cursor:pointer;font:inherit;font-size:13.5px;font-weight:700;min-height:34px;padding:6px 13px;border-radius:999px}
 .lang-toggle button[aria-pressed="true"]{background:var(--card);color:var(--accent);box-shadow:0 2px 8px rgba(11,31,74,.16)}
-@media(max-width:860px){nav.links a.hide-m{display:none}.brand{font-size:15px}.brand-full{display:none}.wrap{padding:0 16px}nav.links a{padding:8px 10px;font-size:14px}.lang-toggle button{padding:6px 9px}}
+@media(max-width:560px){nav.links a.pill{display:none}}@media(max-width:860px){#ssoChip{max-width:74px!important;padding:8px 6px}nav.links a.hide-m{display:none}.brand{font-size:15px}.brand-full{display:none}.wrap{padding:0 16px}nav.links a{padding:8px 10px;font-size:14px}.lang-toggle button{padding:6px 9px}}
 @media(min-width:861px){.brand-short{display:none}}
 .hero{padding:52px 0 8px}
 .kicker{display:inline-flex;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;margin:0 0 20px;box-shadow:var(--shadow)}
@@ -104,6 +104,7 @@ footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;
 <a class="hide-m" href="#pendiri" data-i18n="navFounder">Pendiri</a>
 <a class="hide-m" href="/ecosystem/" data-i18n="navEco">Ekosistem Chainly ↗</a>
 <a class="hide-m" href="/satu-data/" data-i18n="navData">Satu Data ↗</a>
+<a href="/chainlyid/" id="ssoChip" style="max-width:110px;overflow:hidden;text-overflow:ellipsis">Masuk SSO</a>
 <a class="pill" href="/" data-i18n="navPort">Portofolio ↗</a>
 </nav>
 <div class="lang-toggle" role="group" aria-label="Pilih bahasa">
@@ -340,6 +341,26 @@ video.addEventListener('play',function(){if(!video.src){video.pause();loadVideo(
 video.addEventListener('click',function(){if(!video.src)loadVideo();});
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){loadVideo();io.disconnect();}});},{rootMargin:'400px'});io.observe(video);}
 dl.addEventListener('click',function(ev){ev.preventDefault();loadVideo().then(function(u){var a=document.createElement('a');a.href=u;a.download='chainly-teknologi-company-profile.mp4';document.body.appendChild(a);a.click();a.remove();});});
+})();
+</script>
+<script>
+(function(){
+ function render(){
+  var el=document.getElementById('ssoChip');if(!el)return;
+  try{
+   var sess=JSON.parse(localStorage.getItem('chainlyid_session')||'null');
+   var prof=JSON.parse(localStorage.getItem('chainlyid_profile')||'null');
+   var v=JSON.parse(localStorage.getItem('chainlyverify_status_v1')||'null');
+   if(sess&&sess.email){
+    el.textContent=((prof&&prof.name)||sess.name||sess.email)+(v&&v.level&&v.level!=='none'?' \u2713':'');
+    el.title='ChainlySSO'+(v&&v.level?' \u00b7 Verify '+v.level:'');
+   }else el.textContent='Masuk SSO';
+  }catch(e){}
+ }
+ window.addEventListener('storage',function(e){
+  if(['chainlyid_session','chainlyid_profile','chainlyverify_status_v1'].indexOf(e.key)>=0)render();
+ });
+ render();
 })();
 </script>
 </body>

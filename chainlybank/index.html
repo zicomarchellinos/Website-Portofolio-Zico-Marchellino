@@ -2105,6 +2105,7 @@ function viewHome(id){
     '<div class="hero-bal">'+(S.showBal?rp(a.balance):"Rp ••••••••")+
       ' <button onclick="toggleBal()" style="font-size:1.1rem;vertical-align:middle" aria-label="toggle balance">'+(S.showBal?"👁️":"🙈")+'</button></div>'+
     '<div class="hero-acct">'+t("acctNo")+' <b class="mono">'+a.number+'</b> • '+esc(b.name)+' • '+esc(typeName(acctTypeOf()))+' • '+esc(typeName(cardTypeOf()))+'</div>'+
+    '<div class="hero-acct">⭐ <b>'+cbPoints().toLocaleString("id-ID")+' poin Chainly</b> • '+LT("sinkron Super App & semua aplikasi","synced with Super App & all apps")+'</div>'+
     '<div class="hero-actions">'+
       '<button class="pill fill" onclick="requestMoney()">'+t("request")+'</button>'+
       '<button class="pill light" onclick="go(\'transfer\')">'+t("send")+'</button>'+
@@ -2736,13 +2737,13 @@ function ccIssueChoice(form){
 
 /* ===== ChainlyBank Wallet redesign: stack, tap-to-pay, theme, grouped tx ===== */
 var CB_WALLET={expanded:false,front:0};
-function cbTheme(){var v=null;try{v=localStorage.getItem("chainlybank_theme")}catch(e){}
+function cbTheme(){var v=null;try{v=localStorage.getItem("chainly_theme")||localStorage.getItem("chainlybank_theme")}catch(e){}
   if(v==="dark"||v==="light")return v;
   return (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}
 function cbApplyTheme(){var d=cbTheme()==="dark";document.body.classList.toggle("cb-dark",d);
   var b=document.getElementById("cbThemeBtn");if(b)b.textContent=d?"☀️":"🌙"}
 function cbToggleTheme(){var n=cbTheme()==="dark"?"light":"dark";
-  try{localStorage.setItem("chainlybank_theme",n)}catch(e){}
+  try{localStorage.setItem("chainly_theme",n);localStorage.setItem("chainlybank_theme",n)}catch(e){}
   cbApplyTheme();toast(n==="dark"?LT("Mode gelap aktif 🌙","Dark mode on 🌙"):LT("Mode terang aktif ☀️","Light mode on ☀️"))}
 function cbWalletCards(){ccMigrateLegacy();var cs=ccState(),reps=[];
   ["debit","credit"].forEach(function(kind){
@@ -3534,6 +3535,39 @@ function askPin(onOk,onCancel){
 var PIN_CANCEL=null;
 function cancelPin(){var f=PIN_CANCEL;PIN_CANCEL=null;if(f)f();else closeModal()}
 function closeModal(){if(typeof stopQrScan==="function")stopQrScan();document.getElementById("overlay").innerHTML=""}
+/* Riwayat sama Super App <-> Bank: mutasi Bank dicerminkan ke
+   chainlysuperapp_tx_v1 dgn ref yang sama; entri Super App ber-ref yang
+   belum ada di mutasi Bank (bankApplied:false) diterapkan sekali. */
+function cbPoints(){var p=lsGet("chainly_points",null);return p&&typeof p.balance==="number"?p.balance:0}
+function cbEarnPoints(amt,label,ref){var pts=Math.floor(Math.abs(amt)/10000);if(pts<=0)return;
+ var p=lsGet("chainly_points",null);if(!p||typeof p.balance!=="number")p={balance:0,ledger:[]};
+ p.ledger=Array.isArray(p.ledger)?p.ledger:[];
+ if(ref&&p.ledger.some(function(x){return x.ref===ref}))return;
+ p.balance+=pts;p.ledger.unshift({title:label,amount:pts,at:new Date().toISOString(),ref:ref||"",source:"ChainlyBank"});
+ lsSet("chainly_points",p)}
+function cbMirrorSuperApp(tx){try{var a=lsGet("chainlysuperapp_tx_v1",[]);if(!Array.isArray(a))a=[];
+ if(a.some(function(x){return x.ref===(tx.ref||tx.id)}))return;
+ a.unshift({id:tx.id,ref:tx.ref||tx.id,at:tx.at,kind:tx.amount>=0?"in":"out",
+  amount:Math.abs(tx.amount),title:tx.title,note:tx.channel||"ChainlyBank",
+  source:"chainlybank",bankApplied:true});
+ lsSet("chainlysuperapp_tx_v1",a.slice(0,100))}catch(e){}}
+function cbSyncSuperAppTx(){if(!S.account)return;
+ var a=lsGet("chainlysuperapp_tx_v1",[]);if(!Array.isArray(a)||!a.length)return;
+ var known={};(S.txs||[]).forEach(function(x){known[x.id]=1;if(x.ref)known[x.ref]=1});
+ var fresh=a.filter(function(x){return x&&x.ref&&!known[x.ref]&&x.bankApplied===false&&x.source!=="chainlypay"});
+ if(!fresh.length)return;
+ fresh.slice().reverse().forEach(function(x){
+  var amt=(x.kind==="in"?1:-1)*Math.abs(+x.amount||0);if(!amt)return;
+  S.account.balance+=amt;
+  S.txs.unshift({id:x.ref,ref:x.ref,at:x.at||new Date().toISOString(),icon:amt>=0?"📥":"📤",
+   title:x.title||"Transfer Chainly Super App",type:amt>=0?"in":"out",kind:"superapp",
+   amount:amt,nominal:Math.abs(amt),fee:0,balance:S.account.balance,status:"success",
+   senderName:amt>=0?"Chainly Super App":S.account.holder,senderBank:"ChainlyBank",
+   senderAcct:S.account.number||"-",recipientName:amt>=0?S.account.holder:"Chainly Super App",
+   recipientBank:"ChainlyBank",recipientAcct:S.account.number||"-",
+   channel:"Chainly Super App",note:x.note||"Transfer Super App \u2194 ChainlyBank"});
+  x.bankApplied=true});
+ lsSet("chainlysuperapp_tx_v1",a);save()}
 function pushTx(icon,title,amount,detail){
   S.account.balance+=amount;
   var ref="CB"+Date.now()+Math.floor(100+Math.random()*900);
@@ -3541,7 +3575,10 @@ function pushTx(icon,title,amount,detail){
     type:amount>0?"in":"out",amount:amount,balance:S.account.balance,status:"success",fee:0};
   if(detail)Object.keys(detail).forEach(function(k){tx[k]=detail[k]});
   enrichTx(tx);
-  S.txs.unshift(tx);save();return tx;
+  S.txs.unshift(tx);save();cbMirrorSuperApp(tx);
+  if(amount<0&&["transfer","ewallet","qris","bills","pulsa","va"].indexOf(tx.kind||"")>=0)
+   cbEarnPoints(amount,"Poin ChainlyBank — "+title,tx.ref);
+  return tx;
 }
 function receipt(tx,extra){
   document.getElementById("overlay").innerHTML='<div class="modal-bg"><div class="modal" style="text-align:center">'+
@@ -5573,7 +5610,7 @@ function render(){
     }
     document.body.classList.remove("cb-authed");startWizard(id);return;
   }
-  claimInbox();registerOwnAccount();startQrisSync();ccMigrateLegacy();
+  claimInbox();cbSyncSuperAppTx();registerOwnAccount();startQrisSync();ccMigrateLegacy();
   try{var dl=sessionStorage.getItem("chainlybank_qris_deeplink");
     if(dl){sessionStorage.removeItem("chainlybank_qris_deeplink");S.tab="qris";
       setTimeout(function(){handleQrPayload(dl,"deeplink")},350)}}catch(e){}
@@ -5631,7 +5668,8 @@ function handleStorageKey(key){
     var fresh=lsGet("chainlybank_state",null);if(fresh)S=fresh;
     claimInbox();render();return;
   }
-  if(["chainlyid_session","chainlyid_profile","chainlyid_revoked","chainly_va_registry_v1","chainlypay_directory_v1","chainlypay_state_v1","chainlycard_state_v1","chainlyfinance_state_v1"].indexOf(e.key)>=0)render();
+  if(e.key==="chainlysuperapp_tx_v1"){cbSyncSuperAppTx();render();return}
+  if(["chainlyid_session","chainlyid_profile","chainlyid_revoked","chainly_va_registry_v1","chainlypay_directory_v1","chainlypay_state_v1","chainlycard_state_v1","chainlyfinance_state_v1","chainly_points","chainlyverify_status_v1"].indexOf(e.key)>=0)render();
 }
 
 /* ===== ChainlyMarketplace VA + ChainlyPay top-up (trio Chainly) ===== */

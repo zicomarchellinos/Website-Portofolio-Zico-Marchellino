@@ -94,6 +94,35 @@ textarea{width:100%;border:1px solid #c9c9d1;border-radius:12px;padding:12px 14p
 #qrVideo{width:100%;border-radius:14px;background:#111;display:none;margin-top:12px}
 .qrerr{display:none;background:#fdecea;color:var(--red);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;font-weight:600;text-align:left}
 .qrerr.on{display:block}
+/* iOS template (antislop): large title, grouped inset, hairlines, flat */
+.editrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.editrow h2{margin:22px 4px 10px}
+.cathead{font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 8px}
+.tilewrap{position:relative;min-width:0}
+.tile{width:100%}
+.favbtn{position:absolute;top:-4px;right:0;z-index:2;border:0;background:none;color:#c7c7cc;font-size:17px;line-height:1;padding:6px}
+.favbtn.on{color:#f5a623}
+.list,.grid,.card{border:.5px solid rgba(60,60,67,.14)}
+.rowitem{border-bottom:.5px solid rgba(60,60,67,.16)}
+.wallet{border-radius:20px}
+h1{font-size:34px;font-weight:800}
+.chips button{border:.5px solid rgba(60,60,67,.2)}
+.seg button.on{font-weight:700}
+.sheet .box{border-radius:16px 16px 0 0}
+nav.tabs{border-top:.5px solid rgba(60,60,67,.2)}
+.cardrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:0;border-bottom:.5px solid rgba(60,60,67,.16);padding:14px 16px;min-height:62px;color:var(--ink)}
+.cardrow:last-child{border-bottom:0}
+.cardrow .grow{flex:1;min-width:0}.cardrow small{color:var(--mut);display:block}
+.gauge{height:6px;background:#e9e9ee;border-radius:3px;overflow:hidden;margin-top:6px}
+.gauge i{display:block;height:100%;background:var(--blue)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:#e6f4ea;color:var(--green)}
+.pill.frozen{background:#e8f4fd;color:var(--navy)}
+.pill.off{background:#f2f2f7;color:var(--mut)}
+.tfseg{display:grid;grid-template-columns:1fr 1fr;background:#e9e9ee;border-radius:12px;padding:3px;margin:4px 0 6px}
+.tfseg button{border:0;background:none;border-radius:10px;min-height:44px;font-weight:700;color:var(--mut)}
+.tfseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.kvrow{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:.5px solid rgba(60,60,67,.14);font-size:15px}
+.kvrow:last-child{border-bottom:0}.kvrow span{color:var(--mut)}
 </style></head><body>
 <div class="login" id="loginGate" role="main" aria-label="Masuk ChainlySSO">
  <div class="wrap">
@@ -130,6 +159,7 @@ textarea{width:100%;border:1px solid #c9c9d1;border-radius:12px;padding:12px 14p
 </header>
 <main>
 <section class="view on" id="view-home">
+ <h1 style="margin:6px 4px 10px">Beranda</h1>
  <input class="search" id="search" type="text" placeholder="Cari layanan: bank, makanan, tiket…" aria-label="Cari layanan">
  <div class="wallet">
   <div class="row"><small id="saldoSrc">Saldo ChainlyBank · sinkron</small><button class="eye" id="eye">Sembunyikan</button></div>
@@ -146,6 +176,8 @@ textarea{width:100%;border:1px solid #c9c9d1;border-radius:12px;padding:12px 14p
  <div class="chips" id="catChips"></div>
  <div id="grid"></div>
  <p class="empty" id="noSvc" hidden>Tidak ada layanan yang cocok.</p>
+ <h2>ChainlyCard</h2>
+ <div class="list" id="cardSync"></div>
  <h2>Promo untukmu</h2>
  <div class="promo" id="promo"></div>
  <h2>Aktivitas terakhir</h2>
@@ -153,7 +185,7 @@ textarea{width:100%;border:1px solid #c9c9d1;border-radius:12px;padding:12px 14p
 </section>
 
 <section class="view" id="view-transaksi">
- <h1>Transaksi</h1><p class="sub">Semua aktivitas Super App di browser ini.</p>
+ <h1>Transaksi</h1><p class="sub">Mutasi yang sama persis dengan ChainlyBank — satu riwayat, dua aplikasi.</p>
  <div class="chips" id="txChips">
   <button class="on" data-f="all">Semua</button><button data-f="in">Masuk</button><button data-f="out">Keluar</button><button data-f="poin">Poin</button>
  </div>
@@ -343,9 +375,18 @@ function saveWallet(w,title){
   saveBank(b);
  }else save("chainly_wallet",{balance:w.balance});
 }
-function points(){var p=ls("chainly_points",null);if(!p||typeof p.balance!=="number"){p={balance:1250,ledger:[]};save("chainly_points",p)}return p}
-function txs(){return ls("chainlysuperapp_tx_v1",[])}
-function addTx(t){var a=txs();a.unshift(Object.assign({id:"TX"+Date.now(),at:new Date().toISOString()},t));save("chainlysuperapp_tx_v1",a.slice(0,100));renderAll()}
+function points(){var p=ls("chainly_points",null);if(!p||typeof p.balance!=="number")p={balance:0,ledger:[]};p.ledger=p.ledger||[];return p}
+function earnPoints(n,title){var p=points();p.balance+=n;p.ledger.unshift({title:title,label:title,amount:n,at:new Date().toISOString(),source:"Chainly Super App"});save("chainly_points",p);return p}
+/* Mutasi Super App = mutasi ChainlyBank (chainlybank_state.txs), persis sama:
+   ref, nominal, fee, debit/kredit, saldo akhir. Tidak ada riwayat terpisah. */
+function txs(){
+ var b=bankState(),out=[];
+ if(b)(b.txs||[]).forEach(function(x){out.push({kind:x.amount>=0?"in":"out",amount:x.amount,title:x.title,at:x.at,ref:x.ref,note:x.note,fee:x.fee||0,nominal:x.nominal,balance:x.balance})});
+ points().ledger.forEach(function(e){out.push({kind:"poin",amount:e.amount,title:e.title||e.label||e.note||"Chainly Points",at:e.at,ref:e.ref||""})});
+ out.sort(function(a,c){return new Date(c.at)-new Date(a.at)});
+ return out;
+}
+function addTx(){renderAll()}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},3200)}
 function account(){var s=ls("chainlyid_session",null),p=ls("chainlyid_profile",null);return{name:(p&&p.name)||(s&&s.name)||"Pengguna Chainly",email:(s&&s.email)||"",photo:p&&p.photoDataUrl,logged:!!(s&&s.email)}}
 function verifyLevel(){var v=ls("chainlyverify_status_v1",null);return v&&v.level?v.level:"none"}
@@ -427,15 +468,17 @@ function renderPromo(){
  $$("#promo [data-promo]").forEach(function(b){b.onclick=function(){openApp(PROMOS[+b.dataset.promo].app)}});
 }
 function txRow(t){
- var sign=t.kind==="in"?"+":t.kind==="out"?"−":"";
- var amt=t.kind==="poin"?((t.amount>=0?"+":"")+t.amount.toLocaleString("id-ID")+" poin"):sign+rp(Math.abs(t.amount));
- var d=new Date(t.at);
- return '<div class="rowitem"><div class="grow"><b>'+esc(t.title)+'</b><small>'+d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})+(t.note?" · "+esc(t.note):"")+'</small></div><span class="amt '+(t.kind==="in"?"in":"out")+'">'+amt+'</span></div>';
+ var amt=t.kind==="poin"?((t.amount>=0?"+":"−")+Math.abs(t.amount).toLocaleString("id-ID")+" poin"):((t.amount>=0?"+":"−")+rp(Math.abs(t.amount)));
+ var d=new Date(t.at),meta=d.toLocaleDateString("id-ID",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+ if(t.ref)meta+=" · Ref "+t.ref;
+ if(t.fee)meta+=" · biaya "+rp(t.fee);
+ if(typeof t.balance==="number")meta+=" · saldo "+rp(t.balance);
+ return '<div class="rowitem"><div class="grow"><b>'+esc(t.title)+'</b><small>'+esc(meta)+'</small></div><span class="amt '+(t.amount>=0?"in":"out")+'">'+amt+'</span></div>';
 }
 function renderTx(){
  var a=txs();
- $("#recent").innerHTML=a.length?a.slice(0,4).map(txRow).join(""):'<p class="empty">Belum ada aktivitas. Top up atau bayar QRIS untuk mulai.</p>';
- var f=state.txFilter,list=a.filter(function(t){return f==="all"||t.kind===f});
+ $("#recent").innerHTML=a.length?a.slice(0,4).map(txRow).join(""):'<p class="empty">Belum ada mutasi ChainlyBank. Top up, transfer, atau bayar QRIS untuk mulai.</p>';
+ var f=state.txFilter,list=a.filter(function(t){return f==="all"?t.kind!=="poin":t.kind===f});
  $("#txList").innerHTML=list.length?list.map(txRow).join(""):'<p class="empty">Tidak ada transaksi pada filter ini.</p>';
 }
 var REDEEM=[
@@ -459,18 +502,92 @@ function renderPoin(){
 function redeem(id){
  var r=REDEEM.filter(function(x){return x.id===id})[0],p=points();
  if(!r||p.balance<r.cost)return;
- p.balance-=r.cost;p.ledger=p.ledger||[];p.ledger.unshift({title:r.t,amount:-r.cost,at:new Date().toISOString()});save("chainly_points",p);
- if(r.id==="r3"){var w=wallet();w.balance+=10000;saveWallet(w,"Tukar poin Super App");addTx({kind:"in",amount:10000,title:"Tukar poin jadi saldo",note:r.cost+" poin"})}
- else addTx({kind:"poin",amount:-r.cost,title:"Tukar "+r.t});
+ p.balance-=r.cost;p.ledger=p.ledger||[];p.ledger.unshift({title:"Tukar "+r.t,label:"Tukar "+r.t,amount:-r.cost,at:new Date().toISOString(),source:"Chainly Super App"});save("chainly_points",p);
+ if(r.id==="r3"){creditBank(10000,"Tukar poin jadi saldo ChainlyBank","points_redeem",r.cost+" poin ditukar di Chainly Super App")}
+ renderAll();
  toast(r.t+" berhasil ditukar.");
 }
 function mission(id){
  var m=MISSIONS.filter(function(x){return x.id===id})[0];if(!m)return;
  var done=ls("chainlysuperapp_missions_v1",[]);if(done.indexOf(id)>=0)return;
  done.push(id);save("chainlysuperapp_missions_v1",done);
- var p=points();p.balance+=m.pts;p.ledger=p.ledger||[];p.ledger.unshift({title:m.t,amount:m.pts,at:new Date().toISOString()});save("chainly_points",p);
- addTx({kind:"poin",amount:m.pts,title:"Misi: "+m.t});
+ var p=points();p.balance+=m.pts;p.ledger=p.ledger||[];p.ledger.unshift({title:"Misi: "+m.t,label:"Misi: "+m.t,amount:m.pts,at:new Date().toISOString(),source:"Chainly Super App"});save("chainly_points",p);
+ renderAll();
  openApp(m.app);
+}
+/* ===== ChainlyCard sinkron: baca state yang sama (chainlycard_state_v1) ===== */
+function cardState(){var c=ls("chainlycard_state_v1",null);return c&&Array.isArray(c.cards)?c:null}
+function renderCard(){
+ var el=$("#cardSync");if(!el)return;
+ var cs=cardState(),pts=points().balance;
+ var live=cs?cs.cards.filter(function(c){return c.status!=="lost"&&c.status!=="closed"}):[];
+ if(!live.length){
+  el.innerHTML='<button class="cardrow" data-cardopen="1"><span class="grow"><b>Belum ada ChainlyCard</b><small>Ajukan kartu debit/kredit demo — tampil sinkron di sini.</small></span><span aria-hidden="true">›</span></button>';
+ }else{
+  var seen={},groups=[];
+  live.forEach(function(c){var g=c.groupId||c.id;if(seen[g]){seen[g].forms.push(c.form);if(c.status==="frozen")seen[g].status="frozen"}else{var o=Object.assign({},c);o.forms=[c.form];seen[g]=o;groups.push(o)}});
+  groups.sort(function(a,b){return (a.kind==="debit"?0:1)-(b.kind==="debit"?0:1)});
+  var lastTx=cs.txs&&cs.txs[0];
+  el.innerHTML=groups.map(function(c){
+   var masked="•••• •••• •••• "+String(c.number||"").slice(-4);
+   var status=c.status==="frozen"?'<span class="pill frozen">❄️ Dibekukan</span>':c.status==="active"?'<span class="pill">Aktif</span>':'<span class="pill off">'+esc(c.status)+'</span>';
+   var sub=(c.kind==="credit"?"Kredit":"Debit")+" · "+c.forms.map(function(f){return f==="virtual"?"Virtual":"Fisik"}).join(" + ")+" · "+masked;
+   var limitLine=c.kind==="credit"
+     ?'<small>Limit terpakai '+rp(c.used||0)+" dari "+rp(c.limit||0)+" · tersedia "+rp(Math.max(0,(c.limit||0)-(c.used||0)))+'</small><span class="gauge"><i style="width:'+(c.limit?Math.min(100,(c.used||0)/c.limit*100):0)+'%"></i></span>'
+     :'<small>Saldo mengikuti ChainlyBank · '+rp(wallet().balance)+'</small>';
+   return '<button class="cardrow" data-cardopen="1"><span class="grow"><b>ChainlyCard '+(c.kind==="credit"?"Kredit":"Debit")+" "+status+'</b><small>'+esc(sub)+'</small>'+limitLine+'</span><span aria-hidden="true">›</span></button>';
+  }).join("")+
+  '<button class="cardrow" data-cardopen="1"><span class="grow"><b>'+pts.toLocaleString("id-ID")+' poin Chainly</b><small>'+
+  (lastTx?("Transaksi kartu terakhir: "+esc(lastTx.merchant||"Kartu")+" · "+(lastTx.amount<0?"+":"−")+rp(Math.abs(lastTx.amount||0))):"Belum ada transaksi kartu")+
+  '</small></span><span aria-hidden="true">›</span></button>';
+ }
+ $$("#cardSync [data-cardopen]").forEach(function(b){b.onclick=function(){openApp("card")}});
+}
+
+/* ===== Transfer sinkron Super App <-> ChainlyBank =====
+   Satu mutasi di chainlybank_state.txs (debit pengirim persis), kredit penerima
+   ke chainlybank_directory + inbox + notifikasi — skema sama dengan Bank. */
+function bankRef(){return "CB"+Date.now()+Math.floor(100+Math.random()*900)}
+function pushBankTx(b,icon,title,amount,detail){
+ var ref=bankRef();
+ b.account.balance+=amount;
+ var tx={id:ref,ref:ref,at:new Date().toISOString(),icon:icon,title:title,
+  type:amount>0?"in":"out",amount:amount,balance:b.account.balance,status:"success",fee:0};
+ Object.keys(detail||{}).forEach(function(k){tx[k]=detail[k]});
+ b.txs=b.txs||[];b.txs.unshift(tx);saveBank(b);return tx;
+}
+function creditBank(amount,title,kind,note){
+ var b=bankState();
+ if(b){pushBankTx(b,"📥",title,amount,{kind:kind||"superapp",nominal:amount,fee:0,
+  senderName:"Chainly Super App",senderBank:"Chainly Super App",senderAcct:"SUPERAPP",
+  recipientName:b.account.holder,recipientBank:"ChainlyBank",recipientAcct:b.account.number,
+  channel:"Chainly Super App",note:note||title});}
+ else{var w=wallet();w.balance+=amount;saveWallet(w,title)}
+ renderAll();
+}
+function creditRecipient(dest,amount,ref,senderName,senderAcct,note){
+ var dir=ls("chainlybank_directory",{}),entry=dir[dest];
+ if(!entry)return null;
+ entry.balance=(entry.balance||0)+amount;dir[dest]=entry;save("chainlybank_directory",dir);
+ var tx={id:ref+"-IN",ref:ref,at:new Date().toISOString(),icon:"💸",
+  title:"Transfer masuk dari "+senderName,type:"in",kind:"transfer",amount:amount,nominal:amount,fee:0,
+  balance:entry.balance,status:"success",senderName:senderName,senderBank:"ChainlyBank",senderAcct:senderAcct,
+  recipientName:entry.name,recipientBank:"ChainlyBank",recipientAcct:dest,
+  channel:"Chainly Super App",branch:"ChainlyBank "+(entry.branch||"")+" ("+(entry.branchCode||"-")+")",
+  note:note||"Transfer sesama ChainlyBank",fx:null};
+ var inbox=ls("chainlybank_inbox",{});inbox[dest]=inbox[dest]||[];inbox[dest].unshift(tx);save("chainlybank_inbox",inbox);
+ var notifs=ls("chainlybank_notifications",{});notifs[dest]=notifs[dest]||[];
+ notifs[dest].unshift({id:ref+"-N",at:tx.at,read:false,icon:"💸",title:"Transfer masuk "+rp(amount),
+  body:"Dari "+senderName+" • ChainlyBank ••••"+String(senderAcct).slice(-4),txId:tx.id});
+ save("chainlybank_notifications",notifs);
+ return tx;
+}
+var EWALLETS=[{id:"DANA",fee:1000},{id:"OVO",fee:1500},{id:"GoPay",fee:1000},{id:"ShopeePay",fee:1500},{id:"LinkAja",fee:1000}];
+function simNameFor(phone){
+ var F=["Budi","Sari","Agus","Dewi","Rina","Andi","Fitri","Joko","Maya","Rudi","Putri","Dedi","Lilis","Hendra","Nina","Bayu","Ratna","Fajar","Intan","Yusuf"];
+ var L=["Santoso","Wijaya","Pratama","Saputra","Nugroho","Hidayat","Kusuma","Rahmawati","Firmansyah","Anggraini","Setiawan","Maharani","Pramudya","Lestari","Hartono"];
+ var h=0;for(var i=0;i<phone.length;i++)h=(h*31+phone.charCodeAt(i))>>>0;
+ return F[h%F.length]+" "+L[Math.floor(h/7)%L.length];
 }
 function renderAkun(){
  var a=account(),lvl=verifyLevel();
@@ -495,7 +612,7 @@ function renderAkun(){
  }});
  $("#logoutBtn").style.display=a.logged?"block":"none";
 }
-function renderAll(){renderHead();renderWallet();renderTx();renderPoin();renderAkun();renderQrHistory()}
+function renderAll(){renderHead();renderWallet();renderCard();renderTx();renderPoin();renderAkun();renderQrHistory()}
 
 function go(view){
  $$(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+view)});
@@ -522,24 +639,96 @@ function closeSheet(){$("#sheet").classList.remove("on")}
 $("#sheet").addEventListener("click",function(e){if(e.target.id==="sheet")closeSheet()});
 
 $$("[data-act]").forEach(function(b){b.onclick=function(){
- var top=b.dataset.act==="topup";
- openSheet('<h2 style="margin-top:0">'+(top?"Top up saldo":"Transfer")+'</h2>'+
- (top?"":'<label for="tfTo">Tujuan</label><input id="tfTo" type="text" placeholder="Nama / nomor tujuan">')+
- '<label for="amt">Nominal (Rp)</label><input id="amt" type="number" inputmode="numeric" min="1000" placeholder="100000">'+
- '<div style="height:14px"></div><button class="btn" id="amtGo">'+(top?"Top up via ChainlyBank":"Kirim")+'</button>'+
- '<p style="color:var(--mut);font-size:13px">Saldo tersinkron dengan ChainlyBank. Demo — tidak ada uang sungguhan yang bergerak.</p>');
- $("#amtGo").onclick=function(){
-  var amt=Math.round(+$("#amt").value||0);
-  if(amt<1000){toast("Nominal minimal Rp1.000.");return}
-  var w=wallet();
-  if(top){w.balance+=amt;saveWallet(w,"Top up via Chainly Super App");addTx({kind:"in",amount:amt,title:"Top up saldo",note:"ChainlyBank"})}
-  else{
-   var to=($("#tfTo").value||"").trim();if(!to){toast("Isi tujuan transfer.");return}
-   if(amt>w.balance){toast("Saldo tidak cukup.");return}
-   w.balance-=amt;saveWallet(w,"Transfer Super App ke "+to);addTx({kind:"out",amount:amt,title:"Transfer ke "+to});
+ if(b.dataset.act==="topup"){
+  openSheet('<h2 style="margin-top:0">Top up saldo</h2>'+
+  '<label for="amt">Nominal (Rp)</label><input id="amt" type="number" inputmode="numeric" min="1000" placeholder="100000">'+
+  '<div style="height:14px"></div><button class="btn" id="amtGo">Top up via ChainlyBank</button>'+
+  '<p style="color:var(--mut);font-size:13px">Masuk sebagai mutasi ChainlyBank yang sama. Demo — tidak ada uang sungguhan.</p>');
+  $("#amtGo").onclick=function(){
+   var amt=Math.round(+$("#amt").value||0);
+   if(amt<1000){toast("Nominal minimal Rp1.000.");return}
+   var bb=bankState();
+   if(bb)pushBankTx(bb,"➕","Top up via Chainly Super App",amt,{kind:"topup",nominal:amt,fee:0,
+    senderName:"Chainly Super App",senderBank:"Chainly Super App",senderAcct:"8808"+bb.account.number,
+    recipientName:bb.account.holder,recipientBank:"ChainlyBank",recipientAcct:bb.account.number,
+    channel:"Chainly Super App",note:"Top up via Chainly Super App"});
+   else{var w=wallet();w.balance+=amt;saveWallet(w,"Top up via Chainly Super App")}
+   closeSheet();renderAll();toast("Top up "+rp(amt)+" berhasil.");
+  };
+  return;
+ }
+ /* Transfer: antar rekening ChainlyBank / e-wallet — mutasi sama dengan Bank */
+ var mode="bank";
+ function draw(){
+  openSheet('<h2 style="margin-top:0">Transfer</h2>'+
+  '<div class="tfseg" role="tablist"><button id="tfModeBank" class="'+(mode==="bank"?"on":"")+'">Antar Rekening</button><button id="tfModeEw" class="'+(mode==="ewallet"?"on":"")+'">E-Wallet</button></div>'+
+  (mode==="bank"
+   ?'<label for="tfDest">Nomor rekening ChainlyBank (10 digit)</label><input id="tfDest" type="tel" inputmode="numeric" placeholder="2019000002"><div id="tfName" style="color:var(--mut);font-size:14px;margin-top:8px"></div>'
+   :'<label for="tfWallet">E-wallet tujuan</label><select id="tfWallet">'+EWALLETS.map(function(w){return '<option value="'+w.id+'">'+w.id+" · biaya "+rp(w.fee)+'</option>'}).join("")+'</select>'+
+    '<label for="tfPhone">Nomor HP tujuan</label><input id="tfPhone" type="tel" inputmode="tel" placeholder="0812xxxxxxxx"><div id="tfName" style="color:var(--mut);font-size:14px;margin-top:8px"></div>')+
+  '<label for="tfAmt">Nominal (Rp)</label><input id="tfAmt" type="number" inputmode="numeric" min="1000" placeholder="100000">'+
+  '<label for="tfNote">Catatan (opsional)</label><input id="tfNote" type="text" placeholder="Catatan transfer">'+
+  '<div id="tfSummary" style="margin-top:12px"></div>'+
+  '<div class="qrerr" id="tfErr" role="alert"></div>'+
+  '<div style="height:14px"></div><button class="btn" id="tfGo">Kirim</button>'+
+  '<p style="color:var(--mut);font-size:13px">Debit &amp; riwayat persis sama dengan ChainlyBank. Demo — tidak ada uang sungguhan.</p>');
+  $("#tfModeBank").onclick=function(){mode="bank";draw()};
+  $("#tfModeEw").onclick=function(){mode="ewallet";draw()};
+  function fee(){if(mode==="bank")return 0;var w=EWALLETS.filter(function(x){return x.id===$("#tfWallet").value})[0];return w?w.fee:0}
+  function refresh(){
+   var amt=Math.round(+$("#tfAmt").value||0),f=fee();
+   if(mode==="bank"){
+    var dest=($("#tfDest").value||"").replace(/\D/g,""),entry=ls("chainlybank_directory",{})[dest],bb=bankState();
+    $("#tfName").textContent=dest.length===10?(entry?("a.n. "+entry.name+" · ChainlyBank"+(entry.branch?" "+entry.branch:"")):"Rekening tidak ditemukan di ChainlyBank"):"";
+    if(bb&&dest===bb.account.number)$("#tfName").textContent="Tidak bisa transfer ke rekening sendiri.";
+   }else{
+    var phone=($("#tfPhone").value||"").replace(/[\s.\-()]/g,"");
+    if(phone.indexOf("+62")===0)phone="0"+phone.slice(3);else if(phone.indexOf("62")===0&&phone.length>=11)phone="0"+phone.slice(2);
+    $("#tfName").textContent=/^08\d{7,12}$/.test(phone)?("a.n. "+simNameFor(phone)+" (simulasi)"):"";
+   }
+   $("#tfSummary").innerHTML=amt>0?'<div class="kvrow"><span>Nominal</span><b>'+rp(amt)+'</b></div><div class="kvrow"><span>Biaya</span><b>'+(f?rp(f):"Gratis")+'</b></div><div class="kvrow"><span>Total debit</span><b>'+rp(amt+f)+'</b></div><div class="kvrow"><span>Saldo ChainlyBank</span><b>'+rp(wallet().balance)+'</b></div>':"";
   }
-  closeSheet();toast(top?"Top up "+rp(amt)+" berhasil.":"Transfer "+rp(amt)+" terkirim.");
- };
+  ["tfDest","tfPhone","tfAmt"].forEach(function(id){var el=$("#"+id);if(el)el.addEventListener("input",refresh)});
+  var sel=$("#tfWallet");if(sel)sel.addEventListener("change",refresh);
+  refresh();
+  $("#tfGo").onclick=function(){
+   var err=$("#tfErr");err.classList.remove("on");
+   function fail(m){err.textContent=m;err.classList.add("on")}
+   var amt=Math.round(+$("#tfAmt").value||0),f=fee(),total=amt+f,note=($("#tfNote").value||"").trim();
+   if(amt<1000)return fail("Nominal minimal Rp1.000.");
+   if(total>wallet().balance)return fail("Saldo tidak cukup. Saldo: "+rp(wallet().balance));
+   var bb=bankState();
+   if(!bb)return fail("Belum ada rekening ChainlyBank di browser ini. Buka ChainlyBank dulu untuk membuat rekening.");
+   if(mode==="bank"){
+    var dest=($("#tfDest").value||"").replace(/\D/g,"");
+    if(!/^\d{10}$/.test(dest))return fail("Nomor rekening harus 10 digit.");
+    if(dest===bb.account.number)return fail("Tidak bisa transfer ke rekening sendiri.");
+    var entry=ls("chainlybank_directory",{})[dest];
+    if(!entry)return fail("Rekening tujuan tidak ditemukan di ChainlyBank.");
+    var tx=pushBankTx(bb,"🔁","Transfer ChainlyBank ••••"+dest.slice(-4)+" a.n. "+entry.name,-total,
+     {kind:"transfer",nominal:amt,fee:f,senderName:bb.account.holder,senderBank:"ChainlyBank",senderAcct:bb.account.number,
+      recipientName:entry.name,recipientBank:"ChainlyBank",recipientAcct:dest,
+      channel:"Chainly Super App",note:note||"Transfer ChainlyBank"});
+    creditRecipient(dest,amt,tx.ref,bb.account.holder,bb.account.number,note||"Transfer sesama ChainlyBank");
+    closeSheet();renderAll();toast("Transfer "+rp(amt)+" ke "+entry.name+" terkirim. Ref "+tx.ref);
+   }else{
+    var wid=$("#tfWallet").value;
+    var phone=($("#tfPhone").value||"").replace(/[\s.\-()]/g,"");
+    if(phone.indexOf("+62")===0)phone="0"+phone.slice(3);else if(phone.indexOf("62")===0&&phone.length>=11)phone="0"+phone.slice(2);
+    if(!/^08\d{7,12}$/.test(phone))return fail("Nomor HP e-wallet tidak valid (08xxxxxxxx).");
+    var name=simNameFor(phone);
+    var tx2=pushBankTx(bb,"👛","Top Up E-Wallet "+wid+" ••••"+phone.slice(-4),-total,
+     {kind:"ewallet",nominal:amt,fee:f,senderName:bb.account.holder,senderBank:"ChainlyBank",senderAcct:bb.account.number,
+      recipientName:name,recipientBank:wid,recipientAcct:phone,channel:"E-Wallet",
+      note:note||("Top Up E-Wallet "+wid+" "+phone)});
+    var b2=bankState();
+    b2.ewalletRecent=[{wallet:wid,phone:phone,name:name}].concat((b2.ewalletRecent||[]).filter(function(r){return !(r.wallet===wid&&r.phone===phone)})).slice(0,5);
+    saveBank(b2);
+    closeSheet();renderAll();toast("Top up "+wid+" "+rp(amt)+" terkirim. Ref "+tx2.ref);
+   }
+  };
+ }
+ draw();
 }});
 
 $("#bell").onclick=function(){
@@ -819,8 +1008,7 @@ function qrPayExecute(p,amt){
    gs2[p.qrisRef].payerName=payerName;gs2[p.qrisRef].payerAcct=payerAcct;
    gs2[p.qrisRef].bankRef=ref;save(p.qrisStoreKey,gs2)}
  }
- var pts=points(),earn=Math.max(1,Math.floor(amt/10000));pts.balance+=earn;save("chainly_points",pts);
- addTx({kind:"out",amount:amt,title:"Bayar QRIS "+p.merchant,note:"+"+earn+" poin",ref:ref});
+ var earn=Math.max(1,Math.floor(amt/10000));earnPoints(earn,"Poin QRIS "+p.merchant);
  QR_PAY=null;
  openSheet('<div style="text-align:center"><div style="font-size:44px">✅</div>'+
  '<h2 style="margin:6px 0">Payment Successfully</h2>'+
@@ -841,8 +1029,7 @@ $("#qrSimulate").onclick=function(){
    note:"Pembayaran masuk ke QR saya · via Chainly Super App"});
   saveBank(b);
  }else{var w=wallet();w.balance+=amt;saveWallet(w,"QRIS masuk via Chainly Super App")}
- var pts=points(),earn=Math.max(1,Math.floor(amt/10000));pts.balance+=earn;save("chainly_points",pts);
- addTx({kind:"in",amount:amt,title:"Pembayaran QRIS masuk",note:"+"+earn+" poin",ref:ref});
+ var earn=Math.max(1,Math.floor(amt/10000));earnPoints(earn,"Poin QRIS masuk");renderAll();
  toast("Pembayaran QRIS "+rp(amt)+" masuk ke ChainlyBank. +"+earn+" poin.");
 };
 $("#payBtn").onclick=function(){
@@ -1030,7 +1217,7 @@ $("#passkeyBtn").onclick=function(){
 
 window.addEventListener("storage",function(e){
  if(e.key==="chainlyid_session"||e.key==="chainlysso.session.v1"){applyAuth();return}
- if(["chainlybank_state","chainly_wallet","chainly_points","chainlyid_profile","chainlybank_qris_settlements"].indexOf(e.key)>=0)renderAll();
+ if(["chainlybank_state","chainly_wallet","chainly_points","chainlyid_profile","chainlybank_qris_settlements","chainlycard_state_v1","chainlyverify_status_v1","chainlybank_directory","chainlybank_inbox"].indexOf(e.key)>=0)renderAll();
 });
 $("#editBtn").onclick=function(){state.edit=!state.edit;renderGrid()};renderGrid("");renderPromo();renderDemoMerchants();renderAll();makeQR();applyAuth();
 </script></body></html>

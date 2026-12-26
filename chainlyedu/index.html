@@ -38,7 +38,7 @@ a.back{color:var(--teal);font-weight:700;text-decoration:none}
 </style></head><body><div class="shell">
 <div class="demo">Demo ChainlyEdu — kursus, pembayaran, dan sertifikat fiktif di browser ini.</div>
 <header><a class="back" href="/chainly-superapp/">‹ Chainly Super App</a>
-<h1>ChainlyEdu</h1><p class="sub" id="hello">Belajar, selesaikan kursus, dapat sertifikat + 500 poin.</p></header>
+<h1>ChainlyEdu</h1><p class="sub" id="hello">Belajar, selesaikan kursus, dapat sertifikat + 500 poin.</p><p style="margin:8px 0 0"><span id="verifyBadge" style="display:inline-block;background:#e6f4ea;color:#178a4c;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">Belum terverifikasi</span> <span id="poinBadge" style="display:inline-block;background:#e6f4f1;color:var(--teal);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">0 poin</span></p></header>
 <main>
 <input class="search" id="search" type="text" placeholder="Cari kursus…" aria-label="Cari kursus">
 <div class="chips" id="chips"></div>
@@ -86,6 +86,9 @@ function render(){
  $("#mine").innerHTML=mine.length?mine.map(card).join(""):'<p class="empty">Belum ada kursus. Pilih kursus di atas untuk mulai.</p>';
  $$("[data-open]").forEach(function(b){b.onclick=function(){openCourse(b.dataset.open)}});
  $("#hello").textContent="Halo, "+account().name+". Selesaikan kursus, dapat sertifikat + 500 poin.";
+ var v=ls("chainlyverify_status_v1",null),lvl=v&&v.level?v.level:"none";
+ $("#verifyBadge").textContent={none:"Belum terverifikasi",basic:"Verify Basic",verified:"Verify Verified",pro:"Verify Pro"}[lvl]||lvl;
+ var pts=ls("chainly_points",null);$("#poinBadge").textContent=(pts&&typeof pts.balance==="number"?pts.balance:0).toLocaleString("id-ID")+" poin";
 }
 function openCourse(id){
  var c=COURSES.filter(function(x){return x.id===id})[0],all=prog(),p=all[id]||{enrolled:false,done:[]};
@@ -102,11 +105,26 @@ function openCourse(id){
  var en=$("#enroll");
  if(en)en.onclick=function(){
   if(c.price>0){
-   var w=ls("chainly_wallet",{balance:250000});
-   if(w.balance<c.price){toast("Saldo Super App tidak cukup. Top up dulu.");return}
-   w.balance-=c.price;save("chainly_wallet",w);
-   var tx=ls("chainlysuperapp_tx_v1",[]);tx.unshift({id:"TX"+Date.now(),at:new Date().toISOString(),kind:"out",amount:c.price,title:"Kursus ChainlyEdu: "+c.t});save("chainlysuperapp_tx_v1",tx);
+   /* Bayar dari saldo ChainlyBank: satu mutasi yang sama di Bank & Super App */
+   var b=ls("chainlybank_state",null);
+   var bal=b&&b.account?b.account.balance:(ls("chainly_wallet",{balance:0}).balance||0);
+   if(bal<c.price){toast("Saldo ChainlyBank tidak cukup. Top up dulu.");return}
+   if(b&&b.account){
+    var ref="CB"+Date.now()+Math.floor(100+Math.random()*900);
+    b.account.balance-=c.price;b.txs=b.txs||[];
+    b.txs.unshift({id:ref,ref:ref,at:new Date().toISOString(),icon:"🎓",title:"Kursus ChainlyEdu: "+c.t,
+     type:"out",kind:"education",amount:-c.price,nominal:c.price,fee:0,balance:b.account.balance,status:"success",
+     senderName:b.account.holder,senderBank:"ChainlyBank",senderAcct:b.account.number,
+     recipientName:"ChainlyEdu",recipientBank:"ChainlyEdu",recipientAcct:"EDU-"+c.id.toUpperCase(),
+     channel:"ChainlyEdu",note:"Pembayaran kursus ChainlyEdu"});
+    save("chainlybank_state",b);
+    save("chainly_wallet",{balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",account:b.account.number||"",updatedAt:new Date().toISOString()});
+    var dir=ls("chainlybank_directory",{});if(dir[b.account.number]){dir[b.account.number].balance=b.account.balance;save("chainlybank_directory",dir)}
+   }else{
+    var w=ls("chainly_wallet",{balance:0});w.balance-=c.price;save("chainly_wallet",w);
+   }
   }
+  var act=ls("chainlyid_activity",[]);if(Array.isArray(act)){act.unshift({app:"ChainlyEdu",path:"/chainlyedu/",at:new Date().toISOString(),type:"enroll",title:"Daftar kursus "+c.t});save("chainlyid_activity",act.slice(0,100))}
   all[id]={enrolled:true,done:[]};save("chainlyedu_progress_v1",all);render();openCourse(id);toast("Terdaftar di "+c.t+".");
  };
  $$("#sheetBody [data-lesson]").forEach(function(b){b.onclick=function(){
@@ -114,8 +132,8 @@ function openCourse(id){
   var at=pp.done.indexOf(i);if(at>=0)pp.done.splice(at,1);else pp.done.push(i);
   if(pp.done.length===c.lessons.length&&!pp.rewarded){
    pp.rewarded=true;pp.cert=String(Date.now()).slice(-6);
-   var pts=ls("chainly_points",{balance:1250,ledger:[]});pts.balance+=500;pts.ledger=pts.ledger||[];
-   pts.ledger.unshift({title:"Kursus selesai: "+c.t,amount:500,at:new Date().toISOString()});save("chainly_points",pts);
+   var pts=ls("chainly_points",null);if(!pts||typeof pts.balance!=="number")pts={balance:0,ledger:[]};pts.balance+=500;pts.ledger=pts.ledger||[];
+   pts.ledger.unshift({title:"Kursus selesai: "+c.t,label:"Kursus selesai: "+c.t,amount:500,at:new Date().toISOString(),source:"ChainlyEdu"});save("chainly_points",pts);
    toast("Kursus selesai. Sertifikat terbit, +500 poin.");
   }
   all2[id]=pp;save("chainlyedu_progress_v1",all2);render();openCourse(id);
@@ -123,5 +141,9 @@ function openCourse(id){
 }
 $("#sheet").addEventListener("click",function(e){if(e.target.id==="sheet")$("#sheet").classList.remove("on")});
 $("#search").addEventListener("input",render);
+window.addEventListener("storage",function(e){
+ if(["chainlyid_session","chainlyid_profile","chainlyverify_status_v1","chainly_points","chainlybank_state","chainly_wallet"].indexOf(e.key)>=0)render();
+});
+(function(){var act=ls("chainlyid_activity",[]);if(Array.isArray(act)){act.unshift({app:"ChainlyEdu",path:"/chainlyedu/",at:new Date().toISOString(),type:"visit"});save("chainlyid_activity",act.slice(0,100))}})();
 render();
 </script></body></html>

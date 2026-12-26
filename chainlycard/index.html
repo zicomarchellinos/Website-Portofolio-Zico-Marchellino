@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ChainlyCard — Kartu Debit & Kredit Demo Ekosistem Chainly</title>
+<title>ChainlyCard — Kartu Debit & Kredit Demo Ekosistem Chainly</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💳</text></svg>">
 <meta name="description" content="ChainlyCard: kartu debit & kredit virtual + fisik demo, terhubung ChainlyBank, ChainlyFinance, dan ChainlyMarketplace. Semua fiktif, data hanya di browser ini.">
 <style>
 :root{--blue:#005BAC;--blue2:#0B2A52;--blue3:#1B8FE0;--sky:#EAF3FF;--bg:#EEF4FB;--card:#fff;--ink:#10233B;--muted:#5B718C;--line:#D9E6F3;--red:#B42318;--green:#12805C;--amber:#B54708;--radius:20px;--shadow:0 10px 30px rgba(11,42,82,.10)}
@@ -203,13 +203,24 @@ if(!S||!Array.isArray(S.cards)){S={lang:"id",cards:[],txs:[],notifications:[],se
 S.settings=S.settings||{tab:"home",dark:false,menuHidden:true};
 S.txs=S.txs||[];S.notifications=S.notifications||[];
 if(!S.security||typeof S.security!=="object")S.security={secureEnabled:true,totpSecret:"",totpActive:false,backupHashes:[],history:[],onlineFrozenUntil:0};
-const save=()=>writeJSON(KEY,S);
+function publishCardSummary(){try{const pts=readJSON("chainly_points",null);
+ writeJSON("chainlycard_summary_v1",{updatedAt:new Date().toISOString(),
+  points:pts&&typeof pts.balance==="number"?pts.balance:0,
+  cards:(S.cards||[]).map(c=>({id:c.id,kind:c.kind,form:c.form,tier:c.tier,
+   last4:String(c.number||"").slice(-4),status:c.status,frozen:c.status==="frozen",
+   limit:c.limit||0,used:c.used||0,available:Math.max(0,(c.limit||0)-(c.used||0)),
+   limits:c.limits||null,holder:c.holder||""})),
+  txs:(S.txs||[]).slice(0,20)})}catch(e){}}
+const save=()=>{writeJSON(KEY,S);publishCardSummary()};
 const L=(id,en)=>S.lang==="en"?en:id;
 const fmtDate=iso=>{try{return new Date(iso).toLocaleDateString(S.lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"long",year:"numeric"})}catch(e){return iso}};
 const fmtDT=iso=>{try{return new Date(iso).toLocaleString(S.lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return iso}};
 
 /* ---------- ekosistem ---------- */
-const ssoUser=()=>{const s=readJSON("chainlysso.session.v1",null)||readJSON("chainlyid_session",null);return s&&(s.name||s.email)?s:null};
+const ssoUser=()=>{const s=readJSON("chainlysso.session.v1",null)||readJSON("chainlyid_session",null);
+ if(!s||!(s.name||s.email))return null;
+ const p=readJSON("chainlyid_profile",null)||readJSON("chainlysso.profile.v1",null);
+ return Object.assign({},s,{name:(p&&p.name)||s.name})};
 const LOGIN_URL="/chainlyid/?authorize=chainlycard&redirect=%2Fchainlycard%2F&scope=openid%20profile%20email";
 const bankState=()=>readJSON("chainlybank_state",null);
 const bankAccount=()=>{const b=bankState();return b&&b.account&&b.account.number?b.account:null};
@@ -219,6 +230,7 @@ function creditLimit(){const f=finState();if(!finApproved()||!f)return 0;
   if(typeof f.paylaterLimit==="number"&&f.paylaterLimit>0)return f.paylaterLimit;
   return Math.round((f.limitTotal||0)/5)}
 function bankSync(acct,tx,title,body){
+  writeJSON("chainly_wallet",{balance:acct.balance,bankBalance:acct.balance,source:"chainlybank",account:acct.number||"",updatedAt:new Date().toISOString()});
   const dir=readJSON("chainlybank_directory",{});if(dir&&dir[acct.number]){dir[acct.number].balance=acct.balance;writeJSON("chainlybank_directory",dir)}
   const inbox=readJSON("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(tx);writeJSON("chainlybank_inbox",inbox);
   const notifs=readJSON("chainlybank_notifications",{});notifs[acct.number]=notifs[acct.number]||[];
@@ -1653,7 +1665,7 @@ function renderDrawer(){
 }
 function toggleMenu(force){const open=typeof force==="boolean"?force:!$("#drawerWrap").classList.contains("open");
   $("#drawerWrap").classList.toggle("open",open);S.settings.menuHidden=!open;save()}
-function toggleDark(){S.settings.dark=!S.settings.dark;save();applyTheme();render()}
+function toggleDark(){S.settings.dark=!S.settings.dark;try{localStorage.setItem("chainly_theme",S.settings.dark?"dark":"light")}catch(e){}save();applyTheme();render()}
 function applyTheme(){document.documentElement.dataset.theme=S.settings.dark?"dark":"light"}
 function setLang(l){S.lang=l;save();document.documentElement.lang=l;render()}
 function goTab(t){S.settings.tab=t;save();toggleMenu(false);window.scrollTo(0,0);render()}
@@ -1738,10 +1750,10 @@ $("#bellBtn").onclick=openNotifications;
 $("#langId").onclick=()=>setLang("id");
 $("#langEn").onclick=()=>setLang("en");
 window.addEventListener("storage",e=>{
-  if(["chainlybank_state","chainlyfinance_state_v1","chainlysso.session.v1","chainlyid_session","chainly_points","chainlypay_state_v1"].includes(e.key))render();
+  if(["chainlybank_state","chainlyfinance_state_v1","chainlysso.session.v1","chainlyid_session","chainlyid_profile","chainly_points","chainlypay_state_v1","chainlyverify_status_v1","chainly_wallet"].includes(e.key))render();
   if(e.key===KEY){const fresh=readJSON(KEY,null);if(fresh){S=fresh;render()}}
 });
-applyTheme();document.documentElement.lang=S.lang;
+publishCardSummary();try{var _th=localStorage.getItem("chainly_theme");if(_th==="dark"||_th==="light")S.settings.dark=_th==="dark"}catch(e){}applyTheme();document.documentElement.lang=S.lang;
 try{const q=new URLSearchParams(location.search);const qt=q.get("tab");
   const map={beranda:"home",home:"home",kartu:"cards",cards:"cards",transaksi:"txs",txs:"txs",poin:"points",points:"points",profil:"profile",profile:"profile"};
   if(map[qt]){S.settings.tab=map[qt];save()}}catch(e){}

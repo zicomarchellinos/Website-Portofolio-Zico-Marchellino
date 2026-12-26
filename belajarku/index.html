@@ -483,6 +483,7 @@ body.header-hidden #headerToggle{transform:rotate(-90deg)}
 }
 @media(max-width:480px){ #demoBadge{display:none} }
 
+@media(max-width:640px){#chainlysso-chip{min-width:0;overflow:hidden}#csso-chip{max-width:150px!important;overflow:hidden}#csso-chip [data-sso-name]{max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -962,6 +963,30 @@ if(S.points===undefined){ S.points=1500; S.awardedCourses={};
   S.security={pinHash:null,pinSalt:null,totpSecret:null,totpEnabled:false,pinAttempts:0,lockedUntil:0}; }
 if(S.chainly===undefined){ S.chainly=null; S.chainlyUsers={}; }
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+/* Poin BelajarKu = chainly_points ekosistem (satu saldo). Migrasi sekali dari
+   saldo lokal lama bila chainly_points belum ada; sesudah itu chainly_points
+   yang jadi sumber, S.points hanya cermin untuk UI lama. */
+function syncPointsFromChainly(){
+  try{
+    var p=JSON.parse(localStorage.getItem("chainly_points")||"null");
+    if(!p||typeof p.balance!=="number"){
+      p={balance:S.points||0,ledger:(S.pointsLedger||[]).map(function(l){return{title:l.label,label:l.label,amount:l.type==="redeem"?-l.amount:l.amount,at:l.time,source:"BelajarKu"}})};
+      localStorage.setItem("chainly_points",JSON.stringify(p));
+    }
+    S.points=p.balance;
+  }catch(e){}
+}
+function pushChainlyPoints(delta,label){
+  try{
+    var p=JSON.parse(localStorage.getItem("chainly_points")||"null");
+    if(!p||typeof p.balance!=="number")p={balance:S.points||0,ledger:[]};
+    p.balance=Math.max(0,(p.balance||0)+delta);p.ledger=p.ledger||[];
+    p.ledger.unshift({title:label,label:label,amount:delta,at:new Date().toISOString(),source:"BelajarKu"});
+    localStorage.setItem("chainly_points",JSON.stringify(p));
+    S.points=p.balance;
+  }catch(e){}
+}
+syncPointsFromChainly();
 function t(k){ return (I18N[S.lang] && I18N[S.lang][k]) || I18N.id[k] || k; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 /* Identitas aktif: ChainlySSO SSO bila sesi ada, selain itu akun demo. */
@@ -1016,7 +1041,8 @@ function maybeIssueCert(id){
     var avg=scores.length?Math.round(scores.reduce(function(a,b){return a+b;},0)/scores.length):100;
     e.cert={code:certCode(),date:new Date().toISOString().slice(0,10),name:identity().name,score:avg};
     S.xp+=300;
-    if(!S.awardedCourses[id]){ S.awardedCourses[id]=true; S.points+=500;
+    if(!S.awardedCourses[id]){ S.awardedCourses[id]=true;
+      pushChainlyPoints(500,"500 poin dari menyelesaikan kursus "+courseById(id).title);
       S.pointsLedger.unshift({type:"earn",amount:500,
         label:(S.lang==="id"?"500 poin dari menyelesaikan kursus ":"500 points for completing ")+courseById(id).title,
         time:new Date().toISOString().slice(0,10)});
@@ -2032,7 +2058,7 @@ function bindPoints(app){
       logActivity("🔐",t("pinSet"));
     }
     if(!sec.totpEnabled){ sec.totpEnabled=true; logActivity("🛡️",t("totpEnabled")); }
-    S.points-=voucher.cost;
+    pushChainlyPoints(-voucher.cost,"Voucher "+redeemState.wallet+" Rp"+voucher.amount.toLocaleString("id-ID"));
     var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", part=function(){
       var x=""; for(var i=0;i<4;i++) x+=chars[Math.floor(Math.random()*chars.length)]; return x; };
     var code="BK-"+redeemState.wallet.toUpperCase()+"-"+part()+"-"+part();
@@ -2062,7 +2088,8 @@ function chainlyAvatarHtml(){
     :'<span class="cid-ava-initial" style="display:inline-flex;width:34px;height:34px;border-radius:50%;background:#C9A227;color:#0B1F4A;align-items:center;justify-content:center;font-weight:800;vertical-align:middle">'+esc(initial)+'</span>';
 }
 window.addEventListener("storage",function(e){
-  if(["chainlyid_profile","chainlyid_session","chainlyid_account","chainlyid_revoked"].indexOf(e.key)>=0)render(true);
+  if(e.key==="chainly_points")syncPointsFromChainly();
+  if(["chainlyid_profile","chainlyid_session","chainlyid_account","chainlyid_revoked","chainly_points","chainlyverify_status_v1"].indexOf(e.key)>=0)render(true);
 });
 /* ===== SSO ChainlySSO (simulasi OAuth2/OIDC + PKCE) ===== */
 var ssoState={mode:"login",email:"",name:"",error:"",loginMsg:"",

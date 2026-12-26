@@ -78,7 +78,7 @@ function seedCampaigns(){var now=Date.now();return[
 var S=lsGet("chainlydonasi_state_v1",null)||{lang:"id",view:"home",cat:"Semua",q:"",sort:"urgent",campaigns:seedCampaigns(),my:[],donorFeed:{}};
 function save(){lsSet("chainlydonasi_state_v1",S)}
 function L(id,en){return S.lang==="en"?en:id}
-function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);return s&&(s.name||s.email)?s:null}
+function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);var rev=lsGet("chainlyid_revoked",[]);if(Array.isArray(rev)&&(rev.indexOf("chainlydonasi")>=0||rev.indexOf("/chainlydonasi/")>=0))return null;if(s&&s.expiresAt&&Date.now()>s.expiresAt)return null;var p=lsGet("chainlysso.profile.v1",null)||lsGet("chainlyid_profile",null)||{};return s&&(s.name||s.email)?{name:p.name||s.name,email:s.email}:null}
 function myName(){var i=identity();return (i&&(i.name||i.email))||L("Tamu","Guest")}
 function verifyLevel(){var v=lsGet("chainlyverify_status_v1",null);return v&&v.level?v.level:"none"}
 function progress(c){return c.target>0?Math.min(100,c.collected/c.target*100):0}
@@ -88,23 +88,50 @@ function camp(id){return S.campaigns.find(function(c){return c.id===id})}
 function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3400)}
 function setLang(l){S.lang=l;save();render()}
 function go(v){S.view=v;save();render();window.scrollTo(0,0)}
-function demoLogin(){lsSet("chainlysso.session.v1",{name:"Chainly Demo",email:"chainly@chainly.id",at:new Date().toISOString()});toast(L("Masuk sebagai akun demo ChainlySSO","Signed in as ChainlySSO demo"));render()}
+function demoLogin(){var now=new Date().toISOString(),exp=Date.now()+7*864e5;lsSet("chainlysso.session.v1",{id:"chainly@chainly.id",email:"chainly@chainly.id",name:"Chainly Demo",provider:"ChainlySSO",issuedAt:now,loginAt:now,expiresAt:exp,lastActivity:Date.now()});lsSet("chainlyid_session",{email:"chainly@chainly.id",name:"Chainly Demo",loginAt:now,via:"ChainlySSO",expiresAt:exp});toast(L("Masuk sebagai akun demo ChainlySSO","Signed in as ChainlySSO demo"));render()}
 /* ---- ChainlyBank debit: pola sama dgn ChainlyFinance/Card (idempotent ref, PIN hash, mutasi+inbox+notif) ---- */
+
+/* ---- Sinkron ekosistem: mirror wallet delta, poin, settlement QRIS ---- */
+function reconcileMirror(b){if(!b||!b.account)return b;var m=lsGet("chainly_wallet",null);
+ if(m&&typeof m.balance==="number"&&typeof m.bankBalance==="number"&&m.balance!==m.bankBalance){
+  var delta=m.balance-m.bankBalance;b.account.balance+=delta;b.txs=b.txs||[];
+  var ref="SA"+Date.now();
+  b.txs.unshift({id:ref,ref:ref,at:new Date().toISOString(),icon:delta>=0?"📥":"📤",
+   title:"Saldo Chainly (aplikasi lain)",type:delta>=0?"in":"out",kind:"wallet_mirror",amount:delta,
+   nominal:Math.abs(delta),fee:0,balance:b.account.balance,status:"success",
+   senderName:"Chainly",senderBank:"ChainlyBank",senderAcct:b.account.number||"-",
+   recipientName:b.account.holder||"ChainlyBank",recipientBank:"ChainlyBank",recipientAcct:b.account.number||"-",
+   channel:"Chainly Wallet Mirror",note:"Delta mirror chainly_wallet diterapkan ke ChainlyBank"});
+  lsSet("chainlybank_state",b)}return b}
+function syncWalletMirror(b){if(b&&b.account&&typeof b.account.balance==="number")
+ lsSet("chainly_wallet",{balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",
+  account:b.account.number||"",updatedAt:new Date().toISOString()})}
+function earnPoints(amount,label,ref){var p=lsGet("chainly_points",null);
+ if(!p||typeof p.balance!=="number")p={balance:1250,ledger:[]};p.ledger=p.ledger||[];
+ if(p.ledger.some(function(x){return x.ref===ref}))return 0;
+ var earn=Math.max(1,Math.floor(amount/10000));p.balance+=earn;
+ p.ledger.unshift({title:label,amount:earn,at:new Date().toISOString(),ref:ref});
+ lsSet("chainly_points",p);return earn}
+function recordSettlement(amount,ref,merchant,payerName,payerAcct){var all=lsGet("chainlybank_qris_settlements",[]);
+ if(!Array.isArray(all))all=[];if(all.some(function(x){return x.ref===ref}))return;
+ all.unshift({ref:ref,at:new Date().toISOString(),merchant:merchant,city:"",destinationAccount:null,
+  amount:amount,fee:0,status:"settled_external",payerName:payerName,payerAcct:payerAcct});
+ lsSet("chainlybank_qris_settlements",all.slice(0,200))}
 function bankSync(acct,tx,title,body){var dir=lsGet("chainlybank_directory",{});if(dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet("chainlybank_directory",dir)}
  var inbox=lsGet("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(tx);lsSet("chainlybank_inbox",inbox);
  var n=lsGet("chainlybank_notifications",{});n[acct.number]=n[acct.number]||[];n[acct.number].unshift({id:tx.ref+"-N",at:tx.at,read:false,icon:tx.icon,title:title,body:body,txId:tx.id});lsSet("chainlybank_notifications",n)}
-function debitBank(amount,ref,title,pin){var b=lsGet("chainlybank_state",null);if(!b||!b.account)return{ok:false,error:"no-account"};
+function debitBank(amount,ref,title,pin){var b=reconcileMirror(lsGet("chainlybank_state",null));if(!b||!b.account)return{ok:false,error:"no-account"};
  if((b.txs||[]).some(function(t){return t.ref===ref}))return{ok:true,duplicate:true,balance:b.account.balance};
  if(b.account.pinHash&&b.account.pinHash!==djb2("pin:"+pin))return{ok:false,error:"pin"};
  if((b.account.balance||0)<amount)return{ok:false,error:"balance",balance:b.account.balance||0};
  b.account.balance-=amount;b.txs=b.txs||[];var acct=b.account,at=new Date().toISOString();
  var tx={id:ref+"-OUT",ref:ref,at:at,icon:"💚",title:title,type:"out",kind:"donasi_qris",amount:-amount,nominal:amount,fee:0,balance:acct.balance,status:"success",senderName:acct.holder,senderBank:"ChainlyBank",senderAcct:acct.number,recipientName:"ChainlyDonasi (demo)",recipientBank:"ChainlyDonasi",recipientAcct:"DONASI",channel:"QRIS ChainlyDonasi",branch:"ChainlyBank ("+(acct.branchCode||"-")+")",note:title,fx:null};
- b.txs.unshift(tx);lsSet("chainlybank_state",b);bankSync(acct,tx,title,rp(amount)+" "+L("terdonasi via QRIS (demo).","donated via QRIS (demo)."));
+ b.txs.unshift(tx);lsSet("chainlybank_state",b);syncWalletMirror(b);recordSettlement(amount,ref,"CHAINLYDONASI",acct.holder,acct.number);earnPoints(amount,title,ref);bankSync(acct,tx,title,rp(amount)+" "+L("terdonasi via QRIS (demo).","donated via QRIS (demo)."));
  return{ok:true,tx:tx,balance:acct.balance}}
 function payState(){var p=lsGet("chainlypay_state_v1",null);if(!p){p={lang:"id",view:"home",balance:250000,txs:[{id:"CPseed1",at:new Date(Date.now()-2*DAY).toISOString(),icon:"🏦",title:"Isi saldo dari ChainlyBank",amount:300000,balance:300000,kind:"topup"},{id:"CPseed2",at:new Date(Date.now()-DAY).toISOString(),icon:"📱",title:"Pulsa 0812••••7890",amount:-50000,balance:250000,kind:"pulsa"}],accountId:"081234567890",showBal:true};lsSet("chainlypay_state_v1",p)}return p}
 function debitPay(amount,ref,title,pin){var p=payState();if((p.txs||[]).some(function(t){return t.id===ref}))return{ok:true,duplicate:true,balance:p.balance};
  if(pin!=="123456")return{ok:false,error:"pin"};if((p.balance||0)<amount)return{ok:false,error:"balance",balance:p.balance||0};
- p.balance-=amount;p.txs=p.txs||[];p.txs.unshift({id:ref,at:new Date().toISOString(),icon:"💚",title:title,amount:-amount,balance:p.balance,kind:"donasi_qris"});lsSet("chainlypay_state_v1",p);
+ p.balance-=amount;p.txs=p.txs||[];p.txs.unshift({id:ref,at:new Date().toISOString(),icon:"💚",title:title,amount:-amount,balance:p.balance,kind:"donasi_qris"});lsSet("chainlypay_state_v1",p);recordSettlement(amount,ref,"CHAINLYDONASI",myName(),p.accountId||"-");earnPoints(amount,title,ref);
  return{ok:true,balance:p.balance}}
 function bankBalance(){var b=lsGet("chainlybank_state",null);return b&&b.account?b.account.balance:null}
 /* ---- QR demo deterministik (bukan QRIS asli) ---- */
@@ -164,7 +191,7 @@ function renderListOnly(){var g=document.getElementById("campGrid");if(g)g.inner
 function createCampaign(){if(!identity()){toast(L("Masuk ChainlySSO dulu (tombol Akun)","Sign in with ChainlySSO first (Account tab)"));go("akun");return}
  var t=document.getElementById("ncTitle").value.trim(),target=+document.getElementById("ncTarget").value||0,days=+document.getElementById("ncDays").value||30;
  if(!t||target<100000){toast(L("Judul wajib & target minimal Rp100.000","Title required & target at least Rp100,000"));return}
- var c={id:"CDN-"+Date.now().toString(36).toUpperCase(),cat:document.getElementById("ncCat").value,title:t,org:myName(),verified:verifyLevel()!=="none",target:target,collected:0,donors:0,endsAt:Date.now()+days*DAY,story:document.getElementById("ncStory").value.trim()||L("Kampanye galang dana demo.","Demo fundraising campaign."),updates:[],mine:true};
+ var c={id:"CDN-"+Date.now().toString(36).toUpperCase(),cat:document.getElementById("ncCat").value,title:t,org:myName(),verified:verifyLevel()!=="none",target:target,collected:0,donors:0,endsAt:Date.now()+Math.min(365,Math.max(1,days))*DAY,story:document.getElementById("ncStory").value.trim()||L("Kampanye galang dana demo.","Demo fundraising campaign."),updates:[],mine:true};
  S.campaigns.unshift(c);save();toast(L("Kampanye terbit: ","Campaign published: ")+c.id);go("home")}
 function openDetail(id){var c=camp(id);if(!c)return;var feed=(S.donorFeed[id]||[]).concat(SEED_DONORS.map(function(d){return{name:d[0],amount:d[1]}}));
  document.getElementById("overlay").innerHTML='<div class="sheet-bg"><div class="sheet"><div class="grab"></div><span class="cat" style="font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#B7791F">'+esc(c.cat)+' · '+c.id+'</span><h2>'+esc(c.title)+'</h2>'+
@@ -240,8 +267,8 @@ function render(){document.getElementById("langId").className="pill"+(S.lang==="
  var id=identity();document.getElementById("ssoSlot").innerHTML=id?'<span class="badge">✓ '+esc(myName())+'</span>':'<button class="pill" onclick="go(\'akun\')">'+L("Masuk","Sign in")+'</button>';
  document.getElementById("app").innerHTML=S.view==="explore"?viewExplore():S.view==="mine"?viewMine():S.view==="akun"?viewAkun():viewHome();
  document.getElementById("bnav").innerHTML=navItems().map(function(n){return '<button class="'+(S.view===n[0]?" on":"")+'" onclick="go(\''+n[0]+'\')"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="'+n[2]+'"/></svg>'+n[1]+'</button>'}).join("")}
-window.addEventListener("storage",function(e){if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyverify_status_v1"].includes(e.key))render()});
+window.addEventListener("storage",function(e){if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlyid_profile","chainlysso.profile.v1","chainlyverify_status_v1","chainly_wallet","chainly_points","chainlybank_qris_settlements","chainlyid_revoked"].includes(e.key))render()});
 render();
 var deep=new URLSearchParams(location.search).get("c");if(deep&&camp(deep))openDetail(deep);
 window.__CD={progress:progress,pctText:pctText,debitBank:debitBank,debitPay:debitPay,state:function(){return S},camp:camp};
-</script></body></html>
+</script><script src="/chainlyid/chainlysso.js" data-app="chainlydonasi" data-app-name="ChainlyDonasi" data-chip="off" defer></script></body></html>
