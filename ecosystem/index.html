@@ -391,16 +391,15 @@ document.getElementById("authForm").addEventListener("submit",function(e){
 });
 /* ---- wallet & points (seed demo if absent) ---- */
 function seedWalletPoints(){
-  if(!parse("chainly_wallet"))localStorage.setItem("chainly_wallet",JSON.stringify({balance:500000,currency:"IDR",demo:true,updatedAt:new Date().toISOString()}));
-  if(!parse("chainly_points")){
-    var now=new Date(),d1=new Date(now-864e5*6),d2=new Date(now-864e5*2);
-    localStorage.setItem("chainly_points",JSON.stringify({balance:1500,demo:true,ledger:[
-      {label:I18N.id.welcome_points,labelEn:I18N.en.welcome_points,amount:1000,at:d1.toISOString(),source:"ChainlySSO"},
-      {label:I18N.id.course_points,labelEn:I18N.en.course_points,amount:500,at:d2.toISOString(),source:"BelajarKu"}]}));
+  /* Tanpa seed palsu: saldo = ChainlyBank (chainlybank_state), chainly_wallet
+     hanya mirror; poin = chainly_points apa adanya (0 bila belum ada). */
+  var b=parse("chainlybank_state");
+  if(b&&b.account&&typeof b.account.balance==="number"){
+    localStorage.setItem("chainly_wallet",JSON.stringify({balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",account:b.account.number||"",updatedAt:new Date().toISOString()}));
   }
 }
 function renderWallet(){
-  var w=parse("chainly_wallet")||{balance:0},p=parse("chainly_points")||{balance:0,ledger:[]};
+  seedWalletPoints();var w=parse("chainly_wallet")||{balance:0},p=parse("chainly_points")||{balance:0,ledger:[]};
   document.getElementById("walletBal").textContent=rp(w.balance);
   document.getElementById("pointsBal").textContent=Number(p.balance||0).toLocaleString(lang==="en"?"en-US":"id-ID");
   var ledger=Array.isArray(p.ledger)?p.ledger.slice().reverse():[];
@@ -469,7 +468,7 @@ seedWalletPoints();
 seedAccount().then(function(){logVisit();renderAll()});
 renderAll();
 window.addEventListener("storage",function(e){
-  if(["chainlyid_session","chainlyid_profile","chainly_wallet","chainly_points","chainlyid_activity"].indexOf(e.key)>=0)renderAll();
+  if(["chainlyid_session","chainlyid_profile","chainly_wallet","chainly_points","chainlyid_activity","chainlybank_state","chainlyverify_status_v1","chainlycard_state_v1"].indexOf(e.key)>=0)renderAll();
 });
 </script>
 

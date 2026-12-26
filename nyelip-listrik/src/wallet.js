@@ -56,7 +56,10 @@
     var p = lsGet(POINTS_KEY, { balance: 0, demo: true, ledger: [] }) || { balance: 0, demo: true, ledger: [] };
     var delta = Math.round(n) - Math.round(Number(p.balance) || 0);
     p.balance = Math.round(n); p.demo = true;
-    p.ledger = (p.ledger || []).concat([{ label: label || 'Chainly Games', amount: delta, at: new Date().toISOString() }]).slice(-30);
+    p.ledger = p.ledger || [];
+    p.ledger.unshift({ title: label || 'Chainly Games', label: label || 'Chainly Games', amount: delta, at: new Date().toISOString(), source: 'Chainly Games' });
+    p.ledger = p.ledger.slice(0, 100);
+    if (delta > 0) { p.lots = p.lots || []; p.lots.push({ id: 'LOT' + Date.now().toString(36), amount: delta, remaining: delta, at: new Date().toISOString(), expiresAt: new Date(Date.now() + 365 * 86400000).toISOString(), source: 'games' }); }
     lsSet(POINTS_KEY, p); return p.balance;
   }
   function ledger() { var l = lsGet(LEDGER_KEY, []); return Array.isArray(l) ? l : []; }
@@ -183,6 +186,7 @@
       fx: null };
   }
   function syncBankSide(acct, tx, notifTitle, notifBody) {
+    lsSet('chainly_wallet', { balance: acct.balance, bankBalance: acct.balance, source: 'chainlybank', account: acct.number || '', updatedAt: new Date().toISOString() });
     var dir = lsGet(BANK_DIR_KEY, {}) || {};
     if (dir[acct.number]) { dir[acct.number].balance = acct.balance; lsSet(BANK_DIR_KEY, dir); }
     var inbox = lsGet(BANK_INBOX_KEY, {}) || {};

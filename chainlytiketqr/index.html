@@ -10138,7 +10138,7 @@ input:focus,select:focus{outline:2px solid #38E1C6;border-color:#38E1C6}
 .verdict .ic{font-size:2.6rem;line-height:1}.verdict p{margin:6px 0;color:inherit;opacity:.92}
 .demo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
 .demo button{border-radius:14px;padding:12px 6px;font-weight:900;border:1.5px solid #23517F;background:#07182E;color:#fff;font-size:.82rem}
-.ticket{background:#fff;color:#0B1F4A;border-radius:20px;padding:16px;margin:12px 0;display:flex;gap:14px;align-items:center}
+.ticket{background:#fff;color:#0B1F4A;border-radius:20px;padding:16px;margin:12px 0;display:flex;gap:14px;align-items:center}.ticket>div{min-width:0;overflow-wrap:anywhere}.pill{max-width:42vw;overflow:hidden;text-overflow:ellipsis}.top>div{min-width:0}
 .ticket .qr{background:#fff;padding:6px;border:1px solid #E2EAF5;border-radius:12px;flex:none}
 .ticket h3{margin:0 0 3px;font-size:1rem}.ticket p{margin:2px 0;color:#5B6B8C;font-size:.84rem}.code{font-family:ui-monospace,Menlo,monospace;font-weight:900;letter-spacing:.06em}
 .badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:900}
@@ -10224,7 +10224,9 @@ function seed(){return{tickets:[
  {code:"CTQ-9XZ41K",holder:"Bima (demo)",event:"Festival Kuliner Nusantara",detail:"Reguler · 2 orang",gate:"Gate B — Timur",status:"valid",validUntil:todayAt(22),source:"demo"}
 ],log:[]}}
 var S=ls(KEY,null)||seed();S.tickets=S.tickets||[];S.log=S.log||[];
-function identity(){var p=ls("chainlyid_profile",{})||{},s=ls("chainlyid_session",{})||{};return{name:p.name||s.name||"",email:p.email||s.email||""}}
+function identity(){var p=ls("chainlysso.profile.v1",null)||ls("chainlyid_profile",{})||{},s=ls("chainlysso.session.v1",null)||ls("chainlyid_session",{})||{};var rev=ls("chainlyid_revoked",[]);if(Array.isArray(rev)&&(rev.indexOf("chainlytiketqr")>=0||rev.indexOf("/chainlytiketqr/")>=0))return{name:"",email:""};if(s.expiresAt&&Date.now()>s.expiresAt)return{name:"",email:""};return{name:p.name||s.name||"",email:p.email||s.email||""}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function gateSync(t,gate){var id=identity();if(id.email){var log=ls("chainlyid_activity",[]);if(!Array.isArray(log))log=[];log.push({app:"ChainlyTiket QR",path:"/chainlytiketqr/",at:new Date().toISOString(),email:id.email,type:"visit"});lsSet("chainlyid_activity",log.slice(-100))}var b=ls("chainlybank_state",null);if(b&&b.account&&b.account.number){var n=ls("chainlybank_notifications",{});n[b.account.number]=n[b.account.number]||[];n[b.account.number].unshift({id:"CTQ-"+t.code+"-"+Date.now(),at:new Date().toISOString(),read:false,icon:"🎟",title:"E-tiket dipakai di gate",body:t.event+" · "+t.code+" · "+gate});lsSet("chainlybank_notifications",n)}}
 function verifyLevel(){var v=ls("chainlyverify_status_v1",null);return v&&v.level?v.level:""}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(function(){t.style.display="none"},2800)}
 function fmtTime(iso){try{return new Date(iso).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}catch(e){return iso||"-"}}
@@ -10232,8 +10234,13 @@ function importGo(){
   var go=ls("chainlytiket_v1",null),added=0;
   if(go&&Array.isArray(go.bookings))go.bookings.forEach(function(b){
     var code=String(b.code||b.bookingCode||b.id||"").toUpperCase();if(!code)return;
-    if(!S.tickets.some(function(t){return t.code===code})){
-      S.tickets.unshift({code:code,holder:identity().name||"Pengguna Chainly",event:b.title||b.name||"Booking ChainlyGo",detail:(b.detail||b.category||"E-tiket")+"",gate:"Gate A — Pintu Utama",status:"valid",validUntil:new Date(Date.now()+7*864e5).toISOString(),source:"chainlygo"});added++}
+    var st=String(b.status||"").toLowerCase(),dead=["cancelled","canceled","refunded","expired","void"].indexOf(st)>=0;
+    var ex=S.tickets.filter(function(t){return t.code===code})[0];
+    if(ex){if(dead&&ex.status!=="used"){ex.status="cancelled";added++}return}
+    S.tickets.unshift({code:code,holder:b.holder||b.name2||identity().name||"Pengguna Chainly",
+     event:b.title||b.event||b.name||"Booking ChainlyGo",detail:(b.detail||b.category||"E-tiket")+"",
+     gate:b.gate||"Gate A — Pintu Utama",status:dead?"cancelled":(st==="used"?"used":"valid"),
+     validUntil:b.validUntil||b.date||new Date(Date.now()+7*864e5).toISOString(),source:"chainlygo"});added++;
   });
   if(added)save();return added;
 }
@@ -10245,7 +10252,7 @@ function renderStats(){
 }
 function renderTickets(){
   $("ticketList").innerHTML=S.tickets.map(function(t,i){
-    var badge=t.status==="used"?'<span class="badge b-used">SUDAH DIPAKAI</span>':'<span class="badge b-valid">VALID</span>';
+    var badge=t.status==="used"?'<span class="badge b-used">SUDAH DIPAKAI</span>':t.status==="cancelled"?'<span class="badge b-invalid">DIBATALKAN</span>':'<span class="badge b-valid">VALID</span>';
     return '<div class="ticket"><div class="qr" id="qr'+i+'"></div><div><h3>'+esc(t.event)+'</h3><p>'+esc(t.holder)+' · '+esc(t.detail)+'</p><p class="code">'+esc(t.code)+'</p><p>'+esc(t.gate)+' · s.d. '+fmtTime(t.validUntil)+'</p>'+badge+
     ' <button class="btn small ghost" style="color:#0B6BFF;border-color:#C7DBFF" onclick="testScan(\''+esc(t.code)+'\')">Uji di Gate →</button></div></div>';
   }).join("")||'<p class="muted">Belum ada e-tiket.</p>';
@@ -10276,11 +10283,13 @@ function check(raw){
   var t=S.tickets.filter(function(x){return x.code.toUpperCase()===code})[0];
   var kind,label;
   if(!t){kind="invalid";label="TIDAK VALID";showVerdict(kind,label,["Kode <b class='code'>"+esc(code)+"</b> tidak dikenal di sistem gate.","Jangan izinkan masuk. Minta penonton membuka e-tiket dari ChainlyGo."])}
+  else if(t.status==="cancelled"){kind="invalid";label="DIBATALKAN";showVerdict(kind,label,["Tiket <b class='code'>"+esc(code)+"</b> sudah dibatalkan/refund di ChainlyGo. Jangan izinkan masuk."])}
+  else if($("eventSel").value!=="Semua acara"&&t.event!==$("eventSel").value){kind="invalid";label="SALAH ACARA";showVerdict(kind,label,["Tiket ini untuk <b>"+esc(t.event)+"</b>, gate ini untuk <b>"+esc($("eventSel").value)+"</b>."])}
   else if(signature&&signature!==sig(t.code)){kind="invalid";label="TIDAK VALID";showVerdict(kind,label,["Tanda tangan QR tidak cocok untuk <b class='code'>"+esc(code)+"</b> — QR diduga hasil editan/screenshot palsu."])}
   else if(new Date(t.validUntil)<new Date()&&t.status!=="used"){kind="invalid";label="KEDALUWARSA";showVerdict("invalid",label,["<b>"+esc(t.event)+"</b> · "+esc(t.holder),"Berlaku sampai "+fmtTime(t.validUntil)+"."])}
   else if(t.status==="used"){kind="used";label="SUDAH DIPAKAI";showVerdict(kind,label,["<b>"+esc(t.event)+"</b> · "+esc(t.holder)+" · "+esc(t.detail),"Pertama masuk "+fmtTime(t.usedAt)+" di "+esc(t.usedGate||"-")+". QR yang sama tidak bisa masuk dua kali."])}
   else{kind="valid";label="VALID — SILAKAN MASUK";t.status="used";t.usedAt=new Date().toISOString();t.usedGate=gate;
-    showVerdict(kind,label,["<b>"+esc(t.event)+"</b> · "+esc(t.holder)," "+esc(t.detail)+" · "+esc(gate),"Tiket ditandai terpakai "+fmtTime(t.usedAt)+". Selamat menikmati acara!"])}
+    gateSync(t,gate);showVerdict(kind,label,["<b>"+esc(t.event)+"</b> · "+esc(t.holder)," "+esc(t.detail)+" · "+esc(gate),"Tiket ditandai terpakai "+fmtTime(t.usedAt)+". Selamat menikmati acara!"])}
   S.log.unshift({at:new Date().toISOString(),code:code,verdict:kind,label:label,gate:gate,operator:operator});
   save();renderAll();beep(kind==="valid");
 }
@@ -10295,10 +10304,11 @@ $("checkBtn").onclick=function(){check($("manual").value)};
 $("manual").addEventListener("keydown",function(e){if(e.key==="Enter")check($("manual").value)});
 $("demoValid").onclick=function(){var t=S.tickets.filter(function(x){return x.status==="valid"})[0];
   if(!t){t=issue();} $("manual").value=payload(t);check($("manual").value)};
-$("demoUsed").onclick=function(){var t=S.tickets.filter(function(x){return x.status==="used"})[0];if(t){$("manual").value=payload(t);check($("manual").value)}};
+$("demoUsed").onclick=function(){var t=S.tickets.filter(function(x){return x.status==="used"})[0];if(t){$("manual").value=payload(t);check($("manual").value)}else toast("Belum ada tiket terpakai — scan tiket valid dulu")};
 $("demoBad").onclick=function(){$("manual").value="CTQ-PALSU1";check($("manual").value)};
 function issue(){
-  var t={code:rndCode(),holder:identity().name||"Pengguna Chainly",event:$("eventSel").value==="Semua acara"?"Konser Senja Jakarta":$("eventSel").value,detail:"Festival · 1 orang",gate:$("gateSel").value,status:"valid",validUntil:todayAt(23),source:"demo"};
+  var code=rndCode();while(S.tickets.some(function(x){return x.code===code}))code=rndCode();
+  var t={code:code,holder:identity().name||"Pengguna Chainly",event:$("eventSel").value==="Semua acara"?"Konser Senja Jakarta":$("eventSel").value,detail:"Festival · 1 orang",gate:$("gateSel").value,status:"valid",validUntil:todayAt(23),source:"demo"};
   S.tickets.unshift(t);save();renderAll();return t;
 }
 $("issueBtn").onclick=function(){var t=issue();toast("Tiket demo terbit: "+t.code)};
@@ -10323,5 +10333,6 @@ $("camBtn").onclick=function(){
 function stopCam(){if(raf)cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;
   $("cam").style.display="none";$("camBtn").textContent="📷 Nyalakan kamera scan";$("scanMsg").textContent="Arahkan QR e-tiket ke dalam bingkai"}
 importGo();save();renderAll();
+window.addEventListener("storage",function(e){if(["chainlytiket_v1","chainlyid_session","chainlysso.session.v1","chainlyid_profile","chainlyverify_status_v1"].indexOf(e.key)>=0){importGo();renderAll()}});
 var q=new URLSearchParams(location.search);if(q.get("code")){$("manual").value=q.get("code");check(q.get("code"))}
-</script></body></html>
+</script><script src="/chainlyid/chainlysso.js" data-app="chainlytiketqr" data-app-name="ChainlyTiket QR" data-chip="off" defer></script></body></html>

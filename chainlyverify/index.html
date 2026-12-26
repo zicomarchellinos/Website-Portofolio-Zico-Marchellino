@@ -310,14 +310,20 @@ var RANK={none:0,basic:1,verified:2,pro:3};
 var LABEL={none:"Belum terverifikasi",basic:"Basic",verified:"Verified",pro:"Pro"};
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY))||null;if(!s||typeof s!=="object")return null;
+ /* Normalisasi: app lain boleh menulis {level} saja; jangan crash / reset level. */
+ s.checks=s.checks&&typeof s.checks==="object"?s.checks:{};
+ s.consents=s.consents&&typeof s.consents==="object"?s.consents:{};
+ s.history=Array.isArray(s.history)?s.history:[];
+ if(!RANK.hasOwnProperty(s.level))s.level="none";
+ return s}catch(e){return null}}
 function blank(){return{checks:{},consents:{},history:[],level:"none"}}
-function save(s){s.level=levelOf(s);try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s}
+function save(s){var computed=levelOf(s);if(RANK[computed]>RANK[s.level||"none"])s.level=computed;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s}
 function levelOf(s){var c=s.checks||{};
  if(c.nik&&c.idcard&&c.proof&&c.face&&c.biometric)return"pro";
  if(c.nik&&c.idcard&&c.face)return"verified";
  if(c.nik)return"basic";return"none"}
-function log(s,what){s.history.unshift({what:what,at:new Date().toISOString()});s.history=s.history.slice(0,30)}
+function log(s,what){s.history=Array.isArray(s.history)?s.history:[];s.history.unshift({what:what,at:new Date().toISOString()});s.history=s.history.slice(0,30)}
 function hash(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return"h"+h.toString(16)}
 function nikValid(nik){if(!/^\d{16}$/.test(nik))return"NIK harus 16 digit angka";
  var d=+nik.slice(6,8),m=+nik.slice(8,10);if(d>40)d-=40;
@@ -329,7 +335,7 @@ function account(){try{var s=JSON.parse(localStorage.getItem("chainlyid_session"
  return{name:(p&&p.name)||(s&&s.name)||"Pengguna Chainly",email:(s&&s.email)||"chainly@chainly.id"}}catch(e){return{name:"Pengguna Chainly",email:"chainly@chainly.id"}}}
 function msg(id,text,ok){var e=$(id);if(e){e.textContent=text;e.className="msg "+(ok?"ok":"err")}}
 function finishCheck(kind,detail){
- var s=load()||blank();s.checks[kind]=Object.assign({at:new Date().toISOString()},detail||{});
+ var s=load()||blank();s.checks=s.checks||{};s.consents=s.consents||{};s.checks[kind]=Object.assign({at:new Date().toISOString()},detail||{});
  var app=params().get("app");if(app)s.consents[app]=true;
  s.verifiedAt=new Date().toISOString();
  s.expiresAt=new Date(Date.now()+365*864e5).toISOString();

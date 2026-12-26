@@ -123,17 +123,18 @@ function tlv(id,val){val=String(val);return id+('0'+val.length).slice(-2)+val}
 function buildQris(o){
  var name=String(o.name||'BENDAHARA').toUpperCase().replace(/[^A-Z0-9 .,&'-]/g,'').slice(0,25)||'BENDAHARA';
  var mai=tlv('00','ID.CO.QRIS.WWW')+tlv('01','9360091530123456789')+tlv('02','CHAINLYSPLIT')+tlv('03','UMI');
- var p=tlv('00','01')+tlv('01',o.amount?'12':'11')+tlv('26',mai)+tlv('52','5411')+tlv('53','360')
-  +(o.amount?tlv('54',String(Math.round(o.amount))):'')+tlv('55','01')+tlv('58','ID')+tlv('59',name)+tlv('60','JAKARTA')
-  +tlv('61','10110')+tlv('62',tlv('01',String(o.ref||'SPLIT').slice(0,25)));
+ var amt=Math.max(0,Math.round(+o.amount||0));
+ var p=tlv('00','01')+tlv('01',amt?'12':'11')+tlv('26',mai)+tlv('52','5411')+tlv('53','360')
+  +(amt?tlv('54',String(amt)):'')+tlv('55','01')+tlv('58','ID')+tlv('59',name)+tlv('60','JAKARTA')
+  +tlv('61','10110')+tlv('62',tlv('01',String(o.ref||'SPLIT').slice(0,25))+(o.dest?tlv('05',o.dest):''));
  p+='6304';return p+crc16(p);
 }
 function drawQr(canvas,payload){
  if(!canvas||typeof qrcode==='undefined')return;
  var qr=qrcode(0,'M');qr.addData(payload);qr.make();
- var n=qr.getModuleCount(),size=520,cell=size/n,ctx=canvas.getContext('2d');
+ var n=qr.getModuleCount(),size=520,quiet=4,cell=size/(n+quiet*2),ctx=canvas.getContext('2d');
  canvas.width=size;canvas.height=size;ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#111';
- for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(Math.floor(c*cell),Math.floor(r*cell),Math.ceil(cell),Math.ceil(cell));
+ for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(Math.floor((c+quiet)*cell),Math.floor((r+quiet)*cell),Math.ceil(cell),Math.ceil(cell));
 }
 /* ---- state ---- */
 var COLORS=['#6d28d9','#0d9488','#d9232e','#0a6cff','#e8590c','#0a9d58','#c2185b','#5f3dc4'];
@@ -152,11 +153,58 @@ function seedBill(){return{id:uid(),title:'Makan malam tim',total:360000,tax:10,
 var S=lsGet(KEY,null);
 if(!S||!Array.isArray(S.bills)||!S.bills.length){var sb=seedBill();S={bills:[sb],activeId:sb.id};save()}
 function save(){lsSet(KEY,S)}
+/* ---- Sinkron ekosistem: Bank sumber tunggal, wallet mirror, settlement, notif ---- */
+function bankAcct(){var b=lsGet('chainlybank_state',null);return b&&b.account&&b.account.number?b:null}
+function ensureSyncToken(b){if(!b||!b.account)return null;
+ if(!b.account.syncToken){var a=new Uint8Array(8);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+  else for(var i=0;i<8;i++)a[i]=Math.floor(Math.random()*256);
+  b.account.syncToken=Array.prototype.map.call(a,function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+  lsSet('chainlybank_state',b)}return b.account.syncToken}
+function destTag(){var b=bankAcct();if(!b)return null;
+ return 'CB:'+b.account.number+':'+ensureSyncToken(b)}
+function reconcileMirror(b){if(!b||!b.account)return b;var m=lsGet('chainly_wallet',null);
+ if(m&&typeof m.balance==='number'&&typeof m.bankBalance==='number'&&m.balance!==m.bankBalance){
+  var delta=m.balance-m.bankBalance,ref='SA'+Date.now();b.account.balance+=delta;b.txs=b.txs||[];
+  b.txs.unshift({id:ref,ref:ref,at:new Date().toISOString(),icon:delta>=0?'📥':'📤',
+   title:'Saldo Chainly (aplikasi lain)',type:delta>=0?'in':'out',kind:'wallet_mirror',amount:delta,
+   nominal:Math.abs(delta),fee:0,balance:b.account.balance,status:'success',
+   senderName:'Chainly',senderBank:'ChainlyBank',senderAcct:b.account.number||'-',
+   recipientName:b.account.holder||'ChainlyBank',recipientBank:'ChainlyBank',recipientAcct:b.account.number||'-',
+   channel:'Chainly Wallet Mirror',note:'Delta mirror chainly_wallet diterapkan ke ChainlyBank'});
+  lsSet('chainlybank_state',b)}return b}
+function syncWalletMirror(b){if(b&&b.account&&typeof b.account.balance==='number')
+ lsSet('chainly_wallet',{balance:b.account.balance,bankBalance:b.account.balance,source:'chainlybank',
+  account:b.account.number||'',updatedAt:new Date().toISOString()})}
+function recordSettlement(amount,ref,merchant,destAcct,payerName){var all=lsGet('chainlybank_qris_settlements',[]);
+ if(!Array.isArray(all))all=[];if(all.some(function(x){return x.ref===ref}))return;
+ all.unshift({ref:ref,at:new Date().toISOString(),merchant:merchant,city:'',destinationAccount:destAcct||null,
+  amount:amount,fee:0,status:destAcct?'credited':'settled_external',payerName:payerName||'Pembayar demo',payerAcct:'-'});
+ lsSet('chainlybank_qris_settlements',all.slice(0,200))}
+function creditBank(amount,ref,title,merchant){var b=reconcileMirror(bankAcct());
+ if(!b||!(amount>0))return{ok:false,error:'no-account'};
+ if((b.txs||[]).some(function(x){return x.ref===ref})){syncWalletMirror(b);return{ok:true,duplicate:true,balance:b.account.balance}}
+ b.account.balance+=amount;b.txs=b.txs||[];var acct=b.account;
+ var tx={id:ref+'-IN',ref:ref,at:new Date().toISOString(),icon:'▦',title:title,type:'in',kind:'qris',
+  amount:amount,nominal:amount,fee:0,balance:acct.balance,status:'success',
+  senderName:merchant||title,senderBank:'QRIS',senderAcct:'-',recipientName:acct.holder,
+  recipientBank:'ChainlyBank',recipientAcct:acct.number,channel:'QRIS Settlement',note:title};
+ b.txs.unshift(tx);lsSet('chainlybank_state',b);
+ var dir=lsGet('chainlybank_directory',{});if(dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet('chainlybank_directory',dir)}
+ var inbox=lsGet('chainlybank_inbox',{});inbox[acct.number]=inbox[acct.number]||[];
+ if(!inbox[acct.number].some(function(x){return x.id===tx.id}))inbox[acct.number].unshift(tx);
+ lsSet('chainlybank_inbox',inbox);
+ var n=lsGet('chainlybank_notifications',{});n[acct.number]=n[acct.number]||[];
+ if(!n[acct.number].some(function(x){return x.id===ref+'-N'}))
+  n[acct.number].unshift({id:ref+'-N',at:tx.at,read:false,icon:'▦',title:title,body:rp(amount)+' masuk ke ChainlyBank (demo).',txId:tx.id});
+ lsSet('chainlybank_notifications',n);syncWalletMirror(b);
+ return{ok:true,tx:tx,balance:acct.balance,account:acct.number}}
+
 function active(){return S.bills.filter(function(b){return b.id===S.activeId})[0]||S.bills[0]}
 /* import from share link #s=... */
 (function(){try{var m=location.hash.match(/#s=([A-Za-z0-9\-_]+)/);if(!m)return;
  var json=decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/'))));
- var b=JSON.parse(json);if(b&&b.title&&Array.isArray(b.people)){b.id=uid();S.bills.unshift(b);S.activeId=b.id;save();
+ var b=JSON.parse(json);if(b&&b.title&&Array.isArray(b.people)){b.people=b.people.filter(function(p){return p&&(p.name||'').trim()}).map(function(p){return{name:String(p.name).slice(0,40),share:Math.max(0,+p.share||0),paid:!!p.paid,paidAt:p.paidAt||null,bankRef:p.bankRef||null}});if(b.people.length<2)return;b.total=Math.max(0,+b.total||0);b.tax=Math.max(0,+b.tax||0);b.service=Math.max(0,+b.service||0);b.discount=Math.max(0,+b.discount||0);b.id=uid();S.bills.unshift(b);S.activeId=b.id;save();
   setTimeout(function(){toast(t('imported'))},400)}}catch(e){}})();
 var tab='bill',draft=null,pinBuf='',payIdx=-1;
 function sso(){var sess=lsGet('chainlysso.session.v1',null)||lsGet('chainlyid_session',null);
@@ -172,7 +220,8 @@ function ssoCard(){var u=sso();
   +'<a class="btn ghost sm" href="/chainlyverify/?app=chainlysplit">'+t('verify')+'</a></div>'}
 function crossLinks(){return '<div class="card"><h3>'+t('cross')+'</h3><div class="cross">'
  +'<a href="/chainlyqr/">'+t('qrLink')+'</a><a href="/chainlybank/">'+t('bankLink')+'</a><a href="/ecosystem/">'+t('ecoLink')+'</a></div></div>'}
-function render(){
+function reconcileSettlements(){var b=bankAcct();if(!b)return;var all=lsGet('chainlybank_qris_settlements',[]);if(!Array.isArray(all))return;var consumed={};S.bills.forEach(function(bill){bill.people.forEach(function(p){if(p.bankRef)consumed[p.bankRef]=1})});var changed=false;all.slice().reverse().forEach(function(x){if(consumed[x.ref]||x.destinationAccount!==b.account.number)return;for(var bi=0;bi<S.bills.length;bi++){var bill=S.bills[bi];if(String(bill.organizer||'').toUpperCase().replace(/[^A-Z0-9 .,&'-]/g,'').slice(0,25)!==String(x.merchant||'').toUpperCase())continue;var sh=sharesOf(bill),idx=-1;for(var i=0;i<bill.people.length;i++)if(!bill.people[i].paid&&sh[i]===x.amount){idx=i;break}if(idx>=0){bill.people[idx].paid=true;bill.people[idx].paidAt=x.at||new Date().toISOString();bill.people[idx].bankRef=x.ref;bill.people[idx].bankCredited=true;consumed[x.ref]=1;changed=true;break}}});if(changed)save()}
+function render(){reconcileSettlements();
  document.getElementById('strip').textContent=t('strip');
  document.getElementById('langId').className=lang==='id'?'on':'';document.getElementById('langEn').className=lang==='en'?'on':'';
  var tabs=[['bill','🧾',t('tabBill')],['create','＋',t('tabCreate')],['hist','🕘',t('tabHist')]];
@@ -285,7 +334,7 @@ function autoBalance(){var g=grandOf(draft),n=draft.people.length,base=Math.floo
 function createBill(){
  draft.title=(draft.title||'').trim()||'Patungan';
  draft.people=draft.people.filter(function(p){return (p.name||'').trim()});
- if(draft.people.length<2||grandOf(draft)<1){toast(t('title')+' / '+t('total'));return}
+ if(draft.people.length<2||grandOf(draft)<1){toast(t('title')+' / '+t('total'));return}if(draft.mode==='custom'&&sharesOf(draft).reduce(function(a,v){return a+v},0)!==grandOf(draft)){toast(t('diff')+': '+rp(grandOf(draft)-sharesOf(draft).reduce(function(a,v){return a+v},0)));return}
  draft.createdAt=new Date().toISOString();
  S.bills.unshift(draft);S.activeId=draft.id;draft=null;save();tab='bill';render();toast(t('created'));
 }
@@ -293,7 +342,7 @@ function openBill(id){S.activeId=id;save();tab='bill';render()}
 function delBill(id){S.bills=S.bills.filter(function(b){return b.id!==id});
  if(S.activeId===id&&S.bills[0])S.activeId=S.bills[0].id;save();render()}
 function personPayload(b,i){var sh=sharesOf(b);
- return buildQris({name:b.organizer,amount:sh[i],ref:('SPLIT-'+b.title+'-'+b.people[i].name).replace(/[^A-Za-z0-9-]/g,'').slice(0,25)})}
+ return buildQris({name:b.organizer,amount:sh[i],dest:destTag(),ref:('SPLIT-'+b.title+'-'+b.people[i].name).replace(/[^A-Za-z0-9-]/g,'').slice(0,25)})}
 function openPerson(i){var b=active(),p=b.people[i],sh=sharesOf(b);payIdx=i;pinBuf='';
  document.getElementById('sheet').classList.add('open');
  document.getElementById('sheetIn').innerHTML='<h3 style="margin:0">▦ '+t('qrFor')+' '+esc(p.name)+'</h3>'
@@ -314,8 +363,12 @@ function openPerson(i){var b=active(),p=b.people[i],sh=sharesOf(b);payIdx=i;pinB
 }
 function pinKey(k){if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<6)pinBuf+=k;
  var dots=document.querySelectorAll('#pinDots i');dots.forEach(function(d,i){d.className=i<pinBuf.length?'f':''});
- if(pinBuf.length===6){var b=active();b.people[payIdx].paid=true;b.people[payIdx].paidAt=new Date().toISOString();
-  save();var nm=b.people[payIdx].name;closeSheet();render();toast('✓ '+nm+' '+t('payOk'))}}
+ if(pinBuf.length===6){var b=active(),p=b.people[payIdx];if(!p||p.paid){closeSheet();render();return}
+  var share=sharesOf(b)[payIdx],ref='CSP'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*900+100);
+  var cr=share>0?creditBank(share,ref,'Patungan QRIS — '+b.title+' ('+p.name+')',p.name):{ok:false};
+  if(share>0)recordSettlement(share,ref,String(b.organizer||'BENDAHARA').toUpperCase(),cr.ok?cr.account:null,p.name);
+  p.paid=true;p.paidAt=new Date().toISOString();p.bankRef=ref;p.bankCredited=!!cr.ok;
+  save();var nm=p.name;closeSheet();render();toast('✓ '+nm+' '+t('payOk')+(cr.ok?' → ChainlyBank '+rp(share):''))}}
 function closeSheet(){document.getElementById('sheet').classList.remove('open')}
 document.getElementById('sheet').addEventListener('click',function(e){if(e.target.id==='sheet')closeSheet()});
 function copyText(txt,msg){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast(msg)},function(){toast(txt)});else toast(txt)}
@@ -338,6 +391,7 @@ function downloadCsv(){var b=active(),sh=sharesOf(b);
  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.click();toast(t('csv')+' ✓')}
 document.documentElement.setAttribute('data-theme',localStorage.getItem('chainlysplit_theme')||'light');
 render();
+window.addEventListener('storage',function(e){if(['chainlyid_session','chainlysso.session.v1','chainlyid_profile','chainlyverify_status_v1','chainlybank_state','chainly_wallet','chainlybank_qris_settlements'].indexOf(e.key)>=0)render()});
 </script>
-<script src="/chainlyid/chainlysso.js" data-app="chainlysplit" data-app-name="ChainlySplit QR" defer></script>
+<script src="/chainlyid/chainlysso.js" data-app="chainlysplit" data-app-name="ChainlySplit QR" data-chip="off" defer></script>
 </body></html>

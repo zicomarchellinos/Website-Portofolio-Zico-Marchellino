@@ -58,7 +58,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px sol
 </section>
 <section class="view" id="v-trip"><h2>Perjalanan</h2><div id="tripList"></div><div id="tripBox"></div></section>
 <section class="view" id="v-akun"><h2>Akun</h2><div class="card">
- <div class="row"><span>Saldo ChainlyRide</span><b id="walletBal"></b></div>
+ <div class="row"><span>Saldo ChainlyRide<small>Sinkron saldo ChainlyBank</small></span><b id="walletBal"></b></div>
  <div class="row"><span>Poin Chainly</span><b id="pointsBal"></b></div>
  <button class="btn ghost" onclick="topup()">Top up saldo demo Rp200.000</button></div></section>
 
@@ -70,8 +70,37 @@ function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null
 function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
 function rp(n){return "Rp"+Math.round(n).toLocaleString("id-ID")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function wallet(){var w=lsGet(APP.walletKey,null);if(!w){w={balance:500000,ledger:[]};lsSet(APP.walletKey,w)}return w}
-function points(){var p=lsGet("chainly_points",null)||{balance:0,ledger:[]};p.ledger=p.ledger||[];return p}
+/* Saldo app = mirror saldo ChainlyBank (sumber tunggal chainlybank_state.account.balance).
+   chainly_wallet.bankBalance menandai mirror terakhir sinkron (pola Super App): delta dari
+   app lain diterapkan ke Bank, debit/credit app ini langsung ke Bank + mirror diperbarui. */
+function bankState(){var b=lsGet("chainlybank_state",null);return b&&b.account&&typeof b.account.balance==="number"?b:null}
+function syncMirror(b){lsSet("chainly_wallet",{balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",account:b.account.number||"",updatedAt:new Date().toISOString()});
+ if(b.account.number){var d=lsGet("chainlybank_directory",null);if(d&&d[b.account.number]&&d[b.account.number].balance!==b.account.balance){d[b.account.number].balance=b.account.balance;lsSet("chainlybank_directory",d)}}}
+function applyMirrorDelta(b){var m=lsGet("chainly_wallet",null);
+ if(m&&typeof m.balance==="number"&&typeof m.bankBalance==="number"&&m.balance!==m.bankBalance){var delta=m.balance-m.bankBalance;
+  b.account.balance+=delta;b.txs=b.txs||[];b.txs.unshift({id:"SY"+Date.now().toString(36),at:new Date().toISOString(),title:"Saldo Chainly (aplikasi lain)",type:delta>=0?"in":"out",kind:"sync",amount:delta,nominal:Math.abs(delta),fee:0,balance:b.account.balance,status:"success",channel:"Chainly"});lsSet("chainlybank_state",b)}
+ syncMirror(b);return b}
+function appLedger(){var w=lsGet(APP.walletKey,null);return w&&Array.isArray(w.ledger)?w.ledger:[]}
+function wallet(){var b=bankState();if(b){applyMirrorDelta(b);return{balance:b.account.balance,ledger:appLedger()}}
+ var m=lsGet("chainly_wallet",null);
+ if(!m||typeof m.balance!=="number"){var legacy=lsGet(APP.walletKey,null);
+  m={balance:legacy&&typeof legacy.balance==="number"?legacy.balance:500000};lsSet("chainly_wallet",m)}
+ return{balance:m.balance,ledger:appLedger()}}
+function walletMove(delta,label,ref){var b=bankState(),bal;
+ if(b){applyMirrorDelta(b);b.account.balance+=delta;bal=b.account.balance;b.txs=b.txs||[];
+  b.txs.unshift({id:(ref||"TX")+Date.now().toString(36),ref:ref||"",at:new Date().toISOString(),title:label,type:delta>=0?"in":"out",kind:APP.slug,amount:delta,nominal:Math.abs(delta),fee:0,balance:bal,status:"success",channel:APP.name});
+  lsSet("chainlybank_state",b);syncMirror(b)}
+ else{var m=lsGet("chainly_wallet",null);if(!m||typeof m.balance!=="number")m={balance:wallet().balance};
+  m.balance+=delta;bal=m.balance;delete m.bankBalance;lsSet("chainly_wallet",m)}
+ var w={balance:bal,ledger:appLedger()};w.ledger.unshift({ref:ref||"",label:label,amount:delta,at:new Date().toISOString(),balance:bal});
+ lsSet(APP.walletKey,w);return w}
+function logActivity(type,title){try{var sess=lsGet("chainlyid_session",null),act=lsGet("chainlyid_activity",[]);
+ if(!Array.isArray(act))act=[];act.unshift({app:APP.name,path:"/"+APP.slug+"/",at:new Date().toISOString(),email:(sess&&sess.email)||"",type:type,title:title||""});
+ lsSet("chainlyid_activity",act.slice(0,100))}catch(e){}}
+function points(){var p=lsGet("chainly_points",null);
+ if(typeof p==="number"){p={balance:p,ledger:[]};lsSet("chainly_points",p)}
+ if(!p||typeof p.balance!=="number")p={balance:1250,ledger:[]};
+ p.ledger=Array.isArray(p.ledger)?p.ledger:[];return p}
 function addPoints(n,label){if(n<=0)return;var p=points();p.balance+=n;p.ledger.unshift({id:"PT"+Date.now(),at:new Date().toISOString(),title:label,amount:n,kind:"earn",source:APP.slug});lsSet("chainly_points",p)}
 function spendPoints(n,label){var p=points();if(p.balance<n)return false;p.balance-=n;p.ledger.unshift({id:"PT"+Date.now(),at:new Date().toISOString(),title:label,amount:-n,kind:"redeem",source:APP.slug});lsSet("chainly_points",p);return true}
 function tlv(id,v){return id+String(v.length).padStart(2,"0")+v}
@@ -99,13 +128,17 @@ function renderReview(){var p=payable(),w=wallet(),pt=points();
  +'<div id="cardForm" style="display:'+(REVIEW.method==="card"?"block":"none")+'"><label>Nomor kartu</label><input id="ccNum" inputmode="numeric" placeholder="5xxx xxxx xxxx xxxx" maxlength="19"><label>Nama di kartu</label><input id="ccName" placeholder="Nama pemilik"><div style="display:flex;gap:10px"><div style="flex:1"><label>Kedaluwarsa</label><input id="ccExp" placeholder="MM/YY" maxlength="5"></div><div style="flex:1"><label>CVV</label><input id="ccCvv" inputmode="numeric" maxlength="3" placeholder="123"></div></div></div>'
  +'<p class="err" id="payErr"></p><label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="agree" style="width:22px;min-height:22px" onchange="document.getElementById(\'payBtn\').disabled=!this.checked"> Saya sudah cek pesanan dan totalnya.</label>'
  +'<button class="btn" id="payBtn" disabled onclick="doPay()">Sudah oke, bayar '+rp(p.due)+'</button><p class="muted" style="text-align:center">Powered by ChainlySecure Payment Gateway · demo</p>'}
-function doPay(){var p=payable(),err=document.getElementById("payErr");
+var PAYING=false;
+function doPay(){if(PAYING)return;var p=payable(),err=document.getElementById("payErr");
  var ref=APP.refPrefix+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
  var order=Object.assign({},REVIEW.data,{ref:ref,total:REVIEW.total,due:p.due,pointsUsed:p.pts,method:REVIEW.method,at:new Date().toISOString(),statusIdx:0});
  if(REVIEW.method==="saldo"){var w=wallet();if(w.balance<p.due){err.textContent="Saldo tidak cukup. Top up demo di menu Akun.";return}
-  w.balance-=p.due;w.ledger.unshift({ref:ref,amount:-p.due,at:order.at});lsSet(APP.walletKey,w);
-  if(p.pts)spendPoints(p.pts,APP.name+" "+ref);addPoints(Math.floor(p.due/10000),APP.name+" "+ref);
-  closeReview();APP.onPaid(order);return}
+  if(p.pts&&!spendPoints(p.pts,APP.name+" "+ref)){err.textContent="Poin tidak cukup.";return}
+  PAYING=true;var pb=document.getElementById("payBtn");if(pb)pb.disabled=true;
+  walletMove(-p.due,APP.name+" "+ref,ref);
+  addPoints(Math.floor(p.due/10000),APP.name+" "+ref);logActivity("payment",APP.name+" "+ref);
+  closeReview();APP.onPaid(order);PAYING=false;return}
+ PAYING=true;var pb2=document.getElementById("payBtn");if(pb2)pb2.disabled=true;
  if(REVIEW.method==="card"){var num=document.getElementById("ccNum").value.replace(/\D/g,"");
   if(num.length<15||!document.getElementById("ccName").value.trim()||document.getElementById("ccCvv").value.length<3){err.textContent="Lengkapi nomor kartu, nama, dan CVV.";return}
   order.last4=num.slice(-4)}
@@ -120,20 +153,24 @@ function handleReturn(){var q=new URLSearchParams(location.search),st=q.get("sec
  try{sessionStorage.removeItem("chainlysecure_pending_v1");sessionStorage.removeItem("chainlysecure_result_v1")}catch(e){}
  history.replaceState(null,"",location.pathname);
  var order=lsGet(APP.pendingKey,null);
- var qrisOk=true;if(order&&order.method==="qris"){var rec=(lsGet(APP.qrisKey,{})||{})[ref];qrisOk=!!(rec&&rec.status==="paid")}
- if(st==="success"&&result&&result.ref===ref&&order&&order.ref===ref&&qrisOk){
+ var doneRefs=lsGet(APP.slug+"_paid_refs_v1",[]);if(!Array.isArray(doneRefs))doneRefs=[];
+ var qrisOk=true;if(order&&order.method==="qris"){var rec=(lsGet(APP.qrisKey,{})||{})[ref];qrisOk=!!(rec&&rec.status==="paid"&&!rec.consumed)}
+ if(st==="success"&&result&&result.ref===ref&&order&&order.ref===ref&&qrisOk&&doneRefs.indexOf(ref)<0){
+  doneRefs.unshift(ref);lsSet(APP.slug+"_paid_refs_v1",doneRefs.slice(0,100));
+  if(order.method==="qris"){var store2=lsGet(APP.qrisKey,{});if(store2[ref]){store2[ref].consumed=true;lsSet(APP.qrisKey,store2)}}
   if(order.pointsUsed)spendPoints(order.pointsUsed,APP.name+" "+ref);
-  addPoints(Math.floor(order.due/10000),APP.name+" "+ref);
+  addPoints(Math.floor(order.due/10000),APP.name+" "+ref);logActivity("payment",APP.name+" "+ref);
   localStorage.removeItem(APP.pendingKey);APP.onPaid(order);
  }else{var n=document.getElementById("notice");if(n)n.innerHTML='<div class="demo">Pembayaran belum selesai ('+esc(st)+'). Pesanan belum dibuat, tidak ada saldo terpotong.</div>'}}
 function badges(){var sess=lsGet("chainlyid_session",null),prof=lsGet("chainlyid_profile",null)||{};
- var name=(sess&&(sess.name||sess.email))||prof.name;
+ var name=prof.name||(sess&&sess.name)||"";
  var a=document.getElementById("ssoBadge");if(a)a.textContent=name?("ChainlySSO · "+name):"Masuk ChainlySSO";
  var vs=lsGet("chainlyverify_status_v1",null),b=document.getElementById("verifyBadge");
- if(b)b.textContent=vs?"✓ ChainlyVerify":"Verifikasi ChainlyVerify";
+ var lvl=vs&&vs.level?vs.level:"none";
+ if(b)b.textContent=lvl==="none"?"Verifikasi ChainlyVerify":"✓ ChainlyVerify "+lvl;
  var bal=document.getElementById("walletBal");if(bal)bal.textContent=rp(wallet().balance);
  var pb=document.getElementById("pointsBal");if(pb)pb.textContent=points().balance.toLocaleString("id-ID")+" poin"}
-function topup(){var w=wallet();w.balance+=200000;lsSet(APP.walletKey,w);badges();alert("Saldo demo ditambah Rp200.000")}
+function topup(){walletMove(200000,"Top up saldo demo "+APP.name);badges();alert("Saldo demo ditambah Rp200.000 (sinkron ChainlyBank)")}
 function show(v,btn){document.querySelectorAll(".view").forEach(function(e){e.classList.remove("on")});
  document.getElementById("v-"+v).classList.add("on");
  document.querySelectorAll("nav.tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v)});window.scrollTo(0,0);if(APP.onShow)APP.onShow(v)}
@@ -186,4 +223,7 @@ var APP={name:"ChainlyRide",slug:"chainlyride",walletKey:"chainlyride_wallet_v1"
   document.getElementById("to").value="1";document.getElementById("voucher").value=S.voucher||"";calc();renderTrips()},
  onShow:function(v){if(v==="trip")renderTrips();badges()}};
 
+window.addEventListener("storage",function(e){
+ if(["chainlyid_session","chainlyid_profile","chainlyverify_status_v1","chainlybank_state","chainly_wallet","chainly_points"].indexOf(e.key)>=0)badges()});
+try{if(!sessionStorage.getItem(APP.slug+"_activity_logged")){sessionStorage.setItem(APP.slug+"_activity_logged","1");logActivity("open",APP.name)}}catch(e){}
 badges();handleReturn();if(APP.init)APP.init();</script></body></html>

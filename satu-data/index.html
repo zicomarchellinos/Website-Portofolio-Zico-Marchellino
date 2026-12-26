@@ -856,15 +856,19 @@ function renderTable(list){
 function parseLS(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function renderDevice(){
   var session=parseLS('chainlyid_session');
+  var profile=parseLS('chainlyid_profile');
+  var verify=parseLS('chainlyverify_status_v1');
   var activity=parseLS('chainlyid_activity');
-  var wallet=parseLS('chainly_wallet');
+  var bank=parseLS('chainlybank_state');
+  var wallet=(bank&&bank.account&&typeof bank.account.balance==='number')
+    ?{balance:bank.account.balance}:parseLS('chainly_wallet');
   var points=parseLS('chainly_points');
   var best=parseLS('nyelipListrikHighScore');
   var survival=parseLS('nyelipSurvivalHighScore');
   var board=parseLS('nyelipLeaderboardV1');
   function num(v){return typeof v==='number'?v:(v&&typeof v.score==='number'?v.score:null)}
   var cards=[
-    [t('dSession'),session&&session.email?t('dLoggedIn'):t('dLoggedOut')],
+    [t('dSession'),session&&session.email?(((profile&&profile.name)||session.name||session.email)+(verify&&verify.level&&verify.level!=='none'?' · Verify '+verify.level:'')):t('dLoggedOut')],
     [t('dActivity'),Array.isArray(activity)?fmt(activity.length):'0'],
     [t('dWallet'),wallet&&typeof wallet.balance==='number'?rp(wallet.balance):'—'],
     [t('dPoints'),points&&typeof points.balance==='number'?fmt(points.balance):'—'],

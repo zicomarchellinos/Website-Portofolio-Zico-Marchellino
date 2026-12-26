@@ -1276,6 +1276,11 @@ function renderGateway(tab){gwTab=tab||gwTab;renderSsoBar();
  var h='<div class="head"><h1>ChainlySecure Payment Gateway</h1><span class="badge">Demo</span></div>'
   +'<p class="muted small">Satu gerbang pembayaran untuk semua aplikasi Chainly: kartu, QRIS, saldo, dan poin. '
   +'Verifikasi 3D Secure, anti-fraud, settlement ke ChainlyBank.</p>'
+  +'<div class="panel small">🏦 Saldo ChainlyBank: <b>'+(gwBank()?rp(gwBank().account.balance):"—")+'</b>'
+  +' • ⭐ <b>'+(function(){var p=lsGet("chainly_points",null);return (p&&typeof p.balance==="number"?p.balance:0).toLocaleString("id-ID")})()+' poin</b>'
+  +' • 💳 '+(function(){var cs=cardState(),cs2=cs&&Array.isArray(cs.cards)?cs.cards:[];
+     var a=cs2.filter(function(c){return c.status==="active"}).length,f=cs2.filter(function(c){return c.status==="frozen"}).length;
+     return a+" kartu aktif"+(f?" · "+f+" beku ❄️ (checkout terblokir)":"")})()+'</div>'
   +(g.antiPhishing?'<div class="panel"><b>Kode anti-phishing kamu: '+esc(g.antiPhishing)+'</b><br>'
     +'<span class="small muted">Halaman ChainlySecure asli selalu menampilkan kode ini. Tidak ada kode = jangan masukkan OTP.</span></div>':"")
   +'<div class="mtabs" role="tablist">'+tabs.map(function(x){
@@ -1403,7 +1408,7 @@ function gwSettle(){var g=gwState(),t=gwTotals(g);
  var ref="STL-"+Date.now().toString(36).toUpperCase();
  g.settlements.unshift({ref:ref,net:due,at:new Date().toISOString()});
  var b=lsGet("chainlybank_state",null);
- if(b&&b.account&&typeof b.account.balance==="number"){b.account.balance+=due;lsSet("chainlybank_state",b)}
+ if(b&&b.account&&typeof b.account.balance==="number"){gwBankTx(b,due,"Settlement ChainlySecure",ref,"settlement")}
  gwAudit(g,"settlement",ref+" "+rp(due)+" ke ChainlyBank");
  gwWebhook(g,"settlement.completed",{ref:ref,net:due});gwSave(g);renderGateway("settlement")}
 function gwDispute(ref){var g=gwState(),p=g.payments.filter(function(x){return x.ref===ref})[0];if(!p)return;
@@ -1431,6 +1436,22 @@ function gwVelocitySave(){var g=gwState();
 function gwAntiPhishingSave(){var g=gwState();
  g.antiPhishing=document.getElementById("gwAp").value.trim();
  gwAudit(g,"antiphishing.set",g.antiPhishing?"kode diatur":"kode dihapus");gwSave(g);renderGateway("risk")}
+/* Sinkron saldo/poin/kartu untuk payment link & settlement */
+function gwBank(){var b=lsGet("chainlybank_state",null);return b&&b.account&&typeof b.account.balance==="number"?b:null}
+function gwMirror(b){lsSet("chainly_wallet",{balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",account:b.account.number||"",updatedAt:new Date().toISOString()})}
+function gwBankTx(b,amt,title,ref,kind){b.account.balance+=amt;b.txs=b.txs||[];
+ b.txs.unshift({id:ref+(amt>=0?"-IN":"-OUT"),ref:ref,at:new Date().toISOString(),icon:"🛡️",title:title,
+  type:amt>=0?"in":"out",kind:kind||"secure",amount:amt,nominal:Math.abs(amt),fee:0,
+  balance:b.account.balance,status:"success",senderName:amt>=0?"ChainlySecure":(b.account.holder||"ChainlyBank"),
+  senderBank:"ChainlySecure",senderAcct:"SECURE",recipientName:amt>=0?(b.account.holder||"ChainlyBank"):"ChainlySecure",
+  recipientBank:"ChainlyBank",recipientAcct:b.account.number||"-",channel:"ChainlySecure",note:title});
+ lsSet("chainlybank_state",b);gwMirror(b)}
+function gwEarn(amt,label,ref){var pts=Math.floor(Math.abs(amt)/10000);if(pts<=0)return;
+ var p=lsGet("chainly_points",null);if(!p||typeof p.balance!=="number")p={balance:0,ledger:[]};
+ p.ledger=Array.isArray(p.ledger)?p.ledger:[];
+ if(ref&&p.ledger.some(function(x){return x.ref===ref}))return;
+ p.balance+=pts;p.ledger.unshift({title:label,amount:pts,at:new Date().toISOString(),ref:ref||"",source:"ChainlySecure"});
+ lsSet("chainly_points",p)}
 /* Halaman bayar payment link */
 function renderPayLink(code){renderSsoBar();var g=gwState();
  var l=g.links.filter(function(x){return x.code===code})[0];
@@ -1448,7 +1469,7 @@ function renderPayLink(code){renderSsoBar();var g=gwState();
   +'<tr><td>Kode link</td><td>'+esc(l.code)+"</td></tr></table>"
   +'<div style="max-width:220px;margin:12px auto">'+gwQr(location.href)+"</div>"
   +'<label>Metode pembayaran</label><select id="payMethod" class="txt">'
-  +'<option value="saldo">Saldo Chainly (demo '+rp(g.wallet)+')</option>'
+  +'<option value="saldo">Saldo ChainlyBank ('+(gwBank()?rp(gwBank().account.balance):"demo "+rp(g.wallet))+')</option>'
   +'<option value="qris">QRIS by ChainlySecure</option>'
   +'<option value="card">Kartu ChainlyCard (3D Secure)</option>'
   +'<option value="poin">Poin ('+ptBal.toLocaleString("id-ID")+' poin, 100 = Rp1.000)</option></select>'
@@ -1459,8 +1480,29 @@ function gwPayLink(code){var g=gwState(),l=g.links.filter(function(x){return x.c
  var method=document.getElementById("payMethod").value;
  var hour=g.payments.filter(function(p){return Date.now()-new Date(p.at)<3600000}).length;
  if(hour>=g.velocity.perHour){alert("Batas velocity tercapai ("+g.velocity.perHour+"/jam). Coba lagi nanti.");return}
- if(method==="saldo"||method==="qris"){if(g.wallet<l.amount){alert("Saldo demo tidak cukup.");return}
-  g.wallet-=l.amount}
+ var ref0="GW-"+code;
+ if(method==="saldo"||method==="qris"){
+  var b0=gwBank();
+  if(b0){if(b0.account.balance<l.amount){alert("Saldo ChainlyBank tidak cukup ("+rp(b0.account.balance)+").");return}
+   gwBankTx(b0,-l.amount,"Bayar "+l.merchant+" via ChainlySecure",ref0,method==="qris"?"qris":"secure")}
+  else{if(g.wallet<l.amount){alert("Saldo demo tidak cukup.");return}g.wallet-=l.amount}}
+ else if(method==="card"){
+  var cs0=cardState(),cards0=cs0&&Array.isArray(cs0.cards)?cs0.cards:[];
+  var card0=cards0.filter(function(c){return c.status==="active"})[0];
+  if(!card0){var fz=cards0.filter(function(c){return c.status==="frozen"})[0];
+   alert(fz?"Kartu ChainlyCard dibekukan ❄️ — aktifkan lagi di ChainlyCard/Bank untuk checkout.":"Tidak ada kartu ChainlyCard aktif. Buat/aktifkan kartu di ChainlyCard dulu.");return}
+  if(card0.kind==="credit"){
+   if((card0.limit||0)-(card0.used||0)<l.amount){alert("Limit kartu kredit tidak cukup.");return}
+   cards0.forEach(function(c){if((c.groupId||c.id)===(card0.groupId||card0.id)&&c.status!=="lost"&&c.status!=="closed")c.used=(c.used||0)+l.amount});
+  }else{
+   var b1=gwBank();
+   if(!b1||b1.account.balance<l.amount){alert("Saldo ChainlyBank untuk kartu debit tidak cukup.");return}
+   gwBankTx(b1,-l.amount,"Kartu debit ••••"+String(card0.number||"").slice(-4)+" — "+l.merchant,ref0,"card")}
+  cs0.txs=cs0.txs||[];cs0.txs.unshift({id:ref0,cardId:card0.id,kind:card0.kind,merchant:l.merchant,
+   amount:l.amount,at:new Date().toISOString(),status:"success",category:"Belanja",channel:"ChainlySecure"});
+  cs0.notifications=cs0.notifications||[];cs0.notifications.unshift({id:"N"+Date.now(),at:new Date().toISOString(),
+   read:false,icon:"💳",title:"Transaksi kartu (demo)",body:l.merchant+" "+rp(l.amount)+" ••••"+String(card0.number||"").slice(-4)});
+  lsSet("chainlycard_state_v1",cs0)}
  else if(method==="poin"){var pts=lsGet("chainly_points",null)||{balance:0,ledger:[]};
   var need=Math.ceil(l.amount/10);if((pts.balance||0)<need){alert("Poin tidak cukup, perlu "+need.toLocaleString("id-ID")+" poin.");return}
   pts.balance-=need;pts.ledger=pts.ledger||[];pts.ledger.unshift({at:new Date().toISOString(),
@@ -1469,6 +1511,7 @@ function gwPayLink(code){var g=gwState(),l=g.links.filter(function(x){return x.c
  l.status="paid";l.paidAt=new Date().toISOString();l.method=method;
  g.payments.unshift({id:"pay_"+code,ref:ref,merchant:l.merchant,amount:l.amount,method:method,
   status:"success",fee:fee,net:l.amount-fee,at:new Date().toISOString(),desc:l.desc||"Payment link"});
+ if(method!=="poin")gwEarn(l.amount,"Poin ChainlySecure — "+l.merchant,ref);
  gwAudit(g,"payment.success",ref+" "+rp(l.amount)+" via "+method);
  gwWebhook(g,"payment.success",{ref:ref,amount:l.amount,method:method,fee:fee,net:l.amount-fee});
  gwSave(g);renderPayLink(code)}
