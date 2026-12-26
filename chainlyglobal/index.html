@@ -379,6 +379,189 @@ footer .base{background:#f5f5f5;color:#999}
 .segctl{display:flex;background:#e9e9ee;border-radius:10px;padding:2px;gap:2px}
 .segctl button{flex:1;border:0;background:transparent;border-radius:8px;padding:8px;font-weight:600;min-height:40px}
 .segctl button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+
+/* ===== ChainlyGlobal iOS template (26 Des 2026, antislop) =====
+   Arah: aplikasi iOS sungguhan. Latar abu sistem #f2f2f7, kartu putih
+   grouped inset radius 18, hairline separator, large title, segmented
+   control, tab bar ikon garis, bottom sheet. Aksen tunggal merah-oranye
+   identitas Global; netral iOS selebihnya. Blur hanya nav bar + tab bar
+   (material iOS), permukaan lain solid. Tanpa gradasi/glow. */
+:root{--ios-bg:#f2f2f7;--ios-card:#fff;--ios-text:#1c1c1e;--ios-2:#6e6e73;--ios-3:#aeaeb2;
+ --ios-line:rgba(60,60,67,.14);--ios-fill:#e9e9ee;--accent:#ff4747;--accent-d:#e63b3b}
+body{background:var(--ios-bg);color:var(--ios-text);font-size:15px;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+ -webkit-font-smoothing:antialiased}
+a{color:var(--accent)}a:hover{color:var(--accent-d);text-decoration:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* nav bar iOS: material blur, hairline bawah */
+.topbar{background:transparent;color:var(--ios-2);border-bottom:0;padding:6px 16px 0;font-size:12px}
+.topbar b{color:var(--ios-text)}
+.top{background:rgba(249,249,251,.88);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+ border-bottom:.5px solid var(--ios-line);padding:10px 16px;gap:10px}
+.logo{color:var(--ios-text);font-style:normal;font-size:22px;font-weight:800;letter-spacing:-.02em;padding:4px 2px}
+.logo:hover{color:var(--ios-text)}
+.logo .dot{color:var(--accent)}
+.logo small{color:var(--ios-2);font-size:11px;letter-spacing:0;margin-top:0}
+.deliver,.hlink{color:var(--ios-text);border-radius:10px;padding:6px 10px}
+.deliver small,.hlink small{color:var(--ios-2)}
+.deliver:hover,.hlink:hover{border-color:transparent;background:var(--ios-fill)}
+.search{border:0;background:var(--ios-fill);border-radius:12px;height:44px}
+.search select{background:transparent;border-right:.5px solid var(--ios-line);border-radius:12px 0 0 12px;color:var(--ios-2);font-size:14px}
+.search input{background:transparent;font-size:16px;color:var(--ios-text)}
+.search input::placeholder{color:var(--ios-3)}
+.search .cam{background:transparent;color:var(--ios-2);border-radius:0}
+.search .cam:hover{background:transparent}
+.search button{background:transparent;color:var(--accent);width:48px;border-radius:0 12px 12px 0;font-size:21px;font-weight:700}
+.search button:hover{background:transparent;color:var(--accent-d)}
+.ccysel{background:var(--ios-fill);border:0;border-radius:12px;color:var(--ios-text);height:44px;font-size:14px}
+.walletchip{background:var(--ios-fill);border:0;border-radius:12px;color:var(--ios-text);padding:5px 12px}
+.walletchip small{color:var(--ios-2)}.walletchip b{color:var(--accent)}
+.cartbtn{color:var(--ios-text);border-radius:10px}
+.cartbtn:hover{border-color:transparent;background:var(--ios-fill)}
+.cartbtn .n{background:var(--accent)}
+/* segmented control kategori */
+.subnav{background:transparent;border-bottom:0;padding:10px 16px 2px;gap:0}
+.subnav button{color:var(--ios-2);background:var(--ios-fill);border-radius:0;padding:8px 14px;font-size:13.5px;font-weight:600;min-height:38px}
+.subnav button:first-child{border-radius:10px 0 0 10px}
+.subnav button:last-child{border-radius:0 10px 10px 0}
+.subnav button:hover{color:var(--ios-text)}
+.subnav button.on{background:var(--ios-card);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.fxbar{background:transparent;border-bottom:0;color:var(--ios-2);padding:8px 16px 0;font-size:12.5px}
+.fxbar b{color:var(--ios-text)}
+.wrap{max-width:1180px;padding:4px 16px 110px}
+/* large title hero: putih grouped, bukan blok warna */
+.hero{margin:12px 0 0;background:var(--ios-card);color:var(--ios-text);border-radius:20px;
+ border:.5px solid var(--ios-line);padding:22px 20px 18px}
+.hero h1{font-size:clamp(28px,4.5vw,38px);font-weight:800;letter-spacing:-.025em;line-height:1.12;color:var(--ios-text);max-width:640px}
+.hero p{color:var(--ios-2);font-size:15px;max-width:620px}
+.catrail{padding:16px 2px 6px;gap:4px}
+.catrail button{color:var(--ios-2);font-size:12px;min-width:66px}
+.catrail .cic{width:52px;height:52px;background:var(--ios-card);border:.5px solid var(--ios-line);font-size:24px}
+.catrail button.on{color:var(--accent)}
+.catrail button.on .cic{border-color:var(--accent);background:#fff5f5}
+.herocards{gap:12px;margin:12px 0}
+.hcard{background:var(--ios-card);border:.5px solid var(--ios-line);border-radius:18px;padding:16px;box-shadow:none}
+.hcard h2{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.hcard .tile{border-radius:12px}
+.panel{background:var(--ios-card);border:.5px solid var(--ios-line);border-radius:20px;padding:18px;box-shadow:none;margin:0 0 14px}
+.panel h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.panel .sub{color:var(--ios-2)}
+.flashhead h2{color:var(--accent);font-style:normal}
+.countbox i{background:var(--ios-text);border-radius:6px}
+.dealrow{gap:12px}
+.grid{gap:12px}
+.pcard{background:var(--ios-card);border:.5px solid var(--ios-line);border-radius:18px;box-shadow:none;padding:0 0 12px}
+.pcard .tile{border-radius:18px 18px 0 0}
+.pname{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.pname button{font-size:14px;font-weight:600;color:var(--ios-text)}
+.pname button:hover{color:var(--accent)}
+.badge-deal{background:var(--accent);border-radius:0 8px 8px 0}
+.tag-choice{background:var(--ios-text);border-radius:5px}
+.tag-free{background:#fff0f0;color:var(--accent);border-radius:5px}
+.tag-coin{background:#fff7e0;border-radius:5px}
+.price .amt{color:var(--accent);font-size:20px;font-weight:800;letter-spacing:-.02em}
+.price .cur{color:var(--accent)}
+.price .was{color:var(--ios-3)}
+.idr,.from,.note{color:var(--ios-2)}
+.stars{color:#ff9500}.stars .cnt{color:var(--ios-2)}
+.ship{color:#248a3d}
+.btn-yellow{background:#fff0f0;border:0;color:var(--accent);border-radius:12px;font-weight:700;min-height:46px}
+.btn-yellow:hover{background:#ffe3e3}
+.btn-orange{background:var(--accent);border:0;color:#fff;border-radius:12px;font-weight:700;min-height:46px}
+.btn-orange:hover{background:var(--accent-d)}
+.btn-white{background:var(--ios-fill);border:0;color:var(--ios-text);border-radius:12px;font-weight:600;min-height:46px;box-shadow:none}
+.btn-white:hover{background:#dedee5}
+.btn-danger{border:0;background:#fff0f0;color:#d70015;border-radius:12px;font-weight:700}
+.heart{color:var(--ios-3)}.heart.on{color:var(--accent)}
+.toolbar select{border:0;background:var(--ios-fill);border-radius:10px;height:42px;font-size:14px}
+.chip{border:0;background:var(--ios-fill);color:var(--ios-text);border-radius:10px;font-weight:600;min-height:42px}
+.chip.on{background:var(--ios-text);color:#fff}
+/* detail: grouped */
+.detail{background:var(--ios-card);border:.5px solid var(--ios-line);border-radius:20px;margin:12px 0;padding:20px}
+.gal .main{border-radius:16px}
+.thumbs button{border:.5px solid var(--ios-line);border-radius:10px}
+.thumbs button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.varbtn{border:.5px solid var(--ios-line);border-radius:10px;background:var(--ios-card);font-weight:600}
+.varbtn.on{border-color:var(--accent);background:#fff5f5;box-shadow:inset 0 0 0 1px var(--accent)}
+.buybox{border:.5px solid var(--ios-line);border-radius:16px;background:var(--ios-card)}
+.buybox select{border:0;background:var(--ios-fill);border-radius:10px;height:44px}
+.kv td:first-child{color:var(--ios-2)}
+.kv td{border-bottom:.5px solid var(--ios-line)}
+.total{border-top:.5px solid var(--ios-line)}
+.total b{color:var(--accent)}
+.rbar .bar{background:var(--ios-fill);border:0;border-radius:4px}
+.rbar .bar i{background:#ff9500}
+.review{border-top:.5px solid var(--ios-line)}
+.avatar{background:var(--accent)}
+.protect{background:#f2fbf4;border:.5px solid #b9e4c6;border-radius:14px}
+.storerow{border:.5px solid var(--ios-line);border-radius:14px}
+.storerow .savatar{background:#fff0f0;color:var(--accent)}
+/* cart/checkout/profile: grouped inset rows */
+.cols{gap:14px;margin:12px 0}
+.rowitem{border-bottom:.5px solid var(--ios-line)}
+.rowitem .tile{border-radius:12px}
+.qty{border:0;background:var(--ios-fill);border-radius:10px}
+.qty button{width:42px;height:42px;font-weight:700}
+.field label{font-size:13px;font-weight:600;color:var(--ios-2);text-transform:none}
+.field input,.field select,.field textarea{border:.5px solid var(--ios-line);border-radius:12px;background:var(--ios-card);
+ min-height:52px;font-size:16px;padding:0 14px;color:var(--ios-text)}
+.field textarea{padding:12px 14px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,71,71,.16);outline:none}
+input[type=radio],input[type=checkbox]{accent-color:var(--accent)}
+.payopt{border:.5px solid var(--ios-line);border-radius:16px;background:var(--ios-card);padding:16px}
+.payopt.on{border-color:var(--accent);background:#fff8f8;box-shadow:inset 0 0 0 1px var(--accent)}
+.payopt>button.head{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.warn{background:#fff8e6;border:.5px solid #f0d48a;border-radius:14px}
+.okbox{background:#f2fbf4;border:.5px solid #b9e4c6;border-radius:14px}
+.success .check{background:#248a3d}
+.steps span{background:var(--ios-fill);border:0;border-radius:10px;font-weight:600;color:var(--ios-2)}
+.steps span.on{background:var(--accent);color:#fff}
+.primebanner{background:var(--ios-text);border-radius:20px;padding:20px}
+.primecard{background:var(--ios-card);border:.5px solid var(--ios-line);border-radius:18px}
+.voucher{border:1px dashed #ffb3b3;background:#fff8f8;border-radius:14px}
+.giftcard{border:.5px solid var(--ios-line);border-left:6px solid #ff9500;border-radius:16px;background:var(--ios-card)}
+.giftcode{background:var(--ios-text);color:#ffb02e;border-radius:14px}
+.ledgerrow{border-bottom:.5px solid var(--ios-line)}
+.amtchips button{border:0;background:var(--ios-fill);border-radius:10px;font-weight:700}
+.amtchips button.on{background:#fff0f0;color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.statuschip{border:0;border-radius:8px;background:#fff3d6;color:#8a5a00}
+.statuschip.ok{background:#e2f5e8;color:#248a3d}
+.statuschip.bad{background:#ffe9e9;color:#d70015}
+.timeline li{border-bottom:.5px solid var(--ios-line)}
+.route b{background:var(--ios-fill);border:0;border-radius:8px}
+.empty{background:var(--ios-card);border:.5px solid var(--ios-line);border-radius:20px;margin:12px 0}
+.toast{background:rgba(28,28,30,.94);border-radius:14px;font-weight:600}
+.overlay{background:rgba(0,0,0,.4)}
+.modal{background:var(--ios-card);border-radius:22px;padding:22px}
+.modal h2{font-size:21px;font-weight:800;letter-spacing:-.02em}
+footer{background:transparent;color:var(--ios-2);border-top:.5px solid var(--ios-line);margin-top:20px}
+footer h3{color:var(--ios-text)}footer a{color:var(--ios-2)}
+footer .base{background:transparent;color:var(--ios-3)}
+/* tab bar iOS */
+.bottomnav{display:none}
+@media(max-width:860px){
+ .topbar{display:none}
+ .top{padding:8px 12px}
+ .deliver{display:none}
+ .search{order:5;flex-basis:100%}
+ .search select{display:none}
+ .hlink{padding:4px 6px}.hlink b{font-size:12px}
+ .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .pcard .tile{height:132px}
+ .hero{padding:18px 16px 14px}
+ .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;
+  background:rgba(249,249,251,.92);backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px);
+  border-top:.5px solid var(--ios-line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .bottomnav button{flex:1;background:none;border:0;padding:2px;font-size:10.5px;font-weight:600;color:var(--ios-3);min-height:50px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .bottomnav button.on{color:var(--accent)}
+ .bottomnav .ic{display:flex;line-height:0}
+ .bottomnav .ic svg{width:25px;height:25px}
+}
+
+.iosco .payopt.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.iosco .panel{border-radius:20px;box-shadow:none}
+@media(max-width:860px){.hlink{display:none}.walletchip{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -3866,7 +4049,7 @@ function footer(){
  +'</div><div class="base">ChainlyGlobal, bagian dari ekosistem Chainly. Satu akun ChainlySSO untuk semua aplikasi.</div></footer>';
 }
 function bottomNav(){
- var items=[["home","⌂","Beranda"],["cats","▦","Kategori"],["cart","🛒","Keranjang"],["orders","📦","Pesanan"],["profile","👤","Akun"]];
+ var items=[['home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-6h5v6"/></svg>','Beranda'],['cats','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>','Kategori'],['cart','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3.5h2l2.4 12.2a1.8 1.8 0 0 0 1.8 1.4h8.9a1.8 1.8 0 0 0 1.8-1.4L21 7H6"/><circle cx="9.5" cy="20.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="17.5" cy="20.5" r="1.4" fill="currentColor" stroke="none"/></svg>','Keranjang'],['orders','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7v10l-8 4-8-4V7Z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/></svg>','Pesanan'],['profile','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>','Akun']];
  return '<nav class="bottomnav" aria-label="Navigasi bawah">'
  +items.map(function(it){
    var on=S.view===it[0]||(it[0]==="orders"&&S.view==="orderDetail");
