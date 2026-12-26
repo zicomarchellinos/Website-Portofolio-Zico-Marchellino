@@ -1,0 +1,127 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ChainlyEdu — kursus online, progres belajar, sertifikat ChainlyVerify, dan Chainly Points. Demo.">
+<meta name="theme-color" content="#0e7c66"><title>ChainlyEdu — Belajar &amp; Sertifikat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e7c66'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='800' fill='white' text-anchor='middle'%3EE%3C/text%3E%3C/svg%3E">
+<style>
+:root{--teal:#0e7c66;--ink:#1c1c1e;--mut:#6e6e73;--bg:#f2f2f7;--line:#e3e3e8;--amber:#b54708}
+*{box-sizing:border-box}body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #99d5c8;outline-offset:2px}
+.shell{max-width:480px;margin:0 auto;min-height:100dvh;padding-bottom:40px}@media(min-width:900px){.shell{max-width:760px}}
+.demo{background:#fff4d6;color:#7a4d00;font-size:13px;padding:8px 16px;text-align:center}
+header{padding:20px 20px 4px}h1{font-size:30px;letter-spacing:-.02em;margin:0}h2{font-size:19px;margin:24px 4px 10px}
+.sub{color:var(--mut);margin:4px 0 0}main{padding:10px 16px}
+.search{width:100%;min-height:50px;border:0;border-radius:12px;background:#e9e9ee;padding:0 16px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px}.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:600;white-space:nowrap}
+.chips button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.course{background:#fff;border-radius:18px;padding:18px;margin-top:12px}
+.course .cat{color:var(--teal);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.course h3{margin:5px 0 6px;font-size:18px}.course p{color:var(--mut);margin:0 0 10px}
+.meta{font-size:13px;color:var(--mut);display:flex;gap:14px;flex-wrap:wrap}
+.price{font-weight:800;font-size:17px}.free{color:var(--teal)}
+.bar{height:8px;background:#e9e9ee;border-radius:4px;overflow:hidden;margin:12px 0 6px}.bar i{display:block;height:100%;background:var(--teal)}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:12px;min-height:50px;padding:0 20px;font-weight:700;width:100%;margin-top:12px}
+.btn.ghost{background:#e6f4f1;color:var(--teal)}
+.lesson{display:flex;gap:12px;align-items:center;background:#fff;border-bottom:1px solid var(--line);padding:14px 16px;width:100%;text-align:left;border-top:0;border-left:0;border-right:0;min-height:60px;color:var(--ink)}
+.lesson .box{width:26px;height:26px;border-radius:8px;border:2px solid #c9c9d1;display:grid;place-items:center;flex:none;color:#fff;font-weight:900}
+.lesson.done .box{background:var(--teal);border-color:var(--teal)}
+.list{background:#fff;border-radius:18px;overflow:hidden}.lesson:last-child{border-bottom:0}
+.cert{background:#fff;border:2px solid var(--teal);border-radius:18px;padding:24px;text-align:center;margin-top:14px}
+.cert small{color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.cert h3{font-size:22px;margin:8px 0 4px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;z-index:60;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}.sheet .box{background:#fff;width:min(480px,100%);max-height:90dvh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom))}
+.grab{width:40px;height:5px;border-radius:3px;background:#d1d1d6;margin:4px auto 14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:28px;background:#1c1c1e;color:#fff;border-radius:12px;padding:13px 18px;z-index:80;display:none;max-width:92vw;text-align:center}
+.toast.on{display:block}.empty{color:var(--mut);text-align:center;padding:26px}
+a.back{color:var(--teal);font-weight:700;text-decoration:none}
+</style></head><body><div class="shell">
+<div class="demo">Demo ChainlyEdu — kursus, pembayaran, dan sertifikat fiktif di browser ini.</div>
+<header><a class="back" href="/chainly-superapp/">‹ Chainly Super App</a>
+<h1>ChainlyEdu</h1><p class="sub" id="hello">Belajar, selesaikan kursus, dapat sertifikat + 500 poin.</p></header>
+<main>
+<input class="search" id="search" type="text" placeholder="Cari kursus…" aria-label="Cari kursus">
+<div class="chips" id="chips"></div>
+<div id="courses"></div>
+<h2>Kursus saya</h2><div id="mine"></div>
+</main></div>
+<div class="sheet" id="sheet"><div class="box"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function rp(n){return n===0?"Gratis":"Rp"+n.toLocaleString("id-ID")}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var COURSES=[
+ {id:"web",cat:"Pemrograman",t:"Web Development Dasar",d:"HTML, CSS, dan JavaScript sampai deploy situs pertama.",price:0,lessons:["Struktur HTML","CSS layout modern","JavaScript dasar","Deploy ke web"]},
+ {id:"cloud",cat:"Cloud",t:"Cloud Computing untuk Pemula",d:"Compute, storage, dan deploy API di cloud.",price:149000,lessons:["Konsep cloud","Virtual machine","Object storage","Deploy API"]},
+ {id:"data",cat:"Data",t:"SQL & Dashboard Data",d:"Query SQL dan visualisasi untuk laporan.",price:99000,lessons:["SELECT & JOIN","Agregasi","Desain dashboard","Studi kasus"]},
+ {id:"bisnis",cat:"Bisnis",t:"UMKM Go Digital",d:"QRIS, katalog online, dan pembukuan sederhana.",price:0,lessons:["Terima QRIS","Katalog produk","Pembukuan","Promosi"]},
+ {id:"uiux",cat:"Desain",t:"UI/UX Mobile Antislop",d:"Desain aplikasi mobile yang jelas dan tidak generik.",price:129000,lessons:["Riset pengguna","Wireframe","Design system","Usability test"]},
+ {id:"keamanan",cat:"Keamanan",t:"Keamanan Akun & OTP",d:"Passkey, 2FA, dan mengenali phishing.",price:0,lessons:["Kata sandi & passkey","OTP yang aman","Phishing","Audit akun"]}
+];
+var cat="Semua";
+function prog(){return ls("chainlyedu_progress_v1",{})}
+function account(){var s=ls("chainlyid_session",null),p=ls("chainlyid_profile",null);return{name:(p&&p.name)||(s&&s.name)||"Pengguna Chainly"}}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(function(){t.classList.remove("on")},3400)}
+function pct(c){var p=prog()[c.id];if(!p||!p.enrolled)return 0;return Math.round((p.done||[]).length/c.lessons.length*100)}
+function card(c){
+ var p=prog()[c.id],enrolled=p&&p.enrolled,pc=pct(c);
+ return '<article class="course"><span class="cat">'+c.cat+'</span><h3>'+c.t+'</h3><p>'+c.d+'</p>'+
+ '<div class="meta"><span>'+c.lessons.length+' materi</span><span>Sertifikat Verify</span><span>+500 poin</span></div>'+
+ (enrolled?'<div class="bar"><i style="width:'+pc+'%"></i></div><small>'+pc+'% selesai</small>':"")+
+ '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="price'+(c.price===0?" free":"")+'">'+rp(c.price)+'</span></div>'+
+ '<button class="btn'+(enrolled?" ghost":"")+'" data-open="'+c.id+'">'+(enrolled?(pc===100?"Lihat sertifikat":"Lanjut belajar"):"Lihat kursus")+'</button></article>';
+}
+function render(){
+ var cats=["Semua"].concat(COURSES.map(function(c){return c.cat}).filter(function(v,i,a){return a.indexOf(v)===i}));
+ $("#chips").innerHTML=cats.map(function(c){return '<button class="'+(c===cat?"on":"")+'" data-cat="'+c+'">'+c+'</button>'}).join("");
+ $$("#chips button").forEach(function(b){b.onclick=function(){cat=b.dataset.cat;render()}});
+ var q=($("#search").value||"").toLowerCase();
+ var list=COURSES.filter(function(c){return (cat==="Semua"||c.cat===cat)&&(!q||(c.t+" "+c.d).toLowerCase().indexOf(q)>=0)});
+ $("#courses").innerHTML=list.length?list.map(card).join(""):'<p class="empty">Tidak ada kursus yang cocok.</p>';
+ var mine=COURSES.filter(function(c){var p=prog()[c.id];return p&&p.enrolled});
+ $("#mine").innerHTML=mine.length?mine.map(card).join(""):'<p class="empty">Belum ada kursus. Pilih kursus di atas untuk mulai.</p>';
+ $$("[data-open]").forEach(function(b){b.onclick=function(){openCourse(b.dataset.open)}});
+ $("#hello").textContent="Halo, "+account().name+". Selesaikan kursus, dapat sertifikat + 500 poin.";
+}
+function openCourse(id){
+ var c=COURSES.filter(function(x){return x.id===id})[0],all=prog(),p=all[id]||{enrolled:false,done:[]};
+ var pc=pct(c);
+ var html='<span class="cat" style="color:var(--teal);font-weight:800;font-size:12px;text-transform:uppercase">'+c.cat+'</span><h2 style="margin:6px 0">'+c.t+'</h2><p style="color:var(--mut)">'+c.d+'</p>';
+ if(!p.enrolled){
+  html+='<p class="price'+(c.price===0?" free":"")+'">'+rp(c.price)+'</p><button class="btn" id="enroll">'+(c.price===0?"Daftar gratis":"Bayar dari saldo Super App")+'</button>';
+ }else{
+  html+='<div class="bar"><i style="width:'+pc+'%"></i></div><small>'+pc+'% selesai</small><div style="height:12px"></div><div class="list">'+
+   c.lessons.map(function(l,i){var d=(p.done||[]).indexOf(i)>=0;return '<button class="lesson'+(d?" done":"")+'" data-lesson="'+i+'"><span class="box">'+(d?"✓":"")+'</span><span>'+l+'</span></button>'}).join("")+'</div>';
+  if(pc===100)html+='<div class="cert"><small>Sertifikat ChainlyEdu · ChainlyVerify</small><h3>'+esc(account().name)+'</h3><p>telah menyelesaikan<br><b>'+c.t+'</b></p><small>Kode demo: EDU-'+c.id.toUpperCase()+'-'+(p.cert||"")+'</small></div>';
+ }
+ $("#sheetBody").innerHTML=html;$("#sheet").classList.add("on");
+ var en=$("#enroll");
+ if(en)en.onclick=function(){
+  if(c.price>0){
+   var w=ls("chainly_wallet",{balance:250000});
+   if(w.balance<c.price){toast("Saldo Super App tidak cukup. Top up dulu.");return}
+   w.balance-=c.price;save("chainly_wallet",w);
+   var tx=ls("chainlysuperapp_tx_v1",[]);tx.unshift({id:"TX"+Date.now(),at:new Date().toISOString(),kind:"out",amount:c.price,title:"Kursus ChainlyEdu: "+c.t});save("chainlysuperapp_tx_v1",tx);
+  }
+  all[id]={enrolled:true,done:[]};save("chainlyedu_progress_v1",all);render();openCourse(id);toast("Terdaftar di "+c.t+".");
+ };
+ $$("#sheetBody [data-lesson]").forEach(function(b){b.onclick=function(){
+  var i=+b.dataset.lesson,all2=prog(),pp=all2[id];pp.done=pp.done||[];
+  var at=pp.done.indexOf(i);if(at>=0)pp.done.splice(at,1);else pp.done.push(i);
+  if(pp.done.length===c.lessons.length&&!pp.rewarded){
+   pp.rewarded=true;pp.cert=String(Date.now()).slice(-6);
+   var pts=ls("chainly_points",{balance:1250,ledger:[]});pts.balance+=500;pts.ledger=pts.ledger||[];
+   pts.ledger.unshift({title:"Kursus selesai: "+c.t,amount:500,at:new Date().toISOString()});save("chainly_points",pts);
+   toast("Kursus selesai. Sertifikat terbit, +500 poin.");
+  }
+  all2[id]=pp;save("chainlyedu_progress_v1",all2);render();openCourse(id);
+ }});
+}
+$("#sheet").addEventListener("click",function(e){if(e.target.id==="sheet")$("#sheet").classList.remove("on")});
+$("#search").addEventListener("input",render);
+render();
+</script></body></html>
