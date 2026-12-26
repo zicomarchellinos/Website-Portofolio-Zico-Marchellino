@@ -2538,7 +2538,31 @@ function ccStatus(c){var m={active:["#12805C",LT("Aktif","Active")],frozen:["#B4
   delivered:["#B45309",LT("Tiba — aktivasi","Delivered — activate")],lost:["#B91C1C",LT("Hilang","Lost")],
   closed:["#5B718C",LT("Ditutup","Closed")]};
   return m[c.status]||m.pending}
-function ccGrad(c){if(c.kind==="credit")return c.design==="emas"?"linear-gradient(130deg,#7A4D00,#D9A62E 55%,#F2CE6B);color:#3A2800"
+/* Desain Custom ChainlyCard (foto/galeri/editor) — sinkron dari chainlycard_state_v1 */
+function ccCustomBg(c){var d=c&&c.customDesign;if(!d)return "";
+ var GAL={natal:"linear-gradient(140deg,#06281C,#0B6B3A 55%,#B42318)",jakarta:"linear-gradient(160deg,#0B1F4A,#005BAC 60%,#F59E0B)",
+ gunung:"linear-gradient(160deg,#10233B,#2E6B8A 55%,#A8D8EA)",laut:"linear-gradient(150deg,#003E7E,#0A7BD6 55%,#37E0C8)",
+ abstrak:"linear-gradient(130deg,#2A1052,#D6336C 55%,#F59E0B)",batik:"linear-gradient(140deg,#3A1D00,#8A4B12 55%,#D9A62E)"};
+ var GR={biru:"linear-gradient(130deg,#0B1F4A,#005BAC 58%,#1B8FE0)",ungu:"linear-gradient(130deg,#2A1052,#6D28D9 55%,#B388FF)",
+ senja:"linear-gradient(130deg,#7C2D12,#D6336C 55%,#F59E0B)",hutan:"linear-gradient(130deg,#052E22,#0B6B3A 55%,#37E0A0)",
+ hitam:"linear-gradient(130deg,#11161F,#2B3444 55%,#54657E)",emas:"linear-gradient(130deg,#7A4D00,#D9A62E 55%,#F2CE6B)"};
+ if(d.type==="photo"&&d.image){var br=d.brightness==null?100:d.brightness;
+  var ov=br<100?"linear-gradient(rgba(3,18,40,"+(0.30+(100-br)/160).toFixed(2)+"),rgba(3,18,40,"+(0.52+(100-br)/160).toFixed(2)+"))"
+   :"linear-gradient(rgba(255,255,255,"+((br-100)/220).toFixed(2)+"),rgba(3,18,40,.42))";
+  return ov+",url("+d.image+") "+(d.x==null?50:d.x)+"% "+(d.y==null?50:d.y)+"%/"+(d.zoom||130)+"% auto no-repeat,#0B2A52;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55)"}
+ if(d.type==="gallery")return "linear-gradient(rgba(3,18,40,.16),rgba(3,18,40,.38)),"+(GAL[d.gallery]||GAL.natal)+";color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55)";
+ var pat=d.pattern==="dots"?"radial-gradient(rgba(255,255,255,.35) 2px,transparent 2.5px),"
+  :d.pattern==="waves"?"repeating-linear-gradient(115deg,rgba(255,255,255,.16) 0 10px,transparent 10px 26px),"
+  :d.pattern==="stars"?"radial-gradient(rgba(255,255,255,.9) 1.4px,transparent 2px),radial-gradient(rgba(255,217,102,.9) 1.8px,transparent 2.4px),"
+  :d.pattern==="batik"?"radial-gradient(circle at 12px 12px,rgba(255,220,150,.55) 4px,transparent 5px),radial-gradient(circle at 36px 36px,rgba(255,220,150,.4) 3px,transparent 4px),":"";
+ var sz=d.pattern==="dots"?";background-size:22px 22px,auto,auto":d.pattern==="batik"?";background-size:48px 48px,48px 48px,auto,auto"
+  :d.pattern==="stars"?";background-size:34px 34px,52px 52px,auto,auto":"";
+ return pat+"linear-gradient(rgba(3,18,40,.10),rgba(3,18,40,.34)),"+(GR[d.grad]||GR.biru)+";color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55)"+sz}
+function ccCustomSticker(c){var d=c&&c.customDesign;if(!d)return "";
+ var GALST={natal:"🎄",jakarta:"🏙️",gunung:"⛰️",laut:"🌊",abstrak:"✨",batik:"🪷"};
+ var st=d.type==="gallery"?(GALST[d.gallery]||""):(d.sticker||"");
+ return st?'<span style="position:absolute;right:18px;top:64px;font-size:44px;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))">'+esc(st)+"</span>":""}
+function ccGrad(c){var _cb=ccCustomBg(c);if(_cb)return _cb;if(c.kind==="credit")return c.design==="emas"?"linear-gradient(130deg,#7A4D00,#D9A62E 55%,#F2CE6B);color:#3A2800"
     :c.design==="platinum"?"linear-gradient(130deg,#2B3444,#7E8CA3 55%,#D7DEE8);color:#16233A"
     :"linear-gradient(130deg,#2A1052,#6D28D9 55%,#B388FF)";
   return c.design==="hitam"?"linear-gradient(130deg,#11161F,#2B3444 55%,#54657E)"
@@ -2564,7 +2588,7 @@ function ccVisual(c){
   +'<div><div class="small" style="opacity:.8">'+t("cardHolder")+"</div><b>"+esc(String(c.holder||S.account.holder).toUpperCase())+"</b></div>"
   +'<div><div class="small" style="opacity:.8">'+t("expiry")+"</div><b>"+esc(c.expiry)+"</b></div>"
   +'<div><div class="small" style="opacity:.8">CVV</div><b>'+(rev?esc(c.cvv):"•••")+"</b></div></div>"
-  +'<span style="position:absolute;right:16px;bottom:12px;transform:translateZ(30px)">'+ccMcBadge(false)+"</span>"
+  +ccCustomSticker(c)+'<span style="position:absolute;right:16px;bottom:12px;transform:translateZ(30px)">'+ccMcBadge(false)+"</span>"
   +'<span class="cc3d-glare"></span>'
   +(c.status==="frozen"?'<span class="cc3d-veil">❄️ '+LT("DIBEKUKAN","FROZEN")+"</span>":"")
   +(c.status==="lost"?'<span class="cc3d-veil">🚫 '+LT("HILANG","LOST")+"</span>":"")
@@ -2914,6 +2938,8 @@ function ccOpenDetail(id){
   +(CC_FLIPPED[c.id]?LT("Lihat depan","See front"):LT("Lihat belakang","See back"))+"</button>"
   +'<button class="btn ghost" style="flex:1" onclick="ccReveal(\''+c.id+'\')">👁️ '
   +(CC_REVEALED[c.id]?LT("Sembunyikan nomor","Hide number"):LT("Lihat nomor & CVV","Show number & CVV"))+"</button></div>"
+  +(c.reprint?'<p class="muted small" style="margin-top:10px">🖨️ '+LT("Cetak ulang desain custom berjalan (tahap ","Custom-design reprint in progress (stage ")+(c.reprint.stage+1)+"/4) — "+LT("lacak & aktivasi di ChainlyCard.","track & activate in ChainlyCard.")+"</p>":"")
+  +'<a class="btn ghost block" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="/chainlycard/?card='+c.id+'&design=1">🎨 '+LT("Desain Custom (foto sendiri)","Custom Design (own photo)")+(c.customDesign?" ✓":"")+"</a>"
   +'<div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">'
   +(c.status==="active"?'<button class="btn ghost" style="flex:1" onclick="ccToggleFreeze(\''+c.id+'\')">❄️ '+t("freeze")+"</button>":"")
   +(c.status==="frozen"?'<button class="btn" style="flex:1" onclick="ccToggleFreeze(\''+c.id+'\')">▶️ '+t("unfreeze")+"</button>":"")

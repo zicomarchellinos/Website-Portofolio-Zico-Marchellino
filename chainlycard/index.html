@@ -71,6 +71,18 @@ header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--b
 .face{position:absolute;inset:0;border-radius:22px;padding:20px;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:var(--shadow)}
 .face::after{content:"";position:absolute;right:-55px;bottom:-85px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.14)}
 .face.back{transform:rotateY(180deg)}
+.face.custom{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.face.custom .tag{background:rgba(0,0,0,.35);color:#fff}
+.cust-sticker{position:absolute;right:18px;top:64px;font-size:44px;z-index:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));pointer-events:none}
+.design-tabs{display:flex;gap:8px;margin:12px 0}.design-tabs button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 6px;font-weight:800}
+.design-tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gal-item{border:2px solid var(--line);border-radius:14px;padding:0;overflow:hidden;background:var(--card);color:var(--ink);text-align:center;font-weight:800;font-size:12px}
+.gal-item.on{border-color:var(--blue);outline:2px solid var(--blue)}
+.gal-item .sw{height:52px;display:grid;place-items:center;font-size:26px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.gal-item span{display:block;padding:6px 2px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.warnbox{background:#FFF4E5;color:#7A3B00;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:10px 0}
 .d-biru{background:linear-gradient(130deg,#0B1F4A,#005BAC 58%,#1B8FE0)}
 .d-langit{background:linear-gradient(130deg,#003E7E,#0A7BD6 55%,#7BD8FF)}
 .d-hitam{background:linear-gradient(130deg,#11161F,#2B3444 55%,#54657E)}
@@ -540,25 +552,56 @@ function statusTag(c){const m={active:["green",L("Aktif","Active")],frozen:["amb
   const x=m[c.status]||["",c.status];return `<span class="tag ${x[0]}">${x[1]}</span>`}
 const masked=c=>"•••• •••• •••• "+c.number.slice(-4);
 const fullNum=c=>c.number.replace(/(.{4})/g,"$1 ").trim();
+
+/* ---------- Desain Custom kartu (foto/galeri/editor) ---------- */
+const CUSTOM_GALLERY=[
+ ["natal","🎄 Natal","🎄 Christmas","linear-gradient(140deg,#06281C,#0B6B3A 55%,#B42318)","🎄"],
+ ["jakarta","🏙️ Jakarta","🏙️ Jakarta","linear-gradient(160deg,#0B1F4A,#005BAC 60%,#F59E0B)","🏙️"],
+ ["gunung","⛰️ Gunung","⛰️ Mountains","linear-gradient(160deg,#10233B,#2E6B8A 55%,#A8D8EA)","⛰️"],
+ ["laut","🌊 Laut","🌊 Ocean","linear-gradient(150deg,#003E7E,#0A7BD6 55%,#37E0C8)","🌊"],
+ ["abstrak","🎨 Abstrak","🎨 Abstract","linear-gradient(130deg,#2A1052,#D6336C 55%,#F59E0B)","✨"],
+ ["batik","🪷 Batik","🪷 Batik","linear-gradient(140deg,#3A1D00,#8A4B12 55%,#D9A62E)","🪷"]];
+const CUSTOM_GRADS=[["biru","linear-gradient(130deg,#0B1F4A,#005BAC 58%,#1B8FE0)"],["ungu","linear-gradient(130deg,#2A1052,#6D28D9 55%,#B388FF)"],
+ ["senja","linear-gradient(130deg,#7C2D12,#D6336C 55%,#F59E0B)"],["hutan","linear-gradient(130deg,#052E22,#0B6B3A 55%,#37E0A0)"],
+ ["hitam","linear-gradient(130deg,#11161F,#2B3444 55%,#54657E)"],["emas","linear-gradient(130deg,#7A4D00,#D9A62E 55%,#F2CE6B)"]];
+function customPattern(p){return p==="dots"?"radial-gradient(rgba(255,255,255,.35) 2px,transparent 2.5px)":
+ p==="waves"?"repeating-linear-gradient(115deg,rgba(255,255,255,.16) 0 10px,transparent 10px 26px)":
+ p==="stars"?"radial-gradient(rgba(255,255,255,.9) 1.4px,transparent 2px),radial-gradient(rgba(255,217,102,.9) 1.8px,transparent 2.4px)":
+ p==="batik"?"radial-gradient(circle at 12px 12px,rgba(255,220,150,.55) 4px,transparent 5px),radial-gradient(circle at 36px 36px,rgba(255,220,150,.4) 3px,transparent 4px)":""}
+function customBg(d){if(!d)return "";
+ if(d.type==="photo"&&d.image){const br=d.brightness==null?100:d.brightness;
+   const ov=br<100?`linear-gradient(rgba(3,18,40,${(0.30+(100-br)/160).toFixed(2)}),rgba(3,18,40,${(0.52+(100-br)/160).toFixed(2)}))`
+     :`linear-gradient(rgba(255,255,255,${((br-100)/220).toFixed(2)}),rgba(3,18,40,.42))`;
+   return `${ov},url(${d.image}) ${d.x==null?50:d.x}% ${d.y==null?50:d.y}%/${d.zoom||130}% auto no-repeat,#0B2A52`}
+ if(d.type==="gallery"){const g=CUSTOM_GALLERY.find(x=>x[0]===d.gallery)||CUSTOM_GALLERY[0];
+   return `linear-gradient(rgba(3,18,40,.16),rgba(3,18,40,.38)),${g[3]}`}
+ const g=(CUSTOM_GRADS.find(x=>x[0]===d.grad)||CUSTOM_GRADS[0])[1];const pat=customPattern(d.pattern);
+ return pat?`${pat},linear-gradient(rgba(3,18,40,.10),rgba(3,18,40,.34)),${g}`:`linear-gradient(rgba(3,18,40,.08),rgba(3,18,40,.32)),${g}`}
+function customStyle(c){const d=c&&c.customDesign;return d?`background:${customBg(d)};background-size:${d.type==="editor"&&d.pattern==="dots"?"22px 22px,auto,auto":d.type==="editor"&&d.pattern==="batik"?"48px 48px,48px 48px,auto,auto":d.type==="editor"&&d.pattern==="stars"?"34px 34px,52px 52px,auto,auto":"auto"}`:""}
+function customSticker(c){const d=c&&c.customDesign;if(!d)return "";
+ const st=d.type==="gallery"?((CUSTOM_GALLERY.find(x=>x[0]===d.gallery)||[])[4]||""):d.sticker||"";
+ return st?`<div class="cust-sticker">${esc(st)}</div>`:""}
+function customNameStyle(c){const d=c&&c.customDesign;if(!d)return "";
+ return d.nameStyle==="caps"?"text-transform:uppercase;letter-spacing:.12em":d.nameStyle==="script"?"font-family:'Segoe Script','Brush Script MT',cursive;font-size:16px":""}
 function cardVisual(c){
   const rev=revealed[c.id];
   return `<div class="ccard ${flipped[c.id]?"flipped":""}" id="cc-${c.id}" data-flipped="${flipped[c.id]?"back":"front"}"><div class="inner">
-   <div class="face d-${esc(c.design)}" onclick="flipCard('${c.id}')" onpointermove="tiltCard(event,'${c.id}')" onpointerleave="untiltCard('${c.id}')" title="${L("Ketuk untuk lihat belakang kartu","Tap to see card back")}">
+   <div class="face d-${esc(c.design)} ${c.customDesign?"custom":""}" style="${customStyle(c)}" onclick="flipCard('${c.id}')" onpointermove="tiltCard(event,'${c.id}')" onpointerleave="untiltCard('${c.id}')" title="${L("Ketuk untuk lihat belakang kartu","Tap to see card back")}">
     <div class="row lyr-logo">${ccLogo(27)}
       <span class="grow"></span><span style="position:relative;z-index:1;font-weight:800">${c.kind==="credit"?L("KREDIT","CREDIT"):L("DEBIT","DEBIT")} · ${esc(c.tier.toUpperCase())}</span></div>
     <div class="row lyr-chip"><div class="chip"></div><span style="position:relative;z-index:1;font-size:20px">${c.contactless?"📶":""}</span>
       <span class="tag" style="position:relative;z-index:1">${c.form==="virtual"?"VIRTUAL":L("FISIK","PHYSICAL")} · DEMO</span></div>
     <div class="num">${rev?fullNum(c):masked(c)}</div>
-    <div class="meta"><span>${L("Pemegang kartu","Cardholder")}<b>${esc(c.holder||holderName())}</b></span>
+    <div class="meta"><span>${L("Pemegang kartu","Cardholder")}<b style="${customNameStyle(c)}">${esc(c.holder||holderName())}</b></span>
       <span>${L("Berlaku s/d","Valid thru")}<b>${esc(c.expiry)}</b></span>
       <span>CVV<b>${rev?esc(c.cvv):"•••"}</b></span></div>
-    ${mcBadge()}
+    ${customSticker(c)}${mcBadge()}
     <div class="glare"></div>
     ${c.status==="frozen"?`<div class="frozen-veil">❄️ ${L("DIBEKUKAN","FROZEN")}</div>`:""}
     ${c.status==="lost"?`<div class="frozen-veil">🚫 ${L("HILANG","LOST")}</div>`:""}
     ${c.status==="closed"?`<div class="frozen-veil">⛔ ${L("DITUTUP","CLOSED")}</div>`:""}
    </div>
-   <div class="face back d-${esc(c.design)}" onclick="flipCard('${c.id}')" onpointermove="tiltCard(event,'${c.id}')" onpointerleave="untiltCard('${c.id}')" title="${L("Ketuk untuk lihat depan kartu","Tap to see card front")}">
+   <div class="face back d-${esc(c.design)} ${c.customDesign?"custom":""}" style="${customStyle(c)}" onclick="flipCard('${c.id}')" onpointermove="tiltCard(event,'${c.id}')" onpointerleave="untiltCard('${c.id}')" title="${L("Ketuk untuk lihat depan kartu","Tap to see card front")}">
     <div class="stripe"></div>
     <div class="row lyr-logo">${ccLogo(23)}<span class="grow"></span><span class="tag" style="position:relative;z-index:1">DEMO</span></div>
     <div>
@@ -678,7 +721,7 @@ function cardManageHTML(c){
      ${grp.length>1?L("1 kartu "+(c.kind==="credit"?"kredit":"debit")+" — bentuk Virtual + Fisik","1 "+c.kind+" card — Virtual + Physical forms"):L("Maks 1 debit + 1 kredit","Max 1 debit + 1 credit")} · ${L("Diterbitkan di jaringan Mastercard (demo)","Issued on the Mastercard network (demo)")}</div></div>
      ${statusTag(c)}</div>
    <div style="margin:14px 0">${cardVisual(c)}</div>
-   ${isCredit?`<div class="kv"><span>${L("Limit","Limit")}</span><b>${rp(c.limit)}</b></div>
+   ${reprintHTML(c)}${isCredit?`<div class="kv"><span>${L("Limit","Limit")}</span><b>${rp(c.limit)}</b></div>
      <div class="kv"><span>${L("Terpakai / tagihan","Used / bill")}</span><b>${rp(c.used)}</b></div>
      <div class="kv"><span>${L("Tersedia","Available")}</span><b>${rp(Math.max(0,c.limit-c.used))}</b></div>
      <div class="kv"><span>${L("Tanggal cetak / jatuh tempo","Billing / due day")}</span><b>${c.billingDay} / ${c.dueDay}</b></div>
@@ -686,6 +729,7 @@ function cardManageHTML(c){
    <div class="chips">
      <button class="chipbtn" id="flipbtn-${c.id}" onclick="flipCard('${c.id}')">🔄 ${flipped[c.id]?L("Lihat depan","See front"):L("Lihat belakang","See back")}</button>
      <button class="chipbtn" onclick="revealUI('${c.id}')">👁️ ${revealed[c.id]?L("Sembunyikan nomor","Hide number"):L("Lihat nomor & CVV","Show number & CVV")}</button>
+     <button class="chipbtn" onclick="openDesign('${c.id}')">🎨 ${L("Desain Custom","Custom Design")}${c.customDesign?" ✓":""}</button>
      <button class="chipbtn" onclick="copyNum('${c.id}')">📋 ${L("Salin nomor","Copy number")}</button>
      ${c.status==="active"?`<button class="chipbtn" onclick="toggleFreeze('${c.id}')">❄️ ${L("Bekukan","Freeze")}</button>`:""}
      ${c.status==="frozen"?`<button class="chipbtn" onclick="toggleFreeze('${c.id}')">▶️ ${L("Aktifkan lagi","Unfreeze")}</button>`:""}
@@ -972,6 +1016,125 @@ function confirmReset(){S.cards=[];S.txs=[];S.notifications=[];S.security=defaul
   toast(L("Data ChainlyCard direset ✓","ChainlyCard data reset ✓"))}
 
 /* ---------- PIN modal ---------- */
+
+/* ---------- Editor Desain Custom ---------- */
+let designCtx=null;
+function designDraftCard(){const c=cardById(designCtx.cardId);
+ return Object.assign({},c,{id:"draft",customDesign:designCtx.draft,status:"active"})}
+function openDesign(id){const c=cardById(id);if(!c)return;
+ designCtx={cardId:id,tab:(c.customDesign&&c.customDesign.type)||"gallery",
+  draft:c.customDesign?JSON.parse(JSON.stringify(c.customDesign)):{type:"gallery",gallery:"natal",zoom:130,x:50,y:50,brightness:100,grad:"biru",pattern:"dots",sticker:"⭐",nameStyle:"normal"}};
+ flipped["draft"]=false;renderDesign()}
+function setDraft(patch){Object.assign(designCtx.draft,patch);renderDesign()}
+function renderDesign(){const c=cardById(designCtx.cardId),d=designCtx.draft;if(!c)return;
+ const grp=groupCards(c),phys=grp.find(x=>x.form==="physical");
+ const brightWarn=d.type==="photo"&&d.avgLum>175;
+ openModal(`<h2>🎨 ${L("Desain Custom","Custom Design")} — ${c.kind==="credit"?L("Kredit","Credit"):L("Debit","Debit")} ••••${c.number.slice(-4)}</h2>
+  <p class="muted">${L("Foto/desain sendiri buat kartu fisik & virtual. Logo ChainlyCard, chip, nomor, dan badge Mastercard tetap terbaca (zona aman + lapisan kontras). Foto hanya tersimpan terkompres di browser ini (demo).","Your own photo/design for physical & virtual cards. ChainlyCard logo, chip, number and Mastercard badge stay readable (safe zones + contrast overlay). Photos are stored compressed only in this browser (demo).")}</p>
+  <div style="margin:12px 0">${cardVisual(designDraftCard())}</div>
+  <div class="chips" style="justify-content:center"><button class="chipbtn" onclick="flipCard('draft')">🔄 ${L("Lihat depan/belakang (flip 3D)","See front/back (3D flip)")}</button></div>
+  ${brightWarn?`<div class="warnbox">⚠️ ${L("Foto cukup terang — teks kartu bisa kurang kontras. Turunkan kecerahan atau geser foto.","Photo is quite bright — card text may lack contrast. Lower brightness or reposition the photo.")}</div>`:""}
+  <div class="design-tabs">
+   ${[["photo","📷 "+L("Foto sendiri","Own photo")],["gallery","🖼️ "+L("Galeri","Gallery")],["editor","🎨 Editor"]].map(t=>
+    `<button class="${designCtx.tab===t[0]?"on":""}" onclick="designCtx.tab='${t[0]}';designCtx.draft.type='${t[0]}';renderDesign()">${t[1]}</button>`).join("")}
+  </div>
+  ${designCtx.tab==="photo"?`
+   <label class="btn ghost block" style="cursor:pointer">📷 ${d.image?L("Ganti foto","Change photo"):L("Upload foto sendiri","Upload your photo")}
+    <input type="file" id="designFile" accept="image/*" style="display:none" onchange="designUpload(this)"></label>
+   ${d.image?`<label class="fl">🔍 Zoom ${d.zoom||130}%</label><input type="range" min="100" max="260" value="${d.zoom||130}" oninput="designCtx.draft.zoom=+this.value;renderDesign()">
+   <label class="fl">↔️ ${L("Geser horizontal","Move horizontally")} ${d.x==null?50:d.x}%</label><input type="range" min="0" max="100" value="${d.x==null?50:d.x}" oninput="designCtx.draft.x=+this.value;renderDesign()">
+   <label class="fl">↕️ ${L("Geser vertikal","Move vertically")} ${d.y==null?50:d.y}%</label><input type="range" min="0" max="100" value="${d.y==null?50:d.y}" oninput="designCtx.draft.y=+this.value;renderDesign()">
+   <label class="fl">☀️ ${L("Kecerahan","Brightness")} ${d.brightness==null?100:d.brightness}%</label><input type="range" min="45" max="130" value="${d.brightness==null?100:d.brightness}" oninput="designCtx.draft.brightness=+this.value;renderDesign()">
+   <button class="btn danger block" onclick="designCtx.draft.image='';designCtx.draft.avgLum=0;renderDesign()">🗑️ ${L("Hapus foto","Remove photo")}</button>`
+   :`<p class="muted">${L("Belum ada foto. Upload foto (otomatis dikompres maks 800px) lalu atur crop/zoom/geser/kecerahan.","No photo yet. Upload one (auto-compressed to max 800px), then adjust crop/zoom/position/brightness.")}</p>`}`:""}
+  ${designCtx.tab==="gallery"?`<div class="gal-grid">${CUSTOM_GALLERY.map(g=>
+   `<button class="gal-item ${d.gallery===g[0]?"on":""}" onclick="setDraft({type:'gallery',gallery:'${g[0]}'})"><div class="sw" style="background:${g[3]}">${g[4]}</div><span>${L(g[1],g[2])}</span></button>`).join("")}</div>`:""}
+  ${designCtx.tab==="editor"?`
+   <label class="fl">${L("Warna / gradasi latar","Background color / gradient")}</label>
+   <div class="gal-grid">${CUSTOM_GRADS.map(g=>`<button class="gal-item ${d.grad===g[0]?"on":""}" onclick="setDraft({type:'editor',grad:'${g[0]}'})"><div class="sw" style="background:${g[1]}"></div><span>${g[0]}</span></button>`).join("")}</div>
+   <label class="fl">${L("Pola","Pattern")}</label>
+   <div class="chips">${[["none",L("Tanpa pola","None")],["dots","⚪ Dots"],["waves","🌊 Waves"],["stars","⭐ Stars"],["batik","🪷 Batik"]].map(p=>
+    `<button class="chipbtn ${d.pattern===p[0]?"on":""}" onclick="setDraft({type:'editor',pattern:'${p[0]}'})">${p[1]}</button>`).join("")}</div>
+   <label class="fl">Stiker / ikon</label>
+   <div class="chips">${["","⭐","🎄","🦌","🏙️","🌊","💎","🔥","🪷"].map(st=>
+    `<button class="chipbtn ${d.sticker===st?"on":""}" onclick="setDraft({type:'editor',sticker:'${st}'})">${st||L("Tanpa","None")}</button>`).join("")}</div>
+   <label class="fl">${L("Gaya nama pemegang","Cardholder name style")}</label>
+   <div class="chips">${[["normal","Normal"],["caps","KAPITAL"],["script","Script"]].map(n=>
+    `<button class="chipbtn ${d.nameStyle===n[0]?"on":""}" onclick="setDraft({nameStyle:'${n[0]}'})">${n[1]}</button>`).join("")}</div>`:""}
+  <button class="btn block" style="margin-top:16px" onclick="applyDesign()">✅ ${L("Terapkan ke kartu virtual & fisik","Apply to virtual & physical card")}</button>
+  ${phys&&phys.status!=="lost"&&phys.status!=="closed"
+    ?(phys.reprint?`<p class="muted" style="margin-top:12px">🖨️ ${L("Cetak ulang desain custom sedang berjalan — lacak di kartu fisik.","Custom-design reprint in progress — track it on the physical card.")}</p>`
+      :`<button class="btn ghost block" style="margin-top:10px" onclick="reprintPhysical()">🖨️ ${L("Cetak ulang kartu fisik desain ini","Reprint physical card with this design")} — ${rp(25000)}</button>`)
+    :`<button class="btn ghost block" style="margin-top:10px" onclick="requestPhysicalCustom()">🪪 ${L("Request kartu fisik dengan desain ini","Request physical card with this design")}</button>`}
+  ${c.customDesign?`<button class="btn danger block" style="margin-top:10px" onclick="resetDesign()">↩️ ${L("Reset ke desain bawaan","Reset to default design")}</button>`:""}
+  <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Tutup","Close")}</button>`)}
+function designUpload(input){const f=input.files&&input.files[0];if(!f)return;
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{try{const W=800,H=Math.round(800/1.586),cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const ctx=cv.getContext("2d"),sc=Math.max(W/img.width,H/img.height),w=img.width*sc,h=img.height*sc;
+  ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+  const px=ctx.getImageData(0,0,W,H).data;let sum=0,n=0;
+  for(let i=0;i<px.length;i+=400){sum+=0.2126*px[i]+0.7152*px[i+1]+0.0722*px[i+2];n++}
+  let q=0.82,data=cv.toDataURL("image/jpeg",q);
+  while(data.length>260000&&q>0.4){q-=0.12;data=cv.toDataURL("image/jpeg",q)}
+  Object.assign(designCtx.draft,{type:"photo",image:data,avgLum:Math.round(sum/Math.max(1,n))});
+  toast(L("Foto dimuat & dikompres ✓ (","Photo loaded & compressed ✓ (")+Math.round(data.length/1024)+" KB)");
+ }catch(e){toast(L("Foto tidak bisa dibaca.","Could not read photo."))}
+  URL.revokeObjectURL(url);renderDesign()};
+ img.onerror=()=>{URL.revokeObjectURL(url);toast(L("Foto tidak bisa dibaca.","Could not read photo."))};
+ img.src=url}
+function applyDesign(silent){const c=cardById(designCtx.cardId);if(!c)return false;
+ const d=JSON.parse(JSON.stringify(designCtx.draft));d.updatedAt=new Date().toISOString();
+ if(d.type==="photo"&&!d.image){toast(L("Upload foto dulu, atau pilih galeri/editor.","Upload a photo first, or pick gallery/editor."));return false}
+ groupCards(c).forEach(x=>x.customDesign=JSON.parse(JSON.stringify(d)));
+ notify("🎨",L("Desain custom diterapkan (demo)","Custom design applied (demo)"),"••••"+c.number.slice(-4));
+ bankNotify("🎨",L("Desain custom ChainlyCard (demo)","ChainlyCard custom design (demo)"),"••••"+c.number.slice(-4));
+ save();if(!silent){closeModal();render();toast(L("Desain custom aktif di kartu virtual & fisik ✓","Custom design active on virtual & physical card ✓"))}
+ return true}
+function resetDesign(){const c=cardById(designCtx.cardId);if(!c)return;
+ groupCards(c).forEach(x=>delete x.customDesign);save();closeModal();render();
+ toast(L("Desain kembali ke bawaan ✓ foto custom dihapus dari browser","Design reset to default ✓ custom photo removed from browser"))}
+function requestPhysicalCustom(){const c=cardById(designCtx.cardId);if(!c||!applyDesign(true))return;
+ const res=issueCard(c.kind,"physical",{design:c.design,tier:c.tier,addressLabel:L("Alamat demo","Demo address")});
+ if(!res.ok){toast(L("Tidak bisa request kartu fisik.","Could not request physical card."));renderDesign();return}
+ res.card.customDesign=JSON.parse(JSON.stringify(designCtx.draft));save();closeModal();render();
+ toast(L("Kartu fisik desain custom diajukan ✓ lacak pengirimannya","Custom-design physical card requested ✓ track delivery"))}
+function reprintPhysical(){const c=cardById(designCtx.cardId);if(!c)return;
+ const phys=groupCards(c).find(x=>x.form==="physical");if(!phys||phys.reprint)return;
+ if(!applyDesign(true))return;
+ askPin(L("Cetak ulang kartu fisik desain custom","Reprint custom-design physical card")+" "+rp(25000),function(pin){
+  const ref="CCREPRINT-"+phys.id+"-"+Date.now().toString(36);
+  const res=debitBank(25000,ref,L("Cetak ulang kartu fisik desain custom","Custom-design physical card reprint")+" ••••"+phys.number.slice(-4)+" (ChainlyCard demo)","card_reprint",pin);
+  if(!res.ok){toast(res.error==="balance"?L("Saldo ChainlyBank kurang untuk biaya cetak ulang.","ChainlyBank balance insufficient for reprint fee."):L("Pembayaran biaya cetak ulang gagal.","Reprint fee payment failed."));return}
+  phys.reprint={stage:0,at:new Date().toISOString(),fee:25000,ref,oldLast4:phys.number.slice(-4),
+    design:JSON.parse(JSON.stringify(designCtx.draft))};
+  S.txs.unshift({id:uid("TX"),cardId:phys.id,kind:phys.kind,merchant:L("Cetak ulang kartu fisik desain custom","Custom-design physical card reprint"),
+    category:"Tagihan",amount:25000,at:new Date().toISOString(),status:"success",ref,note:L("Biaya cetak ulang demo","Demo reprint fee")});
+  notify("🖨️",L("Cetak ulang kartu fisik dimulai (demo)","Physical card reprint started (demo)"),rp(25000)+" · ••••"+phys.number.slice(-4));
+  bankNotify("🖨️",L("Cetak ulang ChainlyCard (demo)","ChainlyCard reprint (demo)"),rp(25000));
+  save();closeModal();render();toast(L("Biaya cetak ulang terbayar, kartu dicetak ✓","Reprint fee paid, card is being printed ✓"))})}
+function reprintHTML(c){if(!c.reprint)return "";
+ const stages=[L("Diajukan","Requested"),L("Dicetak desain custom","Printing custom design"),L("Dikirim kurir (demo)","Shipped (demo courier)"),L("Tiba — siap aktivasi","Delivered — ready to activate")];
+ const cur=c.reprint.stage;
+ return `<div style="margin-top:12px"><b>🖨️ ${L("Cetak ulang desain custom","Custom-design reprint")}</b>
+  <div class="muted small">${L("Biaya","Fee")} ${rp(c.reprint.fee)} · ${L("kartu fisik lama tetap aktif sampai kartu baru diaktifkan","old physical card stays active until the new one is activated")}</div>
+  ${stages.map((s,i)=>`<div class="stage ${i<cur?"done":i===cur?"cur":""}"><span class="dot">${i<cur?"✓":i+1}</span><b style="${i===cur?"color:var(--blue)":i<cur?"":"color:var(--muted)"}">${s}</b></div>`).join("")}
+  ${cur<3?`<button class="btn ghost block" onclick="advanceReprint('${c.id}')">⏩ ${L("Simulasikan tahap berikutnya (demo)","Simulate next stage (demo)")}</button>`
+   :`<button class="btn block" style="margin-top:10px" onclick="askPin('${L("Aktivasi kartu fisik desain custom","Activate custom-design physical card")}',function(pin){activateReprint('${c.id}',pin)})">🔐 ${L("Aktifkan kartu baru (kartu lama nonaktif)","Activate new card (old card deactivated)")}</button>`}
+ </div>`}
+function advanceReprint(id){const c=cardById(id);if(!c||!c.reprint||c.reprint.stage>=3)return;
+ c.reprint.stage++;save();render();toast(L("Status cetak ulang diperbarui","Reprint status updated"))}
+function activateReprint(id,pin){const c=cardById(id);if(!c||!c.reprint)return;
+ if(!checkPin(pin)){toast(L("PIN demo salah.","Wrong demo PIN."));return}
+ const old=c.number.slice(-4);
+ c.number=luhnNumber(c.kind==="credit"?"5299":"5399");
+ c.cvv=String(100+Math.floor(Math.random()*900));c.status="active";
+ if(c.reprint.design)c.customDesign=c.reprint.design;
+ delete c.reprint;
+ notify("✅",L("Kartu fisik desain custom aktif (demo)","Custom-design physical card active (demo)"),"••••"+old+" → ••••"+c.number.slice(-4));
+ bankNotify("✅",L("Kartu fisik ChainlyCard baru aktif (demo)","New ChainlyCard physical card active (demo)"),"••••"+c.number.slice(-4));
+ save();render();toast(L("Kartu baru aktif, kartu fisik lama nonaktif ✓","New card active, old physical card deactivated ✓"))}
+
 function askPin(label,onOk){pinCtx={label,onOk,pin:""};renderPin()}
 function renderPin(err){
   openModal(`<h2 style="text-align:center">🔐 PIN ChainlyBank (demo)</h2>
@@ -1063,7 +1226,7 @@ try{const q=new URLSearchParams(location.search);const qt=q.get("tab");
   if(map[qt]){S.settings.tab=map[qt];save()}}catch(e){}
 render();
 try{const q3=new URLSearchParams(location.search);
-  if(q3.get("card")){window.__ccFocus=q3.get("card");S.settings.tab="cards";save();render();
+  if(q3.get("card")){window.__ccFocus=q3.get("card");S.settings.tab="cards";save();render();if(q3.get("design")==="1")openDesign(q3.get("card"));
     const el=document.getElementById("card-"+window.__ccFocus);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})}}catch(e){}
 try{const q2=new URLSearchParams(location.search);
   if(q2.get("secure")==="setup"){S.settings.tab="profile";save();render();
@@ -1071,7 +1234,7 @@ try{const q2=new URLSearchParams(location.search);
     const el=document.getElementById("chainlySecure");if(el)el.scrollIntoView()}}catch(e){}
 window.__cardTest={issue:issueCard,advance:advanceTracking,activate:activateCard,payBill,state:()=>S,
   groupsOf,overLimit,normalizeCards,flipCard,closeExtra:confirmCloseExtra,
-  creditLimit,finApproved,bankAccount,freezeAll,version:"1.1.0",
+  creditLimit,finApproved,bankAccount,freezeAll,version:"1.2.0",design:{open:openDesign,apply:applyDesign,reset:resetDesign,reprint:reprintPhysical,advanceReprint,activateReprint,ctx:()=>designCtx,customBg},
   secure:{state:()=>security(),setEnabled:setSecureEnabled,openSetup:openSecureSetup,
     pending:()=>secureCtx?{secret:secureCtx.pendingSecret,uri:otpauthUri(secureCtx.pendingSecret),qrDataUrl:secureCtx.qrDataUrl||""}:null,
     activate:secureActivate,verify:code=>verifyTotp(security().totpSecret,code),
