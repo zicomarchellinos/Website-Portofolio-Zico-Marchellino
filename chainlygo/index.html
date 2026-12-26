@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="chainlygo-version" content="20261226-manualcard-menu-v4">
+<meta name="chainlygo-version" content="20261226-review-v5">
 <title>ChainlyGo: Tiket dan Rental, Pesawat, Hotel, Kereta, Bioskop, Kapal, Konser, Rental</title>
 <meta name="description" content="ChainlyGo demo: tiket pesawat, hotel, kereta, bioskop, kapal, konser, plus rental mobil, motor, PS5, PS4, dan iPhone. Bayar hanya pakai Saldo ChainlyGo, Kartu ChainlyCard, atau QRIS by ChainlySecure.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230064d2'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3ECT%3C/text%3E%3C/svg%3E">
@@ -199,7 +199,7 @@ function fmtDate(iso){if(!iso)return"";var d=new Date(iso+"T00:00:00");return d.
 function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h}
 function rng(seed){var h=hash(seed);return function(){h=(h*1103515245+12345)>>>0;return h/4294967296}}
 function toast(msg){var b=document.getElementById("toastbox");b.innerHTML='<div class="toast" role="status">'+esc(msg)+"</div>";setTimeout(function(){b.innerHTML=""},3400)}
-var CG_VERSION="20261226-manualcard-menu-v4";
+var CG_VERSION="20261226-review-v5";
 function cgSaveResume(){try{readPassengers()}catch(e){}
  lsSet("chainlygo_resume_v1",{draft:UI.draft,queue:QUEUE,view:UI.view,at:Date.now()})}
 function cgRestoreResume(){var r=lsObj("chainlygo_resume_v1");if(!r||!r.draft)return false;
@@ -931,7 +931,7 @@ function viewCheckout(){var d=UI.draft,t=totals();var b=bankState();
    +fld("CVV kartu terdaftar",'<input id="cc_cvv" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="•••">',"half")
   :'<p class="note">Belum ada kartu ChainlyCard aktif terdaftar. Isi form manual di bawah bila punya kartu, atau buat dulu di aplikasi ChainlyCard.</p>')
   +'<p class="note" style="margin-top:12px"><b>Form manual card</b></p>'+manual}
- return '<div class="wrap"><div class="steps"><span>1 Pilih tiket</span><span>2 Antrian</span><span class="on">3 Data dan bayar</span><span>4 E-tiket</span></div>'
+ return '<div class="wrap"><div class="steps"><span>1 Detail</span><span class="on">2 Data & metode</span><span>3 Review</span><span>4 E-tiket</span></div>'
  +'<div class="panel" style="border-color:var(--ok);background:#eef8f2;margin-bottom:14px">'
  +'✅ <b>Giliranmu.</b> Selesaikan pembayaran dalam <b id="slotCountdown">'+(QUEUE?mmss(Math.max(0,QUEUE.slotEnds-Date.now())):"5:00")+'</b> sebelum slot dilepas ke antrian berikutnya.</div>'
  +'<div class="cols"><div>'
@@ -960,7 +960,7 @@ function viewCheckout(){var d=UI.draft,t=totals();var b=bankState();
  +'<div class="err" id="payErr"></div></section></div>'
  +'<aside class="panel"><h2 style="margin-top:0;font-size:18px">'+catIcon(d.item.cat)+" "+esc(d.item.title)+'</h2>'
  +'<p class="note">'+esc(detailLine(d.item))+"</p>"+summaryHtml()
- +'<button class="btn" id="payBtn" style="width:100%" '+(d.pay==="gobalance"&&t.total>0?"disabled ":"")+'onclick="payNow()">'+(t.total===0&&t.pointsUse>0?"Bayar pakai poin ":d.pay==="qris"?"Lanjut ke Chainly Secure (QRIS) ":"Bayar ")+rp(t.total)+"</button>"
+ +'<button class="btn" id="payBtn" style="width:100%" '+(d.pay==="gobalance"&&t.total>0?"disabled ":"")+'onclick="payNow()">Review pesanan '+rp(t.total)+"</button>"
  +'<p class="note">Demo fiktif. Jangan masukkan kartu atau PIN asli.</p></aside></div></div>'}
 function detailLine(it){
  if(it.cat==="hotel")return it.city+" · "+fmtDate(it.checkin)+" sampai "+fmtDate(it.checkout)+" · "+it.nights+" malam";
@@ -1003,49 +1003,110 @@ function readPassengers(){var d=UI.draft;var n=d.item.cat==="hotel"?1:d.qty;var 
   out.push({name:name.trim(),email:email.trim()})}
  d.passengers=out;return out}
 function payErr(msg){var e=document.getElementById("payErr");if(e)e.textContent=msg;toast(msg)}
-function payNow(){var d=UI.draft,t=totals();var pax=readPassengers();
- if(pax.some(function(p){return p.name.length<3})){
-  var e=document.getElementById("paxErr");if(e)e.textContent="Isi nama pemesan/penumpang (min. 3 huruf).";
-  toast("Isi nama pemesan dulu, baru bisa lanjut ke Chainly Secure");
-  var bad=document.querySelector('[id^="pax_name_"]');
-  if(bad){bad.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){bad.focus()},350)}
-  return}
- if(QUEUE&&QUEUE.admitted&&Date.now()>QUEUE.slotEnds){slotExpired();return}
- if(t.total===0&&t.pointsUse>0){finishBooking("Poin Chainly (penuh)","");return}
+
+var PAYFORM=null;
+function payMethodLabel(){var d=UI.draft;
+ if(PAYFORM&&PAYFORM.method==="points")return "Poin Chainly (penuh)";
+ if(d.pay==="gobalance")return "Saldo ChainlyGo ("+rp(goWallet().balance)+")";
+ if(d.pay==="qris")return "QRIS by ChainlySecure (scan di ChainlyBank)";
+ if(d.pay==="chainlycard"&&PAYFORM&&PAYFORM.method==="card")
+  return "Kartu "+(PAYFORM.kind==="credit"?"kredit":"debit")+" ChainlyCard ••••"+PAYFORM.last4+(PAYFORM.manual?" (form manual)":"")+" via Chainly Secure";
+ return "Belum dipilih"}
+function validatePay(){var d=UI.draft,t=totals();
+ if(document.getElementById("pax_name_0")){var pax=readPassengers();
+  if(pax.some(function(x){return x.name.length<3})){
+   var e=document.getElementById("paxErr");if(e)e.textContent="Isi nama pemesan/penumpang (min. 3 huruf).";
+   toast("Isi nama pemesan dulu, baru bisa lanjut review");
+   var bad=document.querySelector('[id^="pax_name_"]');
+   if(bad){bad.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){bad.focus()},350)}
+   return false}}
+ if(QUEUE&&QUEUE.admitted&&Date.now()>QUEUE.slotEnds){slotExpired();return false}
+ if(t.total===0&&t.pointsUse>0){PAYFORM={method:"points"};return true}
  if(d.pay==="gobalance"){
-  var pin=(document.getElementById("bankPin")||{}).value||"";
-  if(pin.length!==6){payErr("PIN harus 6 digit");return}
+  var pin=((document.getElementById("bankPin")||{}).value||(PAYFORM&&PAYFORM.pin)||"");
+  if(pin.length!==6){payErr("PIN harus 6 digit");return false}
   var b=bankState();
-  if(b&&b.account&&b.account.pinHash&&b.account.pinHash!==pinHash(pin)){payErr("PIN demo salah, coba lagi");return}
-  if(goWallet().balance<t.total){payErr("Saldo ChainlyGo kurang, saldo "+rp(goWallet().balance)+". Top up dulu di menu Saldo.");return}
-  goWalletMove(-t.total,"Bayar "+d.item.title);
-  finishBooking("Saldo ChainlyGo","");return}
- if(d.pay==="qris"){var btn=document.getElementById("payBtn");if(btn){btn.disabled=true;btn.textContent="Mengalihkan ke Chainly Secure..."}cgEnsureFresh(qrisSecureRedirect);return}
+  if(b&&b.account&&b.account.pinHash&&b.account.pinHash!==pinHash(pin)){payErr("PIN demo salah, coba lagi");return false}
+  if(goWallet().balance<t.total){payErr("Saldo ChainlyGo kurang, saldo "+rp(goWallet().balance)+". Top up dulu di menu Saldo.");return false}
+  PAYFORM={method:"gobalance",pin:pin};return true}
+ if(d.pay==="qris"){PAYFORM={method:"qris"};return true}
  if(d.pay==="chainlycard"){
+  if(UI.view==="review"&&PAYFORM&&PAYFORM.method==="card")return true;
   var myCards=allCards().filter(function(c){return c.status==="active"});
   var mcNumVal=digits(((document.getElementById("mc_number")||{}).value||""));
   if(mcNumVal){
-   if(!luhn(mcNumVal)){payErr("Nomor kartu manual tidak valid");return}
+   if(!luhn(mcNumVal)){payErr("Nomor kartu manual tidak valid");return false}
    var mcName=(((document.getElementById("mc_name")||{}).value||"").trim());
    var mcExpVal=(((document.getElementById("mc_expiry")||{}).value||"").trim());
    var mcCvv=(((document.getElementById("mc_cvv")||{}).value||"").trim());
-   if(mcName.length<3){payErr("Isi nama di kartu");return}
-   if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(mcExpVal)){payErr("Masa berlaku harus format MM/YY");return}
-   if(!/^\d{3,4}$/.test(mcCvv)){payErr("Masukkan CVV 3-4 digit");return}
+   if(mcName.length<3){payErr("Isi nama di kartu");return false}
+   if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(mcExpVal)){payErr("Masa berlaku harus format MM/YY");return false}
+   if(!/^\d{3,4}$/.test(mcCvv)){payErr("Masukkan CVV 3-4 digit");return false}
    var mcCard=rawCards().filter(function(c){return c.status==="active"&&digits(String(c.number))===mcNumVal})[0];
-   if(!mcCard){payErr("Kartu manual tidak cocok dengan ChainlyCard aktif kamu. Pembayaran hanya bisa pakai Kartu ChainlyCard.");return}
-   if(mcCard.expiry&&mcExpVal!==String(mcCard.expiry)){payErr("Masa berlaku kartu tidak cocok");return}
-   if(mcCard.cvv&&mcCvv!==String(mcCard.cvv)){payErr("CVV tidak cocok");return}
-   if(mcCard.holder&&mcName.toLowerCase()!==String(mcCard.holder).trim().toLowerCase()){payErr("Nama di kartu tidak cocok");return}
+   if(!mcCard){payErr("Kartu manual tidak cocok dengan ChainlyCard aktif kamu. Pembayaran hanya bisa pakai Kartu ChainlyCard.");return false}
+   if(mcCard.expiry&&mcExpVal!==String(mcCard.expiry)){payErr("Masa berlaku kartu tidak cocok");return false}
+   if(mcCard.cvv&&mcCvv!==String(mcCard.cvv)){payErr("CVV tidak cocok");return false}
+   if(mcCard.holder&&mcName.toLowerCase()!==String(mcCard.holder).trim().toLowerCase()){payErr("Nama di kartu tidak cocok");return false}
    var rep=allCards().filter(function(c){return (c.groupId||("G"+c.id))===(mcCard.groupId||("G"+mcCard.id))})[0]||mcCard;
-   secureRedirect({kind:rep.kind,cardId:rep.id,last4:mcNumVal.slice(-4),network:"Mastercard",manual:true});return}
+   PAYFORM={method:"card",kind:rep.kind,cardId:rep.id,last4:mcNumVal.slice(-4),manual:true,mcName:mcName,mcExpiry:mcExpVal};return true}
   var card=myCards[+((document.getElementById("ccSel")||{}).value||0)];
-  if(!card){payErr("Belum ada kartu ChainlyCard aktif. Isi form manual atau buat dulu di ChainlyCard.");return}
+  if(!card){payErr("Belum ada kartu ChainlyCard aktif. Isi form manual atau buat dulu di ChainlyCard.");return false}
   var cvv=((document.getElementById("cc_cvv")||{}).value||"").trim();
-  if(!/^\d{3,4}$/.test(cvv)){payErr("Masukkan CVV 3-4 digit");return}
-  if(card.cvv&&cvv!==String(card.cvv)){payErr("CVV tidak cocok");return}
-  secureRedirect({kind:card.kind,cardId:card.id,last4:String(card.number).slice(-4),network:"Mastercard"});return}
- payErr("Pilih metode pembayaran: Saldo ChainlyGo, Kartu ChainlyCard, atau QRIS by ChainlySecure.")}
+  if(!/^\d{3,4}$/.test(cvv)){payErr("Masukkan CVV 3-4 digit");return false}
+  if(card.cvv&&cvv!==String(card.cvv)){payErr("CVV tidak cocok");return false}
+  PAYFORM={method:"card",kind:card.kind,cardId:card.id,last4:String(card.number).slice(-4),manual:false};return true}
+ payErr("Pilih metode pembayaran: Saldo ChainlyGo, Kartu ChainlyCard, atau QRIS by ChainlySecure.");return false}
+function executePay(){var d=UI.draft,t=totals();
+ if(!PAYFORM)return;
+ if(PAYFORM.method==="points"){finishBooking("Poin Chainly (penuh)","");return}
+ if(PAYFORM.method==="gobalance"){goWalletMove(-t.total,"Bayar "+d.item.title);
+  finishBooking("Saldo ChainlyGo","");return}
+ if(PAYFORM.method==="qris"){var btn=document.getElementById("payBtn");
+  if(btn){btn.disabled=true;btn.textContent="Mengalihkan ke Chainly Secure..."}
+  cgEnsureFresh(qrisSecureRedirect);return}
+ if(PAYFORM.method==="card"){
+  secureRedirect({kind:PAYFORM.kind,cardId:PAYFORM.cardId,last4:PAYFORM.last4,network:"Mastercard",manual:!!PAYFORM.manual});return}}
+function payNow(){if(!validatePay())return;
+ if(UI.view!=="review"){UI.view="review";render();window.scrollTo(0,0);return}
+ executePay()}
+function confirmPay(){var c=document.getElementById("agreeTerms");
+ if(!c||!c.checked){var e=document.getElementById("payErr");
+  if(e)e.textContent="Centang persetujuan syarat dulu sebelum bayar.";
+  toast("Centang persetujuan syarat dulu");return}
+ payNow()}
+function backToCheckout(){UI.view="checkout";render();window.scrollTo(0,0)}
+function viewReview(){var d=UI.draft,t=totals();
+ var seats=(d.seats&&d.seats.length)?d.seats.join(", "):"";
+ return '<div class="wrap"><div class="steps"><span>1 Detail</span><span class="on">2 Review</span><span>3 Bayar</span><span>4 E-tiket</span></div>'
+ +'<section class="panel" style="margin-bottom:14px"><h2 style="margin-top:0;font-size:20px">Review pesanan</h2>'
+ +'<p class="note">Cek dulu semuanya. Kalau sudah oke, baru bayar.</p>'
+ +'<div class="kv"><span>Pesanan</span><b>'+catIcon(d.item.cat)+" "+esc(d.item.title)+"</b></div>"
+ +'<div class="kv"><span>Detail</span><b>'+esc(detailLine(d.item))+"</b></div>"
+ +'<div class="kv"><span>Jumlah</span><b>'+d.qty+"</b></div>"
+ +(seats?'<div class="kv"><span>Kursi / zona</span><b>'+esc(seats)+"</b></div>":"")
+ +(d.item.cat==="hotel"&&d.room?'<div class="kv"><span>Kamar</span><b>'+esc(d.room)+"</b></div>":"")
+ +(d.item.cat==="konser"&&d.zone?'<div class="kv"><span>Zona</span><b>'+esc(d.zone)+"</b></div>":"")
+ +(d.item.cat==="kapal"&&d.cabin?'<div class="kv"><span>Kabin</span><b>'+esc(d.cabin)+"</b></div>":"")
+ +(d.item.cat==="bioskop"&&d.showtime?'<div class="kv"><span>Jam tayang</span><b>'+esc(d.showtime)+"</b></div>":"")
+ +"</section>"
+ +'<section class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">Data pemesan / penumpang</h3>'
+ +(d.passengers||[]).map(function(x,i){return '<div class="kv"><span>'+(i+1)+". "+esc(x.name)+'</span><b>'+esc(x.email||"-")+"</b></div>"}).join("")
+ +"</section>"
+ +'<section class="panel" style="margin-bottom:14px"><h3 style="margin-top:0">Rincian harga</h3>'
+ +summaryHtml()
+ +(t.addons.length?'<p class="note">Bundling: '+t.addons.map(function(a){return esc(a.name)}).join(", ")+"</p>":'<p class="note">Tanpa bundling tambahan.</p>')
+ +"</section>"
+ +'<section class="panel"><h3 style="margin-top:0">Metode pembayaran</h3>'
+ +'<div class="kv"><span>Bayar pakai</span><b>'+esc(payMethodLabel())+"</b></div>"
+ +'<div class="kv total"><span>Total bayar</span><span>'+rp(t.total)+"</span></div>"
+ +'<label class="payopt" style="margin-top:14px"><input type="checkbox" id="agreeTerms" onchange="document.getElementById(\'payBtn\').disabled=!this.checked">'
+ +'<span style="flex:1">Saya setuju dengan syarat & ketentuan, data pesanan sudah benar, dan paham ini demo fiktif ChainlyGo.</span></label>'
+ +'<div class="err" id="payErr"></div>'
+ +'<button class="btn btn-ghost" style="width:100%;margin-bottom:10px" onclick="backToCheckout()">← Ubah pesanan / metode bayar</button>'
+ +'<button class="btn" id="payBtn" style="width:100%" disabled onclick="confirmPay()">Sudah oke, bayar sekarang '+rp(t.total)+"</button>"
+ +'<p class="note">Setelah tombol ini, kamu diarahkan ke pembayaran (Chainly Secure / QRIS / debit saldo).</p>'
+ +"</section></div>"}
+
 var qrisTimer=null;var QRIS_REF=null;
 function crc16ccitt(str){var crc=0xFFFF;for(var i=0;i<str.length;i++){crc^=(str.charCodeAt(i)&0xFF)<<8;
  for(var j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021)&0xFFFF:(crc<<1)&0xFFFF}
@@ -1449,7 +1510,7 @@ function viewNotifs(){var list=S.notifs;
 function render(){renderChrome();var app=document.getElementById("app");
  var v=UI.view;
  app.innerHTML=v==="home"?viewHome():v==="results"?viewResults():v==="detail"?viewDetail()
-  :v==="queue"?viewQueue():v==="checkout"?viewCheckout():v==="eticket"?viewEticket()
+  :v==="queue"?viewQueue():v==="checkout"?viewCheckout():v==="review"?viewReview():v==="eticket"?viewEticket()
   :v==="bookings"?viewBookings():v==="booking"?viewBooking():v==="vouchers"?viewVouchers():v==="wallet"?viewWallet():v==="track"?viewTrack():v==="live"?viewLive():v==="notifs"?viewNotifs()
   :v==="rental"?viewRental():viewHome();
  if(v==="rental"&&window.ChainlyRental)ChainlyRental.mount(document.getElementById("rentalTab"));
