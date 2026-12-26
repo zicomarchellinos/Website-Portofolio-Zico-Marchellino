@@ -44,8 +44,23 @@ function save(){lsSet("chainlypay_state_v1",S);registerDir()}
 function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function LT(id,en){return S.lang==="en"?en:id}
-function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);return s&&s.email?s:null}
+function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);if(!s||!s.email)return null;
+ var p=lsGet("chainlyid_profile",null)||lsGet("chainlysso.profile.v1",null);
+ return Object.assign({},s,{name:(p&&p.name)||s.name,email:s.email})}
 function myName(){var id=identity();return (id&&(id.name||id.email))||"Pengguna ChainlyPay"}
+function bankBalance(){var b=lsGet("chainlybank_state",null);return b&&b.account&&typeof b.account.balance==="number"?b.account.balance:null}
+function pointsBalance(){var p=lsGet("chainly_points",null);return p&&typeof p.balance==="number"?p.balance:0}
+function verifyLevel(){var v=lsGet("chainlyverify_status_v1",null);return v&&v.level?v.level:"none"}
+function earnPoints(amt,label,ref){var pts=Math.floor(Math.abs(amt)/10000);if(pts<=0)return 0;
+ var p=lsGet("chainly_points",null);if(!p||typeof p.balance!=="number")p={balance:0,ledger:[]};
+ p.ledger=Array.isArray(p.ledger)?p.ledger:[];
+ if(ref&&p.ledger.some(function(x){return x.ref===ref}))return 0;
+ p.balance+=pts;p.ledger.unshift({title:label,amount:pts,at:new Date().toISOString(),ref:ref||"",source:"ChainlyPay"});
+ lsSet("chainly_points",p);return pts}
+function mirrorSuperApp(tx){try{var a=lsGet("chainlysuperapp_tx_v1",[]);if(!Array.isArray(a))a=[];
+ if(a.some(function(x){return x.ref===tx.id}))return;
+ a.unshift({id:tx.id,ref:tx.id,at:tx.at,kind:tx.amount>=0?"in":"out",amount:Math.abs(tx.amount),
+  title:tx.title,note:"ChainlyPay",source:"chainlypay"});lsSet("chainlysuperapp_tx_v1",a.slice(0,100))}catch(e){}}
 var FRIENDS=[{id:"081298765432",name:"Budi Santoso"},{id:"085711223344",name:"Citra Lestari"},{id:"082155667788",name:"Anna Danielle"}];
 function directory(){var d=lsGet("chainlypay_directory_v1",{});FRIENDS.forEach(function(f){if(!d[f.id])d[f.id]={name:f.name,balance:150000}});return d}
 function registerDir(){var d=directory();d[S.accountId]={name:myName(),balance:S.balance,email:(identity()||{}).email||""};lsSet("chainlypay_directory_v1",d)}
@@ -56,7 +71,9 @@ function setLang(l){S.lang=l;save();render()}
 function go(v){S.view=v;save();render();window.scrollTo(0,0)}
 function pushTx(icon,title,amount,kind){S.balance+=amount;
  var tx={id:"CP"+Date.now()+Math.floor(Math.random()*900),at:new Date().toISOString(),icon:icon,title:title,amount:amount,balance:S.balance,kind:kind||"pay"};
- S.txs.unshift(tx);save();return tx}
+ S.txs.unshift(tx);save();mirrorSuperApp(tx);
+ if(amount<0)earnPoints(amount,"Poin ChainlyPay — "+title,tx.id);
+ return tx}
 function hashStr(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16)}
 function payTopic(id){return "chainlypay/v1/"+hashStr(id+"chainly-pay-salt-v1")}
 var MQTT={ws:null,subs:{},id:1};
@@ -102,6 +119,7 @@ function viewHome(){var id=identity();
  '<div class="muted" style="color:#E9E2FF">'+LT("Saldo ChainlyPay","ChainlyPay balance")+'</div>'+
  '<div class="bal">'+(S.showBal?rp(S.balance):"Rp ••••••")+' <button class="hbtn" onclick="S.showBal=!S.showBal;save();render()">👁️</button></div>'+
  '<div class="small">ID ChainlyPay: <b>'+S.accountId+'</b> • '+LT("satu akun ChainlySSO dengan Bank & Marketplace","one ChainlySSO account with Bank & Marketplace")+'</div>'+
+ '<div class="small" style="margin-top:8px">🏦 '+LT("Saldo ChainlyBank","ChainlyBank balance")+': <b>'+(bankBalance()==null?"—":rp(bankBalance()))+'</b> • ⭐ <b>'+pointsBalance().toLocaleString("id-ID")+' poin</b> • ✓ ChainlyVerify: <b>'+verifyLevel()+'</b></div>'+
  '<div class="row" style="margin-top:14px"><button class="btn blue" onclick="go(\'topup\')">🏦 '+LT("Isi dari ChainlyBank","Top up from ChainlyBank")+'</button>'+
  '<button class="btn ghost" onclick="go(\'transfer\')">🔁 Transfer</button></div></div>'+
  '<div class="grid">'+[["topup","🏦",LT("Isi Saldo","Top Up")],["transfer","🔁","Transfer"],["bank","🏛️",LT("Ke ChainlyBank","To ChainlyBank")],
@@ -222,7 +240,7 @@ function render(){var id=identity();registerDir();
  .map(function(x){return '<button class="'+(S.view===x[0]?"on":"")+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
  mqttSub(payTopic(S.accountId))}
 window.addEventListener("storage",function(e){
- if(["chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlybank_directory"].includes(e.key)){
+ if(["chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlyid_profile","chainlybank_directory","chainlybank_state","chainly_points","chainlyverify_status_v1","chainly_wallet"].includes(e.key)){
   var fresh=lsGet("chainlypay_state_v1",null);if(fresh&&e.key==="chainlypay_state_v1")S=fresh;render()}});
 (function(){var p=new URLSearchParams(location.search);
  if(p.get("topup")==="bank")S.view="topup";save()})();

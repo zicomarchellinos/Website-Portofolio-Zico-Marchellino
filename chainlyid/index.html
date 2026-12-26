@@ -574,6 +574,7 @@ main [id]{scroll-margin-top:80px}
       <div class="stat"><div class="k" data-i18n="statVisits">Total kunjungan</div><div class="v" id="statVisits">0</div><div class="s" data-i18n="statVisitsSub">tercatat di browser ini</div></div>
       <div class="stat"><div class="k" data-i18n="statLastLogin">Login terakhir</div><div class="v" id="statLastLogin" style="font-size:19px;padding-top:6px">—</div><div class="s" id="statLastLoginSub"></div></div>
     </div>
+    <div class="stats" id="syncStats" aria-label="Sinkron ekosistem Chainly"></div>
   </div>
 
   <section id="akun" style="margin-top:6px">
@@ -3549,5 +3550,30 @@ window.ChainlySSOReset={open:openReset};
 })();
 </script>
 
+<script>
+/* Ringkasan sinkron ekosistem: saldo Bank (sumber tunggal), poin, Verify, kartu. */
+(function(){
+ function lsJ(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+ function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+ function renderSync(){
+  var el=document.getElementById("syncStats");if(!el)return;
+  var b=lsJ("chainlybank_state"),bal=b&&b.account&&typeof b.account.balance==="number"?b.account.balance:null;
+  var p=lsJ("chainly_points"),pts=p&&typeof p.balance==="number"?p.balance:0;
+  var v=lsJ("chainlyverify_status_v1"),lvl=v&&v.level?v.level:"none";
+  var cs=lsJ("chainlycard_state_v1"),cards=cs&&Array.isArray(cs.cards)?cs.cards:[];
+  var act=cards.filter(function(c){return c.status==="active"}).length;
+  var frz=cards.filter(function(c){return c.status==="frozen"}).length;
+  var cred=cards.filter(function(c){return c.kind==="credit"})[0];
+  el.innerHTML=
+   '<div class="stat"><div class="k">Saldo ChainlyBank</div><div class="v" style="font-size:19px;padding-top:6px">'+(bal==null?"—":rp(bal))+'</div><div class="s">sinkron Super App &amp; semua aplikasi</div></div>'
+  +'<div class="stat"><div class="k">Poin Chainly</div><div class="v" style="font-size:19px;padding-top:6px">'+pts.toLocaleString("id-ID")+'</div><div class="s">poin bersama ekosistem</div></div>'
+  +'<div class="stat"><div class="k">ChainlyVerify</div><div class="v" style="font-size:19px;padding-top:6px">'+lvl+'</div><div class="s">satu verifikasi semua aplikasi</div></div>'
+  +'<div class="stat"><div class="k">ChainlyCard</div><div class="v" style="font-size:19px;padding-top:6px">'+act+' aktif'+(frz?" · "+frz+" beku ❄️":"")+'</div><div class="s">'+(cred?("limit kredit "+rp(cred.limit||0)+" · terpakai "+rp(cred.used||0)):"debit &amp; kredit sinkron checkout")+'</div></div>';
+ }
+ renderSync();
+ window.addEventListener("storage",function(e){
+  if(["chainlybank_state","chainly_wallet","chainly_points","chainlyverify_status_v1","chainlycard_state_v1","chainlyid_profile","chainlyid_session"].indexOf(e.key)>=0)renderSync()});
+})();
+</script>
 </body>
 </html>

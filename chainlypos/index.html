@@ -17,7 +17,7 @@ h1{font-size:20px;margin:0;letter-spacing:-.02em}.sub{color:#A9BCE0;font-size:12
 .prod{background:#fff;color:#12203F;border:0;border-radius:18px;padding:14px;text-align:left;cursor:pointer;font-family:inherit}
 .prod:active{transform:scale(.98)}.prod .ic{font-size:26px}.prod b{display:block;margin:6px 0 2px;font-size:14px}
 .prod small{color:#5A6B8C}.prod .pr{color:#D95D00;font-weight:800}
-.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
+.row{display:flex;justify-content:space-between;gap:10px;min-width:0;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
 .row small{color:#A9BCE0;display:block}
 .qty{display:inline-flex;align-items:center;gap:8px}.qty button{width:28px;height:28px;border-radius:9px;border:0;background:rgba(255,255,255,.14);color:#fff;font-weight:800;cursor:pointer}
 .btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-size:16px;font-weight:800;background:#FF8A3D;color:#231100;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
@@ -77,6 +77,40 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function rp(n){return "Rp"+Math.round(n||0).toLocaleString("id-ID")}
 var S=lsGet(STATE,null)||{txs:[]};var cart=lsGet(CARTKEY,{items:{},disc:0});
 function save(){lsSet(STATE,S);lsSet(CARTKEY,cart)}
+/* ---- Sinkron ekosistem: Bank sumber tunggal, wallet mirror, poin, settlement, notif ---- */
+function reconcileMirror(b){if(!b||!b.account)return b;var m=lsGet("chainly_wallet",null);
+ if(m&&typeof m.balance==="number"&&typeof m.bankBalance==="number"&&m.balance!==m.bankBalance){
+  var delta=m.balance-m.bankBalance;b.account.balance+=delta;b.txs=b.txs||[];
+  b.txs.unshift({id:"SA"+Date.now(),ref:"SA"+Date.now(),at:new Date().toISOString(),icon:delta>=0?"📥":"📤",
+   title:"Saldo Chainly (aplikasi lain)",type:delta>=0?"in":"out",kind:"wallet_mirror",amount:delta,
+   nominal:Math.abs(delta),fee:0,balance:b.account.balance,status:"success",
+   senderName:"Chainly",senderBank:"ChainlyBank",senderAcct:b.account.number||"-",
+   recipientName:b.account.holder||"ChainlyBank",recipientBank:"ChainlyBank",recipientAcct:b.account.number||"-",
+   channel:"Chainly Wallet Mirror",note:"Delta mirror chainly_wallet diterapkan ke ChainlyBank"});
+  lsSet("chainlybank_state",b)}return b}
+function syncWalletMirror(b){if(b&&b.account&&typeof b.account.balance==="number")
+ lsSet("chainly_wallet",{balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",
+  account:b.account.number||"",updatedAt:new Date().toISOString()})}
+function bankNotify(acct,icon,title,body,ref){if(!acct||!acct.number)return;
+ var n=lsGet("chainlybank_notifications",{});n[acct.number]=n[acct.number]||[];
+ if(!n[acct.number].some(function(x){return x.id===ref+"-N"}))
+  n[acct.number].unshift({id:ref+"-N",at:new Date().toISOString(),read:false,icon:icon,title:title,body:body,txId:ref+"-IN"});
+ lsSet("chainlybank_notifications",n)}
+function creditBank(amount,ref,title,merchant){var b=reconcileMirror(lsGet("chainlybank_state",null));
+ if(!b||!b.account||!(amount>0))return{ok:false,error:"no-account"};
+ if((b.txs||[]).some(function(x){return x.ref===ref})){syncWalletMirror(b);return{ok:true,duplicate:true,balance:b.account.balance}}
+ b.account.balance+=amount;b.txs=b.txs||[];var acct=b.account;
+ var tx={id:ref+"-IN",ref:ref,at:new Date().toISOString(),icon:"▦",title:title,type:"in",kind:"qris",
+  amount:amount,nominal:amount,fee:0,balance:acct.balance,status:"success",
+  senderName:merchant||title,senderBank:"QRIS",senderAcct:"-",recipientName:acct.holder,
+  recipientBank:"ChainlyBank",recipientAcct:acct.number,channel:"QRIS Settlement",note:title};
+ b.txs.unshift(tx);lsSet("chainlybank_state",b);
+ var dir=lsGet("chainlybank_directory",{});if(dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet("chainlybank_directory",dir)}
+ var inbox=lsGet("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];
+ if(!inbox[acct.number].some(function(x){return x.id===tx.id}))inbox[acct.number].unshift(tx);
+ lsSet("chainlybank_inbox",inbox);bankNotify(acct,"▦",title,rp(amount)+" masuk ke ChainlyBank (demo).",ref);
+ syncWalletMirror(b);return{ok:true,tx:tx,balance:acct.balance}}
+
 function items(){return Object.keys(cart.items).map(function(id){
  var p=PRODUCTS.filter(function(x){return x.id===id})[0];return p?{p:p,qty:cart.items[id]}:null}).filter(Boolean)}
 function totals(){var sub=items().reduce(function(a,i){return a+i.p.price*i.qty},0);
@@ -125,6 +159,7 @@ function receiptHtml(tx){
   +'<button class="btn noprint" onclick="window.print()">Cetak / simpan PDF struk</button>'
   +'<button class="btn alt noprint" onclick="newTx()">Transaksi baru</button>'}
 function finishTx(tx){if(!S.txs.some(function(x){return x.ref===tx.ref}))S.txs.unshift(tx);
+ if(tx.method&&tx.method.indexOf("QRIS")===0)creditBank(tx.total,"CPSET-"+tx.ref,"Settlement QRIS ChainlyPOS","TOKO SERBA CHAINLY");
  cart={items:{},disc:0};save();
  document.getElementById("receiptBox").innerHTML=receiptHtml(tx);render();
  document.getElementById("struk").scrollIntoView({behavior:"smooth"})}
@@ -171,11 +206,12 @@ function render(){
  document.getElementById("history").innerHTML=S.txs.length?S.txs.slice(0,10).map(function(x){
   return '<div class="row"><span><b>'+esc(x.method)+'</b><small>'+esc(new Date(x.at).toLocaleString("id-ID"))+' · '+esc(x.ref)+'</small></span><b>'+rp(x.total)+'</b></div>'}).join("")
   :'<p class="muted">Belum ada transaksi pada shift ini.</p>'}
-(function badges(){var sess=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);
+function badges(){var sess=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);
  var prof=lsGet("chainlysso.profile.v1",null)||lsGet("chainlyid_profile",null)||{};
  var name=(sess&&(sess.name||sess.email))||prof.name;
  document.getElementById("ssoBadge").textContent=name?("ChainlySSO · "+name):"Masuk ChainlySSO";
  var vs=lsGet("chainlyverify_status_v1",null);
- document.getElementById("verifyBadge").textContent=vs?"✓ ChainlyVerify":"Verifikasi ChainlyVerify"})();
-handleReturn();render();
-</script></body></html>
+ document.getElementById("verifyBadge").textContent=(vs&&vs.level&&vs.level!=="none")?("✓ ChainlyVerify "+vs.level):"Verifikasi ChainlyVerify"}
+window.addEventListener("storage",function(e){if(["chainlyid_session","chainlysso.session.v1","chainlyid_profile","chainlyverify_status_v1","chainlybank_state","chainly_wallet"].indexOf(e.key)>=0){badges();render()}});
+badges();handleReturn();render();
+</script><script src="/chainlyid/chainlysso.js" data-app="chainlypos" data-app-name="ChainlyPOS" data-chip="off" defer></script></body></html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ChainlyFinance — ChainlyLoans & ChainlyPayLater (Demo)</title>
+<title>ChainlyFinance — ChainlyLoans & ChainlyPayLater (Demo)</title><link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛵</text></svg>">
 <meta name="description" content="Demo fiktif ChainlyFinance: kredit motor, elektronik, pinjaman tunai dan PayLater terhubung ChainlyBank & ChainlyMarketplace. Bukan layanan keuangan berizin.">
 <style>
 :root{--blue:#0a6cff;--blue2:#00a3ff;--navy:#062a5e;--bg:#eef4ff;--card:#fff;--text:#0b1b33;--muted:#5b6b82;--line:#dbe7f7;--green:#0a9d58;--red:#e03131;--amber:#b7791f;--amberbg:#fff6e0;--chip:#e8f1ff;--shadow:0 8px 28px rgba(10,80,180,.12);--nav:rgba(255,255,255,.92)}
@@ -272,14 +272,24 @@ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show"
 function ssoUser(){
   try{if(window.ChainlySSO&&ChainlySSO.user){const u=ChainlySSO.user();if(u&&(u.name||u.email))return u}}catch(e){}
   const s=readJSON("chainlysso.session.v1",null)||readJSON("chainlyid_session",null);
-  if(s&&(s.name||s.email))return s;return null;
+  if(s&&(s.name||s.email)){const p=readJSON("chainlyid_profile",null)||readJSON("chainlysso.profile.v1",null);
+   return Object.assign({},s,{name:(p&&p.name)||s.name})}return null;
 }
 const LOGIN_URL="/chainlyid/?authorize=chainlyfinance&redirect=%2Fchainlyfinance%2F&scope=openid%20profile%20email";
 
 /* ---------- ChainlyBank / ChainlyPay (same-origin localStorage) ---------- */
 const bankState=()=>readJSON("chainlybank_state",null);
 const bankAccount=()=>{const b=bankState();return b&&b.account&&b.account.number?b.account:null};
+function pointsBalance(){const p=readJSON("chainly_points",null);return p&&typeof p.balance==="number"?p.balance:0}
+function verifyLevel(){const v=readJSON("chainlyverify_status_v1",null);return v&&v.level?v.level:"none"}
+function earnPoints(amt,label,ref){const pts=Math.floor(Math.abs(amt)/10000);if(pts<=0)return;
+ let p=readJSON("chainly_points",null);if(!p||typeof p.balance!=="number")p={balance:0,ledger:[]};
+ p.ledger=Array.isArray(p.ledger)?p.ledger:[];
+ if(ref&&p.ledger.some(x=>x.ref===ref))return;
+ p.balance+=pts;p.ledger.unshift({title:label,amount:pts,at:new Date().toISOString(),ref:ref||"",source:"ChainlyFinance"});
+ writeJSON("chainly_points",p)}
 function bankSync(acct,tx,notifTitle,notifBody){
+  writeJSON("chainly_wallet",{balance:acct.balance,bankBalance:acct.balance,source:"chainlybank",account:acct.number||"",updatedAt:new Date().toISOString()});
   const dir=readJSON("chainlybank_directory",{});if(dir&&dir[acct.number]){dir[acct.number].balance=acct.balance;writeJSON("chainlybank_directory",dir)}
   const inbox=readJSON("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(tx);writeJSON("chainlybank_inbox",inbox);
   const notifs=readJSON("chainlybank_notifications",{});notifs[acct.number]=notifs[acct.number]||[];
@@ -562,7 +572,7 @@ function renderDrawer(){
 }
 function toggleMenu(force){const open=typeof force==="boolean"?force:!$("#drawerWrap").classList.contains("open");
   $("#drawerWrap").classList.toggle("open",open);prefs.menuHidden=!open;savePrefs()}
-function toggleDark(){prefs.dark=!prefs.dark;savePrefs();applyTheme();render()}
+function toggleDark(){prefs.dark=!prefs.dark;try{localStorage.setItem("chainly_theme",prefs.dark?"dark":"light")}catch(e){}savePrefs();applyTheme();render()}
 function applyTheme(){document.documentElement.dataset.theme=prefs.dark?"dark":"light"}
 function setLang(l){S.lang=l;save();document.documentElement.lang=l;render()}
 function goTab(t){S.tab=t;save();toggleMenu(false);window.scrollTo(0,0);render()}
@@ -617,6 +627,7 @@ function viewHome(){
   <div class="card"><div class="row"><div class="avatar">🏦</div>
     <div class="grow"><b>ChainlyBank</b><div class="muted">${acct?esc(acct.holder||"")+" · ••••"+esc(String(acct.number).slice(-4)):L("Belum ada rekening demo","No demo account yet")}</div></div>
     <div style="text-align:right">${acct?`<b>${rp(acct.balance||0)}</b><br>`:""}<a class="btn sm ${acct?"ghost":""}" href="/chainlybank/">${acct?L("Buka Bank","Open Bank"):L("Buka ChainlyBank","Open a ChainlyBank account")}</a></div></div>
+    <p class="muted" style="margin:10px 0 0">⭐ <b>${pointsBalance().toLocaleString("id-ID")} poin Chainly</b> · ✓ ChainlyVerify: <b>${verifyLevel()}</b></p>
     <p class="muted" style="margin:10px 0 0">${L("Pinjaman tunai dicairkan ke ChainlyBank, cicilan dibayar dari saldo ChainlyBank (PIN demo). Semua fiktif.","Cash loans are disbursed to ChainlyBank; installments are paid from your ChainlyBank balance (demo PIN). All fictional.")}</p></div>
   <div class="card"><div class="row"><div class="grow"><h3 style="margin:0">🛍️ ChainlyPayLater</h3>
     <div class="muted">${profileApproved()?L("Aktif · terhubung ChainlyMarketplace","Active · linked to ChainlyMarketplace"):L("Limit muncul setelah profil disetujui","Limit appears after profile approval")}</div></div>
@@ -1167,6 +1178,7 @@ function payViaChainlyPay(ctx){
   completePayment(ctx,"ChainlyPay");
 }
 function completePayment(ctx,method){
+  earnPoints(ctx.amount,"Poin ChainlyFinance — "+ctx.label,ctx.ref);
   if(ctx.type==="creditcard")applyCreditCardPayment(ctx.id,ctx.amount,ctx.ref,method);
   const o=ctx.type==="creditcard"?null:(ctx.type==="loan"?S.loans:S.paylaterOrders).find(x=>x.id===ctx.id);
   if(o){
@@ -1212,9 +1224,10 @@ $("#bellBtn").onclick=openNotifications;
 $("#langId").onclick=()=>setLang("id");
 $("#langEn").onclick=()=>setLang("en");
 window.addEventListener("storage",e=>{
-  if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlymarketplace_state_v1","chainlycard_state_v1"].includes(e.key))render();
+  if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlyid_profile","chainlymarketplace_state_v1","chainlycard_state_v1","chainly_points","chainlyverify_status_v1","chainly_wallet"].includes(e.key))render();
   if(e.key===KEY){const fresh=readJSON(KEY,null);if(fresh){S=fresh;render()}}
 });
+try{var _th=localStorage.getItem("chainly_theme");if(_th==="dark"||_th==="light"){prefs.dark=_th==="dark";savePrefs()}}catch(e){}
 applyTheme();
 document.documentElement.lang=S.lang;
 try{const _q=new URLSearchParams(location.search);const _qt=_q.get("tab");if(["home","loans","paylater","bills","profile"].includes(_qt)){S.tab=_qt;save()}

@@ -132,9 +132,10 @@ function buildQris(o){
  var name=String(o.name||'MERCHANT').toUpperCase().replace(/[^A-Z0-9 .,&'-]/g,'').slice(0,25)||'MERCHANT';
  var city=String(o.city||'JAKARTA').toUpperCase().replace(/[^A-Z0-9 .]/g,'').slice(0,15)||'JAKARTA';
  var mai=tlv('00','ID.CO.QRIS.WWW')+tlv('01',o.mpan||'9360091530123456789')+tlv('02',o.merchantId||'CHAINLYQR')+tlv('03','UMI');
- var p=tlv('00','01')+tlv('01',o.amount?'12':'11')+tlv('26',mai)+tlv('52',o.mcc||'5411')+tlv('53','360')
-   +(o.amount?tlv('54',String(Math.round(o.amount))):'')+tlv('55','01')+tlv('58','ID')+tlv('59',name)+tlv('60',city)
-   +tlv('61',o.postal||'10110')+tlv('62',tlv('01',String(o.ref||'CHAINLYQR').slice(0,25)));
+ var amt=Math.max(0,Math.round(+o.amount||0));
+ var p=tlv('00','01')+tlv('01',amt?'12':'11')+tlv('26',mai)+tlv('52',o.mcc||'5411')+tlv('53','360')
+   +(amt?tlv('54',String(amt)):'')+tlv('55','01')+tlv('58','ID')+tlv('59',name)+tlv('60',city)
+   +tlv('61',o.postal||'10110')+tlv('62',tlv('01',String(o.ref||'CHAINLYQR').slice(0,25))+(o.dest?tlv('05',o.dest):''));
  p+='6304';return p+crc16(p);
 }
 function parseQris(str){
@@ -149,14 +150,14 @@ function parseQris(str){
  function sub(v){var out={},j=0,str=String(v||'');while(j+4<=str.length){var sid=str.slice(j,j+2),sl=parseInt(str.slice(j+2,j+4),10);if(isNaN(sl)||j+4+sl>str.length)break;out[sid]=str.slice(j+4,j+4+sl);j+=4+sl}return out}
  var mai=sub(f['26']),add=sub(f['62']);
  return{name:f['59'],city:f['60']||'',amount:f['54']?Math.round(parseFloat(f['54'])):0,dynamic:f['01']==='12',
-  mpan:mai['01']||'',merchantId:mai['02']||'',mcc:f['52']||'',ref:add['01']||'',postal:f['61']||''};
+  mpan:mai['01']||'',merchantId:mai['02']||'',mcc:f['52']||'',ref:add['01']||'',postal:f['61']||'',dest:add['05']||''};
 }
 function drawQr(canvas,payload){
  if(!canvas||typeof qrcode==='undefined')return;
  var qr=qrcode(0,'M');qr.addData(payload);qr.make();
- var n=qr.getModuleCount(),size=520,cell=size/n,ctx=canvas.getContext('2d');
+ var n=qr.getModuleCount(),size=520,quiet=4,cell=size/(n+quiet*2),ctx=canvas.getContext('2d');
  canvas.width=size;canvas.height=size;ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#111';
- for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(Math.floor(c*cell),Math.floor(r*cell),Math.ceil(cell),Math.ceil(cell));
+ for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(Math.floor((c+quiet)*cell),Math.floor((r+quiet)*cell),Math.ceil(cell),Math.ceil(cell));
 }
 /* ---- state ---- */
 var MCC=[['5411','Toko kelontong / Grocery'],['5812','Warung makan / Restaurant'],['5814','Kopi & fast food'],['5499','UMKM lain / Other SME'],['7230','Salon & barber'],['5912','Apotek / Pharmacy'],['5732','Elektronik'],['4111','Transportasi']];
@@ -168,9 +169,56 @@ var S=lsGet(KEY,null);
 if(!S){S={name:'WARUNG CHAINLY',city:'BEKASI',mcc:'5812',mpan:'9360091530123456789',merchantId:'CHAINLYQR-001',
  mode:'static',amount:25000,ref:'MEJA-01',expiryMin:15,library:[],tx:seedTx(),dynCreatedAt:0};save()}
 function save(){lsSet(KEY,S)}
+/* ---- Sinkron ekosistem: Bank sumber tunggal, wallet mirror, settlement, notif ---- */
+function bankAcct(){var b=lsGet('chainlybank_state',null);return b&&b.account&&b.account.number?b:null}
+function ensureSyncToken(b){if(!b||!b.account)return null;
+ if(!b.account.syncToken){var a=new Uint8Array(8);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+  else for(var i=0;i<8;i++)a[i]=Math.floor(Math.random()*256);
+  b.account.syncToken=Array.prototype.map.call(a,function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+  lsSet('chainlybank_state',b)}return b.account.syncToken}
+function destTag(){var b=bankAcct();if(!b)return null;
+ return 'CB:'+b.account.number+':'+ensureSyncToken(b)}
+function reconcileMirror(b){if(!b||!b.account)return b;var m=lsGet('chainly_wallet',null);
+ if(m&&typeof m.balance==='number'&&typeof m.bankBalance==='number'&&m.balance!==m.bankBalance){
+  var delta=m.balance-m.bankBalance,ref='SA'+Date.now();b.account.balance+=delta;b.txs=b.txs||[];
+  b.txs.unshift({id:ref,ref:ref,at:new Date().toISOString(),icon:delta>=0?'📥':'📤',
+   title:'Saldo Chainly (aplikasi lain)',type:delta>=0?'in':'out',kind:'wallet_mirror',amount:delta,
+   nominal:Math.abs(delta),fee:0,balance:b.account.balance,status:'success',
+   senderName:'Chainly',senderBank:'ChainlyBank',senderAcct:b.account.number||'-',
+   recipientName:b.account.holder||'ChainlyBank',recipientBank:'ChainlyBank',recipientAcct:b.account.number||'-',
+   channel:'Chainly Wallet Mirror',note:'Delta mirror chainly_wallet diterapkan ke ChainlyBank'});
+  lsSet('chainlybank_state',b)}return b}
+function syncWalletMirror(b){if(b&&b.account&&typeof b.account.balance==='number')
+ lsSet('chainly_wallet',{balance:b.account.balance,bankBalance:b.account.balance,source:'chainlybank',
+  account:b.account.number||'',updatedAt:new Date().toISOString()})}
+function recordSettlement(amount,ref,merchant,destAcct,payerName){var all=lsGet('chainlybank_qris_settlements',[]);
+ if(!Array.isArray(all))all=[];if(all.some(function(x){return x.ref===ref}))return;
+ all.unshift({ref:ref,at:new Date().toISOString(),merchant:merchant,city:'',destinationAccount:destAcct||null,
+  amount:amount,fee:0,status:destAcct?'credited':'settled_external',payerName:payerName||'Pembayar demo',payerAcct:'-'});
+ lsSet('chainlybank_qris_settlements',all.slice(0,200))}
+function creditBank(amount,ref,title,merchant){var b=reconcileMirror(bankAcct());
+ if(!b||!(amount>0))return{ok:false,error:'no-account'};
+ if((b.txs||[]).some(function(x){return x.ref===ref})){syncWalletMirror(b);return{ok:true,duplicate:true,balance:b.account.balance}}
+ b.account.balance+=amount;b.txs=b.txs||[];var acct=b.account;
+ var tx={id:ref+'-IN',ref:ref,at:new Date().toISOString(),icon:'▦',title:title,type:'in',kind:'qris',
+  amount:amount,nominal:amount,fee:0,balance:acct.balance,status:'success',
+  senderName:merchant||title,senderBank:'QRIS',senderAcct:'-',recipientName:acct.holder,
+  recipientBank:'ChainlyBank',recipientAcct:acct.number,channel:'QRIS Settlement',note:title};
+ b.txs.unshift(tx);lsSet('chainlybank_state',b);
+ var dir=lsGet('chainlybank_directory',{});if(dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet('chainlybank_directory',dir)}
+ var inbox=lsGet('chainlybank_inbox',{});inbox[acct.number]=inbox[acct.number]||[];
+ if(!inbox[acct.number].some(function(x){return x.id===tx.id}))inbox[acct.number].unshift(tx);
+ lsSet('chainlybank_inbox',inbox);
+ var n=lsGet('chainlybank_notifications',{});n[acct.number]=n[acct.number]||[];
+ if(!n[acct.number].some(function(x){return x.id===ref+'-N'}))
+  n[acct.number].unshift({id:ref+'-N',at:tx.at,read:false,icon:'▦',title:title,body:rp(amount)+' masuk ke ChainlyBank (demo).',txId:tx.id});
+ lsSet('chainlybank_notifications',n);syncWalletMirror(b);
+ return{ok:true,tx:tx,balance:acct.balance,account:acct.number}}
+
 var tab='create',validResult=null,pinBuf='',payAmount=0;
 function payload(){return buildQris({name:S.name,city:S.city,mcc:S.mcc,mpan:S.mpan,merchantId:S.merchantId,
- amount:S.mode==='dynamic'?S.amount:0,ref:S.ref})}
+ amount:S.mode==='dynamic'?S.amount:0,ref:S.ref,dest:destTag()})}
 function sso(){var sess=lsGet('chainlysso.session.v1',null)||lsGet('chainlyid_session',null);
  var prof=lsGet('chainlysso.profile.v1',null)||lsGet('chainlyid_profile',null)||{};
  var ver=lsGet('chainlyverify_status_v1',null);
@@ -193,7 +241,8 @@ function expiryLine(){if(S.mode!=='dynamic'||!S.expiryMin||!S.dynCreatedAt)retur
  if(left<=0)return '<p class="muted" style="color:var(--red);font-weight:800">⏰ '+t('expired')+'</p>';
  var m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
  return '<p class="muted">⏰ '+t('expiresIn')+' '+m+':'+('0'+s).slice(-2)+'</p>'}
-function render(){
+function reconcileSettlements(){var b=bankAcct();if(!b)return;var all=lsGet('chainlybank_qris_settlements',[]);if(!Array.isArray(all))return;var known={};S.tx.forEach(function(x){if(x.bankRef)known[x.bankRef]=1});var changed=false;all.forEach(function(x){if(x.destinationAccount===b.account.number&&!known[x.ref]&&x.amount>0&&String(x.merchant||'').toUpperCase()===String(S.name||'').toUpperCase()){S.tx.unshift({id:'tx'+x.ref,amount:x.amount,from:x.payerName||t('fromCust'),ref:S.ref,at:x.at||new Date().toISOString(),bankRef:x.ref,bankCredited:true});known[x.ref]=1;changed=true}});if(changed){S.tx.sort(function(a,c){return c.at<a.at?-1:1});save()}}
+function render(){reconcileSettlements();
  document.getElementById('strip').textContent=t('strip');
  document.getElementById('langId').className=lang==='id'?'on':'';document.getElementById('langEn').className=lang==='en'?'on':'';
  var tabs=[['create','▦',t('tabCreate')],['standee','🪧',t('tabStandee')],['hist','🧾',t('tabHist')],['valid','✓',t('tabValid')]];
@@ -216,7 +265,7 @@ function viewCreate(){
  +'<div class="grid2"><div><label>'+t('mCity')+'</label><input value="'+esc(S.city)+'" maxlength="15" oninput="upd(\'city\',this.value)"></div>'
  +'<div><label>'+t('mCat')+'</label><select onchange="upd(\'mcc\',this.value)">'
  +MCC.map(function(x){return '<option value="'+x[0]+'"'+(S.mcc===x[0]?' selected':'')+'>'+x[1]+' ('+x[0]+')</option>'}).join('')+'</select></div></div>'
- +'<div class="grid2"><div><label>'+t('mpan')+'</label><input value="'+esc(S.mpan)+'" oninput="upd(\'mpan\',this.value.replace(/[^0-9]/g,\'\'))"></div>'
+ +'<div class="grid2"><div><label>'+t('mpan')+'</label><input maxlength="19" value="'+esc(S.mpan)+'" oninput="upd(\'mpan\',this.value.replace(/[^0-9]/g,\'\'))"></div>'
  +'<div><label>'+t('mid')+'</label><input value="'+esc(S.merchantId)+'" maxlength="20" oninput="upd(\'merchantId\',this.value)"></div></div></div>'
  +'<div class="card"><h3>'+t('mode')+'</h3><div class="seg">'
  +'<button class="'+(S.mode==='static'?'on':'')+'" onclick="setMode(\'static\')">'+t('static')+'</button>'
@@ -323,7 +372,7 @@ function convertDyn(){if(!validResult||validResult.error)return;
  S.merchantId=validResult.merchantId||S.merchantId;S.mcc=validResult.mcc||S.mcc;S.ref=validResult.ref||S.ref;
  S.mode='dynamic';S.amount=amt;S.dynCreatedAt=Date.now();save();tab='create';render();toast(t('converted'))}
 /* ---- simulate payment via Secure PIN sheet ---- */
-function openPay(){payAmount=S.mode==='dynamic'?S.amount:(S.amount||25000);pinBuf='';
+function openPay(){if(S.mode==='dynamic'&&S.expiryMin&&S.dynCreatedAt&&Date.now()>S.dynCreatedAt+S.expiryMin*60000){toast(t('expired'));render();return}payAmount=S.mode==='dynamic'?S.amount:(S.amount||25000);if(!(payAmount>=1)){toast(t('amount'));return}pinBuf='';
  var sh=document.getElementById('sheet');sh.classList.add('open');
  document.getElementById('sheetIn').innerHTML='<h3 style="margin:0 0 6px">🔒 '+t('payTitle')+'</h3>'
  +'<p class="muted">'+t('payTo')+' <b>'+esc(S.name)+'</b> · '+esc(S.city)+'</p>'
@@ -338,13 +387,17 @@ function openPay(){payAmount=S.mode==='dynamic'?S.amount:(S.amount||25000);pinBu
 function pinKey(k){if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<6)pinBuf+=k;
  var dots=document.querySelectorAll('#pinDots i');dots.forEach(function(d,i){d.className=i<pinBuf.length?'f':''});
  if(pinBuf.length===6){if(payAmount<1){toast(t('amount'));pinBuf='';return}
-  S.tx.unshift({id:'tx'+Date.now(),amount:payAmount,from:t('fromCust'),ref:S.ref,at:new Date().toISOString()});
-  save();closeSheet();toast('✓ '+t('payOk')+' '+rp(payAmount));if(tab==='hist')render();}}
+  var ref='CQR'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*900+100);
+  var cr=creditBank(payAmount,ref,'QRIS masuk ChainlyQR — '+S.name,S.name);
+  recordSettlement(payAmount,ref,String(S.name||'CHAINLYQR').toUpperCase(),cr.ok?cr.account:null,t('fromCust'));
+  S.tx.unshift({id:'tx'+Date.now(),amount:payAmount,from:t('fromCust'),ref:S.ref,at:new Date().toISOString(),bankRef:ref,bankCredited:!!cr.ok});
+  save();closeSheet();toast('✓ '+t('payOk')+' '+rp(payAmount)+(cr.ok?' → ChainlyBank':''));render();}}
 function closeSheet(){document.getElementById('sheet').classList.remove('open')}
 document.getElementById('sheet').addEventListener('click',function(e){if(e.target.id==='sheet')closeSheet()});
 document.documentElement.setAttribute('data-theme',localStorage.getItem('chainlyqr_theme')||'light');
 render();
+window.addEventListener('storage',function(e){if(['chainlyid_session','chainlysso.session.v1','chainlyid_profile','chainlyverify_status_v1','chainlybank_state','chainly_wallet','chainlybank_qris_settlements'].indexOf(e.key)>=0)render()});
 setInterval(function(){if(tab==='create'&&S.mode==='dynamic'&&S.expiryMin)render()},30000);
 </script>
-<script src="/chainlyid/chainlysso.js" data-app="chainlyqr" data-app-name="ChainlyQR" defer></script>
+<script src="/chainlyid/chainlysso.js" data-app="chainlyqr" data-app-name="ChainlyQR" data-chip="off" defer></script>
 </body></html>

@@ -74,14 +74,14 @@ var LOCS=[
 var S=lsGet("chainlyparkir_state_v1",null)||{lang:"id",view:"tiket",active:null,history:[],pass:null,plate:"B 1234 CHN",veh:"motor",locId:"PKR-BKS"};
 function save(){lsSet("chainlyparkir_state_v1",S)}
 function L(id,en){return S.lang==="en"?en:id}
-function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);return s&&(s.name||s.email)?s:null}
+function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);var rev=lsGet("chainlyid_revoked",[]);if(Array.isArray(rev)&&(rev.indexOf("chainlyparkir")>=0||rev.indexOf("/chainlyparkir/")>=0))return null;if(s&&s.expiresAt&&Date.now()>s.expiresAt)return null;var p=lsGet("chainlysso.profile.v1",null)||lsGet("chainlyid_profile",null)||{};return s&&(s.name||s.email)?{name:p.name||s.name,email:s.email}:null}
 function myName(){var i=identity();return (i&&(i.name||i.email))||L("Tamu","Guest")}
 function verifyLevel(){var v=lsGet("chainlyverify_status_v1",null);return v&&v.level?v.level:"none"}
 function loc(id){return LOCS.find(function(x){return x.id===(id||S.locId)})||LOCS[0]}
 function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3400)}
 function setLang(l){S.lang=l;save();render()}
 function go(v){S.view=v;save();render();window.scrollTo(0,0)}
-function demoLogin(){lsSet("chainlysso.session.v1",{name:"Chainly Demo",email:"chainly@chainly.id",at:new Date().toISOString()});toast(L("Masuk sebagai akun demo ChainlySSO","Signed in as ChainlySSO demo"));render()}
+function demoLogin(){var now=new Date().toISOString(),exp=Date.now()+7*864e5;lsSet("chainlysso.session.v1",{id:"chainly@chainly.id",email:"chainly@chainly.id",name:"Chainly Demo",provider:"ChainlySSO",issuedAt:now,loginAt:now,expiresAt:exp,lastActivity:Date.now()});lsSet("chainlyid_session",{email:"chainly@chainly.id",name:"Chainly Demo",loginAt:now,via:"ChainlySSO",expiresAt:exp});toast(L("Masuk sebagai akun demo ChainlySSO","Signed in as ChainlySSO demo"));render()}
 /* ---- Tarif: grace gratis, jam pertama tarif awal, jam berikutnya dibulatkan ke atas, cap per 24 jam ---- */
 function calcFee(l,veh,entryAt,exitAt){var r=l[veh],mins=Math.max(0,Math.round((exitAt-entryAt)/60000));
  if(mins<=l.grace)return{mins:mins,hours:0,fee:0,grace:true,rate:r};
@@ -90,21 +90,48 @@ function calcFee(l,veh,entryAt,exitAt){var r=l[veh],mins=Math.max(0,Math.round((
  return{mins:mins,hours:Math.ceil(mins/60),fee:fee,grace:false,rate:r}}
 function durText(mins){var h=Math.floor(mins/60),m=mins%60;return h>0?h+" "+L("jam","h")+" "+m+" "+L("menit","min"):m+" "+L("menit","min")}
 /* ---- ChainlyBank/Pay debit: pola sama dgn ChainlyFinance/Card ---- */
+
+/* ---- Sinkron ekosistem: mirror wallet delta, poin, settlement QRIS ---- */
+function reconcileMirror(b){if(!b||!b.account)return b;var m=lsGet("chainly_wallet",null);
+ if(m&&typeof m.balance==="number"&&typeof m.bankBalance==="number"&&m.balance!==m.bankBalance){
+  var delta=m.balance-m.bankBalance;b.account.balance+=delta;b.txs=b.txs||[];
+  var ref="SA"+Date.now();
+  b.txs.unshift({id:ref,ref:ref,at:new Date().toISOString(),icon:delta>=0?"📥":"📤",
+   title:"Saldo Chainly (aplikasi lain)",type:delta>=0?"in":"out",kind:"wallet_mirror",amount:delta,
+   nominal:Math.abs(delta),fee:0,balance:b.account.balance,status:"success",
+   senderName:"Chainly",senderBank:"ChainlyBank",senderAcct:b.account.number||"-",
+   recipientName:b.account.holder||"ChainlyBank",recipientBank:"ChainlyBank",recipientAcct:b.account.number||"-",
+   channel:"Chainly Wallet Mirror",note:"Delta mirror chainly_wallet diterapkan ke ChainlyBank"});
+  lsSet("chainlybank_state",b)}return b}
+function syncWalletMirror(b){if(b&&b.account&&typeof b.account.balance==="number")
+ lsSet("chainly_wallet",{balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",
+  account:b.account.number||"",updatedAt:new Date().toISOString()})}
+function earnPoints(amount,label,ref){var p=lsGet("chainly_points",null);
+ if(!p||typeof p.balance!=="number")p={balance:1250,ledger:[]};p.ledger=p.ledger||[];
+ if(p.ledger.some(function(x){return x.ref===ref}))return 0;
+ var earn=Math.max(1,Math.floor(amount/10000));p.balance+=earn;
+ p.ledger.unshift({title:label,amount:earn,at:new Date().toISOString(),ref:ref});
+ lsSet("chainly_points",p);return earn}
+function recordSettlement(amount,ref,merchant,payerName,payerAcct){var all=lsGet("chainlybank_qris_settlements",[]);
+ if(!Array.isArray(all))all=[];if(all.some(function(x){return x.ref===ref}))return;
+ all.unshift({ref:ref,at:new Date().toISOString(),merchant:merchant,city:"",destinationAccount:null,
+  amount:amount,fee:0,status:"settled_external",payerName:payerName,payerAcct:payerAcct});
+ lsSet("chainlybank_qris_settlements",all.slice(0,200))}
 function bankSync(acct,tx,title,body){var dir=lsGet("chainlybank_directory",{});if(dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet("chainlybank_directory",dir)}
  var inbox=lsGet("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(tx);lsSet("chainlybank_inbox",inbox);
  var n=lsGet("chainlybank_notifications",{});n[acct.number]=n[acct.number]||[];n[acct.number].unshift({id:tx.ref+"-N",at:tx.at,read:false,icon:tx.icon,title:title,body:body,txId:tx.id});lsSet("chainlybank_notifications",n)}
-function debitBank(amount,ref,title,pin){var b=lsGet("chainlybank_state",null);if(!b||!b.account)return{ok:false,error:"no-account"};
+function debitBank(amount,ref,title,pin){var b=reconcileMirror(lsGet("chainlybank_state",null));if(!b||!b.account)return{ok:false,error:"no-account"};
  if((b.txs||[]).some(function(t){return t.ref===ref}))return{ok:true,duplicate:true,balance:b.account.balance};
  if(b.account.pinHash&&b.account.pinHash!==djb2("pin:"+pin))return{ok:false,error:"pin"};
  if((b.account.balance||0)<amount)return{ok:false,error:"balance",balance:b.account.balance||0};
  b.account.balance-=amount;b.txs=b.txs||[];var acct=b.account,at=new Date().toISOString();
  var tx={id:ref+"-OUT",ref:ref,at:at,icon:"🅿️",title:title,type:"out",kind:"parkir_qris",amount:-amount,nominal:amount,fee:0,balance:acct.balance,status:"success",senderName:acct.holder,senderBank:"ChainlyBank",senderAcct:acct.number,recipientName:"ChainlyParkir (demo)",recipientBank:"ChainlyParkir",recipientAcct:"PARKIR",channel:"QRIS ChainlyParkir",branch:"ChainlyBank ("+(acct.branchCode||"-")+")",note:title,fx:null};
- b.txs.unshift(tx);lsSet("chainlybank_state",b);bankSync(acct,tx,title,rp(amount)+" "+L("parkir terbayar via QRIS (demo).","parking paid via QRIS (demo)."));
+ b.txs.unshift(tx);lsSet("chainlybank_state",b);syncWalletMirror(b);recordSettlement(amount,ref,"CHAINLYPARKIR",acct.holder,acct.number);earnPoints(amount,title,ref);bankSync(acct,tx,title,rp(amount)+" "+L("parkir terbayar via QRIS (demo).","parking paid via QRIS (demo)."));
  return{ok:true,tx:tx,balance:acct.balance}}
 function payState(){var p=lsGet("chainlypay_state_v1",null);if(!p){var DAY=864e5;p={lang:"id",view:"home",balance:250000,txs:[{id:"CPseed1",at:new Date(Date.now()-2*DAY).toISOString(),icon:"🏦",title:"Isi saldo dari ChainlyBank",amount:300000,balance:300000,kind:"topup"},{id:"CPseed2",at:new Date(Date.now()-DAY).toISOString(),icon:"📱",title:"Pulsa 0812••••7890",amount:-50000,balance:250000,kind:"pulsa"}],accountId:"081234567890",showBal:true};lsSet("chainlypay_state_v1",p)}return p}
 function debitPay(amount,ref,title,pin){var p=payState();if((p.txs||[]).some(function(t){return t.id===ref}))return{ok:true,duplicate:true,balance:p.balance};
  if(pin!=="123456")return{ok:false,error:"pin"};if((p.balance||0)<amount)return{ok:false,error:"balance",balance:p.balance||0};
- p.balance-=amount;p.txs=p.txs||[];p.txs.unshift({id:ref,at:new Date().toISOString(),icon:"🅿️",title:title,amount:-amount,balance:p.balance,kind:"parkir_qris"});lsSet("chainlypay_state_v1",p);
+ p.balance-=amount;p.txs=p.txs||[];p.txs.unshift({id:ref,at:new Date().toISOString(),icon:"🅿️",title:title,amount:-amount,balance:p.balance,kind:"parkir_qris"});lsSet("chainlypay_state_v1",p);recordSettlement(amount,ref,"CHAINLYPARKIR",myName(),p.accountId||"-");earnPoints(amount,title,ref);
  return{ok:true,balance:p.balance}}
 function bankBalance(){var b=lsGet("chainlybank_state",null);return b&&b.account?b.account.balance:null}
 function drawQR(cv,text){var n=25,ctx=cv.getContext("2d"),cell=cv.width/n,h=5381;for(var i=0;i<text.length;i++)h=((h<<5)+h+text.charCodeAt(i))>>>0;
@@ -137,7 +164,7 @@ function viewTiket(){if(S.active)return viewActive();
  '<div class="row"><button class="btn ghost" onclick="openScanner()">📷 '+L("Scan QR kamera","Scan with camera")+'</button></div><div style="height:10px"></div>'+
  '<input id="scanCode" placeholder="CPK-XXXXXX"><button class="btn ghost block" onclick="lookupTicket(document.getElementById(\'scanCode\').value)">'+L("Cek tiket & hitung tarif","Check ticket & compute fee")+'</button></div>'}
 function enterGate(){var plate=(document.getElementById("plateIn").value||"").trim().toUpperCase();if(plate.length<4){toast(L("Isi nomor plat dulu","Enter your plate first"));return}
- S.plate=plate;var code="CPK-"+Math.random().toString(36).slice(2,8).toUpperCase();
+ if(loc().occ>=loc().cap){toast(L("Lokasi penuh, pilih lokasi lain","Location full, pick another"));return}S.plate=plate;var code="CPK-"+Math.random().toString(36).slice(2,8).toUpperCase();
  S.active={code:code,locId:S.locId,veh:S.veh,plate:plate,entryAt:Date.now()};save();toast(L("Tiket terbit: ","Ticket issued: ")+code);render()}
 function viewActive(){var a=S.active,l=loc(a.locId),f=calcFee(l,a.veh,a.entryAt,Date.now());
  var fee=passActive()&&S.pass.veh===a.veh?0:f.fee;
@@ -154,7 +181,7 @@ function viewActive(){var a=S.active,l=loc(a.locId),f=calcFee(l,a.veh,a.entryAt,
  '<button class="btn green block" style="font-size:1.05rem" onclick="openExit()">▦ '+L("Scan QR & keluar sekarang","Scan QR & exit now")+'</button>'+
  '<div style="height:8px"></div><button class="btn ghost block" onclick="if(confirm(\''+L("Batalkan tiket demo ini?","Cancel this demo ticket?")+'\')){S.active=null;save();render()}">'+L("Batalkan tiket (demo)","Cancel ticket (demo)")+'</button>'}
 function shiftEntry(mins){S.active.entryAt-=mins*60000;save();render()}
-function lookupTicket(code){code=String(code||"").trim().toUpperCase();
+function lookupTicket(code){code=String(code||"").trim().toUpperCase();var m=code.match(/CPK-[A-Z0-9]{6}/);if(m)code=m[0];
  if(S.active&&code===S.active.code){openExit();return}
  var h=S.history.find(function(x){return x.code===code});
  toast(h?L("Tiket sudah keluar & terbayar ","Ticket already exited & paid ")+rp(h.fee):L("Kode tiket tidak ditemukan di perangkat ini","Ticket code not found on this device"))}
@@ -169,7 +196,7 @@ function openScanner(){document.getElementById("overlay").innerHTML='<div class=
  }).catch(function(){var m=document.getElementById("scanMsg");if(m)m.textContent=L("Izin kamera ditolak — ketik kode manual.","Camera permission denied — type the code manually.")})}
 /* ---- Exit & pay ---- */
 var EXIT={method:"bank"};
-function openExit(){if(!S.active)return;EXIT={method:bankBalance()!=null?"bank":"pay"};drawExit()}
+function openExit(){if(!S.active)return;var a=S.active,l=loc(a.locId),now=Date.now(),f=calcFee(l,a.veh,a.entryAt,now);EXIT={method:bankBalance()!=null?"bank":"pay",fee:(passActive()&&S.pass.veh===a.veh)?0:f.fee,at:now,mins:f.mins,hours:f.hours};drawExit()}
 function drawExit(){var a=S.active,l=loc(a.locId),now=Date.now(),f=calcFee(l,a.veh,a.entryAt,now);
  var pass=passActive()&&S.pass.veh===a.veh,fee=pass?0:f.fee,bb=bankBalance(),pb=payState().balance;
  document.getElementById("overlay").innerHTML='<div class="sheet-bg"><div class="sheet"><div class="grab"></div><h2>'+L("Gerbang keluar","Exit gate")+'</h2>'+
@@ -177,7 +204,7 @@ function drawExit(){var a=S.active,l=loc(a.locId),now=Date.now(),f=calcFee(l,a.v
  '<table><tr><td>'+L("Lokasi","Location")+'</td><td>'+esc(l.name)+'</td></tr>'+
  '<tr><td>'+L("Masuk → keluar","Entry → exit")+'</td><td>'+new Date(a.entryAt).toLocaleTimeString("id-ID")+' → '+new Date(now).toLocaleTimeString("id-ID")+'</td></tr>'+
  '<tr><td>'+L("Durasi","Duration")+'</td><td>'+durText(f.mins)+' ('+f.hours+' '+L("jam terhitung","billable hours")+')</td></tr>'+
- '<tr><td>'+L("Rincian tarif","Rate breakdown")+'</td><td>'+(f.grace?L("Grace period — gratis","Grace period — free"):rp(f.rate.first)+" + "+Math.max(0,f.hours-1)+"×"+rp(f.rate.next)+(f.fee>=f.rate.cap?" ("+L("kena cap","capped")+" "+rp(f.rate.cap)+")":""))+'</td></tr>'+
+ '<tr><td>'+L("Rincian tarif","Rate breakdown")+'</td><td>'+(f.grace?L("Grace period — gratis","Grace period — free"):f.mins>1440?L("Cap ","Cap ")+rp(f.rate.cap)+L("/24 jam, blok berikutnya tarif awal lagi","/24h, next block restarts at first-hour rate"):rp(f.rate.first)+" + "+Math.max(0,f.hours-1)+"×"+rp(f.rate.next)+(f.fee>=f.rate.cap?" ("+L("kena cap","capped")+" "+rp(f.rate.cap)+")":""))+'</td></tr>'+
  (pass?'<tr><td>'+L("Langganan","Pass")+'</td><td>'+L("Aktif — Rp0","Active — Rp0")+'</td></tr>':"")+'</table>'+
  '<div style="text-align:center;margin:14px 0"><div class="muted small">'+L("TOTAL BAYAR","TOTAL")+'</div><div class="bigfee">'+rp(fee)+'</div></div>'+
  (fee>0?'<h3>'+L("Bayar pakai QRIS","Pay with QRIS")+'</h3>'+
@@ -188,8 +215,8 @@ function drawExit(){var a=S.active,l=loc(a.locId),now=Date.now(),f=calcFee(l,a.v
  '<div style="height:8px"></div><button class="btn ghost block" onclick="closeSheet()">'+L("Belum jadi keluar","Not exiting yet")+'</button></div></div>';
  if(fee>0&&EXIT.method==="ext"){var slot=document.getElementById("qrSlot");slot.innerHTML='<div style="background:#fff;border-radius:16px;padding:14px;text-align:center;color:#1A1D21"><div style="font-weight:900;letter-spacing:.08em">QRIS</div><canvas id="qrCv" width="250" height="250" style="width:170px;height:170px;image-rendering:pixelated"></canvas><div class="small">CHAINLYPARKIR · '+a.code+' · '+rp(fee)+'<br>'+L("QR demo — tidak bisa dipindai aplikasi asli","Demo QR — not scannable by real apps")+'</div></div><div style="height:10px"></div>';
   drawQR(document.getElementById("qrCv"),"QRIS|CHAINLYPARKIR|"+a.code+"|"+fee)}}
-function confirmExit(){var a=S.active,l=loc(a.locId),now=Date.now(),f=calcFee(l,a.veh,a.entryAt,now);
- var pass=passActive()&&S.pass.veh===a.veh,fee=pass?0:f.fee;
+function confirmExit(){var a=S.active;if(!a)return;var l=loc(a.locId),now=EXIT.at||Date.now(),f=calcFee(l,a.veh,a.entryAt,now);
+ var pass=passActive()&&S.pass.veh===a.veh,fee=(EXIT.fee!=null?EXIT.fee:(pass?0:f.fee));if(EXIT.mins!=null){f.mins=EXIT.mins;f.hours=EXIT.hours}
  var ref="CPK"+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*900+100);
  var title=L("Parkir QRIS: ","Parking QRIS: ")+l.name+" ("+a.plate+")";
  function done(balanceAfter,method){var rec={code:a.code,ref:ref,locId:a.locId,locName:l.name,veh:a.veh,plate:a.plate,entryAt:a.entryAt,exitAt:now,mins:f.mins,hours:f.hours,fee:fee,method:method,balanceAfter:balanceAfter};
@@ -218,8 +245,11 @@ function viewLokasi(){return '<h1>'+L("Lokasi & tarif","Locations & rates")+'</h
   '<table><tr><td>🏍️ Motor</td><td>'+rateLine(l,"motor")+'</td></tr><tr><td>🚗 Mobil</td><td>'+rateLine(l,"mobil")+'</td></tr><tr><td>Grace</td><td>'+l.grace+' '+L("menit","min")+'</td></tr></table>'+
   '<button class="btn ghost block" onclick="S.locId=\''+l.id+'\';save();go(\'tiket\')">'+L("Parkir di sini","Park here")+'</button></div>'}).join("")+'</div>'+
  '<div class="card"><h3>'+L("Langganan bulanan","Monthly pass")+'</h3><p class="small muted">'+L("Parkir Rp0 di semua lokasi selama 30 hari untuk jenis kendaraan terpilih.","Rp0 parking at all locations for 30 days for the chosen vehicle type.")+'</p>'+
- (passActive()?'<p><span class="badge ok">✓ '+L("Aktif","Active")+'</span> <b>'+esc(S.pass.veh)+'</b> · '+L("sampai","until")+' '+new Date(S.pass.until).toLocaleDateString("id-ID")+'</p>':
- '<div class="row"><button class="btn" onclick="buyPass(\'motor\',150000)">🏍️ Motor · '+rp(150000)+'</button><button class="btn" onclick="buyPass(\'mobil\',300000)">🚗 Mobil · '+rp(300000)+'</button></div>')+'</div>'}
+ (passActive()?'<p><span class="badge ok">✓ '+L("Aktif","Active")+'</span> <b>'+esc(S.pass.veh)+'</b> · '+L("sampai","until")+' '+new Date(S.pass.until).toLocaleDateString("id-ID")+'</p>':"")
+ +'<div class="row">'
+ +(passActive()&&S.pass.veh==="motor"?"":'<button class="btn" onclick="buyPass(\'motor\',150000)">🏍️ Motor · '+rp(150000)+'</button>')
+ +(passActive()&&S.pass.veh==="mobil"?"":'<button class="btn" onclick="buyPass(\'mobil\',300000)">🚗 Mobil · '+rp(300000)+'</button>')
+ +'</div>'+'</div>'}
 function buyPass(veh,price){var ref="CPKPASS"+Date.now().toString(36).toUpperCase();
  var method=bankBalance()!=null?"bank":"pay";
  askPin(method==="bank"?"PIN ChainlyBank":"PIN ChainlyPay",function(pin){
@@ -244,7 +274,7 @@ function render(){document.getElementById("langId").className="pill"+(S.lang==="
  document.getElementById("app").innerHTML=S.view==="lokasi"?viewLokasi():S.view==="riwayat"?viewRiwayat():S.view==="akun"?viewAkun():viewTiket();
  document.getElementById("bnav").innerHTML=navItems().map(function(n){return '<button class="'+(S.view===n[0]?" on":"")+'" onclick="go(\''+n[0]+'\')"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="'+n[2]+'"/></svg>'+n[1]+'</button>'}).join("");
  if(S.active&&S.view==="tiket"){var cv=document.getElementById("tktQr");if(cv)drawQR(cv,"CHAINLYPARKIR|"+S.active.code+"|"+S.active.plate+"|"+S.active.entryAt)}}
-window.addEventListener("storage",function(e){if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyverify_status_v1"].includes(e.key))render()});
+window.addEventListener("storage",function(e){if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlyid_profile","chainlysso.profile.v1","chainlyverify_status_v1","chainly_wallet","chainly_points","chainlybank_qris_settlements","chainlyid_revoked"].includes(e.key))render()});
 render();
 window.__CP={calcFee:calcFee,LOCS:LOCS,debitBank:debitBank,debitPay:debitPay,state:function(){return S}};
-</script></body></html>
+</script><script src="/chainlyid/chainlysso.js" data-app="chainlyparkir" data-app-name="ChainlyParkir" data-chip="off" defer></script></body></html>

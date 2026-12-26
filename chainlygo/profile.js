@@ -9,7 +9,8 @@ function P(){var p=lsGet(KEY,null)||{};
  p.lang=p.lang||"id";p.currency=p.currency||"IDR";
  p.security=p.security||{faceId:false,pinSet:false,devices:[]};
  return p}
-function PS(p){lsSet(KEY,p);lsSet("chainlygo_favpay_v1",{method:p.favMethod,oneTap:p.oneTap})}
+function PS(p){lsSet(KEY,p);lsSet("chainlygo_favpay_v1",{method:p.favMethod,oneTap:p.oneTap});
+ try{localStorage.setItem("chainlygo_fav_pay_v1",p.favMethod)}catch(e){}}
 var RATES={IDR:{rate:1,sym:"Rp",dec:0},USD:{rate:16080,sym:"US$",dec:2},
  SGD:{rate:11950,sym:"S$",dec:2},MYR:{rate:3650,sym:"RM",dec:2}};
 function money(idr){var p=P(),r=RATES[p.currency]||RATES.IDR;
@@ -205,7 +206,7 @@ function securityHtml(p){
  +'<p class="note">Demo: jangan pakai PIN/NIK asli. Verifikasi asli hanya di ChainlyVerify.</p>'}
 window.pfPinSave=function(){var v=((document.getElementById("pfPinNew")||{}).value||"").trim();
  if(!/^\d{6}$/.test(v)){toast("PIN harus 6 digit angka");return}
- var p=P();p.security.pinSet=true;p.security.pinHash=btoa(v).split("").reverse().join("");
+ var p=P();p.security.pinSet=true;p.security.pinHash=(typeof pinHash==="function")?pinHash(v):"djb2-set";
  PS(p);render();toast("PIN pembayaran diganti (demo)")};
 window.pfFaceToggle=function(){var p=P();p.security.faceId=!p.security.faceId;PS(p);render();
  toast(p.security.faceId?"Face ID 1-tap aktif (demo)":"Face ID dimatikan")};

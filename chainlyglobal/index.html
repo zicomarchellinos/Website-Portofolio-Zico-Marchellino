@@ -691,7 +691,10 @@ var S=lsGet("chainlyglobal_state_v1",null)||{ccy:"USD",view:"home",cat:"Semua",q
 if(!ccyInfo(S.ccy))S.ccy="USD";
 if(S.payMethod==="paylater"||S.payMethod==="chainlypay")S.payMethod="qris";
 function save(){lsSet("chainlyglobal_state_v1",S)}
-function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);return s&&s.email?s:null}
+function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);if(!s||!s.email)return null;
+ var p=lsGet("chainlyid_profile",null)||lsGet("chainlysso.profile.v1",null);
+ return Object.assign({},s,{name:(p&&p.name)||s.name})}
+function pointsBalance(){var p=lsGet("chainly_points",null);return p&&typeof p.balance==="number"?p.balance:0}
 function toast(m){var d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},3400)}
 function go(v){S.view=v;save();render();window.scrollTo(0,0)}
 function stars(r){
@@ -781,7 +784,7 @@ var DETAIL=null,DETAIL_QTY=1,DETAIL_IMG=0,LAST_ORDER=null;
 function header(){
  var id=identity(),cats=["Semua"].concat(Array.from(new Set(PRODUCTS.map(function(p){return p.cat}))));
  return '<div class="topbar"><span>Kirim ke <b>Indonesia</b></span><span>Bahasa <b>Indonesia</b></span><span>Mata uang <b>'+S.ccy+'</b></span>'
- +'<span class="tb-right"><span>Perlindungan Pembeli</span><span>ChainlyChoice</span><span>Demo fiktif</span></span></div>'
+ +'<span class="tb-right">'+(id?'<span>👤 '+esc(id.name||id.email)+'</span><span>🏦 '+rp(walletBalance())+'</span><span>⭐ '+pointsBalance().toLocaleString("id-ID")+' poin</span>':"")+'<span>Perlindungan Pembeli</span><span>ChainlyChoice</span><span>Demo fiktif</span></span></div>'
  +'<header class="top">'
  +'<a class="logo" href="#" onclick="go(\'home\');return false">chainly<span class="dot">global</span><small>belanja lintas negara</small></a>'
  +'<button class="deliver" onclick="go(\'checkout\')"><small>Kirim ke</small><b>'+esc(S.addr.city||"Bekasi")+', Indonesia</b></button>'
@@ -809,6 +812,7 @@ function header(){
  +'<button onclick="location.href=\'/ecosystem/\'">Ekosistem Chainly</button>'
  +'</nav>'
  +'<div class="fxbar" id="fxbar"><span><b>Harga dalam '+S.ccy+'</b> ('+esc(ccyInfo(S.ccy).name)+')</span><span>'+esc(fxLine())+'</span>'
+ +(id?'<span>👤 '+esc(id.name||id.email)+'</span><span>🏦 Saldo Bank '+rp(walletBalance())+'</span><span>⭐ '+pointsBalance().toLocaleString("id-ID")+' poin</span>':"")
  +'<span>Estimasi bea impor 8% sudah dihitung saat checkout.</span></div>';
 }
 function renderFxBar(){var el=document.getElementById("fxbar");if(el)render()}
@@ -1511,10 +1515,14 @@ function refundOrder(o){
    lsSet("chainlyfinance_state_v1",f2)}
   note=(note?note+". ":"")+"Tagihan PayLater "+rp(amt)+" dibatalkan";
  }else if(o.method==="chainlypay"){
-  var w=lsObj("chainly_wallet")||{balance:0};
-  w.balance=(w.balance||0)+amt;w.updatedAt=new Date().toISOString();
-  lsSet("chainly_wallet",w);
-  note=(note?note+". ":"")+"Saldo ChainlyPay kembali "+rp(amt);
+  var b2=lsObj("chainlybank_state");
+  if(b2&&b2.account){b2.account.balance=(b2.account.balance||0)+amt;b2.txs=b2.txs||[];
+   b2.txs.unshift({id:"RFD"+Date.now().toString(36),at:new Date().toISOString(),
+    title:"Refund ChainlyGlobal "+o.id,type:"in",kind:"refund",amount:amt,nominal:amt,fee:0,
+    balance:b2.account.balance,status:"success",channel:"ChainlyGlobal",note:"Refund pesanan dibatalkan"});
+   lsSet("chainlybank_state",b2);
+   lsSet("chainly_wallet",{balance:b2.account.balance,bankBalance:b2.account.balance,source:"chainlybank",account:b2.account.number||"",updatedAt:new Date().toISOString()})}
+  note=(note?note+". ":"")+"Refund kembali ke ChainlyBank "+rp(amt);
  }else if(amt>0){
   note=(note?note+". ":"")+"Refund ke kartu luar disimulasikan "+rp(amt)+" (demo)";
  }
@@ -1612,7 +1620,7 @@ function sendSellerMsg(id){
 /* ---------- akun: profil, alamat, metode pembayaran tersimpan ---------- */
 function ssoProfile(){
  var id=identity(),prof=lsGet("chainlyid_profile",null)||{};
- return {name:(id&&id.name)||"Tamu ChainlyGlobal",email:(id&&id.email)||"",
+ return {name:(prof&&prof.name)||(id&&id.name)||"Tamu ChainlyGlobal",email:(id&&id.email)||"",
   photo:prof.photoDataUrl||(id&&id.photo)||"",loggedIn:!!id};
 }
 function addrModal(id){
@@ -2929,7 +2937,7 @@ function viewProfile(){
       :'<p class="note">Belum ada metode pembayaran tersimpan.</p>')
     +'<div class="actrow"><button class="btn-yellow" onclick="payMethodModal()">Tambah metode pembayaran</button>'
     +'<a class="btn-white" style="text-decoration:none" href="/chainlycard/">ChainlyCard saya</a></div>'
-    +'<p class="note" style="margin-top:10px">ChainlyPay: saldo '+rp(walletBalance())+
+    +'<p class="note" style="margin-top:10px">Saldo ChainlyBank (sinkron): '+rp(walletBalance())+' • ⭐ '+pointsBalance().toLocaleString("id-ID")+' poin Chainly'+
     ' • Chainly PayLater: '+(finApproved()?"sisa limit "+rp(finRemaining()):"belum ada limit")+'</p>')
   +card("Mata uang dan bahasa",
     '<div class="field"><label for="setCcy">Mata uang default</label>'
@@ -3408,20 +3416,8 @@ function checkoutGlobalBalanceConfirm(){
  save();
 }
 function checkoutChainlyPay(){
- var t=totals();
- if(!t.items.length)return;
- if(!addrValid()){toast("Lengkapi alamat pengiriman dulu");render();return}
- var w=lsObj("chainly_wallet")||{balance:0};
- if((w.balance||0)<t.idrTotal){
-  toast("Saldo ChainlyPay kurang, saldo "+rp(w.balance||0));return}
- w.balance-=t.idrTotal;w.updatedAt=new Date().toISOString();
- lsSet("chainly_wallet",w);
- var order=makeOrder("chainlypay",
-  "ChainlyPay • "+fmt(S.ccy,t.foreign),
-  {payRef:"CPAY"+Date.now().toString().slice(-10)});
- notifyUser("Dibayar dengan ChainlyPay",
-  "Pesanan "+order.id+" sebesar "+rp(t.idrTotal)+". Sisa saldo "+rp(w.balance)+".");
- save();
+ /* Aturan pembayaran ChainlyGlobal: hanya Saldo Global, Kartu, QRIS Secure. */
+ toast("ChainlyGlobal hanya menerima Saldo Global, Kartu, atau QRIS by ChainlySecure.");
 }
 function pinHash(secret){
  var h=5381,s="pin:"+secret;
@@ -3483,6 +3479,12 @@ function makeOrder(method,methodLabel,extra,lockedT){
  notifyUser("Pesanan "+oid+" dibuat",
   "Resi "+order.shipment.carrier+" "+fmtAwb(order.shipment.awb)+
   ". Estimasi tiba "+order.eta+".");
+ var _pts=Math.floor((t.idrTotal||0)/10000);
+ if(_pts>0){var _p=lsGet("chainly_points",null);if(!_p||typeof _p.balance!=="number")_p={balance:0,ledger:[]};
+  _p.ledger=Array.isArray(_p.ledger)?_p.ledger:[];
+  if(!_p.ledger.some(function(x){return x.ref===oid})){_p.balance+=_pts;
+   _p.ledger.unshift({title:"Poin ChainlyGlobal — "+oid,amount:_pts,at:now.toISOString(),ref:oid,source:"ChainlyGlobal"});
+   lsSet("chainly_points",_p)}order.pointsEarned=_pts}
  S.orders.unshift(order);S.cart={};S.balancePartial=false;S.gift=null;
  MANUAL={number:"",name:"",expiry:"",cvv:""};
  save();
@@ -4101,7 +4103,8 @@ recoverStaleVerifyHold();
 fetchFx();
 window.addEventListener("storage",function(e){
  if(["chainlycard_state_v1","chainlybank_state","chainlyfinance_state_v1",
-     "chainlysso.session.v1","chainlyid_session"].indexOf(e.key)>=0)render()});
+     "chainlysso.session.v1","chainlyid_session","chainlyid_profile","chainly_points",
+     "chainlyverify_status_v1","chainly_wallet"].indexOf(e.key)>=0)render()});
 </script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlyglobal";

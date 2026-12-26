@@ -394,9 +394,15 @@ var UI={view:"home",cat:"pesawat",results:[],sort:"harga",filter:"",sel:null,det
   filmCity:"Jakarta",concertCity:"Jakarta",rentType:"Mobil",rentCity:"Jakarta",rentDays:2},
  draft:null};
 function identity(){var p=lsObj("chainlyid_profile")||{};var ses=lsObj("chainlyid_session")||{};
- return{name:p.name||ses.name||"",email:p.email||ses.email||""}}
+ return{name:p.name||ses.name||"",email:ses.email||p.email||""}}
 function notify(title,body){S.notifs.unshift({id:"N"+Date.now()+Math.floor(Math.random()*999),at:new Date().toISOString(),title:title,body:body,read:false});save();renderChrome()}
-function points(){var p=lsGet("chainly_points",null)||{balance:0,ledger:[]};p.ledger=p.ledger||[];return p}
+function points(){var p=lsGet("chainly_points",null);
+ if(typeof p==="number"){p={balance:p,ledger:[]};lsSet("chainly_points",p)}
+ if(!p||typeof p.balance!=="number")p={balance:1250,ledger:[]};
+ p.ledger=Array.isArray(p.ledger)?p.ledger:[];return p}
+function logActivityGo(type,title){try{var ses=lsObj("chainlyid_session")||{},act=lsGet("chainlyid_activity",[]);
+ if(!Array.isArray(act))act=[];act.unshift({app:"ChainlyGo",path:"/chainlygo/",at:new Date().toISOString(),email:ses.email||"",type:type,title:title||""});
+ lsSet("chainlyid_activity",act.slice(0,100))}catch(e){}}
 function addPoints(n,label){if(n<=0)return;var p=points();p.balance=(p.balance||0)+n;
  p.ledger.unshift({id:"PT"+Date.now(),at:new Date().toISOString(),title:label,amount:n,kind:"earn",source:"chainlytiket"});
  lsSet("chainly_points",p)}
@@ -449,19 +455,38 @@ function viewVouchers(){var now=Date.now();
  +'<h2 style="font-size:18px">Voucher saya</h2>'+(mine||'<div class="empty">Belum ada voucher, klaim di bawah.</div>')
  +'<h2 style="font-size:18px;margin-top:22px">Klaim voucher promo</h2>'+cat+'</div>'}
 /* ---------- Saldo ChainlyGo ---------- */
-function goWallet(){var w=lsGet("chainlygo_wallet_v1",null)||{balance:0,ledger:[]};w.ledger=w.ledger||[];return w}
-function goWalletSave(w){lsSet("chainlygo_wallet_v1",w)}
-function goWalletMove(amount,label){var w=goWallet();w.balance+=amount;
- w.ledger.unshift({id:"GW"+Date.now().toString(36),at:new Date().toISOString(),label:label,amount:amount,balance:w.balance});
- goWalletSave(w);return w}
+/* Saldo ChainlyGo = mirror saldo ChainlyBank (sumber tunggal chainlybank_state.account.balance,
+   pola chainly_wallet.bankBalance seperti Super App). Debit/credit Saldo Go langsung ke Bank. */
+function syncWalletMirror(b){lsSet("chainly_wallet",{balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",account:b.account.number||"",updatedAt:new Date().toISOString()});
+ if(b.account.number){var d=lsGet("chainlybank_directory",null);if(d&&d[b.account.number]&&d[b.account.number].balance!==b.account.balance){d[b.account.number].balance=b.account.balance;lsSet("chainlybank_directory",d)}}}
+function applyWalletDelta(b){var m=lsGet("chainly_wallet",null);
+ if(m&&typeof m.balance==="number"&&typeof m.bankBalance==="number"&&m.balance!==m.bankBalance){var delta=m.balance-m.bankBalance;
+  b.account.balance+=delta;b.txs=b.txs||[];b.txs.unshift({id:"SY"+Date.now().toString(36),at:new Date().toISOString(),title:"Saldo Chainly (aplikasi lain)",type:delta>=0?"in":"out",kind:"sync",amount:delta,nominal:Math.abs(delta),fee:0,balance:b.account.balance,status:"success",channel:"Chainly"});lsSet("chainlybank_state",b)}
+ syncWalletMirror(b);return b}
+function bankMove(amount,label,kind,channel,ref){var b=bankState();
+ if(!b||!b.account||typeof b.account.balance!=="number")return null;
+ applyWalletDelta(b);b.account.balance+=amount;b.txs=b.txs||[];
+ b.txs.unshift({id:"GW"+Date.now().toString(36)+Math.floor(Math.random()*999),ref:ref||"",at:new Date().toISOString(),
+  title:label,type:amount>=0?"in":"out",kind:kind||"chainlygo",amount:amount,nominal:Math.abs(amount),fee:0,
+  balance:b.account.balance,status:"success",senderName:b.account.holder||"",recipientName:"ChainlyGo",channel:channel||"ChainlyGo"});
+ lsSet("chainlybank_state",b);syncWalletMirror(b);return b.account.balance}
+function goLedger(){var w=lsGet("chainlygo_wallet_v1",null);return w&&Array.isArray(w.ledger)?w.ledger:[]}
+function goWallet(){var b=bankState();
+ if(b&&b.account&&typeof b.account.balance==="number"){applyWalletDelta(b);return{balance:b.account.balance,ledger:goLedger()}}
+ var m=lsGet("chainly_wallet",null);
+ if(!m||typeof m.balance!=="number"){var legacy=lsGet("chainlygo_wallet_v1",null);
+  m={balance:legacy&&typeof legacy.balance==="number"?legacy.balance:0};lsSet("chainly_wallet",m)}
+ return{balance:m.balance,ledger:goLedger()}}
+function goWalletMove(amount,label){var bal=bankMove(amount,label,"chainlygo","ChainlyGo");
+ if(bal===null){var m=lsGet("chainly_wallet",null);if(!m||typeof m.balance!=="number")m={balance:goWallet().balance};
+  m.balance+=amount;bal=m.balance;delete m.bankBalance;lsSet("chainly_wallet",m)}
+ var w={balance:bal,ledger:goLedger()};
+ w.ledger.unshift({id:"GW"+Date.now().toString(36),at:new Date().toISOString(),label:label,amount:amount,balance:bal});
+ lsSet("chainlygo_wallet_v1",w);return w}
 function topupGoWallet(src){var amt=+((document.getElementById("topupAmt")||{}).value||0);
  if(!(amt>=10000)){toast("Top up minimal Rp10.000");return}
  if(src==="bank"){var b=bankState();if(!b||!b.account){toast("Belum ada rekening ChainlyBank");return}
-  if((b.account.balance||0)<amt){toast("Saldo ChainlyBank kurang");return}
-  b.account.balance-=amt;b.txs=b.txs||[];b.txs.unshift({id:"GW"+Date.now().toString(36),at:new Date().toISOString(),
-   title:"Top up Saldo ChainlyGo",type:"out",kind:"topup",amount:-amt,nominal:amt,fee:0,balance:b.account.balance,
-   status:"success",senderName:b.account.holder,recipientName:"ChainlyGo",channel:"ChainlyGo"});
-  lsSet("chainlybank_state",b);goWalletMove(amt,"Top up dari ChainlyBank")}
+  goWallet();render();toast("Saldo ChainlyGo sudah sinkron dengan saldo ChainlyBank "+rp(b.account.balance||0));return}
  else if(src==="pay"){var ps=lsGet("chainlypay_state_v1",null);
   if(!ps||(ps.balance||0)<amt){toast("Saldo ChainlyPay kurang / belum ada");return}
   ps.balance-=amt;ps.txs=ps.txs||[];ps.txs.unshift({id:"GW"+Date.now().toString(36),at:new Date().toISOString(),
@@ -474,7 +499,7 @@ function viewWallet(){var w=goWallet();
  return '<div class="wrap"><h1 class="page">Saldo ChainlyGo</h1>'
  +'<section class="panel" style="margin-bottom:14px"><p class="note">Saldo kamu</p>'
  +'<div style="font-size:32px;font-weight:800;color:var(--blue)">'+rp(w.balance)+'</div>'
- +'<p class="note">Dipakai bayar tiket & rental di ChainlyGo. Refund pesanan kembali ke saldo ini.</p>'
+ +'<p class="note">Sinkron dengan saldo ChainlyBank (sumber tunggal). Dipakai bayar tiket & rental di ChainlyGo. Refund pesanan kembali ke saldo ini.</p>'
  +fld("Nominal top up",'<input id="topupAmt" type="number" min="10000" step="10000" value="500000">',"c6")
  +'<div class="toolbar"><button class="btn" onclick="topupGoWallet(\'bank\')">Top up dari ChainlyBank</button>'
  +'<button class="btn btn-blue" onclick="topupGoWallet(\'pay\')">Top up dari ChainlyPay</button>'
@@ -949,7 +974,7 @@ function setQty(v){UI.draft.qty=Math.max(1,Math.min(9,+v||1));
  if(UI.draft.seats.length>UI.draft.qty)UI.draft.seats=UI.draft.seats.slice(0,UI.draft.qty);render()}
 /* ---------- identity verification (NIK, KTP, Face ID) ---------- */
 function identityState(){var v=lsObj("chainlyverify_status_v1");
- if(v&&v.level&&v.consents&&v.consents.chainlygo!==false){
+ if(v&&v.level&&(!v.consents||v.consents.chainlygo!==false)){
   var rank={none:0,basic:1,verified:2,pro:3};
   if(rank[v.level]>=2)return{verified:true,level:v.level,nikMasked:v.nikMasked||"",method:"ChainlyVerify "+v.level,token:v.token}}
  return lsObj("chainlygo_identity_v1")}
@@ -1102,8 +1127,10 @@ function passengerFields(){var d=UI.draft,id=identity();var n=d.item.cat==="hote
   +fld("Email",'<input id="pax_email_'+i+'" type="email" value="'+esc(p.email||(i===0?id.email:""))+'" placeholder="nama@email.com">',"c6")
   +"</div>"}
  return h}
-function favPay(){try{return localStorage.getItem("chainlygo_fav_pay_v1")||""}catch(e){return""}}
-function setFavPay(m){try{localStorage.setItem("chainlygo_fav_pay_v1",m)}catch(e){}toast("Metode favorit disimpan")}
+function favPay(){try{var v=localStorage.getItem("chainlygo_fav_pay_v1");if(v)return v;
+  var p=lsObj("chainlygo_profile_v1");return p&&p.favMethod?p.favMethod:""}catch(e){return""}}
+function setFavPay(m){try{localStorage.setItem("chainlygo_fav_pay_v1",m);
+  var p=lsObj("chainlygo_profile_v1")||{};p.favMethod=m;lsSet("chainlygo_profile_v1",p)}catch(e){}toast("Metode favorit disimpan")}
 function bestVoucher(subtotal){var d=UI.draft,best=null,bestAmt=0;
  S.vouchers.forEach(function(v){if(voucherEligible(v,d.item.cat,subtotal)){var a=voucherDiscount(v,subtotal);
   if(a>bestAmt){bestAmt=a;best=v}}});return best?{v:best,amt:bestAmt}:null}
@@ -1284,11 +1311,14 @@ function validatePay(){var d=UI.draft,t=totals();
    if(bad){bad.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(function(){bad.focus()},350)}
    return false}}
  if(QUEUE&&QUEUE.admitted&&Date.now()>QUEUE.slotEnds){slotExpired();return false}
+ if(t.pointsUse>points().balance){payErr("Poin tidak cukup, saldo "+points().balance.toLocaleString("id-ID")+" poin.");return false}
  if(t.total===0&&t.pointsUse>0){PAYFORM={method:"points"};return true}
  if(d.pay==="gobalance"){
   var pin=((document.getElementById("bankPin")||{}).value||(PAYFORM&&PAYFORM.pin)||"");
   if(pin.length!==6){payErr("PIN harus 6 digit");return false}
   var b=bankState();
+  var profPin=(lsObj("chainlygo_profile_v1")||{}).security;
+  if(pin!=="faceid"&&profPin&&profPin.pinHash&&String(profPin.pinHash).indexOf("djb2-")===0&&profPin.pinHash!==pinHash(pin)){payErr("PIN demo salah, coba lagi");return false}
   if(pin!=="faceid"&&b&&b.account&&b.account.pinHash&&b.account.pinHash!==pinHash(pin)){payErr("PIN demo salah, coba lagi");return false}
   if(goWallet().balance<t.total){payErr("Saldo ChainlyGo kurang, saldo "+rp(goWallet().balance)+". Top up dulu di menu Saldo.");return false}
   PAYFORM={method:"gobalance",pin:pin};return true}
@@ -1321,11 +1351,15 @@ function validatePay(){var d=UI.draft,t=totals();
   if(d.installment&&card.kind!=="credit"){payErr("Cicilan hanya untuk kartu kredit ChainlyCard");return false}
   PAYFORM={method:"card",kind:card.kind,cardId:card.id,last4:String(card.number).slice(-4),manual:false};return true}
  payErr("Pilih metode pembayaran: Saldo ChainlyGo, Kartu ChainlyCard, atau QRIS by ChainlySecure.");return false}
+var PAYING=false;
 function executePay(){var d=UI.draft,t=totals();
- if(!PAYFORM)return;
- if(PAYFORM.method==="points"){finishBooking("Poin Chainly (penuh)","");return}
- if(PAYFORM.method==="gobalance"){goWalletMove(-t.total,"Bayar "+d.item.title);
-  finishBooking("Saldo ChainlyGo","");return}
+ if(!PAYFORM||PAYING)return;
+ if(PAYFORM.method==="points"){PAYING=true;finishBooking("Poin Chainly (penuh)","");PAYING=false;return}
+ if(PAYFORM.method==="gobalance"){PAYING=true;
+  var btn0=document.getElementById("payBtn");if(btn0)btn0.disabled=true;
+  goWalletMove(-t.total,"Bayar "+d.item.title);
+  if(!finishBooking("Saldo ChainlyGo",""))goWalletMove(t.total,"Refund gagal booking "+d.item.title);
+  PAYING=false;return}
  if(PAYFORM.method==="qris"){var btn=document.getElementById("payBtn");
   if(btn){btn.disabled=true;btn.textContent="Mengalihkan ke Chainly Secure..."}
   cgEnsureFresh(qrisSecureRedirect);return}
@@ -1486,14 +1520,11 @@ function secureRedirect(part){var t=totals();
   +"&merchant=ChainlyGo&amount="+encodeURIComponent(pending.total)
   +"&card="+encodeURIComponent("••••"+pending.last4)+"&return="+encodeURIComponent("/chainlygo/")}
 function chargeCard(card,total,label,ref){
+ var cs0=cardState();
+ if(ref&&cs0&&Array.isArray(cs0.txs)&&cs0.txs.some(function(x){return x.secureRef===ref}))return true;
  if(card.kind==="debit"){var b=bankState();
   if(!b||!b.account||(b.account.balance||0)<total){toast("Saldo ChainlyBank kurang");return false}
-  b.account.balance-=total;b.txs=b.txs||[];
-  b.txs.unshift({id:"CT"+Date.now().toString(36),at:new Date().toISOString(),title:label,
-   type:"out",kind:"card_debit",amount:-total,nominal:total,fee:0,balance:b.account.balance,
-   status:"success",senderName:b.account.holder,recipientName:"ChainlyTiket (demo)",
-   channel:"ChainlyCard",cardId:card.id,cardLast4:String(card.number).slice(-4),secureRef:ref||""});
-  lsSet("chainlybank_state",b)}
+  bankMove(-total,label,"card_debit","ChainlyCard",ref)}
  var cs=cardState();
  if(cs&&Array.isArray(cs.cards)){
   if(card.kind==="credit"){var gid=card.groupId||("G"+card.id);
@@ -1505,9 +1536,11 @@ function chargeCard(card,total,label,ref){
   lsSet("chainlycard_state_v1",cs)}
  return true}
 function finishBooking(method,ref){var d=UI.draft,t=totals();
+ if(ref){var dup=S.bookings.filter(function(b){return b.ref===ref})[0];
+  if(dup){UI.bookingId=dup.id;UI.view="eticket";render();return true}}
  clearInterval(slotTimer);QUEUE=null;
  if(t.pointsUse>0&&!spendPoints(t.pointsUse,"Tukar poin ChainlyTiket "+d.item.title)){
-  toast("Poin tidak cukup, pembayaran dibatalkan");return}
+  toast("Poin tidak cukup, pembayaran dibatalkan");return false}
  var code="CT"+catLabel(d.item.cat).slice(0,2).toUpperCase()+Math.random().toString(36).slice(2,8).toUpperCase();
  var booking={id:"BK"+Date.now().toString(36)+ (S.seq++),code:code,cat:d.item.cat,
   title:d.item.title,item:d.item,qty:d.qty,seats:d.seats.slice(),room:d.room,zone:d.zone,cabin:d.cabin,
@@ -1523,11 +1556,14 @@ function finishBooking(method,ref){var d=UI.draft,t=totals();
  try{localStorage.setItem("chainlygo_fav_pay_v1",d.pay||"gobalance");
      localStorage.removeItem("chainlygo_checkout_draft_v1")}catch(e){}
  addPoints(booking.pointsEarned,"Poin ChainlyTiket "+booking.title);
+ logActivityGo("payment","ChainlyGo "+booking.code+" "+method);
  notify("E-tiket terbit: "+booking.title,"Kode booking "+code+". Tunjukkan QR demo saat check-in.");
  UI.bookingId=booking.id;UI.view="eticket";render();window.scrollTo(0,0);
- toast("Pembayaran berhasil, e-tiket terbit")}
+ toast("Pembayaran berhasil, e-tiket terbit");return true}
 function handleSecureReturn(){var params;try{params=new URLSearchParams(location.search)}catch(e){return}
  var status=params.get("secure"),ref=params.get("ref");if(!status||!ref)return;
+ var pend0=null;try{pend0=JSON.parse(sessionStorage.getItem("chainlysecure_pending_v1")||"null")}catch(e){}
+ if(pend0&&String(pend0.purpose||"").indexOf("chainlygo-rental")===0){UI.view="rental";render();return}
  var pending=null,result=null;
  try{pending=JSON.parse(sessionStorage.getItem("chainlysecure_pending_v1")||"null");
      result=JSON.parse(sessionStorage.getItem("chainlysecure_result_v1")||"null")}catch(e){}
@@ -1536,6 +1572,10 @@ function handleSecureReturn(){var params;try{params=new URLSearchParams(location
  history.replaceState(null,"",location.pathname);
  var saved=lsObj("chainlytiket_draft_v1");
  if(saved&&saved.draft)UI.draft=saved.draft;
+ if(!pending&&status==="success"){var rec0=goQrisStore()[ref];
+  if(rec0&&rec0.status==="paid"&&!rec0.consumed&&UI.draft){
+   rec0.consumed=true;var st0=goQrisStore();st0[ref]=rec0;goQrisSave(st0);
+   finishBooking("QRIS ChainlyBank",ref);return}}
  if(pending&&pending.purpose==="qris"){
   var rec=goQrisStore()[ref];
   if(status==="success"&&result&&result.ref===ref&&rec&&rec.status==="paid"&&!rec.consumed){
@@ -1554,8 +1594,9 @@ function handleSecureReturn(){var params;try{params=new URLSearchParams(location
  if(pending.external){finishBooking("Kartu "+(pending.network||"luar")+" ••••"+pending.last4+" (simulasi demo)",ref);return}
  var card=allCards().filter(function(c){return c.id===pending.cardId})[0];
  if(!card){UI.view="checkout";render();toast("Kartu tidak ditemukan, pembayaran dibatalkan");return}
- if(chargeCard(card,pending.total,"ChainlyTiket "+UI.draft.item.title,ref))
-  finishBooking("Kartu "+(card.kind==="credit"?"kredit":"debit")+" ••••"+String(card.number).slice(-4),ref)}
+ if(chargeCard(card,pending.total,"ChainlyTiket "+UI.draft.item.title,ref)){
+  if(!finishBooking("Kartu "+(card.kind==="credit"?"kredit":"debit")+" ••••"+String(card.number).slice(-4),ref))
+   goWalletMove(totals().total,"Refund gagal booking "+UI.draft.item.title)}}
 
 /* ---------- bookings, e-ticket, notifs ---------- */
 function drawQR(canvas,text){var ctx=canvas.getContext("2d");var n=25,s=canvas.width/n;
@@ -1761,7 +1802,7 @@ function cancelBooking(id){var b=bookingById(id);if(!b||b.status!=="aktif")retur
  +"<p>Refund <b>"+rp(b.total)+"</b> kembali ke "+esc(b.method)+" (demo). Poin yang didapat ditarik kembali.</p>"
  +'<button class="btn" style="width:100%;background:var(--bad)" onclick="doCancel(\''+id+'\')">Ya, batalkan dan refund</button>'
  +'<div style="height:8px"></div><button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Tidak jadi</button>')}
-function doCancel(id){var b=bookingById(id);if(!b)return;closeModal();
+function doCancel(id){var b=bookingById(id);if(!b||b.status!=="aktif")return;closeModal();
  b.status="dibatalkan";var vc2=voucherById(b.voucherId);if(vc2&&vc2.status==="used"){vc2.status="available";vc2.bookingId=""}save();
  if(b.method.indexOf("Saldo ChainlyGo")===0){goWalletMove(b.total,"Refund "+b.title)}
  if(b.method.indexOf("Kartu ")===0){var last4=(b.method.match(/(\d{4})/)||[])[1];
@@ -1773,19 +1814,9 @@ function doCancel(id){var b=bookingById(id);if(!b)return;closeModal();
      merchant:"ChainlyGo",category:"Refund "+b.title,amount:-b.total,at:new Date().toISOString(),
      status:"success",note:"Refund ChainlyGo "+b.code});
     lsSet("chainlycard_state_v1",cs)}}
-  else if(card){var bk2=bankState();
-   if(bk2&&bk2.account){bk2.account.balance+=b.total;bk2.txs=bk2.txs||[];
-    bk2.txs.unshift({id:"CT"+Date.now().toString(36),at:new Date().toISOString(),
-     title:"Refund ChainlyGo "+b.title,type:"in",kind:"refund",amount:b.total,nominal:b.total,
-     fee:0,balance:bk2.account.balance,status:"success",channel:"ChainlyCard"});
-    lsSet("chainlybank_state",bk2)}}}
- if(b.method.indexOf("Saldo ChainlyBank")===0){var bk=bankState();
-  if(bk&&bk.account){bk.account.balance+=b.total;bk.txs=bk.txs||[];
-   bk.txs.unshift({id:"CT"+Date.now().toString(36),at:new Date().toISOString(),
-    title:"Refund ChainlyTiket "+b.title,type:"in",kind:"refund",amount:b.total,nominal:b.total,
-    fee:0,balance:bk.account.balance,status:"success",recipientName:bk.account.holder,
-    senderName:"ChainlyTiket (demo)",channel:"ChainlyTiket"});
-   lsSet("chainlybank_state",bk)}}
+  else if(card){bankMove(b.total,"Refund ChainlyGo "+b.title,"refund","ChainlyCard")}}
+ if(b.method.indexOf("Saldo ChainlyBank")===0||b.method.indexOf("QRIS")===0){
+  goWalletMove(b.total,"Refund "+b.title)}
  if(b.method.indexOf("PayLater")===0){var f=finState();
   if(f&&f.paylaterOrders){var o=f.paylaterOrders.filter(function(x){
     return x.source==="chainlytiket"&&x.status==="aktif"})[0];
@@ -2134,12 +2165,17 @@ function render(){renderChrome();var app=document.getElementById("app");
  var qr=document.getElementById("qrCanvas");
  if(qr){var b=bookingById(UI.bookingId);if(b)drawQR(qr,b.code)}}
 cgRestoreResume();
+(function(){try{if(new URLSearchParams(location.search).get("tab")==="rental")UI.view="rental"}catch(e){}})();
 (function(){try{var tp=new URLSearchParams(location.search).get("track");
  if(tp){UI.trackCode=tp.toUpperCase();var tb=S.bookings.filter(function(x){return x.code.toUpperCase()===UI.trackCode})[0];
   if(tb)UI.trackId=tb.id;UI.view="track"}}catch(e){}})();
 render();
 handleSecureReturn();
 window.addEventListener("pageshow",function(e){if(e.persisted&&UI.view==="checkout")cgEnsureFresh(function(){})});
+window.addEventListener("storage",function(e){
+ if(["chainlyid_session","chainlyid_profile","chainlyverify_status_v1","chainlybank_state","chainly_wallet","chainly_points"].indexOf(e.key)>=0){
+  renderChrome();if(["home","wallet","profile","loyalty","vouchers"].indexOf(UI.view)>=0)render()}});
+try{if(!sessionStorage.getItem("chainlygo_activity_logged")){sessionStorage.setItem("chainlygo_activity_logged","1");logActivityGo("open","ChainlyGo")}}catch(e){}
 resumeQrisPaid();
 </script>
 <script src="profile.js"></script>

@@ -189,7 +189,24 @@ function t(k){return L[S.lang][k]||k}function rp(n){return "Rp"+Number(n||0).toL
 function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function allProducts(){return S.custom.concat(PRODUCTS)}
 function prod(id){return allProducts().filter(function(p){return p.id===id})[0]}
-function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);return s&&s.email?s:null}
+function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_session",null);if(!s||!s.email)return null;
+ var p=lsGet("chainlyid_profile",null)||lsGet("chainlysso.profile.v1",null);
+ return Object.assign({},s,{name:(p&&p.name)||s.name})}
+function bankBalance(){var b=lsGet("chainlybank_state",null);return b&&b.account&&typeof b.account.balance==="number"?b.account.balance:null}
+function pointsBalance(){var p=lsGet("chainly_points",null);return p&&typeof p.balance==="number"?p.balance:0}
+function earnOrderPoints(){var changed=false;
+ (S.orders||[]).forEach(function(o){
+  if(o.pointsEarned||o.status==="waiting"||o.status==="cancelled"||o.status==="expired")return;
+  if(!(o.paidAt||o.status==="processing"))return;
+  var pts=Math.floor((o.amount||0)/10000);o.pointsEarned=pts;changed=true;
+  if(pts<=0)return;
+  var p=lsGet("chainly_points",null);if(!p||typeof p.balance!=="number")p={balance:0,ledger:[]};
+  p.ledger=Array.isArray(p.ledger)?p.ledger:[];
+  if(p.ledger.some(function(x){return x.ref===o.id}))return;
+  p.balance+=pts;p.ledger.unshift({title:"Poin ChainlyMarketplace — "+o.id,amount:pts,
+   at:new Date().toISOString(),ref:o.id,source:"ChainlyMarketplace"});
+  lsSet("chainly_points",p)});
+ if(changed)save()}
 function payState(){return lsGet("chainlypay_state_v1",null)}
 function payBalance(){var p=payState();return p&&typeof p.balance==="number"?p.balance:0}
 function finState(){return lsGet("chainlyfinance_state_v1",null)}
@@ -867,6 +884,7 @@ function executeCardCheckout(cardId,secret,secureRef,quote){
    recipientBank:"ChainlyCard",recipientAcct:"CARD",channel:"ChainlyCard",branch:"ChainlyBank ("+(acct.branchCode||"-")+")",
    note:"Kartu "+cardLabel(card),cardId:card.id,cardLast4:card.number.slice(-4),secureRef:secureRef||""};
   b.txs.unshift(btx);lsSet("chainlybank_state",b);
+   lsSet("chainly_wallet",{balance:acct.balance,bankBalance:acct.balance,source:"chainlybank",account:acct.number||"",updatedAt:new Date().toISOString()});
   var dir=lsGet("chainlybank_directory",{});if(dir&&dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet("chainlybank_directory",dir)}
   var inbox=lsGet("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(btx);lsSet("chainlybank_inbox",inbox);
   var notifs=lsGet("chainlybank_notifications",{});notifs[acct.number]=notifs[acct.number]||[];
@@ -1034,7 +1052,7 @@ function render(){checkExpiry();syncOrdersFromRegistry();
  .map(function(x){return '<button class="'+(S.view===x[0]?"on":"")+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("");
  S.orders.filter(function(o){return o.status==="waiting"&&o.va}).forEach(function(o){mqttSub(vaTopic(o.va))})}
 window.addEventListener("storage",function(e){
- if(["chainly_va_registry_v1","chainlypay_state_v1","chainlyfinance_state_v1","chainlysso.session.v1","chainlyid_session","chainlycard_state_v1"].includes(e.key))render()});
+ if(["chainly_va_registry_v1","chainlypay_state_v1","chainlyfinance_state_v1","chainlysso.session.v1","chainlyid_session","chainlyid_profile","chainlycard_state_v1","chainlybank_state","chainly_points","chainlyverify_status_v1","chainly_wallet"].includes(e.key))render()});
 setInterval(function(){checkExpiry();syncOrdersFromRegistry()},3000);
 render();
 </script>
@@ -1100,7 +1118,7 @@ function viewHome(){var en=S.lang==="en",cats=catsList(),list=filtered();
   ["Belanja apa saja, bayar pakai ekosistem Chainly","ChainlyCard + OTP, PayLater, ChainlyPay, VA ChainlyBank — satu akun ChainlySSO.","linear-gradient(120deg,#0B6BFF,#35B6FF)"],
   ["Penawaran hari ini sampai tengah malam","Diskon pilihan + gratis ongkir untuk belanja Rp500rb ke atas.","linear-gradient(120deg,#E53238,#F5AF02)"],
   ["Lelang seru, bid mulai setengah harga","Menangkan barang incaran, bayar aman dengan Jaminan Pembeli Chainly.","linear-gradient(120deg,#4C1D95,#9333EA)"]];
- return '<div class="heros" id="heros">'+heroes.map(function(h){return '<div class="hero" style="background:'+h[2]+'"><h1>'+h[0]+'</h1><p>'+h[1]+'</p><p style="margin-top:14px"><span class="badge info">💳 ChainlyCard</span> <span class="badge info">🛍️ PayLater</span> <span class="badge info">👛 ChainlyPay '+rp(payBalance())+'</span> <span class="badge info">🏦 VA ChainlyBank</span></p></div>'}).join("")+'</div>'+
+ return '<div class="heros" id="heros">'+heroes.map(function(h){return '<div class="hero" style="background:'+h[2]+'"><h1>'+h[0]+'</h1><p>'+h[1]+'</p><p style="margin-top:14px"><span class="badge info">💳 ChainlyCard</span> <span class="badge info">🛍️ PayLater</span> <span class="badge info">👛 ChainlyPay '+rp(payBalance())+'</span> <span class="badge info">🏦 VA ChainlyBank</span></p>'+(identity()?'<p style="margin-top:10px"><span class="badge info">👤 '+esc(identity().name||identity().email)+'</span> <span class="badge info">🏦 Saldo Bank '+(bankBalance()==null?"—":rp(bankBalance()))+'</span> <span class="badge info">⭐ '+pointsBalance().toLocaleString("id-ID")+' poin</span></p>':"")+'</div>'}).join("")+'</div>'+
  '<div class="dots">'+heroes.map(function(_,i){return '<button class="'+(i===0?"on":"")+'" onclick="document.getElementById(\'heros\').scrollTo({left:document.getElementById(\'heros\').clientWidth*'+i+',behavior:\'smooth\'})"></button>'}).join("")+'</div>'+
  '<div class="circles">'+cats.slice(1).map(function(c){return '<button class="circle" onclick="S.cat=\''+c+'\';save();render()"><i>'+(catIcon[c]||"🛍️")+'</i>'+c+'</button>'}).join("")+'</div>'+
  '<div class="sec"><h2>⏰ Penawaran hari ini</h2><span class="countdown">Berakhir dalam '+timeLeft(midnight.getTime())+'</span></div>'+
@@ -1280,7 +1298,7 @@ function viewAccount(){var idn=identity();
  return '<div class="panel"><h2>👤 Akun</h2><p>'+(idn?"<b>"+esc(idn.name||"")+"</b><br><span class=muted>"+esc(idn.email||"")+"</span>":"Belum masuk ChainlySSO")+'</p>'+
  '<div class="row"><button class="btn ghost" onclick="go(\'orders\')">📦 Pesanan</button><button class="btn ghost" onclick="S.f.type=\'watch\';save();go(\'home\')">♡ Watchlist</button><button class="btn ghost" onclick="go(\'seller\')">🏪 Jual</button><button class="btn ghost" onclick="go(\'dash\')">📈 Dashboard</button><a class="btn ghost" style="text-decoration:none" href="/chainlyid/">ChainlySSO</a></div></div>'}
 var _render=render;
-render=function(){checkExpiry();syncOrdersFromRegistry();
+render=function(){checkExpiry();syncOrdersFromRegistry();earnOrderPoints();
  var id=identity();
  document.getElementById("ssoSlot").innerHTML=id?'Halo, <b data-sso-name>'+esc(id.name||id.email)+'</b>':'<a onclick="location.href=\'/chainlyid/?app=chainlymarketplace\'">Masuk ChainlySSO</a>';
  var qc=document.getElementById("qcat");if(qc&&qc.options.length!==catsList().length){qc.innerHTML=catsList().map(function(c){return '<option>'+c+'</option>'}).join("")}
