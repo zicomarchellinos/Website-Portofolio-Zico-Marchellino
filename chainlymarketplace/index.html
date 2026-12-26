@@ -116,6 +116,30 @@ html,body{overflow-x:hidden}
  .co-item .thumb{width:70px;height:70px;flex-basis:70px}
 }
 .mcgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.mcerr{color:#B42318;font-weight:700;font-size:.82rem;min-height:18px}.mcnet{position:absolute;right:12px;top:38px;font-weight:900;color:#3665F3;font-size:.85rem;background:#fff;padding-left:6px}
+
+/* ikon/logo metode pembayaran */
+.payico{display:inline-flex;align-items:center;gap:5px;vertical-align:middle;margin-right:8px;background:#fff;border:1px solid #d8dce2;border-radius:6px;padding:3px 7px;min-height:26px;box-sizing:border-box;line-height:1}
+.payico svg{flex:none;display:block}
+.payico .qristxt{font-weight:900;font-style:italic;color:#ed1c24;letter-spacing:.4px;font-size:13px}
+.payico .visatxt{font-weight:900;font-style:italic;color:#1a1f71;font-size:12px}
+.payico .icotxt{font-size:11px;font-weight:800;color:#344054}
+
+/* iOS template checkout: grouped inset list, large title, sheet (antislop, identitas warna tetap) */
+.iosco{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+.iosco .panel{border-radius:16px;border:1px solid rgba(60,60,67,.12);box-shadow:none}
+.iosco .payopt{border-radius:14px;border:1px solid rgba(60,60,67,.14);background:#fff}
+.iosco .payopt.on{border-color:#007aff;box-shadow:inset 0 0 0 1px #007aff}
+.iosco input,.iosco select,.iosco textarea{border-radius:10px;border:1px solid rgba(60,60,67,.2);min-height:48px;font-size:16px}
+.iosco .head{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.iosco .note{color:#6e6e73}
+.largetitle{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+.sheetwrap{align-items:end!important;padding:0!important}
+.sheet{border-radius:20px 20px 0 0!important;max-width:640px!important;width:100%!important;padding:14px 20px 26px!important}
+.sheet:before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 14px}
+@media(min-width:700px){.sheet{border-radius:20px!important;margin-bottom:24px}}
+.segctl{display:flex;background:#e9e9ee;border-radius:10px;padding:2px;gap:2px}
+.segctl button{flex:1;border:0;background:transparent;border-radius:8px;padding:8px;font-weight:600;min-height:40px}
+.segctl button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.14)}
 </style></head><body>
 <div class="utility"><span id="ssoSlot"></span><a onclick="go('seller')">Jual</a><a onclick="toast('Bantuan: demo ChainlyMarketplace, pembayaran via ekosistem Chainly')">Bantuan</a><span class="sp"></span><a onclick="go('orders')">Pesanan</a><a onclick="go('dash')">Dashboard</a><a onclick="setLang('id')">ID</a><a onclick="setLang('en')">EN</a></div>
 <header><div class="hmain">
@@ -136,9 +160,28 @@ var PRODUCTS=[
 ].map(function(p,i){return{id:"p"+(i+1),name:p[0],icon:p[1],cat:p[2],price:p[3],sold:p[4],rating:p[5],seller:p[6],stock:20+((i*7)%60),desc:p[0]+" original dari "+p[6]+", garansi toko, dikirim dari gudang ChainlyMarketplace."}});
 var L={id:{home:"Beranda",cart:"Keranjang",orders:"Pesanan",seller:"Penjual",dash:"Dashboard",add:"Keranjang",checkout:"Checkout",payVA:"Virtual Account ChainlyBank",payPay:"Saldo ChainlyPay",payPL:"Chainly PayLater",waiting:"Menunggu Pembayaran",processing:"Diproses",shipped:"Dikirim",done:"Selesai",cancelled:"Dibatalkan",expired:"Kedaluwarsa"},
 en:{home:"Home",cart:"Cart",orders:"Orders",seller:"Seller",dash:"Dashboard",add:"Add",checkout:"Checkout",payVA:"ChainlyBank Virtual Account",payPay:"ChainlyPay Balance",payPL:"Chainly PayLater",waiting:"Awaiting Payment",processing:"Processing",shipped:"Shipped",done:"Completed",cancelled:"Cancelled",expired:"Expired"}};
+
+/* Badge ikon pembayaran (SVG orisinal, bukan aset logo pihak ketiga) */
+function payIcon(kind){
+ var qr='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="6" height="6" fill="none" stroke="#111" stroke-width="1.6"/><rect x="3" y="3" width="2" height="2" fill="#111"/><rect x="11" y="1" width="6" height="6" fill="none" stroke="#111" stroke-width="1.6"/><rect x="13" y="3" width="2" height="2" fill="#111"/><rect x="1" y="11" width="6" height="6" fill="none" stroke="#111" stroke-width="1.6"/><rect x="3" y="13" width="2" height="2" fill="#111"/><rect x="11" y="11" width="2.4" height="2.4" fill="#111"/><rect x="14.6" y="14.6" width="2.4" height="2.4" fill="#111"/></svg>';
+ var card='<svg width="24" height="17" viewBox="0 0 24 17" aria-hidden="true"><rect x="0.7" y="0.7" width="22.6" height="15.6" rx="2.5" fill="#14306b"/><rect x="0.7" y="3.6" width="22.6" height="3" fill="#0b1e45"/><rect x="3" y="9.5" width="5" height="3.6" rx="0.8" fill="#f2c94c"/></svg>';
+ var mc='<svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><circle cx="10" cy="8" r="6.5" fill="#eb001b"/><circle cx="16" cy="8" r="6.5" fill="#f79e1b" fill-opacity="0.85"/></svg>';
+ var wallet='<svg width="20" height="17" viewBox="0 0 20 17" aria-hidden="true"><rect x="0.8" y="2.2" width="18.4" height="13" rx="2.5" fill="#0b6e4f"/><rect x="11" y="6.2" width="8.2" height="5" rx="2" fill="#095c42"/><circle cx="14.6" cy="8.7" r="1.3" fill="#fff"/></svg>';
+ var bank='<svg width="20" height="17" viewBox="0 0 20 17" aria-hidden="true"><path d="M10 1 19 6H1Z" fill="#14306b"/><rect x="3" y="7.5" width="2.4" height="6" fill="#14306b"/><rect x="8.8" y="7.5" width="2.4" height="6" fill="#14306b"/><rect x="14.6" y="7.5" width="2.4" height="6" fill="#14306b"/><rect x="1" y="14.6" width="18" height="1.8" fill="#14306b"/></svg>';
+ var clock='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.6" fill="none" stroke="#6d28d9" stroke-width="2"/><path d="M9 4.8V9l3.2 2" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"/></svg>';
+ var coin='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.8" fill="#f5b301"/><circle cx="9" cy="9" r="5.6" fill="none" stroke="#b97e04" stroke-width="1.4"/><path d="M9 5.6l1 2.1 2.3.3-1.7 1.6.4 2.3L9 10.8l-2 1.1.4-2.3L5.7 8l2.3-.3Z" fill="#fff7dd"/></svg>';
+ if(kind==="qris")return '<span class="payico" aria-label="QRIS">'+qr+'<span class="qristxt">QRIS</span></span>';
+ if(kind==="card")return '<span class="payico" aria-label="Kartu Mastercard Visa">'+card+mc+'<span class="visatxt">VISA</span></span>';
+ if(kind==="wallet")return '<span class="payico" aria-label="Saldo dompet">'+wallet+'</span>';
+ if(kind==="va")return '<span class="payico" aria-label="Virtual Account bank">'+bank+'<span class="icotxt">VA</span></span>';
+ if(kind==="paylater")return '<span class="payico" aria-label="PayLater cicilan">'+clock+'<span class="icotxt">PayLater</span></span>';
+ if(kind==="points")return '<span class="payico" aria-label="Poin">'+coin+'<span class="icotxt">Poin</span></span>';
+ return '<span class="payico">'+wallet+'</span>'}
+
 function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function lsSet(k,v){localStorage.setItem(k,JSON.stringify(v))}
 var S=lsGet("chainlymarketplace_state_v1",null)||{lang:"id",view:"home",cat:"Semua",cart:{},orders:[],custom:[],sellerBalance:0,seq:1000,payMethod:"va",paylaterTenor:3,cardCcy:"IDR"};
+if(S.payMethod==="pay"||S.payMethod==="paylater")S.payMethod="qris";
 function save(){lsSet("chainlymarketplace_state_v1",S)}
 /* Kartu ChainlyCard tidak disimpan di Marketplace: bersihkan sisa data kartu tersimpan lama. */
 if(S.selectedCardId||S.savedManualCard||S.manualCard||S.lastUsedCardId){delete S.selectedCardId;delete S.savedManualCard;delete S.manualCard;delete S.lastUsedCardId;save()}
@@ -236,9 +279,7 @@ function viewCart(){var items=cartItems();if(!items.length)return '<div class="p
  '</table><table><tr><td>Subtotal</td><td style="text-align:right">'+rp(sub)+'</td></tr><tr><td>Ongkir</td><td style="text-align:right">'+(ship?rp(ship):"GRATIS")+'</td></tr>'+
  '<tr><td><b>Total</b></td><td style="text-align:right"><b>'+rp(sub+ship)+'</b></td></tr></table>'+
  '<h3>Metode pembayaran</h3>'+
- '<div class="payopt '+(S.payMethod==="va"?"on":"")+'" onclick="S.payMethod=\'va\';save();render()"><b>🏦 '+t("payVA")+'</b><br><span class="muted small">Nomor VA dibuat khusus pesanan ini, bayar di aplikasi ChainlyBank.</span></div>'+
- '<div class="payopt '+(S.payMethod==="pay"?"on":"")+'" onclick="S.payMethod=\'pay\';save();render()"><b>👛 '+t("payPay")+'</b><br><span class="muted small">Saldo kamu: <b>'+rp(payBalance())+'</b>'+(payBalance()<sub+ship?' — kurang, <a href="/chainlypay/?topup=bank">isi dari ChainlyBank</a>':'')+'</span></div>'+
- '<div class="payopt '+(S.payMethod==="paylater"?"on":"")+'" onclick="S.payMethod=\'paylater\';save();render()"><b>🛍️ '+t("payPL")+'</b><br><span class="muted small">'+(finApproved()?(S.lang==="en"?"Limit ":"Limit ")+'<b>'+rp(finLimit())+'</b>':(S.lang==="en"?"No limit yet - apply for a ChainlyFinance profile first":"Belum ada limit - ajukan profil ChainlyFinance dulu"))+' • '+(S.lang==="en"?"used ":"terpakai ")+rp(finUsed())+' • '+(S.lang==="en"?"available ":"sisa ")+'<b>'+rp(plRem)+'</b>'+(plTotal>plRem?' — <span style="color:#B42318;font-weight:800">'+(S.lang==="en"?"over limit":"melebihi sisa limit")+'</span>':'')+'</span>'+
+ '<div class="payopt '+(S.payMethod==="va"?"on":"")+'" onclick="S.payMethod=\'va\';save();render()"><b>'+payIcon("va")+t("payVA")+'</b><br><span class="muted small">Nomor VA dibuat khusus pesanan ini, bayar di aplikasi ChainlyBank.</span></div>'+
  (S.payMethod==="paylater"?'<div style="margin-top:10px" onclick="event.stopPropagation()"><label>'+(S.lang==="en"?"Tenor":"Tenor cicilan")+'</label><select onchange="S.paylaterTenor=+this.value;save();render()">'+[1,3,6,12].map(function(n){return '<option value="'+n+'"'+(plTenor===n?" selected":"")+'>'+n+' '+(S.lang==="en"?"month":"bulan")+(n===1?" (0%)":" (1,5%/"+(S.lang==="en"?"mo":"bln")+")")+'</option>'}).join("")+'</select>'+
  '<p class="muted small" style="margin:0">'+(S.lang==="en"?"Installment":"Cicilan")+': <b>'+rp(plMon)+'/'+(S.lang==="en"?"mo":"bln")+'</b> × '+plTenor+' • '+(S.lang==="en"?"total repayment":"total bayar")+' '+rp(plMon*plTenor)+' • <a href="/chainlyfinance/?tab=paylater">ChainlyFinance</a></p></div>':'')+'</div>'+
  manualCardHtml(sub+ship)+
@@ -487,7 +528,7 @@ function manualCardHtml(total){var en=S.lang==="en",on=S.payMethod==="card-manua
   +' oninput="mcInput(\''+k+'\',this,event)" style="margin-bottom:2px">'
   +'<div class="mcerr" id="mcErr_'+k+'"></div></div>'}
  return '<div class="payopt '+(on?"on":"")+'" onclick="if(S.payMethod!==\'card-manual\'){S.payMethod=\'card-manual\';save();render()}">'
-  +'<b>💳 '+(en?"Enter card manually":"Masukkan kartu manual")+'</b><br>'
+  +'<b>'+payIcon("card")+(en?"Enter card manually":"Masukkan kartu manual")+'</b><br>'
   +'<span class="muted small">'+(en?"Type your card details at checkout. Cards are not saved in ChainlyMarketplace."
                                    :"Ketik data kartu saat checkout. Kartu tidak tersimpan di ChainlyMarketplace.")+'</span>'
   +(on?'<div onclick="event.stopPropagation()" style="margin-top:12px">'
@@ -666,6 +707,74 @@ function updateSecureHistory(ref,orderId,payRef){if(!ref)return;
  var h=lsGet("chainlysecure_history_v1",null);if(!h||!Array.isArray(h.entries))return;
  h.entries.forEach(function(e){if(e.ref===ref){e.orderId=orderId;e.payRef=payRef;e.status="success"}});
  lsSet("chainlysecure_history_v1",h)}
+
+/* ---------- QRIS by ChainlySecure (scan di ChainlyBank) ---------- */
+function qrisCrc16(str){var crc=0xFFFF;for(var i=0;i<str.length;i++){crc^=(str.charCodeAt(i)&0xFF)<<8;
+ for(var j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021)&0xFFFF:(crc<<1)&0xFFFF}
+ return ("0000"+crc.toString(16).toUpperCase()).slice(-4)}
+function qrisTlv(id,val){val=String(val);return id+("0"+val.length).slice(-2)+val}
+function buildMpQrisPayload(ref,amount,ends){
+ var mai=qrisTlv("00","ID.CO.QRIS.WWW")+qrisTlv("01","9360091530999999999")+
+  qrisTlv("02","CHAINLYMARKETPLACE")+qrisTlv("03","UMI");
+ var add=qrisTlv("01",ref)+qrisTlv("05","CS:"+ref+":"+Math.floor(ends/1000));
+ var p=qrisTlv("00","01")+qrisTlv("01","12")+qrisTlv("26",mai)+qrisTlv("52","5999")+
+  qrisTlv("53","360")+qrisTlv("54",String(Math.round(amount)))+qrisTlv("55","01")+
+  qrisTlv("58","ID")+qrisTlv("59","CHAINLYMARKETPLACE")+qrisTlv("60","JAKARTA")+
+  qrisTlv("61","10110")+qrisTlv("62",add);
+ p+="6304";return p+qrisCrc16(p)}
+function checkoutQris(items,sub,ship,disc){
+ var total=sub+ship;
+ if(total<=0){toast("Total bayar QRIS harus lebih dari Rp0");return}
+ var ref="CMQ"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+ var ends=Date.now()+5*60*1000;
+ var payload=buildMpQrisPayload(ref,total,ends);
+ var title=items.map(function(x){return x.p.name+" x"+x.qty}).join(", ");
+ var lines=items.map(function(x){return [x.p.name+" x"+x.qty,rp(x.p.price*x.qty)]});
+ lines.push(["Subtotal",rp(sub+(disc||0))]);
+ if(disc)lines.push(["Diskon promo","-"+rp(disc)]);
+ lines.push(["Ongkir",ship?rp(ship):"GRATIS"]);
+ lines.push(["Total bayar QRIS",rp(total)]);
+ var detail={lines:lines,total:total};
+ var store=lsGet("chainlymarketplace_qris_v1",{})||{};
+ store[ref]={ref:ref,amount:total,title:title,merchant:"CHAINLYMARKETPLACE",
+  status:"pending",createdAt:Date.now(),expiresAt:ends,payload:payload,detail:detail};
+ lsSet("chainlymarketplace_qris_v1",store);
+ lsSet("chainlymarketplace_qris_draft_v1",{ref:ref,cart:S.cart,addr:S.addr,
+  shipOpt:S.shipOpt,promo:S.promo,
+  items:items.map(function(x){return{id:x.p.id,name:x.p.name,icon:x.p.icon,price:x.p.price,qty:x.qty}}),
+  sub:sub,ship:ship,disc:disc||0,total:total});
+ var pending={purpose:"qris",merchant:"ChainlyMarketplace",returnUrl:"/chainlymarketplace/",
+  total:total,createdAt:Date.now(),expiresAt:ends,ref:ref,qrisRef:ref,
+  qrisPayload:payload,qrisTitle:title,orderDetail:detail,
+  storeKey:"chainlymarketplace_qris_v1",last4:"",network:"QRIS",
+  qrisSuccessNote:"untuk menerbitkan pesanan"};
+ try{sessionStorage.setItem("chainlysecure_pending_v1",JSON.stringify(pending));
+     sessionStorage.removeItem("chainlysecure_result_v1")}catch(e){}
+ toast("Mengalihkan ke ChainlySecure untuk QRIS...");
+ location.href="/chainlysecure/?ref="+encodeURIComponent(ref)
+  +"&merchant=ChainlyMarketplace&amount="+encodeURIComponent(total)
+  +"&method=qris&return="+encodeURIComponent("/chainlymarketplace/");}
+function finishQrisOrder(ref,rec){
+ var draft=lsGet("chainlymarketplace_qris_draft_v1",null);
+ if(!draft||draft.ref!==ref)return false;
+ var store=lsGet("chainlymarketplace_qris_v1",{})||{};
+ if(store[ref]){store[ref].consumed=true;lsSet("chainlymarketplace_qris_v1",store)}
+ S.addr=draft.addr||S.addr;S.shipOpt=draft.shipOpt||S.shipOpt;S.promo=draft.promo||"";
+ S.seq++;var oid="CM"+Date.now().toString().slice(-8)+S.seq;
+ var order={id:oid,items:draft.items,subtotal:draft.sub,shipping:draft.ship,unique:0,
+  amount:draft.total,va:"",status:"processing",method:"qris",
+  paidAt:new Date().toISOString(),payRef:rec.bankRef||ref,secureRef:ref,qrisRef:ref,
+  created:Date.now(),expiry:Date.now(),buyer:(identity()||{}).email||"tamu",
+  credited:true,addr:draft.addr,shipOpt:draft.shipOpt,successSeen:true};
+ updateSecureHistory(ref,oid,rec.bankRef||ref);
+ consumePromoCode();S.orders.unshift(order);S.cart={};S.payMethod="qris";
+ S.sellerBalance+=draft.total;save();showSuccessPage(oid);return true}
+function resumeQrisPaid(){
+ var draft=lsGet("chainlymarketplace_qris_draft_v1",null);
+ if(!draft||!draft.ref)return;
+ var rec=(lsGet("chainlymarketplace_qris_v1",{})||{})[draft.ref];
+ if(rec&&rec.status==="paid"&&!rec.consumed)finishQrisOrder(draft.ref,rec)}
+
 function handleSecureReturn(){
  var params;try{params=new URLSearchParams(location.search)}catch(e){return}
  var status=params.get("secure"),ref=params.get("ref");
@@ -680,6 +789,15 @@ function handleSecureReturn(){
  if(!pending||pending.ref!==ref||!result||result.ref!==ref||result.status!==status){
   S.view="cart";save();render();
   toast(en?"❌ Verification result invalid — no charge":"❌ Hasil verifikasi tidak valid — tidak ada dana terdebit");return}
+ if(pending.purpose==="qris"){
+  var qrec=(lsGet("chainlymarketplace_qris_v1",{})||{})[ref];
+  if(status==="success"&&qrec&&qrec.status==="paid"&&!qrec.consumed
+   &&qrec.amount===pending.total&&finishQrisOrder(ref,qrec))return;
+  S.view="cart";S.payMethod="qris";save();render();
+  toast(status==="cancelled"?"Pembayaran QRIS dibatalkan di ChainlySecure — tidak ada dana terdebit"
+   :status==="expired"?"QRIS kedaluwarsa di ChainlySecure — buat ulang dari checkout, tidak ada dana terdebit"
+   :"Pembayaran QRIS belum terkonfirmasi — tidak ada pesanan terbit");
+  return}
  if(status!=="success"){
   S.view="cart";S.payMethod="card-manual";save();render();
   toast(status==="cancelled"
@@ -1028,6 +1146,7 @@ function makeOffer(id){var p=prod(id);var v=prompt("Tawar harga untuk "+p.name+"
 function shipCost(sub){if(S.shipOpt==="ekspres")return 35000;if(S.shipOpt==="sameday")return 55000;return sub>=500000?0:15000}
 function discount(sub){var code=S.promo.trim().toUpperCase();
  if(code==="CHAINLY10")return Math.min(100000,Math.round(sub*.1));
+ if(code==="MARKET25")return sub>=200000?25000:0;
  var reg=lsGet("chainly_promo_codes_v1",{}),v=reg[code];
  if(v&&!v.used&&(!v.expiresAt||new Date(v.expiresAt).getTime()>Date.now()))
   return Math.min(v.amount||0,sub);
@@ -1036,38 +1155,87 @@ function consumePromoCode(){var code=S.promo.trim().toUpperCase();
  var reg=lsGet("chainly_promo_codes_v1",{});
  if(reg[code]&&!reg[code].used){reg[code].used=true;reg[code].usedAt=new Date().toISOString();
   lsSet("chainly_promo_codes_v1",reg);S.promo=""}}
+
+/* ---------- form voucher + review sebelum bayar ---------- */
+function claimMpVoucher(code){var reg=lsGet("chainly_promo_codes_v1",{});
+ if(code==="MARKET25"&&!reg[code]){reg[code]={amount:25000,used:false,claimedAt:Date.now()};
+  lsSet("chainly_promo_codes_v1",reg)}
+ S.promo=code;save();render();toast("Voucher "+code+" terpasang")}
+function voucherListHtml(){
+ var reg=lsGet("chainly_promo_codes_v1",{});
+ var defs=[{code:"CHAINLY10",label:"Diskon 10% maks Rp100.000"},
+  {code:"MARKET25",label:"Potongan Rp25.000, min belanja Rp200.000"}];
+ var rows=defs.map(function(d){var used=reg[d.code]&&reg[d.code].used;
+  return '<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(60,60,67,.12)">'
+   +'<span style="flex:1"><b>'+d.code+'</b><br><span class="muted small">'+d.label+(used?" • sudah dipakai":"")+'</span></span>'
+   +(S.promo.trim().toUpperCase()===d.code
+     ?'<button class="btn ghost" onclick="S.promo=\'\';save();render()">Lepas</button>'
+     :used?'<span class="muted small">Habis</span>'
+     :'<button class="btn" onclick="claimMpVoucher(\''+d.code+'\')">Pakai</button>')+'</div>'}).join("");
+ var mine=Object.keys(reg).filter(function(k){return !reg[k].used&&k!=="MARKET25"}).map(function(k){
+  return '<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(60,60,67,.12)">'
+   +'<span style="flex:1"><b>'+esc(k)+'</b><br><span class="muted small">Voucher saya • potongan '+rp(reg[k].amount||0)+'</span></span>'
+   +(S.promo.trim().toUpperCase()===k
+     ?'<button class="btn ghost" onclick="S.promo=\'\';save();render()">Lepas</button>'
+     :'<button class="btn" onclick="S.promo=\''+esc(k)+'\';save();render()">Pakai</button>')+'</div>'}).join("");
+ return '<h3 style="margin:16px 0 2px">🎟️ Voucher saya</h3>'+rows+mine}
+function mpPayLabel(){return S.payMethod==="qris"?payIcon("qris")+"QRIS by ChainlySecure"
+ :S.payMethod==="va"?payIcon("va")+"Virtual Account ChainlyBank"
+ :payIcon("card")+"Kartu manual"}
+function reviewCheckoutMp(){
+ var items=cartItems();if(!items.length)return;
+ if(!S.addr.name||!S.addr.street||!S.addr.city){toast("📍 Lengkapi nama, alamat, dan kota pengiriman dulu");return}
+ var sub=cartTotal(),ship=shipCost(sub),disc=discount(sub),total=sub+ship-disc;
+ document.getElementById("overlay").innerHTML='<div class="modal-bg sheetwrap" onclick="if(event.target===this)closeModal()"><div class="modal sheet">'
+  +'<h2 style="margin-top:0">Review pesanan</h2>'
+  +items.map(function(x){return '<div class="co-item"><div class="thumb">'+x.p.icon+'</div><div style="flex:1"><b>'+esc(x.p.name)+'</b><br><span class="muted small">x'+x.qty+' • '+esc(x.p.seller)+'</span></div><b>'+rp(x.p.price*x.qty)+'</b></div>'}).join("")
+  +'<table><tr><td>Kirim ke</td><td style="text-align:right">'+esc(S.addr.name)+', '+esc(S.addr.street)+', '+esc(S.addr.city)+'</td></tr>'
+  +'<tr><td>Subtotal</td><td style="text-align:right">'+rp(sub)+'</td></tr>'
+  +'<tr><td>Ongkir</td><td style="text-align:right">'+(ship?rp(ship):"GRATIS")+'</td></tr>'
+  +(disc?'<tr><td>Voucher '+esc(S.promo.trim().toUpperCase())+'</td><td style="text-align:right;color:#067647">−'+rp(disc)+'</td></tr>':"")
+  +'<tr><td>Metode pembayaran</td><td style="text-align:right">'+mpPayLabel()+'</td></tr>'
+  +'<tr><td><b>Total bayar</b></td><td style="text-align:right"><b>'+rp(total)+'</b></td></tr></table>'
+  +'<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;min-height:44px">'
+  +'<input type="checkbox" id="agreeReview" style="width:20px;height:20px;flex:none" '
+  +'onchange="document.getElementById(\'reviewPayBtn\').disabled=!this.checked">'
+  +'<span>Saya sudah cek pesanan, alamat, dan total. Setuju syarat demo ChainlyMarketplace.</span></label>'
+  +'<button class="paybtn" id="reviewPayBtn" disabled onclick="closeModal();checkout()">Sudah oke, bayar sekarang</button>'
+  +'<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">Ubah pesanan</button>'
+  +'</div></div>'}
+
 function viewCart(){var items=cartItems(),en=S.lang==="en";
  if(!items.length)return '<div class="panel" style="text-align:center;padding:44px"><div style="font-size:3rem">🛒</div><h2>Keranjang kosong</h2><button class="btn" onclick="go(\'home\')">Belanja lagi</button></div>';
  var sub=cartTotal(),ship=shipCost(sub),disc=discount(sub),total=sub+ship-disc;
  var plTenor=S.paylaterTenor||3,plMon=plMonthly(total,plTenor),plRem=finRemaining();
  var idn=identity()||{};if(!S.addr.name&&idn.name)S.addr.name=idn.name;
  function addrField(k,label,ph){return '<label>'+label+'</label><input value="'+esc(S.addr[k])+'" placeholder="'+ph+'" onchange="S.addr.'+k+'=this.value;save()">'}
- return '<h1 style="font-size:1.7rem">Checkout</h1><div class="co-grid"><div>'+
+ return '<h1 class="largetitle">Checkout</h1><div class="co-grid iosco"><div>'+
  '<div class="panel"><h3>📦 Item ('+cartCount()+')</h3>'+items.map(function(x){return '<div class="co-item"><div class="thumb">'+x.p.icon+'</div><div style="flex:1"><b>'+esc(x.p.name)+'</b><br><span class="muted small">'+pCond(x.p)+' • '+esc(x.p.seller)+' • '+pLoc(x.p)+'</span><br><button class="btn ghost" style="padding:4px 12px" onclick="setQty(\''+x.p.id+'\',-1)">−</button> '+x.qty+' <button class="btn ghost" style="padding:4px 12px" onclick="setQty(\''+x.p.id+'\',1)">+</button></div><b>'+rp(x.p.price*x.qty)+'</b></div>'}).join("")+'</div>'+
  '<div class="panel"><h3>📍 Alamat pengiriman</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px"><div>'+addrField("name","Nama penerima","Nama kamu")+'</div><div>'+addrField("phone","No. HP","08xx")+'</div></div>'+
  addrField("street","Alamat","Jalan, nomor rumah, RT/RW")+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px"><div>'+addrField("city","Kota","Bekasi")+'</div><div>'+addrField("zip","Kode pos","17xxx")+'</div></div></div>'+
  '<div class="panel"><h3>🚚 Pilihan pengiriman</h3>'+[["reguler","Reguler 2–4 hari",sub>=500000?"GRATIS":rp(15000)],["ekspres","Ekspres 1–2 hari",rp(35000)],["sameday","Same day",rp(55000)]].map(function(o){
    return '<div class="payopt '+(S.shipOpt===o[0]?"on":"")+'" onclick="S.shipOpt=\''+o[0]+'\';save();render()"><b>'+o[1]+'</b><span style="float:right">'+o[2]+'</span></div>'}).join("")+'</div>'+
  '<div class="panel"><h3>💳 Metode pembayaran</h3>'+
- '<div class="payopt '+(S.payMethod==="va"?"on":"")+'" onclick="S.payMethod=\'va\';save();render()"><b>🏦 '+t("payVA")+'</b><br><span class="muted small">Nomor VA khusus pesanan ini, bayar di ChainlyBank.</span></div>'+
- '<div class="payopt '+(S.payMethod==="pay"?"on":"")+'" onclick="S.payMethod=\'pay\';save();render()"><b>👛 '+t("payPay")+'</b><br><span class="muted small">Saldo: <b>'+rp(payBalance())+'</b>'+(payBalance()<total?' — kurang, <a href="/chainlypay/?topup=bank">isi dari ChainlyBank</a>':'')+'</span></div>'+
- '<div class="payopt '+(S.payMethod==="paylater"?"on":"")+'" onclick="S.payMethod=\'paylater\';save();render()"><b>🛍️ '+t("payPL")+'</b><br><span class="muted small">'+(finApproved()?'Limit <b>'+rp(finLimit())+'</b> • sisa <b>'+rp(plRem)+'</b>':"Belum ada limit — ajukan profil ChainlyFinance dulu")+'</span>'+
+ '<div class="payopt '+(S.payMethod==="va"?"on":"")+'" onclick="S.payMethod=\'va\';save();render()"><b>'+payIcon("va")+t("payVA")+'</b><br><span class="muted small">Nomor VA khusus pesanan ini, bayar di ChainlyBank.</span></div>'+
  (S.payMethod==="paylater"?'<div style="margin-top:10px" onclick="event.stopPropagation()"><label>Tenor cicilan</label><select onchange="S.paylaterTenor=+this.value;save();render()">'+[1,3,6,12].map(function(n){return '<option value="'+n+'"'+(plTenor===n?" selected":"")+'>'+n+' bulan'+(n===1?" (0%)":" (1,5%/bln)")+'</option>'}).join("")+'</select><p class="muted small" style="margin:0">Cicilan <b>'+rp(plMon)+'/bln</b> × '+plTenor+'</p></div>':'')+'</div>'+
+ '<div class="payopt '+(S.payMethod==="qris"?"on":"")+'" onclick="S.payMethod=\'qris\';save();render()"><b>'+payIcon("qris")+'QRIS by ChainlySecure</b><br><span class="muted small">Dialihkan ke ChainlySecure, QR muncul di sana, scan pakai ChainlyBank. Total <b>'+rp(total)+'</b>.</span></div>'+
  manualCardHtml(total)+'</div></div>'+
  '<aside class="panel" style="position:sticky;top:150px"><h3>Ringkasan biaya</h3>'+
  '<label>Kode promo</label><div class="row"><input id="promoIn" value="'+esc(S.promo)+'" placeholder="CHAINLY10" style="flex:1;margin:0"><button class="btn ghost" onclick="S.promo=document.getElementById(\'promoIn\').value;save();render()">Pakai</button></div>'+
+ +voucherListHtml()
+ +(disc?'<p class="muted small" style="color:#067647;font-weight:700">Voucher '+esc(S.promo.trim().toUpperCase())+' terpasang, hemat '+rp(disc)+'.</p>':"")+
  '<table><tr><td>Subtotal</td><td style="text-align:right">'+rp(sub)+'</td></tr>'+
  '<tr><td>Ongkir</td><td style="text-align:right">'+(ship?rp(ship):"GRATIS")+'</td></tr>'+
  (disc?'<tr><td>Diskon promo</td><td style="text-align:right;color:#067647">−'+rp(disc)+'</td></tr>':'')+
  '<tr><td><b>Total bayar</b></td><td style="text-align:right"><b style="font-size:1.2rem">'+rp(total)+'</b></td></tr></table>'+
- '<button class="paybtn" onclick="checkout()">Konfirmasi dan bayar</button>'+
+ '<button class="paybtn" onclick="reviewCheckoutMp()">Review pesanan</button>'+
  '<p class="guarantee" style="margin-top:14px">🛡️ <b>Jaminan Pembeli Chainly</b><br>Uang kembali jika barang tidak sampai atau tidak sesuai deskripsi. Pembayaran kartu ChainlyCard dilindungi OTP Chainly Secure; data kartu manual tidak disimpan.</p></aside></div>'}
 var _checkout=checkout;
 checkout=function(){var items=cartItems();if(!items.length)return;
  if(!S.addr.name||!S.addr.street||!S.addr.city){toast("📍 Lengkapi nama, alamat, dan kota pengiriman dulu");return}
  var sub=cartTotal(),ship=shipCost(sub),disc=discount(sub);
- if(S.payMethod==="paylater"){checkoutPaylater(items,sub-disc,ship);return}
  if(S.payMethod==="card-manual"){checkoutManualCard(items,sub-disc,ship);return}
+ if(S.payMethod==="qris"){checkoutQris(items,sub-disc,ship,disc);return}
  /* VA / ChainlyPay: reuse original by temporarily aligning its shipping math via promo-free path */
  var keepShip=S.shipOpt,keepPromo=S.promo;
  if(ship===(sub>=500000?0:15000)&&!disc){_checkout();return}
@@ -1085,6 +1253,7 @@ checkout=function(){var items=cartItems();if(!items.length)return;
 function methodLabel(o){if(o.method==="paylater")return "🛍️ Chainly PayLater • "+(o.paylaterTenor||"-")+" bln • "+rp(o.paylaterMonthly)+"/bln";
  if(o.method==="card-manual-external")return "💳 Kartu manual "+esc(o.cardNetwork||"Kartu")+" ••••"+(o.cardLast4||"----")+" (demo)";
  if(o.method&&o.method.indexOf("card")===0)return "💳 ChainlyCard "+(o.cardKind==="credit"?"Kredit":"Debit")+" ••••"+(o.cardLast4||"----");
+ if(o.method==="qris")return "▦ QRIS by ChainlySecure (scan ChainlyBank)";
  if(o.method==="pay")return "👛 Saldo ChainlyPay";return "🏦 VA ChainlyBank"}
 function showSuccessPage(oid){S.lastOrder=oid;S.view="success";save();closeModal();render();window.scrollTo(0,0)}
 function viewSuccess(){var o=S.orders.filter(function(x){return x.id===S.lastOrder})[0]||S.orders[0];
@@ -1127,7 +1296,7 @@ render=function(){checkExpiry();syncOrdersFromRegistry();
  /* VA/ChainlyPay just paid -> success page once */
  var justPaid=S.orders.filter(function(o){return (o.method==="va"||o.method==="pay")&&o.status==="processing"&&o.paidAt&&!o.successSeen&&Date.now()-new Date(o.paidAt).getTime()<120000})[0];
  if(justPaid&&S.view!=="success"){justPaid.successSeen=true;save();showSuccessPage(justPaid.id)}};
-render();handleSecureReturn();
+render();handleSecureReturn();resumeQrisPaid();
 </script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlymarketplace";

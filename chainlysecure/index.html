@@ -1011,23 +1011,34 @@ function drawQrisQR(canvas,text){try{var qr=qrcode(0,"M");qr.addData(text,"Byte"
 function copyQrisCode(){var el=document.getElementById("qrisPayload");if(!el)return;
  el.select();try{navigator.clipboard.writeText(el.value)}catch(e){try{document.execCommand("copy")}catch(e2){}}
  var m=document.getElementById("qrisMsg");if(m)m.textContent="Kode QRIS disalin, tempel di menu QRIS ChainlyBank."}
+function gwRecordQris(status){try{var g=gwState();
+  var ex=g.payments.filter(function(x){return x.ref===ref})[0];
+  var fee=status==="success"?gwFee(amount,"qris"):0;
+  if(ex){ex.status=status;ex.fee=fee;ex.net=status==="success"?amount-fee:0;ex.at=new Date().toISOString()}
+  else g.payments.unshift({id:"pay_"+ref,ref:ref,merchant:merchant,amount:amount,method:"qris",
+   status:status,fee:fee,net:status==="success"?amount-fee:0,at:new Date().toISOString(),
+   desc:(pending&&pending.qrisTitle)||"Pembayaran QRIS "+merchant});
+  gwWebhook(g,status==="success"?"payment.success":"payment."+status,
+   {ref:ref,merchant:merchant,amount:amount,method:"qris",status:status,fee:fee});
+  gwAudit(g,"qris."+status,merchant+" "+rp(amount)+" ref "+ref);gwSave(g)}catch(e){}}
 function cancelQris(){if(done)return;qrisSetStatus("cancelled");
- recordSecure("cancelled","qris",0);finish("cancelled")}
+ recordSecure("cancelled","qris",0);gwRecordQris("cancelled");finish("cancelled")}
 function qrisCheck(manual){if(done||qrisDoneView)return;
  var rec=qrisRecord();
  if(rec&&rec.status==="paid"){qrisDoneView=true;if(qrisPoll)clearInterval(qrisPoll);
-  recordSecure("success","qris",0);
+  recordSecure("success","qris",0);gwRecordQris("success");
   document.getElementById("box").innerHTML=
    '<div style="text-align:center;padding:12px 0"><div style="font-size:3rem">✅</div>'
    +'<h1 style="margin:6px 0;color:#1a1f71">Payment Successfully</h1>'
    +'<p class="muted">Pembayaran QRIS berhasil &middot; '+esc(merchant)+' &middot; <b>'+rp(amount)+'</b><br>Ref '+esc(ref)+'</p>'
-   +'<p class="muted">Mengalihkan ke halaman '+esc(merchant)+' dalam <b id="qrisSuccessCountdown">3</b> detik untuk menerbitkan e-tiket…</p>'
+   +'<p class="muted">Mengalihkan ke halaman '+esc(merchant)+' dalam <b id="qrisSuccessCountdown">3</b> detik '
+   +esc((pending&&pending.qrisSuccessNote)||"untuk menyelesaikan pesanan")+'…</p>'
    +'<button class="btn" onclick="finish(\'success\')">Kembali ke '+esc(merchant)+' sekarang</button></div>'
    +qrisDetailHtml();
   var left=3;var cdT=setInterval(function(){left--;var el=document.getElementById("qrisSuccessCountdown");
    if(el)el.textContent=Math.max(0,left);if(left<=0){clearInterval(cdT);finish("success")}},1000);return}
- if(Date.now()>=expiresAt){if(qrisPoll)clearInterval(qrisPoll);qrisSetStatus("expired");
-  recordSecure("expired","qris",0);
+ if(Date.now()>=expiresAt){qrisDoneView=true;if(qrisPoll)clearInterval(qrisPoll);qrisSetStatus("expired");
+  recordSecure("expired","qris",0);gwRecordQris("expired");
   document.getElementById("box").innerHTML=
    '<div style="text-align:center;padding:12px 0"><div style="font-size:3rem">⌛</div>'
    +'<h1 style="margin:6px 0;color:#1a1f71">QRIS kedaluwarsa</h1>'
@@ -1040,6 +1051,9 @@ function qrisCheck(manual){if(done||qrisDoneView)return;
   if(m)m.textContent="Belum terbayar. Scan QR di atas pakai ChainlyBank dulu, halaman ini otomatis lanjut."}}
 
 function qrisDetailHtml(){var d=pending.orderDetail||(qrisRecord()||{}).detail;if(!d)return"";
+ if(d.lines&&d.lines.length){
+  var lr=d.lines.map(function(l){return '<tr><td>'+esc(l[0])+'</td><td>'+esc(l[1])+'</td></tr>'}).join("");
+  return '<h2 style="font-size:1rem;color:#1a1f71;margin:18px 0 2px">Detail pemesanan</h2><table>'+lr+'</table>'}
  var rows="";
  rows+='<tr><td>Item</td><td>'+esc(d.title)+(d.cat?" ("+esc(d.cat)+")":"")+'</td></tr>';
  if(d.line)rows+='<tr><td>Jadwal / lokasi</td><td>'+esc(d.line)+'</td></tr>';
@@ -1079,7 +1093,7 @@ function renderQris(err){
   +'<div style="text-align:center;margin:16px 0 4px">'
   +'<canvas id="qrisCanvas" width="280" height="280" style="max-width:100%;height:auto;border:1px solid #d8dce2" aria-label="Kode QRIS '+esc(merchant)+'"></canvas>'
   +'<p style="margin:8px 0 0"><b style="font-size:1.3rem">'+rp(amount)+'</b><br>'
-  +'<span class="muted small">CHAINLYGO &middot; Ref '+esc(ref)+'</span></p>'
+  +'<span class="muted small">'+esc(String(merchant).toUpperCase())+' &middot; Ref '+esc(ref)+'</span></p>'
   +'<p class="muted" id="qrisWait">⏳ Menunggu pembayaran dari ChainlyBank…</p></div>'
   +(err?'<div class="err">'+esc(err)+'</div>':"")
   +'<label for="qrisPayload" style="display:block;font-weight:700;margin-top:10px">Kode QRIS (salin &amp; tempel di ChainlyBank)</label>'
