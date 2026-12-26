@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChainlyGo: Tiket dan Rental, Pesawat, Hotel, Kereta, Bioskop, Kapal, Konser, Rental</title>
+<meta name="description" content="ChainlyGo demo: tiket pesawat, hotel, kereta, bioskop, kapal, konser, plus rental mobil, motor, PS5, PS4, dan iPhone. Bayar pakai ChainlyBank, ChainlyCard lewat Chainly Secure, atau PayLater.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230064d2'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3ECT%3C/text%3E%3C/svg%3E">
+<style>
+:root{--blue:#0064d2;--blue-d:#004eaa;--blue-bg:#e8f2fd;--yellow:#fedd00;--orange:#ff7a00;--ink:#1b1f23;--mut:#5c6770;--line:#dfe5ea;--bg:#f4f7fa;--ok:#0a7d4f;--bad:#c0392b}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}
+a{color:var(--blue)}:focus-visible{outline:3px solid #7db8f0;outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.topbar{display:flex;align-items:center;gap:18px;height:60px}
+.logo{font-size:24px;font-weight:800;color:var(--blue);text-decoration:none;letter-spacing:-.5px}
+.logo span{color:var(--orange)}
+.topnav{display:flex;gap:4px;margin-left:8px}
+.topnav button{background:none;border:0;padding:8px 10px;font-weight:600;color:var(--ink);border-radius:8px;min-height:44px}
+.topnav button:hover{background:var(--blue-bg);color:var(--blue)}
+.topright{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pillbtn{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:600;min-height:40px}
+.pillbtn:hover{border-color:var(--blue);color:var(--blue)}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;border:0}
+.hero{background:var(--blue);color:#fff;padding:26px 0 0}
+.hero h1{margin:0 0 4px;font-size:clamp(22px,4vw,32px);letter-spacing:-.5px}
+.hero p{margin:0 0 18px;color:#cfe5fb}
+.searchcard{background:#fff;color:var(--ink);border-radius:16px 16px 0 0;padding:0 18px 18px;box-shadow:0 8px 24px rgba(0,40,90,.18)}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 -18px;padding:0 12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:12px 12px 9px;font-weight:600;color:var(--mut);white-space:nowrap;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}
+.tab .ic{font-size:20px;line-height:1}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.formgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:#fff;width:100%}
+.field input:focus,.field select:focus{border-color:var(--blue);outline:2px solid #bcd9f8}
+.swapbtn{align-self:end;height:46px;width:46px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;color:var(--blue)}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:10px;padding:0 22px;height:48px;font-weight:700;font-size:16px}
+.btn:hover{background:#e56e00}
+.btn-blue{background:var(--blue)}.btn-blue:hover{background:var(--blue-d)}
+.btn-ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.btn-ghost:hover{background:var(--blue-bg)}
+.btn-sm{height:40px;font-size:14px;padding:0 16px}
+.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}.c12{grid-column:span 12}.c1{grid-column:span 1}
+section.blk{padding:26px 0 6px}
+.blk h2{margin:0 0 4px;font-size:21px;letter-spacing:-.3px}
+.blk .sub{color:var(--mut);margin:0 0 14px}
+.promos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.promo{border-radius:14px;padding:18px;color:#fff;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;border:0;text-align:left;width:100%}
+.promo b{font-size:19px}.promo small{opacity:.92}.promo .code{background:rgba(255,255,255,.22);align-self:flex-start;padding:3px 10px;border-radius:6px;font-weight:700;letter-spacing:1px}
+.dests{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.dest{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);padding:0;text-align:left;width:100%}
+.dest .ph{height:104px;display:flex;align-items:flex-end;padding:12px;color:#fff;font-weight:800;font-size:18px}
+.dest .bd{padding:10px 12px}.dest .bd small{color:var(--mut)}
+.deals{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.deal{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;width:100%}
+.deal:hover{border-color:var(--blue)}
+.deal .route{font-weight:700}.deal .meta{color:var(--mut);font-size:13px}
+.price{color:var(--orange);font-weight:800;font-size:18px}
+.price small{color:var(--mut);font-weight:400;font-size:12px}
+.strike{text-decoration:line-through;color:var(--mut);font-size:13px}
+.badge{display:inline-block;background:#fff3e0;color:#b35c00;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+.badge.blue{background:var(--blue-bg);color:var(--blue-d)}
+.badge.ok{background:#e2f4ea;color:var(--ok)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.result{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;display:flex;gap:16px;align-items:center;width:100%;text-align:left}
+.result:hover{border-color:var(--blue)}
+.result .main{flex:1;min-width:0}
+.result .side{text-align:right;flex:none}
+.times{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700}
+.times .dur{flex:1;text-align:center;color:var(--mut);font-size:12px;font-weight:400;border-top:2px dotted #b9c9d6;position:relative;padding-top:4px}
+.meta{color:var(--mut);font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;min-height:40px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cols{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border-bottom:0}
+.total{font-size:19px;font-weight:800}
+.seatmap{display:flex;flex-direction:column;gap:6px;align-items:center;margin:14px 0}
+.seatrow{display:flex;gap:6px;align-items:center}
+.seat{width:40px;height:40px;border-radius:8px 8px 3px 3px;border:1px solid #b9c9d6;background:#fff;font-size:12px;font-weight:600}
+.seat.taken{background:#d7dee5;color:#8a97a3;cursor:not-allowed}
+.seat.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.seat.vip{border-color:var(--orange);color:#b35c00}.seat.vip.sel{background:var(--orange);color:#fff}
+.screenbar{width:min(420px,90%);height:8px;border-radius:4px;background:#c9d6e2;margin-bottom:4px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:13px;justify-content:center}
+.room,.zone{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;width:100%;background:#fff;text-align:left;align-items:center}
+.room.sel,.zone.sel{border-color:var(--blue);background:var(--blue-bg)}
+.payopt{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;align-items:flex-start}
+.payopt.sel{border-color:var(--blue);background:var(--blue-bg)}
+.payopt input{margin-top:3px;width:18px;height:18px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.note{color:var(--mut);font-size:13px}
+.eticket{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.eticket .head{background:var(--blue);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eticket .body{padding:18px;display:flex;gap:18px;flex-wrap:wrap}
+.qr{width:132px;height:132px;flex:none;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+.qr canvas{width:100%;height:100%}
+.bookrow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;width:100%;text-align:left;display:flex;gap:14px;align-items:center}
+.bookrow:hover{border-color:var(--blue)}
+.notif{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.notif.unread{border-left:4px solid var(--blue)}
+.empty{background:#fff;border:1px dashed #b9c9d6;border-radius:14px;padding:36px 20px;text-align:center;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#14202b;color:#fff;padding:12px 18px;border-radius:10px;z-index:90;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.modalwrap{position:fixed;inset:0;background:rgba(10,25,40,.55);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:#fff;border-radius:16px 16px 0 0;padding:20px;width:min(560px,100%);max-height:92vh;overflow:auto}
+@media(min-width:640px){.modalwrap{align-items:center}.modal{border-radius:16px}}
+.bottomnav{display:none}
+footer{margin-top:44px;background:#0b2c52;color:#c7dcf2;padding:30px 0 90px;font-size:13px}
+footer a{color:#fff}
+.steps{display:flex;gap:8px;margin:18px 0;color:var(--mut);font-weight:600;flex-wrap:wrap}
+.steps span{padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.steps span.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+h1.page{font-size:24px;margin:20px 0 6px;letter-spacing:-.4px}
+@media(max-width:860px){
+ .topnav{display:none}.promos,.deals{grid-template-columns:1fr}.dests{grid-template-columns:1fr 1fr}
+ .cols{grid-template-columns:1fr}
+ .c6,.c5,.c4,.c3{grid-column:span 12}.c2{grid-column:span 6}.c1{grid-column:span 12}
+ .swapbtn{width:100%;border-radius:10px}
+ .result{flex-direction:column;align-items:stretch}.result .side{text-align:left;display:flex;justify-content:space-between;align-items:center}
+ .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+ .bottomnav button{flex:1;background:none;border:0;padding:8px 2px 6px;font-size:11px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+ .bottomnav button .ic{font-size:19px}.bottomnav button.on{color:var(--blue)}
+ body{padding-bottom:60px}
+ .seat{width:34px;height:36px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topbar">
+ <a class="logo" href="#" onclick="go('home');return false">chainly<span>go</span></a>
+ <nav class="topnav" aria-label="Kategori" id="topnav"></nav>
+ <div class="topright">
+  <button class="pillbtn" onclick="go('bookings')">Pesanan Saya</button>
+  <button class="pillbtn" onclick="go('notifs')" aria-label="Notifikasi">🔔<span id="notifDot"></span></button>
+  <button class="avatar" id="avatarBtn" onclick="profileModal()" aria-label="Profil ChainlySSO">?</button>
+ </div>
+</div></header>
+<main id="app"></main>
+<div id="overlay"></div>
+<div id="toastbox" aria-live="polite"></div>
+<nav class="bottomnav" id="bottomnav" aria-label="Navigasi bawah"></nav>
+<footer><div class="wrap">
+ <p><b style="color:#fff">ChainlyGo</b> (Tiket + Rental) adalah demo fiktif ekosistem Chainly. Jadwal, harga, kursi, unit rental, dan kode booking contoh di browser ini, bukan tiket asli dan tidak ada pembayaran sungguhan.</p>
+ <p><a href="/ecosystem/">Ekosistem Chainly</a> · <a href="/chainlyid/">ChainlySSO</a> · <a href="/chainlybank/">ChainlyBank</a> · <a href="/chainlycard/">ChainlyCard</a> · <a href="/chainlysecure/">Chainly Secure</a> · <a href="/">Portofolio</a></p>
+</div></footer>
+<script src="rental.js"></script>
+<script>
+"use strict";
+/* ChainlyTiket demo. Layout inspired by tiket.com at owner request, original Chainly branding, no copied assets. */
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function lsObj(k){return lsGet(k,null)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function rp(n){return "Rp"+Math.round(n).toLocaleString("id-ID")}
+function usd(n){return "US$"+Number(n).toFixed(2)}
+function digits(s){return String(s||"").replace(/\D/g,"")}
+function todayPlus(d){var t=new Date();t.setDate(t.getDate()+d);return t.toISOString().slice(0,10)}
+function fmtDate(iso){if(!iso)return"";var d=new Date(iso+"T00:00:00");return d.toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h}
+function rng(seed){var h=hash(seed);return function(){h=(h*1103515245+12345)>>>0;return h/4294967296}}
+function toast(msg){var b=document.getElementById("toastbox");b.innerHTML='<div class="toast" role="status">'+esc(msg)+"</div>";setTimeout(function(){b.innerHTML=""},3400)}
+function modal(html){document.getElementById("overlay").innerHTML='<div class="modalwrap" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true">'+html+"</div></div>"}
+function closeModal(){document.getElementById("overlay").innerHTML=""}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+
+var CATS=[
+ {id:"pesawat",label:"Pesawat",icon:"✈️"},
+ {id:"hotel",label:"Hotel",icon:"🏨"},
+ {id:"kereta",label:"Kereta Api",icon:"🚆"},
+ {id:"bioskop",label:"Bioskop",icon:"🎬"},
+ {id:"kapal",label:"Kapal",icon:"🚢"},
+ {id:"konser",label:"Konser",icon:"🎤"},
+ {id:"rental",label:"Rental",icon:"🚗"}
+];
+var CITIES=["Jakarta","Surabaya","Denpasar (Bali)","Yogyakarta","Bandung","Medan","Makassar","Semarang","Palembang","Batam","Balikpapan","Manado","Lombok","Pontianak","Banjarmasin","Kuala Lumpur","Singapura","Bangkok","Tokyo","Hong Kong","Sydney","Dubai","Seoul"];
+var INTL={"Kuala Lumpur":1,"Singapura":1,"Bangkok":1,"Tokyo":1,"Hong Kong":1,"Sydney":1,"Dubai":1,"Seoul":1};
+var STATIONS=["Jakarta (Gambir)","Jakarta (Pasar Senen)","Bandung","Yogyakarta (Tugu)","Solo Balapan","Semarang Tawang","Surabaya Gubeng","Surabaya Pasar Turi","Malang","Cirebon","Purwokerto","Kutoarjo","Madiun","Jember","Banyuwangi (Ketapang)"];
+var PORTS=["Jakarta (Tanjung Priok)","Surabaya (Tanjung Perak)","Makassar","Balikpapan","Banjarmasin","Batam (Sekupang)","Medan (Belawan)","Pontianak","Kupang","Ambon","Jayapura","Benoa (Bali)","Labuan Bajo","Bitung"];
+var PROMOS={TIKET10:{pct:10,max:150000,label:"Diskon 10% maks Rp150.000"},LIBURAN:{pct:15,max:300000,label:"Diskon 15% maks Rp300.000"},CHAINLY:{pct:5,max:75000,label:"Diskon 5% maks Rp75.000"}};
+
+var S=lsGet("chainlytiket_v1",null)||{bookings:[],notifs:[],seq:1};
+S.bookings=S.bookings||[];S.notifs=S.notifs||[];
+function save(){lsSet("chainlytiket_v1",S)}
+var UI={view:"home",cat:"pesawat",results:[],sort:"harga",filter:"",sel:null,detail:null,bookingId:null,
+ form:{from:"Jakarta",to:"Denpasar (Bali)",date:todayPlus(7),ret:todayPlus(10),roundtrip:false,pax:1,kelas:"Ekonomi",
+  city:"Denpasar (Bali)",checkin:todayPlus(7),checkout:todayPlus(9),guests:2,rooms:1,
+  stFrom:"Jakarta (Gambir)",stTo:"Yogyakarta (Tugu)",portFrom:"Jakarta (Tanjung Priok)",portTo:"Makassar",
+  filmCity:"Jakarta",concertCity:"Jakarta",rentType:"Mobil",rentCity:"Jakarta",rentDays:2},
+ draft:null};
+function identity(){var p=lsObj("chainlyid_profile")||{};var ses=lsObj("chainlyid_session")||{};
+ return{name:p.name||ses.name||"",email:p.email||ses.email||""}}
+function notify(title,body){S.notifs.unshift({id:"N"+Date.now()+Math.floor(Math.random()*999),at:new Date().toISOString(),title:title,body:body,read:false});save();renderChrome()}
+function points(){var p=lsGet("chainly_points",null)||{balance:0,ledger:[]};p.ledger=p.ledger||[];return p}
+function addPoints(n,label){if(n<=0)return;var p=points();p.balance=(p.balance||0)+n;
+ p.ledger.unshift({id:"PT"+Date.now(),at:new Date().toISOString(),title:label,amount:n,kind:"earn",source:"chainlytiket"});
+ lsSet("chainly_points",p)}
+function spendPoints(n,label){var p=points();if((p.balance||0)<n)return false;p.balance-=n;
+ p.ledger.unshift({id:"PT"+Date.now(),at:new Date().toISOString(),title:label,amount:-n,kind:"redeem",source:"chainlytiket"});
+ lsSet("chainly_points",p);return true}
+/* ---------- inventory demo (deterministic per search) ---------- */
+function hhmm(min){min=((min%1440)+1440)%1440;var h=Math.floor(min/60),m=min%60;
+ return (h<10?"0":"")+h+"."+(m<10?"0":"")+m}
+function durLabel(min){return Math.floor(min/60)+"j "+(min%60?((min%60)+"m"):"")}
+function genFlights(f){var intl=!!(INTL[f.from]||INTL[f.to]);
+ var airlines=intl?["Garuda Indonesia","Singapore Airlines","Malaysia Airlines","Thai Airways","ANA","Emirates","Qatar Airways","Cathay Pacific"]
+  :["Garuda Indonesia","Lion Air","Batik Air","Citilink","Super Air Jet","Pelita Air","Sriwijaya Air","AirAsia"];
+ var r=rng("flight"+f.from+f.to+f.date+f.kelas),out=[];
+ var base=intl?1850000:520000;if(f.kelas==="Bisnis")base*=2.6;if(f.kelas==="Premium Ekonomi")base*=1.55;
+ for(var i=0;i<8;i++){var dep=360+Math.floor(r()*900);var dur=intl?120+Math.floor(r()*420):55+Math.floor(r()*150);
+  var transit=intl&&r()>.55;var price=Math.round(base*(0.82+r()*0.75)/1000)*1000;
+  out.push({id:"FL"+i,cat:"pesawat",title:airlines[i%airlines.length],code:"CT"+(100+Math.floor(r()*800)),
+   from:f.from,to:f.to,date:f.date,dep:hhmm(dep),arr:hhmm(dep+dur+(transit?75:0)),durMin:dur+(transit?75:0),
+   transit:transit?(INTL[f.to]?"Kuala Lumpur":"Singapura"):"Langsung",price:price,intl:intl,
+   usd:intl?Math.round(price/16080):null,rating:(4.1+r()*0.8).toFixed(1),kelas:f.kelas,
+   baggage:f.kelas==="Ekonomi"?"Bagasi 20 kg, kabin 7 kg":"Bagasi 30 kg, kabin 10 kg",
+   refundable:r()>.4,resched:r()>.3,left:2+Math.floor(r()*14)})}
+ return out}
+function genHotels(f){var r=rng("hotel"+f.city+f.checkin);
+ var names=["Chainly Grand","The Kayana","Aston-like Suites","Sarasvati Resort","Hotel Nusantara","Puri Indah","The Anvaya Demo","Kuta Seaview","Bumi Senja","Arunika Stay"];
+ var areas=["Pusat kota","Dekat pantai","Area bisnis","Kawasan wisata","Dekat bandara"];
+ var nights=Math.max(1,Math.round((new Date(f.checkout)-new Date(f.checkin))/864e5));
+ return names.map(function(n,i){var star=3+Math.floor(r()*3);var price=Math.round((280000+star*160000+r()*900000)/1000)*1000;
+  return{id:"HT"+i,cat:"hotel",title:n+" "+f.city.split(" ")[0],city:f.city,area:areas[i%areas.length],star:star,
+   rating:(4+r()*0.95).toFixed(1),reviews:120+Math.floor(r()*2400),price:price,nights:nights,
+   checkin:f.checkin,checkout:f.checkout,guests:f.guests,rooms:f.rooms,
+   facilities:["Wi-Fi gratis","Kolam renang","Sarapan","Gym","Parkir","Spa"].slice(0,3+Math.floor(r()*4)),
+   freeCancel:r()>.35,breakfast:r()>.4,hue:Math.floor(r()*360)}})}
+function genTrains(f){var r=rng("train"+f.stFrom+f.stTo+f.date);
+ var names=["Argo Bromo Anggrek","Taksaka","Argo Lawu","Gajayana","Brawijaya","Sembrani","Turangga","Mutiara Selatan"];
+ var classes=["Eksekutif","Bisnis","Ekonomi Premium","Ekonomi"];
+ return names.map(function(n,i){var dep=300+Math.floor(r()*960);var dur=180+Math.floor(r()*420);
+  var cls=classes[Math.floor(r()*classes.length)];
+  var price=Math.round((cls==="Eksekutif"?520000:cls==="Bisnis"?360000:cls==="Ekonomi Premium"?290000:190000)*(0.85+r()*0.5)/1000)*1000;
+  return{id:"TR"+i,cat:"kereta",title:n,code:"KA "+(1+Math.floor(r()*120)),from:f.stFrom,to:f.stTo,date:f.date,
+   dep:hhmm(dep),arr:hhmm(dep+dur),durMin:dur,kelas:cls,price:price,rating:(4.2+r()*0.7).toFixed(1),
+   left:3+Math.floor(r()*40),refundable:true,resched:true}})}
+function genCinema(f){var r=rng("cine"+f.filmCity+f.date);
+ var films=[["Senja di Jakarta","Drama",118],["Operasi Nusantara","Aksi",132],["Keluarga Cemara Baru","Keluarga",104],
+  ["Galaksi Terakhir","Sci-Fi",141],["Rindu yang Tertinggal","Romansa",109],["Hantu Stasiun Tua","Horor",96],
+  ["Koki Kecil","Komedi",98],["Negeri di Atas Awan 2","Drama",124]];
+ var studios=["Chainly Cinema Plaza","Chainly XXI Demo Mall","Cinepolis-like Square","Chainly Premiere Hall"];
+ return films.map(function(fl,i){var times=[10.5,13,15.5,18.5,21].map(function(t){return hhmm(t*60+Math.floor(r()*30))});
+  return{id:"MV"+i,cat:"bioskop",title:fl[0],genre:fl[1],durMin:fl[2],city:f.filmCity,date:f.date,
+   studio:studios[i%studios.length],times:times,price:[35000,45000,50000,65000][Math.floor(r()*4)],
+   rating:(3.9+r()*1).toFixed(1),age:["SU","13+","16+","13+"][i%4],hue:Math.floor(r()*360)}})}
+function genShips(f){var r=rng("ship"+f.portFrom+f.portTo+f.date);
+ var names=["KM Kelud","KM Dobonsolo","KM Labobar","KM Ciremai","KM Nggapulu","KM Bukit Siguntang","KM Lambelu","KM Tilongkabila"];
+ var classes=["Ekonomi","Ekonomi Tidur","Kelas 2","Kelas 1","VIP"];
+ return names.map(function(n,i){var dep=420+Math.floor(r()*720);var dur=600+Math.floor(r()*2400);
+  var cls=classes[Math.floor(r()*classes.length)];
+  var price=Math.round((cls==="VIP"?1250000:cls==="Kelas 1"?880000:cls==="Kelas 2"?620000:cls==="Ekonomi Tidur"?430000:310000)*(0.85+r()*0.5)/1000)*1000;
+  return{id:"SH"+i,cat:"kapal",title:n,from:f.portFrom,to:f.portTo,date:f.date,dep:hhmm(dep),
+   arr:hhmm(dep+dur),durMin:dur,kelas:cls,price:price,rating:(4+r()*0.8).toFixed(1),
+   left:5+Math.floor(r()*80),meals:cls==="Ekonomi"?"Makan 2x":"Makan 3x + snack",refundable:r()>.5}})}
+function genConcerts(f){var r=rng("concert"+f.concertCity);
+ var acts=[["Nusantara Live Fest","Festival multi-artis"],["Raisa-like Tribute Night","Pop"],["Senja Akustik Tour","Akustik"],
+  ["Rock Archipelago","Rock"],["Dangdut Koplo Party","Koplo"],["Jazz di Taman","Jazz"],["EDM Skyline","EDM"],["Kerontjong Modern","Tradisional modern"]];
+ var venues=["Stadion Utama Demo","Chainly Arena","Lapangan Banteng Demo","Gedung Kesenian Demo","Beach Club Demo","Taman Kota Demo"];
+ return acts.map(function(a,i){var d=new Date();d.setDate(d.getDate()+10+Math.floor(r()*50));
+  return{id:"CN"+i,cat:"konser",title:a[0],genre:a[1],city:f.concertCity,venue:venues[i%venues.length],
+   date:d.toISOString().slice(0,10),dep:hhmm(19*60+Math.floor(r()*60)),price:[250000,350000,500000,750000,1200000][Math.floor(r()*5)],
+   rating:(4.3+r()*0.7).toFixed(1),left:20+Math.floor(r()*400),hot:r()>.55,hue:Math.floor(r()*360)}})}
+function genRentals(f){var r=rng("rental"+f.rentType+f.rentCity+f.date);
+ var catalog={
+  "Mobil":[["Toyota Avanza","MPV 7 kursi, matic",350000,500000],["Honda Brio","City car 5 kursi, matic",275000,400000],
+   ["Toyota Innova Zenix","MPV premium 7 kursi",750000,1000000],["Mitsubishi Xpander","MPV 7 kursi",400000,500000],
+   ["Toyota Fortuner","SUV 7 kursi 4x2",950000,1500000],["Daihatsu Sigra","LCGC 7 kursi",250000,300000]],
+  "Motor":[["Honda Beat","Skuter matic 110cc",75000,200000],["Honda Vario 160","Skuter matic 160cc",110000,300000],
+   ["Yamaha NMAX","Skuter maxi 155cc",150000,500000],["Honda PCX 160","Skuter maxi premium",160000,500000],
+   ["Kawasaki KLX 150","Trail 150cc",200000,750000],["Vespa Sprint","Skuter retro 150cc",250000,1000000]],
+  "PS5":[["PlayStation 5 Disc","2 stik DualSense, 5 game",100000,1000000],["PlayStation 5 Digital","2 stik, game digital",85000,1000000],
+   ["PS5 + VR2 Bundle","PS5, PS VR2, 2 stik",200000,2000000],["PS5 Pro","2 stik, 8 game, SSD 2TB",175000,1500000]],
+  "PS4":[["PlayStation 4 Slim","2 stik, 6 game",50000,500000],["PlayStation 4 Pro","2 stik, 8 game 4K",70000,750000],
+   ["PS4 + VR Bundle","PS4, PS VR, 2 stik",120000,1000000]],
+  "iPhone":[["iPhone 16 Pro Max","256GB, casing dan tempered glass",200000,3000000],
+   ["iPhone 16","128GB",150000,2000000],["iPhone 15 Pro","256GB, titanium",175000,2500000],
+   ["iPhone 15","128GB",120000,1500000],["iPhone 14","128GB",90000,1000000]]};
+ var list=catalog[f.rentType]||catalog.Mobil;
+ return list.map(function(u,i){var price=Math.round(u[2]*(0.9+r()*0.35)/5000)*5000;
+  return{id:"RN"+i,cat:"rental",title:u[0],desc:u[1],rentType:f.rentType,city:f.rentCity,
+   date:f.date,days:f.rentDays,price:price,deposit:u[3],rating:(4.4+r()*0.6).toFixed(1),
+   left:1+Math.floor(r()*5),delivery:r()>.35,hue:Math.floor(r()*360)}})}
+function search(cat){var f=UI.form;
+ if(cat==="pesawat")return genFlights(f);if(cat==="hotel")return genHotels(f);
+ if(cat==="kereta")return genTrains(f);if(cat==="bioskop")return genCinema(f);
+ if(cat==="kapal")return genShips(f);if(cat==="rental")return genRentals(f);return genConcerts(f)}
+function catLabel(id){var c=CATS.filter(function(x){return x.id===id})[0];return c?c.label:id}
+function catIcon(id){var c=CATS.filter(function(x){return x.id===id})[0];return c?c.icon:"🎟️"}
+
+/* ---------- chrome + home ---------- */
+function renderChrome(){
+ document.getElementById("topnav").innerHTML=CATS.map(function(c){
+  return '<button onclick="setCat(\''+c.id+'\')">'+c.label+"</button>"}).join("");
+ var unread=S.notifs.filter(function(n){return!n.read}).length;
+ document.getElementById("notifDot").textContent=unread?" ("+unread+")":"";
+ var id=identity();document.getElementById("avatarBtn").textContent=(id.name||"?").trim().charAt(0).toUpperCase()||"?";
+ var bn=[["home","🏠","Beranda"],["bookings","🎟️","Pesanan"],["notifs","🔔","Notifikasi"],["profile","👤","Akun"]];
+ document.getElementById("bottomnav").innerHTML=bn.map(function(b){
+  return '<button class="'+(UI.view===b[0]?"on":"")+'" onclick="'+(b[0]==="profile"?"profileModal()":"go('"+b[0]+"')")+'"><span class="ic">'+b[1]+"</span>"+b[2]+"</button>"}).join("");
+}
+function go(view){UI.view=view;render();window.scrollTo(0,0)}
+function setCat(cat){UI.cat=cat;
+ if(cat==="rental"){UI.view="rental";render();window.scrollTo(0,0);return}
+ UI.view="home";render();
+ var el=document.getElementById("searchcard");if(el)el.scrollIntoView({behavior:"smooth"})}
+function viewRental(){return '<div class="wrap"><h1 class="page">Rental</h1>'
+ +'<p class="note">Mobil, motor, PS5, PS4, dan iPhone. Deposit ditahan terpisah dan kembali setelah unit balik.</p>'
+ +'<div id="rentalTab"></div></div>'}
+function profileModal(){var id=identity();var p=points();
+ modal("<h2 style='margin-top:0'>Akun ChainlySSO</h2>"
+ +(id.name?'<p><b>'+esc(id.name)+"</b><br><span class=note>"+esc(id.email)+"</span></p>"
+  :'<p>Belum login. <a href="/chainlyid/">Login ChainlySSO</a> untuk profil tersinkron, atau lanjut sebagai tamu demo.</p>')
+ +'<div class="kv"><span>Identitas</span><b>'+(identityState()&&identityState().verified
+   ?"✓ Terverifikasi "+esc(identityState().nikMasked):"Belum terverifikasi")+"</b></div>"
+ +'<button class="btn btn-ghost btn-sm" onclick="identityModal()">Verifikasi identitas (NIK + Face ID)</button>'
+ +'<div class="kv"><span>Poin Chainly</span><b>'+p.balance.toLocaleString("id-ID")+" poin</b></div>"
+ +'<div class="kv"><span>Pesanan aktif</span><b>'+S.bookings.filter(function(b){return b.status==="aktif"}).length+"</b></div>"
+ +'<p class="note">Poin bisa dipakai potong harga saat checkout, 100 poin = Rp1.000.</p>'
+ +'<button class="btn btn-blue" style="width:100%" onclick="closeModal();go(\'bookings\')">Pesanan Saya</button>'
+ +'<div style="height:8px"></div><button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Tutup</button>')}
+function opts(list,val){return list.map(function(x){return '<option'+(x===val?" selected":"")+">"+esc(x)+"</option>"}).join("")}
+function fld(label,inner,cls){return '<div class="field '+(cls||"c3")+'"><label>'+label+"</label>"+inner+"</div>"}
+function selF(key,list,cls,label){return fld(label,'<select aria-label="'+label+'" onchange="UI.form.'+key+'=this.value">'+opts(list,UI.form[key])+"</select>",cls)}
+function dateF(key,cls,label){return fld(label,'<input type="date" aria-label="'+label+'" value="'+UI.form[key]+'" min="'+todayPlus(0)+'" onchange="UI.form.'+key+'=this.value">',cls)}
+function numF(key,min,max,cls,label){return fld(label,'<input type="number" aria-label="'+label+'" min="'+min+'" max="'+max+'" value="'+UI.form[key]+'" onchange="UI.form.'+key+'=Math.max('+min+',Math.min('+max+',+this.value||'+min+'))">',cls)}
+function searchForm(){var f=UI.form,c=UI.cat,g="";
+ if(c==="pesawat"){
+  g+='<div class="c12" style="display:flex;gap:16px;flex-wrap:wrap"><label><input type="radio" name="rt" '+(!f.roundtrip?"checked":"")+' onchange="UI.form.roundtrip=false;render()"> Sekali jalan</label>'
+   +'<label><input type="radio" name="rt" '+(f.roundtrip?"checked":"")+' onchange="UI.form.roundtrip=true;render()"> Pulang-pergi</label></div>';
+  g+=selF("from",CITIES,"c5","Dari")+ '<div class="field c2"><label>&nbsp;</label><button class="swapbtn" aria-label="Tukar asal tujuan" onclick="swapRoute()">⇄</button></div>'
+   +selF("to",CITIES,"c5","Ke");
+  g+=dateF("date","c3","Tanggal berangkat")+(f.roundtrip?dateF("ret","c3","Tanggal pulang"):"")
+   +numF("pax",1,9,"c3","Penumpang")+selF("kelas",["Ekonomi","Premium Ekonomi","Bisnis"],"c3","Kelas kabin");
+ }else if(c==="hotel"){
+  g+=selF("city",CITIES,"c6","Kota / tujuan")+dateF("checkin","c3","Check-in")+dateF("checkout","c3","Check-out")
+   +numF("guests",1,10,"c4","Tamu")+numF("rooms",1,5,"c4","Kamar");
+ }else if(c==="kereta"){
+  g+=selF("stFrom",STATIONS,"c5","Stasiun asal")+'<div class="field c2"><label>&nbsp;</label><button class="swapbtn" aria-label="Tukar stasiun" onclick="swapTrain()">⇄</button></div>'
+   +selF("stTo",STATIONS,"c5","Stasiun tujuan")+dateF("date","c4","Tanggal")+numF("pax",1,8,"c4","Penumpang");
+ }else if(c==="bioskop"){
+  g+=selF("filmCity",CITIES.slice(0,16),"c6","Kota")+dateF("date","c3","Tanggal")+numF("pax",1,10,"c3","Jumlah tiket");
+ }else if(c==="kapal"){
+  g+=selF("portFrom",PORTS,"c5","Pelabuhan asal")+'<div class="field c2"><label>&nbsp;</label><button class="swapbtn" aria-label="Tukar pelabuhan" onclick="swapPort()">⇄</button></div>'
+   +selF("portTo",PORTS,"c5","Pelabuhan tujuan")+dateF("date","c4","Tanggal")+numF("pax",1,8,"c4","Penumpang");
+ }else if(c==="rental"){
+  g+=selF("rentType",["Mobil","Motor","PS5","PS4","iPhone"],"c4","Jenis rental")
+   +selF("rentCity",CITIES.slice(0,16),"c4","Kota ambil")+dateF("date","c4","Tanggal mulai")
+   +numF("rentDays",1,30,"c4","Durasi (hari)");
+ }else{
+  g+=selF("concertCity",CITIES.slice(0,16),"c6","Kota")+numF("pax",1,8,"c3","Jumlah tiket");
+ }
+ g+='<div class="field c3" style="justify-content:flex-end"><button class="btn" onclick="doSearch()">Cari '+catLabel(c)+"</button></div>";
+ return '<div class="formgrid">'+g+"</div>"}
+function swapRoute(){var t=UI.form.from;UI.form.from=UI.form.to;UI.form.to=t;render()}
+function swapTrain(){var t=UI.form.stFrom;UI.form.stFrom=UI.form.stTo;UI.form.stTo=t;render()}
+function swapPort(){var t=UI.form.portFrom;UI.form.portFrom=UI.form.portTo;UI.form.portTo=t;render()}
+function viewHome(){
+ var promos=[["#0064d2","Diskon tiket pesawat","Semua rute domestik dan internasional","TIKET10"],
+  ["#0a7d4f","Liburan hemat 15%","Hotel, kereta, dan kapal pilihan","LIBURAN"],
+  ["#7a3ea1","Pengguna Chainly","Tambahan diskon pakai poin dan kode","CHAINLY"]];
+ var dests=[["Bali","Pantai dan budaya",200],["Yogyakarta","Kuliner dan heritage",150],["Singapura","City trip akhir pekan",210],["Tokyo","Musim sakura",330]];
+ var deals=genFlights(UI.form).slice(0,3).concat(genHotels(UI.form).slice(0,3));
+ return '<div class="hero"><div class="wrap"><h1>Mau ke mana hari ini?</h1>'
+ +"<p>Pesawat, hotel, kereta, bioskop, kapal, konser, dan rental mobil/motor/PS/iPhone dalam satu akun ChainlySSO.</p>"
+ +'<div class="searchcard" id="searchcard"><div class="tabs" role="tablist">'
+ +CATS.map(function(c){return '<button role="tab" aria-selected="'+(UI.cat===c.id)+'" class="tab'+(UI.cat===c.id?" on":"")+'" onclick="setCat(\''+c.id+'\')"><span class="ic">'+c.icon+"</span>"+c.label+"</button>"}).join("")
+ +"</div>"+searchForm()+"</div></div></div>"
+ +'<div class="wrap"><section class="blk"><h2>Promo untuk kamu</h2><p class="sub">Pakai kodenya saat checkout. Demo, syarat dan ketentuan contoh.</p><div class="promos">'
+ +promos.map(function(p){return '<button class="promo" style="background:'+p[0]+'" onclick="copyPromo(\''+p[3]+'\')"><span><b>'+p[1]+"</b><br><small>"+p[2]+'</small></span><span class="code">'+p[3]+"</span></button>"}).join("")
+ +'</div></section><section class="blk"><h2>Destinasi populer</h2><p class="sub">Ketuk untuk cari pesawat ke sana.</p><div class="dests">'
+ +dests.map(function(d){return '<button class="dest" onclick="destSearch(\''+d[0]+"')\"><span class=ph style=\"background:hsl("+d[2]+",55%,38%)\">"+d[0]+'</span><span class="bd"><small>'+d[1]+"</small></span></button>"}).join("")
+ +'</div></section><section class="blk"><h2>Penawaran hari ini</h2><p class="sub">Harga demo per orang atau per malam, belum termasuk pajak dan biaya layanan.</p><div class="deals">'
+ +deals.map(function(d){return '<button class="deal" onclick="openDeal(\''+d.cat+"','"+d.id+'\')"><span class="badge blue">'+catIcon(d.cat)+" "+catLabel(d.cat)+'</span><div class="route" style="margin-top:8px">'+esc(d.title)+'</div><div class="meta">'+esc(d.from?d.from+" → "+d.to:(d.city+" · "+d.area))+'</div><div class="price">'+rp(d.price)+' <small>'+(d.cat==="hotel"?"/malam":"/orang")+"</small></div></button>"}).join("")
+ +"</div></section></div>"}
+function copyPromo(code){UI.promoCode=code;toast("Kode "+code+" siap dipakai saat checkout")}
+function destSearch(city){var map={"Bali":"Denpasar (Bali)"};UI.form.to=map[city]||city;UI.cat="pesawat";doSearch()}
+function openDeal(cat,id){UI.cat=cat;UI.results=search(cat);openDetail(id)}
+function doSearch(){UI.results=search(UI.cat);UI.sort="harga";UI.filter="";UI.view="results";render();window.scrollTo(0,0)}
+/* ---------- results + detail ---------- */
+function sortResults(list){var a=list.slice();
+ if(UI.sort==="harga")a.sort(function(x,y){return x.price-y.price});
+ if(UI.sort==="rating")a.sort(function(x,y){return y.rating-x.rating});
+ if(UI.sort==="cepat")a.sort(function(x,y){return (x.durMin||9999)-(y.durMin||9999)});
+ if(UI.sort==="berangkat")a.sort(function(x,y){return String(x.dep||"").localeCompare(String(y.dep||""))});
+ return a}
+function resultCard(d){var main="";
+ if(d.cat==="pesawat"||d.cat==="kereta"||d.cat==="kapal"){
+  main='<div style="font-weight:700">'+catIcon(d.cat)+" "+esc(d.title)+' <span class="meta">'+esc(d.code||d.kelas||"")+'</span></div>'
+  +'<div class="times"><span>'+d.dep+'</span><span class="dur">'+durLabel(d.durMin)+(d.transit?" · "+esc(d.transit):"")+'</span><span>'+d.arr+"</span></div>"
+  +'<div class="meta">'+esc(d.from)+" → "+esc(d.to)+" · "+fmtDate(d.date)+(d.kelas?" · "+esc(d.kelas):"")+(d.left<=5?' · <b style="color:var(--bad)">Sisa '+d.left+" kursi</b>":"")+"</div>";
+ }else if(d.cat==="hotel"){
+  main='<div style="font-weight:700">'+esc(d.title)+' <span style="color:#f5a623">'+"★".repeat(d.star)+'</span></div>'
+  +'<div class="meta">'+esc(d.area)+", "+esc(d.city)+" · ⭐ "+d.rating+" ("+d.reviews.toLocaleString("id-ID")+" ulasan)</div>"
+  +'<div class="meta">'+d.facilities.join(" · ")+"</div>"
+  +(d.freeCancel?'<span class="badge ok">Gratis pembatalan</span> ':"")+(d.breakfast?'<span class="badge blue">Termasuk sarapan</span>':"");
+ }else if(d.cat==="bioskop"){
+  main='<div style="font-weight:700">'+esc(d.title)+' <span class="badge">'+d.age+"</span></div>"
+  +'<div class="meta">'+esc(d.genre)+" · "+d.durMin+" menit · ⭐ "+d.rating+" · "+esc(d.studio)+", "+esc(d.city)+"</div>"
+  +'<div class="meta">Jam tayang: '+d.times.join(" · ")+"</div>";
+ }else if(d.cat==="rental"){
+  main='<div style="font-weight:700">'+esc(d.title)+' <span class="badge blue">Rental '+esc(d.rentType)+"</span></div>"
+  +'<div class="meta">'+esc(d.desc)+" · "+esc(d.city)+" · ⭐ "+d.rating+"</div>"
+  +'<div class="meta">'+fmtDate(d.date)+" · "+d.days+" hari · deposit "+rp(d.deposit)
+  +(d.delivery?" · bisa diantar":" · ambil di lokasi")+(d.left<=2?' · <b style="color:var(--bad)">Sisa '+d.left+" unit</b>":"")+"</div>";
+ }else{
+  main='<div style="font-weight:700">'+esc(d.title)+(d.hot?' <span class="badge">Sedang ramai</span>':"")+"</div>"
+  +'<div class="meta">'+esc(d.genre)+" · "+esc(d.venue)+", "+esc(d.city)+"</div>"
+  +'<div class="meta">'+fmtDate(d.date)+" · mulai "+d.dep+" WIB · ⭐ "+d.rating+"</div>";
+ }
+ return '<button class="result" onclick="openDetail(\''+d.id+'\')"><span class="main">'+main+'</span>'
+ +'<span class="side"><span><span class="price">'+rp(d.price)+'</span><br><small class="meta">'
+ +(d.cat==="hotel"?"/malam":d.cat==="rental"?"/hari":d.cat==="bioskop"||d.cat==="konser"?"/tiket":"/orang")
+ +(d.usd?" · "+usd(d.usd):"")+'</small></span><span class="btn btn-blue btn-sm" style="display:inline-flex;align-items:center">Pilih</span></span></button>'}
+function viewResults(){var f=UI.form;
+ var title={pesawat:f.from+" → "+f.to,hotel:"Hotel di "+f.city,kereta:f.stFrom+" → "+f.stTo,
+  bioskop:"Film di "+f.filmCity,kapal:f.portFrom+" → "+f.portTo,konser:"Konser di "+f.concertCity,
+  rental:"Rental "+f.rentType+" di "+f.rentCity}[UI.cat];
+ var list=sortResults(UI.results).filter(function(d){
+  if(UI.filter==="langsung")return d.transit==="Langsung";
+  if(UI.filter==="refund")return d.refundable||d.freeCancel;
+  if(UI.filter==="sarapan")return d.breakfast;
+  return true});
+ var filters=UI.cat==="pesawat"?[["","Semua"],["langsung","Langsung"],["refund","Bisa refund"]]
+  :UI.cat==="hotel"?[["","Semua"],["sarapan","Sarapan"],["refund","Gratis batal"]]:[["","Semua"]];
+ return '<div class="wrap"><h1 class="page">'+esc(title)+'</h1><p class="note">'
+ +fmtDate(UI.cat==="hotel"?f.checkin:f.date)+" · "+list.length+" pilihan demo · harga belum termasuk pajak dan biaya layanan</p>"
+ +'<div class="toolbar" role="group" aria-label="Urutkan">'
+ +[["harga","Harga termurah"],["rating","Rating tertinggi"],["cepat","Tercepat"],["berangkat","Berangkat awal"]].map(function(s){
+   return '<button class="chip'+(UI.sort===s[0]?" on":"")+'" onclick="UI.sort=\''+s[0]+'\';render()">'+s[1]+"</button>"}).join("")
+ +'<span style="width:10px"></span>'
+ +filters.map(function(s){return '<button class="chip'+(UI.filter===s[0]?" on":"")+'" onclick="UI.filter=\''+s[0]+'\';render()">'+s[1]+"</button>"}).join("")
+ +'<button class="chip" onclick="go(\'home\')">Ubah pencarian</button></div>'
+ +(list.length?list.map(resultCard).join("")
+  :'<div class="empty"><h2>Tidak ada hasil</h2><p>Coba longgarkan filter atau ubah pencarian.</p><button class="btn btn-blue" onclick="go(\'home\')">Ubah pencarian</button></div>')
+ +"</div>"}
+function takenSeats(d,rows,cols){var r=rng("seat"+d.id+d.date+(UI.draft&&UI.draft.showtime||""));var t={};
+ for(var i=0;i<rows*cols*0.32;i++)t[Math.floor(r()*rows)+"-"+Math.floor(r()*cols)]=1;return t}
+function seatMap(d,rows,cols,vipRows){var taken=takenSeats(d,rows,cols);var sel=(UI.draft&&UI.draft.seats)||[];
+ var letters="ABCDEFGHIJ";var h='<div class="seatmap">';
+ if(d.cat==="bioskop")h+='<div class="screenbar"></div><div class="meta">LAYAR</div>';
+ for(var rI=0;rI<rows;rI++){h+='<div class="seatrow"><span class="meta" style="width:16px">'+letters[rI]+"</span>";
+  for(var cI=0;cI<cols;cI++){var id=letters[rI]+(cI+1);var isT=taken[rI+"-"+cI];var isS=sel.indexOf(id)>=0;
+   var vip=vipRows&&rI>=rows-vipRows;
+   h+='<button type="button" class="seat'+(isT?" taken":"")+(isS?" sel":"")+(vip?" vip":"")+'" '+(isT?"disabled":"")
+    +' aria-label="Kursi '+id+(isT?" terisi":isS?" dipilih":" tersedia")+'" onclick="toggleSeat(\''+id+"')\">"+(cI+1)+"</button>";
+   if(cI===Math.floor(cols/2)-1)h+='<span style="width:18px"></span>'}
+  h+="</div>"}
+ h+='</div><div class="legend"><span>▢ Tersedia</span><span>▦ Terisi</span><span style="color:var(--blue)">▣ Dipilih</span>'
+ +(vipRows?'<span style="color:var(--orange)">▢ VIP / couple</span>':"")+"</div>";
+ return h}
+function toggleSeat(id){var d=UI.draft;var i=d.seats.indexOf(id);
+ if(i>=0)d.seats.splice(i,1);
+ else{if(d.seats.length>=d.qty){toast("Sudah memilih "+d.qty+" kursi. Batalkan satu dulu.");return}d.seats.push(id)}
+ render()}
+function roomOptions(d){return[
+ {id:"std",name:"Kamar Standard",desc:"Queen bed, 22 m², shower, Wi-Fi",add:0},
+ {id:"dlx",name:"Kamar Deluxe City View",desc:"King bed, 32 m², bathtub, balkon",add:Math.round(d.price*0.45)},
+ {id:"suite",name:"Suite Pasangan",desc:"Living room, jacuzzi, dekorasi romantis, sarapan di kamar",add:Math.round(d.price*1.2)}]}
+function zoneOptions(d){return[
+ {id:"fest",name:"Festival (berdiri)",desc:"Area depan panggung, masuk reguler",mult:1},
+ {id:"tribun",name:"Tribun duduk",desc:"Kursi bernomor, pandangan penuh",mult:1.5},
+ {id:"vip",name:"VIP Lounge",desc:"Fast track, lounge, snack dan minuman, merchandise",mult:2.6}]}
+function cabinOptions(d){return[
+ {id:"eco",name:"Ekonomi",desc:"Tempat tidur bersama, makan sesuai kelas",mult:1},
+ {id:"k2",name:"Kabin Kelas 2",desc:"4 orang, AC, kamar mandi luar",mult:1.6},
+ {id:"vip",name:"Kabin VIP Pasangan",desc:"2 orang, kamar mandi dalam, TV, makan di kabin",mult:2.8}]}
+function addonsFor(cat){var A={
+ pesawat:[["meal","🍱 Makanan di pesawat","Nasi ayam + minuman, disajikan di kursi",65000,89000],
+  ["bagasi","🧳 Bagasi tambahan 10 kg","Di luar jatah bagasi tiket",180000,240000],
+  ["asuransi","🛡️ Asuransi perjalanan","Keterlambatan, bagasi hilang, medis darurat",49000,75000],
+  ["jemput","🚕 Antar-jemput bandara","Mobil pribadi dari/ke bandara",150000,210000],
+  ["vipcouple","💑 Paket VIP Pasangan","2 tiket kelas premium, lounge bandara, fast track, makan berdua",850000,1250000]],
+ hotel:[["sarapan","🍳 Sarapan 2 orang","Buffet pagi selama menginap",120000,180000],
+  ["spa","💆 Spa pasangan 60 menit","Pijat relaksasi untuk 2 orang",350000,500000],
+  ["late","🕐 Late check-out 16.00","Keluar kamar lebih santai",150000,250000],
+  ["jemput","🚕 Antar-jemput bandara","Mobil pribadi sekali jalan",175000,250000],
+  ["vipcouple","💑 Paket VIP Honeymoon","Dekorasi kamar, dinner romantis, spa, sarapan di kamar, late check-out",950000,1450000]],
+ kereta:[["makan","🍛 Nasi + kopi di kereta","Diantar ke kursi saat perjalanan",45000,65000],
+  ["snack","🥐 Paket snack","Roti, biskuit, dan air mineral",25000,38000],
+  ["asuransi","🛡️ Asuransi perjalanan","Pembatalan dan keterlambatan",15000,25000],
+  ["vipcouple","💑 Paket VIP Pasangan","2 kursi eksekutif berdampingan, makan berdua, lounge stasiun",420000,620000]],
+ bioskop:[["popcorn","🍿 Popcorn + minum","Popcorn medium dan soft drink",55000,75000],
+  ["combo","🍔 Combo berdua","2 popcorn, 2 minum, 1 nachos",110000,155000],
+  ["vipcouple","💑 Paket VIP Couple","2 kursi couple sofa, popcorn jumbo, minum, selimut",180000,260000]],
+ kapal:[["makan","🍽️ Makan premium","Menu upgrade 3x sehari",95000,140000],
+  ["snack","☕ Paket kopi dan snack","Kopi, teh, dan camilan selama berlayar",40000,60000],
+  ["vipcouple","💑 Paket VIP Pasangan","Kabin VIP berdua, makan di kabin, dek prioritas",780000,1150000]],
+ konser:[["snack","🍟 Snack dan minuman","Voucher F&B di venue",60000,85000],
+  ["merch","👕 Merchandise resmi","Kaos dan light stick demo",220000,300000],
+  ["vipcouple","💑 Paket VIP Pasangan","2 tiket VIP, lounge, fast track, dinner ringan, foto booth",1500000,2200000]],
+ rental:[["sopir","🧑‍✈️ Sopir / operator","Untuk mobil: sopir berpengalaman 12 jam",200000,300000],
+  ["antar","🛵 Antar-jemput unit","Unit diantar dan dijemput ke lokasimu",50000,80000],
+  ["asuransi","🛡️ Asuransi unit","Proteksi kerusakan dan kehilangan (demo)",75000,120000],
+  ["makan","🍱 Paket makan dan minum","Snack, kopi, dan air mineral untuk perjalanan/main",60000,90000],
+  ["vipcouple","💑 Paket VIP Pasangan","Unit premium, antar-jemput, asuransi, snack berdua, dekorasi",650000,950000]]};
+ return (A[cat]||[]).map(function(a){return{id:a[0],name:a[1],desc:a[2],price:a[3],was:a[4]}})}
+function openDetail(id){var d=UI.results.filter(function(x){return x.id===id})[0];if(!d)return;
+ var qty=UI.cat==="hotel"?UI.form.rooms:UI.cat==="rental"?1:UI.form.pax;
+ UI.draft={item:d,qty:Math.max(1,qty),seats:[],room:"std",zone:"fest",cabin:"eco",
+  showtime:d.cat==="bioskop"?d.times[2]:null,addons:{},passengers:[],promo:UI.promoCode||"",pointsUse:0,pay:"bank",tenor:3};
+ UI.view="detail";render();window.scrollTo(0,0)}
+function unitPrice(){var d=UI.draft,it=d.item;
+ if(it.cat==="hotel"){var room=roomOptions(it).filter(function(r){return r.id===d.room})[0];
+  return (it.price+room.add)*it.nights}
+ if(it.cat==="konser"){var z=zoneOptions(it).filter(function(x){return x.id===d.zone})[0];return Math.round(it.price*z.mult)}
+ if(it.cat==="kapal"){var c=cabinOptions(it).filter(function(x){return x.id===d.cabin})[0];return Math.round(it.price*c.mult)}
+ if(it.cat==="rental")return it.price*it.days;
+ return it.price}
+function totals(){var d=UI.draft;var base=unitPrice()*d.qty;
+ var addons=addonsFor(d.item.cat).filter(function(a){return d.addons[a.id]});
+ var addonTotal=addons.reduce(function(s,a){return s+a.price},0);
+ var subtotal=base+addonTotal;var tax=Math.round(subtotal*0.11);var fee=7500;
+ var promo=PROMOS[(d.promo||"").toUpperCase()];
+ var discount=promo?Math.min(promo.max,Math.round(subtotal*promo.pct/100)):0;
+ var maxPoints=Math.min(points().balance,Math.floor((subtotal+tax+fee-discount)/10));
+ var pointsUse=Math.max(0,Math.min(d.pointsUse||0,maxPoints));
+ var pointsValue=pointsUse*10;
+ var total=Math.max(0,subtotal+tax+fee-discount-pointsValue);
+ return{base:base,addons:addons,addonTotal:addonTotal,subtotal:subtotal,tax:tax,fee:fee,
+  discount:discount,promo:promo,pointsUse:pointsUse,pointsValue:pointsValue,total:total}}
+function summaryHtml(){var t=totals(),d=UI.draft;
+ return '<div class="kv"><span>'+esc(d.item.title)+" × "+d.qty+'</span><b>'+rp(t.base)+"</b></div>"
+ +t.addons.map(function(a){return '<div class="kv"><span>'+esc(a.name)+'</span><b>'+rp(a.price)+"</b></div>"}).join("")
+ +'<div class="kv"><span>Pajak 11%</span><span>'+rp(t.tax)+'</span></div>'
+ +'<div class="kv"><span>Biaya layanan</span><span>'+rp(t.fee)+"</span></div>"
+ +(t.discount?'<div class="kv"><span>Promo '+esc(d.promo.toUpperCase())+'</span><b style="color:var(--ok)">-'+rp(t.discount)+"</b></div>":"")
+ +(t.pointsValue?'<div class="kv"><span>Poin dipakai ('+t.pointsUse.toLocaleString("id-ID")+')</span><b style="color:var(--ok)">-'+rp(t.pointsValue)+"</b></div>":"")
+ +'<div class="kv total"><span>Total bayar</span><span>'+rp(t.total)+"</span></div>"
+ +'<p class="note">Dapat '+(Math.floor(t.total/10000))+" poin Chainly setelah pembayaran.</p>"}
+function addonsHtml(){var d=UI.draft;
+ return "<h3 style='margin:18px 0 8px'>Tambahan dan bundling hemat</h3>"
+ +addonsFor(d.item.cat).map(function(a){var on=!!d.addons[a.id];
+  return '<label class="payopt'+(on?" sel":"")+'"><input type="checkbox" '+(on?"checked":"")
+  +' onchange="toggleAddon(\''+a.id+'\',this.checked)"><span style="flex:1"><b>'+esc(a.name)+"</b><br><span class=note>"
+  +esc(a.desc)+'</span></span><span style="text-align:right"><span class="strike">'+rp(a.was)+'</span><br><b style="color:var(--orange)">'
+  +rp(a.price)+'</b><br><span class="badge ok">Hemat '+Math.round((1-a.price/a.was)*100)+"%</span></span></label>"}).join("")}
+function toggleAddon(id,on){UI.draft.addons[id]=on;render()}
+function viewDetail(){var d=UI.draft,it=d.item;var body="";
+ if(it.cat==="pesawat")body='<p>'+esc(it.from)+" → "+esc(it.to)+" · "+fmtDate(it.date)+(UI.form.roundtrip?" · pulang "+fmtDate(UI.form.ret):"")+"</p>"
+  +'<div class="times"><span>'+it.dep+'</span><span class="dur">'+durLabel(it.durMin)+" · "+esc(it.transit)+'</span><span>'+it.arr+"</span></div>"
+  +'<div class="kv"><span>Maskapai</span><b>'+esc(it.title)+" "+esc(it.code)+'</b></div>'
+  +'<div class="kv"><span>Kelas</span><b>'+esc(it.kelas)+'</b></div><div class="kv"><span>Bagasi</span><b>'+esc(it.baggage)+"</b></div>"
+  +'<div class="kv"><span>Refund</span><b>'+(it.refundable?"Bisa, potongan berlaku":"Tidak bisa")+'</b></div>'
+  +'<div class="kv"><span>Reschedule</span><b>'+(it.resched?"Bisa, biaya berlaku":"Tidak bisa")+"</b></div>"
+  +(it.usd?'<p class="note">Rute internasional, harga setara '+usd(it.usd)+" per orang (kurs demo).</p>":"");
+ if(it.cat==="hotel")body='<div style="height:150px;border-radius:12px;background:hsl('+it.hue+',45%,42%);color:#fff;display:flex;align-items:flex-end;padding:14px;font-weight:800;font-size:20px">'+esc(it.title)+"</div>"
+  +'<p class="meta" style="margin-top:10px">'+esc(it.area)+", "+esc(it.city)+" · "+"★".repeat(it.star)+" · ⭐ "+it.rating+" ("+it.reviews.toLocaleString("id-ID")+" ulasan demo)</p>"
+  +"<p>"+it.facilities.map(function(x){return '<span class="badge blue">'+esc(x)+"</span>"}).join(" ")+"</p>"
+  +'<div class="kv"><span>Check-in</span><b>'+fmtDate(it.checkin)+" 14.00</b></div>"
+  +'<div class="kv"><span>Check-out</span><b>'+fmtDate(it.checkout)+" 12.00</b></div>"
+  +'<div class="kv"><span>Durasi</span><b>'+it.nights+" malam · "+it.guests+" tamu</b></div>"
+  +"<h3>Pilih kamar</h3>"+roomOptions(it).map(function(r){
+    return '<button class="room'+(d.room===r.id?" sel":"")+'" onclick="UI.draft.room=\''+r.id+'\';render()"><span><b>'+r.name+'</b><br><span class="note">'+r.desc+'</span></span><b>'+rp((it.price+r.add)*it.nights)+'<br><small class="meta">total '+it.nights+" malam</small></b></button>"}).join("");
+ if(it.cat==="kereta")body='<p>'+esc(it.from)+" → "+esc(it.to)+" · "+fmtDate(it.date)+"</p>"
+  +'<div class="times"><span>'+it.dep+'</span><span class="dur">'+durLabel(it.durMin)+'</span><span>'+it.arr+"</span></div>"
+  +'<div class="kv"><span>Kereta</span><b>'+esc(it.title)+" ("+esc(it.code)+')</b></div>'
+  +'<div class="kv"><span>Kelas</span><b>'+esc(it.kelas)+'</b></div>'
+  +"<h3>Pilih kursi ("+d.seats.length+"/"+d.qty+")</h3>"+seatMap(it,6,4,0);
+ if(it.cat==="bioskop")body='<p>'+esc(it.genre)+" · "+it.durMin+" menit · "+it.age+" · ⭐ "+it.rating+"</p>"
+  +'<p class="meta">'+esc(it.studio)+", "+esc(it.city)+" · "+fmtDate(it.date)+"</p>"
+  +"<h3>Pilih jam tayang</h3><div class=toolbar>"+it.times.map(function(t){
+    return '<button class="chip'+(d.showtime===t?" on":"")+'" onclick="UI.draft.showtime=\''+t+'\';UI.draft.seats=[];render()">'+t+"</button>"}).join("")+"</div>"
+  +"<h3>Pilih kursi ("+d.seats.length+"/"+d.qty+")</h3>"+seatMap(it,6,8,2)
+  +'<p class="note">Baris belakang adalah kursi VIP/couple.</p>';
+ if(it.cat==="kapal")body='<p>'+esc(it.from)+" → "+esc(it.to)+" · "+fmtDate(it.date)+"</p>"
+  +'<div class="times"><span>'+it.dep+'</span><span class="dur">'+durLabel(it.durMin)+'</span><span>'+it.arr+"</span></div>"
+  +'<div class="kv"><span>Kelas tiket</span><b>'+esc(it.kelas)+'</b></div>'
+  +'<div class="kv"><span>Konsumsi</span><b>'+esc(it.meals)+"</b></div>"
+  +"<h3>Pilih kabin</h3>"+cabinOptions(it).map(function(c){
+    return '<button class="room'+(d.cabin===c.id?" sel":"")+'" onclick="UI.draft.cabin=\''+c.id+'\';render()"><span><b>'+c.name+'</b><br><span class="note">'+c.desc+'</span></span><b>'+rp(Math.round(it.price*c.mult))+'<br><small class="meta">/orang</small></b></button>'}).join("");
+ if(it.cat==="konser")body='<p>'+esc(it.genre)+" · "+esc(it.venue)+", "+esc(it.city)+"</p>"
+  +'<div class="kv"><span>Tanggal</span><b>'+fmtDate(it.date)+'</b></div>'
+  +'<div class="kv"><span>Gate dibuka</span><b>'+it.dep+" WIB</b></div>"
+  +"<h3>Pilih zona</h3>"+zoneOptions(it).map(function(z){
+    return '<button class="room'+(d.zone===z.id?" sel":"")+'" onclick="UI.draft.zone=\''+z.id+'\';render()"><span><b>'+z.name+'</b><br><span class="note">'+z.desc+'</span></span><b>'+rp(Math.round(it.price*z.mult))+'<br><small class="meta">/tiket</small></b></button>'}).join("")
+  +'<p class="note">Checkout konser memakai antrian virtual agar web tetap stabil saat ramai.</p>';
+ if(it.cat==="rental")body='<div style="height:130px;border-radius:12px;background:hsl('+it.hue+',45%,40%);color:#fff;display:flex;align-items:flex-end;padding:14px;font-weight:800;font-size:20px">'+esc(it.title)+"</div>"
+  +'<p class="meta" style="margin-top:10px">'+esc(it.desc)+" · Rental "+esc(it.rentType)+", "+esc(it.city)+" · ⭐ "+it.rating+"</p>"
+  +'<div class="kv"><span>Mulai</span><b>'+fmtDate(it.date)+'</b></div>'
+  +'<div class="kv"><span>Durasi</span><b>'+it.days+" hari</b></div>"
+  +'<div class="kv"><span>Harga sewa</span><b>'+rp(it.price)+" /hari</b></div>"
+  +'<div class="kv"><span>Deposit (refundable)</span><b>'+rp(it.deposit)+"</b></div>"
+  +'<div class="kv"><span>Pengambilan</span><b>'+(it.delivery?"Bisa diantar ke lokasimu":"Ambil di lokasi rental")+"</b></div>"
+  +'<p class="note">Syarat demo: KTP dan SIM sesuai jenis unit untuk kendaraan, deposit kembali setelah unit kembali dalam kondisi baik. Deposit tidak ditagih di checkout demo ini.</p>';
+ return '<div class="wrap"><button class="chip" onclick="UI.view=\'results\';render()" style="margin-top:16px">← Kembali ke hasil</button>'
+ +'<h1 class="page">'+catIcon(it.cat)+" "+esc(it.title)+'</h1><p class="note">'+catLabel(it.cat)+" · demo inventory</p>"
+ +'<div class="cols"><div class="panel">'+body+addonsHtml()+"</div>"
+ +'<aside class="panel"><h2 style="margin-top:0;font-size:18px">Ringkasan harga</h2>'
+ +'<div class="field"><label for="qty">Jumlah '+(it.cat==="hotel"?"kamar":it.cat==="rental"?"unit":"tiket/penumpang")+'</label>'
+ +'<input id="qty" type="number" min="1" max="9" value="'+d.qty+'" onchange="setQty(this.value)"></div>'
+ +summaryHtml()
+ +'<button class="btn" style="width:100%" onclick="startQueue()">Lanjut checkout</button>'
+ +'<p class="note">Masuk antrian virtual dulu, lalu isi data dan bayar dalam batas waktu slot.</p></aside></div></div>'}
+function setQty(v){UI.draft.qty=Math.max(1,Math.min(9,+v||1));
+ if(UI.draft.seats.length>UI.draft.qty)UI.draft.seats=UI.draft.seats.slice(0,UI.draft.qty);render()}
+/* ---------- identity verification (NIK, KTP, Face ID) ---------- */
+function identityState(){return lsObj("chainlygo_identity_v1")}
+function requiresIdentity(){var d=UI.draft;if(!d)return false;var it=d.item;
+ if(it.cat==="rental"&&["Mobil","Motor","iPhone"].indexOf(it.rentType)>=0)return true;
+ if(it.cat==="konser"&&d.zone==="vip")return true;
+ return totals().total>=2000000}
+function nikValid(nik){if(!/^\d{16}$/.test(nik))return{ok:false,msg:"NIK harus 16 digit angka"};
+ var day=+nik.slice(6,8),month=+nik.slice(8,10),seq=nik.slice(12);
+ if(day>40)day-=40;
+ if(day<1||day>31||month<1||month>12)return{ok:false,msg:"Tanggal lahir di NIK tidak valid"};
+ if(seq==="0000")return{ok:false,msg:"Nomor urut NIK tidak valid"};
+ return{ok:true}}
+function nikMask(nik){return nik.slice(0,4)+"********"+nik.slice(12)}
+function identityModal(){var st=identityState();
+ modal("<h2 style='margin-top:0'>🪪 Verifikasi identitas</h2>"
+ +"<p class=note>Untuk keamanan, rental mobil/motor/iPhone, konser VIP, dan transaksi di atas Rp2.000.000 wajib verifikasi identitas. Terhubung ChainlyVerify dan ChainlySSO (demo).</p>"
+ +(st&&st.verified?'<p><span class="badge ok">✓ Terverifikasi</span> NIK '+esc(st.nikMasked)+" · "+esc(st.method)+"</p>":"")
+ +'<div class="field"><label for="nikInput">NIK 16 digit</label>'
+ +'<input id="nikInput" inputmode="numeric" maxlength="16" placeholder="3201xxxxxxxxxxxx" autocomplete="off"></div>'
+ +'<p class="note">NIK penuh tidak disimpan, hanya bentuk masked dan hash demo.</p>'
+ +'<div class="field"><label for="ktpInput">Foto KTP (demo, nama file saja)</label>'
+ +'<input id="ktpInput" type="file" accept="image/*"></div>'
+ +'<div class="err" id="idErr"></div>'
+ +'<button class="btn btn-blue" style="width:100%" onclick="faceIdVerify()">Verifikasi Face ID</button>'
+ +'<div style="height:8px"></div><button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Nanti saja</button>'
+ +'<p class="note">Face ID memakai kamera/WebAuthn bila diizinkan, bila tidak tersedia memakai simulasi demo berlabel jelas. Jangan masukkan NIK asli di demo publik.</p>')}
+function faceIdVerify(){var nik=digits((document.getElementById("nikInput")||{}).value||"");
+ var v=nikValid(nik);var err=document.getElementById("idErr");
+ if(!v.ok){if(err)err.textContent=v.msg;toast(v.msg);return}
+ var ktp=document.getElementById("ktpInput");
+ var ktpName=ktp&&ktp.files&&ktp.files[0]?ktp.files[0].name:"ktp-demo.jpg";
+ var finish=function(method){
+  lsSet("chainlygo_identity_v1",{verified:true,nikMasked:nikMask(nik),
+   nikHash:"h"+hash("nik:"+nik).toString(16),ktpName:ktpName,method:method,
+   verifiedAt:new Date().toISOString()});
+  notify("Identitas terverifikasi","NIK "+nikMask(nik)+" terverifikasi via "+method+" (demo).");
+  closeModal();toast("Identitas terverifikasi ✓");
+  if(UI.pendingQueue){UI.pendingQueue=false;startQueue()}else render()};
+ modal("<h2 style='margin-top:0'>Face ID</h2><div style='text-align:center;font-size:64px' id='faceIcon'>🙂</div>"
+  +"<p class=note style='text-align:center' id='faceMsg'>Menyiapkan kamera / WebAuthn...</p>");
+ var simulated=function(){
+  var m=document.getElementById("faceMsg");if(m)m.textContent="Kamera tidak tersedia/diizinkan. Simulasi liveness demo: kedip dan tengok kiri-kanan...";
+  setTimeout(function(){var i=document.getElementById("faceIcon");if(i)i.textContent="✅";
+   setTimeout(function(){finish("Face ID simulasi demo")},450)},1100)};
+ if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  var camDone=false;
+  setTimeout(function(){if(!camDone){camDone=true;simulated()}},1800);
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(function(stream){
+   if(camDone){stream.getTracks().forEach(function(t){t.stop()});return}
+   camDone=true;
+   stream.getTracks().forEach(function(t){t.stop()});
+   var m=document.getElementById("faceMsg");if(m)m.textContent="Kamera aktif. Liveness demo berjalan...";
+   setTimeout(function(){finish("Face ID kamera demo")},1200);
+  }).catch(function(){if(!camDone){camDone=true;simulated()}});
+ }else simulated()}
+
+/* ---------- virtual waiting list ---------- */
+var QUEUE=null,queueTimer=null,slotTimer=null;
+function startQueue(){var d=UI.draft;
+ if((d.item.cat==="kereta"||d.item.cat==="bioskop")&&d.seats.length<d.qty){
+  toast("Pilih "+d.qty+" kursi dulu ("+d.seats.length+" dipilih)");return}
+ if(requiresIdentity()&&!(identityState()&&identityState().verified)){
+  UI.pendingQueue=true;identityModal();
+  toast("Verifikasi identitas dulu untuk transaksi ini");return}
+ var busy=d.item.cat==="konser"||d.item.hot;
+ var ahead=busy?18+Math.floor(Math.random()*25):2+Math.floor(Math.random()*6);
+ QUEUE={ahead:ahead,total:ahead,position:ahead+1,etaSec:ahead*4,slotEnds:0,admitted:false};
+ UI.view="queue";render();window.scrollTo(0,0);
+ clearInterval(queueTimer);
+ queueTimer=setInterval(function(){if(!QUEUE||QUEUE.admitted)return;
+  var step=1+Math.floor(Math.random()*3);
+  QUEUE.ahead=Math.max(0,QUEUE.ahead-step);QUEUE.position=QUEUE.ahead+1;
+  QUEUE.etaSec=QUEUE.ahead*4;
+  if(QUEUE.ahead<=0){admitQueue();return}
+  if(UI.view==="queue")render()},900)}
+function admitQueue(){clearInterval(queueTimer);if(!QUEUE)return;
+ QUEUE.admitted=true;QUEUE.ahead=0;QUEUE.position=1;QUEUE.slotEnds=Date.now()+5*60*1000;
+ notify("Giliran checkout tiba","Slot checkout ChainlyTiket kamu aktif 5 menit.");
+ UI.view="checkout";render();window.scrollTo(0,0);
+ clearInterval(slotTimer);
+ slotTimer=setInterval(function(){var el=document.getElementById("slotCountdown");
+  if(!QUEUE||!QUEUE.admitted){clearInterval(slotTimer);return}
+  var left=Math.max(0,QUEUE.slotEnds-Date.now());
+  if(el)el.textContent=mmss(left);
+  if(left<=0){clearInterval(slotTimer);slotExpired()}},500)}
+function mmss(ms){var s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60)}
+function slotExpired(){QUEUE=null;UI.view="detail";render();
+ toast("Slot checkout kedaluwarsa, kursi dilepas. Masuk antrian lagi untuk lanjut.");
+ notify("Slot checkout kedaluwarsa","Kursi dilepas kembali. Kamu bisa masuk antrian lagi.")}
+function fastQueue(){if(QUEUE&&!QUEUE.admitted){QUEUE.ahead=Math.min(QUEUE.ahead,1);render()}}
+function leaveQueue(){clearInterval(queueTimer);QUEUE=null;UI.view="detail";render()}
+function viewQueue(){var q=QUEUE||{ahead:0,total:1,position:1,etaSec:0};
+ var pct=q.total?Math.round((1-q.ahead/q.total)*100):100;
+ return '<div class="wrap"><h1 class="page">Antrian virtual checkout</h1>'
+ +'<p class="note">Antrian ini menjaga web tetap stabil saat banyak orang checkout bersamaan, terutama konser dan promo.</p>'
+ +'<div class="panel" style="max-width:640px;margin:18px auto;text-align:center">'
+ +'<div style="font-size:44px" aria-hidden="true">🎟️</div>'
+ +'<h2 style="margin:6px 0">Kamu di antrian nomor '+q.position+"</h2>"
+ +'<p class="note">'+q.ahead+" orang di depan kamu · estimasi tunggu sekitar "+Math.max(1,Math.ceil(q.etaSec/60))+" menit (simulasi demo)</p>"
+ +'<div style="height:14px;background:#e3ecf5;border-radius:999px;overflow:hidden" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100">'
+ +'<div style="height:100%;width:'+pct+'%;background:var(--blue);transition:width .6s"></div></div>'
+ +'<p class="note">'+pct+'% menuju giliranmu. Jangan tutup halaman ini, posisi bergerak otomatis.</p>'
+ +'<div class="kv"><span>Status server</span><b style="color:var(--ok)">● Stabil, antrian berjalan</b></div>'
+ +'<div class="kv"><span>Setelah giliran tiba</span><b>Slot checkout 5 menit</b></div>'
+ +'<button class="btn btn-ghost" onclick="fastQueue()">Demo: percepat antrian</button> '
+ +'<button class="btn btn-ghost" onclick="leaveQueue()">Keluar antrian</button>'
+ +"</div></div>"}
+
+/* ---------- checkout + payment ---------- */
+function bankState(){return lsObj("chainlybank_state")}
+function finState(){return lsObj("chainlyfinance_state_v1")}
+function finApproved(){var f=finState();if(!f)return false;
+ if(f.profile)return f.profile.status==="approved";
+ return (f.paylaterOrders||[]).some(function(o){return o.id!=="CF-PL-CONTOH1"})}
+function finRemaining(){var f=finState();if(!finApproved()||!f)return 0;
+ var used=(f.paylaterOrders||[]).reduce(function(a,o){
+  if(o.status==="lunas"||o.status==="dibatalkan")return a;
+  if(Array.isArray(o.schedule)&&o.schedule.length)
+   return a+o.schedule.reduce(function(b,x){return b+((x.status==="lunas"||x.status==="paid"||x.status==="dibatalkan")?0:(+x.amount||0))},0);
+  return a+(+o.total||0)},0);
+ return Math.max(0,(f.paylaterLimit||0)-used)}
+function cardState(){return lsObj("chainlycard_state_v1")}
+function rawCards(){var cs=cardState();return cs&&Array.isArray(cs.cards)?cs.cards:[]}
+function allCards(){var byG={};
+ rawCards().filter(function(c){return c.status!=="closed"}).forEach(function(c){
+  var g=c.groupId||("G"+c.id);byG[g]=byG[g]||[];byG[g].push(c)});
+ return Object.keys(byG).map(function(g){var list=byG[g];
+  var usable=list.filter(function(c){return c.status==="active"});
+  var pool=usable.length?usable:list;
+  return pool.filter(function(c){return c.form==="virtual"})[0]||pool[0]})}
+function savedMethods(){var g=lsObj("chainlyglobal_state_v1");return g&&Array.isArray(g.payMethods)?g.payMethods:[]}
+function pinHash(secret){var h=5381,s="pin:"+secret;
+ for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;
+ return "djb2-"+h.toString(16)}
+function passengerFields(){var d=UI.draft,id=identity();var n=d.item.cat==="hotel"?1:d.qty;var h="";
+ for(var i=0;i<n;i++){var p=d.passengers[i]||{};
+  h+='<div class="formgrid" style="margin-top:8px">'
+  +fld((d.item.cat==="hotel"?"Nama tamu":"Penumpang "+(i+1)),
+    '<input id="pax_name_'+i+'" value="'+esc(p.name||(i===0?id.name:""))+'" placeholder="Nama sesuai KTP/paspor">',"c6")
+  +fld("Email",'<input id="pax_email_'+i+'" type="email" value="'+esc(p.email||(i===0?id.email:""))+'" placeholder="nama@email.com">',"c6")
+  +"</div>"}
+ return h}
+function viewCheckout(){var d=UI.draft,t=totals();var b=bankState();
+ var bal=b&&b.account?b.account.balance||0:0;var pts=points().balance;
+ var saved=savedMethods();
+ function payOpt(id,title,desc,extra){return '<label class="payopt'+(d.pay===id?" sel":"")+'">'
+  +'<input type="radio" name="pay" '+(d.pay===id?"checked":"")+' onchange="UI.draft.pay=\''+id+'\';render()">'
+  +'<span style="flex:1"><b>'+title+'</b><br><span class="note">'+desc+"</span>"+(extra||"")+"</span></label>"}
+ var cardExtra="";
+ if(d.pay==="card"){cardExtra='<div class="formgrid" style="margin-top:10px">'
+  +fld("Nomor kartu",'<input id="mc_number" inputmode="numeric" maxlength="23" placeholder="5399 0000 0000 0000" oninput="mcNum(this)">',"c12")
+  +fld("Nama di kartu",'<input id="mc_name" maxlength="40" placeholder="NAMA DI KARTU">',"c6")
+  +fld("Masa berlaku MM/YY",'<input id="mc_expiry" inputmode="numeric" maxlength="5" placeholder="12/28" oninput="mcExp(this,event)">',"c3")
+  +fld("CVV",'<input id="mc_cvv" type="password" inputmode="numeric" maxlength="4" placeholder="•••">',"c3")
+  +'</div><p class="note">Kartu tidak disimpan di ChainlyTiket. Verifikasi lewat Chainly Secure.</p>'}
+ if(d.pay==="saved"&&saved.length){cardExtra='<div class="field" style="margin-top:10px"><label for="savedSel">Kartu tersimpan ChainlyGlobal</label>'
+  +'<select id="savedSel">'+saved.map(function(m,i){return '<option value="'+i+'">'+esc(m.label||m.network||"Kartu")+" ••••"+esc(m.last4)+"</option>"}).join("")+"</select></div>"
+  +fld("CVV",'<input id="saved_cvv" type="password" inputmode="numeric" maxlength="4" placeholder="•••">',"c4")}
+ return '<div class="wrap"><div class="steps"><span>1 Pilih tiket</span><span>2 Antrian</span><span class="on">3 Data dan bayar</span><span>4 E-tiket</span></div>'
+ +'<div class="panel" style="border-color:var(--ok);background:#eef8f2;margin-bottom:14px">'
+ +'✅ <b>Giliranmu.</b> Selesaikan pembayaran dalam <b id="slotCountdown">'+(QUEUE?mmss(Math.max(0,QUEUE.slotEnds-Date.now())):"5:00")+'</b> sebelum slot dilepas ke antrian berikutnya.</div>'
+ +'<div class="cols"><div>'
+ +'<section class="panel" style="margin-bottom:14px"><h2 style="margin-top:0;font-size:18px">Data pemesan</h2>'
+ +passengerFields()+'<div class="err" id="paxErr"></div></section>'
+ +'<section class="panel" style="margin-bottom:14px"><h2 style="margin-top:0;font-size:18px">Promo dan poin</h2>'
+ +'<div class="formgrid">'+fld("Kode promo",'<input id="promoInput" value="'+esc(d.promo)+'" placeholder="TIKET10" style="text-transform:uppercase">',"c6")
+ +'<div class="field c6" style="justify-content:flex-end"><button class="btn btn-blue btn-sm" onclick="applyPromo()">Pakai promo</button></div>'
+ +fld("Pakai poin (saldo "+pts.toLocaleString("id-ID")+", 100 poin = Rp1.000)",
+   '<input id="pointsInput" type="number" min="0" step="100" value="'+d.pointsUse+'">',"c6")
+ +'<div class="field c6" style="justify-content:flex-end"><button class="btn btn-blue btn-sm" onclick="applyPoints()">Pakai poin</button></div>'
+ +'</div><div class="err" id="promoErr"></div></section>'
+ +'<section class="panel"><h2 style="margin-top:0;font-size:18px">Metode pembayaran</h2>'
+ +payOpt("bank","🏦 Saldo ChainlyBank","Saldo "+rp(bal)+(bal<t.total?" (kurang)":""),d.pay==="bank"?fld("PIN ChainlyBank (demo)",'<input id="bankPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••">',"c6"):"")
+ +payOpt("qris","▦ QRIS ChainlyBank","Scan QR demo, saldo ChainlyBank terdebit. Saldo "+rp(bal))
+ +payOpt("card","💳 Kartu manual ChainlyCard / kartu lain","Verifikasi 3D Secure lewat Chainly Secure",cardExtra)
+ +(saved.length?payOpt("saved","💳 Kartu tersimpan","Dari ChainlyGlobal, tetap verifikasi Chainly Secure",cardExtra):"")
+ +payOpt("paylater","🗓️ Chainly PayLater","Sisa limit "+rp(finRemaining())+(finApproved()?"":" (ajukan profil ChainlyFinance dulu)"),
+   d.pay==="paylater"?fld("Tenor",'<select id="tenorSel" onchange="UI.draft.tenor=+this.value">'+[1,3,6,12].map(function(x){return '<option value="'+x+'"'+(d.tenor===x?" selected":"")+">"+x+" bulan</option>"}).join("")+"</select>","c4"):"")
+ +'<div class="err" id="payErr"></div></section></div>'
+ +'<aside class="panel"><h2 style="margin-top:0;font-size:18px">'+catIcon(d.item.cat)+" "+esc(d.item.title)+'</h2>'
+ +'<p class="note">'+esc(detailLine(d.item))+"</p>"+summaryHtml()
+ +'<button class="btn" style="width:100%" onclick="payNow()">Bayar '+rp(t.total)+"</button>"
+ +'<p class="note">Demo fiktif. Jangan masukkan kartu atau PIN asli.</p></aside></div></div>'}
+function detailLine(it){
+ if(it.cat==="hotel")return it.city+" · "+fmtDate(it.checkin)+" sampai "+fmtDate(it.checkout)+" · "+it.nights+" malam";
+ if(it.cat==="bioskop")return it.studio+", "+it.city+" · "+fmtDate(it.date);
+ if(it.cat==="konser")return it.venue+", "+it.city+" · "+fmtDate(it.date);
+ if(it.cat==="rental")return "Rental "+it.rentType+", "+it.city+" · "+fmtDate(it.date)+" · "+it.days+" hari";
+ return it.from+" → "+it.to+" · "+fmtDate(it.date)+" · "+it.dep+"-"+it.arr}
+function applyPromo(){var v=(document.getElementById("promoInput").value||"").trim().toUpperCase();
+ UI.draft.promo=v;render();
+ if(v&&!PROMOS[v]){var e=document.getElementById("promoErr");if(e)e.textContent="Kode promo tidak dikenal. Coba TIKET10.";
+  toast("Kode promo tidak dikenal")}else if(v)toast("Promo "+v+" terpasang")}
+function applyPoints(){var v=+document.getElementById("pointsInput").value||0;
+ UI.draft.pointsUse=Math.max(0,Math.floor(v));render()}
+function mcNum(el){el.value=digits(el.value).slice(0,19).replace(/(.{4})/g,"$1 ").trim()}
+function mcExp(el,ev){var d=digits(el.value).slice(0,4);
+ el.value=d.length>2?d.slice(0,2)+"/"+d.slice(2):(d.length===2&&ev&&ev.inputType&&ev.inputType.indexOf("delete")!==0?d+"/":d)}
+function luhn(d){if(!/^\d{13,19}$/.test(d))return false;var s=0,alt=false;
+ for(var i=d.length-1;i>=0;i--){var n=+d[i];if(alt){n*=2;if(n>9)n-=9}s+=n;alt=!alt}return s%10===0}
+function networkOf(d){if(/^4/.test(d))return"Visa";if(/^(5[1-5]|2[2-7])/.test(d))return"Mastercard";
+ if(/^3[47]/.test(d))return"American Express";return"Kartu"}
+function readPassengers(){var d=UI.draft;var n=d.item.cat==="hotel"?1:d.qty;var out=[];
+ for(var i=0;i<n;i++){var name=(document.getElementById("pax_name_"+i)||{}).value||"";
+  var email=(document.getElementById("pax_email_"+i)||{}).value||"";
+  out.push({name:name.trim(),email:email.trim()})}
+ d.passengers=out;return out}
+function payErr(msg){var e=document.getElementById("payErr");if(e)e.textContent=msg;toast(msg)}
+function payNow(){var d=UI.draft,t=totals();var pax=readPassengers();
+ if(pax.some(function(p){return p.name.length<3})){
+  var e=document.getElementById("paxErr");if(e)e.textContent="Isi nama pemesan/penumpang (min. 3 huruf).";
+  toast("Lengkapi data pemesan dulu");return}
+ if(QUEUE&&QUEUE.admitted&&Date.now()>QUEUE.slotEnds){slotExpired();return}
+ if(d.pay==="bank"){
+  var b=bankState();if(!b||!b.account){payErr("Belum ada rekening ChainlyBank. Buka ChainlyBank dulu.");return}
+  var pin=(document.getElementById("bankPin")||{}).value||"";
+  if(b.account.pinHash&&b.account.pinHash!==pinHash(pin)){payErr("PIN demo salah");return}
+  if((b.account.balance||0)<t.total){payErr("Saldo ChainlyBank kurang, saldo "+rp(b.account.balance||0));return}
+  b.account.balance-=t.total;b.txs=b.txs||[];
+  b.txs.unshift({id:"CT"+Date.now().toString(36),at:new Date().toISOString(),
+   title:"ChainlyTiket "+d.item.title,type:"out",kind:"tiket",amount:-t.total,nominal:t.total,fee:0,
+   balance:b.account.balance,status:"success",senderName:b.account.holder,
+   recipientName:"ChainlyTiket (demo)",channel:"ChainlyTiket"});
+  lsSet("chainlybank_state",b);
+  finishBooking("Saldo ChainlyBank","");return}
+ if(d.pay==="qris"){qrisModal();return}
+ if(d.pay==="paylater"){
+  if(!finApproved()){payErr("Ajukan profil ChainlyFinance dulu untuk PayLater");return}
+  if(t.total>finRemaining()){payErr("Sisa limit PayLater kurang, sisa "+rp(finRemaining()));return}
+  var f=finState(),now=new Date(),tenor=d.tenor||3;
+  var monthly=Math.ceil(t.total/tenor),schedule=[];
+  for(var i=1;i<=tenor;i++){var due=new Date(now);due.setMonth(due.getMonth()+i);
+   schedule.push({n:i,dueISO:due.toISOString(),amount:i===tenor?t.total-monthly*(tenor-1):monthly,
+    principal:i===tenor?t.total-monthly*(tenor-1):monthly,interest:0,balance:0,status:"belum"})}
+  f.paylaterOrders=f.paylaterOrders||[];
+  f.paylaterOrders.unshift({id:"PL-CT"+Date.now().toString().slice(-8),orderId:"CHAINLYTIKET",
+   items:[{name:d.item.title,qty:d.qty}],total:t.total,tenor:tenor,monthly:monthly,rateMonthly:0,
+   createdAt:now.toISOString(),source:"chainlytiket",status:"aktif",schedule:schedule});
+  lsSet("chainlyfinance_state_v1",f);
+  finishBooking("Chainly PayLater "+tenor+" bulan","");return}
+ if(d.pay==="saved"){
+  var saved=savedMethods();var idx=+(document.getElementById("savedSel")||{}).value||0;
+  var m=saved[idx];if(!m){payErr("Kartu tersimpan tidak ditemukan");return}
+  var cvv=((document.getElementById("saved_cvv")||{}).value||"").trim();
+  if(!/^\d{3,4}$/.test(cvv)){payErr("Masukkan CVV 3-4 digit");return}
+  if(m.cardId){var card=allCards().filter(function(c){return c.id===m.cardId})[0];
+   if(!card){payErr("Kartu tersimpan tidak ditemukan di ChainlyCard");return}
+   if(card.cvv&&cvv!==String(card.cvv)){payErr("CVV tidak cocok");return}
+   secureRedirect({kind:card.kind,cardId:card.id,last4:String(card.number).slice(-4),network:"Mastercard"});return}
+  secureRedirect({external:true,kind:"external",last4:m.last4,network:m.network||"Kartu",expiry:m.expiry});return}
+ /* manual card */
+ var num=digits((document.getElementById("mc_number")||{}).value||"");
+ var name=((document.getElementById("mc_name")||{}).value||"").trim();
+ var expiry=((document.getElementById("mc_expiry")||{}).value||"").trim();
+ var cvv2=((document.getElementById("mc_cvv")||{}).value||"").trim();
+ if(!luhn(num)){payErr("Nomor kartu tidak valid, cek digitnya");return}
+ if(name.length<3){payErr("Masukkan nama di kartu");return}
+ if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)){payErr("Masa berlaku pakai format MM/YY");return}
+ if(!/^\d{3,4}$/.test(cvv2)){payErr("CVV harus 3-4 digit");return}
+ var matched=rawCards().filter(function(c){return digits(c.number)===num})[0];
+ if(matched){var rep=allCards().filter(function(c){
+   return (c.groupId||("G"+c.id))===(matched.groupId||("G"+matched.id))})[0]||matched;
+  if(rep.status!=="active"){payErr("Kartu ChainlyCard ini tidak aktif");return}
+  secureRedirect({kind:rep.kind,cardId:rep.id,last4:num.slice(-4),network:"Mastercard"});return}
+ secureRedirect({external:true,kind:"external",last4:num.slice(-4),network:networkOf(num),expiry:expiry})}
+var qrisTimer=null;
+function qrisModal(){var t=totals();var b=bankState();
+ if(!b||!b.account){payErr("Belum ada rekening ChainlyBank untuk QRIS");return}
+ if((b.account.balance||0)<t.total){payErr("Saldo ChainlyBank kurang untuk QRIS, saldo "+rp(b.account.balance||0));return}
+ var ref="QRIS"+Date.now().toString(36).toUpperCase();var ends=Date.now()+5*60*1000;
+ modal("<h2 style='margin-top:0'>▦ QRIS ChainlyBank</h2>"
+  +"<p class=note>Scan QR demo ini dengan aplikasi pembayaran, atau tekan tombol simulasi. Saldo ChainlyBank terdebit exact.</p>"
+  +'<div style="text-align:center"><div class="qr" style="margin:0 auto"><canvas id="qrisCanvas" width="250" height="250" aria-label="QRIS demo"></canvas></div>'
+  +'<p><b style="font-size:20px">'+rp(t.total)+"</b><br><span class=note>ChainlyGo · "+ref
+  +' · berlaku <b id="qrisCountdown">5:00</b></span></p></div>'
+  +'<div class="err" id="qrisErr"></div>'
+  +'<button class="btn" style="width:100%" onclick="qrisPaid(\''+ref+'\')">Saya sudah bayar (simulasi scan)</button>'
+  +'<div style="height:8px"></div><button class="btn btn-ghost" style="width:100%" onclick="clearInterval(qrisTimer);closeModal()">Batal</button>');
+ drawQR(document.getElementById("qrisCanvas"),ref+t.total);
+ clearInterval(qrisTimer);
+ qrisTimer=setInterval(function(){var el=document.getElementById("qrisCountdown");
+  if(!el){clearInterval(qrisTimer);return}
+  var left=Math.max(0,ends-Date.now());el.textContent=mmss(left);
+  if(left<=0){clearInterval(qrisTimer);
+   var e=document.getElementById("qrisErr");if(e)e.textContent="QRIS kedaluwarsa, buat ulang dari checkout."}},500)}
+function qrisPaid(ref){clearInterval(qrisTimer);var t=totals();var b=bankState();
+ if(!b||!b.account||(b.account.balance||0)<t.total){
+  var e=document.getElementById("qrisErr");if(e)e.textContent="Saldo ChainlyBank kurang";return}
+ b.account.balance-=t.total;b.txs=b.txs||[];
+ b.txs.unshift({id:"CT"+Date.now().toString(36),at:new Date().toISOString(),
+  title:"QRIS ChainlyGo "+UI.draft.item.title,type:"out",kind:"qris",amount:-t.total,
+  nominal:t.total,fee:0,balance:b.account.balance,status:"success",
+  senderName:b.account.holder,recipientName:"ChainlyGo (demo)",channel:"QRIS ChainlyBank",ref:ref});
+ lsSet("chainlybank_state",b);closeModal();
+ notify("QRIS terbayar","Pembayaran QRIS "+rp(t.total)+" berhasil (demo).");
+ finishBooking("QRIS ChainlyBank",ref)}
+function secureRedirect(part){var t=totals();
+ var pending=Object.assign({},part,{purpose:"chainlytiket",merchant:"ChainlyGo",
+  returnUrl:"/chainlygo/",total:t.total,createdAt:Date.now(),
+  ref:"CS"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,8).toUpperCase()});
+ lsSet("chainlytiket_draft_v1",{draft:UI.draft,queueSlotEnds:QUEUE?QUEUE.slotEnds:0});
+ try{sessionStorage.setItem("chainlysecure_pending_v1",JSON.stringify(pending));
+     sessionStorage.removeItem("chainlysecure_result_v1")}catch(e){}
+ toast("Mengalihkan ke Chainly Secure...");
+ location.href="/chainlysecure/?ref="+encodeURIComponent(pending.ref)
+  +"&merchant=ChainlyGo&amount="+encodeURIComponent(pending.total)
+  +"&card="+encodeURIComponent("••••"+pending.last4)+"&return="+encodeURIComponent("/chainlygo/")}
+function chargeCard(card,total,label,ref){
+ if(card.kind==="debit"){var b=bankState();
+  if(!b||!b.account||(b.account.balance||0)<total){toast("Saldo ChainlyBank kurang");return false}
+  b.account.balance-=total;b.txs=b.txs||[];
+  b.txs.unshift({id:"CT"+Date.now().toString(36),at:new Date().toISOString(),title:label,
+   type:"out",kind:"card_debit",amount:-total,nominal:total,fee:0,balance:b.account.balance,
+   status:"success",senderName:b.account.holder,recipientName:"ChainlyTiket (demo)",
+   channel:"ChainlyCard",cardId:card.id,cardLast4:String(card.number).slice(-4),secureRef:ref||""});
+  lsSet("chainlybank_state",b)}
+ var cs=cardState();
+ if(cs&&Array.isArray(cs.cards)){
+  if(card.kind==="credit"){var gid=card.groupId||("G"+card.id);
+   if((card.used||0)+total>(card.limit||0)){toast("Sisa limit kredit kurang");return false}
+   cs.cards.forEach(function(x){if((x.groupId||("G"+x.id))===gid&&x.status!=="lost"&&x.status!=="closed")x.used=(x.used||0)+total})}
+  cs.txs=cs.txs||[];cs.txs.unshift({id:"TX"+Date.now().toString(36),cardId:card.id,kind:card.kind,
+   merchant:"ChainlyTiket",category:label,amount:total,at:new Date().toISOString(),status:"success",
+   ref:ref||"",secureRef:ref||"",note:label});
+  lsSet("chainlycard_state_v1",cs)}
+ return true}
+function finishBooking(method,ref){var d=UI.draft,t=totals();
+ clearInterval(slotTimer);QUEUE=null;
+ if(t.pointsUse>0&&!spendPoints(t.pointsUse,"Tukar poin ChainlyTiket "+d.item.title)){
+  toast("Poin tidak cukup, pembayaran dibatalkan");return}
+ var code="CT"+catLabel(d.item.cat).slice(0,2).toUpperCase()+Math.random().toString(36).slice(2,8).toUpperCase();
+ var booking={id:"BK"+Date.now().toString(36)+ (S.seq++),code:code,cat:d.item.cat,
+  title:d.item.title,item:d.item,qty:d.qty,seats:d.seats.slice(),room:d.room,zone:d.zone,cabin:d.cabin,
+  showtime:d.showtime,addons:t.addons.map(function(a){return{name:a.name,price:a.price}}),
+  passengers:d.passengers,total:t.total,base:t.base,tax:t.tax,fee:t.fee,discount:t.discount,
+  promo:d.promo,pointsUse:t.pointsUse,method:method,ref:ref||"",status:"aktif",
+  createdAt:new Date().toISOString(),pointsEarned:Math.floor(t.total/10000)};
+ S.bookings.unshift(booking);save();
+ addPoints(booking.pointsEarned,"Poin ChainlyTiket "+booking.title);
+ notify("E-tiket terbit: "+booking.title,"Kode booking "+code+". Tunjukkan QR demo saat check-in.");
+ UI.bookingId=booking.id;UI.view="eticket";render();window.scrollTo(0,0);
+ toast("Pembayaran berhasil, e-tiket terbit")}
+function handleSecureReturn(){var params;try{params=new URLSearchParams(location.search)}catch(e){return}
+ var status=params.get("secure"),ref=params.get("ref");if(!status||!ref)return;
+ var pending=null,result=null;
+ try{pending=JSON.parse(sessionStorage.getItem("chainlysecure_pending_v1")||"null");
+     result=JSON.parse(sessionStorage.getItem("chainlysecure_result_v1")||"null")}catch(e){}
+ try{sessionStorage.removeItem("chainlysecure_pending_v1");
+     sessionStorage.removeItem("chainlysecure_result_v1")}catch(e){}
+ history.replaceState(null,"",location.pathname);
+ var saved=lsObj("chainlytiket_draft_v1");
+ if(saved&&saved.draft)UI.draft=saved.draft;
+ if(!pending||pending.ref!==ref||pending.purpose!=="chainlytiket"||!result||result.ref!==ref||result.status!==status){
+  UI.view=UI.draft?"checkout":"home";render();toast("Hasil verifikasi tidak valid. Tidak ada dana terdebit.");return}
+ if(status!=="success"){UI.view="checkout";render();
+  toast(status==="cancelled"?"Pembayaran dibatalkan di Chainly Secure. Tidak ada dana terdebit."
+   :"Verifikasi gagal di Chainly Secure. Tidak ada dana terdebit.");return}
+ if(pending.external){finishBooking("Kartu "+(pending.network||"luar")+" ••••"+pending.last4+" (simulasi demo)",ref);return}
+ var card=allCards().filter(function(c){return c.id===pending.cardId})[0];
+ if(!card){UI.view="checkout";render();toast("Kartu tidak ditemukan, pembayaran dibatalkan");return}
+ if(chargeCard(card,pending.total,"ChainlyTiket "+UI.draft.item.title,ref))
+  finishBooking("Kartu "+(card.kind==="credit"?"kredit":"debit")+" ••••"+String(card.number).slice(-4),ref)}
+
+/* ---------- bookings, e-ticket, notifs ---------- */
+function drawQR(canvas,text){var ctx=canvas.getContext("2d");var n=25,s=canvas.width/n;
+ ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#111";
+ var r=rng("qr"+text);
+ for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(r()>.52)ctx.fillRect(x*s,y*s,s,s);
+ [[0,0],[n-7,0],[0,n-7]].forEach(function(p){
+  ctx.fillStyle="#111";ctx.fillRect(p[0]*s,p[1]*s,7*s,7*s);
+  ctx.fillStyle="#fff";ctx.fillRect((p[0]+1)*s,(p[1]+1)*s,5*s,5*s);
+  ctx.fillStyle="#111";ctx.fillRect((p[0]+2)*s,(p[1]+2)*s,3*s,3*s)})}
+function bookingById(id){return S.bookings.filter(function(b){return b.id===id})[0]}
+function eticketHtml(b){return '<div class="eticket"><div class="head"><div><b>'+catIcon(b.cat)+" "+esc(b.title)
+ +'</b><br><small>'+catLabel(b.cat)+" · "+esc(detailLine(b.item))+'</small></div>'
+ +'<div style="text-align:right"><small>Kode booking</small><br><b style="font-size:22px;letter-spacing:2px">'+b.code+"</b></div></div>"
+ +'<div class="body"><div class="qr"><canvas id="qrCanvas" width="250" height="250" aria-label="QR demo kode booking '+b.code+'"></canvas></div>'
+ +'<div style="flex:1;min-width:240px">'
+ +'<div class="kv"><span>Status</span><b>'+(b.status==="aktif"?"Aktif":b.status==="dibatalkan"?"Dibatalkan":"Selesai")+"</b></div>"
+ +'<div class="kv"><span>Pemesan</span><b>'+esc((b.passengers[0]||{}).name||"-")+"</b></div>"
+ +(b.passengers.length>1?'<div class="kv"><span>Penumpang</span><b>'+b.passengers.map(function(p){return esc(p.name)}).join(", ")+"</b></div>":"")
+ +'<div class="kv"><span>Jumlah</span><b>'+b.qty+"</b></div>"
+ +(b.seats&&b.seats.length?'<div class="kv"><span>Kursi</span><b>'+b.seats.join(", ")+"</b></div>":"")
+ +(b.showtime?'<div class="kv"><span>Jam tayang</span><b>'+b.showtime+"</b></div>":"")
+ +(b.addons&&b.addons.length?'<div class="kv"><span>Bundling</span><b>'+b.addons.map(function(a){return esc(a.name)}).join("<br>")+"</b></div>":"")
+ +'<div class="kv"><span>Pembayaran</span><b>'+esc(b.method)+"</b></div>"
+ +'<div class="kv"><span>Total</span><b>'+rp(b.total)+"</b></div>"
+ +'<p class="note">E-tiket demo. Tunjukkan kode booking dan identitas saat check-in (simulasi).</p>'
+ +"</div></div></div>"}
+function viewEticket(){var b=bookingById(UI.bookingId);
+ if(!b)return '<div class="wrap"><div class="empty" style="margin-top:24px"><h2>E-tiket tidak ditemukan</h2></div></div>';
+ return '<div class="wrap"><h1 class="page">E-tiket kamu</h1><p class="note">Juga tersimpan di Pesanan Saya.</p>'
+ +eticketHtml(b)
+ +'<div class="toolbar"><button class="btn btn-blue" onclick="window.print()">Unduh / cetak e-tiket</button>'
+ +'<button class="btn btn-ghost" onclick="go(\'bookings\')">Pesanan Saya</button>'
+ +'<button class="btn btn-ghost" onclick="go(\'home\')">Pesan lagi</button></div></div>'}
+function viewBookings(){
+ if(!S.bookings.length)return '<div class="wrap"><h1 class="page">Pesanan Saya</h1>'
+  +'<div class="empty"><h2>Belum ada pesanan</h2><p>Tiket pesawat, hotel, kereta, bioskop, kapal, dan konser yang kamu pesan tampil di sini.</p>'
+  +'<button class="btn" onclick="go(\'home\')">Cari tiket</button></div></div>';
+ return '<div class="wrap"><h1 class="page">Pesanan Saya</h1><p class="note">'+S.bookings.length+" pesanan demo</p>"
+ +S.bookings.map(function(b){return '<button class="bookrow" onclick="openBooking(\''+b.id+'\')">'
+  +'<span style="font-size:28px">'+catIcon(b.cat)+'</span><span style="flex:1;min-width:0"><b>'+esc(b.title)+"</b><br>"
+  +'<span class="meta">'+esc(detailLine(b.item))+" · kode "+b.code+'</span></span>'
+  +'<span style="text-align:right"><span class="badge '+(b.status==="aktif"?"ok":"")+'">'
+  +(b.status==="aktif"?"Aktif":"Dibatalkan")+'</span><br><b>'+rp(b.total)+"</b></span></button>"}).join("")+"</div>"}
+function openBooking(id){UI.bookingId=id;UI.view="booking";render();window.scrollTo(0,0)}
+function viewBooking(){var b=bookingById(UI.bookingId);
+ if(!b)return viewBookings();
+ return '<div class="wrap"><button class="chip" onclick="go(\'bookings\')" style="margin-top:16px">← Pesanan Saya</button>'
+ +'<h1 class="page">Detail pesanan</h1>'+eticketHtml(b)
+ +'<section class="panel" style="margin-top:16px"><h2 style="margin-top:0;font-size:18px">Rincian pembayaran</h2>'
+ +'<div class="kv"><span>Harga tiket</span><b>'+rp(b.base)+"</b></div>"
+ +(b.addons||[]).map(function(a){return '<div class="kv"><span>'+esc(a.name)+'</span><b>'+rp(a.price)+"</b></div>"}).join("")
+ +'<div class="kv"><span>Pajak dan biaya</span><span>'+rp(b.tax+b.fee)+"</span></div>"
+ +(b.discount?'<div class="kv"><span>Promo</span><b style="color:var(--ok)">-'+rp(b.discount)+"</b></div>":"")
+ +(b.pointsUse?'<div class="kv"><span>Poin dipakai</span><b style="color:var(--ok)">-'+rp(b.pointsUse*10)+"</b></div>":"")
+ +'<div class="kv total"><span>Total</span><span>'+rp(b.total)+"</span></div>"
+ +'<p class="note">Poin didapat: '+(b.pointsEarned||0)+" poin.</p></section>"
+ +(b.status==="aktif"
+  ?'<div class="toolbar"><button class="btn btn-ghost" onclick="rescheduleInfo()">Info reschedule</button>'
+   +'<button class="btn" style="background:var(--bad)" onclick="cancelBooking(\''+b.id+'\')">Batalkan dan refund</button></div>'
+  :'<p class="note" style="margin-top:14px">Pesanan ini sudah dibatalkan dan refund diproses sesuai metode pembayaran (demo).</p>')
+ +"</div>"}
+function rescheduleInfo(){modal("<h2 style='margin-top:0'>Reschedule</h2>"
+ +"<p>Perubahan jadwal demo: pesawat dan kereta bisa reschedule sebelum keberangkatan dengan biaya selisih harga, hotel mengikuti kebijakan gratis pembatalan, bioskop dan konser tidak bisa diubah setelah e-tiket terbit.</p>"
+ +'<button class="btn btn-blue" style="width:100%" onclick="closeModal()">Mengerti</button>')}
+function cancelBooking(id){var b=bookingById(id);if(!b||b.status!=="aktif")return;
+ modal("<h2 style='margin-top:0'>Batalkan pesanan?</h2><p>"+esc(b.title)+" · kode "+b.code
+ +"<br>Refund <b>"+rp(b.total)+"</b> kembali ke "+esc(b.method)+" (demo). Poin yang didapat ditarik kembali.</p>"
+ +'<button class="btn" style="width:100%;background:var(--bad)" onclick="doCancel(\''+id+'\')">Ya, batalkan dan refund</button>'
+ +'<div style="height:8px"></div><button class="btn btn-ghost" style="width:100%" onclick="closeModal()">Tidak jadi</button>')}
+function doCancel(id){var b=bookingById(id);if(!b)return;closeModal();
+ b.status="dibatalkan";save();
+ if(b.method.indexOf("Saldo ChainlyBank")===0){var bk=bankState();
+  if(bk&&bk.account){bk.account.balance+=b.total;bk.txs=bk.txs||[];
+   bk.txs.unshift({id:"CT"+Date.now().toString(36),at:new Date().toISOString(),
+    title:"Refund ChainlyTiket "+b.title,type:"in",kind:"refund",amount:b.total,nominal:b.total,
+    fee:0,balance:bk.account.balance,status:"success",recipientName:bk.account.holder,
+    senderName:"ChainlyTiket (demo)",channel:"ChainlyTiket"});
+   lsSet("chainlybank_state",bk)}}
+ if(b.method.indexOf("PayLater")===0){var f=finState();
+  if(f&&f.paylaterOrders){var o=f.paylaterOrders.filter(function(x){
+    return x.source==="chainlytiket"&&x.status==="aktif"})[0];
+   if(o){o.status="dibatalkan";(o.schedule||[]).forEach(function(s){s.status="dibatalkan"});
+    lsSet("chainlyfinance_state_v1",f)}}}
+ if(b.pointsUse)addPoints(b.pointsUse,"Poin kembali refund ChainlyTiket "+b.title);
+ if(b.pointsEarned)spendPoints(Math.min(b.pointsEarned,points().balance),"Poin ditarik refund ChainlyTiket");
+ notify("Pesanan dibatalkan","Refund "+rp(b.total)+" untuk "+b.title+" diproses (demo).");
+ render();toast("Pesanan dibatalkan, refund "+rp(b.total)+" diproses")}
+function viewNotifs(){var list=S.notifs;
+ var html=list.length?list.map(function(n){return '<div class="notif'+(n.read?"":" unread")+'"><b>'
+  +esc(n.title)+'</b><br><span class="note">'+esc(n.body)+"<br>"
+  +new Date(n.at).toLocaleString("id-ID")+"</span></div>"}).join("")
+  :'<div class="empty"><h2>Belum ada notifikasi</h2><p>Info antrian, e-tiket, dan refund tampil di sini.</p></div>';
+ return '<div class="wrap"><h1 class="page">Notifikasi</h1>'+html+"</div>"}
+function render(){renderChrome();var app=document.getElementById("app");
+ var v=UI.view;
+ app.innerHTML=v==="home"?viewHome():v==="results"?viewResults():v==="detail"?viewDetail()
+  :v==="queue"?viewQueue():v==="checkout"?viewCheckout():v==="eticket"?viewEticket()
+  :v==="bookings"?viewBookings():v==="booking"?viewBooking():v==="notifs"?viewNotifs()
+  :v==="rental"?viewRental():viewHome();
+ if(v==="rental"&&window.ChainlyRental)ChainlyRental.mount(document.getElementById("rentalTab"));
+ if(v==="notifs"){S.notifs.forEach(function(n){n.read=true});save();renderChrome()}
+ var qr=document.getElementById("qrCanvas");
+ if(qr){var b=bookingById(UI.bookingId);if(b)drawQR(qr,b.code)}}
+render();
+handleSecureReturn();
+</script>
+</body>
+</html>
