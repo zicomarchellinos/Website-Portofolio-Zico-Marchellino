@@ -55,7 +55,12 @@ function identity(){var s=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid_
 function payState(){return lsGet("chainlypay_state_v1",null)}
 function payBalance(){var p=payState();return p&&typeof p.balance==="number"?p.balance:0}
 function finState(){return lsGet("chainlyfinance_state_v1",null)}
-function finLimit(){var f=finState();return f&&typeof f.paylaterLimit==="number"?f.paylaterLimit:10000000}
+function finApproved(){var f=finState();if(!f)return false;
+ if(f.profile)return f.profile.status==="approved";
+ var userLoans=(f.loans||[]).some(function(l){return l.id!=="CF-LOAN-CONTOH1"});
+ var userPl=(f.paylaterOrders||[]).some(function(o){return o.id!=="CF-PL-CONTOH1"});
+ return userLoans||userPl}
+function finLimit(){var f=finState();return finApproved()&&f&&typeof f.paylaterLimit==="number"?f.paylaterLimit:0}
 function finUsed(){var f=finState();if(!f||!Array.isArray(f.paylaterOrders))return 0;
  return f.paylaterOrders.reduce(function(a,o){if(!o||o.status==="lunas")return a;
   if(Array.isArray(o.schedule)&&o.schedule.length)return a+o.schedule.reduce(function(b,x){return b+((x.status==="lunas"||x.status==="paid")?0:(+x.amount||0))},0);
@@ -138,11 +143,13 @@ function viewCart(){var items=cartItems();if(!items.length)return '<div class="p
  '<h3>Metode pembayaran</h3>'+
  '<div class="payopt '+(S.payMethod==="va"?"on":"")+'" onclick="S.payMethod=\'va\';save();render()"><b>🏦 '+t("payVA")+'</b><br><span class="muted small">Nomor VA dibuat khusus pesanan ini, bayar di aplikasi ChainlyBank.</span></div>'+
  '<div class="payopt '+(S.payMethod==="pay"?"on":"")+'" onclick="S.payMethod=\'pay\';save();render()"><b>👛 '+t("payPay")+'</b><br><span class="muted small">Saldo kamu: <b>'+rp(payBalance())+'</b>'+(payBalance()<sub+ship?' — kurang, <a href="/chainlypay/?topup=bank">isi dari ChainlyBank</a>':'')+'</span></div>'+
- '<div class="payopt '+(S.payMethod==="paylater"?"on":"")+'" onclick="S.payMethod=\'paylater\';save();render()"><b>🛍️ '+t("payPL")+'</b><br><span class="muted small">'+(S.lang==="en"?"Limit ":"Limit ")+'<b>'+rp(finLimit())+'</b> • '+(S.lang==="en"?"used ":"terpakai ")+rp(finUsed())+' • '+(S.lang==="en"?"available ":"sisa ")+'<b>'+rp(plRem)+'</b>'+(plTotal>plRem?' — <span style="color:#B42318;font-weight:800">'+(S.lang==="en"?"over limit":"melebihi sisa limit")+'</span>':'')+'</span>'+
+ '<div class="payopt '+(S.payMethod==="paylater"?"on":"")+'" onclick="S.payMethod=\'paylater\';save();render()"><b>🛍️ '+t("payPL")+'</b><br><span class="muted small">'+(finApproved()?(S.lang==="en"?"Limit ":"Limit ")+'<b>'+rp(finLimit())+'</b>':(S.lang==="en"?"No limit yet - apply for a ChainlyFinance profile first":"Belum ada limit - ajukan profil ChainlyFinance dulu"))+' • '+(S.lang==="en"?"used ":"terpakai ")+rp(finUsed())+' • '+(S.lang==="en"?"available ":"sisa ")+'<b>'+rp(plRem)+'</b>'+(plTotal>plRem?' — <span style="color:#B42318;font-weight:800">'+(S.lang==="en"?"over limit":"melebihi sisa limit")+'</span>':'')+'</span>'+
  (S.payMethod==="paylater"?'<div style="margin-top:10px" onclick="event.stopPropagation()"><label>'+(S.lang==="en"?"Tenor":"Tenor cicilan")+'</label><select onchange="S.paylaterTenor=+this.value;save();render()">'+[1,3,6,12].map(function(n){return '<option value="'+n+'"'+(plTenor===n?" selected":"")+'>'+n+' '+(S.lang==="en"?"month":"bulan")+(n===1?" (0%)":" (1,5%/"+(S.lang==="en"?"mo":"bln")+")")+'</option>'}).join("")+'</select>'+
  '<p class="muted small" style="margin:0">'+(S.lang==="en"?"Installment":"Cicilan")+': <b>'+rp(plMon)+'/'+(S.lang==="en"?"mo":"bln")+'</b> × '+plTenor+' • '+(S.lang==="en"?"total repayment":"total bayar")+' '+rp(plMon*plTenor)+' • <a href="/chainlyfinance/?tab=paylater">ChainlyFinance</a></p></div>':'')+'</div>'+
  '<button class="btn block" onclick="checkout()">'+t("checkout")+' • '+rp(sub+ship)+'</button></div>'}
 function checkoutPaylater(items,sub,ship){var total=sub+ship,tenor=S.paylaterTenor||3,rate=plRate(tenor),monthly=plMonthly(total,tenor);
+ if(!finApproved()){toast(S.lang==="en"?"Apply for a ChainlyFinance profile first":"Ajukan profil ChainlyFinance dulu - limit muncul setelah disetujui");
+  document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="text-align:center"><div style="font-size:3rem">\u{1F4DD}</div><h2>'+(S.lang==="en"?"Apply for your profile first":"Ajukan profil dulu ya")+'</h2><p class="muted">'+(S.lang==="en"?"Chainly PayLater needs an approved ChainlyFinance profile. Your limit appears after approval.":"Chainly PayLater butuh profil ChainlyFinance yang disetujui. Limit muncul setelah pengajuan disetujui.")+'</p><a class="btn block" style="display:block;text-decoration:none" href="/chainlyfinance/?apply=1">'+(S.lang==="en"?"Apply in ChainlyFinance":"Ajukan di ChainlyFinance")+'</a><div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+(S.lang==="en"?"Close":"Tutup")+'</button></div></div>';return}
  if(total>finRemaining()){toast(S.lang==="en"?"❌ Over your Chainly PayLater limit — available "+rp(finRemaining()):"❌ Melebihi sisa limit Chainly PayLater — sisa "+rp(finRemaining()));return}
  S.seq++;var oid="CM"+Date.now().toString().slice(-8)+S.seq,now=new Date(),iso=now.toISOString();
  var payRef="CFPL"+Date.now().toString().slice(-10)+S.seq;
@@ -150,7 +157,7 @@ function checkoutPaylater(items,sub,ship){var total=sub+ship,tenor=S.paylaterTen
   subtotal:sub,shipping:ship,unique:0,amount:total,va:"",status:"processing",method:"paylater",paidAt:iso,payRef:payRef,
   paylaterTenor:tenor,paylaterMonthly:monthly,created:Date.now(),expiry:Date.now(),buyer:(identity()||{}).email||"tamu",credited:true};
  S.orders.unshift(order);S.cart={};S.sellerBalance+=total;
- var f=finState()||{lang:S.lang,tab:"paylater",limitTotal:50000000,paylaterLimit:10000000,creditScore:720,paylaterActive:true,autoDebit:false,loans:[],paylaterOrders:[],notifications:[],history:[],seeded:true};
+ var f=finState();if(!f)return;
  if(!Array.isArray(f.paylaterOrders))f.paylaterOrders=[];
  var balance=total,schedule=[];
  for(var i=1;i<=tenor;i++){var interest=Math.round(balance*rate),principal,amount;

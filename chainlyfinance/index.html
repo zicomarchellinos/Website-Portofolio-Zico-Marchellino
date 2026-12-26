@@ -140,7 +140,7 @@ canvas#sig{width:100%;height:150px;border:1.5px dashed var(--line);border-radius
 <script src="/chainlyid/chainlysso.js" data-app="chainlyfinance" data-app-name="ChainlyFinance"></script>
 <script>
 "use strict";
-/* ============ ChainlyFinance demo v1.0.0 — fiktif, bukan layanan berizin ============ */
+/* ============ ChainlyFinance demo v1.1.0 — fiktif, bukan layanan berizin ============ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rp=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Math.round(n||0));
@@ -217,8 +217,45 @@ function seedState(lang){
      {id:uid("H"),at:loanBuild.schedule[2].dueISO,icon:"🛵",title:"Cicilan motor ke-3 (contoh demo)",amount:loanBuild.schedule[2].amount,type:"out"},
      {id:uid("H"),at:plBuild.schedule[0].dueISO,icon:"🎧",title:"Tagihan PayLater ke-1 (contoh demo)",amount:plBuild.schedule[0].amount,type:"out"}]};
 }
+
+function freshState(lang){
+  const now=new Date();
+  return{lang:lang||"id",tab:"home",limitTotal:0,paylaterLimit:0,creditScore:0,
+   paylaterActive:false,autoDebit:false,seeded:false,
+   profile:{status:"none",appliedAt:null,approvedAt:null,data:null,reason:null},
+   profileDraft:null,loans:[],paylaterOrders:[],
+   notifications:[{id:uid("N"),at:now.toISOString(),read:false,icon:"👋",
+     title:"Selamat datang di ChainlyFinance (demo)",
+     body:"Profil baru: ajukan profil dulu, setelah disetujui limit Loans & PayLater baru muncul. Semua fiktif, data hanya di browser ini."}],
+   history:[]};
+}
+const profileApproved=()=>!!(S.profile&&S.profile.status==="approved");
+const SEED_LOAN_ID="CF-LOAN-CONTOH1",SEED_PL_ID="CF-PL-CONTOH1";
+function migrateState(st){
+  // Hapus data contoh bawaan (seed) lama; pinjaman/tagihan buatan pengguna dipertahankan.
+  const hadSeedLoan=st.loans.some(l=>l.id===SEED_LOAN_ID);
+  const hadSeedPl=(st.paylaterOrders||[]).some(o=>o.id===SEED_PL_ID);
+  st.loans=st.loans.filter(l=>l.id!==SEED_LOAN_ID);
+  st.paylaterOrders=(st.paylaterOrders||[]).filter(o=>o.id!==SEED_PL_ID);
+  if(hadSeedLoan||hadSeedPl){
+    st.history=(st.history||[]).filter(h=>!/\(contoh demo\)/.test(h.title||""));
+    st.notifications=(st.notifications||[]).filter(n=>!/Limit kredit demo Rp50 jt/.test(n.body||"")&&!/contoh/.test(n.title||""));
+  }
+  if(!st.profile){
+    const userData=st.loans.length>0||st.paylaterOrders.length>0;
+    if(userData){ // pengguna lama dgn data sendiri -> profil dianggap sudah disetujui, data tidak hilang
+      st.profile={status:"approved",appliedAt:null,approvedAt:null,migrated:true,data:null,reason:null};
+      st.paylaterActive=true;
+    }else{ // hanya seed / kosong -> mulai bersih, belum mengajukan
+      const f=freshState(st.lang);f.tab=st.tab||"home";return f;
+    }
+  }
+  st.seeded=false;
+  return st;
+}
 let S=readJSON(KEY,null);
-if(!S||!Array.isArray(S.loans)){S=seedState("id");writeJSON(KEY,S)}
+if(!S||!Array.isArray(S.loans)){S=freshState("id");writeJSON(KEY,S)}
+else{S=migrateState(S);writeJSON(KEY,S)}
 const save=()=>writeJSON(KEY,S);
 const remainingPayable=o=>o.schedule.filter(s=>s.status!=="lunas").reduce((a,s)=>a+s.amount,0);
 const remainingPrincipal=o=>o.schedule.filter(s=>s.status!=="lunas").reduce((a,s)=>a+s.principal,0);
@@ -286,6 +323,175 @@ function debitChainlyPay(amount,ref,title){
   p.txs.unshift({id:ref,ref,at:new Date().toISOString(),icon:"🛍️",title,type:"out",kind:"paylater_bill",
     amount:-amount,nominal:amount,fee:0,balance:p.balance,status:"success",channel:"ChainlyFinance",note:title});
   writeJSON("chainlypay_state_v1",p);return{ok:true};
+}
+
+
+/* ---------- Profil: ajukan dulu, baru limit muncul ---------- */
+let profApp=null;
+function limitFormula(income){
+  const round500k=v=>Math.floor(v/500000)*500000;
+  return{loans:Math.min(50000000,round500k(income*5)),paylater:Math.min(10000000,round500k(income))};
+}
+function requireProfile(){
+  if(profileApproved())return true;
+  const rejected=S.profile&&S.profile.status==="rejected";
+  openModal(`<div style="text-align:center"><div style="font-size:52px">📝</div>
+   <h2>${L("Ajukan profil dulu ya","Apply for your profile first")}</h2>
+   <p class="muted">${rejected
+     ?L("Pengajuan profil sebelumnya belum disetujui. Perbaiki data lalu ajukan lagi — limit muncul setelah disetujui.","Your previous profile application was not approved. Fix your data and reapply — limits appear after approval.")
+     :L("Profil baru belum punya limit. Ajukan profil ChainlyFinance dulu, setelah disetujui limit ChainlyLoans & ChainlyPayLater baru muncul dan bisa dipakai.","A new profile has no limit yet. Apply for a ChainlyFinance profile first; once approved, your ChainlyLoans & ChainlyPayLater limits appear and become usable.")}</p>
+   <button class="btn block" onclick="openProfileApplication()">${L("Ajukan Profil ChainlyFinance","Apply for ChainlyFinance Profile")} →</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Lihat-lihat dulu","Just browsing")}</button></div>`);
+  return false;
+}
+function openProfileApplication(){
+  const u=ssoUser(),d=S.profileDraft||(S.profile&&S.profile.data)||{};
+  profApp={step:1,name:d.name||(u?(u.name||""):""),email:d.email||(u?(u.email||""):""),
+    job:d.job||"Karyawan swasta",income:d.income||7000000,city:d.city||"",contact:d.contact||"",
+    verified:false,selfieName:d.selfieName||"",agree:false,sigName:d.sigName||""};
+  renderProfileApplication();
+}
+function profSteps(n){
+  const labels=[L("Data diri","Personal"),L("Pekerjaan","Work"),L("Alamat & kontak","Address & contact"),L("Verifikasi","Verification"),L("Persetujuan","Consent")];
+  return `<div class="steps">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>
+  <p class="muted" style="margin:0">${L("Langkah","Step")} ${n}/5 — ${labels[n-1]}</p>`;
+}
+function saveProfDraft(){S.profileDraft={name:profApp.name,email:profApp.email,job:profApp.job,income:profApp.income,city:profApp.city,contact:profApp.contact,selfieName:profApp.selfieName,sigName:profApp.sigName};save()}
+function profErr(msg){const e=$("#profErr");if(e)e.innerHTML=msg?`<div class="err">${esc(msg)}</div>`:""}
+function renderProfileApplication(){
+  const a=profApp;
+  if(a.step===1){
+    openModal(`<h2>📝 ${L("Ajukan Profil ChainlyFinance","Apply for ChainlyFinance Profile")}</h2>${profSteps(1)}
+    <p class="muted">${L("Profil baru belum punya limit. Setelah pengajuan disetujui, limit ChainlyLoans & PayLater dihitung dari penghasilan dan baru muncul.","A new profile has no limit. After approval, ChainlyLoans & PayLater limits are calculated from income and only then appear.")}</p>
+    <div class="err">🚫 ${L("Demo fiktif — JANGAN isi NIK/KTP atau data asli. Tidak ada kolom NIK di sini.","Fictional demo — do NOT enter real NIK/KTP or real data. There is no NIK field here.")}</div>
+    <label class="fl">${L("Nama (contoh)","Name (sample)")}</label>
+    <input type="text" id="p_name" value="${esc(a.name)}" placeholder="${L("cth. Budi Demo","e.g. Budi Demo")}">
+    <label class="fl">Email</label>
+    <input type="email" id="p_email" value="${esc(a.email)}" placeholder="demo@chainly.id">
+    <div id="profErr"></div>
+    <button class="btn block" style="margin-top:16px" onclick="profNext(1)">${L("Lanjut","Continue")} →</button>`);
+  }else if(a.step===2){
+    openModal(`<h2>💼 ${L("Pekerjaan & penghasilan","Work & income")}</h2>${profSteps(2)}
+    <label class="fl">${L("Pekerjaan","Occupation")}</label>
+    <select id="p_job">${["Karyawan swasta","PNS / ASN","Wiraswasta","Freelancer","Mahasiswa","Lainnya"].map(j=>`<option ${a.job===j?"selected":""}>${j}</option>`).join("")}</select>
+    <label class="fl">${L("Penghasilan per bulan (demo)","Monthly income (demo)")}</label>
+    <select id="p_income">${[[1500000,"≤ Rp2 jt"],[3000000,"Rp2–4 jt"],[5000000,"Rp4–6 jt"],[7000000,"Rp6–8 jt"],[12000000,"Rp8–15 jt"],[20000000,"Rp15–25 jt"],[35000000,"> Rp25 jt"]]
+      .map(o=>`<option value="${o[0]}" ${a.income===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
+    <p class="muted">💡 ${L("Limit Loans = maks 5× penghasilan (maks Rp50 jt), PayLater = maks 1× penghasilan (maks Rp10 jt), dibulatkan ke bawah per Rp500 rb. Penghasilan di bawah Rp2 jt belum bisa disetujui.","Loans limit = up to 5× income (max Rp50M), PayLater = up to 1× income (max Rp10M), rounded down per Rp500k. Income under Rp2M cannot be approved yet.")}</p>
+    <div id="profErr"></div>
+    <button class="btn block" style="margin-top:16px" onclick="profNext(2)">${L("Lanjut","Continue")} →</button>
+    <button class="btn ghost block" style="margin-top:10px" onclick="profApp.step=1;renderProfileApplication()">${L("Kembali","Back")}</button>`);
+  }else if(a.step===3){
+    openModal(`<h2>🏠 ${L("Alamat & kontak (demo)","Address & contact (demo)")}</h2>${profSteps(3)}
+    <label class="fl">${L("Kota domisili (contoh)","City (sample)")}</label>
+    <input type="text" id="p_city" value="${esc(a.city)}" placeholder="${L("cth. Bekasi","e.g. Bekasi")}">
+    <label class="fl">${L("Kontak demo (opsional, jangan nomor asli)","Demo contact (optional, not a real number)")}</label>
+    <input type="text" id="p_contact" value="${esc(a.contact)}" placeholder="08xx-demo">
+    <div id="profErr"></div>
+    <button class="btn block" style="margin-top:16px" onclick="profNext(3)">${L("Lanjut","Continue")} →</button>
+    <button class="btn ghost block" style="margin-top:10px" onclick="profApp.step=2;renderProfileApplication()">${L("Kembali","Back")}</button>`);
+  }else if(a.step===4){
+    openModal(`<h2>🤳 ${L("Verifikasi demo","Demo verification")}</h2>${profSteps(4)}
+    <div class="card" style="box-shadow:none;text-align:center">
+     <div style="font-size:52px">${a.verified?"✅":"🙂"}</div>
+     <b>${a.verified?L("Verifikasi wajah demo selesai","Demo face verification done"):L("Verifikasi wajah (simulasi)","Face verification (simulation)")}</b>
+     <p class="muted">${L("Simulasi Face ID demo — kamera tidak dibuka, tidak ada foto yang dikirim/disimpan.","Demo Face ID simulation — camera is not opened, no photo is sent/stored.")}</p>
+     ${a.verified?"":`<button class="btn block" onclick="profApp.verified=true;renderProfileApplication()">${L("Mulai verifikasi demo","Start demo verification")}</button>`}
+    </div>
+    <label class="fl">${L("Foto selfie (opsional, hanya nama file dicatat)","Selfie photo (optional, only file name noted)")}</label>
+    <input type="file" accept="image/*" onchange="profApp.selfieName=this.files[0]?this.files[0].name:'';saveProfDraft();toast(profApp.selfieName||'')">
+    ${a.selfieName?`<p class="muted">📎 ${esc(a.selfieName)}</p>`:""}
+    <div id="profErr"></div>
+    <button class="btn block" style="margin-top:16px" onclick="profNext(4)">${L("Lanjut","Continue")} →</button>
+    <button class="btn ghost block" style="margin-top:10px" onclick="profApp.step=3;renderProfileApplication()">${L("Kembali","Back")}</button>`);
+  }else{
+    const lim=limitFormula(a.income);
+    openModal(`<h2>✍️ ${L("Persetujuan","Consent")}</h2>${profSteps(5)}
+    <div class="card" style="box-shadow:none">
+     <div class="kv"><span>${L("Nama (contoh)","Name (sample)")}</span><b>${esc(a.name)}</b></div>
+     <div class="kv"><span>${L("Pekerjaan / kota","Work / city")}</span><b>${esc(a.job)} · ${esc(a.city)}</b></div>
+     <div class="kv"><span>${L("Penghasilan demo","Demo income")}</span><b>${rp(a.income)}/${L("bln","mo")}</b></div>
+     <div class="kv"><span>${L("Estimasi limit bila disetujui","Estimated limit if approved")}</span><b>Loans ${rp(lim.loans)} · PayLater ${rp(lim.paylater)}</b></div></div>
+    <label class="fl">${L("Ketik nama sebagai tanda tangan demo","Type your name as demo signature")}</label>
+    <input type="text" id="p_sig" value="${esc(a.sigName)}" placeholder="${esc(a.name)}" oninput="profApp.sigName=this.value;checkProfConsent()">
+    <label style="display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:13.5px;line-height:1.5">
+     <input type="checkbox" id="p_agree" style="width:20px;height:20px;flex:0 0 auto" onchange="profApp.agree=this.checked;checkProfConsent()">
+     <span>${L("Saya paham ini pengajuan DEMO fiktif: limit yang muncul adalah limit demo, bukan kredit sungguhan, bukan layanan berizin.","I understand this is a fictional DEMO application: any limit shown is a demo limit, not real credit, not a licensed service.")}</span></label>
+    <div id="profErr"></div>
+    <button class="btn green block" id="profSubmit" disabled onclick="submitProfileApplication()">${L("Kirim pengajuan profil","Submit profile application")}</button>
+    <button class="btn ghost block" style="margin-top:10px" onclick="profApp.step=4;renderProfileApplication()">${L("Kembali","Back")}</button>`);
+    checkProfConsent();
+  }
+}
+function checkProfConsent(){const b=$("#profSubmit");if(b)b.disabled=!(profApp.agree&&profApp.sigName.trim().length>=2)}
+function profNext(step){
+  const a=profApp;
+  if(step===1){a.name=$("#p_name").value.trim();a.email=$("#p_email").value.trim();
+    if(a.name.length<2)return profErr(L("Isi nama contoh dulu ya.","Please enter a sample name."));
+    if(a.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email))return profErr(L("Format email tidak valid.","Invalid email format."));}
+  if(step===2){a.job=$("#p_job").value;a.income=+$("#p_income").value}
+  if(step===3){a.city=$("#p_city").value.trim();a.contact=$("#p_contact").value.trim();
+    if(!a.city)return profErr(L("Isi kota contoh dulu ya.","Please enter a sample city."));}
+  if(step===4&&!a.verified)return profErr(L("Selesaikan verifikasi wajah demo dulu.","Complete the demo face verification first."));
+  saveProfDraft();a.step=step+1;renderProfileApplication();
+}
+function submitProfileApplication(){
+  const a=profApp;saveProfDraft();
+  const stages=[L("Mengecek data pengajuan…","Checking application data…"),
+    L("Melihat riwayat ChainlyBank demo…","Reviewing demo ChainlyBank history…"),
+    L("Menghitung kemampuan bayar & limit…","Calculating affordability & limit…")];
+  let i=0;
+  const show=()=>openModal(`<div style="text-align:center;padding:18px 0"><div style="font-size:52px">🔍</div>
+    <h2>${L("Scoring demo berjalan","Demo scoring in progress")}</h2>
+    ${stages.map((t,j)=>`<p class="muted" style="font-weight:${j===i?800:400};opacity:${j<=i?1:.45}">${j<i?"✅":j===i?"⏳":"•"} ${t}</p>`).join("")}</div>`);
+  show();
+  const tick=()=>{i++;if(i<stages.length){show();setTimeout(tick,650)}else finishProfileScoring()};
+  setTimeout(tick,650);
+}
+function finishProfileScoring(){
+  const a=profApp,now=new Date().toISOString();
+  const data={name:a.name,email:a.email,job:a.job,income:a.income,city:a.city,contact:a.contact,selfieName:a.selfieName};
+  if(a.income<2000000){
+    S.profile={status:"rejected",appliedAt:now,approvedAt:null,data,
+      reason:L("Penghasilan demo di bawah Rp2 jt/bulan — limit belum bisa diberikan. Perbaiki data penghasilan lalu ajukan lagi.","Demo income under Rp2M/month — no limit can be granted yet. Update income data and reapply.")};
+    S.limitTotal=0;S.paylaterLimit=0;S.paylaterActive=false;save();render();
+    openModal(`<div style="text-align:center"><div style="font-size:56px">😔</div>
+     <h2>${L("Pengajuan belum disetujui","Application not approved yet")}</h2>
+     <div class="err">${esc(S.profile.reason)}</div>
+     <p class="muted">${L("Limit belum muncul. Data tersimpan sebagai draft, tinggal ubah lalu kirim lagi.","No limit yet. Your data is saved as a draft — just edit and resubmit.")}</p>
+     <button class="btn block" onclick="openProfileApplication()">${L("Ubah data & ajukan lagi","Edit data & reapply")}</button>
+     <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Tutup","Close")}</button></div>`);
+    return;
+  }
+  const lim=limitFormula(a.income);
+  S.profile={status:"approved",appliedAt:now,approvedAt:now,data,reason:null};
+  S.limitTotal=lim.loans;S.paylaterLimit=lim.paylater;S.paylaterActive=true;
+  S.creditScore=Math.min(780,650+Math.round(a.income/1000000)*8);
+  S.profileDraft=null;save();
+  notify("🎉",L("Profil disetujui — limit aktif (demo)","Profile approved — limits active (demo)"),
+    "Loans "+rp(lim.loans)+" · PayLater "+rp(lim.paylater));
+  render();
+  openModal(`<div style="text-align:center"><div style="font-size:56px">🎉</div>
+   <h2>${L("Profil disetujui! Limit kamu muncul","Profile approved! Your limits are here")}</h2>
+   <div class="card" style="box-shadow:none;text-align:left">
+    <div class="kv"><span>🛵 ${L("Limit ChainlyLoans","ChainlyLoans limit")}</span><b>${rp(lim.loans)}</b></div>
+    <div class="kv"><span>🛍️ ${L("Limit ChainlyPayLater","ChainlyPayLater limit")}</span><b>${rp(lim.paylater)}</b></div>
+    <div class="kv"><span>⭐ ${L("Skor kredit awal (demo)","Initial credit score (demo)")}</span><b>${S.creditScore}</b></div>
+    <div class="kv"><span>${L("Rumus","Formula")}</span><b>${L("Loans 5× & PayLater 1× penghasilan","Loans 5× & PayLater 1× income")}</b></div></div>
+   <p class="muted">${L("Mulai bersih: belum ada pinjaman/tagihan. Buat sendiri dari katalog Loans / PayLater.","Clean start: no loans/bills yet. Create your own from the Loans / PayLater catalog.")}</p>
+   <button class="btn block" onclick="closeModal();goTab('home')">${L("Lihat limit di Beranda","View limits on Home")}</button></div>`);
+}
+function profileStatusCard(){
+  const st=S.profile?S.profile.status:"none";
+  if(st==="approved")return "";
+  const rejected=st==="rejected";
+  return `<div class="card" style="border:2px solid var(--blue)">
+   <div class="row"><div class="avatar">📝</div><div class="grow">
+   <b>${rejected?L("Pengajuan profil belum disetujui","Profile application not approved"):L("Belum mengajukan profil","Profile not applied yet")}</b>
+   <div class="muted">${rejected?esc(S.profile.reason||""):L("Profil baru belum punya limit. Ajukan dulu — setelah disetujui, limit Loans & PayLater baru muncul.","A new profile has no limit. Apply first — once approved, Loans & PayLater limits appear.")}</div></div>
+   <span class="tag amber">${rejected?L("Ditolak","Rejected"):L("Belum mengajukan","Not applied")}</span></div>
+   <div class="muted" style="margin:12px 0">1️⃣ ${L("Data diri","Personal")} → 2️⃣ ${L("Pekerjaan & penghasilan","Work & income")} → 3️⃣ ${L("Alamat & kontak","Address & contact")} → 4️⃣ ${L("Verifikasi demo","Demo verification")} → 5️⃣ ${L("Persetujuan","Consent")} → 🎉 ${L("Limit muncul","Limit appears")}</div>
+   <button class="btn block" onclick="openProfileApplication()">${rejected?L("Ubah data & ajukan lagi","Edit data & reapply"):L("Ajukan Profil ChainlyFinance","Apply for ChainlyFinance Profile")} →</button></div>`;
 }
 
 /* ---------- UI shell ---------- */
@@ -360,14 +566,18 @@ function viewHome(){
   <section class="hero">
     <div class="hi">${L("Halo","Hi")} 👋 ${u?"":`<span class="tag">${L("Tamu demo","Demo guest")}</span>`}</div>
     <div class="name">${esc(u?(u.name||u.email):L("Tamu Demo","Demo Guest"))}</div>
-    <div class="lbl">${L("Limit kredit ChainlyLoans tersisa","Remaining ChainlyLoans credit limit")}</div>
-    <div class="big">${rp(left)}</div>
-    <div class="gauge"><i style="width:${Math.min(100,used/S.limitTotal*100)}%"></i></div>
+    ${profileApproved()?`<div class="lbl">${L("Limit kredit ChainlyLoans tersisa","Remaining ChainlyLoans credit limit")}</div>
+    <div class="big">${rp(left)}</div>`:`<div class="lbl">${L("Status profil","Profile status")}</div>
+    <div class="big" style="font-size:24px">${S.profile&&S.profile.status==="rejected"?L("Belum disetujui","Not approved yet"):L("Belum mengajukan","Not applied yet")}</div>
+    <div class="lbl">${L("Limit muncul setelah pengajuan profil disetujui","Limits appear after profile approval")}</div>`}
+    ${profileApproved()?`<div class="gauge"><i style="width:${S.limitTotal?Math.min(100,used/S.limitTotal*100):0}%"></i></div>
     <div class="row3"><span>${L("Total limit","Total limit")}<br><b>${rp(S.limitTotal)}</b></span>
     <span style="text-align:center">${L("Terpakai","Used")}<br><b>${rp(used)}</b></span>
-    <span style="text-align:right">${L("Skor kredit","Credit score")}<br><b>${S.creditScore} ⭐</b></span></div>
+    <span style="text-align:right">${L("Skor kredit","Credit score")}<br><b>${S.creditScore} ⭐</b></span></div>`
+    :`<button class="btn ghost block" style="margin-top:14px" onclick="openProfileApplication()">📝 ${L("Ajukan Profil ChainlyFinance","Apply for ChainlyFinance Profile")}</button>`}
     ${u?"":`<a class="btn ghost block" style="margin-top:14px" href="${LOGIN_URL}">🔐 ${L("Login ChainlySSO","Sign in with ChainlySSO")}</a>`}
   </section>
+  ${profileStatusCard()}
   <div class="qa">
     <button onclick="loanCat='motor';goTab('loans')"><span class="ic">🛵</span>${L("Kredit Motor","Motor Loan")}</button>
     <button onclick="loanCat='elektronik';goTab('loans')"><span class="ic">📱</span>${L("Kredit Elektronik","Gadget Loan")}</button>
@@ -380,10 +590,10 @@ function viewHome(){
     <div style="text-align:right">${acct?`<b>${rp(acct.balance||0)}</b><br>`:""}<a class="btn sm ${acct?"ghost":""}" href="/chainlybank/">${acct?L("Buka Bank","Open Bank"):L("Buka ChainlyBank","Open a ChainlyBank account")}</a></div></div>
     <p class="muted" style="margin:10px 0 0">${L("Pinjaman tunai dicairkan ke ChainlyBank, cicilan dibayar dari saldo ChainlyBank (PIN demo). Semua fiktif.","Cash loans are disbursed to ChainlyBank; installments are paid from your ChainlyBank balance (demo PIN). All fictional.")}</p></div>
   <div class="card"><div class="row"><div class="grow"><h3 style="margin:0">🛍️ ChainlyPayLater</h3>
-    <div class="muted">${S.paylaterActive?L("Aktif · terhubung ChainlyMarketplace","Active · linked to ChainlyMarketplace"):L("Belum aktif","Not active yet")}</div></div>
-    <b>${rp(plLeft)}</b></div>
-    <div class="gauge blue"><i style="width:${Math.min(100,plUsed/S.paylaterLimit*100)}%"></i></div>
-    <div class="muted">${L("Tersisa dari limit","Remaining of")} ${rp(S.paylaterLimit)} · ${L("terpakai","used")} ${rp(plUsed)}</div>
+    <div class="muted">${profileApproved()?L("Aktif · terhubung ChainlyMarketplace","Active · linked to ChainlyMarketplace"):L("Limit muncul setelah profil disetujui","Limit appears after profile approval")}</div></div>
+    ${profileApproved()?`<b>${rp(plLeft)}</b>`:`<span class="tag amber">${L("Belum mengajukan","Not applied")}</span>`}</div>
+    ${profileApproved()?`<div class="gauge blue"><i style="width:${S.paylaterLimit?Math.min(100,plUsed/S.paylaterLimit*100):0}%"></i></div>
+    <div class="muted">${L("Tersisa dari limit","Remaining of")} ${rp(S.paylaterLimit)} · ${L("terpakai","used")} ${rp(plUsed)}</div>`:""}
     <button class="btn ghost block" style="margin-top:12px" onclick="goTab('paylater')">${L("Lihat PayLater","View PayLater")}</button></div>
   <div class="promo"><b>🎁 ${L("Promo demo: bunga PayLater 0% untuk tenor 1 bulan!","Demo promo: 0% PayLater interest for 1-month tenor!")}</b>
     <div style="opacity:.9;font-size:13px;margin-top:5px">${L("Belanja di ChainlyMarketplace, bayar bulan depan tanpa bunga (simulasi).","Shop on ChainlyMarketplace, pay next month interest-free (simulation).")}</div></div>
@@ -428,7 +638,7 @@ function viewLoans(){
     <p class="muted">${L("Dana demo Rp1–50 jt dicairkan langsung ke saldo ChainlyBank kamu. Bunga simulasi 2,49%/bulan (anuitas), biaya admin 1%.","Demo funds of Rp1–50M disbursed straight to your ChainlyBank balance. Simulated 2.49%/month annuity interest, 1% admin fee.")}</p>
     <button class="btn block" onclick="openSimulator('tunai')">${L("Simulasi & Ajukan","Simulate & Apply")}</button></div>`;
   const active=S.loans.filter(l=>l.status==="aktif"),done=S.loans.filter(l=>l.status!=="aktif");
-  return `${disclaimerHTML()}
+  return `${disclaimerHTML()}${profileStatusCard()}
   <h2 style="margin:2px 0 4px">🛵 ChainlyLoans</h2>
   <p class="muted" style="margin-top:0">${L("Kredit motor & elektronik (voucher dealer/toko demo) dan pinjaman tunai ke ChainlyBank. Bunga transparan: motor 1,49%/bln, elektronik 1,99%/bln, tunai 2,49%/bln (anuitas).","Motor & electronics credit (demo dealer/store voucher) and cash loans to ChainlyBank. Transparent interest: motor 1.49%/mo, electronics 1.99%/mo, cash 2.49%/mo (annuity).")}</p>
   <div class="chips">${cats.map(c=>`<button class="chip ${loanCat===c[0]?"on":""}" onclick="loanCat='${c[0]}';render()">${c[1]}</button>`).join("")}</div>
@@ -451,15 +661,19 @@ function paylaterCatalog(){
 }
 function viewPayLater(){
   const used=usedPaylater(),left=Math.max(0,S.paylaterLimit-used);
-  if(!S.paylaterActive)return `${disclaimerHTML()}<div class="card" style="text-align:center">
-    <div style="font-size:52px">🛍️</div><h3>ChainlyPayLater</h3>
-    <p class="muted">${L("Belanja sekarang di ChainlyMarketplace, bayar nanti 1–12 bulan. Tenor 1 bulan bunga 0% (demo).","Shop now on ChainlyMarketplace, pay later over 1–12 months. 1-month tenor is 0% interest (demo).")}</p>
-    <button class="btn block" onclick="S.paylaterActive=true;save();notify('🛍️','ChainlyPayLater aktif (demo)','Limit demo '+rp(S.paylaterLimit)+' siap dipakai.');render()">${L("Aktifkan PayLater (demo)","Activate PayLater (demo)")}</button></div>`;
+  if(!profileApproved())return `${disclaimerHTML()}${profileStatusCard()}
+    <div class="card" style="text-align:center"><div style="font-size:52px">🛍️</div><h3>ChainlyPayLater</h3>
+    <p class="muted">${L("Katalog bisa dilihat-lihat, tapi checkout PayLater baru bisa setelah profil disetujui dan limit muncul. Tenor 1 bulan bunga 0% (demo).","Browse the catalog freely, but PayLater checkout unlocks after profile approval when your limit appears. 1-month tenor is 0% interest (demo).")}</p></div>
+    <h3 style="margin:4px 0 10px">${L("Katalog PayLater","PayLater catalog")}</h3>
+    <div class="grid">${paylaterCatalog().map(p=>`<div class="prod"><div class="pic">${esc(p.icon)}</div>
+      <div class="nm">${esc(p.name)}</div><div class="pr">${rp(p.price)}</div>
+      <div class="cic">1x ${rp(p.price)} · 0%</div>
+      <div class="btns"><button class="btn" onclick="requireProfile()">${L("Checkout PayLater","PayLater Checkout")}</button></div></div>`).join("")}</div>`;
   const orders=S.paylaterOrders;
   return `${disclaimerHTML()}
   <section class="hero"><div class="lbl">🛍️ ${L("Limit ChainlyPayLater tersisa","Remaining ChainlyPayLater limit")}</div>
     <div class="big">${rp(left)}</div>
-    <div class="gauge"><i style="width:${Math.min(100,used/S.paylaterLimit*100)}%"></i></div>
+    <div class="gauge"><i style="width:${S.paylaterLimit?Math.min(100,used/S.paylaterLimit*100):0}%"></i></div>
     <div class="row3"><span>${L("Total","Total")}<br><b>${rp(S.paylaterLimit)}</b></span>
     <span style="text-align:right">${L("Terpakai","Used")}<br><b>${rp(used)}</b></span></div></section>
   <div class="card"><b>🛒 ${L("Terhubung ke ChainlyMarketplace","Linked to ChainlyMarketplace")}</b>
@@ -482,7 +696,7 @@ function viewPayLater(){
     <div style="display:flex;gap:8px;margin-top:12px">
     ${o.status==="aktif"?`<button class="btn sm" onclick="payBill('paylater','${o.id}')">${L("Bayar Tagihan","Pay Bill")}</button>`:""}
     <button class="btn sm ghost" onclick="showSchedule('paylater','${o.id}')">${L("Jadwal","Schedule")}</button></div></div>`}).join("")}
-  <button class="btn ghost block" onclick="if(confirm('${L("Nonaktifkan PayLater demo? Tagihan aktif tetap harus dibayar.","Deactivate demo PayLater? Active bills still need paying.")}')){S.paylaterActive=false;save();render()}">${L("Nonaktifkan PayLater","Deactivate PayLater")}</button>`;
+  <p class="muted" style="text-align:center">${L("PayLater aktif selama profil disetujui. Buat profil baru di menu Profil untuk mengulang dari awal.","PayLater stays active while your profile is approved. Create a new profile in the Profile tab to start over.")}</p>`;
 }
 
 /* ---------- Tagihan ---------- */
@@ -522,13 +736,17 @@ function viewProfile(){
    <div class="muted">${u?esc(u.email||"")+" · ChainlySSO":L("Belum login ChainlySSO","Not signed in to ChainlySSO")}</div></div></div>
    ${u?`<a class="btn ghost block" style="margin-top:14px" href="/chainlyid/">${L("Kelola akun ChainlySSO","Manage ChainlySSO account")}</a>`
       :`<a class="btn block" style="margin-top:14px" href="${LOGIN_URL}">🔐 ${L("Login ChainlySSO","Sign in with ChainlySSO")}</a>`}</div>
-  <div class="card"><h3>⭐ ${L("Skor kredit demo","Demo credit score")}: ${S.creditScore} <span class="tag green">${label}</span></h3>
+  ${profileStatusCard()}
+  ${profileApproved()?`<div class="card"><h3>⭐ ${L("Skor kredit demo","Demo credit score")}: ${S.creditScore} <span class="tag green">${label}</span></h3>
    <div class="scorebar"><i style="left:${pct}%"></i></div>
    <div class="row" style="justify-content:space-between"><span class="muted">300</span><span class="muted">850</span></div>
-   <p class="muted">${L("Naik +5 setiap pembayaran cicilan/tagihan (maks 850). Skor fiktif, bukan SLIK OJK.","+5 per installment/bill payment (max 850). Fictional score, not OJK SLIK.")}</p></div>
-  <div class="card"><h3>${L("Limit & rekening terhubung","Limits & linked account")}</h3>
-   <div class="kv"><span>ChainlyLoans</span><b>${rp(S.limitTotal)} · ${L("sisa","left")} ${rp(Math.max(0,S.limitTotal-usedCredit()))}</b></div>
-   <div class="kv"><span>ChainlyPayLater</span><b>${rp(S.paylaterLimit)} · ${L("sisa","left")} ${rp(Math.max(0,S.paylaterLimit-usedPaylater()))}</b></div>
+   <p class="muted">${L("Naik +5 setiap pembayaran cicilan/tagihan (maks 850). Skor fiktif, bukan SLIK OJK.","+5 per installment/bill payment (max 850). Fictional score, not OJK SLIK.")}</p></div>`:""}
+  <div class="card"><h3>${L("Status profil & limit","Profile status & limits")}</h3>
+   <div class="kv"><span>${L("Status","Status")}</span><b>${profileApproved()?L("Disetujui ✅","Approved ✅"):S.profile&&S.profile.status==="rejected"?L("Belum disetujui","Not approved"):L("Belum mengajukan","Not applied")}</b></div>
+   ${S.profile&&S.profile.appliedAt?`<div class="kv"><span>${L("Tanggal pengajuan","Applied on")}</span><b>${fmtDate(S.profile.appliedAt)}</b></div>`:""}
+   ${profileApproved()?`<div class="kv"><span>ChainlyLoans</span><b>${rp(S.limitTotal)} · ${L("sisa","left")} ${rp(Math.max(0,S.limitTotal-usedCredit()))}</b></div>
+   <div class="kv"><span>ChainlyPayLater</span><b>${rp(S.paylaterLimit)} · ${L("sisa","left")} ${rp(Math.max(0,S.paylaterLimit-usedPaylater()))}</b></div>`
+   :`<div class="kv"><span>${L("Limit","Limit")}</span><b>${L("Belum ada — ajukan profil dulu","None yet — apply first")}</b></div>`}
    <div class="kv"><span>ChainlyBank</span><b>${acct?"••••"+esc(String(acct.number).slice(-4))+" · "+rp(acct.balance||0):L("Belum terhubung","Not linked")}</b></div>
    <div class="kv"><span>Auto-debit</span><b>${S.autoDebit?"ON":"OFF"} (demo)</b></div>
    ${acct?"":`<a class="btn block" style="margin-top:12px" href="/chainlybank/">${L("Buka ChainlyBank","Open a ChainlyBank account")}</a>`}</div>
@@ -548,13 +766,13 @@ function viewProfile(){
    <div class="listrow"><div class="avatar">🌐</div><div class="grow"><b>Ecosystem</b></div><a class="btn sm ghost" href="/ecosystem/">${L("Buka","Open")}</a></div>
    <div class="listrow"><div class="avatar">🔐</div><div class="grow"><b>ChainlySSO</b></div><a class="btn sm ghost" href="/chainlyid/">${L("Buka","Open")}</a></div></div>
   <div class="card"><h3>${L("Tentang demo ini","About this demo")}</h3>
-   <p class="muted">${L("ChainlyFinance v1.0.0 adalah demo portofolio fiktif (ChainlyLoans + ChainlyPayLater). Bukan bank, bukan perusahaan pembiayaan, tidak berizin OJK, tidak menyalurkan dana sungguhan. Jangan masukkan NIK/KTP/PIN asli. Data hanya di localStorage browser ini; menghapus data browser akan menghapus demo ini.","ChainlyFinance v1.0.0 is a fictional portfolio demo (ChainlyLoans + ChainlyPayLater). Not a bank or finance company, not OJK-licensed, disburses no real funds. Never enter real NIK/KTP/PIN. Data lives only in this browser's localStorage.")}</p>
-   <button class="btn red block" onclick="resetDemo()">↺ ${L("Reset demo ke data contoh awal","Reset demo to initial sample data")}</button></div>`;
+   <p class="muted">${L("ChainlyFinance v1.1.0 adalah demo portofolio fiktif (ChainlyLoans + ChainlyPayLater). Bukan bank, bukan perusahaan pembiayaan, tidak berizin OJK, tidak menyalurkan dana sungguhan. Jangan masukkan NIK/KTP/PIN asli. Data hanya di localStorage browser ini; menghapus data browser akan menghapus demo ini.","ChainlyFinance v1.1.0 is a fictional portfolio demo (ChainlyLoans + ChainlyPayLater). Not a bank or finance company, not OJK-licensed, disburses no real funds. Never enter real NIK/KTP/PIN. Data lives only in this browser's localStorage.")}</p>
+   <button class="btn red block" onclick="resetDemo()">↺ ${L("Buat profil baru / reset data","Create new profile / reset data")}</button></div>`;
 }
 function resetDemo(){
-  openModal(`<h2>↺ ${L("Reset demo?","Reset demo?")}</h2>
-   <p class="muted">${L("Semua pinjaman, PayLater, notifikasi & riwayat ChainlyFinance di browser ini diganti data contoh awal. Saldo ChainlyBank/ChainlyPay tidak diubah.","All ChainlyFinance loans, PayLater, notifications & history in this browser will be replaced with the initial sample data. ChainlyBank/ChainlyPay balances are untouched.")}</p>
-   <button class="btn red block" onclick="S=seedState(S.lang);save();closeModal();goTab('home');toast('${L("Demo direset ✅","Demo reset ✅")}')">${L("Ya, reset demo","Yes, reset demo")}</button>
+  openModal(`<h2>↺ ${L("Buat profil baru?","Create a new profile?")}</h2>
+   <p class="muted">${L("Data ChainlyFinance lokal (profil, limit, pinjaman, PayLater, notifikasi & riwayat) dihapus dan kembali ke status belum mengajukan — tanpa data contoh. Saldo & mutasi ChainlyBank/ChainlyPay tidak diubah.","Local ChainlyFinance data (profile, limits, loans, PayLater, notifications & history) is deleted, back to not-applied — with no sample data. ChainlyBank/ChainlyPay balances & history are untouched.")}</p>
+   <button class="btn red block" onclick="S=freshState(S.lang);save();closeModal();goTab('home');toast('${L("Profil baru: belum mengajukan ✅","New profile: not applied yet ✅")}')">${L("Ya, buat profil baru","Yes, create new profile")}</button>
    <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Batal","Cancel")}</button>`);
 }
 function render(){
@@ -612,6 +830,7 @@ function renderSimulator(){
   <p class="muted" style="text-align:center">${L("Tanpa NIK/KTP. Jangan isi data asli.","No NIK/KTP. Do not enter real data.")}</p>`);
 }
 function startApplication(){
+  if(!requireProfile())return;
   const u=ssoUser(),c=simCalc();
   app={...sim,...c,step:1,name:u?(u.name||""):"",email:u?(u.email||""):"",job:"Karyawan swasta",income:7000000,city:"",purpose:"",agree:false,sigName:""};
   renderApplication();
@@ -713,6 +932,7 @@ function initSig(){
   c.addEventListener("pointerup",()=>drawing=false);c.addEventListener("pointercancel",()=>drawing=false);
 }
 function confirmLoan(){
+  if(!profileApproved()){requireProfile();return}
   if(paying)return;paying=true;
   const btn=$("#akadBtn");if(btn)btn.disabled=true;
   const id=uid("CF-LOAN"),built=buildSchedule(app.principal,app.rate,app.tenor,addMonths(new Date(),1));
@@ -757,6 +977,7 @@ function showSchedule(type,id){
 /* ---------- PayLater checkout ---------- */
 let plCheckout=null;
 function openPaylaterCheckout(pid){
+  if(!requireProfile())return;
   const p=paylaterCatalog().find(x=>x.id===pid);if(!p)return;
   plCheckout={product:p,tenor:3};
   renderPaylaterCheckout();
@@ -782,6 +1003,7 @@ function renderPaylaterCheckout(){
    <p class="muted" style="text-align:center">${L("Demo fiktif — tidak ada barang/uang sungguhan.","Fictional demo — no real goods/money.")}</p>`);
 }
 function confirmPaylater(){
+  if(!profileApproved()){requireProfile();return}
   if(paying)return;paying=true;
   const p=plCheckout.product,n=plCheckout.tenor,rate=n===1?0:RATES.paylater;
   const built=buildSchedule(p.price,rate,n,addMonths(new Date(),1));
@@ -946,9 +1168,10 @@ window.addEventListener("storage",e=>{
 });
 applyTheme();
 document.documentElement.lang=S.lang;
-try{const _qt=new URLSearchParams(location.search).get("tab");if(["home","loans","paylater","bills","profile"].includes(_qt)){S.tab=_qt;save()}}catch(e){}
+try{const _q=new URLSearchParams(location.search);const _qt=_q.get("tab");if(["home","loans","paylater","bills","profile"].includes(_qt)){S.tab=_qt;save()}
+ if(_q.get("apply")==="1"&&!profileApproved())setTimeout(openProfileApplication,300);}catch(e){}
 render();
-window.ChainlyFinance={state:()=>S,calcAnnuity,version:"1.0.0"};
+window.ChainlyFinance={state:()=>S,calcAnnuity,limitFormula,profileApproved,version:"1.1.0"};
 </script>
 </body>
 </html>
