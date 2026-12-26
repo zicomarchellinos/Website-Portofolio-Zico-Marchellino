@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache">
-<meta name="chainlygo-version" content="20261226-review-v5">
+<meta name="chainlygo-version" content="20261226-bottomnav-v6">
 <title>ChainlyGo: Tiket dan Rental, Pesawat, Hotel, Kereta, Bioskop, Kapal, Konser, Rental</title>
 <meta name="description" content="ChainlyGo demo: tiket pesawat, hotel, kereta, bioskop, kapal, konser, plus rental mobil, motor, PS5, PS4, dan iPhone. Bayar hanya pakai Saldo ChainlyGo, Kartu ChainlyCard, atau QRIS by ChainlySecure.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230064d2'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3ECT%3C/text%3E%3C/svg%3E">
@@ -143,8 +143,8 @@ h1.page{font-size:24px;margin:20px 0 6px;letter-spacing:-.4px}
  .swapbtn{width:100%;border-radius:10px}
  .result{flex-direction:column;align-items:stretch}.result .side{text-align:left;display:flex;justify-content:space-between;align-items:center}
  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:50;padding-bottom:env(safe-area-inset-bottom)}
- .bottomnav button{flex:1;background:none;border:0;padding:8px 2px 6px;font-size:11px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
- .bottomnav button .ic{font-size:19px}.bottomnav button.on{color:var(--blue)}
+ .bottomnav button{flex:1;background:none;border:0;padding:8px 2px 6px;font-size:12px;white-space:nowrap;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+ .bottomnav button .ic{font-size:21px;line-height:1}.bottomnav button.on{color:var(--blue)}
  body{padding-bottom:60px}
  .seat{width:34px;height:36px}
 }
@@ -199,7 +199,7 @@ function fmtDate(iso){if(!iso)return"";var d=new Date(iso+"T00:00:00");return d.
 function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h}
 function rng(seed){var h=hash(seed);return function(){h=(h*1103515245+12345)>>>0;return h/4294967296}}
 function toast(msg){var b=document.getElementById("toastbox");b.innerHTML='<div class="toast" role="status">'+esc(msg)+"</div>";setTimeout(function(){b.innerHTML=""},3400)}
-var CG_VERSION="20261226-review-v5";
+var CG_VERSION="20261226-bottomnav-v6";
 function cgSaveResume(){try{readPassengers()}catch(e){}
  lsSet("chainlygo_resume_v1",{draft:UI.draft,queue:QUEUE,view:UI.view,at:Date.now()})}
 function cgRestoreResume(){var r=lsObj("chainlygo_resume_v1");if(!r||!r.draft)return false;
@@ -439,7 +439,7 @@ function menuGroups(){return [
    return{label:c.icon+" "+c.label,act:"menuCat('"+c.id+"')",on:UI.cat===c.id&&UI.view==="home"}})},
  {id:"rental",label:"🚗 Rental",items:[["mobil","🚗 Mobil"],["motor","🏍️ Motor"],["ps5","🎮 PS5"],["ps4","🕹️ PS4"],["iphone","📱 iPhone"]].map(function(r){
    return{label:r[1],act:"menuRental('"+r[0]+"')",on:UI.view==="rental"}})},
- {id:"lainnya",label:"✨ Lainnya",items:[["vouchers","🎟️ Voucher"],["track","📍 Track E-Tiket"],["live","📡 Live"],["wallet","💰 Saldo"],["bookings","🧾 Pesanan"]].map(function(r){
+ {id:"lainnya",label:"✨ Lainnya",items:[["vouchers","🎟️ Voucher"],["track","📍 Track E-Tiket"],["live","📡 Live"],["wallet","💰 Saldo"],["bookings","🧾 Pesanan"],["notifs","🔔 Notifikasi"]].map(function(r){
    return{label:r[1],act:"go('"+r[0]+"')",on:UI.view===r[0]}})}
 ];
 }
@@ -468,7 +468,7 @@ function renderChrome(){
  var unread=S.notifs.filter(function(n){return!n.read}).length;
  document.getElementById("notifDot").textContent=unread?" ("+unread+")":"";
  var id=identity();document.getElementById("avatarBtn").textContent=(id.name||"?").trim().charAt(0).toUpperCase()||"?";
- var bn=[["home","🏠","Beranda"],["bookings","🎟️","Pesanan"],["vouchers","🎟️","Voucher"],["wallet","💰","Saldo"],["track","📍","Track"],["live","📡","Live"],["notifs","🔔","Notifikasi"],["profile","👤","Akun"]];
+ var bn=[["home","🏠","Beranda"],["bookings","🎟️","Pesanan"],["wallet","💰","Saldo"],["track","📍","Track"],["profile","👤","Akun"]];
  document.getElementById("bottomnav").innerHTML=bn.map(function(b){
   return '<button class="'+(UI.view===b[0]?"on":"")+'" onclick="'+(b[0]==="profile"?"profileModal()":"go('"+b[0]+"')")+'"><span class="ic">'+b[1]+"</span>"+b[2]+"</button>"}).join("");
 }
