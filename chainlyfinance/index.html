@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChainlyFinance — ChainlyLoans & ChainlyPayLater (Demo)</title>
+<meta name="description" content="Demo fiktif ChainlyFinance: kredit motor, elektronik, pinjaman tunai dan PayLater terhubung ChainlyBank & ChainlyMarketplace. Bukan layanan keuangan berizin.">
+<style>
+:root{--blue:#0a6cff;--blue2:#00a3ff;--navy:#062a5e;--bg:#eef4ff;--card:#fff;--text:#0b1b33;--muted:#5b6b82;--line:#dbe7f7;--green:#0a9d58;--red:#e03131;--amber:#b7791f;--amberbg:#fff6e0;--chip:#e8f1ff;--shadow:0 8px 28px rgba(10,80,180,.12);--nav:rgba(255,255,255,.92)}
+[data-theme="dark"]{--bg:#071426;--card:#0e2138;--text:#eaf2ff;--muted:#9db4d0;--line:#1d3a5c;--chip:#16304f;--amberbg:#33270a;--amber:#ffcf6b;--shadow:0 8px 28px rgba(0,0,0,.4);--nav:rgba(10,28,48,.94)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overflow-x:clip}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--blue);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;box-shadow:0 0 40px rgba(6,42,94,.15)}
+header{position:sticky;top:0;z-index:40;background:var(--nav);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:8px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.3px}.logo span{color:var(--blue)}
+.logo small{display:block;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.4px}
+.hbtn{margin-left:auto;display:flex;gap:6px;align-items:center}
+.iconbtn{position:relative;border:1px solid var(--line);background:var(--card);color:var(--text);width:38px;height:38px;border-radius:12px;font-size:17px;display:grid;place-items:center}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.langtog{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.langtog button{border:0;background:var(--card);color:var(--muted);padding:9px 10px;font-weight:700;font-size:12px}
+.langtog button.on{background:var(--blue);color:#fff}
+main{padding:14px 14px 104px}
+.disclaimer{background:var(--amberbg);border:1.5px solid var(--amber);color:var(--text);border-radius:16px;padding:12px 14px;font-size:12.5px;line-height:1.5;margin-bottom:14px}
+.disclaimer b{color:var(--amber)}
+.strip{background:var(--amberbg);border-bottom:1px solid var(--amber);font-size:11px;text-align:center;padding:6px 10px;font-weight:600}
+.hero{background:linear-gradient(135deg,var(--navy),var(--blue) 60%,var(--blue2));color:#fff;border-radius:24px;padding:20px;box-shadow:var(--shadow);margin-bottom:14px}
+.hero .hi{font-size:13px;opacity:.85}.hero .name{font-size:21px;font-weight:800;margin:2px 0 14px}
+.hero .lbl{font-size:12px;opacity:.85}.hero .big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.gauge{height:10px;background:rgba(255,255,255,.28);border-radius:6px;overflow:hidden;margin:10px 0 8px}
+.gauge i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .5s}
+.gauge.blue{background:var(--chip)}.gauge.blue i{background:linear-gradient(90deg,var(--blue),var(--blue2))}
+.hero .row3{display:flex;justify-content:space-between;font-size:12px;opacity:.95}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:16px}
+.muted{color:var(--muted);font-size:12.5px;line-height:1.5}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}
+.qa{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.qa button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:12px 2px;font-size:11px;font-weight:600;line-height:1.3}
+.qa .ic{font-size:22px;display:block;margin-bottom:5px}
+.btn{display:inline-block;border:0;border-radius:14px;padding:12px 18px;font-weight:700;font-size:14px;background:var(--blue);color:#fff;text-align:center}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.ghost{background:var(--chip);color:var(--blue)}
+.btn.green{background:var(--green)}.btn.red{background:var(--red)}
+.btn.block{display:block;width:100%}
+.btn.sm{padding:8px 12px;font-size:12.5px;border-radius:11px}
+.promo{background:linear-gradient(120deg,#7b2ff7,#0a6cff);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.promo b{font-size:17px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--shadow)}
+.prod .pic{font-size:44px;text-align:center;background:var(--chip);border-radius:16px;padding:16px 0;margin-bottom:10px}
+.prod .nm{font-weight:700;font-size:14px;line-height:1.3;min-height:36px}
+.prod .spec{font-size:11px;color:var(--muted);line-height:1.45;min-height:32px;margin:4px 0}
+.prod .pr{font-weight:800;color:var(--blue);font-size:15px}
+.prod .cic{font-size:11.5px;color:var(--muted);margin:3px 0 10px}
+.prod .btns{display:flex;gap:6px}.prod .btns .btn{flex:1;padding:9px 2px;font-size:12px}
+.tag{display:inline-block;background:var(--chip);color:var(--blue);font-size:10.5px;font-weight:700;border-radius:999px;padding:3px 9px}
+.tag.green{background:#e2f6ec;color:var(--green)}.tag.red{background:#fde8e8;color:var(--red)}.tag.amber{background:var(--amberbg);color:var(--amber)}
+[data-theme="dark"] .tag.green{background:#0d3320}[data-theme="dark"] .tag.red{background:#3d1414}
+.listrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.listrow:last-child{border-bottom:0}
+.avatar{width:46px;height:46px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-size:23px;flex:0 0 auto}
+.progress{height:8px;background:var(--chip);border-radius:5px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#2ecc71)}
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--nav);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:40}
+nav.tabs button{border:0;background:none;color:var(--muted);font-size:10.5px;font-weight:600;padding:4px 0}
+nav.tabs button .ic{font-size:21px;display:block;margin-bottom:2px}
+nav.tabs button.on{color:var(--blue)}
+#drawerWrap{position:fixed;inset:0;z-index:60;pointer-events:none}
+#drawerBg{position:absolute;inset:0;background:rgba(4,20,40,.45);opacity:0;transition:opacity .25s}
+#drawer{position:absolute;top:0;left:0;height:100%;width:min(300px,84vw);background:var(--card);transform:translateX(-105%);transition:transform .28s cubic-bezier(.3,.8,.3,1);padding:20px 16px;overflow-y:auto;box-shadow:var(--shadow)}
+#drawerWrap.open{pointer-events:auto}#drawerWrap.open #drawerBg{opacity:1}#drawerWrap.open #drawer{transform:none}
+#drawer a,#drawer button.mi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;color:var(--text);font-size:15px;font-weight:600;padding:13px 10px;border-radius:13px}
+#drawer a:hover,#drawer button.mi:hover{background:var(--chip)}
+#modalWrap{position:fixed;inset:0;z-index:70;display:none}
+#modalWrap.open{display:block}
+#modalBg{position:absolute;inset:0;background:rgba(4,20,40,.5)}
+#modal{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;background:var(--card);border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.3,.8,.3,1)}
+@keyframes up{from{transform:translate(-50%,40px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
+#modal h2{margin:0 34px 6px 0;font-size:19px}
+.x{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:15px}
+label.fl{display:block;font-size:12.5px;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=number],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:12px;background:var(--bg);color:var(--text);font-size:15px;font-family:inherit}
+input[type=range]{width:100%;accent-color:var(--blue);height:34px}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.kv b{text-align:right}.kv:last-child{border-bottom:0}
+table.sched{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+table.sched th,table.sched td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:right}
+table.sched th:first-child,table.sched td:first-child{text-align:left}
+.steps{display:flex;gap:6px;margin:12px 0}.steps i{flex:1;height:5px;border-radius:3px;background:var(--chip)}.steps i.on{background:var(--blue)}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:16px auto}
+.pinpad button{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:16px;padding:16px 0;font-size:20px;font-weight:700}
+.pindots{display:flex;gap:12px;justify-content:center;margin:14px 0}
+.pindots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--blue)}
+.pindots i.f{background:var(--blue)}
+.switch{position:relative;width:50px;height:30px;flex:0 0 auto}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+.switch i:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.switch input:checked+i{background:var(--green)}.switch input:checked+i:after{left:23px}
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:13px 18px;border-radius:14px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+canvas#sig{width:100%;height:150px;border:1.5px dashed var(--line);border-radius:14px;background:var(--bg);touch-action:none}
+.scorebar{height:12px;border-radius:7px;background:linear-gradient(90deg,#e03131,#f08c00,#ffd43b,#51cf66);position:relative;margin:12px 0 6px}
+.scorebar i{position:absolute;top:-4px;width:5px;height:20px;background:var(--text);border-radius:3px;transform:translateX(-50%)}
+.err{background:#fde8e8;color:var(--red);border-radius:13px;padding:11px 13px;font-size:13px;font-weight:600;margin:12px 0;line-height:1.5}
+[data-theme="dark"] .err{background:#3d1414}
+.ok{background:#e2f6ec;color:var(--green);border-radius:13px;padding:11px 13px;font-size:13px;font-weight:600;margin:12px 0;line-height:1.5}
+[data-theme="dark"] .ok{background:#0d3320}
+.voucher{border:2px dashed var(--blue);border-radius:16px;padding:16px;text-align:center;background:var(--chip);margin:14px 0}
+.voucher .code{font-size:22px;font-weight:800;letter-spacing:2px;color:var(--blue)}
+@media(max-width:390px){.qa button{font-size:10px}.hero .big{font-size:26px}.grid{gap:9px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <button class="iconbtn" id="menuBtn" aria-label="Menu">☰</button>
+  <div class="logo">Chainly<span>Finance</span><small>CHAINLYLOANS · CHAINLYPAYLATER · DEMO</small></div>
+  <div class="hbtn">
+    <div class="langtog"><button id="langId">ID</button><button id="langEn">EN</button></div>
+    <button class="iconbtn" id="darkBtn" aria-label="Dark mode">🌙</button>
+    <button class="iconbtn" id="bellBtn" aria-label="Notifikasi">🔔<span class="badge" id="bellBadge" style="display:none">0</span></button>
+  </div>
+</header>
+<div class="strip" id="strip"></div>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+</div>
+<div id="drawerWrap"><div id="drawerBg"></div><aside id="drawer"></aside></div>
+<div id="modalWrap"><div id="modalBg"></div><div id="modal"></div></div>
+<div id="toast"></div>
+<script src="/chainlyid/chainlysso.js" data-app="chainlyfinance" data-app-name="ChainlyFinance"></script>
+<script>
+"use strict";
+/* ============ ChainlyFinance demo v1.0.0 — fiktif, bukan layanan berizin ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Math.round(n||0));
+const rpShort=n=>n>=1e9?(n/1e9).toFixed(1).replace(".",",")+" M":n>=1e6?(n/1e6).toFixed(n%1e6?1:0).replace(".",",")+" jt":n>=1e3?Math.round(n/1e3)+" rb":String(Math.round(n));
+const uid=p=>p+"-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();
+function djb2(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
+const readJSON=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}};
+const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const addMonths=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
+const fmtDate=iso=>new Date(iso).toLocaleDateString(S&&S.lang==="en"?"en-GB":"id-ID",{day:"numeric",month:"short",year:"numeric"});
+const L=(id,en)=>S.lang==="en"?en:id;
+
+const RATES={motor:0.0149,elektronik:0.0199,tunai:0.0249,paylater:0.015};
+function calcAnnuity(P,r,n){const monthly=r===0?P/n:P*r/(1-Math.pow(1+r,-n));return{monthly:Math.round(monthly),total:Math.round(monthly)*n,interest:Math.round(monthly)*n-P}}
+function buildSchedule(P,r,n,firstDue){const c=calcAnnuity(P,r,n);let bal=P;const out=[];
+  for(let i=1;i<=n;i++){const interest=Math.round(bal*r);let principal=c.monthly-interest,amount=c.monthly;
+    if(i===n){principal=bal;amount=principal+interest}
+    bal=Math.max(0,bal-principal);
+    out.push({n:i,dueISO:addMonths(firstDue,i-1).toISOString(),amount,principal,interest,balance:bal,status:"belum",paidAt:null});}
+  return{monthly:c.monthly,total:c.total,interest:c.interest,schedule:out}}
+
+/* ---------- katalog fiktif ---------- */
+const MOTORS=[
+ {id:"m1",name:"Voltra City E",icon:"🛵",price:18500000,spec:"Motor listrik · 80 km/jam · jarak 90 km · baterai lepas-pasang",kind:"motor"},
+ {id:"m2",name:"Arus Glide 2000",icon:"🛵",price:21900000,spec:"Motor listrik · 95 km/jam · jarak 120 km · fast charging",kind:"motor"},
+ {id:"m3",name:"Voltra Max E",icon:"⚡",price:24900000,spec:"Motor listrik · 110 km/jam · jarak 150 km · ABS + traction control",kind:"motor"},
+ {id:"m4",name:"Nusa Roda 110",icon:"🛵",price:19800000,spec:"Motor bensin 110cc · irit 55 km/L · bagasi 18 L",kind:"motor"},
+ {id:"m5",name:"Garuda Sport 160",icon:"🏍️",price:32000000,spec:"Motor bensin 160cc · ABS · keyless · panel TFT",kind:"motor"},
+ {id:"m6",name:"Garuda Maxi 250",icon:"🏍️",price:45000000,spec:"Motor bensin 250cc · touring · cruise control · bagasi 30 L",kind:"motor"}];
+const ELEKTRONIK=[
+ {id:"e1",name:"HP Nusa X12 5G 256GB",icon:"📱",price:4999000,spec:"Layar 120Hz · kamera 108MP · RAM 12GB",kind:"elektronik"},
+ {id:"e2",name:"Laptop ArusBook 14",icon:"💻",price:9499000,spec:"16GB RAM · SSD 512GB · layar 2K",kind:"elektronik"},
+ {id:"e3",name:"TV GarudaVision 55\" 4K",icon:"📺",price:6299000,spec:"QLED 4K · Google TV · HDR10+",kind:"elektronik"},
+ {id:"e4",name:"Kulkas DinginKu 2 Pintu",icon:"🧊",price:5499000,spec:"340 L · inverter · hemat energi",kind:"elektronik"},
+ {id:"e5",name:"AC SejukAir 1 PK Inverter",icon:"❄️",price:4899000,spec:"Inverter · WiFi · low watt",kind:"elektronik"},
+ {id:"e6",name:"Mesin Cuci BersihKu 9kg",icon:"🧺",price:3999000,spec:"Front load · steam · inverter",kind:"elektronik"},
+ {id:"e7",name:"Tablet Nusa Tab 11\"",icon:"📲",price:5999000,spec:"Stylus included · 256GB · 5G",kind:"elektronik"},
+ {id:"e8",name:"Kamera LensaKu M50",icon:"📷",price:12999000,spec:"Mirrorless 24MP · video 4K60",kind:"elektronik"}];
+const PAYLATER_PRODUCTS=[
+ {id:"p1",name:"Headphone Nusa Sound Pro",icon:"🎧",price:1299000},
+ {id:"p2",name:"Sneakers LariKu Runner",icon:"👟",price:899000},
+ {id:"p3",name:"Smartwatch Arus Watch S",icon:"⌚",price:1899000},
+ {id:"p4",name:"Tas Ransel Jelajah 25L",icon:"🎒",price:649000},
+ {id:"p5",name:"Keyboard Mekanik KetikKu",icon:"⌨️",price:749000},
+ {id:"p6",name:"Set Skincare CerahKu",icon:"🧴",price:399000},
+ {id:"p7",name:"Air Fryer GorengSehat 5L",icon:"🍟",price:1099000},
+ {id:"p8",name:"Earbuds Nusa Buds Air",icon:"🎵",price:499000}];
+
+/* ---------- state ---------- */
+const KEY="chainlyfinance_state_v1",PREF_KEY="chainlyfinance_prefs_v1";
+let prefs=Object.assign({dark:false,menuHidden:true},readJSON(PREF_KEY,{}));
+const savePrefs=()=>writeJSON(PREF_KEY,prefs);
+function seedState(lang){
+  const now=new Date();
+  const firstDue1=addMonths(now,-2);firstDue1.setDate(firstDue1.getDate()+5);
+  const loanBuild=buildSchedule(23000000,RATES.motor,24,firstDue1);
+  loanBuild.schedule.forEach((s,i)=>{if(i<3){s.status="lunas";s.paidAt=s.dueISO}});
+  const firstDue2=addMonths(now,-1);firstDue2.setDate(firstDue2.getDate()+5);
+  const plBuild=buildSchedule(1299000,RATES.paylater,3,firstDue2);
+  plBuild.schedule[0].status="lunas";plBuild.schedule[0].paidAt=plBuild.schedule[0].dueISO;
+  return{lang:lang||"id",tab:"home",limitTotal:50000000,paylaterLimit:10000000,creditScore:720,
+   paylaterActive:true,autoDebit:false,seeded:true,
+   loans:[{id:"CF-LOAN-CONTOH1",kind:"motor",item:"Voltra Max E (contoh demo)",icon:"🛵",price:28000000,dp:5000000,
+     principal:23000000,rateMonthly:RATES.motor,tenor:24,monthly:loanBuild.monthly,totalPay:loanBuild.total,
+     paidCount:3,status:"aktif",createdAt:addMonths(now,-3).toISOString(),voucher:"CF-CONTOH-DEMO",schedule:loanBuild.schedule}],
+   paylaterOrders:[{id:"CF-PL-CONTOH1",items:[{name:"Headphone Nusa Sound Pro (contoh demo)",icon:"🎧",price:1299000,qty:1}],
+     total:1299000,tenor:3,monthly:plBuild.monthly,rateMonthly:RATES.paylater,createdAt:addMonths(now,-2).toISOString(),
+     source:"finance",status:"aktif",schedule:plBuild.schedule}],
+   notifications:[
+     {id:uid("N"),at:now.toISOString(),read:false,icon:"🎉",title:"Selamat datang di ChainlyFinance (demo)",body:"Limit kredit demo Rp50 jt & PayLater Rp10 jt sudah aktif. Semua fiktif, data hanya di browser ini."},
+     {id:uid("N"),at:addMonths(now,-1).toISOString(),read:false,icon:"✅",title:"Cicilan contoh terbayar",body:"Cicilan ke-3 Voltra Max E (contoh demo) tercatat lunas."},
+     {id:uid("N"),at:addMonths(now,-2).toISOString(),read:true,icon:"🛍️",title:"PayLater contoh aktif",body:"Headphone Nusa Sound Pro dicicil 3x via ChainlyPayLater (contoh demo)."}],
+   history:[
+     {id:uid("H"),at:loanBuild.schedule[2].dueISO,icon:"🛵",title:"Cicilan motor ke-3 (contoh demo)",amount:loanBuild.schedule[2].amount,type:"out"},
+     {id:uid("H"),at:plBuild.schedule[0].dueISO,icon:"🎧",title:"Tagihan PayLater ke-1 (contoh demo)",amount:plBuild.schedule[0].amount,type:"out"}]};
+}
+let S=readJSON(KEY,null);
+if(!S||!Array.isArray(S.loans)){S=seedState("id");writeJSON(KEY,S)}
+const save=()=>writeJSON(KEY,S);
+const remainingPayable=o=>o.schedule.filter(s=>s.status!=="lunas").reduce((a,s)=>a+s.amount,0);
+const remainingPrincipal=o=>o.schedule.filter(s=>s.status!=="lunas").reduce((a,s)=>a+s.principal,0);
+const usedCredit=()=>S.loans.filter(l=>l.status==="aktif").reduce((a,l)=>a+remainingPrincipal(l),0);
+const usedPaylater=()=>S.paylaterOrders.filter(o=>o.status==="aktif").reduce((a,o)=>a+remainingPayable(o),0);
+const nextDue=o=>o.schedule.find(s=>s.status!=="lunas")||null;
+function lateFee(sched){const days=Math.floor((Date.now()-new Date(sched.dueISO))/864e5);
+  if(days<=0||sched.status==="lunas")return{days:0,fee:0};
+  return{days,fee:Math.round(sched.amount*0.001*Math.min(days,30))}}
+function notify(icon,title,body){S.notifications.unshift({id:uid("N"),at:new Date().toISOString(),read:false,icon,title,body});save();renderBell()}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
+
+/* ---------- SSO ---------- */
+function ssoUser(){
+  try{if(window.ChainlySSO&&ChainlySSO.user){const u=ChainlySSO.user();if(u&&(u.name||u.email))return u}}catch(e){}
+  const s=readJSON("chainlysso.session.v1",null)||readJSON("chainlyid_session",null);
+  if(s&&(s.name||s.email))return s;return null;
+}
+const LOGIN_URL="/chainlyid/?authorize=chainlyfinance&redirect=%2Fchainlyfinance%2F&scope=openid%20profile%20email";
+
+/* ---------- ChainlyBank / ChainlyPay (same-origin localStorage) ---------- */
+const bankState=()=>readJSON("chainlybank_state",null);
+const bankAccount=()=>{const b=bankState();return b&&b.account&&b.account.number?b.account:null};
+function bankSync(acct,tx,notifTitle,notifBody){
+  const dir=readJSON("chainlybank_directory",{});if(dir&&dir[acct.number]){dir[acct.number].balance=acct.balance;writeJSON("chainlybank_directory",dir)}
+  const inbox=readJSON("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(tx);writeJSON("chainlybank_inbox",inbox);
+  const notifs=readJSON("chainlybank_notifications",{});notifs[acct.number]=notifs[acct.number]||[];
+  notifs[acct.number].unshift({id:tx.ref+"-N",at:tx.at,read:false,icon:tx.icon,title:notifTitle,body:notifBody,txId:tx.id});
+  writeJSON("chainlybank_notifications",notifs);
+}
+function creditBank(amount,ref,title,note){
+  const b=bankState();if(!b||!b.account)return{ok:false,error:"no-account"};
+  if((b.txs||[]).some(t=>t.ref===ref))return{ok:true,duplicate:true};
+  b.account.balance=(b.account.balance||0)+amount;b.txs=b.txs||[];
+  const acct=b.account,at=new Date().toISOString();
+  const tx={id:ref+"-IN",ref,at,icon:"💳",title,type:"in",kind:"finance_disburse",amount,nominal:amount,fee:0,
+    balance:acct.balance,status:"success",senderName:"ChainlyFinance (demo)",senderBank:"ChainlyFinance",senderAcct:"FINANCE",
+    recipientName:acct.holder,recipientBank:"ChainlyBank",recipientAcct:acct.number,channel:"ChainlyFinance",
+    branch:"ChainlyBank ("+(acct.branchCode||"-")+")",note:note||title,fx:null};
+  b.txs.unshift(tx);writeJSON("chainlybank_state",b);
+  bankSync(acct,tx,title,rp(amount)+" masuk ke ChainlyBank kamu (demo).");
+  return{ok:true,tx};
+}
+function debitBank(amount,ref,title,kind,pin){
+  const b=bankState();if(!b||!b.account)return{ok:false,error:"no-account"};
+  if((b.txs||[]).some(t=>t.ref===ref))return{ok:true,duplicate:true};
+  if(b.account.pinHash&&b.account.pinHash!==djb2("pin:"+pin))return{ok:false,error:"pin"};
+  if((b.account.balance||0)<amount)return{ok:false,error:"balance",balance:b.account.balance||0};
+  b.account.balance-=amount;b.txs=b.txs||[];
+  const acct=b.account,at=new Date().toISOString();
+  const tx={id:ref+"-OUT",ref,at,icon:"💳",title,type:"out",kind:kind||"finance_installment",amount:-amount,nominal:amount,fee:0,
+    balance:acct.balance,status:"success",senderName:acct.holder,senderBank:"ChainlyBank",senderAcct:acct.number,
+    recipientName:"ChainlyFinance (demo)",recipientBank:"ChainlyFinance",recipientAcct:"FINANCE",channel:"ChainlyFinance",
+    branch:"ChainlyBank ("+(acct.branchCode||"-")+")",note:title,fx:null};
+  b.txs.unshift(tx);writeJSON("chainlybank_state",b);
+  bankSync(acct,tx,title,rp(amount)+" dibayar ke ChainlyFinance (demo).");
+  return{ok:true,tx};
+}
+const payState=()=>readJSON("chainlypay_state_v1",null);
+function debitChainlyPay(amount,ref,title){
+  const p=payState();if(!p)return{ok:false,error:"no-account"};
+  p.txs=p.txs||[];if(p.txs.some(t=>t.ref===ref||t.id===ref))return{ok:true,duplicate:true};
+  if((p.balance||0)<amount)return{ok:false,error:"balance",balance:p.balance||0};
+  p.balance-=amount;
+  p.txs.unshift({id:ref,ref,at:new Date().toISOString(),icon:"🛍️",title,type:"out",kind:"paylater_bill",
+    amount:-amount,nominal:amount,fee:0,balance:p.balance,status:"success",channel:"ChainlyFinance",note:title});
+  writeJSON("chainlypay_state_v1",p);return{ok:true};
+}
+
+/* ---------- UI shell ---------- */
+let loanCat="motor";
+function disclaimerHTML(){return `<div class="disclaimer">⚠️ <b>${L("DEMO FIKTIF — BUKAN LAYANAN KEUANGAN BERIZIN.","FICTIONAL DEMO — NOT A LICENSED FINANCIAL SERVICE.")}</b>
+ ${L("ChainlyFinance, ChainlyLoans & ChainlyPayLater di halaman ini hanya simulasi untuk portofolio. Tidak ada pinjaman, limit, atau uang sungguhan. Jangan pernah memasukkan NIK/KTP, PIN asli, atau data pribadi asli. Semua data hanya tersimpan di browser ini (localStorage).",
+     "ChainlyFinance, ChainlyLoans & ChainlyPayLater here are a portfolio simulation only. There are no real loans, limits, or money. Never enter a real NIK/KTP, real PIN, or real personal data. All data stays in this browser (localStorage).")}</div>`}
+function renderTabs(){
+  const tabs=[["home","🏠",L("Beranda","Home")],["loans","🛵","Loans"],["paylater","🛍️","PayLater"],["bills","🧾",L("Tagihan","Bills")],["profile","👤",L("Profil","Profile")]];
+  $("#tabs").innerHTML=tabs.map(t=>`<button class="${S.tab===t[0]?"on":""}" onclick="goTab('${t[0]}')"><span class="ic">${t[1]}</span>${t[2]}</button>`).join("");
+  $("#langId").className=S.lang==="id"?"on":"";$("#langEn").className=S.lang==="en"?"on":"";
+  $("#darkBtn").textContent=prefs.dark?"☀️":"🌙";
+  $("#strip").textContent=L("⚠️ Demo fiktif — bukan layanan berizin, tidak ada uang sungguhan","⚠️ Fictional demo — not a licensed service, no real money");
+  renderBell();renderDrawer();
+}
+function renderBell(){const n=S.notifications.filter(x=>!x.read).length;const b=$("#bellBadge");
+  b.style.display=n?"grid":"none";b.textContent=n}
+function renderDrawer(){
+  const u=ssoUser();
+  $("#drawer").innerHTML=`
+   <div class="row" style="margin-bottom:6px"><div class="avatar">${u&&u.photo?`<img src="${esc(u.photo)}" style="width:46px;height:46px;border-radius:14px;object-fit:cover">`:"👤"}</div>
+   <div class="grow"><b>${esc(u?(u.name||u.email):L("Tamu Demo","Demo Guest"))}</b><div class="muted">${u?esc(u.email||""):L("Belum login ChainlySSO","Not signed in to ChainlySSO")}</div></div>
+   <button class="iconbtn" onclick="toggleMenu(false)">✕</button></div>
+   ${u?"":`<a class="btn block" style="margin:10px 0" href="${LOGIN_URL}">🔐 ${L("Login ChainlySSO","Sign in with ChainlySSO")}</a>`}
+   <button class="mi" onclick="goTab('home')">🏠 ${L("Beranda","Home")}</button>
+   <button class="mi" onclick="goTab('loans')">🛵 ChainlyLoans</button>
+   <button class="mi" onclick="goTab('paylater')">🛍️ ChainlyPayLater</button>
+   <button class="mi" onclick="goTab('bills')">🧾 ${L("Tagihan","Bills")}</button>
+   <button class="mi" onclick="goTab('profile')">👤 ${L("Profil","Profile")}</button>
+   <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+   <a href="/chainlybank/">🏦 ChainlyBank</a>
+   <a href="/chainlymarketplace/">🛒 ChainlyMarketplace</a>
+   <a href="/chainlypay/">💸 ChainlyPay</a>
+   <a href="/ecosystem/">🌐 Chainly Ecosystem</a>
+   <a href="/chainlyid/">🔐 ChainlySSO</a>
+   <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+   <button class="mi" onclick="toggleDark()">${prefs.dark?"☀️":"🌙"} ${L("Mode gelap","Dark mode")}: ${prefs.dark?"ON":"OFF"}</button>
+   <button class="mi" onclick="setLang('${S.lang==="id"?"en":"id"}')">🌐 ${S.lang==="id"?"Switch to English":"Ganti ke Bahasa Indonesia"}</button>
+   <p class="muted" style="padding:10px">${L("Menu ini bisa disembunyikan/ditampilkan lewat tombol ☰. Demo fiktif, data hanya di browser ini.","Toggle this menu with the ☰ button. Fictional demo, data stays in this browser.")}</p>`;
+}
+function toggleMenu(force){const open=typeof force==="boolean"?force:!$("#drawerWrap").classList.contains("open");
+  $("#drawerWrap").classList.toggle("open",open);prefs.menuHidden=!open;savePrefs()}
+function toggleDark(){prefs.dark=!prefs.dark;savePrefs();applyTheme();render()}
+function applyTheme(){document.documentElement.dataset.theme=prefs.dark?"dark":"light"}
+function setLang(l){S.lang=l;save();document.documentElement.lang=l;render()}
+function goTab(t){S.tab=t;save();toggleMenu(false);window.scrollTo(0,0);render()}
+function openModal(html){$("#modal").innerHTML=`<button class="x" onclick="closeModal()">✕</button>`+html;$("#modalWrap").classList.add("open");$("#modal").scrollTop=0}
+function closeModal(){$("#modalWrap").classList.remove("open")}
+
+function upcomingBills(){
+  const out=[];
+  S.loans.filter(l=>l.status==="aktif").forEach(l=>{const s=nextDue(l);if(s)out.push({type:"loan",id:l.id,icon:l.icon,title:l.item,sched:s,obj:l})});
+  S.paylaterOrders.filter(o=>o.status==="aktif").forEach(o=>{const s=nextDue(o);if(s)out.push({type:"paylater",id:o.id,icon:(o.items[0]||{}).icon||"🛍️",title:(o.items[0]||{}).name||"PayLater",sched:s,obj:o})});
+  return out.sort((a,b)=>new Date(a.sched.dueISO)-new Date(b.sched.dueISO));
+}
+function billRow(b,compact){
+  const late=lateFee(b.sched);
+  return `<div class="listrow"><div class="avatar">${esc(b.icon)}</div>
+   <div class="grow"><b style="font-size:14px">${esc(b.title)}</b>
+   <div class="muted">${b.type==="loan"?"ChainlyLoans":"ChainlyPayLater"} · ${L("cicilan ke","installment")} ${b.sched.n}/${b.obj.tenor} · ${L("jatuh tempo","due")} ${fmtDate(b.sched.dueISO)}
+   ${late.fee?`<br><span style="color:var(--red);font-weight:700">${L("Terlambat","Late")} ${late.days} ${L("hari","days")} · ${L("denda simulasi","simulated late fee")} ${rp(late.fee)}</span>`:""}</div></div>
+   <div style="text-align:right"><b>${rp(b.sched.amount+late.fee)}</b>
+   ${compact?"":`<br><button class="btn sm" style="margin-top:6px" onclick="payBill('${b.type}','${b.id}')">${L("Bayar","Pay")}</button>`}</div></div>`;
+}
+
+/* ---------- Beranda ---------- */
+function viewHome(){
+  const u=ssoUser(),acct=bankAccount(),used=usedCredit(),left=Math.max(0,S.limitTotal-used);
+  const plUsed=usedPaylater(),plLeft=Math.max(0,S.paylaterLimit-plUsed);
+  const bills=upcomingBills(),nearest=bills[0];
+  return `${disclaimerHTML()}
+  <section class="hero">
+    <div class="hi">${L("Halo","Hi")} 👋 ${u?"":`<span class="tag">${L("Tamu demo","Demo guest")}</span>`}</div>
+    <div class="name">${esc(u?(u.name||u.email):L("Tamu Demo","Demo Guest"))}</div>
+    <div class="lbl">${L("Limit kredit ChainlyLoans tersisa","Remaining ChainlyLoans credit limit")}</div>
+    <div class="big">${rp(left)}</div>
+    <div class="gauge"><i style="width:${Math.min(100,used/S.limitTotal*100)}%"></i></div>
+    <div class="row3"><span>${L("Total limit","Total limit")}<br><b>${rp(S.limitTotal)}</b></span>
+    <span style="text-align:center">${L("Terpakai","Used")}<br><b>${rp(used)}</b></span>
+    <span style="text-align:right">${L("Skor kredit","Credit score")}<br><b>${S.creditScore} ⭐</b></span></div>
+    ${u?"":`<a class="btn ghost block" style="margin-top:14px" href="${LOGIN_URL}">🔐 ${L("Login ChainlySSO","Sign in with ChainlySSO")}</a>`}
+  </section>
+  <div class="qa">
+    <button onclick="loanCat='motor';goTab('loans')"><span class="ic">🛵</span>${L("Kredit Motor","Motor Loan")}</button>
+    <button onclick="loanCat='elektronik';goTab('loans')"><span class="ic">📱</span>${L("Kredit Elektronik","Gadget Loan")}</button>
+    <button onclick="openSimulator('tunai')"><span class="ic">💵</span>${L("Pinjaman Tunai","Cash Loan")}</button>
+    <button onclick="goTab('paylater')"><span class="ic">🛍️</span>PayLater</button>
+    <button onclick="goTab('bills')"><span class="ic">🧾</span>${L("Bayar Tagihan","Pay Bills")}</button>
+  </div>
+  <div class="card"><div class="row"><div class="avatar">🏦</div>
+    <div class="grow"><b>ChainlyBank</b><div class="muted">${acct?esc(acct.holder||"")+" · ••••"+esc(String(acct.number).slice(-4)):L("Belum ada rekening demo","No demo account yet")}</div></div>
+    <div style="text-align:right">${acct?`<b>${rp(acct.balance||0)}</b><br>`:""}<a class="btn sm ${acct?"ghost":""}" href="/chainlybank/">${acct?L("Buka Bank","Open Bank"):L("Buka ChainlyBank","Open a ChainlyBank account")}</a></div></div>
+    <p class="muted" style="margin:10px 0 0">${L("Pinjaman tunai dicairkan ke ChainlyBank, cicilan dibayar dari saldo ChainlyBank (PIN demo). Semua fiktif.","Cash loans are disbursed to ChainlyBank; installments are paid from your ChainlyBank balance (demo PIN). All fictional.")}</p></div>
+  <div class="card"><div class="row"><div class="grow"><h3 style="margin:0">🛍️ ChainlyPayLater</h3>
+    <div class="muted">${S.paylaterActive?L("Aktif · terhubung ChainlyMarketplace","Active · linked to ChainlyMarketplace"):L("Belum aktif","Not active yet")}</div></div>
+    <b>${rp(plLeft)}</b></div>
+    <div class="gauge blue"><i style="width:${Math.min(100,plUsed/S.paylaterLimit*100)}%"></i></div>
+    <div class="muted">${L("Tersisa dari limit","Remaining of")} ${rp(S.paylaterLimit)} · ${L("terpakai","used")} ${rp(plUsed)}</div>
+    <button class="btn ghost block" style="margin-top:12px" onclick="goTab('paylater')">${L("Lihat PayLater","View PayLater")}</button></div>
+  <div class="promo"><b>🎁 ${L("Promo demo: bunga PayLater 0% untuk tenor 1 bulan!","Demo promo: 0% PayLater interest for 1-month tenor!")}</b>
+    <div style="opacity:.9;font-size:13px;margin-top:5px">${L("Belanja di ChainlyMarketplace, bayar bulan depan tanpa bunga (simulasi).","Shop on ChainlyMarketplace, pay next month interest-free (simulation).")}</div></div>
+  <div class="card"><h3>🧾 ${L("Tagihan terdekat","Nearest bill")}</h3>
+    ${nearest?billRow(nearest):`<p class="muted">${L("Tidak ada tagihan aktif. 🎉","No active bills. 🎉")}</p>`}
+    <button class="btn ghost block" style="margin-top:10px" onclick="goTab('bills')">${L("Semua tagihan","All bills")}</button></div>`;
+}
+
+/* ---------- Loans ---------- */
+function productCard(p){
+  const dpMin=p.kind==="motor"?0.1:0,principal=p.price*(1-dpMin);
+  const cic=calcAnnuity(principal,RATES[p.kind],24).monthly;
+  return `<div class="prod"><div class="pic">${esc(p.icon)}</div><div class="nm">${esc(p.name)}</div>
+   <div class="spec">${esc(p.spec)}</div><div class="pr">${rp(p.price)}</div>
+   <div class="cic">${L("Cicilan mulai","Installments from")} <b>${rp(cic)}/${L("bln","mo")}</b> · 24x</div>
+   <div class="btns"><button class="btn ghost" onclick="openSimulator('${p.kind}','${p.id}')">${L("Simulasi","Simulate")}</button>
+   <button class="btn" onclick="openSimulator('${p.kind}','${p.id}',true)">${L("Ajukan","Apply")}</button></div></div>`;
+}
+function loanCard(l){
+  const nd=nextDue(l),rem=remainingPayable(l);
+  return `<div class="card"><div class="row"><div class="avatar">${esc(l.icon)}</div>
+   <div class="grow"><b>${esc(l.item)}</b><div class="muted">${l.id} · ${l.kind} · ${rp(l.monthly)}/${L("bln","mo")}</div></div>
+   <span class="tag ${l.status==="lunas"?"green":""}">${l.status==="lunas"?L("Lunas","Paid off"):L("Aktif","Active")}</span></div>
+   <div class="progress"><i style="width:${l.tenor?l.paidCount/l.tenor*100:0}%"></i></div>
+   <div class="muted">${l.paidCount}/${l.tenor} ${L("cicilan terbayar","installments paid")} · ${L("sisa","remaining")} <b>${rp(rem)}</b>
+   ${nd?` · ${L("berikutnya","next")} ${fmtDate(nd.dueISO)} (${rp(nd.amount+lateFee(nd).fee)})`:""}
+   ${l.voucher?`<br>🎟️ Voucher: <b>${esc(l.voucher)}</b>`:""}</div>
+   ${l.status==="aktif"?`<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+     <button class="btn sm" onclick="payBill('loan','${l.id}')">${L("Bayar Cicilan","Pay Installment")}</button>
+     <button class="btn sm ghost" onclick="showSchedule('loan','${l.id}')">${L("Jadwal","Schedule")}</button>
+     <button class="btn sm ghost" onclick="earlyPayoff('${l.id}')">${L("Pelunasan Dipercepat","Early Payoff")}</button></div>`:
+     `<div style="margin-top:12px"><button class="btn sm ghost" onclick="showSchedule('loan','${l.id}')">${L("Jadwal","Schedule")}</button></div>`}
+  </div>`;
+}
+function viewLoans(){
+  const cats=[["motor","🛵 Motor"],["elektronik","📱 "+L("Elektronik","Electronics")],["tunai","💵 "+L("Tunai","Cash")]];
+  let body="";
+  if(loanCat==="motor")body=`<div class="grid">${MOTORS.map(productCard).join("")}</div>`;
+  else if(loanCat==="elektronik")body=`<div class="grid">${ELEKTRONIK.map(productCard).join("")}</div>`;
+  else body=`<div class="card" style="text-align:center"><div style="font-size:52px">💵</div>
+    <h3>${L("Pinjaman Tunai ChainlyLoans","ChainlyLoans Cash Loan")}</h3>
+    <p class="muted">${L("Dana demo Rp1–50 jt dicairkan langsung ke saldo ChainlyBank kamu. Bunga simulasi 2,49%/bulan (anuitas), biaya admin 1%.","Demo funds of Rp1–50M disbursed straight to your ChainlyBank balance. Simulated 2.49%/month annuity interest, 1% admin fee.")}</p>
+    <button class="btn block" onclick="openSimulator('tunai')">${L("Simulasi & Ajukan","Simulate & Apply")}</button></div>`;
+  const active=S.loans.filter(l=>l.status==="aktif"),done=S.loans.filter(l=>l.status!=="aktif");
+  return `${disclaimerHTML()}
+  <h2 style="margin:2px 0 4px">🛵 ChainlyLoans</h2>
+  <p class="muted" style="margin-top:0">${L("Kredit motor & elektronik (voucher dealer/toko demo) dan pinjaman tunai ke ChainlyBank. Bunga transparan: motor 1,49%/bln, elektronik 1,99%/bln, tunai 2,49%/bln (anuitas).","Motor & electronics credit (demo dealer/store voucher) and cash loans to ChainlyBank. Transparent interest: motor 1.49%/mo, electronics 1.99%/mo, cash 2.49%/mo (annuity).")}</p>
+  <div class="chips">${cats.map(c=>`<button class="chip ${loanCat===c[0]?"on":""}" onclick="loanCat='${c[0]}';render()">${c[1]}</button>`).join("")}</div>
+  ${body}
+  <h3 style="margin:20px 0 10px">${L("Pinjaman saya","My loans")} (${S.loans.length})</h3>
+  <div class="card"><div class="row"><div class="grow"><b>🔁 ${L("Auto-debit dari ChainlyBank","Auto-debit from ChainlyBank")}</b>
+   <div class="muted">${L("Simulasi pengingat saja — pembayaran tetap butuh konfirmasi PIN demo kamu.","Reminder simulation only — payments still need your demo PIN confirmation.")}</div></div>
+   <label class="switch"><input type="checkbox" ${S.autoDebit?"checked":""} onchange="S.autoDebit=this.checked;save();toast(S.autoDebit?'Auto-debit ON (demo)':'Auto-debit OFF')"><i></i></label></div></div>
+  ${active.map(loanCard).join("")}${done.map(loanCard).join("")}
+  ${S.loans.length?"":`<div class="card"><p class="muted">${L("Belum ada pinjaman.","No loans yet.")}</p></div>`}`;
+}
+
+/* ---------- PayLater ---------- */
+function paylaterCatalog(){
+  const mp=readJSON("chainlymarketplace_state_v1",null);
+  const custom=(mp&&Array.isArray(mp.custom)?mp.custom:[])
+    .filter(p=>p&&p.name&&p.price>0)
+    .map(p=>({id:"mp-"+p.id,name:p.name,icon:p.icon||"🛍️",price:p.price,custom:true}));
+  return PAYLATER_PRODUCTS.concat(custom);
+}
+function viewPayLater(){
+  const used=usedPaylater(),left=Math.max(0,S.paylaterLimit-used);
+  if(!S.paylaterActive)return `${disclaimerHTML()}<div class="card" style="text-align:center">
+    <div style="font-size:52px">🛍️</div><h3>ChainlyPayLater</h3>
+    <p class="muted">${L("Belanja sekarang di ChainlyMarketplace, bayar nanti 1–12 bulan. Tenor 1 bulan bunga 0% (demo).","Shop now on ChainlyMarketplace, pay later over 1–12 months. 1-month tenor is 0% interest (demo).")}</p>
+    <button class="btn block" onclick="S.paylaterActive=true;save();notify('🛍️','ChainlyPayLater aktif (demo)','Limit demo '+rp(S.paylaterLimit)+' siap dipakai.');render()">${L("Aktifkan PayLater (demo)","Activate PayLater (demo)")}</button></div>`;
+  const orders=S.paylaterOrders;
+  return `${disclaimerHTML()}
+  <section class="hero"><div class="lbl">🛍️ ${L("Limit ChainlyPayLater tersisa","Remaining ChainlyPayLater limit")}</div>
+    <div class="big">${rp(left)}</div>
+    <div class="gauge"><i style="width:${Math.min(100,used/S.paylaterLimit*100)}%"></i></div>
+    <div class="row3"><span>${L("Total","Total")}<br><b>${rp(S.paylaterLimit)}</b></span>
+    <span style="text-align:right">${L("Terpakai","Used")}<br><b>${rp(used)}</b></span></div></section>
+  <div class="card"><b>🛒 ${L("Terhubung ke ChainlyMarketplace","Linked to ChainlyMarketplace")}</b>
+    <p class="muted">${L("Saat checkout di ChainlyMarketplace, pilih metode pembayaran","At ChainlyMarketplace checkout, choose the")} <b>Chainly PayLater</b> ${L("— tagihannya muncul di sini. Kamu juga bisa checkout langsung dari katalog di bawah. Tenor 1 bln 0%, tenor 3/6/12 bln bunga 1,5%/bln (anuitas, simulasi).","payment method — the bill appears here. You can also check out from the catalog below. 1-month tenor 0%, 3/6/12-month tenor 1.5%/mo (annuity, simulation).")}</p>
+    <a class="btn ghost block" href="/chainlymarketplace/">${L("Belanja di Marketplace","Shop on Marketplace")} →</a></div>
+  <h3 style="margin:4px 0 10px">${L("Katalog PayLater","PayLater catalog")}</h3>
+  <div class="grid">${paylaterCatalog().map(p=>`<div class="prod"><div class="pic">${esc(p.icon)}</div>
+    <div class="nm">${esc(p.name)} ${p.custom?`<span class="tag">${L("dari Marketplace","from Marketplace")}</span>`:""}</div>
+    <div class="pr">${rp(p.price)}</div>
+    <div class="cic">1x ${rp(p.price)} · 0% &nbsp;|&nbsp; 3x ${rp(calcAnnuity(p.price,RATES.paylater,3).monthly)}/${L("bln","mo")}</div>
+    <div class="btns"><button class="btn" onclick="openPaylaterCheckout('${esc(p.id)}')">${L("Checkout PayLater","PayLater Checkout")}</button></div></div>`).join("")}</div>
+  <h3 style="margin:20px 0 10px">${L("Pesanan PayLater saya","My PayLater orders")} (${orders.length})</h3>
+  ${orders.map(o=>{const nd=nextDue(o);return `<div class="card"><div class="row">
+    <div class="avatar">${esc((o.items[0]||{}).icon||"🛍️")}</div>
+    <div class="grow"><b>${esc((o.items[0]||{}).name||"PayLater")}</b>
+    <div class="muted">${o.id} · ${o.source==="marketplace"?"Marketplace":"Finance"} · ${o.tenor}x ${rp(o.monthly)}</div></div>
+    <span class="tag ${o.status==="lunas"?"green":""}">${o.status==="lunas"?L("Lunas","Paid off"):L("Aktif","Active")}</span></div>
+    <div class="progress"><i style="width:${o.schedule.filter(s=>s.status==="lunas").length/o.tenor*100}%"></i></div>
+    <div class="muted">${o.schedule.filter(s=>s.status==="lunas").length}/${o.tenor} ${L("terbayar","paid")} · ${L("sisa","remaining")} <b>${rp(remainingPayable(o))}</b>${nd?` · ${L("berikutnya","next")} ${fmtDate(nd.dueISO)}`:""}</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+    ${o.status==="aktif"?`<button class="btn sm" onclick="payBill('paylater','${o.id}')">${L("Bayar Tagihan","Pay Bill")}</button>`:""}
+    <button class="btn sm ghost" onclick="showSchedule('paylater','${o.id}')">${L("Jadwal","Schedule")}</button></div></div>`}).join("")}
+  <button class="btn ghost block" onclick="if(confirm('${L("Nonaktifkan PayLater demo? Tagihan aktif tetap harus dibayar.","Deactivate demo PayLater? Active bills still need paying.")}')){S.paylaterActive=false;save();render()}">${L("Nonaktifkan PayLater","Deactivate PayLater")}</button>`;
+}
+
+/* ---------- Tagihan ---------- */
+function viewBills(){
+  const bills=upcomingBills();
+  const now=new Date();
+  const thisMonth=bills.filter(b=>{const d=new Date(b.sched.dueISO);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()})
+    .reduce((a,b)=>a+b.sched.amount+lateFee(b.sched).fee,0);
+  const allUpcoming=[];
+  S.loans.filter(l=>l.status==="aktif").forEach(l=>l.schedule.filter(s=>s.status!=="lunas").forEach(s=>allUpcoming.push({type:"loan",id:l.id,icon:l.icon,title:l.item,sched:s,obj:l})));
+  S.paylaterOrders.filter(o=>o.status==="aktif").forEach(o=>o.schedule.filter(s=>s.status!=="lunas").forEach(s=>allUpcoming.push({type:"paylater",id:o.id,icon:(o.items[0]||{}).icon||"🛍️",title:(o.items[0]||{}).name||"PayLater",sched:s,obj:o})));
+  allUpcoming.sort((a,b)=>new Date(a.sched.dueISO)-new Date(b.sched.dueISO));
+  return `${disclaimerHTML()}
+  <section class="hero"><div class="lbl">🧾 ${L("Total tagihan jatuh tempo bulan ini","Total bills due this month")}</div>
+   <div class="big">${rp(thisMonth)}</div>
+   <div class="lbl">${bills.length} ${L("tagihan berikutnya (Loans + PayLater)","next bills (Loans + PayLater)")}</div></section>
+  <div class="card"><h3>${L("Tagihan berikutnya","Next bills")}</h3>
+   ${bills.length?bills.map(b=>billRow(b)).join(""):`<p class="muted">${L("Tidak ada tagihan aktif. 🎉","No active bills. 🎉")}</p>`}</div>
+  <div class="card"><h3>${L("Semua jadwal mendatang","All upcoming schedule")}</h3>
+   ${allUpcoming.length?allUpcoming.slice(0,24).map(b=>billRow(b,true)).join(""):`<p class="muted">—</p>`}
+   ${allUpcoming.length>24?`<p class="muted">+${allUpcoming.length-24} ${L("jadwal lainnya","more")}</p>`:""}</div>
+  <div class="card"><h3>${L("Riwayat pembayaran","Payment history")}</h3>
+   ${S.history.length?S.history.slice(0,30).map(h=>`<div class="listrow"><div class="avatar">${esc(h.icon||"🧾")}</div>
+     <div class="grow"><b style="font-size:14px">${esc(h.title)}</b><div class="muted">${fmtDate(h.at)}</div></div>
+     <b style="color:${h.type==="in"?"var(--green)":"var(--text)"}">${h.type==="in"?"+":"−"}${rp(h.amount)}</b></div>`).join("")
+     :`<p class="muted">${L("Belum ada riwayat.","No history yet.")}</p>`}</div>`;
+}
+
+/* ---------- Profil ---------- */
+function viewProfile(){
+  const u=ssoUser(),acct=bankAccount();
+  const pct=Math.max(0,Math.min(100,(S.creditScore-300)/550*100));
+  const label=S.creditScore>=750?L("Sangat baik","Excellent"):S.creditScore>=650?L("Baik","Good"):S.creditScore>=550?L("Cukup","Fair"):L("Perlu ditingkatkan","Needs improvement");
+  return `${disclaimerHTML()}
+  <div class="card"><div class="row"><div class="avatar" style="width:58px;height:58px;font-size:30px">${u&&u.photo?`<img src="${esc(u.photo)}" style="width:58px;height:58px;border-radius:14px;object-fit:cover">`:"👤"}</div>
+   <div class="grow"><b style="font-size:17px">${esc(u?(u.name||u.email):L("Tamu Demo","Demo Guest"))}</b>
+   <div class="muted">${u?esc(u.email||"")+" · ChainlySSO":L("Belum login ChainlySSO","Not signed in to ChainlySSO")}</div></div></div>
+   ${u?`<a class="btn ghost block" style="margin-top:14px" href="/chainlyid/">${L("Kelola akun ChainlySSO","Manage ChainlySSO account")}</a>`
+      :`<a class="btn block" style="margin-top:14px" href="${LOGIN_URL}">🔐 ${L("Login ChainlySSO","Sign in with ChainlySSO")}</a>`}</div>
+  <div class="card"><h3>⭐ ${L("Skor kredit demo","Demo credit score")}: ${S.creditScore} <span class="tag green">${label}</span></h3>
+   <div class="scorebar"><i style="left:${pct}%"></i></div>
+   <div class="row" style="justify-content:space-between"><span class="muted">300</span><span class="muted">850</span></div>
+   <p class="muted">${L("Naik +5 setiap pembayaran cicilan/tagihan (maks 850). Skor fiktif, bukan SLIK OJK.","+5 per installment/bill payment (max 850). Fictional score, not OJK SLIK.")}</p></div>
+  <div class="card"><h3>${L("Limit & rekening terhubung","Limits & linked account")}</h3>
+   <div class="kv"><span>ChainlyLoans</span><b>${rp(S.limitTotal)} · ${L("sisa","left")} ${rp(Math.max(0,S.limitTotal-usedCredit()))}</b></div>
+   <div class="kv"><span>ChainlyPayLater</span><b>${rp(S.paylaterLimit)} · ${L("sisa","left")} ${rp(Math.max(0,S.paylaterLimit-usedPaylater()))}</b></div>
+   <div class="kv"><span>ChainlyBank</span><b>${acct?"••••"+esc(String(acct.number).slice(-4))+" · "+rp(acct.balance||0):L("Belum terhubung","Not linked")}</b></div>
+   <div class="kv"><span>Auto-debit</span><b>${S.autoDebit?"ON":"OFF"} (demo)</b></div>
+   ${acct?"":`<a class="btn block" style="margin-top:12px" href="/chainlybank/">${L("Buka ChainlyBank","Open a ChainlyBank account")}</a>`}</div>
+  <div class="card"><h3>${L("Pengaturan","Settings")}</h3>
+   <div class="listrow"><div class="grow"><b>🌐 ${L("Bahasa","Language")}</b></div>
+     <div class="langtog"><button class="${S.lang==="id"?"on":""}" onclick="setLang('id')">ID</button><button class="${S.lang==="en"?"on":""}" onclick="setLang('en')">EN</button></div></div>
+   <div class="listrow"><div class="grow"><b>${prefs.dark?"☀️":"🌙"} ${L("Mode gelap","Dark mode")}</b></div>
+     <label class="switch"><input type="checkbox" ${prefs.dark?"checked":""} onchange="toggleDark()"><i></i></label></div>
+   <div class="listrow"><div class="grow"><b>☰ ${L("Menu samping","Side menu")}</b><div class="muted">${L("Sembunyikan/tampilkan lewat tombol ☰ di atas","Hide/show via the ☰ button above")}</div></div>
+     <button class="btn sm ghost" onclick="toggleMenu()">${$("#drawerWrap").classList.contains("open")?L("Sembunyikan","Hide"):L("Tampilkan","Show")}</button></div>
+   <div class="listrow"><div class="grow"><b>🔁 Auto-debit</b><div class="muted">${L("Pengingat simulasi dari ChainlyBank","Simulated reminder from ChainlyBank")}</div></div>
+     <label class="switch"><input type="checkbox" ${S.autoDebit?"checked":""} onchange="S.autoDebit=this.checked;save();render()"><i></i></label></div></div>
+  <div class="card"><h3>${L("Ekosistem Chainly","Chainly ecosystem")}</h3>
+   <div class="listrow"><div class="avatar">🏦</div><div class="grow"><b>ChainlyBank</b></div><a class="btn sm ghost" href="/chainlybank/">${L("Buka","Open")}</a></div>
+   <div class="listrow"><div class="avatar">🛒</div><div class="grow"><b>ChainlyMarketplace</b></div><a class="btn sm ghost" href="/chainlymarketplace/">${L("Buka","Open")}</a></div>
+   <div class="listrow"><div class="avatar">💸</div><div class="grow"><b>ChainlyPay</b></div><a class="btn sm ghost" href="/chainlypay/">${L("Buka","Open")}</a></div>
+   <div class="listrow"><div class="avatar">🌐</div><div class="grow"><b>Ecosystem</b></div><a class="btn sm ghost" href="/ecosystem/">${L("Buka","Open")}</a></div>
+   <div class="listrow"><div class="avatar">🔐</div><div class="grow"><b>ChainlySSO</b></div><a class="btn sm ghost" href="/chainlyid/">${L("Buka","Open")}</a></div></div>
+  <div class="card"><h3>${L("Tentang demo ini","About this demo")}</h3>
+   <p class="muted">${L("ChainlyFinance v1.0.0 adalah demo portofolio fiktif (ChainlyLoans + ChainlyPayLater). Bukan bank, bukan perusahaan pembiayaan, tidak berizin OJK, tidak menyalurkan dana sungguhan. Jangan masukkan NIK/KTP/PIN asli. Data hanya di localStorage browser ini; menghapus data browser akan menghapus demo ini.","ChainlyFinance v1.0.0 is a fictional portfolio demo (ChainlyLoans + ChainlyPayLater). Not a bank or finance company, not OJK-licensed, disburses no real funds. Never enter real NIK/KTP/PIN. Data lives only in this browser's localStorage.")}</p>
+   <button class="btn red block" onclick="resetDemo()">↺ ${L("Reset demo ke data contoh awal","Reset demo to initial sample data")}</button></div>`;
+}
+function resetDemo(){
+  openModal(`<h2>↺ ${L("Reset demo?","Reset demo?")}</h2>
+   <p class="muted">${L("Semua pinjaman, PayLater, notifikasi & riwayat ChainlyFinance di browser ini diganti data contoh awal. Saldo ChainlyBank/ChainlyPay tidak diubah.","All ChainlyFinance loans, PayLater, notifications & history in this browser will be replaced with the initial sample data. ChainlyBank/ChainlyPay balances are untouched.")}</p>
+   <button class="btn red block" onclick="S=seedState(S.lang);save();closeModal();goTab('home');toast('${L("Demo direset ✅","Demo reset ✅")}')">${L("Ya, reset demo","Yes, reset demo")}</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Batal","Cancel")}</button>`);
+}
+function render(){
+  renderTabs();
+  $("#main").innerHTML=S.tab==="loans"?viewLoans():S.tab==="paylater"?viewPayLater():S.tab==="bills"?viewBills():S.tab==="profile"?viewProfile():viewHome();
+}
+
+/* ---------- Simulator & pengajuan ---------- */
+let sim=null,app=null,sigDrawn=false,paying=false;
+function findProduct(kind,id){return (kind==="motor"?MOTORS:ELEKTRONIK).find(p=>p.id===id)}
+function openSimulator(kind,id,apply){
+  const p=id?findProduct(kind,id):null;
+  const price=p?p.price:10000000;
+  const dpMinPct=kind==="motor"?10:0;
+  sim={kind,item:p?p.name:L("Pinjaman Tunai","Cash Loan"),icon:p?p.icon:"💵",price,
+       dp:Math.round(price*dpMinPct/100),tenor:kind==="tunai"?12:24,showAll:false};
+  renderSimulator(apply);
+}
+function simCalc(){
+  const principal=sim.price-sim.dp,rate=RATES[sim.kind];
+  const built=buildSchedule(principal,rate,sim.tenor,addMonths(new Date(),1));
+  return{principal,rate,admin:Math.round(principal*0.01),...built};
+}
+function schedTable(schedule,showAll){
+  const rows=showAll?schedule:schedule.slice(0,6);
+  return `<table class="sched"><tr><th>#</th><th>${L("Jatuh tempo","Due")}</th><th>${L("Cicilan","Installment")}</th><th>${L("Pokok","Principal")}</th><th>${L("Bunga","Interest")}</th><th>${L("Sisa pokok","Balance")}</th></tr>
+  ${rows.map(s=>`<tr><td>${s.n}${s.status==="lunas"?" ✅":""}</td><td>${fmtDate(s.dueISO)}</td><td>${rp(s.amount)}</td><td>${rp(s.principal)}</td><td>${rp(s.interest)}</td><td>${rp(s.balance)}</td></tr>`).join("")}</table>
+  ${schedule.length>6?`<button class="btn sm ghost block" style="margin-top:8px" onclick="simToggleAll()">${showAll?L("Tampilkan sebagian","Show less"):L("Tampilkan semua","Show all")} (${schedule.length})</button>`:""}`;
+}
+function simToggleAll(){sim.showAll=!sim.showAll;renderSimulator()}
+function renderSimulator(){
+  const c=simCalc(),dpMinPct=sim.kind==="motor"?10:0,dpMax=Math.round(sim.price*0.6);
+  openModal(`<h2>${esc(sim.icon)} ${L("Simulasi","Simulation")} — ${esc(sim.item)}</h2>
+  <p class="muted">${L("Bunga anuitas transparan","Transparent annuity interest")} ${(c.rate*100).toFixed(2).replace(".",",")}%/${L("bln","mo")} · ${L("simulasi demo, bukan penawaran kredit sungguhan","demo simulation, not a real credit offer")}</p>
+  ${sim.kind==="tunai"?`<label class="fl">${L("Jumlah pinjaman","Loan amount")}: <b>${rp(sim.price)}</b></label>
+    <input type="range" min="1000000" max="50000000" step="500000" value="${sim.price}" oninput="sim.price=+this.value;sim.dp=0;renderSimulator()">
+    <input type="number" min="1000000" max="50000000" step="500000" value="${sim.price}" onchange="sim.price=Math.max(1000000,Math.min(50000000,+this.value||1000000));renderSimulator()">`
+  :`<div class="kv"><span>${L("Harga","Price")}</span><b>${rp(sim.price)}</b></div>
+    <label class="fl">DP (${L("min","min")} ${dpMinPct}%): <b>${rp(sim.dp)}</b> (${Math.round(sim.dp/sim.price*100)}%)</label>
+    <input type="range" min="${Math.round(sim.price*dpMinPct/100)}" max="${dpMax}" step="100000" value="${sim.dp}" oninput="sim.dp=+this.value;renderSimulator()">
+    <input type="number" min="${Math.round(sim.price*dpMinPct/100)}" max="${dpMax}" step="100000" value="${sim.dp}" onchange="sim.dp=Math.max(${Math.round(sim.price*dpMinPct/100)},Math.min(${dpMax},+this.value||0));renderSimulator()">`}
+  <label class="fl">${L("Tenor (bulan)","Tenor (months)")}</label>
+  <div class="chips">${[12,18,24,36,48].map(n=>`<button class="chip ${sim.tenor===n?"on":""}" onclick="sim.tenor=${n};renderSimulator()">${n}x</button>`).join("")}</div>
+  <div class="card" style="box-shadow:none;margin:0">
+    <div class="kv"><span>${L("Pokok pinjaman","Principal")}</span><b>${rp(c.principal)}</b></div>
+    <div class="kv"><span>${L("Cicilan per bulan","Monthly installment")}</span><b style="color:var(--blue);font-size:17px">${rp(c.monthly)}</b></div>
+    <div class="kv"><span>${L("Total bunga","Total interest")}</span><b>${rp(c.interest)}</b></div>
+    <div class="kv"><span>${L("Total bayar (pokok+bunga)","Total payable (principal+interest)")}</span><b>${rp(c.total)}</b></div>
+    <div class="kv"><span>${L("Biaya admin 1% (sekali, demo)","Admin fee 1% (one-time, demo)")}</span><b>${rp(c.admin)}</b></div>
+    ${sim.kind==="tunai"?`<div class="kv"><span>${L("Dana cair ke ChainlyBank","Disbursed to ChainlyBank")}</span><b>${rp(c.principal-c.admin)}</b></div>`:""}
+  </div>
+  <h3 style="margin:16px 0 4px">${L("Tabel amortisasi","Amortization schedule")}</h3>
+  ${schedTable(c.schedule,sim.showAll)}
+  <button class="btn block" style="margin-top:16px" onclick="startApplication()">${L("Ajukan sekarang (demo)","Apply now (demo)")} →</button>
+  <p class="muted" style="text-align:center">${L("Tanpa NIK/KTP. Jangan isi data asli.","No NIK/KTP. Do not enter real data.")}</p>`);
+}
+function startApplication(){
+  const u=ssoUser(),c=simCalc();
+  app={...sim,...c,step:1,name:u?(u.name||""):"",email:u?(u.email||""):"",job:"Karyawan swasta",income:7000000,city:"",purpose:"",agree:false,sigName:""};
+  renderApplication();
+}
+function stepsHTML(n){return `<div class="steps">${[1,2,3].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>
+ <p class="muted" style="margin:0">${L("Langkah","Step")} ${n}/3 — ${[L("Ringkasan","Summary"),L("Data diri (demo)","Your data (demo)"),L("Akad demo","Demo agreement")][n-1]}</p>`}
+function renderApplication(){
+  if(app.step===1){
+    openModal(`<h2>📝 ${L("Pengajuan","Application")} — ${esc(app.item)}</h2>${stepsHTML(1)}
+    <div class="card" style="box-shadow:none;margin-top:12px">
+     <div class="kv"><span>${L("Produk","Product")}</span><b>${esc(app.icon)} ${esc(app.item)}</b></div>
+     <div class="kv"><span>${app.kind==="tunai"?L("Jumlah pinjaman","Loan amount"):L("Harga / DP","Price / Down payment")}</span><b>${app.kind==="tunai"?rp(app.price):rp(app.price)+" / "+rp(app.dp)}</b></div>
+     <div class="kv"><span>${L("Pokok","Principal")}</span><b>${rp(app.principal)}</b></div>
+     <div class="kv"><span>${L("Tenor / bunga","Tenor / interest")}</span><b>${app.tenor}x · ${(app.rate*100).toFixed(2).replace(".",",")}%/${L("bln","mo")}</b></div>
+     <div class="kv"><span>${L("Cicilan per bulan","Monthly installment")}</span><b style="color:var(--blue)">${rp(app.monthly)}</b></div>
+     <div class="kv"><span>${L("Total bayar + admin 1%","Total payable + 1% admin")}</span><b>${rp(app.total)} + ${rp(app.admin)}</b></div>
+     <div class="kv"><span>${L("Cicilan pertama","First installment")}</span><b>${fmtDate(addMonths(new Date(),1).toISOString())}</b></div></div>
+    <button class="btn block" onclick="app.step=2;renderApplication()">${L("Lanjut isi data","Continue")} →</button>
+    <button class="btn ghost block" style="margin-top:10px" onclick="renderSimulator()">${L("Ubah simulasi","Change simulation")}</button>`);
+  }else if(app.step===2){
+    openModal(`<h2>👤 ${L("Data diri (demo)","Your data (demo)")}</h2>${stepsHTML(2)}
+    <div class="err">🚫 ${L("JANGAN isi data asli. Tidak ada kolom NIK/KTP di demo ini — pakai nama & kota contoh saja.","Do NOT enter real data. There is no NIK/KTP field in this demo — use a sample name & city only.")}</div>
+    <label class="fl">${L("Nama (contoh)","Name (sample)")}</label>
+    <input type="text" id="f_name" value="${esc(app.name)}" placeholder="${L("cth. Budi Demo","e.g. Budi Demo")}">
+    <label class="fl">Email</label>
+    <input type="email" id="f_email" value="${esc(app.email)}" placeholder="demo@chainly.id">
+    <label class="fl">${L("Pekerjaan","Occupation")}</label>
+    <select id="f_job">${["Karyawan swasta","PNS / ASN","Wiraswasta","Freelancer","Mahasiswa","Lainnya"].map(j=>`<option ${app.job===j?"selected":""}>${j}</option>`).join("")}</select>
+    <label class="fl">${L("Penghasilan per bulan","Monthly income")}</label>
+    <select id="f_income">${[[3000000,"≤ Rp3 jt"],[5000000,"Rp3–5 jt"],[7000000,"Rp5–8 jt"],[12000000,"Rp8–15 jt"],[20000000,"Rp15–25 jt"],[35000000,"> Rp25 jt"]]
+      .map(o=>`<option value="${o[0]}" ${app.income===o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>
+    <label class="fl">${L("Kota domisili (contoh)","City (sample)")}</label>
+    <input type="text" id="f_city" value="${esc(app.city)}" placeholder="${L("cth. Bekasi","e.g. Bekasi")}">
+    <label class="fl">${L("Tujuan pinjaman","Loan purpose")}</label>
+    <select id="f_purpose">${[L("Transportasi kerja","Work transport"),L("Kebutuhan keluarga","Family needs"),L("Usaha / produktif","Business / productive"),L("Pendidikan","Education"),L("Lainnya","Other")]
+      .map(p=>`<option ${app.purpose===p?"selected":""}>${p}</option>`).join("")}</select>
+    <div id="appErr"></div>
+    <button class="btn block" style="margin-top:16px" onclick="submitApplication()">${L("Kirim & cek scoring demo","Submit & run demo scoring")} →</button>
+    <button class="btn ghost block" style="margin-top:10px" onclick="app.step=1;renderApplication()">${L("Kembali","Back")}</button>`);
+  }else renderAkad();
+}
+function submitApplication(){
+  app.name=$("#f_name").value.trim();app.email=$("#f_email").value.trim();app.job=$("#f_job").value;
+  app.income=+$("#f_income").value;app.city=$("#f_city").value.trim();app.purpose=$("#f_purpose").value;
+  if(!app.name||!app.city){$("#appErr").innerHTML=`<div class="err">${L("Isi nama contoh dan kota dulu ya.","Please fill in a sample name and city.")}</div>`;return}
+  const remaining=Math.max(0,S.limitTotal-usedCredit());
+  const limitSuggestion=Math.min(50000000,app.income*8);
+  const reasons=[];
+  if(app.monthly>app.income*0.4)reasons.push(L(`Cicilan ${rp(app.monthly)}/bln melebihi 40% penghasilan (${rp(app.income*0.4)}).`,`Installment ${rp(app.monthly)}/mo exceeds 40% of income (${rp(app.income*0.4)}).`));
+  if(app.principal>remaining)reasons.push(L(`Pokok ${rp(app.principal)} melebihi sisa limit ${rp(remaining)}.`,`Principal ${rp(app.principal)} exceeds remaining limit ${rp(remaining)}.`));
+  app.limitSuggestion=limitSuggestion;app.remaining=remaining;
+  if(reasons.length){
+    openModal(`<h2>😔 ${L("Pengajuan demo belum disetujui","Demo application not approved yet")}</h2>${stepsHTML(2)}
+    ${reasons.map(r=>`<div class="err">• ${esc(r)}</div>`).join("")}
+    <div class="card" style="box-shadow:none"><div class="kv"><span>${L("Saran limit dari penghasilan (min Rp50 jt, 8x penghasilan)","Suggested limit from income (min of Rp50M, 8x income)")}</span><b>${rp(limitSuggestion)}</b></div>
+    <div class="kv"><span>${L("Cicilan maks. sehat (40% penghasilan)","Healthy max installment (40% of income)")}</span><b>${rp(app.income*0.4)}/${L("bln","mo")}</b></div></div>
+    <p class="muted">💡 ${L("Saran: naikkan DP, perpanjang tenor, atau pilih produk lebih murah, lalu coba lagi.","Tip: increase the down payment, extend the tenor, or pick a cheaper product, then try again.")}</p>
+    <button class="btn block" onclick="renderSimulator()">${L("Ubah simulasi","Adjust simulation")}</button>
+    <button class="btn ghost block" style="margin-top:10px" onclick="app.step=2;renderApplication()">${L("Ubah data penghasilan","Change income data")}</button>`);
+    return;
+  }
+  app.step=3;sigDrawn=false;renderAkad();
+}
+function renderAkad(){
+  const acct=bankAccount();
+  openModal(`<h2>✍️ ${L("Akad demo","Demo agreement")}</h2>${stepsHTML(3)}
+  <div class="ok">🎉 ${L("Scoring demo: DISETUJUI.","Demo scoring: APPROVED.")} ${L("Cicilan","Installment")} ${rp(app.monthly)}/${L("bln","mo")} ≤ 40% ${L("penghasilan","of income")}, ${L("pokok dalam sisa limit","principal within remaining limit")} ${rp(app.remaining)}.
+  ${L("Saran limit","Suggested limit")}: ${rp(app.limitSuggestion)}.</div>
+  <div class="card" style="box-shadow:none">
+   <div class="kv"><span>${L("Peminjam (contoh)","Borrower (sample)")}</span><b>${esc(app.name)} · ${esc(app.city)}</b></div>
+   <div class="kv"><span>${L("Produk","Product")}</span><b>${esc(app.icon)} ${esc(app.item)}</b></div>
+   <div class="kv"><span>${L("Pokok / tenor / cicilan","Principal / tenor / installment")}</span><b>${rp(app.principal)} · ${app.tenor}x · ${rp(app.monthly)}/${L("bln","mo")}</b></div>
+   <div class="kv"><span>${L("Total bayar / admin 1%","Total payable / 1% admin")}</span><b>${rp(app.total)} / ${rp(app.admin)}</b></div>
+   <div class="kv"><span>${app.kind==="tunai"?L("Dana cair ke ChainlyBank","Disbursed to ChainlyBank"):L("Voucher dealer/toko","Dealer/store voucher")}</span>
+   <b>${app.kind==="tunai"?rp(app.principal-app.admin):L("Diterbitkan setelah akad","Issued after signing")}</b></div>
+   <div class="kv"><span>${L("Cicilan pertama","First installment")}</span><b>${fmtDate(addMonths(new Date(),1).toISOString())}</b></div></div>
+  ${app.kind==="tunai"&&!acct?`<div class="err">🏦 ${L("Pinjaman tunai butuh rekening ChainlyBank demo untuk pencairan. Simulasi tetap bisa dilanjutkan setelah buka rekening.","Cash loans need a demo ChainlyBank account for disbursement. Open one to continue.")}</div>
+   <a class="btn block" href="/chainlybank/">${L("Buka ChainlyBank dulu","Open ChainlyBank first")}</a>`:""}
+  <label class="fl">${L("Tanda tangan demo (gambar di kotak, atau ketik nama)","Demo signature (draw in the box, or type your name)")}</label>
+  <canvas id="sig" width="640" height="300"></canvas>
+  <button class="btn sm ghost" style="margin-top:8px" onclick="clearSig()">${L("Hapus tanda tangan","Clear signature")}</button>
+  <input type="text" id="f_signame" style="margin-top:10px" placeholder="${L("atau ketik nama sebagai tanda tangan","or type your name as signature")}" value="${esc(app.sigName)}" oninput="app.sigName=this.value;checkAkad()">
+  <label style="display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:13.5px;line-height:1.5">
+   <input type="checkbox" id="f_agree" style="width:20px;height:20px;flex:0 0 auto" onchange="app.agree=this.checked;checkAkad()">
+   <span>${L("Saya paham ini akad DEMO fiktif: tidak ada pinjaman/uang sungguhan, bukan layanan berizin, dan data hanya di browser ini.","I understand this is a fictional DEMO agreement: no real loan/money, not a licensed service, data stays in this browser.")}</span></label>
+  <button class="btn green block" id="akadBtn" disabled onclick="confirmLoan()">${app.kind==="tunai"?L("Setujui & cairkan ke ChainlyBank","Approve & disburse to ChainlyBank"):L("Setujui & terbitkan voucher","Approve & issue voucher")}</button>
+  <button class="btn ghost block" style="margin-top:10px" onclick="app.step=2;renderApplication()">${L("Kembali","Back")}</button>`);
+  initSig();
+}
+function checkAkad(){const b=$("#akadBtn");if(b)b.disabled=!(app.agree&&(sigDrawn||app.sigName.trim().length>=2))}
+function clearSig(){const c=$("#sig");if(c)c.getContext("2d").clearRect(0,0,c.width,c.height);sigDrawn=false;checkAkad()}
+function initSig(){
+  const c=$("#sig");if(!c)return;const ctx=c.getContext("2d");
+  ctx.lineWidth=3;ctx.lineCap="round";ctx.strokeStyle=prefs.dark?"#eaf2ff":"#062a5e";
+  let drawing=false,last=null;
+  const pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}};
+  c.addEventListener("pointerdown",e=>{drawing=true;last=pos(e);c.setPointerCapture(e.pointerId)});
+  c.addEventListener("pointermove",e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;sigDrawn=true;checkAkad()});
+  c.addEventListener("pointerup",()=>drawing=false);c.addEventListener("pointercancel",()=>drawing=false);
+}
+function confirmLoan(){
+  if(paying)return;paying=true;
+  const btn=$("#akadBtn");if(btn)btn.disabled=true;
+  const id=uid("CF-LOAN"),built=buildSchedule(app.principal,app.rate,app.tenor,addMonths(new Date(),1));
+  const voucher=app.kind==="tunai"?null:"CF-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  let disbursed=0;
+  if(app.kind==="tunai"){
+    disbursed=app.principal-app.admin;
+    const res=creditBank(disbursed,id+"-DISB",L("Pencairan pinjaman tunai ChainlyFinance (demo)","ChainlyFinance cash loan disbursement (demo)"),
+      L("Pinjaman ","Loan ")+id+" · "+L("pokok ","principal ")+rp(app.principal)+" − admin 1% "+rp(app.admin));
+    if(!res.ok){paying=false;toast(L("Rekening ChainlyBank tidak ditemukan.","ChainlyBank account not found."));return}
+  }
+  const loan={id,kind:app.kind,item:app.item,icon:app.icon,price:app.price,dp:app.dp,principal:app.principal,
+    rateMonthly:app.rate,tenor:app.tenor,monthly:built.monthly,totalPay:built.total,paidCount:0,status:"aktif",
+    createdAt:new Date().toISOString(),voucher,schedule:built.schedule};
+  S.loans.unshift(loan);
+  S.history.unshift({id:uid("H"),at:new Date().toISOString(),icon:app.icon,
+    title:(app.kind==="tunai"?L("Pinjaman tunai cair ke ChainlyBank","Cash loan disbursed to ChainlyBank"):L("Kredit disetujui: ","Loan approved: ")+app.item),
+    amount:app.kind==="tunai"?disbursed:app.principal,type:"in"});
+  save();
+  notify("🎉",L("Pengajuan disetujui (demo)","Application approved (demo)"),app.item+" · "+id+" · "+rp(built.monthly)+"/"+L("bln","mo"));
+  if(app.kind==="tunai")notify("💵",L("Dana cair ke ChainlyBank (demo)","Funds disbursed to ChainlyBank (demo)"),rp(disbursed)+" · "+id);
+  paying=false;render();
+  openModal(`<div style="text-align:center"><div style="font-size:56px">🎉</div>
+   <h2>${L("Pinjaman demo aktif!","Demo loan active!")}</h2>
+   <p class="muted">${L("ID pinjaman","Loan ID")}: <b>${id}</b><br>${esc(app.icon)} ${esc(app.item)} · ${rp(built.monthly)}/${L("bln","mo")} × ${app.tenor}<br>
+   ${L("Cicilan pertama jatuh tempo","First installment due")} <b>${fmtDate(built.schedule[0].dueISO)}</b></p>
+   ${voucher?`<div class="voucher"><div class="muted">🎟️ ${L("Voucher dealer/toko demo — tunjukkan kode ini (fiktif)","Demo dealer/store voucher — show this code (fictional)")}</div><div class="code">${voucher}</div>
+     <div class="muted">${L("Nilai pokok","Principal value")} ${rp(app.principal)}${app.dp?" · DP "+rp(app.dp)+" "+L("dibayar di dealer/toko","paid at dealer/store"):""}</div></div>`
+    :`<div class="ok">💵 ${rp(disbursed)} ${L("sudah masuk saldo ChainlyBank demo kamu (pokok","added to your demo ChainlyBank balance (principal")} ${rp(app.principal)} − admin 1% ${rp(app.admin)}).</div>
+      <a class="btn ghost block" href="/chainlybank/">${L("Lihat saldo ChainlyBank","View ChainlyBank balance")}</a>`}
+   <button class="btn block" style="margin-top:12px" onclick="closeModal();loanCat='${app.kind}';goTab('loans')">${L("Lihat pinjaman saya","View my loans")}</button></div>`);
+}
+function showSchedule(type,id){
+  const o=(type==="loan"?S.loans:S.paylaterOrders).find(x=>x.id===id);if(!o)return;
+  const title=type==="loan"?o.item:(o.items[0]||{}).name;
+  openModal(`<h2>📅 ${L("Jadwal cicilan","Installment schedule")}</h2>
+   <p class="muted">${esc(title||"")} · ${id} · ${o.tenor}x ${rp(o.monthly)} · ${L("sisa","remaining")} ${rp(remainingPayable(o))}</p>
+   ${schedTable(o.schedule,true)}
+   <button class="btn block" style="margin-top:14px" onclick="closeModal()">${L("Tutup","Close")}</button>`);
+}
+
+/* ---------- PayLater checkout ---------- */
+let plCheckout=null;
+function openPaylaterCheckout(pid){
+  const p=paylaterCatalog().find(x=>x.id===pid);if(!p)return;
+  plCheckout={product:p,tenor:3};
+  renderPaylaterCheckout();
+}
+function renderPaylaterCheckout(){
+  const p=plCheckout.product,left=Math.max(0,S.paylaterLimit-usedPaylater());
+  const opts=[1,3,6,12].map(n=>{const rate=n===1?0:RATES.paylater;const c=calcAnnuity(p.price,rate,n);
+    return{n,rate,...c}});
+  const sel=opts.find(o=>o.n===plCheckout.tenor);
+  openModal(`<h2>🛍️ ChainlyPayLater Checkout</h2>
+   <div class="row"><div class="avatar" style="width:58px;height:58px;font-size:30px">${esc(p.icon)}</div>
+   <div class="grow"><b>${esc(p.name)}</b><div class="muted">${L("dari ChainlyMarketplace (demo)","from ChainlyMarketplace (demo)")}</div></div>
+   <b>${rp(p.price)}</b></div>
+   <label class="fl">${L("Pilih tenor","Choose tenor")}</label>
+   ${opts.map(o=>`<button class="chip ${plCheckout.tenor===o.n?"on":""}" style="display:block;width:100%;text-align:left;margin-bottom:8px;border-radius:14px;padding:13px 15px"
+     onclick="plCheckout.tenor=${o.n};renderPaylaterCheckout()">
+     <b>${o.n}x ${rp(o.monthly)}/${L("bln","mo")}</b> ${o.rate===0?`<span class="tag green">0% ${L("bunga","interest")}</span>`:`<span class="tag">1,5%/${L("bln","mo")}</span>`}
+     <span style="float:right">${L("total","total")} ${rp(o.total)}</span></button>`).join("")}
+   <div class="kv"><span>${L("Sisa limit PayLater","Remaining PayLater limit")}</span><b>${rp(left)}</b></div>
+   <div class="kv"><span>${L("Tagihan pertama","First bill")}</span><b>${fmtDate(addMonths(new Date(),1).toISOString())}</b></div>
+   ${sel.total>left?`<div class="err">${L("Total tagihan melebihi sisa limit PayLater. Pilih tenor lebih pendek atau lunasi tagihan dulu.","Total exceeds remaining PayLater limit. Choose a shorter tenor or pay off bills first.")}</div>`:""}
+   <button class="btn block" style="margin-top:14px" ${sel.total>left?"disabled":""} onclick="confirmPaylater()">${L("Konfirmasi PayLater (demo)","Confirm PayLater (demo)")}</button>
+   <p class="muted" style="text-align:center">${L("Demo fiktif — tidak ada barang/uang sungguhan.","Fictional demo — no real goods/money.")}</p>`);
+}
+function confirmPaylater(){
+  if(paying)return;paying=true;
+  const p=plCheckout.product,n=plCheckout.tenor,rate=n===1?0:RATES.paylater;
+  const built=buildSchedule(p.price,rate,n,addMonths(new Date(),1));
+  if(built.total>Math.max(0,S.paylaterLimit-usedPaylater())){paying=false;toast(L("Melebihi sisa limit PayLater.","Exceeds remaining PayLater limit."));return}
+  const order={id:uid("CF-PL"),items:[{name:p.name,icon:p.icon,price:p.price,qty:1}],total:p.price,tenor:n,
+    monthly:built.monthly,rateMonthly:rate,createdAt:new Date().toISOString(),source:"finance",status:"aktif",schedule:built.schedule};
+  S.paylaterOrders.unshift(order);save();
+  notify("🛍️",L("PayLater aktif (demo)","PayLater active (demo)"),p.name+" · "+n+"x "+rp(built.monthly));
+  paying=false;render();
+  openModal(`<div style="text-align:center"><div style="font-size:56px">🎉</div>
+   <h2>${L("Checkout PayLater berhasil (demo)!","PayLater checkout successful (demo)!")}</h2>
+   <p class="muted">${esc(p.icon)} ${esc(p.name)}<br>${order.id} · ${n}x ${rp(built.monthly)}/${L("bln","mo")}<br>
+   ${L("Tagihan pertama","First bill")} <b>${fmtDate(built.schedule[0].dueISO)}</b></p>
+   <a class="btn ghost block" href="/chainlymarketplace/">${L("Belanja di Marketplace","Shop on Marketplace")} →</a>
+   <button class="btn block" style="margin-top:10px" onclick="closeModal();goTab('paylater')">${L("Lihat PayLater saya","View my PayLater")}</button></div>`);
+}
+
+/* ---------- Pembayaran (PIN ChainlyBank / ChainlyPay) ---------- */
+let pinCtx=null,pendingCtx=null;
+function noBankModal(){
+  openModal(`<h2>🏦 ${L("Butuh ChainlyBank demo","Demo ChainlyBank needed")}</h2>
+   <p class="muted">${L("Pembayaran cicilan & pencairan tunai memakai saldo ChainlyBank demo (satu browser). Buka rekening demo dulu — gratis & fiktif, jangan pakai PIN asli.","Installment payments & cash disbursement use your demo ChainlyBank balance (same browser). Open a demo account first — free & fictional, never use a real PIN.")}</p>
+   <a class="btn block" href="/chainlybank/">${L("Buka ChainlyBank","Open ChainlyBank")} →</a>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Nanti saja","Later")}</button>`);
+}
+function payBill(type,id){
+  const o=(type==="loan"?S.loans:S.paylaterOrders).find(x=>x.id===id);if(!o)return;
+  const s=nextDue(o);if(!s){toast(L("Sudah lunas 🎉","Already paid off 🎉"));return}
+  const late=lateFee(s),amount=s.amount+late.fee;
+  const title=type==="loan"?o.item:(o.items[0]||{}).name;
+  const ctx={type,id,schedN:s.n,amount,lateFee:late.fee,ref:"FIN-"+id+"-"+s.n,
+    label:(type==="loan"?L("Cicilan ","Installment "):L("Tagihan PayLater ","PayLater bill "))+s.n+"/"+o.tenor+" · "+title};
+  pendingCtx=ctx;
+  if(type==="paylater"){
+    const acct=bankAccount(),pay=payState();
+    openModal(`<h2>🧾 ${L("Bayar tagihan PayLater","Pay PayLater bill")}</h2>
+     <p class="muted">${esc(title||"")} · ${L("tagihan ke","bill")} ${s.n}/${o.tenor} · ${L("jatuh tempo","due")} ${fmtDate(s.dueISO)}
+     ${late.fee?`<br><span style="color:var(--red)">${L("Denda keterlambatan simulasi","Simulated late fee")}: ${rp(late.fee)}</span>`:""}</p>
+     <div class="kv"><span>${L("Total bayar","Total to pay")}</span><b style="font-size:18px">${rp(amount)}</b></div>
+     <label class="fl">${L("Metode pembayaran","Payment method")}</label>
+     <button class="btn block" onclick="startPinPayment(pendingCtx)">🏦 ChainlyBank ${acct?"· "+L("saldo","balance")+" "+rp(acct.balance||0):"· "+L("belum ada rekening","no account yet")}</button>
+     <button class="btn ghost block" style="margin-top:10px" onclick="payViaChainlyPay(pendingCtx)">💸 ChainlyPay ${pay?"· "+L("saldo","balance")+" "+rp(pay.balance||0):"· "+L("belum aktif","not active")}</button>
+     <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Batal","Cancel")}</button>`);
+  }else startPinPayment(ctx);
+}
+function earlyPayoff(id){
+  const o=S.loans.find(x=>x.id===id);if(!o||o.status!=="aktif")return;
+  const nd=nextDue(o),principalLeft=remainingPrincipal(o);
+  const amount=principalLeft+(nd?nd.interest:0);
+  const ctx={type:"loan",id,early:true,amount,ref:"FIN-"+id+"-EARLY-"+o.paidCount,
+    label:L("Pelunasan dipercepat ","Early payoff ")+o.item};
+  pendingCtx=ctx;
+  openModal(`<h2>🏁 ${L("Pelunasan dipercepat","Early payoff")}</h2>
+   <p class="muted">${esc(o.icon)} ${esc(o.item)} · ${id}</p>
+   <div class="kv"><span>${L("Sisa pokok","Remaining principal")}</span><b>${rp(principalLeft)}</b></div>
+   <div class="kv"><span>${L("Bunga 1 bulan berjalan","Current month interest")}</span><b>${rp(nd?nd.interest:0)}</b></div>
+   <div class="kv"><span>${L("Total pelunasan","Payoff total")}</span><b style="font-size:18px">${rp(amount)}</b></div>
+   <p class="muted">${L("Hemat bunga bulan-bulan berikutnya (simulasi demo). Dibayar dari ChainlyBank dengan PIN demo.","Saves future months' interest (demo simulation). Paid from ChainlyBank with demo PIN.")}</p>
+   <button class="btn green block" onclick="startPinPayment(pendingCtx)">${L("Bayar pelunasan via ChainlyBank","Pay off via ChainlyBank")}</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Batal","Cancel")}</button>`);
+}
+function startPinPayment(ctx){
+  const acct=bankAccount();if(!acct){noBankModal();return}
+  pinCtx={...ctx,pin:""};
+  renderPin();
+}
+function renderPin(err){
+  const acct=bankAccount();
+  openModal(`<h2 style="text-align:center">🔐 ${L("PIN ChainlyBank (demo)","ChainlyBank PIN (demo)")}</h2>
+   <p class="muted" style="text-align:center">${esc(pinCtx.label)}<br><b style="color:var(--text);font-size:19px">${rp(pinCtx.amount)}</b><br>
+   ${L("Saldo","Balance")} ${rp(acct?acct.balance||0:0)} · ••••${acct?esc(String(acct.number).slice(-4)):""}<br>
+   ${L("Jangan pakai PIN asli.","Never use a real PIN.")}</p>
+   ${err?`<div class="err">${esc(err)}</div>`:""}
+   <div class="pindots">${[0,1,2,3,4,5].map(i=>`<i class="${pinCtx.pin.length>i?"f":""}"></i>`).join("")}</div>
+   <div class="pinpad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":
+     `<button onclick="pinKey('${k}')">${k}</button>`).join("")}</div>
+   <button class="btn ghost block" onclick="closeModal()">${L("Batal","Cancel")}</button>`);
+}
+function pinKey(k){
+  if(paying)return;
+  if(k==="⌫")pinCtx.pin=pinCtx.pin.slice(0,-1);
+  else if(pinCtx.pin.length<6)pinCtx.pin+=k;
+  if(pinCtx.pin.length===6){submitPinPayment();return}
+  renderPin();
+}
+function submitPinPayment(){
+  if(paying)return;paying=true;
+  const ctx=pinCtx;
+  const kind=ctx.type==="paylater"?"paylater_bill":"finance_installment";
+  const res=debitBank(ctx.amount,ctx.ref,ctx.label+" (ChainlyFinance demo)",kind,ctx.pin);
+  paying=false;
+  if(!res.ok){
+    pinCtx.pin="";
+    renderPin(res.error==="pin"?L("PIN demo salah. Coba lagi.","Wrong demo PIN. Try again.")
+      :res.error==="balance"?L("Saldo ChainlyBank tidak cukup ("+rp(res.balance)+"). Top up demo di ChainlyBank dulu.","Insufficient ChainlyBank balance ("+rp(res.balance)+"). Top up the demo in ChainlyBank first.")
+      :L("Rekening ChainlyBank tidak ditemukan.","ChainlyBank account not found."));
+    return;
+  }
+  completePayment(ctx,"ChainlyBank");
+}
+function payViaChainlyPay(ctx){
+  if(paying)return;paying=true;
+  const res=debitChainlyPay(ctx.amount,ctx.ref,ctx.label+" (ChainlyFinance demo)");
+  paying=false;
+  if(!res.ok){
+    openModal(`<h2>💸 ChainlyPay</h2><div class="err">${res.error==="balance"
+      ?L("Saldo ChainlyPay tidak cukup ("+rp(res.balance)+").","Insufficient ChainlyPay balance ("+rp(res.balance)+").")
+      :L("ChainlyPay belum aktif di browser ini.","ChainlyPay is not active in this browser yet.")}</div>
+     <a class="btn block" href="/chainlypay/">${L("Buka ChainlyPay","Open ChainlyPay")}</a>
+     <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Tutup","Close")}</button>`);
+    return;
+  }
+  completePayment(ctx,"ChainlyPay");
+}
+function completePayment(ctx,method){
+  const o=(ctx.type==="loan"?S.loans:S.paylaterOrders).find(x=>x.id===ctx.id);
+  if(o){
+    if(ctx.early){o.schedule.forEach(s=>{if(s.status!=="lunas"){s.status="lunas";s.paidAt=new Date().toISOString()}})}
+    else{const s=o.schedule.find(x=>x.n===ctx.schedN);if(s&&s.status!=="lunas"){s.status="lunas";s.paidAt=new Date().toISOString()}}
+    if(ctx.type==="loan")o.paidCount=o.schedule.filter(s=>s.status==="lunas").length;
+    if(o.schedule.every(s=>s.status==="lunas"))o.status="lunas";
+  }
+  S.creditScore=Math.min(850,S.creditScore+5);
+  S.history.unshift({id:uid("H"),at:new Date().toISOString(),icon:ctx.type==="loan"?"🛵":"🛍️",
+    title:ctx.label+" · "+method,amount:ctx.amount,type:"out"});
+  save();
+  notify("✅",L("Pembayaran berhasil (demo)","Payment successful (demo)"),ctx.label+" · "+rp(ctx.amount)+" · "+method);
+  render();
+  openModal(`<div style="text-align:center"><div style="font-size:56px">✅</div>
+   <h2>${L("Pembayaran berhasil!","Payment successful!")}</h2>
+   <p class="muted">${esc(ctx.label)}<br><b style="color:var(--text);font-size:20px">${rp(ctx.amount)}</b><br>
+   ${L("via","via")} ${method} · ${L("ref","ref")} ${esc(ctx.ref)}<br>
+   ⭐ ${L("Skor kredit demo naik +5 →","Demo credit score +5 →")} ${S.creditScore}
+   ${o&&o.status==="lunas"?`<br>🏁 <b>${L("LUNAS! Terima kasih (demo).","PAID OFF! Thank you (demo).")}</b>`:""}</p>
+   <button class="btn block" onclick="closeModal();goTab('bills')">${L("Lihat tagihan","View bills")}</button></div>`);
+}
+
+/* ---------- Notifikasi ---------- */
+function openNotifications(){
+  const items=S.notifications.slice();
+  S.notifications.forEach(n=>n.read=true);save();renderBell();
+  openModal(`<h2>🔔 ${L("Notifikasi","Notifications")}</h2>
+   ${items.length?items.map(n=>`<div class="listrow"><div class="avatar">${esc(n.icon||"🔔")}</div>
+     <div class="grow"><b style="font-size:14px">${esc(n.title)}</b>
+     <div class="muted">${esc(n.body||"")}<br>${fmtDate(n.at)}</div></div>
+     ${n.read?"":`<span class="tag">${L("baru","new")}</span>`}</div>`).join("")
+    :`<p class="muted">${L("Belum ada notifikasi.","No notifications yet.")}</p>`}
+   <button class="btn ghost block" style="margin-top:12px" onclick="S.notifications=[];save();closeModal();render()">${L("Hapus semua","Clear all")}</button>`);
+}
+
+/* ---------- init ---------- */
+$("#menuBtn").onclick=()=>toggleMenu();
+$("#drawerBg").onclick=()=>toggleMenu(false);
+$("#modalBg").onclick=closeModal;
+$("#darkBtn").onclick=toggleDark;
+$("#bellBtn").onclick=openNotifications;
+$("#langId").onclick=()=>setLang("id");
+$("#langEn").onclick=()=>setLang("en");
+window.addEventListener("storage",e=>{
+  if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlymarketplace_state_v1"].includes(e.key))render();
+  if(e.key===KEY){const fresh=readJSON(KEY,null);if(fresh){S=fresh;render()}}
+});
+applyTheme();
+document.documentElement.lang=S.lang;
+render();
+window.ChainlyFinance={state:()=>S,calcAnnuity,version:"1.0.0"};
+</script>
+</body>
+</html>
