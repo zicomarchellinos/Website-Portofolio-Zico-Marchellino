@@ -146,6 +146,7 @@ function viewCart(){var items=cartItems();if(!items.length)return '<div class="p
  '<div class="payopt '+(S.payMethod==="paylater"?"on":"")+'" onclick="S.payMethod=\'paylater\';save();render()"><b>🛍️ '+t("payPL")+'</b><br><span class="muted small">'+(finApproved()?(S.lang==="en"?"Limit ":"Limit ")+'<b>'+rp(finLimit())+'</b>':(S.lang==="en"?"No limit yet - apply for a ChainlyFinance profile first":"Belum ada limit - ajukan profil ChainlyFinance dulu"))+' • '+(S.lang==="en"?"used ":"terpakai ")+rp(finUsed())+' • '+(S.lang==="en"?"available ":"sisa ")+'<b>'+rp(plRem)+'</b>'+(plTotal>plRem?' — <span style="color:#B42318;font-weight:800">'+(S.lang==="en"?"over limit":"melebihi sisa limit")+'</span>':'')+'</span>'+
  (S.payMethod==="paylater"?'<div style="margin-top:10px" onclick="event.stopPropagation()"><label>'+(S.lang==="en"?"Tenor":"Tenor cicilan")+'</label><select onchange="S.paylaterTenor=+this.value;save();render()">'+[1,3,6,12].map(function(n){return '<option value="'+n+'"'+(plTenor===n?" selected":"")+'>'+n+' '+(S.lang==="en"?"month":"bulan")+(n===1?" (0%)":" (1,5%/"+(S.lang==="en"?"mo":"bln")+")")+'</option>'}).join("")+'</select>'+
  '<p class="muted small" style="margin:0">'+(S.lang==="en"?"Installment":"Cicilan")+': <b>'+rp(plMon)+'/'+(S.lang==="en"?"mo":"bln")+'</b> × '+plTenor+' • '+(S.lang==="en"?"total repayment":"total bayar")+' '+rp(plMon*plTenor)+' • <a href="/chainlyfinance/?tab=paylater">ChainlyFinance</a></p></div>':'')+'</div>'+
+ cardPayOptionsHtml(sub+ship)+
  '<button class="btn block" onclick="checkout()">'+t("checkout")+' • '+rp(sub+ship)+'</button></div>'}
 function checkoutPaylater(items,sub,ship){var total=sub+ship,tenor=S.paylaterTenor||3,rate=plRate(tenor),monthly=plMonthly(total,tenor);
  if(!finApproved()){toast(S.lang==="en"?"Apply for a ChainlyFinance profile first":"Ajukan profil ChainlyFinance dulu - limit muncul setelah disetujui");
@@ -176,9 +177,130 @@ function checkoutPaylater(items,sub,ship){var total=sub+ship,tenor=S.paylaterTen
  '<p class="muted small">'+(S.lang==="en"?"First bill due ":"Tagihan pertama jatuh tempo ")+new Date(schedule[0].dueISO).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'</p>'+
  '<a class="btn block" style="display:block;text-decoration:none" href="/chainlyfinance/?tab=paylater">🛍️ '+(S.lang==="en"?"View bills in ChainlyFinance":"Lihat tagihan di ChainlyFinance")+'</a>'+
  '<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+(S.lang==="en"?"Close":"Tutup")+'</button></div></div>'}
+
+/* ---------- ChainlyCard checkout (debit ChainlyBank / kredit ChainlyFinance) ---------- */
+function cardState(){return lsGet("chainlycard_state_v1",null)}
+function activeCards(kind){var cs=cardState();if(!cs||!Array.isArray(cs.cards))return[];
+ return cs.cards.filter(function(c){return c.kind===kind&&c.status==="active"})}
+function bankAcct(){var b=lsGet("chainlybank_state",null);return b&&b.account&&b.account.number?b.account:null}
+function cardPayOptionsHtml(total){
+ var en=S.lang==="en";
+ function opt(method,icon,title,sub){
+  return '<div class="payopt '+(S.payMethod===method?"on":"")+'" onclick="S.payMethod=\''+method+'\';save();render()"><b>'+icon+' '+title+'</b><br><span class="muted small">'+sub+'</span></div>'}
+ var d=activeCards("debit"),c=activeCards("credit"),acct=bankAcct();
+ var dSub=d.length?("••••"+d[0].number.slice(-4)+" · "+(en?"ChainlyBank balance ":"saldo ChainlyBank ")+rp(acct?acct.balance||0:0)+(total>(acct?acct.balance||0:0)?' — <span style="color:#B42318;font-weight:800">'+(en?"insufficient balance":"saldo tidak cukup")+'</span>':""))
+   :(en?'No active debit card yet — <a href="/chainlycard/">issue one in ChainlyCard</a>':'Belum ada kartu debit aktif — <a href="/chainlycard/">terbitkan di ChainlyCard</a>');
+ var cAvail=c.length?Math.max(0,(c[0].limit||0)-(c[0].used||0)):0;
+ var cSub=c.length?("••••"+c[0].number.slice(-4)+" · "+(en?"available limit ":"sisa limit ")+rp(cAvail)+(total>cAvail?' — <span style="color:#B42318;font-weight:800">'+(en?"over limit":"melebihi sisa limit")+'</span>':""))
+   :(en?'No active credit card yet — <a href="/chainlycard/">issue one in ChainlyCard</a>':'Belum ada kartu kredit aktif — <a href="/chainlycard/">terbitkan di ChainlyCard</a>');
+ return opt("card-debit","💳",en?"ChainlyCard Debit":"Kartu Debit ChainlyCard",dSub)
+       +opt("card-credit","✨",en?"ChainlyCard Credit":"Kartu Kredit ChainlyCard",cSub)}
+function checkoutCard(items,sub,ship,kind){
+ var en=S.lang==="en",total=sub+ship;
+ var cards=activeCards(kind);
+ if(!cards.length){
+  document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="text-align:center"><div style="font-size:3rem">💳</div><h2>'+(en?"No active card yet":"Belum ada kartu aktif")+'</h2><p class="muted">'+(en?"Issue a ChainlyCard "+kind+" card first — virtual cards are active instantly (fictional demo).":"Terbitkan kartu "+(kind==="credit"?"kredit":"debit")+" ChainlyCard dulu — kartu virtual langsung aktif (demo fiktif).")+'</p><a class="btn block" style="display:block;text-decoration:none" href="/chainlycard/">'+(en?"Open ChainlyCard":"Buka ChainlyCard")+'</a><div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+(en?"Close":"Tutup")+'</button></div></div>';return}
+ var card=cards[0];
+ if(card.onlineTx===false){toast(en?"❌ Online transactions are off for this card":"❌ Transaksi online kartu ini dimatikan");return}
+ if(kind==="debit"){
+  var acct=bankAcct();
+  if(!acct){toast(en?"❌ No ChainlyBank account":"❌ Belum ada rekening ChainlyBank");return}
+  if(total>(acct.balance||0)){toast(en?"❌ Insufficient ChainlyBank balance — "+rp(acct.balance||0):"❌ Saldo ChainlyBank tidak cukup — "+rp(acct.balance||0));return}
+  if(card.limits&&typeof card.limits.online==="number"&&total>card.limits.online){toast(en?"❌ Over card online limit "+rp(card.limits.online):"❌ Melebihi limit online kartu "+rp(card.limits.online));return}
+ }else{
+  if(!finApproved()){toast(en?"❌ ChainlyFinance profile not approved":"❌ Profil ChainlyFinance belum disetujui");return}
+  var avail=Math.max(0,(card.limit||0)-(card.used||0));
+  if(total>avail){toast(en?"❌ Over credit card limit — available "+rp(avail):"❌ Melebihi sisa limit kartu kredit — sisa "+rp(avail));return}
+ }
+ var label=kind==="debit"?(en?"ChainlyBank PIN (demo)":"PIN ChainlyBank (demo)"):(en?"Card CVV (demo)":"CVV kartu (demo)");
+ document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="text-align:center">'
+  +'<div style="font-size:2.6rem">'+(kind==="credit"?"✨":"💳")+'</div><h2>'+(en?"Confirm card payment":"Konfirmasi pembayaran kartu")+'</h2>'
+  +'<p class="muted">'+(kind==="credit"?(en?"Credit":"Kredit"):"Debit")+' ••••'+card.number.slice(-4)+' • <b>'+rp(total)+'</b><br>'
+  +(en?"Fictional demo — never enter a real PIN/CVV.":"Demo fiktif — jangan masukkan PIN/CVV asli.")+'</p>'
+  +'<label style="display:block;text-align:left;font-weight:700;margin:12px 0 6px">'+label+'</label>'
+  +'<input id="cardSecret" type="password" inputmode="numeric" autocomplete="off" maxlength="'+(kind==="debit"?6:3)+'" placeholder="'+(kind==="debit"?"••••••":"•••")+'" style="width:100%;padding:13px;border:1.5px solid #D9E6F3;border-radius:13px;font-size:18px;letter-spacing:.3em;text-align:center">'
+  +'<div id="cardErr" style="color:#B42318;font-weight:700;margin-top:8px"></div>'
+  +'<button class="btn block" style="margin-top:14px" onclick="confirmCardCheckout(\''+kind+'\')">'+(en?"Pay ":"Bayar ")+rp(total)+'</button>'
+  +'<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+(en?"Cancel":"Batal")+'</button></div></div>';
+ var inp=document.getElementById("cardSecret");if(inp)inp.focus();
+}
+function confirmCardCheckout(kind){
+ var en=S.lang==="en",items=cartItems();if(!items.length)return;
+ var sub=cartTotal(),ship=sub>=500000?0:15000,total=sub+ship;
+ var cards=activeCards(kind);if(!cards.length){closeModal();toast(en?"❌ Card no longer active":"❌ Kartu tidak lagi aktif");return}
+ var card=cards[0];
+ var secret=(document.getElementById("cardSecret")||{}).value||"";
+ var errEl=document.getElementById("cardErr");
+ function fail(m){if(errEl)errEl.textContent=m;toast(m)}
+ var now=new Date(),iso=now.toISOString();
+ S.seq++;var oid="CM"+Date.now().toString().slice(-8)+S.seq;
+ var ref="CC"+(kind==="credit"?"CR":"DB")+Date.now().toString().slice(-10)+S.seq;
+ if(kind==="debit"){
+  var b=lsGet("chainlybank_state",null);
+  if(!b||!b.account){fail(en?"❌ No ChainlyBank account":"❌ Belum ada rekening ChainlyBank");return}
+  if(b.account.pinHash&&b.account.pinHash!==("djb2-"+(function(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(16)})("pin:"+secret))){
+   fail(en?"❌ Wrong demo PIN":"❌ PIN demo salah");return}
+  if(total>(b.account.balance||0)){fail(en?"❌ Insufficient balance":"❌ Saldo tidak cukup");return}
+  if(card.limits&&typeof card.limits.online==="number"&&total>card.limits.online){fail(en?"❌ Over online limit":"❌ Melebihi limit online kartu");return}
+  b.account.balance-=total;b.txs=b.txs||[];
+  var acct=b.account;
+  var btx={id:ref+"-OUT",ref:ref,at:iso,icon:"💳",title:(en?"Debit card payment":"Pembayaran kartu debit")+" ChainlyMarketplace #"+oid+" (ChainlyCard demo)",
+   type:"out",kind:"card_debit",amount:-total,nominal:total,fee:0,balance:acct.balance,status:"success",
+   senderName:acct.holder,senderBank:"ChainlyBank",senderAcct:acct.number,recipientName:"ChainlyMarketplace (demo)",
+   recipientBank:"ChainlyCard",recipientAcct:"CARD",channel:"ChainlyCard",branch:"ChainlyBank ("+(acct.branchCode||"-")+")",
+   note:"Kartu debit ••••"+card.number.slice(-4),fx:null};
+  b.txs.unshift(btx);lsSet("chainlybank_state",b);
+  var dir=lsGet("chainlybank_directory",{});if(dir&&dir[acct.number]){dir[acct.number].balance=acct.balance;lsSet("chainlybank_directory",dir)}
+  var inbox=lsGet("chainlybank_inbox",{});inbox[acct.number]=inbox[acct.number]||[];inbox[acct.number].unshift(btx);lsSet("chainlybank_inbox",inbox);
+  var notifs=lsGet("chainlybank_notifications",{});notifs[acct.number]=notifs[acct.number]||[];
+  notifs[acct.number].unshift({id:ref+"-N",at:iso,read:false,icon:"💳",title:btx.title,body:rp(total)+(en?" paid by debit card (demo).":" dibayar pakai kartu debit (demo)."),txId:btx.id});
+  lsSet("chainlybank_notifications",notifs);
+ }else{
+  if(secret!==String(card.cvv)){fail(en?"❌ Wrong demo CVV":"❌ CVV demo salah");return}
+  if(!finApproved()){fail(en?"❌ ChainlyFinance profile not approved":"❌ Profil ChainlyFinance belum disetujui");return}
+  var avail=Math.max(0,(card.limit||0)-(card.used||0));
+  if(total>avail){fail(en?"❌ Over credit limit":"❌ Melebihi sisa limit kredit");return}
+ }
+ /* catat transaksi kartu + (kredit) naikkan used = tagihan di ChainlyCard & ChainlyFinance */
+ var cs=cardState();
+ if(cs&&Array.isArray(cs.cards)){
+  var c2=cs.cards.filter(function(x){return x.id===card.id})[0];
+  if(c2&&kind==="credit")c2.used=(c2.used||0)+total;
+  cs.txs=cs.txs||[];
+  cs.txs.unshift({id:"TX"+Date.now().toString(36)+S.seq,cardId:card.id,kind:kind,
+   merchant:"ChainlyMarketplace #"+oid,category:"Belanja",amount:total,at:iso,status:"success",ref:ref,
+   note:items.map(function(x){return x.p.name+" x"+x.qty}).join(", ")});
+  cs.notifications=cs.notifications||[];
+  cs.notifications.unshift({id:"N"+Date.now(),at:iso,read:false,icon:kind==="credit"?"✨":"💳",
+   title:kind==="credit"?(en?"Credit card used (demo)":"Kartu kredit dipakai (demo)"):(en?"Debit card used (demo)":"Kartu debit dipakai (demo)"),
+   body:"ChainlyMarketplace #"+oid+" • "+rp(total)+" • ••••"+card.number.slice(-4)});
+  lsSet("chainlycard_state_v1",cs);
+ }
+ if(kind==="credit"){
+  var f=finState();
+  if(f){f.notifications=f.notifications||[];f.history=f.history||[];
+   f.notifications.unshift({id:"N"+Date.now(),at:iso,read:false,icon:"💳",
+    title:en?"Credit card bill added (demo)":"Tagihan kartu kredit bertambah (demo)",
+    body:"ChainlyMarketplace #"+oid+" • "+rp(total)+" • ••••"+card.number.slice(-4)});
+   f.history.unshift({id:ref,at:iso,icon:"💳",title:(en?"ChainlyCard credit ":"Kartu kredit ChainlyCard ")+"••••"+card.number.slice(-4)+" — ChainlyMarketplace #"+oid,amount:total,type:"out"});
+   lsSet("chainlyfinance_state_v1",f)}
+ }
+ var order={id:oid,items:items.map(function(x){return{id:x.p.id,name:x.p.name,icon:x.p.icon,price:x.p.price,qty:x.qty}}),
+  subtotal:sub,shipping:ship,unique:0,amount:total,va:"",status:"processing",method:"card-"+kind,
+  paidAt:iso,payRef:ref,cardLast4:card.number.slice(-4),created:Date.now(),expiry:Date.now(),
+  buyer:(identity()||{}).email||"tamu",credited:true};
+ S.orders.unshift(order);S.cart={};S.sellerBalance+=total;save();go("orders");
+ document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="text-align:center">'
+  +'<div style="font-size:3rem">✅</div><h2>'+(en?"Card checkout successful":"Checkout kartu berhasil")+'</h2>'
+  +'<p class="muted">'+(en?"Order":"Pesanan")+' <b>#'+oid+'</b> • '+rp(total)+' • '+(kind==="credit"?(en?"Credit":"Kredit"):"Debit")+' ••••'+card.number.slice(-4)+'<br>Ref '+ref+'</p>'
+  +(kind==="credit"?'<p class="muted small">'+(en?"Added to your credit card bill — pay it in ChainlyCard or ChainlyFinance → Bills.":"Masuk tagihan kartu kredit — bayar di ChainlyCard atau ChainlyFinance → Tagihan.")+'</p>':"")
+  +'<a class="btn block" style="display:block;text-decoration:none" href="/chainlycard/?tab=transaksi">💳 '+(en?"View card transactions":"Lihat transaksi kartu")+'</a>'
+  +'<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+(en?"Close":"Tutup")+'</button></div></div>';
+}
 function checkout(){var items=cartItems();if(!items.length)return;
  var sub=cartTotal(),ship=sub>=500000?0:15000;
  if(S.payMethod==="paylater"){checkoutPaylater(items,sub,ship);return}
+ if(S.payMethod==="card-debit"||S.payMethod==="card-credit"){checkoutCard(items,sub,ship,S.payMethod==="card-credit"?"credit":"debit");return}
  S.seq++;
  var oid="CM"+Date.now().toString().slice(-8)+S.seq;
  var unique=S.seq%900+100,amount=sub+ship+unique;

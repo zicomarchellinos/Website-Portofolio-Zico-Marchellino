@@ -314,6 +314,33 @@ function debitBank(amount,ref,title,kind,pin){
   bankSync(acct,tx,title,rp(amount)+" dibayar ke ChainlyFinance (demo).");
   return{ok:true,tx};
 }
+
+/* ---------- ChainlyCard: tagihan kartu kredit (chainlycard_state_v1) ---------- */
+const cardState=()=>readJSON("chainlycard_state_v1",null);
+function creditCardBills(){
+  const cs=cardState();if(!cs||!Array.isArray(cs.cards))return[];
+  return cs.cards.filter(c=>c.kind==="credit"&&(c.used||0)>0&&c.status!=="lost").map(c=>{
+    const now=new Date();let due=new Date(now.getFullYear(),now.getMonth(),c.dueDay||5);
+    if(due<=now)due=new Date(now.getFullYear(),now.getMonth()+1,c.dueDay||5);
+    return{type:"creditcard",id:c.id,icon:"💳",
+      title:L("Kartu kredit ChainlyCard","ChainlyCard credit card")+" ••••"+String(c.number).slice(-4),
+      sched:{n:1,dueISO:due.toISOString(),amount:c.used,status:"belum"},
+      obj:{tenor:1,card:c,minimum:Math.ceil(c.used*0.1),limit:c.limit||0}}});
+}
+function applyCreditCardPayment(cardId,amount,ref,method){
+  const cs=cardState();if(!cs||!Array.isArray(cs.cards))return;
+  const c=cs.cards.find(x=>x.id===cardId);if(!c)return;
+  c.used=Math.max(0,(c.used||0)-amount);
+  cs.txs=cs.txs||[];
+  cs.txs.unshift({id:"TX"+Date.now().toString(36),cardId:c.id,kind:"credit",
+    merchant:L("Pembayaran tagihan","Bill payment"),category:"Tagihan",amount:-amount,
+    at:new Date().toISOString(),status:"success",ref,
+    note:L("Dibayar via ChainlyFinance → Tagihan","Paid via ChainlyFinance → Bills")+" ("+method+")"});
+  cs.notifications=cs.notifications||[];
+  cs.notifications.unshift({id:uid("N"),at:new Date().toISOString(),read:false,icon:"🧾",
+    title:L("Tagihan kartu terbayar (demo)","Card bill paid (demo)"),body:rp(amount)+" · ••••"+String(c.number).slice(-4)});
+  writeJSON("chainlycard_state_v1",cs);
+}
 const payState=()=>readJSON("chainlypay_state_v1",null);
 function debitChainlyPay(amount,ref,title){
   const p=payState();if(!p)return{ok:false,error:"no-account"};
@@ -523,6 +550,7 @@ function renderDrawer(){
    <button class="mi" onclick="goTab('profile')">👤 ${L("Profil","Profile")}</button>
    <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
    <a href="/chainlybank/">🏦 ChainlyBank</a>
+   <a href="/chainlycard/">💳 ChainlyCard</a>
    <a href="/chainlymarketplace/">🛒 ChainlyMarketplace</a>
    <a href="/chainlypay/">💸 ChainlyPay</a>
    <a href="/ecosystem/">🌐 Chainly Ecosystem</a>
@@ -545,13 +573,14 @@ function upcomingBills(){
   const out=[];
   S.loans.filter(l=>l.status==="aktif").forEach(l=>{const s=nextDue(l);if(s)out.push({type:"loan",id:l.id,icon:l.icon,title:l.item,sched:s,obj:l})});
   S.paylaterOrders.filter(o=>o.status==="aktif").forEach(o=>{const s=nextDue(o);if(s)out.push({type:"paylater",id:o.id,icon:(o.items[0]||{}).icon||"🛍️",title:(o.items[0]||{}).name||"PayLater",sched:s,obj:o})});
+  creditCardBills().forEach(b=>out.push(b));
   return out.sort((a,b)=>new Date(a.sched.dueISO)-new Date(b.sched.dueISO));
 }
 function billRow(b,compact){
   const late=lateFee(b.sched);
   return `<div class="listrow"><div class="avatar">${esc(b.icon)}</div>
    <div class="grow"><b style="font-size:14px">${esc(b.title)}</b>
-   <div class="muted">${b.type==="loan"?"ChainlyLoans":"ChainlyPayLater"} · ${L("cicilan ke","installment")} ${b.sched.n}/${b.obj.tenor} · ${L("jatuh tempo","due")} ${fmtDate(b.sched.dueISO)}
+   <div class="muted">${b.type==="creditcard"?"ChainlyCard · "+L("minimum 10%","minimum 10%")+" "+rp(b.obj.minimum)+" · "+L("limit","limit")+" "+rp(b.obj.limit):(b.type==="loan"?"ChainlyLoans":"ChainlyPayLater")+" · "+L("cicilan ke","installment")+" "+b.sched.n+"/"+b.obj.tenor} · ${L("jatuh tempo","due")} ${fmtDate(b.sched.dueISO)}
    ${late.fee?`<br><span style="color:var(--red);font-weight:700">${L("Terlambat","Late")} ${late.days} ${L("hari","days")} · ${L("denda simulasi","simulated late fee")} ${rp(late.fee)}</span>`:""}</div></div>
    <div style="text-align:right"><b>${rp(b.sched.amount+late.fee)}</b>
    ${compact?"":`<br><button class="btn sm" style="margin-top:6px" onclick="payBill('${b.type}','${b.id}')">${L("Bayar","Pay")}</button>`}</div></div>`;
@@ -708,11 +737,12 @@ function viewBills(){
   const allUpcoming=[];
   S.loans.filter(l=>l.status==="aktif").forEach(l=>l.schedule.filter(s=>s.status!=="lunas").forEach(s=>allUpcoming.push({type:"loan",id:l.id,icon:l.icon,title:l.item,sched:s,obj:l})));
   S.paylaterOrders.filter(o=>o.status==="aktif").forEach(o=>o.schedule.filter(s=>s.status!=="lunas").forEach(s=>allUpcoming.push({type:"paylater",id:o.id,icon:(o.items[0]||{}).icon||"🛍️",title:(o.items[0]||{}).name||"PayLater",sched:s,obj:o})));
+  creditCardBills().forEach(b=>allUpcoming.push(b));
   allUpcoming.sort((a,b)=>new Date(a.sched.dueISO)-new Date(b.sched.dueISO));
   return `${disclaimerHTML()}
   <section class="hero"><div class="lbl">🧾 ${L("Total tagihan jatuh tempo bulan ini","Total bills due this month")}</div>
    <div class="big">${rp(thisMonth)}</div>
-   <div class="lbl">${bills.length} ${L("tagihan berikutnya (Loans + PayLater)","next bills (Loans + PayLater)")}</div></section>
+   <div class="lbl">${bills.length} ${L("tagihan berikutnya (Loans + PayLater + Kartu Kredit)","next bills (Loans + PayLater + Credit Card)")}</div></section>
   <div class="card"><h3>${L("Tagihan berikutnya","Next bills")}</h3>
    ${bills.length?bills.map(b=>billRow(b)).join(""):`<p class="muted">${L("Tidak ada tagihan aktif. 🎉","No active bills. 🎉")}</p>`}</div>
   <div class="card"><h3>${L("Semua jadwal mendatang","All upcoming schedule")}</h3>
@@ -1030,6 +1060,7 @@ function noBankModal(){
    <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Nanti saja","Later")}</button>`);
 }
 function payBill(type,id){
+  if(type==="creditcard"){payCreditCardBill(id);return}
   const o=(type==="loan"?S.loans:S.paylaterOrders).find(x=>x.id===id);if(!o)return;
   const s=nextDue(o);if(!s){toast(L("Sudah lunas 🎉","Already paid off 🎉"));return}
   const late=lateFee(s),amount=s.amount+late.fee;
@@ -1048,6 +1079,23 @@ function payBill(type,id){
      <button class="btn ghost block" style="margin-top:10px" onclick="payViaChainlyPay(pendingCtx)">💸 ChainlyPay ${pay?"· "+L("saldo","balance")+" "+rp(pay.balance||0):"· "+L("belum aktif","not active")}</button>
      <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Batal","Cancel")}</button>`);
   }else startPinPayment(ctx);
+}
+
+function payCreditCardBill(cardId){
+  const bill=creditCardBills().find(b=>b.id===cardId);
+  if(!bill){toast(L("Tagihan kartu sudah lunas 🎉","Card bill already paid 🎉"));return}
+  const acct=bankAccount(),amount=bill.sched.amount;
+  const ctx={type:"creditcard",id:cardId,amount,ref:"FIN-CC-"+cardId+"-"+Date.now().toString(36),
+    label:L("Tagihan kartu kredit ChainlyCard","ChainlyCard credit card bill")+" ••••"+String(bill.obj.card.number).slice(-4)};
+  pendingCtx=ctx;
+  openModal(`<h2>💳 ${L("Bayar tagihan kartu kredit","Pay credit card bill")}</h2>
+   <p class="muted">${esc(bill.title)} · ${L("jatuh tempo","due")} ${fmtDate(bill.sched.dueISO)}<br>
+   ${L("Pembayaran minimum (10%)","Minimum payment (10%)")}: ${rp(bill.obj.minimum)} · ${L("limit","limit")} ${rp(bill.obj.limit)}<br>
+   ${L("Dibayar penuh dari ChainlyBank di sini; bayar sebagian/minimum di aplikasi ChainlyCard.","Paid in full from ChainlyBank here; pay partial/minimum in the ChainlyCard app.")}</p>
+   <div class="kv"><span>${L("Total tagihan","Total bill")}</span><b style="font-size:18px">${rp(amount)}</b></div>
+   <button class="btn block" style="margin-top:12px" onclick="startPinPayment(pendingCtx)">🏦 ChainlyBank ${acct?"· "+L("saldo","balance")+" "+rp(acct.balance||0):"· "+L("belum ada rekening","no account yet")}</button>
+   <a class="btn ghost block" style="margin-top:10px" href="/chainlycard/?tab=kartu">💳 ${L("Kelola kartu di ChainlyCard","Manage card in ChainlyCard")}</a>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeModal()">${L("Batal","Cancel")}</button>`);
 }
 function earlyPayoff(id){
   const o=S.loans.find(x=>x.id===id);if(!o||o.status!=="aktif")return;
@@ -1092,7 +1140,7 @@ function pinKey(k){
 function submitPinPayment(){
   if(paying)return;paying=true;
   const ctx=pinCtx;
-  const kind=ctx.type==="paylater"?"paylater_bill":"finance_installment";
+  const kind=ctx.type==="paylater"?"paylater_bill":ctx.type==="creditcard"?"card_bill":"finance_installment";
   const res=debitBank(ctx.amount,ctx.ref,ctx.label+" (ChainlyFinance demo)",kind,ctx.pin);
   paying=false;
   if(!res.ok){
@@ -1119,7 +1167,8 @@ function payViaChainlyPay(ctx){
   completePayment(ctx,"ChainlyPay");
 }
 function completePayment(ctx,method){
-  const o=(ctx.type==="loan"?S.loans:S.paylaterOrders).find(x=>x.id===ctx.id);
+  if(ctx.type==="creditcard")applyCreditCardPayment(ctx.id,ctx.amount,ctx.ref,method);
+  const o=ctx.type==="creditcard"?null:(ctx.type==="loan"?S.loans:S.paylaterOrders).find(x=>x.id===ctx.id);
   if(o){
     if(ctx.early){o.schedule.forEach(s=>{if(s.status!=="lunas"){s.status="lunas";s.paidAt=new Date().toISOString()}})}
     else{const s=o.schedule.find(x=>x.n===ctx.schedN);if(s&&s.status!=="lunas"){s.status="lunas";s.paidAt=new Date().toISOString()}}
@@ -1127,7 +1176,7 @@ function completePayment(ctx,method){
     if(o.schedule.every(s=>s.status==="lunas"))o.status="lunas";
   }
   S.creditScore=Math.min(850,S.creditScore+5);
-  S.history.unshift({id:uid("H"),at:new Date().toISOString(),icon:ctx.type==="loan"?"🛵":"🛍️",
+  S.history.unshift({id:uid("H"),at:new Date().toISOString(),icon:ctx.type==="loan"?"🛵":ctx.type==="creditcard"?"💳":"🛍️",
     title:ctx.label+" · "+method,amount:ctx.amount,type:"out"});
   save();
   notify("✅",L("Pembayaran berhasil (demo)","Payment successful (demo)"),ctx.label+" · "+rp(ctx.amount)+" · "+method);
@@ -1163,7 +1212,7 @@ $("#bellBtn").onclick=openNotifications;
 $("#langId").onclick=()=>setLang("id");
 $("#langEn").onclick=()=>setLang("en");
 window.addEventListener("storage",e=>{
-  if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlymarketplace_state_v1"].includes(e.key))render();
+  if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlymarketplace_state_v1","chainlycard_state_v1"].includes(e.key))render();
   if(e.key===KEY){const fresh=readJSON(KEY,null);if(fresh){S=fresh;render()}}
 });
 applyTheme();
