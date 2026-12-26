@@ -1179,7 +1179,7 @@ function payMethodModal(){
   +'<input id="pm_name" maxlength="40" placeholder="cth. ZICO MARCHELLINO" autocomplete="off"></div>'
   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
   +'<div class="field"><label for="pm_expiry">Masa berlaku (MM/YY)</label>'
-  +'<input id="pm_expiry" inputmode="numeric" maxlength="5" placeholder="12/28" autocomplete="off">'
+  +'<input id="pm_expiry" inputmode="numeric" maxlength="5" placeholder="12/28" autocomplete="off" oninput="pmExpiryInput(this,event)">'
   +'<div class="err" id="pmErr_expiry"></div></div>'
   +'<div class="field"><label for="pm_cvv">CVV</label>'
   +'<input id="pm_cvv" type="password" inputmode="numeric" maxlength="4" placeholder="•••" autocomplete="off">'
@@ -1191,7 +1191,7 @@ function payMethodModal(){
 }
 function savePayMethod(){
  function v(k){return ((document.getElementById("pm_"+k)||{}).value||"").trim()}
- var num=digits(v("number")),name=v("name"),expiry=v("expiry"),cvv=v("cvv");
+ var num=digits(v("number")),name=v("name"),expiry=fmtExpiry(v("expiry")),cvv=v("cvv");
  var errs={};
  if(num.length<13||num.length>19||!mcLuhn(num))errs.number="Nomor kartu tidak valid";
  var m=expiry.match(/^(\d{2})\/(\d{2})$/);
@@ -1542,6 +1542,12 @@ function secureState(){
 
 var MANUAL={number:"",name:"",expiry:"",cvv:""};
 function digits(s){return String(s||"").replace(/\D/g,"")}
+function fmtExpiry(v,ev){var d=digits(v).slice(0,4);
+ if(d.length>2)return d.slice(0,2)+"/"+d.slice(2);
+ if(d.length===2&&ev&&ev.inputType&&ev.inputType.indexOf("delete")!==0)return d+"/";
+ return d}
+function pmExpiryInput(el,ev){el.value=fmtExpiry(el.value,ev);
+ var e=document.getElementById("pmErr_expiry");if(e)e.textContent=""}
 function mcNetwork(d){
  if(/^4/.test(d))return"Visa";
  if(/^(5[1-5]|2[2-7])/.test(d))return"Mastercard";
@@ -1585,12 +1591,12 @@ function mcShowErrors(errs){
  ["number","name","expiry","cvv"].forEach(function(k){
   var el=document.getElementById("mcErr_"+k);if(el)el.textContent=errs[k]||"";
   var inp=document.getElementById("mc_"+k);if(inp)inp.style.borderColor=errs[k]?"#b12704":""})}
-function mcInput(k,el){
+function mcInput(k,el,ev){
  var v=el.value;
  if(k==="number"){MANUAL.number=digits(v).slice(0,19);
   el.value=MANUAL.number.replace(/(.{4})/g,"$1 ").trim()}
  else if(k==="expiry"){var d=digits(v).slice(0,4);
-  MANUAL.expiry=d.length>2?d.slice(0,2)+"/"+d.slice(2):d;el.value=MANUAL.expiry}
+  MANUAL.expiry=fmtExpiry(v,ev);el.value=MANUAL.expiry}
  else if(k==="cvv"){MANUAL.cvv=digits(v).slice(0,4);el.value=MANUAL.cvv}
  else MANUAL.name=v;
  var err=document.getElementById("mcErr_"+k);if(err)err.textContent="";
@@ -1934,7 +1940,7 @@ function viewCheckout(){
  function fld(k,label,ph,attrs,val){
   return '<div class="field"><label for="mc_'+k+'">'+label+'</label>'
   +'<input id="mc_'+k+'" value="'+esc(val)+'" placeholder="'+ph+'" autocomplete="off" '+attrs
-  +' oninput="mcInput(\''+k+'\',this)"><div class="err" id="mcErr_'+k+'"></div></div>'}
+  +' oninput="mcInput(\''+k+'\',this,event)"><div class="err" id="mcErr_'+k+'"></div></div>'}
  return '<div class="steps"><span>1 Keranjang</span><span class="on">2 Alamat &amp; pembayaran</span><span>3 Selesai</span></div>'
  +'<div class="cols"><div>'
  +'<section class="panel" style="margin:0 0 14px"><h2 style="font-size:18px">Alamat pengiriman</h2>'

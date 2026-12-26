@@ -312,6 +312,10 @@ function selectedCard(total){var cards=allCards();
    belakang layar untuk debit/limit + OTP Chainly Secure. */
 var MANUAL_CARD={number:"",name:"",expiry:"",cvv:""};
 function mcDigits(s){return String(s||"").replace(/\D/g,"")}
+function mcFmtExpiry(v,ev){var d=mcDigits(v).slice(0,4);
+ if(d.length>2)return d.slice(0,2)+"/"+d.slice(2);
+ if(d.length===2&&ev&&ev.inputType&&ev.inputType.indexOf("delete")!==0)return d+"/";
+ return d}
 function mcNetwork(d){var en=S.lang==="en";
  if(/^4/.test(d))return"Visa";
  if(/^(5[1-5]|2[2-7])/.test(d))return"Mastercard";
@@ -374,10 +378,10 @@ function mcRefresh(){var en=S.lang==="en",d=mcDigits(MANUAL_CARD.number);
  if(m)rec.innerHTML=cardMiniCustom(m.card)+'<span style="color:#067647;font-weight:800">✅ '+(en?"Your ChainlyCard":"Kartu ChainlyCard kamu")+' ••••'+d.slice(-4)+' ('+(m.card.kind==="credit"?(en?"Credit":"Kredit"):"Debit")+') — '+(en?"OTP Chainly Secure required":"wajib OTP Chainly Secure")+'</span>';
  else if(d.length>=13&&mcLuhn(d))rec.innerHTML='<span class="muted small">'+(en?"External card — demo simulation, no real charge.":"Kartu luar — simulasi demo, tidak ada tagihan asli.")+'</span>';
  else rec.innerHTML=""}
-function mcInput(k,el){var v=el.value;
+function mcInput(k,el,ev){var v=el.value;
  if(k==="number"){MANUAL_CARD.number=mcDigits(v).slice(0,19);el.value=mcFormat(MANUAL_CARD.number)}
  else if(k==="expiry"){var d=mcDigits(v).slice(0,4);
-  MANUAL_CARD.expiry=d.length>2?d.slice(0,2)+"/"+d.slice(2):d;el.value=MANUAL_CARD.expiry}
+  MANUAL_CARD.expiry=mcFmtExpiry(v,ev);el.value=MANUAL_CARD.expiry}
  else if(k==="cvv"){MANUAL_CARD.cvv=mcDigits(v).slice(0,4);el.value=MANUAL_CARD.cvv}
  else MANUAL_CARD.name=v;
  var err=document.getElementById("mcErr_"+k);if(err)err.textContent="";
@@ -480,7 +484,7 @@ function manualCardHtml(total){var en=S.lang==="en",on=S.payMethod==="card-manua
  var d=mcDigits(MANUAL_CARD.number);
  function fld(k,label,ph,attrs,val){return '<div><label for="mc_'+k+'">'+label+'</label>'
   +'<input id="mc_'+k+'" value="'+esc(val)+'" placeholder="'+ph+'" autocomplete="off" '+attrs
-  +' oninput="mcInput(\''+k+'\',this)" style="margin-bottom:2px">'
+  +' oninput="mcInput(\''+k+'\',this,event)" style="margin-bottom:2px">'
   +'<div class="mcerr" id="mcErr_'+k+'"></div></div>'}
  return '<div class="payopt '+(on?"on":"")+'" onclick="if(S.payMethod!==\'card-manual\'){S.payMethod=\'card-manual\';save();render()}">'
   +'<b>💳 '+(en?"Enter card manually":"Masukkan kartu manual")+'</b><br>'
