@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chainly Secure: Verifikasi Pembayaran Kartu</title>
-<meta name="description" content="Halaman verifikasi Chainly Secure (demo) ala 3-D Secure bank penerbit untuk pembayaran kartu di ekosistem Chainly.">
+<title>ChainlySecure Payment Gateway</title>
+<meta name="description" content="Payment gateway Chainly (demo): kartu 3D Secure, QRIS, saldo, poin, payment link, settlement, dan anti-fraud untuk semua aplikasi Chainly.">
 <link rel="icon" href="/chainlymarketplace/icon.svg"><style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#EEF4FF,#fff 55%);color:#0B1F4A;min-height:100vh}
 .wrap{max-width:520px;margin:0 auto;padding:28px 16px 48px}
@@ -140,22 +140,24 @@ input:focus{outline:2px solid #1a1f71;outline-offset:1px;border-color:#1a1f71}
 .dest input{accent-color:#1a1f71}
 .modal{border-radius:4px;box-shadow:none;border:1px solid #8a919c}
 .foot{color:#555;text-align:left;line-height:1.55}
+.mtabs{flex-wrap:wrap}.mtabs button{flex:1 1 30%}
 @media(max-width:420px){.wrap{padding:0 0 32px}.acs{border-left:0;border-right:0}.card{padding:16px}.acs-head{padding:12px 16px}}
 </style></head><body>
 <main class="wrap">
  <div class="acs">
   <header class="acs-head">
    <div class="issuer">ChainlyBank<small>Bank penerbit kartu</small></div>
-   <div class="verified"><b>Verified by Chainly</b><small>3D SECURE</small></div>
+   <div class="verified"><b>ChainlySecure</b><small>PAYMENT GATEWAY • Verified by Chainly 3D Secure</small></div>
   </header>
   <section class="card" id="box"></section>
  </div>
  <nav class="tabs" aria-label="Chainly Secure">
+  <a href="/chainlysecure/?view=gateway" id="tabGateway">Payment Gateway</a>
   <a href="/chainlysecure/" id="tabVerify">Verifikasi</a>
   <a href="/chainlysecure/?view=history" id="tabHistory">Riwayat transaksi</a>
  </nav>
  <div id="ssoBar"></div>
- <p class="foot">International Bank Security, Verified Secure, 3D Secure.<br>
+ <p class="foot">Powered by ChainlySecure Payment Gateway • International Bank Security, 3D Secure.<br>
  Halaman verifikasi demo ekosistem Chainly. Jangan pernah bagikan OTP asli ke siapa pun, termasuk pihak yang mengaku dari bank. Data kartu penuh tidak pernah dikirim ke halaman ini.</p>
 </main>
 <script>/* qrcode-generator 2.0.4 by Kazuhiko Arase (MIT) — QR encoder, inlined. github.com/kazuhikoarase/qrcode-generator */
@@ -1220,11 +1222,250 @@ function verify(){if(done)return;
 function cancel(){var p=pushState();
  if(p&&p.ref===ref&&p.status==="pending"){p.status="cancelled";lsSet("chainlysecure_push_v1",p)}
  if(!external)history({result:"cancelled",amount:amount});recordSecure("cancelled","",3-attempts);finish("cancelled")}
+/* ===== ChainlySecure Payment Gateway + keamanan 1-8 ===== */
+var GW_KEY="chainlysecure_gateway_v1";
+function gwState(){var g=lsGet(GW_KEY,null);if(!g||!Array.isArray(g.payments)){
+ g={links:[],payments:[],settlements:[],webhooks:[],audit:[],whitelist:["ChainlyGo"],
+  velocity:{perHour:20,perDay:100},antiPhishing:"",apiKey:"sk_demo_••••••••4f2a",wallet:5000000,
+  seed:true};
+ var seed=[["ChainlyGo",540300,"card","success"],["ChainlyGlobal",3138655,"card","success"],
+  ["ChainlyMarketplace",250000,"qris","success"],["ChainlyGo",63000,"saldo","success"],
+  ["ChainlyGames",50000,"poin","success"],["ChainlyGlobal",160800,"card","failed"],
+  ["ChainlyMarketplace",1250000,"qris","success"],["ChainlyGo",879000,"card","success"]];
+ seed.forEach(function(s,i){var fee=gwFee(s[1],s[2]);
+  g.payments.push({id:"pay_seed"+i,ref:"GW-SEED"+(1000+i),merchant:s[0],amount:s[1],method:s[2],
+   status:s[3],fee:s[3]==="success"?fee:0,net:s[3]==="success"?s[1]-fee:0,
+   at:new Date(Date.now()-(i+1)*3600000).toISOString(),desc:"Transaksi demo gateway",seed:true})});
+ lsSet(GW_KEY,g)}return g}
+function gwSave(g){g.audit=g.audit.slice(0,100);g.webhooks=g.webhooks.slice(0,50);lsSet(GW_KEY,g)}
+function gwFee(amt,method){var rate={card:.025,qris:.007,saldo:.005,poin:0}[method]||0;return Math.round(amt*rate)}
+function gwAudit(g,action,detail){g.audit.unshift({at:new Date().toISOString(),action:action,detail:detail,
+ device:deviceFingerprint(),ip:ipInfo.ip||"-",location:ipInfo.location||ipInfo.country||"-"})}
+function gwWebhook(g,event,payload){g.webhooks.unshift({at:new Date().toISOString(),event:event,
+ url:"https://merchant.chainly.id/webhook",status:200,payload:payload})}
+function gwTotals(g){var ok=g.payments.filter(function(p){return p.status==="success"});
+ var vol=ok.reduce(function(a,p){return a+p.amount},0),fees=ok.reduce(function(a,p){return a+p.fee},0);
+ return{vol:vol,fees:fees,net:vol-fees,count:g.payments.length,ok:ok.length,
+  rate:g.payments.length?Math.round(ok.length/g.payments.length*100):100}}
+function gwMerchantRows(g){var m={};g.payments.forEach(function(p){m[p.merchant]=m[p.merchant]||{vol:0,ok:0,n:0,fees:0};
+ m[p.merchant].n++;if(p.status==="success"){m[p.merchant].vol+=p.amount;m[p.merchant].ok++;m[p.merchant].fees+=p.fee}});
+ return Object.keys(m).map(function(k){var x=m[k];return "<tr><td>"+esc(k)+"</td><td>"+x.n+"</td><td>"+
+  Math.round(x.ok/x.n*100)+"%</td><td>"+rp(x.vol)+"</td><td>"+rp(x.fees)+"</td></tr>"}).join("")}
+function gwQr(text){try{var q=qrcode(0,"M");q.addData(text);q.make();
+ return q.createSvgTag({cellSize:4,margin:8,scalable:true})}catch(e){return ""}}
+var gwTab="dashboard";
+function renderGateway(tab){gwTab=tab||gwTab;renderSsoBar();
+ var g=gwState(),t=gwTotals(g),box=document.getElementById("box");
+ document.querySelector(".wrap").style.maxWidth="860px";
+ var tabs=[["dashboard","Dashboard"],["links","Payment Link"],["api","API & Webhook"],
+  ["settlement","Settlement"],["dispute","Dispute/Refund"],["risk","Risiko & Keamanan"]];
+ var h='<div class="head"><h1>ChainlySecure Payment Gateway</h1><span class="badge">Demo</span></div>'
+  +'<p class="muted small">Satu gerbang pembayaran untuk semua aplikasi Chainly: kartu, QRIS, saldo, dan poin. '
+  +'Verifikasi 3D Secure, anti-fraud, settlement ke ChainlyBank.</p>'
+  +(g.antiPhishing?'<div class="panel"><b>Kode anti-phishing kamu: '+esc(g.antiPhishing)+'</b><br>'
+    +'<span class="small muted">Halaman ChainlySecure asli selalu menampilkan kode ini. Tidak ada kode = jangan masukkan OTP.</span></div>':"")
+  +'<div class="mtabs" role="tablist">'+tabs.map(function(x){
+    return '<button class="'+(gwTab===x[0]?"on":"")+'" onclick="renderGateway(\''+x[0]+'\')">'+x[1]+"</button>"}).join("")+"</div>";
+ if(gwTab==="dashboard"){
+  h+='<table><tr><td>Volume berhasil</td><td>'+rp(t.vol)+'</td></tr>'
+   +'<tr><td>Transaksi</td><td>'+t.ok+" / "+t.count+" berhasil ("+t.rate+"%)</td></tr>"
+   +'<tr><td>Fee gateway</td><td>'+rp(t.fees)+'</td></tr>'
+   +'<tr><td>Siap settlement (net)</td><td>'+rp(t.net)+'</td></tr></table>'
+   +'<h3 class="sec">Per merchant</h3><div style="overflow-x:auto"><table>'
+   +'<tr><td><b>Merchant</b></td><td><b>Trx</b></td><td><b>Sukses</b></td><td><b>Volume</b></td><td><b>Fee</b></td></tr>'
+   +gwMerchantRows(g)+"</table></div>"
+   +'<h3 class="sec">Metode & fee</h3><table>'
+   +'<tr><td>Kartu ChainlyCard (3D Secure)</td><td>2,5%</td></tr>'
+   +'<tr><td>QRIS by ChainlySecure</td><td>0,7%</td></tr>'
+   +'<tr><td>Saldo Chainly</td><td>0,5%</td></tr>'
+   +'<tr><td>Poin</td><td>0%</td></tr></table>'
+   +'<h3 class="sec">Transaksi terakhir</h3>'+g.payments.slice(0,8).map(function(p){
+     return '<div class="hrow"><span class="hmid"><b>'+esc(p.merchant)+'</b><small>'+esc(p.ref)+" • "+esc(p.method)
+      +" • "+fmtWIB(p.at)+'</small></span><span class="hright"><b>'+rp(p.amount)+'</b><small>'
+      +(p.status==="success"?"Berhasil":"Gagal")+"</small></span></div>"}).join("")}
+ else if(gwTab==="links"){
+  h+='<h3 class="sec">Buat payment link</h3>'
+   +'<label>Merchant</label><select id="gwMerchant" class="txt">'
+   +["ChainlyGo","ChainlyGlobal","ChainlyMarketplace","ChainlyGames","Toko Saya"].map(function(m){
+     return "<option>"+m+"</option>"}).join("")+"</select>"
+   +'<label>Nominal (Rp)</label><input id="gwAmount" class="txt" type="number" min="1000" step="1000" value="150000">'
+   +'<label>Deskripsi</label><input id="gwDesc" class="txt" type="text" placeholder="mis. Bayar pesanan #123" maxlength="80">'
+   +'<button class="btn" onclick="gwCreateLink()">Buat link pembayaran</button><div id="gwLinkOut"></div>'
+   +'<h3 class="sec">Link saya</h3>'+(g.links.length?g.links.map(function(l){
+     var url=location.origin+"/chainlysecure/?pay="+l.code;
+     return '<div class="panel"><b>'+esc(l.merchant)+" • "+rp(l.amount)+'</b><br><span class="small">'
+      +esc(l.desc||"-")+" • "+(l.status==="paid"?"Sudah dibayar":"Menunggu bayar")+'</span><br>'
+      +'<span class="small" style="word-break:break-all">'+esc(url)+'</span><div style="max-width:180px">'
+      +gwQr(url)+'</div><button class="btn ghost sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(\''
+      +url+'\');this.textContent=\'Tersalin\'">Salin link</button> '
+      +'<a class="btn sm" style="text-decoration:none" href="?pay='+l.code+'">Buka halaman bayar</a></div>'}).join("")
+     :'<p class="muted small">Belum ada payment link.</p>')}
+ else if(gwTab==="api"){
+  h+='<h3 class="sec">Checkout API (demo)</h3><table>'
+   +'<tr><td>API key</td><td>'+esc(g.apiKey)+'</td></tr>'
+   +'<tr><td>Base URL</td><td>https://api.chainly.id/secure/v1</td></tr></table>'
+   +'<div class="panel"><b>POST /payments</b><pre class="small" style="white-space:pre-wrap">{\n'
+   +'  "merchant": "ChainlyGo",\n  "amount": 150000,\n  "method": "qris",\n'
+   +'  "description": "Tiket Jakarta-Bali",\n  "return_url": "https://zmsg.my.id/chainlygo/"\n}</pre>'
+   +'<button class="btn" onclick="gwApiDemo()">Coba create payment (simulasi)</button>'
+   +'<div id="gwApiOut"></div></div>'
+   +'<h3 class="sec">Webhook simulator</h3><p class="small muted">Event payment.success / payment.failed / refund.processed dikirim ke merchant.</p>'
+   +'<button class="btn ghost" onclick="gwWebhookTest()">Kirim webhook test</button>'
+   +(g.webhooks.length?g.webhooks.slice(0,10).map(function(w){
+     return '<div class="hrow"><span class="hmid"><b>'+esc(w.event)+'</b><small>'+esc(w.url)+" • HTTP "+w.status
+      +" • "+fmtWIB(w.at)+'</small><small style="word-break:break-all">'+esc(JSON.stringify(w.payload))+"</small></span></div>"}).join("")
+     :'<p class="muted small">Belum ada webhook.</p>')}
+ else if(gwTab==="settlement"){
+  var settled=g.settlements.reduce(function(a,s){return a+s.net},0);
+  h+='<h3 class="sec">Settlement ke ChainlyBank</h3><table>'
+   +'<tr><td>Net berhasil</td><td>'+rp(t.net)+'</td></tr>'
+   +'<tr><td>Sudah settlement</td><td>'+rp(settled)+'</td></tr>'
+   +'<tr><td>Menunggu settlement</td><td>'+rp(Math.max(0,t.net-settled))+'</td></tr></table>'
+   +'<button class="btn" onclick="gwSettle()">Settlement sekarang ke ChainlyBank</button>'
+   +(g.settlements.length?g.settlements.map(function(s){
+     return '<div class="hrow"><span class="hmid"><b>'+esc(s.ref)+'</b><small>'+fmtWIB(s.at)
+      +" • ke ChainlyBank</small></span><span class=\"hright\"><b>"+rp(s.net)+"</b></span></div>"}).join("")
+     :'<p class="muted small">Belum ada settlement.</p>')}
+ else if(gwTab==="dispute"){
+  var ok=g.payments.filter(function(p){return p.status==="success"});
+  h+='<h3 class="sec">Dispute & refund center</h3>'
+   +(ok.length?ok.slice(0,10).map(function(p){
+     return '<div class="hrow"><span class="hmid"><b>'+esc(p.merchant)+" • "+rp(p.amount)+'</b><small>'
+      +esc(p.ref)+" • "+(p.refunded?"Sudah refund":p.dispute?"Dispute: "+esc(p.dispute):"Berhasil")+'</small></span>'
+      +(p.refunded?"":'<span><button class="btn ghost sm" onclick="gwDispute(\''+p.ref+'\')">Dispute</button> '
+       +'<button class="btn sm" onclick="gwRefund(\''+p.ref+'\')">Refund</button></span>')+"</div>"}).join("")
+     :'<p class="muted small">Tidak ada transaksi berhasil.</p>')}
+ else if(gwTab==="risk"){
+  computeRisk();var k=knownProfile(),fp=deviceFingerprint();
+  var hour=g.payments.filter(function(p){return Date.now()-new Date(p.at)<3600000}).length;
+  var day=g.payments.filter(function(p){return Date.now()-new Date(p.at)<86400000}).length;
+  h+='<h3 class="sec">Risiko & keamanan</h3>'
+   +'<table><tr><td>1. Risk score transaksi ini</td><td>'+risk.score+"/100 ("+risk.level+")</td></tr>"
+   +'<tr><td>2. Device fingerprint</td><td>'+esc(fp)+(k.trusted.indexOf(fp)>=0?" (dipercaya)":"")+'</td></tr>'
+   +'<tr><td>3. Geo check</td><td>'+esc(ipInfo.location||ipInfo.country||"memuat lokasi IP…")
+   +(k.countries.length?" • biasanya "+esc(k.countries.join("/")):"")+'</td></tr>'
+   +'<tr><td>4. Velocity</td><td>'+hour+" / "+g.velocity.perHour+" per jam • "+day+" / "+g.velocity.perDay+" per hari</td></tr></table>"
+   +(risk.reasons.length?'<div class="risk medium">'+risk.reasons.map(esc).join("<br>• ")+"</div>":"")
+   +'<div class="btnrow"><button class="btn ghost" onclick="trustDevice();renderGateway(\'risk\')">Percaya perangkat ini</button>'
+   +'<button class="btn" onclick="gwFreeze()">5. Freeze kartu 1-tap</button></div>'
+   +'<h3 class="sec">6. Whitelist merchant (tanpa OTP)</h3>'
+   +'<div class="chips">'+g.whitelist.map(function(m){return "<span>"+esc(m)
+     +' <button class="linkbtn" onclick="gwWhitelistRemove(\''+esc(m)+'\')">hapus</button></span>'}).join("")+"</div>"
+   +'<input id="gwWl" class="txt" placeholder="Nama merchant, mis. ChainlyGlobal">'
+   +'<button class="btn ghost" onclick="gwWhitelistAdd()">Tambah whitelist</button>'
+   +'<h3 class="sec">Batas velocity</h3>'
+   +'<label>Maks transaksi / jam</label><input id="gwVh" class="txt" type="number" min="1" value="'+g.velocity.perHour+'">'
+   +'<label>Maks transaksi / hari</label><input id="gwVd" class="txt" type="number" min="1" value="'+g.velocity.perDay+'">'
+   +'<button class="btn ghost" onclick="gwVelocitySave()">Simpan batas</button>'
+   +'<h3 class="sec">8. Kode anti-phishing</h3>'
+   +'<input id="gwAp" class="txt" maxlength="24" placeholder="mis. BIRU-88" value="'+esc(g.antiPhishing)+'">'
+   +'<button class="btn ghost" onclick="gwAntiPhishingSave()">Simpan kode</button>'
+   +'<h3 class="sec">7. Audit log</h3>'
+   +(g.audit.length?g.audit.slice(0,15).map(function(a){
+     return '<div class="hrow"><span class="hmid"><b>'+esc(a.action)+'</b><small>'+esc(a.detail)
+      +'</small><small>'+fmtWIB(a.at)+" • "+esc(a.device)+" • IP "+esc(a.ip)+" • "+esc(a.location)
+      +"</small></span></div>"}).join(""):'<p class="muted small">Belum ada aktivitas tercatat.</p>')}
+ box.innerHTML=h}
+function gwCreateLink(){var amt=Math.max(0,Number(document.getElementById("gwAmount").value)||0);
+ if(amt<1000){alert("Nominal minimal Rp1.000");return}
+ var g=gwState(),code="PL"+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*90+10);
+ var link={code:code,merchant:document.getElementById("gwMerchant").value,amount:amt,
+  desc:document.getElementById("gwDesc").value.trim(),status:"pending",at:new Date().toISOString()};
+ g.links.unshift(link);gwAudit(g,"payment_link.create",link.merchant+" "+rp(amt)+" "+code);
+ gwWebhook(g,"payment_link.created",{code:code,amount:amt,merchant:link.merchant});gwSave(g);
+ renderGateway("links")}
+function gwApiDemo(){var g=gwState(),ref="GW-API"+Date.now().toString(36).toUpperCase();
+ gwWebhook(g,"payment.created",{ref:ref,amount:150000,method:"qris",status:"pending"});
+ gwAudit(g,"api.payment.create",ref);gwSave(g);
+ document.getElementById("gwApiOut").innerHTML='<div class="panel small">201 Created<br><pre style="white-space:pre-wrap">'
+  +esc(JSON.stringify({ref:ref,status:"pending",checkout_url:"https://zmsg.my.id/chainlysecure/?pay=demo",
+   fee:gwFee(150000,"qris")},null,2))+"</pre></div>"}
+function gwWebhookTest(){var g=gwState();
+ gwWebhook(g,"payment.success",{ref:"GW-TEST",amount:150000,status:"success"});
+ gwAudit(g,"webhook.test","payment.success");gwSave(g);renderGateway("api")}
+function gwSettle(){var g=gwState(),t=gwTotals(g);
+ var settled=g.settlements.reduce(function(a,s){return a+s.net},0),due=t.net-settled;
+ if(due<=0){alert("Tidak ada saldo menunggu settlement.");return}
+ var ref="STL-"+Date.now().toString(36).toUpperCase();
+ g.settlements.unshift({ref:ref,net:due,at:new Date().toISOString()});
+ var b=lsGet("chainlybank_state",null);
+ if(b&&b.account&&typeof b.account.balance==="number"){b.account.balance+=due;lsSet("chainlybank_state",b)}
+ gwAudit(g,"settlement",ref+" "+rp(due)+" ke ChainlyBank");
+ gwWebhook(g,"settlement.completed",{ref:ref,net:due});gwSave(g);renderGateway("settlement")}
+function gwDispute(ref){var g=gwState(),p=g.payments.filter(function(x){return x.ref===ref})[0];if(!p)return;
+ p.dispute="Ditinjau gateway";gwAudit(g,"dispute.open",ref);
+ gwWebhook(g,"dispute.opened",{ref:ref,amount:p.amount});gwSave(g);renderGateway("dispute")}
+function gwRefund(ref){var g=gwState(),p=g.payments.filter(function(x){return x.ref===ref})[0];
+ if(!p||p.refunded)return;p.refunded=true;p.status="refunded";
+ g.wallet+=p.amount;gwAudit(g,"refund",ref+" "+rp(p.amount));
+ gwWebhook(g,"refund.processed",{ref:ref,amount:p.amount});gwSave(g);renderGateway("dispute")}
+function gwFreeze(){var cs=cardState();var g=gwState();
+ if(cs&&Array.isArray(cs.cards)){cs.cards.forEach(function(c){if(c.status==="active")c.status="frozen"});
+  lsSet("chainlycard_state_v1",cs)}
+ gwAudit(g,"card.freeze","Freeze 1-tap dari ChainlySecure");gwSave(g);
+ alert("Kartu ChainlyCard dibekukan (demo). Buka lagi di ChainlyCard.");renderGateway("risk")}
+function gwWhitelistAdd(){var v=document.getElementById("gwWl").value.trim();if(!v)return;
+ var g=gwState();if(g.whitelist.indexOf(v)<0)g.whitelist.push(v);
+ gwAudit(g,"whitelist.add",v);gwSave(g);renderGateway("risk")}
+function gwWhitelistRemove(m){var g=gwState();g.whitelist=g.whitelist.filter(function(x){return x!==m});
+ gwAudit(g,"whitelist.remove",m);gwSave(g);renderGateway("risk")}
+function gwVelocitySave(){var g=gwState();
+ g.velocity.perHour=Math.max(1,Number(document.getElementById("gwVh").value)||20);
+ g.velocity.perDay=Math.max(1,Number(document.getElementById("gwVd").value)||100);
+ gwAudit(g,"velocity.update",g.velocity.perHour+"/jam "+g.velocity.perDay+"/hari");
+ gwSave(g);renderGateway("risk")}
+function gwAntiPhishingSave(){var g=gwState();
+ g.antiPhishing=document.getElementById("gwAp").value.trim();
+ gwAudit(g,"antiphishing.set",g.antiPhishing?"kode diatur":"kode dihapus");gwSave(g);renderGateway("risk")}
+/* Halaman bayar payment link */
+function renderPayLink(code){renderSsoBar();var g=gwState();
+ var l=g.links.filter(function(x){return x.code===code})[0];
+ var box=document.getElementById("box");
+ if(!l){box.innerHTML='<div class="head"><h1>Payment link tidak ditemukan</h1></div>'
+  +'<p class="muted">Link salah atau sudah dihapus.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="?view=gateway">Ke dashboard gateway</a>';return}
+ if(l.status==="paid"){box.innerHTML='<div style="text-align:center"><h1>Payment Successfully</h1>'
+  +'<p class="muted">'+esc(l.merchant)+" • "+rp(l.amount)+" sudah dibayar.</p>"
+  +'<a class="btn" style="display:block;text-decoration:none" href="?view=gateway">Ke dashboard gateway</a></div>';return}
+ var pts=lsGet("chainly_points",null),ptBal=pts&&typeof pts.balance==="number"?pts.balance:0;
+ box.innerHTML='<div class="head"><h1>Bayar '+esc(l.merchant)+'</h1><span class="badge">Gateway</span></div>'
+  +(g.antiPhishing?'<div class="panel small"><b>Kode anti-phishing: '+esc(g.antiPhishing)+"</b></div>":"")
+  +'<table><tr><td>Deskripsi</td><td>'+esc(l.desc||"-")+'</td></tr>'
+  +'<tr><td>Nominal</td><td>'+rp(l.amount)+'</td></tr>'
+  +'<tr><td>Kode link</td><td>'+esc(l.code)+"</td></tr></table>"
+  +'<div style="max-width:220px;margin:12px auto">'+gwQr(location.href)+"</div>"
+  +'<label>Metode pembayaran</label><select id="payMethod" class="txt">'
+  +'<option value="saldo">Saldo Chainly (demo '+rp(g.wallet)+')</option>'
+  +'<option value="qris">QRIS by ChainlySecure</option>'
+  +'<option value="card">Kartu ChainlyCard (3D Secure)</option>'
+  +'<option value="poin">Poin ('+ptBal.toLocaleString("id-ID")+' poin, 100 = Rp1.000)</option></select>'
+  +'<button class="btn" onclick="gwPayLink(\''+l.code+'\')">Bayar '+rp(l.amount)+"</button>"
+  +'<p class="muted small" style="text-align:center">Powered by ChainlySecure Payment Gateway</p>'}
+function gwPayLink(code){var g=gwState(),l=g.links.filter(function(x){return x.code===code})[0];
+ if(!l||l.status==="paid")return;
+ var method=document.getElementById("payMethod").value;
+ var hour=g.payments.filter(function(p){return Date.now()-new Date(p.at)<3600000}).length;
+ if(hour>=g.velocity.perHour){alert("Batas velocity tercapai ("+g.velocity.perHour+"/jam). Coba lagi nanti.");return}
+ if(method==="saldo"||method==="qris"){if(g.wallet<l.amount){alert("Saldo demo tidak cukup.");return}
+  g.wallet-=l.amount}
+ else if(method==="poin"){var pts=lsGet("chainly_points",null)||{balance:0,ledger:[]};
+  var need=Math.ceil(l.amount/10);if((pts.balance||0)<need){alert("Poin tidak cukup, perlu "+need.toLocaleString("id-ID")+" poin.");return}
+  pts.balance-=need;pts.ledger=pts.ledger||[];pts.ledger.unshift({at:new Date().toISOString(),
+   points:-need,label:"Bayar payment link "+code});lsSet("chainly_points",pts)}
+ var fee=gwFee(l.amount,method),ref="GW-"+code;
+ l.status="paid";l.paidAt=new Date().toISOString();l.method=method;
+ g.payments.unshift({id:"pay_"+code,ref:ref,merchant:l.merchant,amount:l.amount,method:method,
+  status:"success",fee:fee,net:l.amount-fee,at:new Date().toISOString(),desc:l.desc||"Payment link"});
+ gwAudit(g,"payment.success",ref+" "+rp(l.amount)+" via "+method);
+ gwWebhook(g,"payment.success",{ref:ref,amount:l.amount,method:method,fee:fee,net:l.amount-fee});
+ gwSave(g);renderPayLink(code)}
+
 try{renderSsoBar()}catch(e){}
 try{
- if(viewMode==="history"){document.getElementById("tabHistory").className="on";
-  if(detailRef){backfillHistory();renderDetail(detailRef)}else renderHistory()}
- else{document.getElementById("tabVerify").className="on";render("")}
+ if(params.get("pay")){document.getElementById("tabGateway").className="on";renderPayLink(params.get("pay"))}
+  else if(viewMode==="gateway"||(!pending&&!ref)){document.getElementById("tabGateway").className="on";renderGateway("dashboard")}
+  else if(viewMode==="history"){document.getElementById("tabHistory").className="on";
+   if(detailRef){backfillHistory();renderDetail(detailRef)}else renderHistory()}
+  else{document.getElementById("tabVerify").className="on";render("")}
 }catch(e){
  document.getElementById("box").innerHTML='<h1 style="margin-top:0">Verifikasi tidak bisa dimuat</h1>'
   +'<p class="muted">Terjadi kendala memuat halaman verifikasi. Tidak ada dana yang terdebit. '
@@ -1239,7 +1480,7 @@ ipReady.then(function(){computeRisk();
    recordSecure("held","",Object.keys(verifiedMethods).length);
    notifyBoth("⏸️","Transaksi ditahan — risiko tinggi (demo)",
     merchant+" • "+rp(amount)+" • ••••"+last4+" • "+risk.reasons.join("; "))}}});
-timer=setInterval(function(){if(done||viewMode==="history"||qrisPay)return;
+timer=setInterval(function(){if(done||viewMode==="history"||viewMode==="gateway"||params.get("pay")||(!pending&&!ref)||qrisPay)return;
  var pp=pushState();
  if(pp&&pp.ref===ref){
   if(pp.status==="pending"&&Date.now()>=pp.expiresAt){
