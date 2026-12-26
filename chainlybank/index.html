@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank: demo aplikasi bank digital bergaya myBCA biru dengan login ChainlySSO, KYC, Face ID, PIN transaksi, transfer, top up e-wallet (DANA/OVO/GoPay/ShopeePay/LinkAja), pulsa & paket data, QRIS scan kamera + terima QR, investasi crypto simulasi, dashboard grafik keuangan, tabungan tujuan autodebet, bayar tagihan lengkap, split bill & minta uang, dan mode desktop responsif dengan sidebar.">
+<meta name="description" content="ChainlyBank: demo aplikasi bank digital bergaya dompet digital iOS (tumpukan kartu ala Apple Wallet, branding Chainly) dengan login ChainlySSO, KYC, Face ID, PIN transaksi, transfer, top up e-wallet (DANA/OVO/GoPay/ShopeePay/LinkAja), pulsa & paket data, QRIS scan kamera + terima QR, investasi crypto simulasi, dashboard grafik keuangan, tabungan tujuan autodebet, bayar tagihan lengkap, split bill & minta uang, dan mode desktop responsif dengan sidebar.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -563,6 +563,137 @@ body.cb-desktop .app-shell[data-view="pay"] .pad,body.cb-desktop .app-shell[data
 .insight{display:flex;gap:11px;background:var(--sky);border-radius:14px;padding:13px 15px;margin-top:10px;font-size:.92rem;line-height:1.5}
 .insight span{font-size:1.25rem;flex:none}
 .qr-mini{width:168px;height:168px;margin:10px auto;background:#fff;border:1.5px solid var(--line);border-radius:16px;display:grid;place-items:center}
+
+/* ===== ChainlyBank redesign: Apple Pay / Apple Wallet-inspired (original Chainly branding) ===== */
+:root{--ios-bg:#F2F2F7;--ios-card:#fff;--ios-ink:#000;--ios-sub:#8A8A8E;--ios-sep:rgba(60,60,67,.16);--ios-blue:#007AFF;--ios-green:#34C759;--ios-red:#FF3B30}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.phone{background:var(--ios-bg);color:var(--ios-ink)}
+.topbar{background:rgba(249,249,249,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--ios-sep);box-shadow:none}
+.logo{color:#000}.logo-mark{background:#000;color:#fff;border-radius:9px;box-shadow:none}
+.logo em{color:#007AFF!important}
+.lang-toggle{background:rgba(118,118,128,.12)}
+.lang-toggle button{color:#3A3A3C}.lang-toggle button.on{background:#fff;color:#000;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.chip{background:rgba(118,118,128,.12);color:#000}
+.cb-theme-btn{width:36px;height:36px;border-radius:50%;background:rgba(118,118,128,.12);display:grid;place-items:center;font-size:1rem;flex:none;transition:transform .15s}
+.cb-theme-btn:active{transform:scale(.88)}
+.demo-bar{background:#FFF8E1;color:#7A5A00;border-bottom:.5px solid var(--ios-sep)}
+.app-shell{background:transparent}
+.cb-large-title{padding:18px 20px 2px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.cb-large-title h1{font-size:2.15rem;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.cb-large-title small{color:var(--ios-sub);font-weight:600}
+.hero-card{margin:14px 16px 4px;border-radius:22px;padding:22px;color:#fff;background:linear-gradient(135deg,#0A2540,#005BAC 55%,#0A84FF);box-shadow:0 18px 38px rgba(0,60,130,.32);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;right:-80px;top:-110px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.14)}
+.greet-small{color:rgba(255,255,255,.75)}.greet-name{color:#fff}
+.bell{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+.hero-bal-label{color:rgba(255,255,255,.75);margin-top:20px}
+.hero-bal{color:#fff;font-size:2.4rem}
+.hero-acct{color:rgba(255,255,255,.8)}
+.pill{transition:transform .15s}.pill:active{transform:scale(.96)}
+.pill.fill{background:#fff;color:#000}
+.pill.light{background:rgba(255,255,255,.2);color:#fff;border:0}
+.pill.dots{background:rgba(255,255,255,.2);color:#fff;border:0}
+.pill.pay{background:#000;color:#fff;flex:1.25}
+.section{padding:20px 20px 2px}
+.section-head h3{font-size:1.22rem;font-weight:800;letter-spacing:-.02em;color:var(--ios-ink)}
+.section-head button{color:var(--ios-blue);font-weight:600}
+.card{background:var(--ios-card);border-radius:16px;box-shadow:none;border:.5px solid var(--ios-sep)}
+.tx-flat,.income-card{background:var(--ios-card);border-radius:16px;border:.5px solid var(--ios-sep);box-shadow:none}
+.tx{border-bottom:.5px solid var(--ios-sep);padding:12px 2px;width:100%;text-align:left}
+.tx .ic{width:42px;height:42px;border-radius:50%;background:#F2F2F7;font-size:1.15rem}
+.tx b{font-weight:600}.tx small{color:var(--ios-sub)}
+.tx .val{font-weight:600}.pos{color:var(--ios-green)}.neg{color:var(--ios-ink)}
+.cb-date-head{font-size:.8rem;font-weight:700;color:var(--ios-sub);text-transform:uppercase;letter-spacing:.05em;padding:16px 2px 4px}
+.svc-tiles{gap:16px 8px}
+.svc-tile{color:var(--ios-ink);font-weight:600}
+.svc-tile .ic{width:56px;height:56px;border-radius:50%;background:#fff;border:.5px solid var(--ios-sep);box-shadow:0 4px 14px rgba(0,0,0,.06);transition:transform .15s}
+.svc-tile:active .ic{transform:scale(.9);background:#E9F3FF}
+.btn{background:var(--ios-blue);border-radius:999px;font-weight:700;transition:transform .15s,background .15s}
+.btn:active{transform:scale(.97)}.btn:hover{background:#0066D6}
+.btn.ghost{background:rgba(118,118,128,.12);color:var(--ios-blue);border:0}
+.btn.ghost:hover{background:rgba(118,118,128,.2)}
+.sso-btn{background:#000;border-radius:999px}
+input,select,textarea{border:0;border-radius:12px;background:rgba(118,118,128,.12);padding:13px 15px;color:var(--ios-ink)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(0,122,255,.35);background:#fff}
+label{color:var(--ios-sub);font-weight:600}
+.seg,.seg2{background:rgba(118,118,128,.14);border-radius:10px;padding:2px}
+.seg button,.seg2 button{border-radius:8px;color:#3A3A3C;font-weight:600;padding:8px}
+.seg button.on,.seg2 button.on{background:#fff;color:#000;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.bottom-nav{background:rgba(249,249,249,.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--ios-sep)}
+.bottom-nav button{color:#8A8A8E;font-weight:600}
+.bottom-nav button.on{color:var(--ios-blue)}
+.modal{background:var(--ios-bg);border-radius:22px 22px 0 0;animation:cbSheet .38s cubic-bezier(.32,.72,.24,1)}
+@keyframes cbSheet{from{transform:translateY(56px);opacity:.5}}
+.modal-bg{background:rgba(0,0,0,.45)}
+.toast{background:rgba(28,28,30,.94);border-radius:999px}
+.choice,.type-card,.branch{border:.5px solid var(--ios-sep);border-radius:16px;background:#fff}
+.choice.on,.type-card.on,.branch.on{border-color:var(--ios-blue);background:#E9F3FF;box-shadow:0 0 0 3px rgba(0,122,255,.18)}
+.keypad button{box-shadow:none;background:rgba(118,118,128,.12);color:#000}
+.keypad button:active{background:rgba(118,118,128,.28)}
+.pin-dots i{border-color:#C7C7CC}.pin-dots i.fill{background:#000;border-color:#000}
+.send-screen{background:transparent}
+.send-amt{color:#000;font-size:3.1rem}
+.recipient{background:#fff;border:.5px solid var(--ios-sep);border-radius:16px}
+.amt-keypad button{color:#000}.amt-keypad button:active{background:rgba(118,118,128,.16)}
+.transfer-pill{background:#000;box-shadow:0 14px 30px rgba(0,0,0,.28)}
+.qs .ava{box-shadow:0 6px 16px rgba(0,0,0,.16)}
+/* Wallet card stack */
+.cb-wallet{padding:16px 20px 4px}
+.cb-stack{position:relative;margin:6px auto 4px;max-width:400px;transition:height .5s cubic-bezier(.32,.72,.24,1)}
+.cb-stack-card{position:absolute;left:0;right:0;height:212px;border-radius:20px;padding:18px 20px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 16px 34px rgba(0,20,50,.32);transition:top .55s cubic-bezier(.32,.72,.24,1),transform .55s cubic-bezier(.32,.72,.24,1),box-shadow .3s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cb-stack-card::after{content:"";position:absolute;right:-70px;bottom:-110px;width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.15)}
+.cb-stack-card:active{transform:scale(.985)}
+.cb-stack.expanded .cb-stack-card{position:relative;top:auto!important;margin-bottom:14px}
+.cb-stack.expanded{height:auto!important}
+.cb-stack-hint{text-align:center;color:var(--ios-sub);font-size:.8rem;font-weight:600;margin:8px 0 2px}
+.cb-stack-dots{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.cb-stack-dots i{width:7px;height:7px;border-radius:50%;background:#C7C7CC}
+.cb-stack-dots i.on{background:#000}
+/* Tap to pay sheet */
+.cb-pay-sheet{background:#000;color:#fff;text-align:center}
+.cb-pay-card{border-radius:18px;padding:16px 18px;color:#fff;text-align:left;margin:14px auto;max-width:340px;box-shadow:0 16px 34px rgba(0,0,0,.5)}
+.cb-faceid{width:92px;height:92px;margin:18px auto 6px;position:relative;display:grid;place-items:center}
+.cb-faceid svg{width:92px;height:92px}
+.cb-faceid .corner{stroke:#fff;stroke-width:5;fill:none;stroke-linecap:round}
+.cb-faceid.scanning .face{animation:cbFacePulse 1s ease-in-out infinite}
+.cb-faceid .check{stroke:#34C759;stroke-width:7;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
+.cb-faceid.done .check{animation:cbCheck .5s ease forwards}
+@keyframes cbFacePulse{50%{opacity:.45;transform:scale(.96)}}
+@keyframes cbCheck{to{stroke-dashoffset:0}}
+.cb-nfc{display:flex;justify-content:center;gap:4px;margin:10px 0}
+.cb-nfc i{width:8px;height:26px;border-radius:99px;background:#fff;opacity:.25}
+.cb-nfc.on i{animation:cbNfc 1s ease-in-out infinite}
+.cb-nfc.on i:nth-child(2){animation-delay:.15s}.cb-nfc.on i:nth-child(3){animation-delay:.3s}.cb-nfc.on i:nth-child(4){animation-delay:.45s}
+@keyframes cbNfc{50%{opacity:1;transform:scaleY(1.25)}}
+.cb-pay-sheet input{background:#1C1C1E;color:#fff;text-align:center;font-size:1.3rem;font-weight:800}
+.cb-pay-sheet select{background:#1C1C1E;color:#fff}
+.cb-pay-btn{width:100%;background:#fff;color:#000;padding:17px;border-radius:999px;font-weight:800;font-size:1.05rem;transition:transform .15s}
+.cb-pay-btn:active{transform:scale(.97)}
+/* Dark mode — true black Wallet */
+body.cb-dark{--ios-bg:#000;--ios-card:#1C1C1E;--ios-ink:#fff;--ios-sub:#98989F;--ios-sep:rgba(84,84,88,.55);--ink:#fff;--muted:#98989F;--line:rgba(84,84,88,.55);--card:#1C1C1E;--bg:#000;--sky:#1C1C1E;--sky2:#2C2C2E}
+body.cb-dark .phone{background:#000;color:#fff}
+body.cb-dark .topbar{background:rgba(18,18,18,.85);border-bottom-color:rgba(84,84,88,.55)}
+body.cb-dark .logo{color:#fff}body.cb-dark .logo-mark{background:#fff;color:#000}
+body.cb-dark .lang-toggle button{color:#AEAEB2}body.cb-dark .lang-toggle button.on{background:#636366;color:#fff}
+body.cb-dark .chip{color:#fff}
+body.cb-dark .demo-bar{background:#2C2408;color:#FFD60A}
+body.cb-dark .card,body.cb-dark .tx-flat,body.cb-dark .income-card,body.cb-dark .choice,body.cb-dark .type-card,body.cb-dark .branch,body.cb-dark .recipient,body.cb-dark .feature{background:#1C1C1E;color:#fff}
+body.cb-dark .tx .ic{background:#2C2C2E}
+body.cb-dark .svc-tile .ic{background:#1C1C1E}
+body.cb-dark .bottom-nav{background:rgba(18,18,18,.88);border-top-color:rgba(84,84,88,.55)}
+body.cb-dark .modal{background:#1C1C1E;color:#fff}
+body.cb-dark input,body.cb-dark select,body.cb-dark textarea{background:#2C2C2E;color:#fff}
+body.cb-dark input:focus,body.cb-dark select:focus,body.cb-dark textarea:focus{background:#3A3A3C}
+body.cb-dark .seg button,body.cb-dark .seg2 button{color:#AEAEB2}
+body.cb-dark .seg button.on,body.cb-dark .seg2 button.on{background:#636366;color:#fff}
+body.cb-dark .send-amt,body.cb-dark .amt-keypad button,body.cb-dark .keypad button{color:#fff}
+body.cb-dark .keypad button{background:#2C2C2E}
+body.cb-dark .pin-dots i.fill{background:#fff;border-color:#fff}
+body.cb-dark .transfer-pill{background:#fff;color:#000}
+body.cb-dark .cb-stack-dots i.on{background:#fff}
+body.cb-dark .greet-name,body.cb-dark .section-head h3{color:#fff}
+body.cb-dark footer{color:#98989F}
+@media (prefers-reduced-motion:reduce){.cb-stack,.cb-stack-card,.modal,.pill,.btn,.svc-tile .ic{transition:none;animation:none}.cb-faceid.scanning .face,.cb-nfc.on i{animation:none}}
+
 </style>
 </head>
 <body>
@@ -572,6 +703,7 @@ body.cb-desktop .app-shell[data-view="pay"] .pad,body.cb-desktop .app-shell[data
 <header class="topbar"><div class="topbar-in">
   <a class="logo" href="./"><span class="logo-mark">C</span><span>Chainly<em style="font-style:normal;color:#9FD3FF">Bank</em><small>Bank Digital Chainly</small></span></a>
   <div class="top-actions"><input class="desk-search" id="deskSearch" type="search" autocomplete="off">
+    <button id="cbThemeBtn" class="cb-theme-btn" onclick="cbToggleTheme()" aria-label="Mode gelap / Dark mode" title="Mode gelap / Dark mode">🌙</button>
     <div class="lang-toggle" role="group" aria-label="Language">
       <button id="langId" onclick="setLang('id')">ID</button><button id="langEn" onclick="setLang('en')">EN</button>
     </div>
@@ -1888,7 +2020,8 @@ function viewHome(id){
     else other+=x.amount;});
   if(!gaji&&!top&&!other){gaji=8500000;other=5000000}
   var income=[[t("salary"),gaji,"💼"],[t("topup"),top,"➕"],[t("otherIncome"),other,"✨"]];
-  return '<div class="hero-card">'+
+  return '<div class="cb-large-title"><div><h1>'+LT("Dompet","Wallet")+'</h1><small>ChainlyBank</small></div></div>'
+    +'<div class="hero-card">'+
     '<div class="greet-row">'+avatarHtml(id,46)+
       '<div><div class="greet-small">'+greeting()+'</div><div class="greet-name">'+esc((id&&id.name)||a.holder)+'</div></div>'+
       '<button class="bell" onclick="openNotifications()" aria-label="'+esc(t("notifications"))+'">🔔'+(unreadNotifCount()?'<span class="nbadge">'+unreadNotifCount()+'</span>':'<i></i>')+'</button></div>'+
@@ -1899,9 +2032,10 @@ function viewHome(id){
     '<div class="hero-actions">'+
       '<button class="pill fill" onclick="requestMoney()">'+t("request")+'</button>'+
       '<button class="pill light" onclick="go(\'transfer\')">'+t("send")+'</button>'+
+      '<button class="pill pay" onclick="cbTapPay()">))) '+LT("Bayar","Pay")+'</button>'+
       '<button class="pill dots" onclick="moreMenu()" aria-label="more">•••</button>'+
-    '</div></div>'+
-  '<div class="section svc-sec"><div class="section-head"><h3>'+t("services")+'</h3><button onclick="moreMenu()">'+t("viewAll")+'</button></div>'+
+    '</div></div>'+cbWalletStack()
+  +'<div class="section svc-sec"><div class="section-head"><h3>'+t("services")+'</h3><button onclick="moreMenu()">'+t("viewAll")+'</button></div>'+
     '<div class="svc-tiles">'+
     [["transfer","🔁",t("transfer")],["ewallet","👛","E-Wallet"],["pulsa","📱",t("pulsaData")],["qris","▦","QRIS"],
      ["crypto","₿",t("cryptoShort")],["topup","➕",t("topup")],["pay","🧾",t("pay")],["history","🧾",t("history")],
@@ -2281,7 +2415,7 @@ function viewHistory(){
   return '<div class="pad"><div class="back-row"><button onclick="go(\'home\')">←</button><h2>🧾 '+t("history")+'</h2></div>'+
   '<div class="hist-chips">'+chips.map(function(x){
     return '<button class="btn small '+(f===x[0]?"":"ghost")+'" onclick="S.histFilter=\''+x[0]+'\';save();render()">'+x[1]+'</button>';
-  }).join("")+'</div><div class="card"><div class="tx-head"><span></span><span>'+t("txCol")+'</span><span>'+t("amtCol")+' / '+t("balCol")+'</span><span></span></div>'+(list.length?list.map(txHtml).join(""):'<p class="muted">'+t("noTx")+'</p>')+'</div></div>';
+  }).join("")+'</div><div class="card"><div class="tx-head"><span></span><span>'+t("txCol")+'</span><span>'+t("amtCol")+' / '+t("balCol")+'</span><span></span></div>'+cbGroupedTx(list)+'</div></div>';
 }
 function cardDesignStyle(design){
   var ct=S.account&&S.account.vcard?S.account.vcard.type:"";
@@ -2498,12 +2632,168 @@ function ccIssueChoice(form){
   return '<button class="choice" '+(disabled?'disabled style="opacity:.55"':'onclick="ccIssueOpen(\''+form+'\')"')
     +"><b>"+(form==="virtual"?"💳":"🪪")+" "+title+'</b><span>'+sub+"</span></button>";
 }
+
+/* ===== ChainlyBank Wallet redesign: stack, tap-to-pay, theme, grouped tx ===== */
+var CB_WALLET={expanded:false,front:0};
+function cbTheme(){var v=null;try{v=localStorage.getItem("chainlybank_theme")}catch(e){}
+  if(v==="dark"||v==="light")return v;
+  return (window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}
+function cbApplyTheme(){var d=cbTheme()==="dark";document.body.classList.toggle("cb-dark",d);
+  var b=document.getElementById("cbThemeBtn");if(b)b.textContent=d?"☀️":"🌙"}
+function cbToggleTheme(){var n=cbTheme()==="dark"?"light":"dark";
+  try{localStorage.setItem("chainlybank_theme",n)}catch(e){}
+  cbApplyTheme();toast(n==="dark"?LT("Mode gelap aktif 🌙","Dark mode on 🌙"):LT("Mode terang aktif ☀️","Light mode on ☀️"))}
+function cbWalletCards(){ccMigrateLegacy();var cs=ccState(),reps=[];
+  ["debit","credit"].forEach(function(kind){
+    ccGroups(cs,kind).forEach(function(g){
+      var pick=g.filter(function(c){return c.form==="virtual"})[0]||g[0];
+      reps.push(pick)})});
+  if(reps.length>1){var f=((CB_WALLET.front%reps.length)+reps.length)%reps.length;
+    reps=reps.slice(f).concat(reps.slice(0,f))}
+  return reps}
+function cbStackCardHtml(c,i,n){
+  var st=ccStatus(c);
+  var amt=c.kind==="credit"
+    ?rp(Math.max(0,(c.limit||0)-(c.used||0)))+' <small style="opacity:.8;font-weight:600">'+LT("sisa limit","available")+"</small>"
+    :(S.showBal?rp(S.account.balance):"Rp ••••••••")+' <small style="opacity:.8;font-weight:600">'+LT("saldo","balance")+"</small>";
+  var top=i*52,scale=1-i*0.035;
+  return '<button type="button" class="cb-stack-card" data-card-id="'+c.id+'" '
+    +'style="top:'+top+'px;z-index:'+(n-i)+';transform:scale('+scale+');background:'+ccGrad(c)+'" '
+    +'onclick="cbStackTap(event,\''+c.id+'\')" aria-label="'+esc(ccLabel(c))+'">'
+    +'<span style="display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1">'+ccLogo(26)
+    +'<span style="font-weight:800;font-size:.82rem;letter-spacing:.06em">'+(c.kind==="credit"?LT("KREDIT","CREDIT"):LT("DEBIT","DEBIT"))+" · "+esc(String(c.tier||"Classic").toUpperCase())+"</span></span>"
+    +'<span style="position:relative;z-index:1"><span style="display:block;font-size:1.25rem;font-weight:800;letter-spacing:-.01em">'+amt+"</span>"
+    +'<span class="mono" style="display:block;margin-top:4px;font-weight:700;letter-spacing:.14em">•••• •••• •••• '+c.number.slice(-4)+"</span></span>"
+    +'<span style="display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1">'
+    +'<span><small style="display:block;opacity:.8">'+esc(String(c.holder||S.account.holder).toUpperCase())+"</small>"
+    +'<small style="opacity:.8">'+esc(c.expiry)+" · "+st[1]+"</small></span>"
+    +ccMcBadge(false)+"</span></button>"}
+function cbWalletStack(){
+  var cards=cbWalletCards();
+  var head='<div class="cb-wallet"><div class="section-head" style="margin-bottom:8px"><h3>'
+    +LT("Dompet","Wallet")+'</h3><button onclick="go(\'card\')">'+LT("Kelola kartu","Manage cards")+" ›</button></div>";
+  if(!cards.length){
+    return head+'<div class="card" style="text-align:center"><div style="font-size:2.2rem">💳</div>'
+      +'<p class="muted small" style="margin:8px 0 14px">'+LT("Belum ada kartu di dompet. Terbitkan 1 kartu debit + 1 kartu kredit (virtual & fisik).","No cards in your wallet yet. Issue 1 debit + 1 credit card (virtual & physical).")+"</p>"
+      +'<button class="btn block" onclick="go(\'card\')">💳 '+LT("Terbitkan Kartu","Issue a Card")+"</button></div></div>"}
+  var h=212+(cards.length-1)*52;
+  return head+'<div class="cb-stack'+(CB_WALLET.expanded?" expanded":"")+'" id="cbStack" style="height:'+h+'px" '
+    +'onpointerdown="cbStackDown(event)" onpointerup="cbStackUp(event)">'
+    +cards.map(function(c,i){return cbStackCardHtml(c,i,cards.length)}).join("")
+    +"</div>"
+    +(cards.length>1?'<div class="cb-stack-dots">'+cards.map(function(c,i){
+        return '<i class="'+(i===0?"on":"")+'"></i>'}).join("")+"</div>":"")
+    +'<p class="cb-stack-hint" id="cbStackHint">'
+    +(CB_WALLET.expanded?LT("Ketuk kartu untuk detail & flip 3D","Tap a card for details & 3D flip")
+      :LT("Ketuk tumpukan untuk membuka · geser untuk ganti kartu","Tap the stack to fan out · swipe to switch cards"))
+    +"</p></div>"}
+function cbStackTap(ev,id){
+  if(!CB_WALLET.expanded){
+    CB_WALLET.expanded=true;
+    var st=document.getElementById("cbStack");
+    if(st)st.classList.add("expanded");
+    var hint=document.getElementById("cbStackHint");
+    if(hint)hint.textContent=LT("Ketuk kartu untuk detail & flip 3D","Tap a card for details & 3D flip");
+    return}
+  ccOpenDetail(id)}
+var CB_SWIPE_X=null;
+function cbStackDown(ev){CB_SWIPE_X=ev.clientX}
+function cbStackUp(ev){
+  if(CB_SWIPE_X==null||CB_WALLET.expanded)return;
+  var dx=ev.clientX-CB_SWIPE_X;CB_SWIPE_X=null;
+  if(Math.abs(dx)<48)return;
+  CB_WALLET.front+=dx<0?1:-1;render()}
+function cbGroupedTx(list){
+  if(!list.length)return '<p class="muted">'+t("noTx")+"</p>";
+  var out="",lastKey="";
+  list.forEach(function(x){
+    var d=new Date(x.at),now=new Date();
+    var key=d.toDateString();
+    if(key!==lastKey){lastKey=key;
+      var lbl=key===now.toDateString()?LT("Hari ini","Today")
+        :key===new Date(now-864e5).toDateString()?LT("Kemarin","Yesterday")
+        :d.toLocaleDateString(S.lang==="id"?"id-ID":"en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+      out+='<div class="cb-date-head">'+esc(lbl)+"</div>"}
+    out+=txHtml(x)});
+  return out}
+var CB_PAY={merchant:"ChainlyMart",amount:25000,busy:false};
+function cbTapPay(){
+  var cards=cbWalletCards();
+  var debit=cards.filter(function(c){return c.kind==="debit"})[0];
+  var merchants=["ChainlyMart","Kopi Nusantara","ChainlyFood","SPKLU Chainly","Apotek Sehat"];
+  document.getElementById("overlay").innerHTML=
+  '<div class="modal-bg" onclick="if(event.target===this&&!CB_PAY.busy)closeModal()"><div class="modal cb-pay-sheet">'
+  +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:1.15rem">Chainly Pay</b>'
+  +'<button onclick="if(!CB_PAY.busy)closeModal()" aria-label="'+esc(t("back"))+'" style="width:34px;height:34px;border-radius:50%;background:#2C2C2E;color:#fff;font-weight:800">✕</button></div>'
+  +(debit?'<div class="cb-pay-card" style="background:'+ccGrad(debit)+'">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center">'+ccLogo(24)+ccMcBadge(true)+"</div>"
+    +'<div class="mono" style="margin-top:14px;font-weight:700;letter-spacing:.14em">•••• •••• •••• '+debit.number.slice(-4)+"</div>"
+    +'<small style="opacity:.85">'+LT("Debit","Debit")+" · "+esc(debit.expiry)+" · "+ccStatus(debit)[1]+"</small></div>"
+    :'<p style="color:#AEAEB2;margin:16px 0">'+LT("Belum ada kartu debit — pembayaran memakai saldo ChainlyBank.","No debit card yet — payment uses your ChainlyBank balance.")+"</p>")
+  +'<label style="color:#98989F;text-align:left">'+LT("Merchant (demo)","Merchant (demo)")+"</label>"
+  +'<select id="cbPayMerchant">'+merchants.map(function(m){
+      return '<option'+(m===CB_PAY.merchant?" selected":"")+">"+esc(m)+"</option>"}).join("")+"</select>"
+  +'<label style="color:#98989F;text-align:left">'+LT("Nominal (Rp)","Amount (Rp)")+"</label>"
+  +'<input id="cbPayAmt" type="number" inputmode="numeric" min="1" value="'+CB_PAY.amount+'">'
+  +'<div class="cb-faceid" id="cbFaceId"><svg viewBox="0 0 100 100" aria-hidden="true">'
+  +'<path class="corner" d="M14 34 V22 a8 8 0 0 1 8-8 h12"/><path class="corner" d="M66 14 h12 a8 8 0 0 1 8 8 v12"/>'
+  +'<path class="corner" d="M86 66 v12 a8 8 0 0 1-8 8 H66"/><path class="corner" d="M34 86 H22 a8 8 0 0 1-8-8 V66"/>'
+  +'<g class="face" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round">'
+  +'<path d="M36 42 v6"/><path d="M64 42 v6"/><path d="M50 42 v12 h-5"/><path d="M38 68 q12 8 24 0"/></g>'
+  +'<path class="check" d="M32 52 l13 13 l24-28" style="display:none"/></svg></div>'
+  +'<div class="cb-nfc" id="cbNfc"><i></i><i></i><i></i><i></i></div>'
+  +'<p id="cbPayStatus" style="color:#AEAEB2;min-height:1.4em;font-weight:600">'
+  +LT("Konfirmasi dengan Face ID untuk membayar (simulasi demo)","Confirm with Face ID to pay (demo simulation)")+"</p>"
+  +'<div style="height:12px"></div>'
+  +'<button class="cb-pay-btn" id="cbPayBtn" onclick="cbTapPayAuth()">'
+  +LT("Bayar dengan Chainly Pay","Pay with Chainly Pay")+"</button>"
+  +'<p style="color:#636366;font-size:.78rem;margin-top:12px">'
+  +LT("Demo fiktif — saldo demo ChainlyBank yang berkurang, bukan uang asli.","Fictional demo — your ChainlyBank demo balance is debited, not real money.")
+  +"</p></div></div>"}
+function cbTapPayAuth(){
+  if(CB_PAY.busy)return;
+  var amt=Math.floor(+document.getElementById("cbPayAmt").value||0);
+  var merchant=document.getElementById("cbPayMerchant").value;
+  var status=document.getElementById("cbPayStatus");
+  var cards=cbWalletCards(),debit=cards.filter(function(c){return c.kind==="debit"})[0];
+  if(amt<=0){status.textContent=LT("Nominal tidak valid","Invalid amount");return}
+  if(debit&&debit.status==="frozen"){status.textContent="❄️ "+LT("Kartu debit dibekukan — aktifkan dulu di tab Kartu","Debit card is frozen — unfreeze it in the Cards tab");return}
+  if(amt>S.account.balance){status.textContent=LT("Saldo tidak cukup","Insufficient balance");return}
+  CB_PAY.merchant=merchant;CB_PAY.amount=amt;CB_PAY.busy=true;
+  var btn=document.getElementById("cbPayBtn");btn.disabled=true;btn.style.opacity=".5";
+  var face=document.getElementById("cbFaceId");face.classList.add("scanning");
+  status.textContent=LT("Memverifikasi Face ID…","Verifying Face ID…");
+  setTimeout(function(){
+    face.classList.remove("scanning");face.classList.add("done");
+    var chk=face.querySelector(".check");if(chk)chk.style.display="block";
+    var fg=face.querySelector(".face");if(fg)fg.style.display="none";
+    document.getElementById("cbNfc").classList.add("on");
+    status.textContent=LT("Dekatkan ke terminal…","Hold near the terminal…");
+    setTimeout(function(){
+      var tx=pushTx("📶",LT("Bayar Tap Chainly Pay — ","Chainly Pay Tap — ")+merchant,-amt,
+        {kind:"card_debit",nominal:amt,fee:0,channel:"Chainly Pay Tap (demo)",
+         senderName:S.account.holder,senderBank:"ChainlyBank",senderAcct:S.account.number,
+         recipientName:merchant,recipientBank:"Merchant (demo)",recipientAcct:"-",
+         note:LT("Pembayaran tap-to-pay simulasi Face ID + NFC","Tap-to-pay simulation with Face ID + NFC"),
+         cardLast4:debit?debit.number.slice(-4):undefined});
+      if(debit){var cs=ccState();cs.txs.unshift({id:tx.id,cardId:debit.id,merchant:merchant,
+        at:new Date().toISOString(),amount:amt});ccSave(cs)}
+      CB_PAY.busy=false;
+      status.innerHTML="✅ "+LT("Pembayaran berhasil","Payment successful")+" · "+rp(amt);
+      btn.disabled=false;btn.style.opacity="1";btn.textContent=LT("Selesai","Done");
+      btn.onclick=function(){closeModal();render()};
+      render();
+    },1100);
+  },1000)}
+
 function viewCard(){
   ccMigrateLegacy();
   var cs=ccState(),cards=cs.cards;
   var bills=cards.filter(function(c){return c.kind==="credit"&&c.used>0&&c.status!=="lost"&&c.status!=="closed"});
   var over=ccOverLimit(cs,"debit")||ccOverLimit(cs,"credit");
-  var html='<div class="pad"><h2 style="margin-bottom:14px">💳 '+t("card")+"</h2>"
+  var html='<div class="pad"><div class="cb-large-title" style="padding-left:0;padding-right:0"><div><h1>'+LT("Dompet","Wallet")+'</h1><small>'+t("card")+' · ChainlyCard</small></div></div>'
+  +cbWalletStack()
+  +'<div style="height:14px"></div>'
   +'<a href="/chainlycard/" style="display:block;text-decoration:none;background:linear-gradient(125deg,#0B2A52,#005BAC 60%,#1B8FE0);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:14px">'
   +ccLogo(27)+'<br><span style="opacity:.92;font-size:13px">'
   +LT("Kartu debit & kredit (virtual + fisik) terhubung & sinkron dua arah dengan ChainlyBank — ubah di sini atau di ChainlyCard, langsung sama. Checkout di ChainlyMarketplace, tagihan di ChainlyFinance. Demo fiktif, jaringan Mastercard (demo).",
@@ -5024,7 +5314,7 @@ function requestReject(id){
 
 /* ---------- Render ---------- */
 function render(){
-  applyLayout();
+  applyLayout();cbApplyTheme();
   enrichAllTxs();
   document.documentElement.lang=S.lang;
   document.getElementById("demoBar").innerHTML=t("demoBar");
