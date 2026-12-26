@@ -1761,5 +1761,17 @@ window.__cardTest={issue:issueCard,advance:advanceTracking,activate:activateCard
     activate:secureActivate,verify:code=>verifyTotp(security().totpSecret,code),
     totp:(secret,at)=>totpCode(secret||security().totpSecret,at)}};
 </script>
+<!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
+<script>(function(){var app="chainlycard";
+function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
+ var rank={none:0,basic:1,verified:2,pro:3},lvl=v&&v.level||"none";
+ var ok=rank[lvl]>=1&&(!v||!v.consents||v.consents[app]!==false);
+ var a=document.createElement("a");a.id="cvBadge";
+ a.href="/chainlyverify/?app="+app+"&level=verified&return="+encodeURIComponent(location.pathname);
+ a.textContent=ok?("✓ ChainlyVerify "+lvl):"Verifikasi di ChainlyVerify";
+ a.title="1 verifikasi untuk semua aplikasi Chainly";
+ a.style.cssText="position:fixed;right:12px;bottom:76px;z-index:9998;background:#0b1f4a;color:#fff;font:700 12px system-ui;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)";
+ document.body.appendChild(a)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render()})();</script>
 </body>
 </html>

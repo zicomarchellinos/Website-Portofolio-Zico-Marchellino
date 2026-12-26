@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="ChainlyVerify — demo verifikasi dokumen berbasis hash SHA-256. File di-hash langsung di browser, tidak pernah diunggah.">
+<meta name="description" content="ChainlyVerify — satu verifikasi identitas untuk semua aplikasi Chainly: NIK, KTP, proof of document, Face ID, biometrik. Plus registry dokumen SHA-256.">
 <meta name="theme-color" content="#0b1f4a">
-<title>ChainlyVerify — Demo Verifikasi Dokumen SHA-256</title>
+<title>ChainlyVerify — Satu Verifikasi Semua Aplikasi Chainly</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f4a'/%3E%3Cpath d='M32 10l16 6v14c0 11-7 19-16 24C23 49 16 41 16 30V16z' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M24 32l6 6 11-12' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -195,7 +195,8 @@ footer .btn.secondary:hover{background:rgba(255,255,255,.2)}
     </a>
     <span class="badge" data-i18n="demoBadge">Demo</span>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#register" data-i18n="navRegister">Daftar</a>
+      <a href="#kyc">Verifikasi Identitas</a>
+      <a href="#register" data-i18n="navRegister">Daftar Dokumen</a>
       <a href="#verify" data-i18n="navVerify">Verifikasi</a>
       <a href="#registry" data-i18n="navRegistry">Registry</a>
       <a href="#stats" data-i18n="navStats">Statistik</a>
@@ -215,6 +216,219 @@ footer .btn.secondary:hover{background:rgba(255,255,255,.2)}
 </div>
 
 <main id="top" class="wrap">
+<!-- ChainlyVerify hub: 1 verifikasi untuk semua aplikasi Chainly -->
+<style>
+.cvhub{padding:26px 0 6px}
+.cvhub .top{background:var(--navy);color:#fff;border-radius:22px;padding:24px}
+.cvhub .top h1{color:#fff;font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 8px}
+.cvhub .top p{margin:0;color:#cfe0f7;max-width:44em}
+.cvhub .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.cvhub .duo div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:13px 15px;font-size:.93rem}
+.cvhub .duo b{color:#fff;display:block}
+.cvhub .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:18px;align-items:start}
+.cvhub .card{padding:20px}
+.cvhub h2{color:var(--navy);margin:0 0 6px;font-size:1.2rem}
+.cvhub .lvl{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.cvhub .lvl span{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.88rem;color:var(--muted);background:#fff}
+.cvhub .lvl span.on{background:var(--green-bg);color:var(--green);border-color:#bfe6cf}
+.cvhub .step{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cvhub .step:last-child{border-bottom:0}
+.cvhub .st{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--bg2);color:var(--navy)}
+.cvhub .step.done .st{background:var(--green);color:#fff}
+.cvhub .step .grow{flex:1;min-width:0}
+.cvhub .step b{color:var(--navy)}
+.cvhub .step p{margin:2px 0 8px;color:var(--muted);font-size:.9rem}
+.cvhub input[type=text],.cvhub select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:16px;color:var(--ink)}
+.cvhub input[type=file]{width:100%;font-size:.92rem;padding:10px 0}
+.cvhub .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cvhub .msg{font-size:.9rem;font-weight:600;margin-top:8px}
+.cvhub .msg.err{color:var(--red)} .cvhub .msg.ok{color:var(--green)}
+.cvhub .app{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.cvhub .app:last-child{border-bottom:0}
+.cvhub .app .grow{flex:1;min-width:0}
+.cvhub .app b{color:var(--navy)}
+.cvhub .app small{display:block;color:var(--muted)}
+.cvhub .switch{position:relative;width:50px;height:30px;flex:none}
+.cvhub .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.cvhub .switch i{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:.15s}
+.cvhub .switch i:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.15s}
+.cvhub .switch input:checked+i{background:var(--green)}
+.cvhub .switch input:checked+i:after{left:23px}
+.cvhub .hist{font-size:.9rem}
+.cvhub .hist div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cvhub .hist div:last-child{border-bottom:0}
+.cvhub .ret{display:none;margin-top:16px;background:var(--green-bg);border:1px solid #bfe6cf;border-radius:16px;padding:16px}
+.cvhub .ret.show{display:block}
+.cvhub .face{width:120px;height:120px;border:3px solid var(--navy2);border-radius:50%;display:grid;place-items:center;font-size:52px;margin:6px 0;background:var(--bg)}
+@media(max-width:760px){.cvhub .grid,.cvhub .duo{grid-template-columns:1fr}.cvhub .top{padding:20px}}
+</style>
+<section class="cvhub" id="kyc">
+  <div class="top">
+    <h1>Satu verifikasi, semua aplikasi Chainly.</h1>
+    <p>ChainlySSO mengurus login. ChainlyVerify mengurus identitas: verifikasi sekali di sini, statusnya dipakai ChainlyGo, ChainlyBank, ChainlyCard, ChainlyGlobal, ChainlyMarketplace, dan Chainly Games — tanpa upload KTP berulang di tiap aplikasi.</p>
+    <div class="duo">
+      <div><b>ChainlySSO</b>1 login untuk semua aplikasi</div>
+      <div><b>ChainlyVerify</b>1 verifikasi untuk semua aplikasi</div>
+    </div>
+  </div>
+  <div class="ret" id="cvReturn" role="status"></div>
+  <div class="grid">
+    <div class="card">
+      <h2>Status verifikasi kamu</h2>
+      <p class="muted small" id="cvAccount" style="margin:0"></p>
+      <div class="lvl" id="cvLevels"></div>
+      <p class="small muted" id="cvMeta" style="margin:0"></p>
+      <div id="cvSteps"></div>
+      <p class="small muted">Demo: jangan masukkan NIK/dokumen asli. NIK penuh dan isi dokumen tidak disimpan — hanya bentuk masked, hash, dan nama file. Face ID/biometrik memakai WebAuthn/kamera bila diizinkan, selain itu simulasi berlabel jelas.</p>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <h2>Aplikasi yang memakai verifikasi ini</h2>
+        <p class="muted small" style="margin:0 0 6px">Izinkan atau cabut akses status verifikasi per aplikasi. Mencabut tidak menghapus verifikasimu.</p>
+        <div id="cvApps"></div>
+      </div>
+      <div class="card">
+        <h2>Riwayat verifikasi</h2>
+        <div class="hist" id="cvHist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+"use strict";
+var KEY="chainlyverify_status_v1";
+var APPS=[
+ {id:"chainlygo",name:"ChainlyGo",need:"verified",desc:"Rental, konser VIP, transaksi besar"},
+ {id:"chainlybank",name:"ChainlyBank",need:"verified",desc:"Rekening dan kartu"},
+ {id:"chainlycard",name:"ChainlyCard",need:"verified",desc:"Kartu debit dan kredit"},
+ {id:"chainlyglobal",name:"ChainlyGlobal",need:"basic",desc:"Belanja global dan Prime"},
+ {id:"chainlymarketplace",name:"ChainlyMarketplace",need:"basic",desc:"Jual beli dan checkout"},
+ {id:"chainlygames",name:"Chainly Games",need:"basic",desc:"Play-to-Earn dan withdraw"}
+];
+var RANK={none:0,basic:1,verified:2,pro:3};
+var LABEL={none:"Belum terverifikasi",basic:"Basic",verified:"Verified",pro:"Pro"};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+function blank(){return{checks:{},consents:{},history:[],level:"none"}}
+function save(s){s.level=levelOf(s);try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}return s}
+function levelOf(s){var c=s.checks||{};
+ if(c.nik&&c.idcard&&c.proof&&c.face&&c.biometric)return"pro";
+ if(c.nik&&c.idcard&&c.face)return"verified";
+ if(c.nik)return"basic";return"none"}
+function log(s,what){s.history.unshift({what:what,at:new Date().toISOString()});s.history=s.history.slice(0,30)}
+function hash(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return"h"+h.toString(16)}
+function nikValid(nik){if(!/^\d{16}$/.test(nik))return"NIK harus 16 digit angka";
+ var d=+nik.slice(6,8),m=+nik.slice(8,10);if(d>40)d-=40;
+ if(d<1||d>31||m<1||m>12)return"Tanggal lahir di NIK tidak valid";
+ if(nik.slice(12)==="0000")return"Nomor urut NIK tidak valid";return""}
+function params(){return new URLSearchParams(location.search)}
+function account(){try{var s=JSON.parse(localStorage.getItem("chainlyid_session")||"null");
+ var p=JSON.parse(localStorage.getItem("chainlyid_profile")||"null");
+ return{name:(p&&p.name)||(s&&s.name)||"Pengguna Chainly",email:(s&&s.email)||"chainly@chainly.id"}}catch(e){return{name:"Pengguna Chainly",email:"chainly@chainly.id"}}}
+function msg(id,text,ok){var e=$(id);if(e){e.textContent=text;e.className="msg "+(ok?"ok":"err")}}
+function finishCheck(kind,detail){
+ var s=load()||blank();s.checks[kind]=Object.assign({at:new Date().toISOString()},detail||{});
+ var app=params().get("app");if(app)s.consents[app]=true;
+ s.verifiedAt=new Date().toISOString();
+ s.expiresAt=new Date(Date.now()+365*864e5).toISOString();
+ s.token="cv_"+hash(JSON.stringify(s.checks)+s.verifiedAt);
+ log(s,"Verifikasi "+kind+" selesai — level "+LABEL[levelOf(s)]);
+ save(s);render();maybeReturn(s);
+}
+function maybeReturn(s){
+ var p=params(),ret=p.get("return"),need=p.get("level")||"verified",app=p.get("app");
+ if(!ret||RANK[s.level]<RANK[need])return;
+ if(app&&s.consents[app]===false)return;
+ var box=$("cvReturn");box.className="ret show";
+ box.innerHTML="<b>Verifikasi "+LABEL[s.level]+" selesai.</b> Kembali ke aplikasi dalam <b id=cvCount>3</b> detik… "+
+  '<a class="btn small" href="'+esc(ret)+'">Kembali sekarang</a>';
+ var n=3,t=setInterval(function(){n--;var c=$("cvCount");if(c)c.textContent=n;
+  if(n<=0){clearInterval(t);location.href=ret}},1000);
+}
+function stepHtml(n,kind,title,desc,body,done){
+ return '<div class="step'+(done?' done':'')+'"><div class="st">'+(done?"✓":n)+'</div><div class="grow"><b>'+title+'</b><p>'+desc+'</p>'+(done?'<span class="msg ok">Selesai</span>':body)+'</div></div>';
+}
+function render(){
+ var s=load()||blank(),acc=account(),p=params();
+ $("cvAccount").textContent=acc.name+" · "+acc.email+" (akun ChainlySSO yang sama)";
+ $("cvLevels").innerHTML=["basic","verified","pro"].map(function(l){
+  return '<span class="'+(RANK[s.level]>=RANK[l]?"on":"")+'">'+(RANK[s.level]>=RANK[l]?"✓ ":"")+LABEL[l]+'</span>'}).join("")+
+  '<span class="'+(s.level==="none"?"on":"")+'">'+LABEL[s.level]+'</span>';
+ $("cvMeta").textContent=s.nikMasked?("NIK "+s.nikMasked+" · berlaku sampai "+new Date(s.expiresAt).toLocaleDateString("id-ID")+" · token "+s.token):"Mulai dari NIK untuk level Basic.";
+ var c=s.checks||{};
+ var appObj=APPS.filter(function(a){return a.id===p.get("app")})[0];
+ var needNote=appObj?'<p class="msg ok">Diminta oleh '+appObj.name+' — perlu level '+LABEL[p.get("level")||"verified"]+'.</p>':"";
+ $("cvSteps").innerHTML=needNote
+ +stepHtml(1,"nik","Verifikasi NIK","16 digit, disimpan masked + hash saja.",
+   '<div class="row"><input type="text" id="cvNik" inputmode="numeric" maxlength="16" placeholder="3201xxxxxxxxxxxx" autocomplete="off" style="flex:1;min-width:180px"><button class="btn small" id="cvNikBtn" type="button">Verifikasi NIK</button></div><div class="msg" id="cvNikMsg"></div>',!!c.nik)
+ +stepHtml(2,"idcard","ID Card (KTP)","Upload/kamera KTP, OCR demo membaca nama dan NIK.",
+   '<input type="file" id="cvKtp" accept="image/*"><div class="row"><button class="btn small" id="cvKtpBtn" type="button">Scan KTP (OCR demo)</button></div><div class="msg" id="cvKtpMsg"></div>',!!c.idcard)
+ +stepHtml(3,"proof","Proof of Document","KK, SIM, paspor, atau bukti alamat.",
+   '<select id="cvProofType"><option>Kartu Keluarga</option><option>SIM</option><option>Paspor</option><option>Bukti alamat</option></select><input type="file" id="cvProof" accept="image/*,.pdf"><div class="row"><button class="btn small" id="cvProofBtn" type="button">Verifikasi dokumen</button></div><div class="msg" id="cvProofMsg"></div>',!!c.proof)
+ +stepHtml(4,"face","Face ID","Liveness: kedip dan tengok kiri-kanan.",
+   '<div class="face" id="cvFaceIcon">◉</div><div class="row"><button class="btn small" id="cvFaceBtn" type="button">Mulai Face ID</button></div><div class="msg" id="cvFaceMsg"></div>',!!c.face)
+ +stepHtml(5,"biometric","Biometrik","Passkey/WebAuthn perangkat, atau sidik jari simulasi.",
+   '<div class="row"><button class="btn small" id="cvBioBtn" type="button">Aktifkan biometrik</button></div><div class="msg" id="cvBioMsg"></div>',!!c.biometric);
+ $("cvApps").innerHTML=APPS.map(function(a){
+  var ok=RANK[s.level]>=RANK[a.need],on=s.consents[a.id]!==false;
+  return '<div class="app"><div class="grow"><b>'+a.name+'</b><small>'+a.desc+' · perlu '+LABEL[a.need]+' · '+(ok?"✓ terpenuhi":"belum terpenuhi")+'</small></div>'+
+  '<label class="switch"><input type="checkbox" data-app="'+a.id+'" '+(on?"checked":"")+' aria-label="Izinkan '+a.name+'"><i></i></label></div>'}).join("");
+ $("cvHist").innerHTML=s.history.length?s.history.map(function(h){
+  return "<div><span>"+esc(h.what)+"</span><span class=muted>"+new Date(h.at).toLocaleString("id-ID")+"</span></div>"}).join("")
+  :'<p class="muted small">Belum ada riwayat. Selesaikan langkah pertama di samping.</p>';
+ wire(s);
+}
+function wire(s){
+ var b;
+ if(b=$("cvNikBtn"))b.onclick=function(){
+  var nik=($("cvNik").value||"").replace(/\D/g,""),err=nikValid(nik);
+  if(err)return msg("cvNikMsg",err);
+  var st=load()||blank();st.nikMasked=nik.slice(0,4)+"********"+nik.slice(12);st.nikHash=hash("nik:"+nik);
+  save(st);finishCheck("nik",{masked:st.nikMasked})};
+ if(b=$("cvKtpBtn"))b.onclick=function(){
+  var f=$("cvKtp").files[0];msg("cvKtpMsg","OCR demo membaca KTP…",true);
+  setTimeout(function(){var st=load()||blank();
+   finishCheck("idcard",{file:f?f.name:"ktp-demo.jpg",ocrName:account().name,ocrNik:st.nikMasked||"3201********0001"})},700)};
+ if(b=$("cvProofBtn"))b.onclick=function(){
+  var f=$("cvProof").files[0],t=$("cvProofType").value;
+  msg("cvProofMsg","Memeriksa "+t+"…",true);
+  setTimeout(function(){finishCheck("proof",{type:t,file:f?f.name:"dokumen-demo.pdf"})},700)};
+ if(b=$("cvFaceBtn"))b.onclick=function(){
+  msg("cvFaceMsg","Menyiapkan kamera…",true);
+  var sim=function(){msg("cvFaceMsg","Kamera tidak tersedia/diizinkan. Simulasi liveness demo: kedip, tengok kiri-kanan…",true);
+   setTimeout(function(){var i=$("cvFaceIcon");if(i)i.textContent="✓";
+    finishCheck("face",{method:"Face ID simulasi demo"})},1100)};
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+   var done=false;setTimeout(function(){if(!done){done=true;sim()}},1800);
+   navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}}).then(function(stream){
+    stream.getTracks().forEach(function(t){t.stop()});if(done)return;done=true;
+    msg("cvFaceMsg","Kamera aktif. Liveness demo berjalan…",true);
+    setTimeout(function(){finishCheck("face",{method:"Face ID kamera demo"})},1200);
+   }).catch(function(){if(!done){done=true;sim()}});
+  }else sim()};
+ if(b=$("cvBioBtn"))b.onclick=function(){
+  var sim=function(){msg("cvBioMsg","WebAuthn tidak tersedia. Simulasi sidik jari demo…",true);
+   setTimeout(function(){finishCheck("biometric",{method:"Sidik jari simulasi demo"})},900)};
+  if(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create){
+   msg("cvBioMsg","Minta biometrik perangkat…",true);
+   navigator.credentials.create({publicKey:{challenge:new Uint8Array(32),rp:{name:"ChainlyVerify"},
+    user:{id:new Uint8Array(16),name:account().email,displayName:account().name},
+    pubKeyCredParams:[{type:"public-key",alg:-7}],authenticatorSelection:{userVerification:"preferred"},timeout:30000}})
+   .then(function(){finishCheck("biometric",{method:"Passkey/WebAuthn perangkat"})})
+   .catch(sim);
+  }else sim()};
+ Array.prototype.forEach.call(document.querySelectorAll("#cvApps input[data-app]"),function(inp){
+  inp.onchange=function(){var st=load()||blank();st.consents[inp.dataset.app]=inp.checked;
+   log(st,(inp.checked?"Izinkan ":"Cabut akses ")+inp.dataset.app);save(st);render()}});
+}
+render();
+var s0=load();if(s0)maybeReturn(s0);
+})();
+</script>
+
+  <div class="section-head"><h2>Registry dokumen</h2><p>Fitur lama tetap ada: buktikan dokumen asli dengan hash SHA-256, tanpa mengunggah isinya.</p></div>
   <!-- HERO -->
   <div class="hero">
     <div class="hero-grid">

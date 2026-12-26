@@ -485,8 +485,8 @@ function profileModal(){var id=identity();var p=points();
  +(id.name?'<p><b>'+esc(id.name)+"</b><br><span class=note>"+esc(id.email)+"</span></p>"
   :'<p>Belum login. <a href="/chainlyid/">Login ChainlySSO</a> untuk profil tersinkron, atau lanjut sebagai tamu demo.</p>')
  +'<div class="kv"><span>Identitas</span><b>'+(identityState()&&identityState().verified
-   ?"✓ Terverifikasi "+esc(identityState().nikMasked):"Belum terverifikasi")+"</b></div>"
- +'<button class="btn btn-ghost btn-sm" onclick="identityModal()">Verifikasi identitas (NIK + Face ID)</button>'
+   ?"✓ "+esc(identityState().level||"Verified")+" · "+esc(identityState().nikMasked):"Belum terverifikasi")+"</b></div>"
+ +'<button class="btn btn-ghost btn-sm" onclick="identityModal()">Verifikasi di ChainlyVerify</button>'
  +'<div class="kv"><span>Poin Chainly</span><b>'+p.balance.toLocaleString("id-ID")+" poin</b></div>"
  +'<div class="kv"><span>Pesanan aktif</span><b>'+S.bookings.filter(function(b){return b.status==="aktif"}).length+"</b></div>"
  +'<p class="note">Poin bisa dipakai potong harga saat checkout, 100 poin = Rp1.000.</p>'
@@ -770,7 +770,12 @@ function viewDetail(){var d=UI.draft,it=d.item;var body="";
 function setQty(v){UI.draft.qty=Math.max(1,Math.min(9,+v||1));
  if(UI.draft.seats.length>UI.draft.qty)UI.draft.seats=UI.draft.seats.slice(0,UI.draft.qty);render()}
 /* ---------- identity verification (NIK, KTP, Face ID) ---------- */
-function identityState(){return lsObj("chainlygo_identity_v1")}
+function identityState(){var v=lsObj("chainlyverify_status_v1");
+ if(v&&v.level&&v.consents&&v.consents.chainlygo!==false){
+  var rank={none:0,basic:1,verified:2,pro:3};
+  if(rank[v.level]>=2)return{verified:true,level:v.level,nikMasked:v.nikMasked||"",method:"ChainlyVerify "+v.level,token:v.token}}
+ return lsObj("chainlygo_identity_v1")}
+function goVerify(){location.href="/chainlyverify/?app=chainlygo&level=verified&return="+encodeURIComponent("/chainlygo/")}
 function requiresIdentity(){var d=UI.draft;if(!d)return false;var it=d.item;
  if(it.cat==="rental"&&["Mobil","Motor","iPhone"].indexOf(it.rentType)>=0)return true;
  if(it.cat==="konser"&&d.zone==="vip")return true;
@@ -785,6 +790,8 @@ function nikMask(nik){return nik.slice(0,4)+"********"+nik.slice(12)}
 function identityModal(){var st=identityState();
  modal("<h2 style='margin-top:0'>🪪 Verifikasi identitas</h2>"
  +"<p class=note>Untuk keamanan, rental mobil/motor/iPhone, konser VIP, dan transaksi di atas Rp2.000.000 wajib verifikasi identitas. Terhubung ChainlyVerify dan ChainlySSO (demo).</p>"
+ +'<button class="btn" style="width:100%" onclick="goVerify()">Verifikasi sekali di ChainlyVerify</button>'
+ +'<p class="note">1 verifikasi untuk semua aplikasi Chainly — sama seperti ChainlySSO untuk login. Atau verifikasi cepat khusus ChainlyGo di bawah.</p>'
  +(st&&st.verified?'<p><span class="badge ok">✓ Terverifikasi</span> NIK '+esc(st.nikMasked)+" · "+esc(st.method)+"</p>":"")
  +'<div class="field"><label for="nikInput">NIK 16 digit</label>'
  +'<input id="nikInput" inputmode="numeric" maxlength="16" placeholder="3201xxxxxxxxxxxx" autocomplete="off"></div>'
