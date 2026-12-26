@@ -166,7 +166,7 @@ function renderSsoBar(){
   +'<a class="btn sm" style="text-decoration:none" href="/chainlyid/">Login ChainlySSO</a></div>';return}
  var initial=esc((d.name||d.email||"?").trim().charAt(0).toUpperCase());
  el.innerHTML='<div class="ssobar">'
-  +(d.photo?'<img src="'+esc(d.photo)+'" alt="Foto profil ChainlySSO" onerror="this.style.display='none'">':'<span class="ssoava">'+initial+'</span>')
+  +(d.photo?'<img src="'+esc(d.photo)+'" alt="Foto profil ChainlySSO" onerror="this.remove()">':'<span class="ssoava">'+initial+'</span>')
   +'<span class="grow"><b>'+esc(d.name)+'</b>'
   +'<small>'+esc(d.email)+'</small>'
   +'<small>🟢 Login &amp; tersinkron ChainlySSO • '+d.connectedApps.length+' aplikasi terhubung'
@@ -183,7 +183,7 @@ function ssoDetailHtml(){
  if(!d.loggedIn)return '<h3 class="sec">👤 Akun ChainlySSO</h3><p class="muted small">Belum login.</p>';
  return '<h3 class="sec">👤 Akun ChainlySSO</h3><div class="panel">'
   +'<div class="ssobar" style="box-shadow:none;margin:0 0 8px">'
-  +(d.photo?'<img src="'+esc(d.photo)+'" alt="Foto profil ChainlySSO" onerror="this.style.display='none'">'
+  +(d.photo?'<img src="'+esc(d.photo)+'" alt="Foto profil ChainlySSO" onerror="this.remove()">'
     :'<span class="ssoava">'+esc((d.name||"?").charAt(0).toUpperCase())+'</span>')
   +'<span class="grow"><b>'+esc(d.name)+'</b><small>'+esc(d.email)+'</small>'
   +'<small>🟢 Tersinkron • login via '+esc(d.via)
@@ -545,9 +545,16 @@ function timerText(){var left=Math.max(0,expiresAt-Date.now());
 function render(err){
  var box=document.getElementById("box");
  if(!pending||pending.ref!==ref){
-  box.innerHTML='<h1 style="margin-top:0">Transaksi tidak ditemukan</h1>'
-   +'<p class="muted">Sesi verifikasi tidak ada atau sudah kedaluwarsa. Kembali ke merchant dan checkout lagi — tidak ada dana yang terdebit.</p>'
-   +'<button class="btn" onclick="location.href=\'/chainlymarketplace/\'">Kembali ke ChainlyMarketplace</button>'
+  box.innerHTML='<h1 style="margin-top:0">Sesi verifikasi tidak ditemukan</h1>'
+   +'<p class="muted">Sesi verifikasi tidak ada di browser ini atau sudah kedaluwarsa. Detail transaksi dari merchant:</p>'
+   +'<table>'
+   +'<tr><td>Nama merchant</td><td>'+esc(merchant)+'</td></tr>'
+   +(amount?'<tr><td>Nominal belanja</td><td>'+rp(amount)+'</td></tr>':"")
+   +(last4?'<tr><td>Nomor kartu</td><td>•••• •••• •••• '+esc(last4)+'</td></tr>':"")
+   +(ref?'<tr><td>Referensi</td><td>'+esc(ref)+'</td></tr>':"")
+   +'</table>'
+   +'<p class="muted">Tidak ada dana yang terdebit. Kembali ke Marketplace dan checkout lagi untuk membuat sesi verifikasi baru (jangan refresh halaman ini).</p>'
+   +'<button class="btn" onclick="location.href=\'/chainlymarketplace/\'">🛒 Kembali ke ChainlyMarketplace &amp; checkout lagi</button>'
    +'<button class="btn ghost" onclick="renderHistory()">🧾 Lihat riwayat transaksi</button>';
   return}
  var sec=secureState();
@@ -639,9 +646,16 @@ function verify(){if(done)return;
   recordSecure("failed",res.via,4-attempts);
   fail("❌ Kode OTP salah. Sisa percobaan: "+(attempts-1))})}
 function cancel(){if(!external)history({result:"cancelled",amount:amount});recordSecure("cancelled","",3-attempts);finish("cancelled")}
-if(viewMode==="history"){document.getElementById("tabHistory").className="on";
- if(detailRef){backfillHistory();renderDetail(detailRef)}else renderHistory()}
-else{document.getElementById("tabVerify").className="on";render("")}
+try{renderSsoBar()}catch(e){}
+try{
+ if(viewMode==="history"){document.getElementById("tabHistory").className="on";
+  if(detailRef){backfillHistory();renderDetail(detailRef)}else renderHistory()}
+ else{document.getElementById("tabVerify").className="on";render("")}
+}catch(e){
+ document.getElementById("box").innerHTML='<h1 style="margin-top:0">Verifikasi tidak bisa dimuat</h1>'
+  +'<p class="muted">Terjadi kendala memuat halaman verifikasi. Tidak ada dana yang terdebit. '
+  +'Kembali ke ChainlyMarketplace dan checkout lagi.</p>'
+  +'<button class="btn" onclick="location.href=\'/chainlymarketplace/\'">🛒 Kembali ke ChainlyMarketplace</button>'}
 timer=setInterval(function(){if(done||viewMode==="history")return;
  if(Date.now()>=expiresAt){if(!external)history({result:"expired",amount:amount});recordSecure("expired","",3-attempts);finish("failed");return}
  var el=document.getElementById("timer");if(el)el.textContent=timerText()},500);
