@@ -36,7 +36,9 @@ header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;t
 .formgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:16px}
 .field{display:flex;flex-direction:column;gap:5px}
 .field label{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
-.field input,.field select{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:#fff;width:100%}
+.field input,.field select{height:52px;min-height:52px;border:1.5px solid #b9c6d8;border-radius:10px;padding:0 14px;font:inherit;font-size:16px;background:#fff;width:100%;min-width:0}
+.field input::placeholder{color:#8a97a8}
+.half{grid-column:span 6}
 .field input:focus,.field select:focus{border-color:var(--blue);outline:2px solid #bcd9f8}
 .swapbtn{align-self:end;height:46px;width:46px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;color:var(--blue)}
 .btn{background:var(--orange);color:#fff;border:0;border-radius:10px;padding:0 22px;height:48px;font-weight:700;font-size:16px}
@@ -91,9 +93,9 @@ section.blk{padding:26px 0 6px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:13px;justify-content:center}
 .room,.zone{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;width:100%;background:#fff;text-align:left;align-items:center}
 .room.sel,.zone.sel{border-color:var(--blue);background:var(--blue-bg)}
-.payopt{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;align-items:flex-start}
+.payopt{display:flex;gap:12px;min-width:0}.payopt>span{min-width:0;flex:1}.payopt{display:flex;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;align-items:flex-start}
 .payopt.sel{border-color:var(--blue);background:var(--blue-bg)}
-.payopt input{margin-top:3px;width:18px;height:18px}
+.payopt>input[type=radio],.payopt>input[type=checkbox]{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--blue)}
 .err{color:var(--bad);font-size:13px;min-height:18px}
 .note{color:var(--mut);font-size:13px}
 .eticket{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -119,7 +121,7 @@ footer a{color:#fff}
 h1.page{font-size:24px;margin:20px 0 6px;letter-spacing:-.4px}
 @media(max-width:860px){
  .topnav{display:none}.promos,.deals{grid-template-columns:1fr}.dests{grid-template-columns:1fr 1fr}
- .cols{grid-template-columns:1fr}
+ .cols{grid-template-columns:1fr}.panel{padding:14px}.payopt{padding:12px}
  .c6,.c5,.c4,.c3{grid-column:span 12}.c2{grid-column:span 6}.c1{grid-column:span 12}
  .swapbtn{width:100%;border-radius:10px}
  .result{flex-direction:column;align-items:stretch}.result .side{text-align:left;display:flex;justify-content:space-between;align-items:center}
@@ -762,16 +764,16 @@ function viewCheckout(){var d=UI.draft,t=totals();var b=bankState();
  function payOpt(id,title,desc,extra){return '<label class="payopt'+(d.pay===id?" sel":"")+'">'
   +'<input type="radio" name="pay" '+(d.pay===id?"checked":"")+' onchange="UI.draft.pay=\''+id+'\';render()">'
   +'<span style="flex:1"><b>'+title+'</b><br><span class="note">'+desc+"</span>"+(extra||"")+"</span></label>"}
- var cardExtra="";
+ var cardExtra="",savedExtra="";
  if(d.pay==="card"){cardExtra='<div class="formgrid" style="margin-top:10px">'
-  +fld("Nomor kartu",'<input id="mc_number" inputmode="numeric" maxlength="23" placeholder="5399 0000 0000 0000" oninput="mcNum(this)">',"c12")
-  +fld("Nama di kartu",'<input id="mc_name" maxlength="40" placeholder="NAMA DI KARTU">',"c6")
-  +fld("Masa berlaku MM/YY",'<input id="mc_expiry" inputmode="numeric" maxlength="5" placeholder="12/28" oninput="mcExp(this,event)">',"c3")
-  +fld("CVV",'<input id="mc_cvv" type="password" inputmode="numeric" maxlength="4" placeholder="•••">',"c3")
-  +'</div><p class="note">Kartu tidak disimpan di ChainlyTiket. Verifikasi lewat Chainly Secure.</p>'}
- if(d.pay==="saved"&&saved.length){cardExtra='<div class="field" style="margin-top:10px"><label for="savedSel">Kartu tersimpan ChainlyGlobal</label>'
+  +fld("Nomor kartu",'<input id="mc_number" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="5399 0000 0000 0000" oninput="mcNum(this)">',"c12")
+  +fld("Nama di kartu",'<input id="mc_name" autocomplete="cc-name" maxlength="40" placeholder="NAMA DI KARTU">',"c6")
+  +fld("Masa berlaku MM/YY",'<input id="mc_expiry" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="12/28" oninput="mcExp(this,event)">',"half")
+  +fld("CVV",'<input id="mc_cvv" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="•••">',"half")
+  +'</div><p class="note">Kartu tidak disimpan di ChainlyGo. Verifikasi lewat Chainly Secure.</p>'}
+ if(d.pay==="saved"&&saved.length){savedExtra='<div class="field" style="margin-top:10px"><label for="savedSel">Kartu tersimpan ChainlyGlobal</label>'
   +'<select id="savedSel">'+saved.map(function(m,i){return '<option value="'+i+'">'+esc(m.label||m.network||"Kartu")+" ••••"+esc(m.last4)+"</option>"}).join("")+"</select></div>"
-  +fld("CVV",'<input id="saved_cvv" type="password" inputmode="numeric" maxlength="4" placeholder="•••">',"c4")}
+  +fld("CVV",'<input id="saved_cvv" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="•••">',"half")}
  return '<div class="wrap"><div class="steps"><span>1 Pilih tiket</span><span>2 Antrian</span><span class="on">3 Data dan bayar</span><span>4 E-tiket</span></div>'
  +'<div class="panel" style="border-color:var(--ok);background:#eef8f2;margin-bottom:14px">'
  +'✅ <b>Giliranmu.</b> Selesaikan pembayaran dalam <b id="slotCountdown">'+(QUEUE?mmss(Math.max(0,QUEUE.slotEnds-Date.now())):"5:00")+'</b> sebelum slot dilepas ke antrian berikutnya.</div>'
@@ -789,7 +791,7 @@ function viewCheckout(){var d=UI.draft,t=totals();var b=bankState();
  +payOpt("bank","🏦 Saldo ChainlyBank","Saldo "+rp(bal)+(bal<t.total?" (kurang)":""),d.pay==="bank"?fld("PIN ChainlyBank (demo)",'<div class="pinboxes"><input class="pinbox" data-i="0" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 1" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="1" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 2" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="2" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 3" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="3" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 4" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="4" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 5" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><input class="pinbox" data-i="5" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit PIN 6" oninput="pinBoxInput(this)" onkeydown="pinBoxKey(event,this)" onpaste="pinBoxPaste(event)"><button type="button" aria-label="Tampil atau sembunyi PIN" onclick="togglePinShow(this)">👁</button></div><input id="bankPin" type="hidden"><div class="pinhint" id="pinHint">Masukkan 6 digit PIN demo.</div>',"c6"):"")
  +payOpt("qris","▦ QRIS ChainlyBank","Scan QR di ChainlyBank, saldo terdebit exact. Saldo "+rp(bal))
  +payOpt("card","💳 Kartu manual ChainlyCard / kartu lain","Verifikasi 3D Secure lewat Chainly Secure",cardExtra)
- +(saved.length?payOpt("saved","💳 Kartu tersimpan","Dari ChainlyGlobal, tetap verifikasi Chainly Secure",cardExtra):"")
+ +(saved.length?payOpt("saved","💳 Kartu tersimpan","Dari ChainlyGlobal, tetap verifikasi Chainly Secure",savedExtra):"")
  +payOpt("paylater","🗓️ Chainly PayLater","Sisa limit "+rp(finRemaining())+(finApproved()?"":" (ajukan profil ChainlyFinance dulu)"),
    d.pay==="paylater"?fld("Tenor",'<select id="tenorSel" onchange="UI.draft.tenor=+this.value">'+[1,3,6,12].map(function(x){return '<option value="'+x+'"'+(d.tenor===x?" selected":"")+">"+x+" bulan</option>"}).join("")+"</select>","c4"):"")
  +'<div class="err" id="payErr"></div></section></div>'
