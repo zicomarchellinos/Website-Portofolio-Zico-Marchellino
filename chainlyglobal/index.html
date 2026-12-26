@@ -1518,7 +1518,7 @@ function primeState(){
  p.cashbackDest=p.cashbackDest||"bank";
  p.savedShipUsd=p.savedShipUsd||0;p.savedVoucherUsd=p.savedVoucherUsd||0;
  p.cashbackEarnedUsd=p.cashbackEarnedUsd||0;
- if(S.primeActive&&!p.expiresAt){ /* migrasi toggle demo lama */
+ if(S.primeActive&&!p.expiresAt&&!p.migrated&&!p.expiredAt){ /* migrasi toggle demo lama */
   p.startedAt=new Date().toISOString();
   p.expiresAt=new Date(Date.now()+30*86400000).toISOString();
   p.autoRenew=false;p.migrated=true;primeIssueVoucher(p);
@@ -1573,7 +1573,7 @@ function primeEnsure(){
       "US$10 dibayar dari saldo ChainlyBank. Aktif sampai "+fmtDT(p.expiresAt)+
       ", voucher US$10 baru diterbitkan.");
     }else{
-     p.expiredAt=p.expiresAt;p.expiresAt=null;p.autoRenew=false;changed=true;
+     p.expiredAt=p.expiresAt;p.expiresAt=null;p.autoRenew=false;S.primeActive=false;changed=true;
      notifyUser("ChainlyPrime berakhir",
       "Benefit gratis ongkir, voucher, dan cashback berhenti. Langganan lagi kapan saja.");
     }
