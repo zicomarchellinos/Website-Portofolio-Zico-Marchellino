@@ -694,6 +694,21 @@ body.cb-dark .greet-name,body.cb-dark .section-head h3{color:#fff}
 body.cb-dark footer{color:#98989F}
 @media (prefers-reduced-motion:reduce){.cb-stack,.cb-stack-card,.modal,.pill,.btn,.svc-tile .ic{transition:none;animation:none}.cb-faceid.scanning .face,.cb-nfc.on i{animation:none}}
 
+
+/* PIN form besar (fix 2026-12-26: form kecil) */
+.modal{padding:30px 22px calc(30px + env(safe-area-inset-bottom))}
+.modal .btn{min-height:58px;font-size:1.08rem;width:100%}
+.face-prompt{font-size:1.35rem;line-height:1.35}
+.pin-dots{gap:9px;margin:26px auto 24px;max-width:400px}
+.pin-dots i{width:min(13.5vw,56px);height:68px;border-radius:15px;border:2px solid #C7C7CC;background:#fff;display:grid;place-items:center;font-size:2rem;font-style:normal;color:#000}
+.pin-dots i.fill{background:#fff;border-color:#000}
+.pin-dots i.fill::after{content:"\2022";font-size:2.1rem;line-height:1}
+body.cb-dark .pin-dots i{background:#2C2C2E;color:#fff}
+body.cb-dark .pin-dots i.fill{background:#2C2C2E;border-color:#fff}
+.keypad{grid-template-columns:repeat(3,minmax(72px,104px));gap:14px;max-width:400px;margin:0 auto}
+.keypad button{height:74px;min-height:74px;border-radius:20px;font-size:1.9rem;touch-action:manipulation}
+#pinErr{font-size:1rem;font-weight:700;text-align:center;margin-top:16px}
+@media(max-width:380px){.pin-dots{gap:6px}.pin-dots i{height:62px}.keypad{gap:10px}.keypad button{height:68px}}
 </style>
 </head>
 <body>
@@ -4104,9 +4119,11 @@ function parseQrisPayload(str){
   if(m05){destAccount=m05[1];destToken=m05[2]||null}
   else if(m01)destAccount=m01[1];
   else if(/^\d{10}$/.test(mai["02"]||""))destAccount=mai["02"];
+  var gm=/^CG:([A-Za-z0-9]+):(\d+)$/.exec(add["05"]||"");
   return {name:fields["59"],city:fields["60"]||"",amount:amount>0?amount:0,
     dynamic:fields["01"]==="12",mcc:fields["52"]||"",payload:s,fields:fields,
-    merchantId:mai["02"]||null,destinationAccount:destAccount,destinationToken:destToken};
+    merchantId:mai["02"]||null,destinationAccount:destAccount,destinationToken:destToken,
+    goRef:gm?gm[1]:null,goExpiry:gm?+gm[2]*1000:0,addRef:add["01"]||null};
 }
 var QRUI={mode:"pay",recvAmount:"",recvDynamic:true,manual:""};
 var QR_PAY=null;
@@ -4197,10 +4214,28 @@ function handleQrPayload(text,source){
       '<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+t("back")+'</button></div></div>'}
     return false;
   }
+  var goRec=null;
+  if(parsed.goRef){
+    var goStore=lsGet("chainlygo_qris_v1",{})||{};
+    goRec=goStore[parsed.goRef]||null;
+    var goErr=!goRec?"Pesanan ChainlyGo tidak ditemukan untuk QR ini."
+      :goRec.status==="paid"?"QRIS ChainlyGo ini sudah dibayar, tidak bisa dibayar dua kali."
+      :(goRec.status!=="pending"||Date.now()>(goRec.expiresAt||parsed.goExpiry))?"QRIS ChainlyGo ini sudah kedaluwarsa/dibatalkan. Buat QR baru di ChainlyGo."
+      :goRec.amount!==parsed.amount?"Nominal QR tidak cocok dengan pesanan ChainlyGo.":null;
+    if(goErr){
+      if(document.getElementById("qrisErr"))qrisError(goErr);
+      else{document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" style="text-align:center">'
+        +'<div style="font-size:2.6rem">⚠️</div><h2>QRIS ChainlyGo</h2><p class="muted" style="margin:10px 0 18px">'+esc(goErr)+'</p>'
+        +'<button class="btn block" onclick="startQrScan()">📷 '+t("scanAgain")+'</button>'
+        +'<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+t("back")+'</button></div></div>'}
+      return false;
+    }
+  }
   QR_PAY={merchant:parsed.name,city:parsed.city,amount:parsed.amount,source:source||"scan",
     payload:parsed.payload,destinationAccount:parsed.destinationAccount||null,
     destinationToken:parsed.destinationToken||null,
-    merchantId:parsed.merchantId||null};
+    merchantId:parsed.merchantId||null,goRef:parsed.goRef||null,
+    goTitle:goRec?goRec.title:null,goExpiry:parsed.goExpiry||0};
   qrPayConfirm();
   return true;
 }
@@ -4216,11 +4251,13 @@ function qrPayConfirm(){
     : (p.destinationAccount
       ? '<br><span class="dest-verified">✓ '+t("qrisDestAcct")+": "+esc(p.destinationAccount)+'</span>'
       : "");
+  var goLine=p.goRef?'<br><span class="dest-verified">🎫 Pesanan ChainlyGo: '+esc(p.goTitle||"")+' • Ref '+esc(p.goRef)
+    +(p.goExpiry?' • berlaku s.d. '+esc(new Date(p.goExpiry).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})):"")+'</span>':"";
   document.getElementById("overlay").innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+
   '<div class="back-row" style="margin-bottom:6px"><button onclick="closeModal()" aria-label="'+esc(t("back"))+'">←</button><h2>▦ '+t("qrisPay")+'</h2></div>'+
   '<div class="dest-found"><span class="ava" style="background:var(--blue)">▦</span><span><b>'+esc(p.merchant)+'</b>'+
   '<small>QRIS'+(p.city?" • "+esc(p.city):"")+' • '+t("source")+": "+esc(p.source)+'</small><br>'+
-  '<span class="dest-verified">✓ '+t("qrisValid")+'</span>'+destLine+'</span></div>'+
+  '<span class="dest-verified">✓ '+t("qrisValid")+'</span>'+destLine+goLine+'</span></div>'+
   amtField+
   '<table class="review-table" style="margin-top:14px">'+
   svcRow(t("fee"),rp(0))+svcRow(t("balance"),rp(S.account.balance))+'</table>'+
@@ -4238,6 +4275,11 @@ function qrPayExecute(){
   if(amt>S.account.balance){if(err)err.innerHTML='<div class="err">'+t("insufficient")+" "+t("balance")+": "+rp(S.account.balance)+'</div>';return}
   askPin(function(){processingThen(function(){
     if(amt>S.account.balance){closeModal();toast(t("insufficient"));render();return}
+    if(p.goRef){
+      var gs=lsGet("chainlygo_qris_v1",{})||{};var gr=gs[p.goRef];
+      if(!gr||gr.status!=="pending"||Date.now()>gr.expiresAt||gr.amount!==amt){
+        closeModal();toast(gr&&gr.status==="paid"?"QRIS ChainlyGo sudah dibayar":"QRIS ChainlyGo kedaluwarsa/tidak valid");render();return}
+    }
     var destAcct=p.destinationAccount||null;
     var dest=destAcct?cbLookup(destAcct):null;
     var own=!!(dest&&destAcct===S.account.number);
@@ -4270,6 +4312,12 @@ function qrPayExecute(){
     recordQrisSettlement({ref:tx.ref,at:tx.at,merchant:p.merchant,city:p.city||"",
       destinationAccount:destAcct,amount:amt,fee:0,status:settlement,
       payerName:S.account.holder,payerAcct:S.account.number});
+    if(p.goRef){
+      var gs2=lsGet("chainlygo_qris_v1",{})||{};
+      if(gs2[p.goRef]){gs2[p.goRef].status="paid";gs2[p.goRef].paidAt=Date.now();
+        gs2[p.goRef].payerName=S.account.holder;gs2[p.goRef].payerAcct=S.account.number;
+        gs2[p.goRef].bankRef=tx.ref;lsSet("chainlygo_qris_v1",gs2)}
+    }
     /* Lintas perangkat: kirim kredit ke perangkat tujuan lewat sinkron
        QRIS (retained, jadi tetap masuk walau aplikasi tujuan baru dibuka
        belakangan). QR lama tanpa token hanya kredit lokal. */
@@ -4291,7 +4339,9 @@ function qrPayExecute(){
         ? svcRow(t("qrisSettlement"),"🕐 "+t("qrisToMerchant"))+
           '<tr><td colspan="2" style="color:var(--muted)">'+t("qrisPendingNote")+'</td></tr>'
         : svcRow(t("qrisSettlement"),"✅ "+t("qrisToMerchant")+" "+esc(p.merchant));
-    receipt(tx,svcRow(t("merchant"),esc(p.merchant))+svcRow(t("city"),esc(p.city||"-"))+
+    receipt(tx,svcRow(t("merchant"),esc(p.merchant))+
+      (p.goRef?svcRow("Pesanan ChainlyGo",esc(p.goTitle||"")+"<br><small class=\"muted\">Ref "+esc(p.goRef)+" — terbayar, e-tiket terbit di ChainlyGo</small>"):"")+
+      svcRow(t("city"),esc(p.city||"-"))+
       (destAcct?svcRow(t("qrisDestAcct"),esc(destAcct)):"")+
       svcRow(t("fee"),rp(0))+statusRow+
       '<tr><td colspan="2" style="text-align:center;color:var(--muted)">⚠️ '+t("qrisDemoFooter")+'</td></tr>');
@@ -5464,6 +5514,8 @@ function render(){
     setTimeout(function(){toast("Akses ChainlySSO ditolak")},300);
   }
   if(params.get("tab")==="card"){S.tab="card";save();history.replaceState(null,"",location.pathname);}
+  if(params.get("qris")){try{sessionStorage.setItem("chainlybank_qris_deeplink",params.get("qris"))}catch(e){}
+    S.tab="qris";save();history.replaceState(null,"",location.pathname);}
   if(params.get("va")){S.vaPrefill={va:params.get("va").replace(/\D/g,"")};S.tab="va";save();
     history.replaceState(null,"",location.pathname);}
   if(params.get("topupPay")){S.payPrefill={id:params.get("topupPay"),amount:params.get("amount")||""};S.tab="chainlypay";save();
@@ -5476,6 +5528,9 @@ function render(){
     document.body.classList.remove("cb-authed");startWizard(id);return;
   }
   claimInbox();registerOwnAccount();startQrisSync();ccMigrateLegacy();
+  try{var dl=sessionStorage.getItem("chainlybank_qris_deeplink");
+    if(dl){sessionStorage.removeItem("chainlybank_qris_deeplink");S.tab="qris";
+      setTimeout(function(){handleQrPayload(dl,"deeplink")},350)}}catch(e){}
   var views={home:viewHome,transfer:viewTransfer,topup:viewTopup,pay:viewBills,qris:viewQris,ewallet:viewEwallet,pulsa:viewPulsa,crypto:viewCrypto,
     history:viewHistory,card:viewCard,profile:viewProfile,kurs:viewKurs,about:viewAbout,
     dashboard:viewDashboard,goals:viewGoals,split:viewSplit,va:viewVA,chainlypay:viewChainlyPayTopup};
