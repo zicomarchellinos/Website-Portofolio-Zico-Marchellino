@@ -68,6 +68,14 @@ label{font-weight:800;font-size:.9rem}
 .setrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #E6EEFC;text-align:left}
 .setrow .grow{flex:1}.setrow input[type=checkbox]{width:22px;height:22px;accent-color:#3665F3;margin:0}
 .setrow select,.setrow input[type=number]{padding:9px;border:1.5px solid #C7DBFF;border-radius:10px;font-family:inherit;max-width:150px}
+.dest{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid #C7DBFF;border-radius:14px;padding:13px;margin:8px 0;cursor:pointer;text-align:left}
+.dest:has(input:checked){border-color:#3665F3;background:#EEF4FF;box-shadow:0 0 0 2px rgba(54,101,243,.18)}
+.dest.dis{opacity:.55;cursor:not-allowed}
+.dest input{width:20px;height:20px;margin:2px 0 0;accent-color:#3665F3;flex:none}
+.dest .grow{flex:1}.dest small{display:block;color:#5B6B8C;margin-top:2px;line-height:1.45}
+.modalbg{position:fixed;inset:0;background:rgba(11,31,74,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:22px;max-width:480px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(11,31,74,.35);max-height:90vh;overflow:auto}
+@media(min-width:560px){.modalbg{align-items:center}}
 </style></head><body>
 <main class="wrap">
  <div class="brand">
@@ -426,19 +434,21 @@ function renderDetail(r){
   /* refund */
   +'<h3 class="sec">💸 Refund</h3>'
   +(canRefund
-   ?'<div class="panel"><p class="muted small" style="margin-top:0">'
-    +(e.kind==="credit"?"Refund kredit mengembalikan <b>limit</b> (tagihan ChainlyFinance berkurang)."
-      :e.kind==="debit"?"Refund debit mengembalikan <b>saldo ChainlyBank</b> + mutasi refund."
-      :"Refund kartu eksternal disimulasikan ke bank penerbit (demo).")
-    +' Sisa bisa refund: <b>'+rp(remaining)+'</b></p>'
+   ?'<div class="panel"><p class="muted small" style="margin-top:0">Pilih tujuan refund. Sisa bisa refund: <b>'+rp(remaining)+'</b></p>'
     +'<label>Nominal refund (Rp)</label>'
-    +'<input class="txt" id="refundAmt" type="number" min="1" max="'+remaining+'" value="'+remaining+'">'
-    +'<button class="btn" onclick="doRefund(\''+esc(e.ref)+'\')">💸 Proses refund</button></div>'
+    +'<input class="txt" id="refundAmt" type="number" min="1" max="'+remaining+'" value="'+remaining+'" oninput="updateRefundPreview()">'
+    +'<label>Tujuan refund</label>'
+    +'<label class="dest'+(e.kind==="credit"?"":" dis")+'"><input type="radio" name="refundDest" value="limit" '+(e.kind==="credit"?"checked":"disabled")+' onchange="updateRefundPreview()"><span class="grow">💳 Refund ke limit<small>'+(e.kind==="credit"?"Limit kredit kembali, tagihan ChainlyFinance berkurang.":"Hanya untuk kartu kredit — kartu ini "+(e.kind==="debit"?"debit":"eksternal")+", tidak ada limit.")+'</small></span></label>'
+    +'<label class="dest"><input type="radio" name="refundDest" value="bank" '+(e.kind==="credit"?"":"checked")+' onchange="updateRefundPreview()"><span class="grow">🏦 Refund ke saldo ChainlyBank<small>Saldo bank bertambah + mutasi refund.'+(e.kind==="credit"?" Tagihan/limit kredit <b>tetap</b> seperti semula.":"")+'</small></span></label>'
+    +'<label class="dest"><input type="radio" name="refundDest" value="points" onchange="updateRefundPreview()"><span class="grow">⭐ Convert ke poin Chainly<small>Kurs <b>Rp1.000 = 100 poin</b>. Poin masuk dompet poin ekosistem, bisa ditukar di Chainly Games/Ecosystem.'+(e.kind==="credit"?" Tagihan/limit kredit <b>tetap</b>.":"")+'</small></span></label>'
+    +'<div class="panel" id="refundPreview" style="background:#EEF4FF"></div>'
+    +'<button class="btn" onclick="openRefundModal(\''+esc(e.ref)+'\')">💸 Proses refund</button></div>'
    :'<p class="muted small">'+(remaining<=0&&e.amount>0?"Sudah refund penuh — refund dobel diblokir."
      :"Refund tersedia untuk transaksi berhasil dalam 30 hari, atau dispute yang disetujui.")+'</p>')
   +((e.refunds||[]).length?'<div class="panel">'+e.refunds.map(function(x){
-     return '💸 Refund '+rp(x.amount)+' • '+esc(x.ref)+' • '+esc(fmtWIB(x.at))}).join("<br>")+'</div>':"")
+     return '💸 Refund '+rp(x.amount)+' → '+esc(refundDestLabel(x.destination,x.points))+' • '+esc(x.ref)+' • '+esc(fmtWIB(x.at))}).join("<br>")+'</div>':"")
   +'<div class="err" id="detailMsg"></div>';
+ updateRefundPreview();
 }
 function detailMsg(m){var el=document.getElementById("detailMsg");if(el)el.textContent=m}
 function submitDispute(r){var e=entryByRef(r);if(!e||e.dispute)return;
@@ -498,18 +508,73 @@ function reportChainlyCard(r){var e=entryByRef(r);if(!e)return;
  notifyBoth("🚨","Laporan transaksi ke ChainlyCard (demo)",
   caseNo+" • "+ssoData().name+" ("+ssoData().email+") • "+e.merchant+" • "+rp(e.amount)+" • ••••"+e.last4+" • ref "+e.ref);
  renderDetail(r);detailMsg("💳 Laporan "+caseNo+" masuk ke pihak ChainlyCard (notifikasi ChainlyCard & ChainlyBank).")}
+/* Refund destination: limit | bank | points (Rp1.000 = 100 poin) */
+function refundDestLabel(dest,points){
+ if(dest==="limit")return"💳 limit kredit";
+ if(dest==="bank")return"🏦 saldo ChainlyBank";
+ if(dest==="points")return"⭐ "+Number(points||0).toLocaleString("id-ID")+" poin Chainly";
+ return"bank penerbit (demo)"}
+function refundDest(){var el=document.querySelector('input[name="refundDest"]:checked');
+ return el?el.value:"bank"}
+function refundPointsFor(amt){return Math.floor(amt/10)}
+function pointsState(){var p=lsGet("chainly_points",null);
+ if(!p||typeof p.balance!=="number")p={balance:0,demo:true,ledger:[]};
+ p.ledger=Array.isArray(p.ledger)?p.ledger:[];return p}
+function updateRefundPreview(){
+ var box=document.getElementById("refundPreview");if(!box)return;
+ var amt=Math.floor(Number((document.getElementById("refundAmt")||{}).value||0));
+ var dest=refundDest();
+ if(amt<=0){box.innerHTML='<span class="muted small">Isi nominal refund untuk lihat hasilnya.</span>';return}
+ if(dest==="limit")box.innerHTML='💳 <b>'+rp(amt)+'</b> kembali ke <b>limit kredit</b> — limit terpakai turun '+rp(amt)+', tagihan ChainlyFinance berkurang.';
+ else if(dest==="points"){var pts=refundPointsFor(amt);
+  box.innerHTML='⭐ <b>'+rp(amt)+'</b> dikonversi jadi <b>'+pts.toLocaleString("id-ID")+' poin</b> (Rp1.000 = 100 poin). Saldo poin: '+pointsState().balance.toLocaleString("id-ID")+' → <b>'+(pointsState().balance+pts).toLocaleString("id-ID")+' poin</b>.'}
+ else{var b=lsGet("chainlybank_state",null);
+  box.innerHTML='🏦 <b>'+rp(amt)+'</b> masuk ke <b>saldo ChainlyBank</b>'+(b&&b.account?' — saldo '+rp(b.account.balance)+' → <b>'+rp((b.account.balance||0)+amt)+'</b>':"")+'.'}}
+function closeRefundModal(){var m=document.getElementById("refundModal");if(m)m.remove()}
+function openRefundModal(r){var e=entryByRef(r);if(!e)return;
+ var remaining=Math.max(0,(e.amount||0)-(e.refundedAmount||0));
+ var amt=Math.floor(Number((document.getElementById("refundAmt")||{}).value||0));
+ var dest=refundDest();
+ if(amt<=0||amt>remaining){detailMsg("❌ Nominal refund harus 1 – "+rp(remaining)+". Refund dobel/melebihi transaksi diblokir.");return}
+ if(dest==="limit"&&e.kind!=="credit"){detailMsg("❌ Refund ke limit hanya untuk kartu kredit.");return}
+ if(dest==="bank"){var b=lsGet("chainlybank_state",null);
+  if(!b||!b.account){detailMsg("❌ Rekening ChainlyBank tidak ditemukan — pilih tujuan lain.");return}}
+ var pts=refundPointsFor(amt);
+ var summary=dest==="limit"?"Limit kredit kembali "+rp(amt)+", tagihan ChainlyFinance berkurang."
+  :dest==="points"?"Dikonversi jadi "+pts.toLocaleString("id-ID")+" poin Chainly (Rp1.000 = 100 poin)."+(e.kind==="credit"?" Tagihan/limit kredit tetap seperti semula.":"")
+  :"Saldo ChainlyBank bertambah "+rp(amt)+" + mutasi refund."+(e.kind==="credit"?" Tagihan/limit kredit tetap seperti semula — ini cashback ke saldo, bukan pengurang tagihan.":"");
+ closeRefundModal();
+ var wrap=document.createElement("div");wrap.id="refundModal";wrap.className="modalbg";
+ wrap.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="Konfirmasi refund">'
+  +'<h2 style="margin:0 0 6px">💸 Konfirmasi refund</h2>'
+  +'<table><tr><td>Merchant</td><td>'+esc(e.merchant)+'</td></tr>'
+  +'<tr><td>Nominal refund</td><td>'+rp(amt)+'</td></tr>'
+  +'<tr><td>Tujuan</td><td>'+esc(refundDestLabel(dest,pts))+'</td></tr>'
+  +'<tr><td>Kartu</td><td>•••• '+esc(e.last4||"----")+'</td></tr></table>'
+  +'<p class="muted small">'+esc(summary)+'</p>'
+  +'<button class="btn" onclick="closeRefundModal();doRefund(\''+esc(e.ref)+'\')">✅ Ya, proses refund</button>'
+  +'<button class="btn ghost" onclick="closeRefundModal()">Batal</button></div>';
+ wrap.addEventListener("click",function(ev){if(ev.target===wrap)closeRefundModal()});
+ document.body.appendChild(wrap)}
 function doRefund(r){var e=entryByRef(r);if(!e)return;
  var remaining=Math.max(0,(e.amount||0)-(e.refundedAmount||0));
  var amt=Math.floor(Number((document.getElementById("refundAmt")||{}).value||0));
  if(!(e.status==="success"||e.status==="partially_refunded")){detailMsg("❌ Transaksi ini tidak bisa refund.");return}
  if(amt<=0||amt>remaining){detailMsg("❌ Nominal refund harus 1 – "+rp(remaining)+". Refund dobel/melebihi transaksi diblokir.");return}
+ var dest=refundDest(),pts=dest==="points"?refundPointsFor(amt):0;
+ if(dest==="limit"&&e.kind!=="credit"){detailMsg("❌ Refund ke limit hanya untuk kartu kredit.");return}
  var now=new Date().toISOString(),rref="RF"+Date.now().toString(36).toUpperCase();
- if(e.kind==="debit"){
+ if(dest==="points"){
+  var p=pointsState();p.balance=(p.balance||0)+pts;
+  p.ledger.unshift({label:"Refund "+e.merchant+" — Chainly Secure",amount:pts,at:now,
+   source:"Chainly Secure",ref:rref,secureRef:e.ref});
+  lsSet("chainly_points",p);
+ }else if(dest==="bank"){
   var b=lsGet("chainlybank_state",null);
   if(!b||!b.account){detailMsg("❌ Rekening ChainlyBank tidak ditemukan.");return}
   b.account.balance=(b.account.balance||0)+amt;b.txs=b.txs||[];
   var btx={id:rref+"-IN",ref:rref,at:now,icon:"💸",
-   title:"Refund kartu debit "+e.merchant+" (Chainly Secure demo)",type:"in",kind:"card_refund",
+   title:"Refund "+(e.kind==="credit"?"kartu kredit ke saldo":e.kind==="debit"?"kartu debit":"kartu")+" "+e.merchant+" (Chainly Secure demo)",type:"in",kind:"card_refund",
    amount:amt,nominal:amt,fee:0,balance:b.account.balance,status:"success",
    senderName:e.merchant,senderBank:"ChainlyCard",senderAcct:"CARD",
    recipientName:b.account.holder,recipientBank:"ChainlyBank",recipientAcct:b.account.number,
@@ -520,7 +585,7 @@ function doRefund(r){var e=entryByRef(r);if(!e)return;
   if(dir&&dir[b.account.number]){dir[b.account.number].balance=b.account.balance;lsSet("chainlybank_directory",dir)}
   var inbox=lsGet("chainlybank_inbox",{});inbox[b.account.number]=inbox[b.account.number]||[];
   inbox[b.account.number].unshift(btx);lsSet("chainlybank_inbox",inbox);
- }else if(e.kind==="credit"){
+ }else if(dest==="limit"){
   var cs0=cardState();
   if(cs0&&Array.isArray(cs0.cards)){
    var card=cs0.cards.filter(function(c){return c.id===e.cardId})[0]
@@ -542,18 +607,18 @@ function doRefund(r){var e=entryByRef(r);if(!e)return;
  if(cs){cs.txs=cs.txs||[];
   cs.txs.unshift({id:"TX"+Date.now().toString(36),cardId:e.cardId||"",kind:e.kind||"external",
    merchant:"Refund "+e.merchant,category:"Refund",amount:-amt,at:now,status:"success",ref:rref,
-   secureRef:e.ref,note:"Refund transaksi "+e.ref});
+   secureRef:e.ref,note:"Refund transaksi "+e.ref+" → "+refundDestLabel(dest,pts)});
   lsSet("chainlycard_state_v1",cs)}
  e.refundedAmount=(e.refundedAmount||0)+amt;
- e.refunds=e.refunds||[];e.refunds.push({amount:amt,ref:rref,at:now});
+ e.refunds=e.refunds||[];e.refunds.push({amount:amt,ref:rref,at:now,destination:dest,points:pts});
  e.status=e.refundedAmount>=(e.amount||0)?"refunded":"partially_refunded";
  if(e.dispute&&e.dispute.status==="disetujui")
-  e.dispute.timeline.push({label:"Refund "+rp(amt)+" diproses ("+rref+")",at:now});
+  e.dispute.timeline.push({label:"Refund "+rp(amt)+" → "+refundDestLabel(dest,pts)+" ("+rref+")",at:now});
  saveEntry(e);
  notifyBoth("💸","Refund transaksi berhasil (demo)",
-  e.merchant+" • "+rp(amt)+(e.kind==="credit"?" • limit kredit kembali":e.kind==="debit"?" • saldo ChainlyBank kembali":"")+" • ref "+rref);
+  e.merchant+" • "+rp(amt)+" → "+refundDestLabel(dest,pts)+" • ref "+rref);
  renderDetail(r);
- detailMsg("✅ Refund "+rp(amt)+" berhasil ("+rref+").")}
+ detailMsg("✅ Refund "+rp(amt)+" → "+refundDestLabel(dest,pts)+" berhasil ("+rref+").")}
 
 
 /* ===== Fitur 1 Push Approval, 2 Biometrik, 3 Deteksi mencurigakan, 5 Alert real-time ===== */
