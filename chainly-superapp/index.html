@@ -1826,4 +1826,120 @@ renderAll=function(){_renderAll();applyPrefs();snapshot()};
 window.__super8={prefs:prefs,aiAnswer:aiAnswer,refCode:refCode,notifs:notifs};
 })();
 </script>
+<style>
+/* About / Terms / Privacy / Update history (iOS grouped, antislop) */
+.legalpage{position:fixed;inset:0;z-index:70;background:var(--bg);display:none;flex-direction:column}
+.legalpage.on{display:flex}
+.legalbar{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--card);border-bottom:1px solid var(--line)}
+.legalbar b{flex:1;font-size:17px;letter-spacing:-.01em}
+.legalbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.legalwrap{max-width:680px;margin:0 auto;padding:18px 16px calc(34px + env(safe-area-inset-bottom))}
+.legalhero{background:var(--card);border-radius:20px;padding:22px 20px;text-align:center;margin-bottom:16px}
+.legalhero .applogo{width:72px;height:72px;border-radius:20px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:37px;font-weight:800;margin:0 auto 12px}
+.legalhero h2{margin:0 0 4px;font-size:23px}
+.legalhero p{color:var(--mut);margin:0}
+.legalgroup{background:var(--card);border-radius:18px;padding:6px 18px 14px;margin-bottom:14px}
+.legalgroup h3{font-size:16px;margin:16px 0 6px}
+.legalgroup p,.legalgroup li{color:var(--ink);font-size:15px;line-height:1.55}
+.legalgroup p{margin:6px 0}
+.legalgroup ul{margin:6px 0;padding-left:20px}
+.legalgroup li{margin:4px 0}
+.legalgroup .muted{color:var(--mut)}
+.demobanner{background:#fff4d6;color:#7a4d00;border-radius:14px;padding:13px 15px;font-size:14px;margin-bottom:14px}
+body.dark .demobanner{background:#3a2f10;color:#ffd97a}
+.verrow{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.verrow:last-child{border-bottom:0}
+.verrow .vtag{flex:none;min-width:74px}
+.verrow .vtag b{display:block}
+.verrow .vtag small{color:var(--mut)}
+.verrow ul{margin:2px 0 0;padding-left:18px}
+.verrow li{font-size:14.5px;margin:3px 0}
+.newpill{display:inline-block;background:#e6f4ea;color:var(--green);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:800;margin-left:6px;vertical-align:2px}
+.legalfoot{text-align:center;color:var(--mut);font-size:13px;margin-top:18px}
+.legalfoot button{background:none;border:0;color:var(--blue);font-weight:700;padding:6px}
+</style>
+<div class="legalpage" id="legalPage" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+ <div class="legalbar"><button class="barbtn" id="legalBack">‹ Kembali</button><b id="legalTitle">Tentang</b></div>
+ <div class="legalbody"><div class="legalwrap" id="legalBody"></div></div>
+</div>
+<script>
+(function(){
+"use strict";
+var VERSION="1.5.0", UPDATED="26 Desember 2026";
+var DEMO='<div class="demobanner"><b>Demo.</b> Chainly Super App adalah demo portofolio. Saldo, poin, kartu, dan transaksi di dalamnya fiktif, tersimpan hanya di browser ini, dan bukan uang sungguhan. Jangan masukkan data pribadi atau keuangan asli.</div>';
+function ver(v,d,isNew,items){
+ return '<div class="verrow"><div class="vtag"><b>v'+v+(isNew?'<span class="newpill">Baru</span>':"")+'</b><small>'+d+'</small></div><ul>'+items.map(function(i){return "<li>"+i+"</li>"}).join("")+"</ul></div>";
+}
+var PAGES={
+ about:{title:"Tentang Aplikasi",html:
+  '<div class="legalhero"><div class="applogo" aria-hidden="true">C</div><h2>Chainly Super App</h2><p>Versi '+VERSION+' · '+UPDATED+'</p></div>'+DEMO+
+  '<div class="legalgroup"><h3>Satu aplikasi, semua layanan</h3><p>Chainly Super App menggabungkan 36 layanan Chainly dalam satu aplikasi: keuangan (Bank, Card, Finance, Pay), belanja (Marketplace, Global, Tokoku), perjalanan dan mobilitas (Go, Food, Ride, Express), QRIS dan merchant, hiburan (Games, Music), edukasi dan karier (Edu, BelajarKu, Jobs), sampai layanan publik dan data.</p>'+
+  '<h3>Satu akun, satu saldo, satu poin</h3><ul><li>Login sekali dengan ChainlySSO untuk semua layanan.</li><li>Saldo bersumber dari ChainlyBank dan sinkron ke semua aplikasi.</li><li>Poin terkumpul dalam satu kantong dari semua transaksi.</li><li>Verifikasi sekali dengan ChainlyVerify, berlaku di semua aplikasi.</li><li>Pembayaran diproses lewat ChainlySecure, payment gateway Chainly.</li></ul>'+
+  '<h3>Dibuat oleh</h3><p>Chainly Teknologi Indonesia. Halaman perusahaan: <a href="/chainly-teknologi/">zmsg.my.id/chainly-teknologi</a>.</p>'+
+  '<p class="muted">Aplikasi ini demo dan tidak terhubung ke bank, e-wallet, atau penyedia pembayaran sungguhan.</p></div>'},
+ terms:{title:"Syarat & Ketentuan",html:
+  '<div class="legalhero"><h2>Syarat &amp; Ketentuan</h2><p>Berlaku sejak '+UPDATED+' · Versi '+VERSION+'</p></div>'+DEMO+
+  '<div class="legalgroup">'+
+  '<h3>1. Tentang layanan</h3><p>Chainly Super App ("aplikasi") adalah demo portofolio yang menampilkan konsep super app: perbankan, kartu, pembiayaan, belanja, perjalanan, makanan, transportasi, pengiriman, edukasi, permainan, dan layanan QRIS/merchant. Seluruh saldo, poin, kartu, limit, dan transaksi bersifat fiktif.</p>'+
+  '<h3>2. Akun</h3><p>Akun ChainlySSO yang kamu buat tersimpan hanya di browser perangkat ini. Kamu bertanggung jawab menjaga kata sandi dan perangkatmu. Jangan gunakan kata sandi yang sama dengan akun penting lain, dan jangan masukkan data pribadi asli.</p>'+
+  '<h3>3. Saldo, poin, dan transaksi demo</h3><p>Saldo, poin, voucher, cashback, dan limit di aplikasi ini tidak memiliki nilai uang, tidak dapat dicairkan, ditukar, atau ditransfer ke layanan sungguhan, dan dapat berubah atau terhapus kapan saja, misalnya saat data browser dibersihkan.</p>'+
+  '<h3>4. Penggunaan yang wajar</h3><p>Gunakan aplikasi untuk melihat dan mencoba fitur demo. Dilarang menyalahgunakan aplikasi untuk penipuan, menyamar sebagai pihak lain, atau mengklaim saldo dan transaksi demo sebagai bukti pembayaran sungguhan.</p>'+
+  '<h3>5. Layanan pihak ketiga</h3><p>Nama, logo, dan tampilan layanan lain yang dirujuk (misalnya jaringan kartu dan QRIS) dipakai sebagai referensi desain demo dan tetap milik pemiliknya masing-masing. Aplikasi ini tidak berafiliasi dengan pihak tersebut.</p>'+
+  '<h3>6. Ketersediaan</h3><p>Demo disediakan apa adanya tanpa jaminan ketersediaan. Fitur dapat ditambah, diubah, atau dihentikan tanpa pemberitahuan.</p>'+
+  '<h3>7. Batasan tanggung jawab</h3><p>Karena seluruh data bersifat fiktif dan tersimpan lokal, pengembang tidak bertanggung jawab atas kerugian yang timbul dari penggunaan demo ini, termasuk kehilangan data di browser.</p>'+
+  '<h3>8. Perubahan syarat</h3><p>Syarat ini dapat diperbarui. Versi terbaru selalu tampil di halaman ini beserta tanggal berlakunya.</p></div>'},
+ privacy:{title:"Kebijakan Privasi",html:
+  '<div class="legalhero"><h2>Kebijakan Privasi</h2><p>Berlaku sejak '+UPDATED+' · Versi '+VERSION+'</p></div>'+DEMO+
+  '<div class="legalgroup">'+
+  '<h3>Data yang disimpan</h3><p>Aplikasi demo ini menyimpan data hanya di penyimpanan lokal (localStorage) browser kamu, antara lain: nama, email, dan kata sandi ter-hash akun demo; foto profil yang kamu unggah; saldo, poin, dan riwayat transaksi fiktif; status verifikasi demo; serta pengaturan aplikasi seperti bahasa, mata uang tampilan, dan mode gelap.</p>'+
+  '<h3>Data tidak dikirim ke server</h3><p>Tidak ada server Chainly yang menerima data akun, saldo, atau transaksi demo kamu. Data hanya berpindah antar aplikasi Chainly di browser yang sama agar saldo, poin, dan profil tetap sinkron.</p>'+
+  '<h3>Kamera, Face ID, dan passkey</h3><p>Fitur pindai QR memakai kamera hanya saat kamu membukanya. Face ID dan passkey memakai mekanisme perangkat/browser kamu; data biometrik tidak pernah masuk ke aplikasi.</p>'+
+  '<h3>Jangan masukkan data asli</h3><p>Jangan memasukkan nomor identitas, nomor kartu, PIN, atau kata sandi asli. Gunakan akun demo atau data contoh.</p>'+
+  '<h3>Menghapus data</h3><p>Kamu dapat menghapus seluruh data demo kapan saja dengan membersihkan data situs (site data) untuk zmsg.my.id di pengaturan browser. Setelah dihapus, akun dan saldo demo tidak dapat dipulihkan.</p>'+
+  '<h3>Perubahan kebijakan</h3><p>Kebijakan ini dapat diperbarui mengikuti fitur demo. Versi terbaru tampil di halaman ini.</p></div>'},
+ history:{title:"Riwayat Pembaruan",html:
+  '<div class="legalhero"><h2>Riwayat Pembaruan</h2><p>Versi saat ini '+VERSION+' · '+UPDATED+'</p></div>'+
+  '<div class="legalgroup">'+
+  ver("1.5.0","26 Des 2026",true,["Halaman Tentang Aplikasi, Syarat & Ketentuan, dan Kebijakan Privasi.","Riwayat pembaruan versi di menu Akun."])+
+  ver("1.4.0","26 Des 2026",false,["Asisten AI dengan chat dan perintah suara.","Widget beranda yang bisa diatur urutannya.","Mode gelap, notifikasi satu inbox, kunci Face ID dan sesi perangkat.","Bahasa ID/EN, mata uang tampilan, mode offline, dan referral poin."])+
+  ver("1.3.0","26 Des 2026",false,["Profil bisa diganti: data akun, email, kata sandi, dan foto profil dengan crop.","Perubahan profil sinkron ke semua aplikasi ChainlySSO."])+
+  ver("1.2.0","26 Des 2026",false,["Login dan daftar ChainlySSO dengan tampilan 3D.","Halaman utama senada login: kartu saldo glass dan tile 3D."])+
+  ver("1.1.0","26 Des 2026",false,["Semua aplikasi sinkron: satu login, saldo ChainlyBank, kartu, transfer, QRIS, poin, dan ChainlyVerify.","Perbaikan bug di berbagai aplikasi."])+
+  ver("1.0.0","26 Des 2026",false,["Chainly Super App rilis: 36 layanan dalam 7 kategori.","Satu saldo, satu poin, QRIS, favorit, dan mini-app di dalam aplikasi.","ChainlyEdu bergabung sebagai layanan edukasi."])+
+  '</div>'}
+};
+var page=document.querySelector("#legalPage"),body=document.querySelector("#legalBody"),title=document.querySelector("#legalTitle");
+function openLegal(key){
+ var p=PAGES[key];if(!p)return;
+ title.textContent=p.title;
+ body.innerHTML=p.html+'<p class="legalfoot"><button data-legal="about">Tentang</button>·<button data-legal="terms">Syarat &amp; Ketentuan</button>·<button data-legal="privacy">Kebijakan Privasi</button>·<button data-legal="history">Riwayat Pembaruan</button></p>';
+ page.classList.add("on");
+ page.querySelector(".legalbody").scrollTop=0;
+ body.querySelectorAll("[data-legal]").forEach(function(b){b.onclick=function(){openLegal(b.dataset.legal)}});
+ document.querySelector("#legalBack").focus();
+}
+document.querySelector("#legalBack").onclick=function(){page.classList.remove("on")};
+document.addEventListener("keydown",function(e){if(e.key==="Escape")page.classList.remove("on")});
+function inject(){
+ var logout=document.querySelector("#logoutBtn");
+ if(!logout||document.querySelector("#legalList"))return;
+ var h=document.createElement("h2");h.textContent="Tentang";
+ var list=document.createElement("div");list.className="list";list.id="legalList";
+ var rows=[
+  ["about","Tentang Aplikasi","Chainly Super App versi "+VERSION],
+  ["terms","Syarat & Ketentuan","Ketentuan penggunaan demo"],
+  ["privacy","Kebijakan Privasi","Data demo tersimpan di browser ini"],
+  ["history","Riwayat Pembaruan","Versi "+VERSION+" · "+UPDATED]
+ ];
+ list.innerHTML=rows.map(function(r){return '<button class="rowitem" data-legal-open="'+r[0]+'"><span class="grow"><b>'+r[1]+'</b><small>'+r[2]+'</small></span><span aria-hidden="true">›</span></button>'}).join("");
+ var foot=document.createElement("p");foot.className="legalfoot";foot.textContent="Chainly Super App v"+VERSION+" · Demo, bukan layanan keuangan sungguhan.";
+ logout.parentNode.insertBefore(h,logout);
+ logout.parentNode.insertBefore(list,logout);
+ logout.parentNode.insertBefore(foot,logout);
+ list.querySelectorAll("[data-legal-open]").forEach(function(b){b.onclick=function(){openLegal(b.dataset.legalOpen)}});
+}
+inject();
+window.__superLegal={open:openLegal,version:VERSION};
+})();
+</script>
 </body></html>
