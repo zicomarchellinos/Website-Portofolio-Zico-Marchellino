@@ -600,13 +600,17 @@ function openRealChat(otherUid,cb){var p=FB.profiles.filter(function(x){return x
   if(!S.realChats[cid])S.realChats[cid]={id:cid,name:name,color:"#128c4a",real:true,otherUid:otherUid,online:false,_pendingAt:Date.now()};else S.realChats[cid]._pendingAt=Date.now();
   persist();
   var ref=firebase.firestore().collection("chainlychat_chats").doc(cid);
-  ref.get().then(function(doc){
-   var names={};names[FB.uid]=(S.myProfile&&S.myProfile.nickname)||profile().name;names[otherUid]=name;
-   if(!doc.exists){S.realChats[cid].status="requested";S.realChats[cid].requestedBy=FB.uid;persist();
-    return ref.set({participants:[FB.uid,otherUid],names:names,status:"requested",requestedBy:FB.uid,updatedAt:Date.now()})}
-   var d=doc.data()||{};S.realChats[cid].status=d.status||"accepted";S.realChats[cid].requestedBy=d.requestedBy||null;persist();
-   return ref.update({names:names,updatedAt:Date.now()});
-  }).then(function(){if(currentRoom===cid)renderMsgs();if(cb)cb(true)}).catch(function(e){toast(T("Gagal match/chat: ","Match/chat failed: ")+(e.code||e.message));if(cb)cb(false,e)});
+  var names={};names[FB.uid]=(S.myProfile&&S.myProfile.nickname)||profile().name;names[otherUid]=name;
+  function createChat(){S.realChats[cid].status="requested";S.realChats[cid].requestedBy=FB.uid;persist();
+   return ref.set({participants:[FB.uid,otherUid],names:names,status:"requested",requestedBy:FB.uid,updatedAt:Date.now()})}
+  function syncChat(doc){var d=doc.data()||{};S.realChats[cid].status=d.status||"accepted";S.realChats[cid].requestedBy=d.requestedBy||null;persist();
+   return ref.update({names:names,updatedAt:Date.now()})}
+  ref.get().then(function(doc){return doc.exists?syncChat(doc):createChat()})
+  .catch(function(e){/* v1.4.1: get chat yg belum ada bisa permission-denied (resource null di rules) -> coba buat langsung */
+   if(e&&(e.code==="permission-denied"||e.code==="not-found")){
+    return createChat().catch(function(e2){
+     return ref.get().then(function(doc){if(doc.exists)return syncChat(doc);throw e2})})}
+   throw e}).then(function(){if(currentRoom===cid)renderMsgs();if(cb)cb(true)}).catch(function(e){toast(T("Gagal match/chat: ","Match/chat failed: ")+(e.code||e.message));if(cb)cb(false,e)});
   openRoom(cid);listenReal(cid)})}
 function setReqStatus(cid,status){var c=chatInfo(cid);if(!c)return;if(c.requestedBy&&FB.uid&&c.requestedBy===FB.uid){toast(T("Pengirim tidak bisa menerima permintaannya sendiri.","The sender cannot accept their own request."));return}
  c.status=status;persist();
@@ -838,8 +842,8 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
- '<div class="card"><b>ℹ️ ChainlyChat v1.4.0</b><p class="small muted" style="margin:6px 0">'+
- T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.3.4: "+T("Fix match & chat asli: query daftar chat ditolak rules Firebase, chat masuk kini ditemukan per pasangan profil, tombol Match & Chat. ","Match & real chat fix: chat-list query rejected by Firebase rules, incoming chats now discovered per profile pair, Match & Chat button. ")+"v1.3.3: "+T("Self-heal realtime: chat hantu pasca-reset dibersihkan otomatis, error permanen tidak di-retry selamanya, tombol Perbaiki Koneksi, cek versi baru otomatis. ","Realtime self-heal: ghost chats after reset auto-cleaned, permanent errors no longer retry forever, Fix Connection button, automatic new-version check. ")+"v1.3.2: "+T("Fix realtime terputus: retry otomatis backoff, tombol Coba Lagi, banner hilang saat tersambung lagi. ","Realtime disconnect fix: automatic backoff retry, Retry button, banner clears on reconnect. ")+"'+T("Audit bug: cache chat hantu pasca-reset dibersihkan, loop tanda dibaca diperbaiki, PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: ghost chat cache after reset cleared, read-receipt loop fixed, PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan: masuk history sebagai Permintaan dengan notifikasi Terima/Tolak, maks 3 pesan sebelum diterima. ","Strangers can message first: it lands in history as a Request with Accept/Decline notification, max 3 messages before acceptance. ")+'v1.2.0: '+T("Belum login langsung diarahkan ke halaman login ChainlySSO, setelah login kembali otomatis ke ChainlyChat. ","Not signed in redirects straight to the ChainlySSO login page, then returns automatically to ChainlyChat. ")+'v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
+ '<div class="card"><b>ℹ️ ChainlyChat v1.4.1</b><p class="small muted" style="margin:6px 0">'+
+ T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.4.1: '+T("Fix match permission-denied: chat baru yang belum ada di server kini langsung dibuat, tidak gagal di pengecekan awal. Riwayat versi di Profil diperbaiki tampilannya. ","Match permission-denied fix: a brand-new chat is now created directly instead of failing the initial check. Version history in Profile renders correctly. ")+'v1.4.0: '+T("Firebase project khusus ChainlyChat, terpisah dari Match Friends. ","Dedicated ChainlyChat Firebase project, separate from Match Friends. ")+'v1.3.4: '+T("Fix match & chat asli, tombol Match & Chat. ","Match & real chat fix, Match & Chat button. ")+'v1.3.3: '+T("Self-heal realtime, chat hantu pasca-reset dibersihkan otomatis. ","Realtime self-heal, ghost chats after reset auto-cleaned. ")+'v1.3.2: '+T("Retry realtime otomatis, banner hilang saat tersambung lagi. ","Automatic realtime retry, banner clears on reconnect. ")+'v1.3.1: '+T("Audit bug: PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan sebagai Permintaan Terima/Tolak. ","Strangers can message first as an Accept/Decline Request. ")+'v1.2.0: '+T("Login langsung diarahkan ke ChainlySSO. ","Sign-in redirects straight to ChainlySSO. ")+'v1.1.0: '+T("Chat realtime Teman Asli, daftar Chat hanya chat asli. ","Real-friend realtime chat, chat list shows real chats only. ")+'</p>'
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
@@ -1300,7 +1304,7 @@ $("#langId").onclick=function(){S.lang="id";persist();render();renderAttach();if
 $("#langEn").onclick=function(){S.lang="en";persist();render();renderAttach();if(currentRoom)openRoom(currentRoom)};
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window._deferredPrompt=e;
  var bar=$("#installBar");if(bar)bar.classList.add("on")});
-var APP_VERSION="1.4.0";
+var APP_VERSION="1.4.1";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(function(reg){
  reg.update().catch(function(){});
  reg.addEventListener("updatefound",function(){var nw=reg.installing;if(!nw)return;
