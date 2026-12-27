@@ -222,7 +222,7 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
 <input type="file" id="imgInput" accept="image/*" hidden>
 <script>
 "use strict";
-/* ChainlyChat v1.3.1 — demo portofolio.
+/* ChainlyChat v1.3.2 — demo portofolio.
    Bot & teman virtual = AI berlabel, bukan orang asli.
    Teman Asli = Firebase (match-friends-516902) anonymous auth + Firestore,
    aktif setelah Anonymous Auth + firestore.rules di-deploy pemilik project.
@@ -597,14 +597,14 @@ function openRealChat(otherUid){var p=FB.profiles.filter(function(x){return x.ui
    if(!doc.exists){S.realChats[cid].status="requested";S.realChats[cid].requestedBy=FB.uid;persist();
     return ref.set({participants:[FB.uid,otherUid],names:names,status:"requested",requestedBy:FB.uid,updatedAt:Date.now()})}
    var d=doc.data()||{};S.realChats[cid].status=d.status||"accepted";S.realChats[cid].requestedBy=d.requestedBy||null;persist();
-   return ref.set({names:names,updatedAt:Date.now()},{merge:true});
+   return ref.update({names:names,updatedAt:Date.now()});
   }).then(function(){if(currentRoom===cid)renderMsgs()}).catch(function(){});
   openRoom(cid);listenReal(cid)})}
 function setReqStatus(cid,status){var c=chatInfo(cid);if(!c)return;if(c.requestedBy&&FB.uid&&c.requestedBy===FB.uid){toast(T("Pengirim tidak bisa menerima permintaannya sendiri.","The sender cannot accept their own request."));return}
  c.status=status;persist();
  fbInit(function(ok){if(!ok)return;
   firebase.firestore().collection("chainlychat_chats").doc(cid)
-  .set({status:status,updatedAt:Date.now()},{merge:true}).catch(function(e){toast(T("Gagal: ","Failed: ")+(e.code||e.message))})});
+  .update({status:status,updatedAt:Date.now()}).catch(function(e){toast(T("Gagal: ","Failed: ")+(e.code||e.message))})});
  toast(status==="accepted"?T("Permintaan diterima, sekarang bisa balas 💬","Request accepted, you can reply now 💬"):T("Permintaan ditolak","Request declined"));
  renderNav();if(currentRoom===cid)renderMsgs();else if(view==="chats")render()}
 function notifyRequest(c){beep();
@@ -615,9 +615,26 @@ function notifyRequest(c){beep();
   else if(Notification.permission==="default")Notification.requestPermission().catch(function(){})}}
 
 var realUnsub=null,realChatUnsub=null,profilesUnsub=null,chatsUnsub=null,presenceTimer=null,typingTimer=null,lastTypingSent=0;
-function netBar(msg){var b=$("#netBar");if(!b)return;if(msg){b.textContent=msg;b.style.display="block"}else b.style.display="none"}
-window.addEventListener("offline",function(){netBar(T("Offline. Pesan akan terkirim saat online lagi.","Offline. Messages will send when back online."))});
-window.addEventListener("online",function(){netBar("");toast(T("Online lagi, menyambungkan realtime…","Back online, reconnecting realtime…"))});
+var RT={attempt:0,timer:null,connected:false,lastErr:""};
+function netBar(msg,retry){var b=$("#netBar");if(!b)return;if(msg){b.innerHTML=esc(msg)+(retry?' <button id="rtRetry" style="margin-left:8px;background:#fff;color:#b54708;border:0;border-radius:999px;padding:4px 12px;font-weight:800;cursor:pointer">'+T("Coba Lagi","Retry")+"</button>":"");b.style.display="block";var r=$("#rtRetry");if(r)r.onclick=function(){retryRealtime(true)}}else b.style.display="none"}
+function rtOk(){RT.attempt=0;RT.connected=true;RT.lastErr="";if(RT.timer){clearTimeout(RT.timer);RT.timer=null}netBar("")}
+function rtFail(e){var code=(e&&e.code)||"firestore";RT.connected=false;RT.lastErr=code;FB.err=code;
+ console.warn("[ChainlyChat realtime]",code,e&&e.message);
+ if(RT.timer)return;
+ var delay=Math.min(30000,2000*Math.pow(2,RT.attempt));RT.attempt++;
+ netBar(T("Realtime terputus ("+code+"), mencoba lagi dalam "+Math.round(delay/1000)+" dtk…","Realtime disconnected ("+code+"), retrying in "+Math.round(delay/1000)+"s…"),true);
+ RT.timer=setTimeout(function(){RT.timer=null;retryRealtime(false)},delay)}
+function retryRealtime(manual){if(manual){RT.attempt=0;if(RT.timer){clearTimeout(RT.timer);RT.timer=null}}
+ if(!navigator.onLine){netBar(T("Offline. Pesan akan terkirim saat online lagi.","Offline. Messages will send when back online."),true);return}
+ netBar(T("Menyambungkan realtime…","Reconnecting realtime…"));
+ fbInit(function(ok){if(!ok){rtFail({code:FB.err||"auth"});return}
+  if(profilesUnsub){profilesUnsub();profilesUnsub=null}
+  if(chatsUnsub){chatsUnsub();chatsUnsub=null}
+  startRealtime();
+  if(currentRoom&&chatInfo(currentRoom)&&chatInfo(currentRoom).real)listenReal(currentRoom);
+  setTimeout(function(){if(RT.connected)netBar("")},6000)})}
+window.addEventListener("offline",function(){setTimeout(function(){if(!navigator.onLine)netBar(T("Offline. Pesan akan terkirim saat online lagi.","Offline. Messages will send when back online."),true)},5000)});
+window.addEventListener("online",function(){toast(T("Online lagi, menyambungkan realtime…","Back online, reconnecting realtime…"));retryRealtime(true)});
 function beep(){if(!S.settings.sound||S.settings.notif===false)return;try{var ctx=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());
  var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.06;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.14)}catch(e){}
  if(navigator.vibrate)navigator.vibrate(60)}
@@ -625,20 +642,20 @@ function startRealtime(){if(!FB.uid||!window.firebase||!firebase.firestore)retur
  listenProfiles();listenMyChats();presenceBeat();
  if(presenceTimer)clearInterval(presenceTimer);presenceTimer=setInterval(presenceBeat,30000)}
 function presenceBeat(){if(!FB.uid||!S.myProfile||document.hidden)return;
- firebase.firestore().collection("chainlychat_profiles").doc(FB.uid).set({updatedAt:Date.now()},{merge:true}).catch(function(){})}
+ firebase.firestore().collection("chainlychat_profiles").doc(FB.uid).update({updatedAt:Date.now()}).catch(function(){})}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)presenceBeat()});
 function listenProfiles(){if(profilesUnsub||!FB.uid)return;
  profilesUnsub=firebase.firestore().collection("chainlychat_profiles").where("visible","==",true).limit(500)
- .onSnapshot(function(snap){FB._snapDocs=[];snap.forEach(function(d){FB._snapDocs.push(d);
+ .onSnapshot(function(snap){rtOk();FB._snapDocs=[];snap.forEach(function(d){FB._snapDocs.push(d);
    var rc=S.realChats["real-"+[FB.uid,d.id].sort().join("_")];
    if(rc){rc.online=Date.now()-(d.data().updatedAt||0)<90000;rc.lastSeen=d.data().updatedAt||0}});
   if(view==="discover"&&discoverMode==="real")renderRealArea();
   if(currentRoom&&chatInfo(currentRoom)&&chatInfo(currentRoom).real)updateRoomSub();
   renderNav()},
-  function(e){FB.err=e.code||"firestore";profilesUnsub=null})}
+  function(e){profilesUnsub=null;rtFail(e)})}
 function listenMyChats(){if(chatsUnsub||!FB.uid)return;
  chatsUnsub=firebase.firestore().collection("chainlychat_chats").where("participants","array-contains",FB.uid)
- .onSnapshot(function(snap){var changed=false,seen={};
+ .onSnapshot(function(snap){rtOk();var changed=false,seen={};
   snap.forEach(function(doc){seen[doc.id]=true;var d=doc.data(),other=(d.participants||[]).filter(function(x){return x!==FB.uid})[0];if(!other)return;
    var name=(d.names&&d.names[other])||"Pengguna Chainly";
    if(!S.realChats[doc.id]){S.realChats[doc.id]={id:doc.id,name:name,color:"#128c4a",real:true,otherUid:other,online:false};changed=true}
@@ -657,7 +674,7 @@ function listenMyChats(){if(chatsUnsub||!FB.uid)return;
    if(!seen[id]&&!(rc._pendingAt&&Date.now()-rc._pendingAt<60000)){delete S.realChats[id];delete S.chats[id];changed=true;
     if(currentRoom===id){currentRoom=null;$("#room").classList.remove("open")}}});
   if(changed)persist();renderNav();if(view==="chats"&&!currentRoom)render()},
-  function(e){FB.err=e.code||"firestore";chatsUnsub=null})}
+  function(e){chatsUnsub=null;rtFail(e)})}
 function updateRoomSub(){var c=chatInfo(currentRoom);if(!c||!c.real)return;var el=$("#roomSub");if(!el)return;
  if(c.typingAt&&Date.now()-c.typingAt<6000)el.textContent=T("sedang mengetik…","typing…");
  else if(!navigator.onLine)el.textContent=T("offline, menunggu koneksi","offline, waiting for connection");
@@ -668,9 +685,9 @@ function markRead(cid){var st=chatState(cid),c=chatInfo(cid),now=Date.now();
  var need=(st.unread||0)>0||(c&&c.lastAt&&(st.readAt||0)<c.lastAt);
  st.unread=0;if(need)st.readAt=now;persist();renderNav();
  if(!FB.uid||!need||now-(_lastMarkRead[cid]||0)<4000)return;_lastMarkRead[cid]=now;var o={};o[FB.uid]=now;
- firebase.firestore().collection("chainlychat_chats").doc(cid).set({readAt:o},{merge:true}).catch(function(){})}
+ firebase.firestore().collection("chainlychat_chats").doc(cid).update({readAt:o}).catch(function(){})}
 function sendTyping(){var c=chatInfo(currentRoom);if(!c||!c.real||!FB.uid)return;var now=Date.now();if(now-lastTypingSent<2500)return;lastTypingSent=now;
- var o={};o[FB.uid]=now;firebase.firestore().collection("chainlychat_chats").doc(c.id).set({typing:o},{merge:true}).catch(function(){})}
+ var o={};o[FB.uid]=now;firebase.firestore().collection("chainlychat_chats").doc(c.id).update({typing:o}).catch(function(){})}
 var _realGen=0;
 function listenReal(cid){var c=chatInfo(cid);if(!c||!c.real)return;var gen=++_realGen;
  fbInit(function(ok){if(!ok||gen!==_realGen||currentRoom!==cid)return;
@@ -678,10 +695,10 @@ function listenReal(cid){var c=chatInfo(cid);if(!c||!c.real)return;var gen=++_re
  realChatUnsub=firebase.firestore().collection("chainlychat_chats").doc(cid).onSnapshot(function(doc){
    var d=doc.data()||{},other=c.otherUid,prevStatus=c.status;c.typingAt=d.typing&&d.typing[other]||0;c.otherReadAt=d.readAt&&d.readAt[other]||0;
    c.status=d.status||c.status;c.requestedBy=d.requestedBy||c.requestedBy;
-   updateRoomSub();if(currentRoom===cid&&(prevStatus!==c.status))renderMsgs()},function(){});
+   updateRoomSub();if(currentRoom===cid&&(prevStatus!==c.status))renderMsgs()},function(e){realChatUnsub=null;rtFail(e)});
  realUnsub=firebase.firestore().collection("chainlychat_chats").doc(cid).collection("messages")
   .orderBy("at","asc").limitToLast(100).onSnapshot({includeMetadataChanges:true},function(snap){
-   netBar(snap.metadata.fromCache&&!navigator.onLine?T("Offline. Menampilkan pesan tersimpan, kiriman menunggu online.","Offline. Showing saved messages, sends wait for connection."):"");
+   if(!snap.metadata.fromCache)rtOk();else if(!navigator.onLine)netBar(T("Offline. Menampilkan pesan tersimpan, kiriman menunggu online.","Offline. Showing saved messages, sends wait for connection."),true);
    var st=chatState(cid),byClient={},byId={},newIncoming=false;
    st.msgs.forEach(function(m){byId[m.id]=m;if(m.clientId)byClient[m.clientId]=m});
    var tomb=st.deletedIds||[];
@@ -692,7 +709,7 @@ function listenReal(cid){var c=chatInfo(cid);if(!c||!c.real)return;var gen=++_re
    st.msgs.sort(function(a,b){return a.at-b.at});persist();
    if(currentRoom===cid){renderMsgs();markRead(cid);if(newIncoming)beep()}
    else if(newIncoming){renderNav();if(view==="chats")render()}},
-   function(e){FB.err=e.code||"firestore";netBar(T("Realtime terputus, mencoba lagi…","Realtime disconnected, retrying…"))})})}
+   function(e){realUnsub=null;rtFail(e)})})}
 
 /* ---------- Status, Panggilan, Profil ---------- */
 function vStatus(){var cutoff=Date.now()-864e5;S.status=S.status.filter(function(x){return x.at>cutoff});if(S.myStatus&&S.myStatus.at<cutoff)S.myStatus=null;var mine=S.myStatus;
@@ -738,8 +755,8 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
- '<div class="card"><b>ℹ️ ChainlyChat v1.3.1</b><p class="small muted" style="margin:6px 0">'+
- T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.3.1: '+T("Audit bug: cache chat hantu pasca-reset dibersihkan, loop tanda dibaca diperbaiki, PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: ghost chat cache after reset cleared, read-receipt loop fixed, PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan: masuk history sebagai Permintaan dengan notifikasi Terima/Tolak, maks 3 pesan sebelum diterima. ","Strangers can message first: it lands in history as a Request with Accept/Decline notification, max 3 messages before acceptance. ")+'v1.2.0: '+T("Belum login langsung diarahkan ke halaman login ChainlySSO, setelah login kembali otomatis ke ChainlyChat. ","Not signed in redirects straight to the ChainlySSO login page, then returns automatically to ChainlyChat. ")+'v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
+ '<div class="card"><b>ℹ️ ChainlyChat v1.3.2</b><p class="small muted" style="margin:6px 0">'+
+ T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.3.2: "+T("Fix realtime terputus: retry otomatis backoff, tombol Coba Lagi, banner hilang saat tersambung lagi. ","Realtime disconnect fix: automatic backoff retry, Retry button, banner clears on reconnect. ")+"'+T("Audit bug: cache chat hantu pasca-reset dibersihkan, loop tanda dibaca diperbaiki, PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: ghost chat cache after reset cleared, read-receipt loop fixed, PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan: masuk history sebagai Permintaan dengan notifikasi Terima/Tolak, maks 3 pesan sebelum diterima. ","Strangers can message first: it lands in history as a Request with Accept/Decline notification, max 3 messages before acceptance. ")+'v1.2.0: '+T("Belum login langsung diarahkan ke halaman login ChainlySSO, setelah login kembali otomatis ke ChainlyChat. ","Not signed in redirects straight to the ChainlySSO login page, then returns automatically to ChainlyChat. ")+'v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
@@ -864,7 +881,7 @@ function fbSendReal(c,text,localMsg,replyText){fbInit(function(ok){if(!ok){toast
         serverAt:firebase.firestore.FieldValue.serverTimestamp()})
   .then(function(ref){if(localMsg){localMsg.id=ref.id;localMsg.clientId=cid2;localMsg.status="sent";persist();if(currentRoom===c.id)renderMsgs()}
    firebase.firestore().collection("chainlychat_chats").doc(c.id)
-   .set({updatedAt:now,lastText:text.slice(0,80),lastAt:now,lastFrom:FB.uid},{merge:true}).catch(function(){})})
+   .update({updatedAt:now,lastText:text.slice(0,80),lastAt:now,lastFrom:FB.uid}).catch(function(){})})
   .catch(function(e){if(localMsg){localMsg.status="failed";persist();renderMsgs()}toast(T("Gagal kirim: ","Send failed: ")+(e.code||e.message))})})}
 
 function hidePanels(){$("#emojiPanel").classList.remove("on");$("#attachPanel").classList.remove("on")}
