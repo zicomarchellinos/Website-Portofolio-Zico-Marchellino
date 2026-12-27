@@ -1967,7 +1967,7 @@ body.dark .demobanner{background:#3a2f10;color:#ffd97a}
 <script>
 (function(){
 "use strict";
-var VERSION="1.9.0", UPDATED="27 Desember 2026";
+var VERSION="1.9.1", UPDATED="27 Desember 2026";
 var DEMO='<div class="demobanner"><b>Demo.</b> Chainly Super App adalah demo portofolio. Saldo, poin, kartu, dan transaksi di dalamnya fiktif, tersimpan hanya di browser ini, dan bukan uang sungguhan. Jangan masukkan data pribadi atau keuangan asli.</div>';
 function ver(v,d,isNew,items){
  return '<div class="verrow"><div class="vtag"><b>v'+v+(isNew?'<span class="newpill">Baru</span>':"")+'</b><small>'+d+'</small></div><ul>'+items.map(function(i){return "<li>"+i+"</li>"}).join("")+"</ul></div>";
@@ -2002,7 +2002,8 @@ var PAGES={
  history:{title:"Riwayat Pembaruan",html:
   '<div class="legalhero"><h2>Riwayat Pembaruan</h2><p>Versi saat ini '+VERSION+' · '+UPDATED+'</p></div>'+
   '<div class="legalgroup">'+
-  ver("1.9.0","27 Des 2026",true,["Form transfer detail baru: sesama ChainlyBank, bank lain, internasional, dan e-wallet dalam satu form iOS.","Transfer ke bank lain Indonesia dengan pencarian bank, cek nama penerima simulasi, penerima tersimpan, dan transfer terjadwal.","Transfer mata uang selain IDR (USD, EUR, SGD, JPY, GBP, AUD, MYR, CNY, HKD, SAR, AED, dan lainnya) dengan kurs bank, konversi dua arah, rincian biaya, review, dan bukti transfer.","Receipt transfer rapi yang bisa disimpan sebagai JPG atau PDF dan dibagikan.","Menu Transaksi kini bisa diklik: detail lengkap tiap transaksi, simpan bukti JPG/PDF, dan laporkan transaksi."])+ver("1.8.0","27 Des 2026",false,["Bahasa Inggris penuh: tombol ID | EN di header dan halaman masuk, seluruh Super App kini bisa berbahasa Inggris dan pilihan tersimpan.","Tampilan baru gaya super app: biru-putih template iOS, header ringkas, kartu saldo putih, grid layanan ikon bulat, promo carousel, dan navigasi bawah iOS dengan QRIS timbul.","Redeem poin ke saldo ChainlyBank kurs 1 poin = Rp10, minimal 100 poin, langsung masuk saldo dan tercatat di riwayat."])+ver("1.7.0","27 Des 2026",false,["UI/UX baru seluruh Super App: bahasa desain 3D ChainlySSO di Beranda, Transaksi, QRIS, Poin, dan Akun, navigasi bawah melayang, kategori layanan bisa dibuka dan ditutup.","Data kartu ChainlyCard kini muncul di Beranda dan Akun: kartu 3D bisa dibalik, nomor termasking, status aktif atau dibekukan, limit dan poin tampil, bekukan dan aktifkan sinkron ke ChainlyCard.","Nomor penuh hanya tampil setelah verifikasi simulasi, CVV tidak pernah ditampilkan di Super App."])+ver("1.6.0","27 Des 2026",false,["Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.","Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO."])+
+  ver("1.9.1","27 Des 2026",true,["Verifikasi transaksi kini memakai PIN ChainlyBank, bukan Face ID: transfer dan lihat nomor kartu meminta PIN 6 digit dengan keypad iOS, 3 kali salah terkunci sementara.",
+"PIN demo ChainlyBank tetap 123456 untuk akun demo; PIN yang kamu buat tersimpan ter-hash dan sinkron dengan ChainlyBank."])+ver("1.9.0","27 Des 2026",false,["Form transfer detail baru: sesama ChainlyBank, bank lain, internasional, dan e-wallet dalam satu form iOS.","Transfer ke bank lain Indonesia dengan pencarian bank, cek nama penerima simulasi, penerima tersimpan, dan transfer terjadwal.","Transfer mata uang selain IDR (USD, EUR, SGD, JPY, GBP, AUD, MYR, CNY, HKD, SAR, AED, dan lainnya) dengan kurs bank, konversi dua arah, rincian biaya, review, dan bukti transfer.","Receipt transfer rapi yang bisa disimpan sebagai JPG atau PDF dan dibagikan.","Menu Transaksi kini bisa diklik: detail lengkap tiap transaksi, simpan bukti JPG/PDF, dan laporkan transaksi."])+ver("1.8.0","27 Des 2026",false,["Bahasa Inggris penuh: tombol ID | EN di header dan halaman masuk, seluruh Super App kini bisa berbahasa Inggris dan pilihan tersimpan.","Tampilan baru gaya super app: biru-putih template iOS, header ringkas, kartu saldo putih, grid layanan ikon bulat, promo carousel, dan navigasi bawah iOS dengan QRIS timbul.","Redeem poin ke saldo ChainlyBank kurs 1 poin = Rp10, minimal 100 poin, langsung masuk saldo dan tercatat di riwayat."])+ver("1.7.0","27 Des 2026",false,["UI/UX baru seluruh Super App: bahasa desain 3D ChainlySSO di Beranda, Transaksi, QRIS, Poin, dan Akun, navigasi bawah melayang, kategori layanan bisa dibuka dan ditutup.","Data kartu ChainlyCard kini muncul di Beranda dan Akun: kartu 3D bisa dibalik, nomor termasking, status aktif atau dibekukan, limit dan poin tampil, bekukan dan aktifkan sinkron ke ChainlyCard.","Nomor penuh hanya tampil setelah verifikasi simulasi, CVV tidak pernah ditampilkan di Super App."])+ver("1.6.0","27 Des 2026",false,["Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.","Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO."])+
   ver("1.5.0","26 Des 2026",false,["Halaman Tentang Aplikasi, Syarat & Ketentuan, dan Kebijakan Privasi.","Riwayat pembaruan versi di menu Akun."])+
   ver("1.4.0","26 Des 2026",false,["Asisten AI dengan chat dan perintah suara.","Widget beranda yang bisa diatur urutannya.","Mode gelap, notifikasi satu inbox, kunci Face ID dan sesi perangkat.","Bahasa ID/EN, mata uang tampilan, mode offline, dan referral poin."])+
   ver("1.3.0","26 Des 2026",false,["Profil bisa diganti: data akun, email, kata sandi, dan foto profil dengan crop.","Perubahan profil sinkron ke semua aplikasi ChainlySSO."])+
@@ -2359,33 +2360,31 @@ function toggleFreeze(groupKey){
  if(window.renderCard)renderCard();
  if(window.toast)toast(frozen?"Kartu diaktifkan lagi, sinkron ke ChainlyCard.":"Kartu dibekukan, sinkron ke ChainlyCard.");
 }
-function revealSheet(groupKey){
+function revealSheet(groupKey,revealed){
  var r=groupCards(groupKey);if(!r.cards.length)return;
  var c=r.cards[0];
  var last4=String(c.number||"").slice(-4);
  openSheet('<div class="ccpin"><h2 style="margin-top:0">Lihat nomor kartu</h2>'
  +'<p style="color:var(--mut)">Kartu '+(c.kind==="credit"?"kredit":"debit")+' berakhir '+last4+'. Verifikasi dulu sebelum nomor penuh tampil.</p>'
- +'<button class="btn" id="ccVerify">Verifikasi Face ID (simulasi)</button>'
- +'<p style="color:var(--mut);font-size:13px">Simulasi demo di browser ini, bukan biometrik sungguhan. CVV dan PIN tidak ditampilkan di Super App.</p>'
+ +(revealed?'':'<button class="btn" id="ccVerify">Masukkan PIN ChainlyBank</button>')
+ +'<p style="color:var(--mut);font-size:13px">CVV tidak ditampilkan di Super App.</p>'
  +'<div id="ccRevealOut"></div></div>');
- var btn=$("#ccVerify");
- btn.onclick=function(){
-  btn.disabled=true;btn.textContent="Memverifikasi...";
-  setTimeout(function(){
+ function showFull(){
    var full=String(c.number||"").replace(/(\d{4})(?=\d)/g,"$1 ");
    $("#ccRevealOut").innerHTML='<div class="ccfull">'+full+'</div>'
    +'<p style="color:var(--mut)">Berlaku s.d. '+(c.expiry||"--/--")+' · '+(c.holder||"")+'</p>'
    +'<button class="btn ghost" id="ccCopy">Salin nomor kartu</button>'
    +'<p style="color:var(--mut);font-size:13px">Tutup lembar ini setelah selesai. Nomor tidak disimpan ulang oleh Super App.</p>';
-   btn.remove();
    $("#ccCopy").onclick=function(){
     var done=function(){if(window.toast)toast("Nomor kartu tersalin.")};
     if(navigator.clipboard&&navigator.clipboard.writeText){
      navigator.clipboard.writeText(String(c.number||"")).then(done,function(){if(window.toast)toast("Salin gagal, salin manual dari layar.")});
     }else if(window.toast)toast("Clipboard tidak tersedia di browser ini.");
    };
-  },650);
- };
+ }
+ if(revealed)showFull();
+ else{var btn=$("#ccVerify");
+  btn.onclick=function(){window.askBankPin({subtitle:"Lihat nomor kartu",onOk:function(){revealSheet(groupKey,true)},onCancel:function(){revealSheet(groupKey)}})};}
 }
 document.addEventListener("click",function(e){
  var b=e.target.closest?e.target.closest("[data-ccact]"):null;
@@ -2635,7 +2634,7 @@ var D={
 "ChainlyEdu bergabung sebagai layanan edukasi.":"ChainlyEdu joins as the education service.",
 "Bahasa Inggris penuh: tombol ID | EN di header dan halaman masuk, seluruh Super App kini bisa berbahasa Inggris dan pilihan tersimpan.":"Full English: an ID | EN switch in the header and on the sign-in page, the whole Super App now speaks English and your choice is saved.",
 "QR statis — isi nominal saat bayar":"Static QR — enter the amount when paying","LMS & poin":"LMS & points","Pengguna Chainly · nomor HP belum diisi":"Chainly User · mobile number not set","Tampilan baru gaya super app: biru-putih template iOS, header ringkas, kartu saldo putih, grid layanan ikon bulat, promo carousel, dan navigasi bawah iOS dengan QRIS timbul.":"New super app look: blue-white iOS template, compact header, white balance card, round service icon grid, promo carousel, and iOS bottom navigation with a raised QRIS button.","Tukar poin jadi saldo":"Redeem points for balance","Redeem poin ke saldo ChainlyBank.":"Redeem points into your ChainlyBank balance.","Kurs 1 poin = Rp10":"Rate: 1 point = Rp10","· minimal 100 poin = Rp1.000.":"· minimum 100 points = Rp1,000.","Jumlah poin":"Points amount","Contoh: 1.000":"Example: 1,000","Semua":"All","Tukar ke Saldo ChainlyBank":"Redeem to ChainlyBank Balance","Tukar poin ke saldo ChainlyBank?":"Redeem points to ChainlyBank balance?","Ya, tukar sekarang":"Yes, redeem now","Kurs 1 poin = Rp10. Demo same-browser: poin berkurang dan saldo ChainlyBank bertambah di browser ini.":"Rate: 1 point = Rp10. Same-browser demo: points decrease and ChainlyBank balance increases in this browser.","Minimal redeem 100 poin = Rp1.000.":"Minimum redemption is 100 points = Rp1,000.","Redeem poin ke saldo ChainlyBank kurs 1 poin = Rp10, minimal 100 poin, langsung masuk saldo dan tercatat di riwayat.":"Redeem points into ChainlyBank balance at 1 point = Rp10, minimum 100 points, credited instantly and recorded in history.","27 Des 2026":"27 Dec 2026","26 Des 2026":"26 Dec 2026","27 Desember 2026":"27 December 2026",
-"Sesama Chainly":"Chainly to Chainly","Bank Lain":"Other Banks","Internasional":"International","Penerima":"Recipient","Penerima tersimpan":"Saved recipients","Transfer terjadwal":"Scheduled transfers","Batalkan":"Cancel","Nominal dan sumber dana":"Amount and funding source","Sumber dana":"Funding source","Nominal kirim":"Send amount","Mata uang":"Currency","Setara debit rupiah (Rp)":"Equivalent rupiah debit (Rp)","Catatan / berita transfer (opsional)":"Note / transfer remark (optional)","Waktu kirim":"Send time","Sekarang":"Now","Besok 09.00 WIB":"Tomorrow 09.00 WIB","Tanggal tertentu":"Specific date","Tanggal kirim":"Send date","Rincian":"Details","Periksa Transfer":"Review Transfer","Demo same-browser: dana tidak benar-benar terkirim ke bank asli. Debit dan riwayat tercatat di ChainlyBank browser ini.":"Same-browser demo: funds are not actually sent to a real bank. The debit and history are recorded in this browser's ChainlyBank.","Cari bank: BCA, BRI, Mandiri":"Search bank: BCA, BRI, Mandiri","Bank tidak ditemukan":"Bank not found","Nomor rekening tujuan":"Destination account number","Nomor rekening":"Account number","Simpan penerima ini":"Save this recipient","Negara tujuan":"Destination country","Nama bank tujuan":"Destination bank name","Contoh: DBS Bank":"Example: DBS Bank","Nomor rekening / IBAN tujuan":"Destination account number / IBAN","Nomor rekening atau IBAN":"Account number or IBAN","Kode SWIFT/BIC (opsional)":"SWIFT/BIC code (optional)","Contoh: DBSSSGSG":"Example: DBSSSGSG","Nama penerima":"Recipient name","Nama sesuai rekening tujuan":"Name as on the destination account","Mata uang rupiah, tanpa konversi kurs.":"Rupiah currency, no exchange-rate conversion.","Memuat kurs...":"Loading rate...","Setara rupiah":"Rupiah equivalent","Biaya transfer":"Transfer fee","Biaya bank koresponden":"Correspondent bank fee","Total debit":"Total debit","Estimasi diterima":"Estimated received","Estimasi waktu":"Estimated time","Instan":"Instant","1-3 hari kerja":"1-3 business days","Gratis":"Free","Pengirim":"Sender","Rekening sumber":"Source account","Bank tujuan":"Destination bank","Rekening tujuan":"Destination account","Jenis transfer":"Transfer type","Sesama ChainlyBank":"ChainlyBank to ChainlyBank","Bank lain":"Other bank","Verifikasi Face ID (simulasi)":"Verify with Face ID (simulation)","Face ID simulasi terverifikasi":"Simulated Face ID verified","Kirim Transfer":"Send Transfer","Kembali dan Ubah":"Back and Edit","Demo same-browser: tidak terkirim ke bank asli. Periksa nama dan nomor tujuan sebelum mengirim.":"Same-browser demo: not sent to a real bank. Check the destination name and number before sending.","Transfer Terjadwal":"Transfer Scheduled","Transfer Berhasil":"Transfer Successful","Nomor referensi":"Reference number","Salin Bukti":"Copy Receipt","Unduh Bukti":"Download Receipt","Selesai":"Done","Demo same-browser: dana tidak benar-benar terkirim ke bank asli.":"Same-browser demo: funds are not actually sent to a real bank.","Kartu Debit ChainlyCard":"ChainlyCard Debit Card","Tidak bisa transfer ke rekening sendiri.":"You cannot transfer to your own account.","Rekening tidak ditemukan di ChainlyBank":"Account not found in ChainlyBank","Belum ada rekening ChainlyBank di browser ini. Buka ChainlyBank dulu untuk membuat rekening.":"No ChainlyBank account in this browser yet. Open ChainlyBank first to create an account.","Nomor rekening harus 10 digit.":"Account number must be 10 digits.","Rekening tujuan tidak ditemukan di ChainlyBank.":"Destination account not found in ChainlyBank.","Nomor rekening tujuan harus 6-20 digit.":"Destination account number must be 6-20 digits.","Nomor HP e-wallet tidak valid (08xxxxxxxx).":"Invalid e-wallet mobile number (08xxxxxxxx).","Nama bank tujuan wajib diisi.":"Destination bank name is required.","Nomor rekening / IBAN tujuan minimal 6 karakter.":"Destination account / IBAN must be at least 6 characters.","Kode SWIFT/BIC tidak valid (8 atau 11 karakter).":"Invalid SWIFT/BIC code (8 or 11 characters).","Nama penerima wajib diisi.":"Recipient name is required.","Transfer internasional memakai mata uang selain IDR.":"International transfers use a currency other than IDR.","Nominal minimal setara Rp1.000.":"Minimum amount is Rp1,000 equivalent.","Nominal maksimal setara Rp100.000.000 per transfer demo.":"Maximum amount is Rp100,000,000 equivalent per demo transfer.","Pilih tanggal kirim.":"Choose a send date.","Tanggal kirim harus setelah hari ini.":"Send date must be after today.","Transfer terjadwal dibatalkan.":"Scheduled transfer cancelled.","Transfer ini sudah diproses.":"This transfer has already been processed.","Memproses...":"Processing...","Bukti transfer tersalin.":"Transfer receipt copied.","Salin gagal, unduh buktinya.":"Copy failed, download the receipt instead.","Clipboard tidak tersedia di browser ini.":"Clipboard is not available in this browser.","Transfer terjadwal disimpan.":"Scheduled transfer saved.","Form transfer detail baru: sesama ChainlyBank, bank lain, internasional, dan e-wallet dalam satu form iOS.":"New detailed transfer form: ChainlyBank to ChainlyBank, other banks, international, and e-wallet in one iOS form.","Transfer ke bank lain Indonesia dengan pencarian bank, cek nama penerima simulasi, penerima tersimpan, dan transfer terjadwal.":"Transfers to other Indonesian banks with bank search, simulated recipient name check, saved recipients, and scheduled transfers.","Transfer mata uang selain IDR (USD, EUR, SGD, JPY, GBP, AUD, MYR, CNY, HKD, SAR, AED, dan lainnya) dengan kurs bank, konversi dua arah, rincian biaya, review, dan bukti transfer.":"Transfers in currencies other than IDR (USD, EUR, SGD, JPY, GBP, AUD, MYR, CNY, HKD, SAR, AED, and more) with bank rates, two-way conversion, fee breakdown, review, and transfer receipt.","Amerika Serikat":"United States","Singapura":"Singapore","Jepang":"Japan","Inggris":"United Kingdom","Uni Emirat Arab":"United Arab Emirates","Arab Saudi":"Saudi Arabia","Tiongkok":"China","Jerman":"Germany","Belanda":"Netherlands","Korea Selatan":"South Korea","Dolar AS":"US Dollar","Dolar Singapura":"Singapore Dollar","Yen Jepang":"Japanese Yen","Pound Inggris":"British Pound","Dolar Australia":"Australian Dollar","Ringgit Malaysia":"Malaysian Ringgit","Yuan Tiongkok":"Chinese Yuan","Dolar Hong Kong":"Hong Kong Dollar","Riyal Saudi":"Saudi Riyal","Dirham UEA":"UAE Dirham","Won Korea":"Korean Won","Baht Thailand":"Thai Baht",
+"Sesama Chainly":"Chainly to Chainly","Bank Lain":"Other Banks","Internasional":"International","Penerima":"Recipient","Penerima tersimpan":"Saved recipients","Transfer terjadwal":"Scheduled transfers","Batalkan":"Cancel","Nominal dan sumber dana":"Amount and funding source","Sumber dana":"Funding source","Nominal kirim":"Send amount","Mata uang":"Currency","Setara debit rupiah (Rp)":"Equivalent rupiah debit (Rp)","Catatan / berita transfer (opsional)":"Note / transfer remark (optional)","Waktu kirim":"Send time","Sekarang":"Now","Besok 09.00 WIB":"Tomorrow 09.00 WIB","Tanggal tertentu":"Specific date","Tanggal kirim":"Send date","Rincian":"Details","Periksa Transfer":"Review Transfer","Demo same-browser: dana tidak benar-benar terkirim ke bank asli. Debit dan riwayat tercatat di ChainlyBank browser ini.":"Same-browser demo: funds are not actually sent to a real bank. The debit and history are recorded in this browser's ChainlyBank.","Cari bank: BCA, BRI, Mandiri":"Search bank: BCA, BRI, Mandiri","Bank tidak ditemukan":"Bank not found","Nomor rekening tujuan":"Destination account number","Nomor rekening":"Account number","Simpan penerima ini":"Save this recipient","Negara tujuan":"Destination country","Nama bank tujuan":"Destination bank name","Contoh: DBS Bank":"Example: DBS Bank","Nomor rekening / IBAN tujuan":"Destination account number / IBAN","Nomor rekening atau IBAN":"Account number or IBAN","Kode SWIFT/BIC (opsional)":"SWIFT/BIC code (optional)","Contoh: DBSSSGSG":"Example: DBSSSGSG","Nama penerima":"Recipient name","Nama sesuai rekening tujuan":"Name as on the destination account","Mata uang rupiah, tanpa konversi kurs.":"Rupiah currency, no exchange-rate conversion.","Memuat kurs...":"Loading rate...","Setara rupiah":"Rupiah equivalent","Biaya transfer":"Transfer fee","Biaya bank koresponden":"Correspondent bank fee","Total debit":"Total debit","Estimasi diterima":"Estimated received","Estimasi waktu":"Estimated time","Instan":"Instant","1-3 hari kerja":"1-3 business days","Gratis":"Free","Pengirim":"Sender","Rekening sumber":"Source account","Bank tujuan":"Destination bank","Rekening tujuan":"Destination account","Jenis transfer":"Transfer type","Sesama ChainlyBank":"ChainlyBank to ChainlyBank","Bank lain":"Other bank","Masukkan PIN ChainlyBank":"Enter ChainlyBank PIN","PIN ChainlyBank terverifikasi":"ChainlyBank PIN verified","Lihat nomor kartu":"View card number","CVV tidak ditampilkan di Super App.":"CVV is never shown in the Super App.","Verifikasi Face ID (simulasi)":"Verify with Face ID (simulation)","Face ID simulasi terverifikasi":"Simulated Face ID verified","Kirim Transfer":"Send Transfer","Kembali dan Ubah":"Back and Edit","Demo same-browser: tidak terkirim ke bank asli. Periksa nama dan nomor tujuan sebelum mengirim.":"Same-browser demo: not sent to a real bank. Check the destination name and number before sending.","Transfer Terjadwal":"Transfer Scheduled","Transfer Berhasil":"Transfer Successful","Nomor referensi":"Reference number","Salin Bukti":"Copy Receipt","Unduh Bukti":"Download Receipt","Selesai":"Done","Demo same-browser: dana tidak benar-benar terkirim ke bank asli.":"Same-browser demo: funds are not actually sent to a real bank.","Kartu Debit ChainlyCard":"ChainlyCard Debit Card","Tidak bisa transfer ke rekening sendiri.":"You cannot transfer to your own account.","Rekening tidak ditemukan di ChainlyBank":"Account not found in ChainlyBank","Belum ada rekening ChainlyBank di browser ini. Buka ChainlyBank dulu untuk membuat rekening.":"No ChainlyBank account in this browser yet. Open ChainlyBank first to create an account.","Nomor rekening harus 10 digit.":"Account number must be 10 digits.","Rekening tujuan tidak ditemukan di ChainlyBank.":"Destination account not found in ChainlyBank.","Nomor rekening tujuan harus 6-20 digit.":"Destination account number must be 6-20 digits.","Nomor HP e-wallet tidak valid (08xxxxxxxx).":"Invalid e-wallet mobile number (08xxxxxxxx).","Nama bank tujuan wajib diisi.":"Destination bank name is required.","Nomor rekening / IBAN tujuan minimal 6 karakter.":"Destination account / IBAN must be at least 6 characters.","Kode SWIFT/BIC tidak valid (8 atau 11 karakter).":"Invalid SWIFT/BIC code (8 or 11 characters).","Nama penerima wajib diisi.":"Recipient name is required.","Transfer internasional memakai mata uang selain IDR.":"International transfers use a currency other than IDR.","Nominal minimal setara Rp1.000.":"Minimum amount is Rp1,000 equivalent.","Nominal maksimal setara Rp100.000.000 per transfer demo.":"Maximum amount is Rp100,000,000 equivalent per demo transfer.","Pilih tanggal kirim.":"Choose a send date.","Tanggal kirim harus setelah hari ini.":"Send date must be after today.","Transfer terjadwal dibatalkan.":"Scheduled transfer cancelled.","Transfer ini sudah diproses.":"This transfer has already been processed.","Memproses...":"Processing...","Bukti transfer tersalin.":"Transfer receipt copied.","Salin gagal, unduh buktinya.":"Copy failed, download the receipt instead.","Clipboard tidak tersedia di browser ini.":"Clipboard is not available in this browser.","Transfer terjadwal disimpan.":"Scheduled transfer saved.","Form transfer detail baru: sesama ChainlyBank, bank lain, internasional, dan e-wallet dalam satu form iOS.":"New detailed transfer form: ChainlyBank to ChainlyBank, other banks, international, and e-wallet in one iOS form.","Transfer ke bank lain Indonesia dengan pencarian bank, cek nama penerima simulasi, penerima tersimpan, dan transfer terjadwal.":"Transfers to other Indonesian banks with bank search, simulated recipient name check, saved recipients, and scheduled transfers.","Transfer mata uang selain IDR (USD, EUR, SGD, JPY, GBP, AUD, MYR, CNY, HKD, SAR, AED, dan lainnya) dengan kurs bank, konversi dua arah, rincian biaya, review, dan bukti transfer.":"Transfers in currencies other than IDR (USD, EUR, SGD, JPY, GBP, AUD, MYR, CNY, HKD, SAR, AED, and more) with bank rates, two-way conversion, fee breakdown, review, and transfer receipt.","Amerika Serikat":"United States","Singapura":"Singapore","Jepang":"Japan","Inggris":"United Kingdom","Uni Emirat Arab":"United Arab Emirates","Arab Saudi":"Saudi Arabia","Tiongkok":"China","Jerman":"Germany","Belanda":"Netherlands","Korea Selatan":"South Korea","Dolar AS":"US Dollar","Dolar Singapura":"Singapore Dollar","Yen Jepang":"Japanese Yen","Pound Inggris":"British Pound","Dolar Australia":"Australian Dollar","Ringgit Malaysia":"Malaysian Ringgit","Yuan Tiongkok":"Chinese Yuan","Dolar Hong Kong":"Hong Kong Dollar","Riyal Saudi":"Saudi Riyal","Dirham UEA":"UAE Dirham","Won Korea":"Korean Won","Baht Thailand":"Thai Baht",
 "Nomor rekening ChainlyBank (10 digit)":"ChainlyBank account number (10 digits)","Detail Transaksi":"Transaction Detail","Jenis transaksi":"Transaction type","Status":"Status","Berhasil":"Successful","Terjadwal":"Scheduled","Gagal":"Failed","Nominal":"Amount","Total":"Total","Bank pengirim":"Sender bank","Rekening pengirim":"Sender account","Kanal":"Channel","Waktu":"Time","Saldo setelah transaksi":"Balance after transaction","Catatan":"Note","Bukti transaksi demo Chainly Super App. Dana fiktif, tersimpan di browser ini, bukan bukti pembayaran sungguhan.":"Chainly Super App demo transaction receipt. Fictional funds stored in this browser, not a real payment receipt.","Simpan JPG":"Save JPG","Simpan PDF":"Save PDF","Bagikan Bukti":"Share Receipt","Laporkan Transaksi":"Report Transaction","Kembali":"Back","Laporkan Transaksi":"Report Transaction","Alasan laporan":"Report reason","Transaksi tidak saya kenali":"I do not recognize this transaction","Nominal salah":"Wrong amount","Penerima salah":"Wrong recipient","Transaksi duplikat":"Duplicate transaction","Lainnya":"Other","Keterangan (opsional)":"Details (optional)","Ceritakan masalahnya":"Describe the problem","Kirim Laporan":"Submit Report","Kembali ke Detail":"Back to Detail","Demo: laporan tercatat di browser ini saja, tidak terkirim ke Chainly sungguhan.":"Demo: the report is recorded in this browser only and is not sent to the real Chainly.","Receipt JPG tersimpan.":"JPG receipt saved.","Receipt PDF tersimpan.":"PDF receipt saved.","Bukti transaksi tersalin.":"Transaction receipt copied.","Bagikan tidak tersedia di browser ini.":"Sharing is not available in this browser.","Transfer bank lain":"Other-bank transfer","Transfer internasional":"International transfer","Top up e-wallet":"E-wallet top up","Top up saldo":"Balance top up","Redeem poin ke saldo":"Redeem points to balance","Receipt transfer rapi yang bisa disimpan sebagai JPG atau PDF dan dibagikan.":"A clean transfer receipt you can save as JPG or PDF and share.","Menu Transaksi kini bisa diklik: detail lengkap tiap transaksi, simpan bukti JPG/PDF, dan laporkan transaksi.":"Transaction items are now tappable: full detail for every transaction, save JPG/PDF receipts, and report transactions."
 };
 var PATTERNS=[
@@ -3016,6 +3015,9 @@ function validate(){
 function review(){
  var v=validate();if(!v)return;
  S.draftId="TF"+Date.now()+Math.floor(100+Math.random()*900);S.verified=false;S.processing=false;
+ reviewSheet(v);
+}
+function reviewSheet(v){
  var c=v.c,acct=acctLabel();
  openSheet('<h2 style="margin-top:0">Periksa Transfer</h2>'
  +'<div class="tf2group"><h3>Pengirim</h3>'
@@ -3043,14 +3045,12 @@ function review(){
  +(v.note?kv("Catatan",esc(v.note)):"")
  +'</div>'
  +'<div class="qrerr" id="tf2Err" role="alert"></div>'
- +'<button class="btn tf2ghost" id="tf2Verify" style="margin-top:12px">Verifikasi Face ID (simulasi)</button>'
- +'<div style="height:10px"></div><button class="btn" id="tf2Send" disabled style="opacity:.5">Kirim Transfer</button>'
+ +'<button class="btn tf2ghost" id="tf2Verify" style="margin-top:12px"'+(S.verified?' disabled':'')+'>'+(S.verified?"PIN ChainlyBank terverifikasi":"Masukkan PIN ChainlyBank")+'</button>'
+ +'<div style="height:10px"></div><button class="btn" id="tf2Send"'+(S.verified?'':' disabled style="opacity:.5"')+'>Kirim Transfer</button>'
  +'<div style="height:10px"></div><button class="btn tf2ghost" id="tf2Back">Kembali dan Ubah</button>'
  +'<p style="color:var(--mut);font-size:13px">Demo same-browser: tidak terkirim ke bank asli. Periksa nama dan nomor tujuan sebelum mengirim.</p>');
  $("#tf2Back").onclick=function(){draw()};
- $("#tf2Verify").onclick=function(){S.verified=true;
-  this.textContent="Face ID simulasi terverifikasi";this.disabled=true;
-  var s=$("#tf2Send");s.disabled=false;s.style.opacity="1"};
+ $("#tf2Verify").onclick=function(){window.askBankPin({subtitle:"Konfirmasi transfer "+fmtCcy(S.ccy,c.amt),onOk:function(){S.verified=true;reviewSheet(v)},onCancel:function(){reviewSheet(v)}})};
  $("#tf2Send").onclick=function(){execute(v,this)};
 }
 function execute(v,btn){
@@ -3153,7 +3153,7 @@ function processDue(){
 processDue();
 var tfBtn=document.querySelector('[data-act="transfer"]');
 if(tfBtn)tfBtn.onclick=function(){S.mode="chainly";S.ccy="IDR";draw();fetchFx(refresh)};
-window.__superTransfer={version:"1.9.0",open:function(){draw()},banks:BANKS,currencies:CCY,rate:rate};
+window.__superTransfer={version:"1.9.1",open:function(){draw()},banks:BANKS,currencies:CCY,rate:rate};
 })();
 </script>
 <!-- Receipt + detail transaksi + report v1.9.0 (27 Des 2026) -->
@@ -3369,6 +3369,136 @@ renderTx=function(){_renderTx();decorate()};
 decorate();
 new MutationObserver(function(){decorate()}).observe(document.body,{childList:true,subtree:true});
 window.__superReceipt={version:"1.9.0",openDetail:openDetail,saveJpg:saveJpg,savePdf:savePdf,share:share,decorate:decorate};
+})();
+</script>
+
+<!-- PIN ChainlyBank v1.9.1 (27 Des 2026): verifikasi aksi pakai PIN, bukan Face ID. PIN Bank tersimpan pinHash djb2 (skema ChainlyBank), tidak plain text. -->
+<style>
+.pinwrap{text-align:center;padding:6px 2px 2px}
+.pinwrap h2{margin:0 0 4px}.pinwrap .pinsub{color:var(--mut);margin:0 0 6px}
+.pindots{display:flex;gap:10px;justify-content:center;margin:20px auto 6px}
+.pindots i{width:18px;height:18px;border-radius:50%;border:2px solid #b9d9f8;background:#fff;transition:.12s}
+.pindots i.fill{background:#0b5ed7;border-color:#0b5ed7}
+body.dark .pindots i{background:#2c2c2e;border-color:#48484a}body.dark .pindots i.fill{background:#0194f3;border-color:#0194f3}
+.pinerr{color:#d70015;font-weight:700;min-height:22px;margin:8px 0 0}
+.pinhint{color:var(--mut);font-size:13px;margin:8px 0 0}
+.pinkeypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:16px auto 6px}
+.pinkeypad button{min-height:64px;border:0;border-radius:50%;aspect-ratio:1;max-height:76px;justify-self:center;width:min(100%,76px);background:#eef5ff;color:var(--ink);font-size:26px;font-weight:600;cursor:pointer}
+.pinkeypad button:active{background:#d6e9fa}
+.pinkeypad button:disabled{opacity:.35;cursor:not-allowed}
+.pinkeypad button:focus-visible{outline:3px solid #0194f3;outline-offset:2px}
+body.dark .pinkeypad button{background:#2c2c2e}body.dark .pinkeypad button:active{background:#1d2f52}
+@keyframes pinshake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.pinshake{animation:pinshake .45s}
+@media(prefers-reduced-motion:reduce){.pinshake{animation:none}}
+</style>
+<script>
+(function(){"use strict";
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function djb2(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
+function lang(){var p=ls("chainlysuperapp_prefs_v1",{});return p&&p.lang==="en"?"en":"id"}
+function T(id,en){return lang()==="en"?en:id}
+function storedHash(){
+ var b=ls("chainlybank_state",null);
+ if(b&&b.account&&b.account.pinHash)return b.account.pinHash;
+ return ls("chainlybank_pin_hash_v1",null);
+}
+function storeHash(pin){
+ var h=djb2("pin:"+pin),b=ls("chainlybank_state",null);
+ if(b&&b.account){b.account.pinHash=h;save("chainlybank_state",b)}
+ save("chainlybank_pin_hash_v1",h);
+ if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+  crypto.subtle.digest("SHA-256",new TextEncoder().encode("pin:"+pin)).then(function(buf){
+   var hex=Array.prototype.map.call(new Uint8Array(buf),function(x){return x.toString(16).padStart(2,"0")}).join("");
+   var bb=ls("chainlybank_state",null);
+   if(bb&&bb.account){bb.account.pinHashSha256=hex;save("chainlybank_state",bb)}
+  }).catch(function(){});
+ }
+}
+window.askBankPin=function(opts){
+ opts=opts||{};
+ var mode=storedHash()?"verify":"create",first="",entered="",timer=null;
+ function lockState(){return ls("chainlysuperapp_pin_lock_v1",{fails:0,until:0})}
+ function render(title,sub,err){
+  var locked=mode==="verify"&&lockState().until>Date.now();
+  var hint=(mode==="verify"&&storedHash()===djb2("pin:123456"))
+    ?'<p class="pinhint">'+T("PIN demo ChainlyBank: 123456","ChainlyBank demo PIN: 123456")+'</p>':"";
+  openSheet('<div class="pinwrap" id="pinWrap"><h2>'+title+'</h2>'
+   +'<p class="pinsub">'+(sub||"")+'</p>'
+   +'<div class="pindots" id="pinDots" aria-label="'+T("PIN 6 digit","6-digit PIN")+'">'+
+     [0,1,2,3,4,5].map(function(i){return '<i class="'+(i<entered.length?"fill":"")+'"></i>'}).join("")+'</div>'
+   +'<p class="pinerr" id="pinErr" role="alert">'+(err||"")+'</p>'+hint
+   +'<div class="pinkeypad" id="pinPad">'
+   +[1,2,3,4,5,6,7,8,9].map(function(n){return '<button type="button" data-pin="'+n+'" '+(locked?"disabled":"")+'>'+n+'</button>'}).join("")
+   +'<button type="button" id="pinCancel" aria-label="'+T("Batal","Cancel")+'" style="font-size:15px;font-weight:700">'+T("Batal","Cancel")+'</button>'
+   +'<button type="button" data-pin="0" '+(locked?"disabled":"")+'>0</button>'
+   +'<button type="button" id="pinDel" aria-label="'+T("Hapus","Delete")+'" '+(locked?"disabled":"")+'>⌫</button>'
+   +'</div></div>');
+  document.querySelectorAll("#pinPad [data-pin]").forEach(function(b){
+   b.onclick=function(){press(b.dataset.pin,title,sub)}});
+  document.querySelector("#pinDel").onclick=function(){entered=entered.slice(0,-1);render(title,sub)};
+  document.querySelector("#pinCancel").onclick=function(){cleanup();if(opts.onCancel)opts.onCancel();else closeSheet()};
+  if(locked)startCountdown(title,sub);
+ }
+ function cleanup(){if(timer)clearInterval(timer);timer=null;document.removeEventListener("keydown",onKey)}
+ function startCountdown(title,sub){
+  if(timer)clearInterval(timer);
+  var tick=function(){
+   var left=Math.ceil((lockState().until-Date.now())/1000),e=document.querySelector("#pinErr");
+   if(left<=0){clearInterval(timer);timer=null;save("chainlysuperapp_pin_lock_v1",{fails:0,until:0});entered="";render(title,sub);return}
+   if(e)e.textContent=T("PIN terkunci sementara. Coba lagi dalam ","PIN temporarily locked. Try again in ")+left+T(" detik."," seconds.");
+  };
+  tick();timer=setInterval(tick,500);
+ }
+ function shake(title,sub,err){
+  render(title,sub,err);
+  var w=document.querySelector("#pinWrap");
+  if(w){w.classList.add("pinshake");if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive)navigator.vibrate(120)}
+ }
+ function press(d,title,sub){
+  if(mode==="verify"&&lockState().until>Date.now())return;
+  if(entered.length>=6)return;
+  entered+=d;
+  if(entered.length<6){render(title,sub);return}
+  var pin=entered;entered="";
+  if(mode==="create"){
+   first=pin;mode="confirm";
+   render(T("Konfirmasi PIN ChainlyBank","Confirm ChainlyBank PIN"),T("Masukkan PIN yang sama sekali lagi.","Enter the same PIN once more."));
+   return;
+  }
+  if(mode==="confirm"){
+   if(pin!==first){mode="create";first="";shake(T("Buat PIN ChainlyBank","Create ChainlyBank PIN"),opts.subtitle||"",T("PIN tidak sama. Buat ulang PIN 6 digit.","PINs do not match. Create your 6-digit PIN again."));return}
+   storeHash(pin);cleanup();
+   if(window.toast)toast(T("PIN ChainlyBank tersimpan.","ChainlyBank PIN saved."));
+   if(opts.onOk)opts.onOk();
+   return;
+  }
+  if(djb2("pin:"+pin)===storedHash()){
+   save("chainlysuperapp_pin_lock_v1",{fails:0,until:0});cleanup();
+   if(opts.onOk)opts.onOk();
+   return;
+  }
+  var st=lockState();st.fails=(st.fails||0)+1;
+  if(st.fails>=3){st.until=Date.now()+30000;save("chainlysuperapp_pin_lock_v1",st);
+   shake(title,sub,T("PIN salah 3 kali. Terkunci sementara 30 detik (demo).","Wrong PIN 3 times. Temporarily locked for 30 seconds (demo)."));
+  }else{save("chainlysuperapp_pin_lock_v1",st);
+   shake(title,sub,T("PIN salah. Sisa percobaan: ","Wrong PIN. Attempts left: ")+(3-st.fails)+".");
+  }
+ }
+ function onKey(e){
+  var wrap=document.querySelector("#pinWrap");if(!wrap)return;
+  var title=wrap.querySelector("h2").textContent,sub=wrap.querySelector(".pinsub").textContent;
+  if(/^[0-9]$/.test(e.key))press(e.key,title,sub);
+  else if(e.key==="Backspace"){entered=entered.slice(0,-1);render(title,sub)}
+  else if(e.key==="Escape"){cleanup();if(opts.onCancel)opts.onCancel();else closeSheet()}
+ }
+ document.addEventListener("keydown",onKey);
+ if(mode==="create")render(T("Buat PIN ChainlyBank","Create ChainlyBank PIN"),
+   T("Belum ada PIN ChainlyBank di browser ini. Buat PIN 6 digit untuk verifikasi transaksi.","No ChainlyBank PIN in this browser yet. Create a 6-digit PIN for transaction verification."));
+ else render(T("Masukkan PIN ChainlyBank","Enter ChainlyBank PIN"),opts.subtitle||"");
+};
+window.__superPin={version:"1.9.1"};
 })();
 </script>
 </body></html>
