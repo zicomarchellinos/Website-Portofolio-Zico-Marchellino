@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ChainlyVideo — Semua Video YouTube</title>
 <meta name="description" content="ChainlyVideo: jelajahi semua video YouTube, trending, kategori, Shorts, dan channel siapa pun. Terhubung ChainlySSO dan Chainly Super App.">
-<meta name="theme-color" content="#0b5ed7"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#0b1220"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ChainlyVideo"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAABz0lEQVR42u3XsQ2AIBRFUTF2OIhT4WxOhYM4gIUtlTExH84dAU4eIeVSJ6nV7AgEh+AQHIJDcAgOwSE4BIfgkOAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3AIDgkOwSE4BIfgEByCQ3AIDsHRTdexuV04+IDjrQ9E4DAhcJgQOEwIHCYEDhMChwmBw4TAYULgcAQmBA4TAocJgcOEwGFC4DAhcJgQOEwIHCYEDg07IXCYEDhMCBwmBA4TAocJgcOEwGFC4OCjlwmBw4TAYULgMCFwmBA4TAgcJgQOBZsQOEwIHCYEDhPyYYvr+bd1Py2HgsmwHFhYDjIsBxaWgwzLgYXlIMNyYGE51IsMy4GF5SDDcmABBxaeFTIsBxaWgwzLgYXlIGOELAcWloMMy4GF5SDDcmABBxaeFTIsBxaWgwzLgYXlIEOWAwvLQYblwMJykGE5sLAcZFgOLKKXcqlOQb6ygkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDcAgOwSHBITgEh+AQHIJDcAgOwSE4JDgEh+AQHIJDcAgOwSE4BIf0dANmDZeQcBPdgwAAAABJRU5ErkJggg==">
 <style>
 :root{--blue:#0b5ed7;--navy:#0b2a5b;--bg:#f5f8fd;--card:#fff;--text:#10233f;--mut:#5b6b82;--line:#dbe6f5;--chip:#e8f0fe;--red:#e62117}
 *{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:86px}
@@ -58,6 +58,48 @@ label{font-weight:700;display:block;margin:14px 0 7px}.row{display:flex;gap:10px
 .seg{display:flex;background:var(--chip);border-radius:12px;padding:3px}.seg button{border:0;background:transparent;padding:9px 13px;border-radius:9px;font-weight:750;color:var(--mut)}.seg button.on{background:var(--card);color:var(--blue)}
 .small{font-size:13px;color:var(--mut)} .queue .listitem{cursor:pointer}
 @media(max-width:640px){.logo{font-size:17px}.search .btn{padding:0 13px}.grid{grid-template-columns:1fr}main{padding:12px}.listitem img{width:104px}.hrow{flex-wrap:wrap}.search{order:5;flex-basis:100%}}
+
+/* Netflix-style cinematic + PWA + background player */
+body{background:#0b1220;color:#eef4ff}body.light{--bg:#f5f8fd;--card:#fff;--text:#10233f;--mut:#5b6b82;--line:#dbe6f5;--chip:#e8f0fe;background:var(--bg);color:var(--text)}
+:root{--bg:#0b1220;--card:#14213a;--text:#eef4ff;--mut:#a9bcd6;--line:#263a5e;--chip:#1b2c4d}
+body.light .banner{background:var(--navy)}
+header{background:linear-gradient(180deg,rgba(5,12,28,.92),rgba(5,12,28,.55));border-bottom:0;backdrop-filter:blur(10px);transition:background .25s}
+header.solid{background:var(--card);border-bottom:1px solid var(--line)}
+body.light header{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.7))}
+.hero{position:relative;border-radius:22px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;background:#000}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,10,24,.05),rgba(4,10,24,.88) 82%)}
+.hero .hinfo{position:relative;padding:22px;color:#fff;max-width:760px}
+.hero .hinfo h1{font-size:clamp(26px,5vw,44px);line-height:1.08;margin:6px 0}
+.hero .kicker{font-weight:800;letter-spacing:.12em;font-size:12px;color:#9fc6ff}
+.btn.white{background:#fff;color:#0b2a5b}.btn.ghost{background:rgba(255,255,255,.22);color:#fff;backdrop-filter:blur(6px)}
+.rowwrap{margin-top:24px}.rowhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rowhead h2{margin:0}.carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 2px 8px;scrollbar-width:none}.carousel::-webkit-scrollbar{display:none}
+.carousel .card{flex:0 0 240px;scroll-snap-align:start;transition:transform .2s}.carousel .card:hover,.carousel .card:focus-visible{transform:scale(1.04)}
+.carousel .short{flex:0 0 140px}
+.progress{height:5px;background:rgba(255,255,255,.3);border-radius:99px;margin-top:8px;overflow:hidden}.progress i{display:block;height:100%;background:var(--blue)}
+.skel{height:150px;border-radius:16px;background:linear-gradient(100deg,var(--chip) 40%,var(--line) 50%,var(--chip) 60%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.installbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.switchrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.switch{width:56px;height:34px;border-radius:99px;border:0;background:#5b6b82;position:relative;flex:none}.switch i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+.switch.on{background:var(--blue)}.switch.on i{left:25px}
+#playerDock{position:fixed;inset:0;z-index:70;background:rgba(3,9,22,.72);display:none;align-items:flex-end;justify-content:center}
+#playerDock.open{display:flex}
+#playerCard{background:var(--card);color:var(--text);width:min(980px,100%);max-height:96dvh;overflow:auto;border-radius:24px 24px 0 0;padding:14px}
+@media(min-width:760px){#playerDock{align-items:center}#playerCard{border-radius:24px;margin:16px}}
+#playerDock.mini{inset:auto 10px calc(84px + env(safe-area-inset-bottom,0px)) 10px;background:transparent;align-items:stretch;pointer-events:none}
+#playerDock.mini #playerCard{pointer-events:auto;display:flex;gap:10px;align-items:center;padding:8px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.4);max-height:none;overflow:hidden}
+#playerDock.mini .player{width:128px;flex:none;border-radius:12px}
+#playerDock.mini .dockinfo{flex:1;min-width:0}#playerDock.mini .dockhide{display:none}
+#playerDock.mini .docktitle{display:block;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.docktitle{display:none}
+.player.audioonly{aspect-ratio:auto;height:120px;position:relative}
+.player.audioonly iframe{opacity:0;position:absolute;inset:0}
+.player .audiocover{position:absolute;inset:0;display:none;place-items:center;color:#fff;font-weight:800;background:var(--navy)}
+.player.audioonly .audiocover{display:grid}
+.miniplayer-on{padding-bottom:170px}
+select{min-height:52px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--bg);color:var(--text)}
 </style></head><body>
 <header><div class="hrow">
 <a class="logo" href="./" aria-label="ChainlyVideo"><span class="play"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2l9 6-9 6z" fill="#fff"/></svg></span>Chainly<span>Video</span></a>
@@ -69,16 +111,16 @@ label{font-weight:700;display:block;margin:14px 0 7px}.row{display:flex;gap:10px
 <main id="app" aria-live="polite"></main>
 <nav class="bottom" id="bottomNav"></nav>
 <div class="sheetwrap" id="sheetWrap"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
-<div class="toast" id="toast"></div>
+<div id="playerDock"><div id="playerCard"><div class="player" id="dockPlayer"><div id="ytMount"></div><div class="audiocover" id="audioCover">♪ ChainlyVideo</div></div><div class="dockinfo"><span class="docktitle" id="dockTitle"></span><div id="dockBody"></div></div></div></div><div class="toast" id="toast"></div>
 <script>
 'use strict';
-var VERSION='1.0.0';
+var VERSION='1.1.0';
 var SEED=[{"id":"RO75uUZiAw0","title":"TULUS - Teh Hijau (Official Lyric Video)","channel":"Tulus","channelUrl":"https://www.youtube.com/@musiktulus","cat":"Musik"},{"id":"SeSAwqq_Kpo","title":"Overnight - Kita Lewati Berdua (Official Lyric Video)","channel":"Overnight","channelUrl":"https://www.youtube.com/@bandovernight","cat":"Musik"},{"id":"B1f_yFwzCpY","title":"bus simulator indonasia #gaming #shorts #indonesia","channel":"GAMING AAQIB.","channelUrl":"https://www.youtube.com/@GAMINGAAQIB","cat":"Gaming","short":true},{"id":"ng-16iAxfxQ","title":"bus simulator indonasia #gaming #shorts #indonesia","channel":"GAMING AAQIB.","channelUrl":"https://www.youtube.com/@GAMINGAAQIB","cat":"Gaming","short":true},{"id":"BHvv6vEFFaw","title":"Bus simulator indonesia #gaming viral shorts","channel":"GAMINGSHAZAIB","channelUrl":"https://www.youtube.com/@GAMINGSHAZAIB","cat":"Gaming","short":true},{"id":"abODT6TcJss","title":"Bukan AI, Tapi 15 Teknologi Baru Ini yang Akan Menguasai Dunia Tahun 2027. #AI2027 #InovasiDunia","channel":"Teras Publik","channelUrl":"https://www.youtube.com/@Teras-Publik","cat":"Teknologi"},{"id":"lMdoTmGgvBA","title":"TAK PERLU PESAWAT, Ini 40 Teknologi Canggih yang Membuat Manusia Bisa Terbang.","channel":"SosialHits","channelUrl":"https://www.youtube.com/@SosialHits","cat":"Teknologi"},{"id":"UyYiGnEKRBg","title":"Generasi Baru Teknologi China Yang Mengejutkan Dunia","channel":"VanDjen Media","channelUrl":"https://www.youtube.com/@vandjen","cat":"Teknologi"},{"id":"EqKnLdH8uUs","title":"Iran launches NEW attack ahead of Trump-Israel meeting","channel":"Fox News","channelUrl":"https://www.youtube.com/@FoxNews","cat":"Berita"},{"id":"FoOXHLKBWOM","title":"Update Terbaru - Berita Arema FC Hari Ini 📝 Minggu 27 Desember 2026","channel":"LIGA INDONESIA","channelUrl":"https://www.youtube.com/@LigaIndonesia-51","cat":"Berita"},{"id":"rm_tpLrw63U","title":"🔴BREAKING NEWS - Mantan Pengacara Roy Suryo Datangi Bareskrim Suarakan Pengusutan Kasus Makar","channel":"Official iNews","channelUrl":"https://www.youtube.com/@OfficialiNews","cat":"Berita"},{"id":"qvQSLvi_5WA","title":"Senam Anak Indonesia Hebat","channel":"KEMDIKDASMEN","channelUrl":"https://www.youtube.com/@dikdasmenRI","cat":"Olahraga"},{"id":"bHFE7dDKnJg","title":"PSS Sleman vs Persija - Highlights | BRI Super League 2026/27","channel":"Indosiar","channelUrl":"https://www.youtube.com/@indosiar_ivm","cat":"Olahraga"},{"id":"kWeG5hBWVNA","title":"Bali United FC vs Persebaya Surabaya - Highlights | BRI Super League 2026/27","channel":"Indosiar","channelUrl":"https://www.youtube.com/@indosiar_ivm","cat":"Olahraga"},{"id":"unxpUD9Xd_c","title":"Belajar coding dari 0","channel":"webdev","channelUrl":"https://www.youtube.com/@web_dev_id","cat":"Edukasi"},{"id":"nj-wWnODT8c","title":"Development environment | Belajar coding dari 0","channel":"webdev","channelUrl":"https://www.youtube.com/@web_dev_id","cat":"Edukasi"},{"id":"wYftDa9Niqg","title":"Why You Should Stop Wasting Time on YouTube and LearnInstead #coding #pythonX#programming#shorts","channel":"WEB____ ADDICTED","channelUrl":"https://www.youtube.com/@WEB____ADDICTED-yo9so","cat":"Edukasi","short":true},{"id":"0O4QUMVLYiU","title":"Film Komedi Indonesia Terbaru Lucu Banget Komika Indonesia","channel":"Googling Yuk","channelUrl":"https://www.youtube.com/@GooglingYuk","cat":"Komedi"},{"id":"rmSY7CExVVo","title":"PAKAI HATI-HATI - Full Movie | Web Series Komedi Indonesia","channel":"RYant Laiwys","channelUrl":"https://www.youtube.com/@ryant_laiwys","cat":"Komedi"},{"id":"Z5OsuuNRhn4","title":"FILM LUCU KOMEDI AKIBAT PINJOL | FULL MOVIE #fajarsadboy  #amandamanopo","channel":"ZURA14","channelUrl":"https://www.youtube.com/@ZURA14","cat":"Komedi"},{"id":"N2QfeeqtoZ0","title":"IVANNA 2 - Teaser Trailer","channel":"CINEMA 21","channelUrl":"https://www.youtube.com/@cinema21","cat":"Film"},{"id":"dIhf7NURIsE","title":"KING - Official Trailer","channel":"CINEMA 21","channelUrl":"https://www.youtube.com/@cinema21","cat":"Film"},{"id":"DPq8z_w_9bs","title":"Pengabdi Setan 3: Origin - Teaser Trailer","channel":"CINEMA 21","channelUrl":"https://www.youtube.com/@cinema21","cat":"Film"}];
 var CATS=['Semua','Trending','Musik','Gaming','Teknologi','Berita','Olahraga','Film','Edukasi','Komedi','Live','Shorts'];
 var CATQ={Musik:'musik indonesia terbaru',Gaming:'gaming indonesia',Teknologi:'teknologi terbaru',Berita:'berita hari ini indonesia',Olahraga:'olahraga indonesia',Film:'trailer film terbaru',Edukasi:'edukasi belajar',Komedi:'komedi indonesia lucu',Live:'live streaming indonesia',Shorts:'#shorts indonesia'};
 var I={
-id:{searchPh:'Cari semua video YouTube atau tempel link video',search:'Cari',home:'Beranda',shorts:'Shorts',subs:'Langganan',library:'Koleksi',settings:'Pengaturan',trending:'Trending YouTube',catalog:'Katalog terverifikasi',bannerT:'Cari semua video YouTube',bannerP:'Isi API key YouTube kamu di Pengaturan untuk search, trending, kategori, dan live langsung dari youtube.com. Tanpa key, katalog terverifikasi dan tempel link video apa pun tetap bisa diputar.',bannerB:'Isi API Key',watchLater:'Tonton Nanti',liked:'Disukai',history:'Riwayat',like:'Suka',save:'Simpan',share:'Bagikan',subscribe:'Langganan',subscribed:'Berlangganan',comments:'Komentar lokal (demo)',commentPh:'Tulis komentar demo',send:'Kirim',next:'Berikutnya',login:'Masuk ChainlySSO',logout:'Keluar',portal:'Portal ChainlySSO',superapp:'Chainly Super App',points:'poin',empty:'Belum ada video di sini.',results:'Hasil untuk',sourceApi:'Sumber: YouTube Data API v3 (key kamu)',sourceCat:'Sumber: katalog terverifikasi oEmbed, 27 Des 2026',pasteOk:'Video dari link YouTube',notFound:'Tidak ditemukan di katalog. Isi API key untuk mencari ke seluruh YouTube, atau tempel link videonya.',loading:'Memuat dari YouTube…',apiErr:'YouTube API gagal. Cek key, kuota, dan restriction domain kamu.',settingsT:'Pengaturan ChainlyVideo',apiKey:'YouTube Data API v3 key kamu',apiHelp:'Key hanya disimpan di browser ini (localStorage), tidak masuk repo, dan hanya dikirim ke Google API. Buat di Google Cloud Console: aktifkan YouTube Data API v3, buat API key, restrict HTTP referrer ke zmsg.my.id/*.',saveKey:'Simpan Key',testKey:'Tes Key',deleteKey:'Hapus Key',keySaved:'API key tersimpan di browser ini.',keyOk:'Key valid, trending YouTube aktif.',about:'Tentang, Syarat, Privasi',version:'Versi',dark:'Mode gelap',copied:'Link tersalin.',needLogin:'Masuk ChainlySSO dulu untuk fitur ini.',demo:'Akun demo',email:'Email',password:'Kata sandi',channel:'Channel',videos:'Video',openYt:'Buka di YouTube',queue:'Antrean berikutnya',clear:'Hapus riwayat',earn:'+2 poin Chainly (demo, maks 20/hari)'},
-en:{searchPh:'Search all YouTube videos or paste a video link',search:'Search',home:'Home',shorts:'Shorts',subs:'Subscriptions',library:'Library',settings:'Settings',trending:'YouTube Trending',catalog:'Verified catalog',bannerT:'Search every YouTube video',bannerP:'Add your YouTube API key in Settings for live search, trending, categories, and live streams from youtube.com. Without a key, the verified catalog and any pasted YouTube link still play.',bannerB:'Add API Key',watchLater:'Watch Later',liked:'Liked',history:'History',like:'Like',save:'Save',share:'Share',subscribe:'Subscribe',subscribed:'Subscribed',comments:'Local comments (demo)',commentPh:'Write a demo comment',send:'Send',next:'Up next',login:'Sign in with ChainlySSO',logout:'Sign out',portal:'ChainlySSO Portal',superapp:'Chainly Super App',points:'points',empty:'No videos here yet.',results:'Results for',sourceApi:'Source: YouTube Data API v3 (your key)',sourceCat:'Source: oEmbed-verified catalog, 27 Dec 2026',pasteOk:'Video from YouTube link',notFound:'Not in the catalog. Add an API key to search all of YouTube, or paste the video link.',loading:'Loading from YouTube…',apiErr:'YouTube API failed. Check your key, quota, and domain restriction.',settingsT:'ChainlyVideo Settings',apiKey:'Your YouTube Data API v3 key',apiHelp:'The key is stored only in this browser (localStorage), never in the repo, and is sent only to Google API. Create it in Google Cloud Console: enable YouTube Data API v3, create an API key, restrict HTTP referrer to zmsg.my.id/*.',saveKey:'Save Key',testKey:'Test Key',deleteKey:'Delete Key',keySaved:'API key saved in this browser.',keyOk:'Key valid, YouTube trending is active.',about:'About, Terms, Privacy',version:'Version',dark:'Dark mode',copied:'Link copied.',needLogin:'Sign in with ChainlySSO first for this feature.',demo:'Demo account',email:'Email',password:'Password',channel:'Channel',videos:'Videos',openYt:'Open on YouTube',queue:'Up next queue',clear:'Clear history',earn:'+2 Chainly points (demo, max 20/day)'}};
+id:{searchPh:'Cari semua video YouTube atau tempel link video',search:'Cari',home:'Beranda',shorts:'Shorts',subs:'Langganan',library:'Koleksi',settings:'Pengaturan',trending:'Trending YouTube',catalog:'Katalog terverifikasi',bannerT:'Cari semua video YouTube',bannerP:'Isi API key YouTube kamu di Pengaturan untuk search, trending, kategori, dan live langsung dari youtube.com. Tanpa key, katalog terverifikasi dan tempel link video apa pun tetap bisa diputar.',bannerB:'Isi API Key',watchLater:'Tonton Nanti',liked:'Disukai',history:'Riwayat',like:'Suka',save:'Simpan',share:'Bagikan',subscribe:'Langganan',subscribed:'Berlangganan',comments:'Komentar lokal (demo)',commentPh:'Tulis komentar demo',send:'Kirim',next:'Berikutnya',login:'Masuk ChainlySSO',logout:'Keluar',portal:'Portal ChainlySSO',superapp:'Chainly Super App',points:'poin',empty:'Belum ada video di sini.',results:'Hasil untuk',sourceApi:'Sumber: YouTube Data API v3 (key kamu)',sourceCat:'Sumber: katalog terverifikasi oEmbed, 27 Des 2026',pasteOk:'Video dari link YouTube',notFound:'Tidak ditemukan di katalog. Isi API key untuk mencari ke seluruh YouTube, atau tempel link videonya.',loading:'Memuat dari YouTube…',apiErr:'YouTube API gagal. Cek key, kuota, dan restriction domain kamu.',settingsT:'Pengaturan ChainlyVideo',apiKey:'YouTube Data API v3 key kamu',apiHelp:'Key hanya disimpan di browser ini (localStorage), tidak masuk repo, dan hanya dikirim ke Google API. Buat di Google Cloud Console: aktifkan YouTube Data API v3, buat API key, restrict HTTP referrer ke zmsg.my.id/*.',saveKey:'Simpan Key',testKey:'Tes Key',deleteKey:'Hapus Key',keySaved:'API key tersimpan di browser ini.',keyOk:'Key valid, trending YouTube aktif.',about:'Tentang, Syarat, Privasi',version:'Versi',dark:'Mode gelap',copied:'Link tersalin.',needLogin:'Masuk ChainlySSO dulu untuk fitur ini.',demo:'Akun demo',email:'Email',password:'Kata sandi',channel:'Channel',videos:'Video',openYt:'Buka di YouTube',queue:'Antrean berikutnya',clear:'Hapus riwayat',earn:'+2 poin Chainly (demo, maks 20/hari)',play:'Putar',info:'Info',moreInfo:'Info Selengkapnya',continueWatching:'Lanjut Menonton',install:'Pasang Aplikasi',installT:'Pasang ChainlyVideo',installP:'Pasang sebagai PWA untuk background play terbaik, ikon di layar utama, dan buka offline.',installed:'Sudah terpasang',iosInstall:'Di iPhone: ketuk Share, lalu Add to Home Screen.',bgPlay:'Putar di latar belakang',bgHelp:'Video tetap jalan saat pindah aplikasi/tab. Paling baik setelah PWA terpasang. iPhone Safari bisa menjeda embed YouTube saat layar terkunci, gunakan PiP/mini player.',audioOnly:'Mode audio saja',pip:'Picture-in-Picture',mini:'Mini player',wake:'Layar tetap menyala',sleep:'Timer tidur',loop:'Ulangi',autoNext:'Putar berikutnya otomatis',bgOn:'Background play aktif',pipFail:'PiP tidak didukung browser ini, mini player aktif.',updateAvail:'Versi baru tersedia',reload:'Muat ulang',featured:'Unggulan hari ini',related:'Video terkait',off:'Mati',minutes:'menit',prev:'Sebelumnya'},
+en:{searchPh:'Search all YouTube videos or paste a video link',search:'Search',home:'Home',shorts:'Shorts',subs:'Subscriptions',library:'Library',settings:'Settings',trending:'YouTube Trending',catalog:'Verified catalog',bannerT:'Search every YouTube video',bannerP:'Add your YouTube API key in Settings for live search, trending, categories, and live streams from youtube.com. Without a key, the verified catalog and any pasted YouTube link still play.',bannerB:'Add API Key',watchLater:'Watch Later',liked:'Liked',history:'History',like:'Like',save:'Save',share:'Share',subscribe:'Subscribe',subscribed:'Subscribed',comments:'Local comments (demo)',commentPh:'Write a demo comment',send:'Send',next:'Up next',login:'Sign in with ChainlySSO',logout:'Sign out',portal:'ChainlySSO Portal',superapp:'Chainly Super App',points:'points',empty:'No videos here yet.',results:'Results for',sourceApi:'Source: YouTube Data API v3 (your key)',sourceCat:'Source: oEmbed-verified catalog, 27 Dec 2026',pasteOk:'Video from YouTube link',notFound:'Not in the catalog. Add an API key to search all of YouTube, or paste the video link.',loading:'Loading from YouTube…',apiErr:'YouTube API failed. Check your key, quota, and domain restriction.',settingsT:'ChainlyVideo Settings',apiKey:'Your YouTube Data API v3 key',apiHelp:'The key is stored only in this browser (localStorage), never in the repo, and is sent only to Google API. Create it in Google Cloud Console: enable YouTube Data API v3, create an API key, restrict HTTP referrer to zmsg.my.id/*.',saveKey:'Save Key',testKey:'Test Key',deleteKey:'Delete Key',keySaved:'API key saved in this browser.',keyOk:'Key valid, YouTube trending is active.',about:'About, Terms, Privacy',version:'Version',dark:'Dark mode',copied:'Link copied.',needLogin:'Sign in with ChainlySSO first for this feature.',demo:'Demo account',email:'Email',password:'Password',channel:'Channel',videos:'Videos',openYt:'Open on YouTube',queue:'Up next queue',clear:'Clear history',earn:'+2 Chainly points (demo, max 20/day)',play:'Play',info:'Info',moreInfo:'More Info',continueWatching:'Continue Watching',install:'Install App',installT:'Install ChainlyVideo',installP:'Install as a PWA for the best background play, a home screen icon, and offline opening.',installed:'Installed',iosInstall:'On iPhone: tap Share, then Add to Home Screen.',bgPlay:'Background play',bgHelp:'Video keeps playing when you switch apps/tabs. Works best after installing the PWA. iPhone Safari may pause the YouTube embed when the screen locks; use PiP/mini player.',audioOnly:'Audio only mode',pip:'Picture-in-Picture',mini:'Mini player',wake:'Keep screen awake',sleep:'Sleep timer',loop:'Loop',autoNext:'Autoplay next',bgOn:'Background play on',pipFail:'PiP is not supported in this browser; mini player is active.',updateAvail:'New version available',reload:'Reload',featured:'Featured today',related:'Related videos',off:'Off',minutes:'minutes',prev:'Previous'}};
 var lang=localStorage.getItem('chainlyvideo_lang')||'id';
 function t(k){return (I[lang]&&I[lang][k])||I.id[k]||k}
 function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
@@ -96,19 +138,48 @@ function thumb(v){return v.thumb||('https://i.ytimg.com/vi/'+v.id+'/hqdefault.jp
 function allVideos(){var d=store();var seen={},out=[];SEED.concat(d.added||[]).forEach(function(v){if(!seen[v.id]){seen[v.id]=1;out.push(v)}});return out}
 var view='home',cat='Semua',currentList=SEED.slice(),currentVideo=null,queue=[];
 function fmtDate(s){if(!s)return'';try{return new Date(s).toLocaleDateString(lang==='en'?'en-US':'id-ID',{day:'numeric',month:'short',year:'numeric'})}catch(e){return''}}
-function card(v){return '<button class="card" data-watch="'+v.id+'"><span class="thumb"><img loading="lazy" src="'+esc(thumb(v))+'" alt="">'+(v.live?'<span class="livebadge">LIVE</span>':'')+(v.duration?'<span class="dur">'+esc(v.duration)+'</span>':'')+'</span><span class="meta"><span class="cava">'+esc((v.channel||'?').trim().charAt(0).toUpperCase())+'</span><span><span class="title">'+esc(v.title)+'</span><span class="chan">'+esc(v.channel||'')+(v.published?' · '+fmtDate(v.published):'')+(v.views?' · '+esc(v.views):'')+'</span></span></span></button>'}
+function card(v){return '<button class="card" data-watch="'+v.id+'"><span class="thumb"><img loading="lazy" src="'+esc(thumb(v))+'" alt="">'+(v.live?'<span class="livebadge">LIVE</span>':'')+(v.duration?'<span class="dur">'+esc(v.duration)+'</span>':'')+'</span><span class="meta"><span class="cava">'+esc((v.channel||'?').trim().charAt(0).toUpperCase())+'</span><span><span class="title">'+esc(v.title)+'</span><span class="chan">'+esc(v.channel||'')+(v.published?' · '+fmtDate(v.published):'')+(v.views?' · '+esc(v.views):'')+'</span>'+progressHtml(v)+'</span></span></button>'}
 function shortCard(v){return '<button class="short" data-watch="'+v.id+'" data-short="1"><span class="thumb"><img loading="lazy" src="'+esc(thumb(v))+'" alt=""></span><span class="title">'+esc(v.title)+'</span><span class="chan">'+esc(v.channel||'')+'</span></button>'}
 function chips(){return '<div class="chips">'+CATS.map(function(c){return '<button class="chip'+(cat===c?' on':'')+'" data-cat="'+c+'">'+c+'</button>'}).join('')+'</div>'}
 function banner(){if(apiKey())return '';return '<section class="banner"><div><strong>'+t('bannerT')+'</strong><p>'+t('bannerP')+'</p></div><button class="btn" data-go="settings">'+t('bannerB')+'</button></section>'}
+
+function rowHtml(title,videos,shortsRow){
+ if(!videos||!videos.length)return '';
+ return '<section class="rowwrap"><div class="rowhead"><h2>'+esc(title)+'</h2></div><div class="carousel">'+videos.map(function(v){return shortsRow?shortCard(v):card(v)}).join('')+'</div></section>';
+}
 function renderHome(list,heading,source){
  currentList=list;
- var shorts=allVideos().filter(function(v){return v.short});
- document.getElementById('app').innerHTML=banner()+chips()+'<h1>'+esc(heading||(cat==='Semua'?t('catalog'):cat))+'</h1><p class="sub">'+esc(source||(apiKey()?t('sourceApi'):t('sourceCat')))+'</p>'+
- (list.length?'<div class="grid">'+list.map(card).join('')+'</div>':'<div class="empty">'+t('notFound')+'</div>')+
- (cat==='Semua'?'<h2>Shorts</h2><div class="shorts">'+shorts.map(shortCard).join('')+'</div>':'');
+ var st=store();
+ var isHome=(cat==='Semua'&&!heading);
+ var hero=list[0];
+ var heroHtml='';
+ if(isHome&&hero){
+   heroHtml='<section class="hero"><img class="bg" src="'+esc(thumb(hero).replace('hqdefault','maxresdefault'))+'" onerror="this.onerror=null;this.src=\''+esc(thumb(hero))+'\'" alt=""><div class="shade"></div><div class="hinfo"><div class="kicker">CHAINLYVIDEO · '+esc(t('featured'))+'</div><h1>'+esc(hero.title)+'</h1><p>'+esc(hero.channel||'')+'</p><div class="row"><button class="btn white" data-heroplay="'+hero.id+'">▶ '+t('play')+'</button><button class="btn ghost" data-watch="'+hero.id+'">ⓘ '+t('moreInfo')+'</button></div></div></section>';
+ }
+ var rows='';
+ if(isHome){
+   var hist=(st.history||[]).slice(0,10);
+   if(hist.length)rows+=rowHtml(t('continueWatching'),hist);
+   ['Trending','Musik','Gaming','Teknologi','Berita'].forEach(function(c){
+     var vs=c==='Trending'?list.slice(0,12):allVideos().filter(function(v){return v.cat===c});
+     rows+=rowHtml(c,vs);
+   });
+   rows+=rowHtml('Shorts',allVideos().filter(function(v){return v.short}),true);
+   var later=(st.later||[]).map(function(id){return allVideos().concat(hist).find(function(v){return v.id===id})}).filter(Boolean);
+   rows+=rowHtml(t('watchLater'),later);
+   var subNames=(st.subs||[]).map(function(s){return s.name});
+   rows+=rowHtml(t('subs'),allVideos().filter(function(v){return subNames.indexOf(v.channel)>-1}));
+   ['Olahraga','Film','Edukasi','Komedi'].forEach(function(c){rows+=rowHtml(c,allVideos().filter(function(v){return v.cat===c}))});
+ }
+ document.getElementById('app').innerHTML=heroHtml+installBar()+banner()+chips()+
+ (isHome?rows:'<h1>'+esc(heading||cat)+'</h1><p class="sub">'+esc(source||(apiKey()?t('sourceApi'):t('sourceCat')))+'</p>'+(list.length?'<div class="grid">'+list.map(card).join('')+'</div>':'<div class="empty">'+t('notFound')+'</div>'));
  bindCards();renderNav();
+ document.querySelectorAll('[data-heroplay]').forEach(function(b){b.onclick=function(){var v=list.find(function(x){return x.id===b.dataset.heroplay});if(v)playVideo(v,false)}});
+ var ib=document.getElementById('installBtn');if(ib)ib.onclick=promptInstall;
+ var ix=document.getElementById('installX');if(ix)ix.onclick=function(){localStorage.setItem('chainlyvideo_install_dismiss','1');renderHome(list,heading,source)};
 }
-function bindCards(){document.querySelectorAll('[data-watch]').forEach(function(b){b.onclick=function(){var v=currentList.concat(allVideos()).find(function(x){return x.id===b.dataset.watch});if(v)openWatch(v,!!b.dataset.short)}});
+
+function bindCards(){document.querySelectorAll('[data-watch]').forEach(function(b){b.onclick=function(){var v=currentList.concat(allVideos()).concat(store().history||[]).find(function(x){return x.id===b.dataset.watch});if(!v)return;if(b.dataset.short)playVideo(v,true);else openDetail(v)}});
  document.querySelectorAll('[data-cat]').forEach(function(b){b.onclick=function(){loadCategory(b.dataset.cat)}});
  document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go)}})}
 function yt(path,params){var u=new URL('https://www.googleapis.com/youtube/v3/'+path);Object.keys(params).forEach(function(k){u.searchParams.set(k,params[k])});u.searchParams.set('key',apiKey());
@@ -141,26 +212,129 @@ function doSearch(q){
 }
 function earn(v){if(!session())return;var st=store();var day=new Date().toISOString().slice(0,10);st.earned=st.earned||{};var k=day+':'+v.id;var today=Object.keys(st.earned).filter(function(x){return x.indexOf(day)===0}).length;
  if(!st.earned[k]&&today<10){st.earned[k]=1;setStore(st);var p=ls('chainly_points',{balance:0,ledger:[]});p.balance=(p.balance||0)+2;p.ledger=p.ledger||[];p.ledger.unshift({label:'ChainlyVideo: '+v.title,amount:2,at:new Date().toISOString()});save('chainly_points',p);toast(t('earn'))}}
-function openWatch(v,isShort){
- currentVideo=v;var st=store();st.history=[v].concat((st.history||[]).filter(function(x){return x.id!==v.id})).slice(0,50);setStore(st);earn(v);
- queue=currentList.filter(function(x){return x.id!==v.id}).slice(0,8);
- var liked=st.likes.indexOf(v.id)>-1,saved=st.later.indexOf(v.id)>-1,subbed=st.subs.some(function(s){return s.name===v.channel});
- var comments=(st.comments&&st.comments[v.id])||[];
- openSheet('<div class="player'+(isShort?' vertical':'')+'"><iframe title="'+esc(v.title)+'" src="https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&rel=0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+
- '<h2 style="margin-top:16px">'+esc(v.title)+'</h2><div class="row"><button class="btn2" id="chanBtn"><b>'+esc(v.channel||t('channel'))+'</b></button><button class="btn2'+(subbed?' on':'')+'" id="subBtn">'+(subbed?t('subscribed'):t('subscribe'))+'</button><span class="small">'+(v.published?fmtDate(v.published):'')+(v.views?' · '+esc(v.views):'')+'</span></div>'+
- '<div class="actions"><button class="btn2'+(liked?' on':'')+'" id="likeBtn">♥ '+t('like')+'</button><button class="btn2'+(saved?' on':'')+'" id="saveBtn">▣ '+t('save')+'</button><button class="btn2" id="shareBtn">↗ '+t('share')+'</button><a class="btn2" style="display:inline-grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+v.id+'">'+t('openYt')+'</a><button class="btn2" id="closeBtn">✕</button></div>'+
- '<h3>'+t('comments')+'</h3><div id="commentList">'+comments.map(function(c){return '<div class="listitem"><span class="cava">'+esc(c.name.charAt(0))+'</span><span><b>'+esc(c.name)+'</b><br>'+esc(c.text)+'</span></div>'}).join('')+'</div>'+
- '<form id="commentForm" class="row" style="margin-top:12px"><input id="commentInput" type="text" placeholder="'+t('commentPh')+'" style="flex:1"><button class="btn" type="submit">'+t('send')+'</button></form>'+
- '<h3>'+t('queue')+'</h3><div class="queue">'+queue.map(function(x){return '<div class="listitem" data-q="'+x.id+'"><img src="'+esc(thumb(x))+'" alt=""><span><b>'+esc(x.title)+'</b><br><span class="small">'+esc(x.channel||'')+'</span></span></div>'}).join('')+'</div>');
- document.getElementById('closeBtn').onclick=closeSheet;
- document.getElementById('likeBtn').onclick=function(){if(toggleList('likes',v.id))openWatch(v,isShort)};
- document.getElementById('saveBtn').onclick=function(){if(toggleList('later',v.id))openWatch(v,isShort)};
- document.getElementById('subBtn').onclick=function(){if(!needLogin())return;var s2=store();if(s2.subs.some(function(s){return s.name===v.channel}))s2.subs=s2.subs.filter(function(s){return s.name!==v.channel});else s2.subs.push({name:v.channel,url:v.channelUrl||'',channelId:v.channelId||''});setStore(s2);openWatch(v,isShort)};
- document.getElementById('chanBtn').onclick=function(){openChannel(v)};
- document.getElementById('shareBtn').onclick=function(){var url='https://www.youtube.com/watch?v='+v.id;if(navigator.share)navigator.share({title:v.title,url:url}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){toast(t('copied'))})};
- document.getElementById('commentForm').onsubmit=function(e){e.preventDefault();if(!needLogin())return;var txt=document.getElementById('commentInput').value.trim();if(!txt)return;var s2=store();s2.comments=s2.comments||{};s2.comments[v.id]=s2.comments[v.id]||[];s2.comments[v.id].unshift({name:(session()&&session().name)||'Chainly',text:txt});setStore(s2);openWatch(v,isShort)};
- document.querySelectorAll('[data-q]').forEach(function(el){el.onclick=function(){var x=queue.find(function(y){return y.id===el.dataset.q});if(x)openWatch(x,!!x.short)}});
+
+function progressHtml(v){var p=(store().progress||{})[v.id];if(!p||!p.dur)return '';var pct=Math.min(100,Math.round(p.at/p.dur*100));return '<span class="progress"><i style="width:'+pct+'%"></i></span>'}
+function pref(k,d){var v=localStorage.getItem('chainlyvideo_'+k);return v==null?d:v==='1'}
+function setPref(k,v){localStorage.setItem('chainlyvideo_'+k,v?'1':'0')}
+var ytPlayer=null,ytReady=false,playerState=-1,sleepTimer=null,wakeLock=null,progressInt=null;
+function loadYT(){if(window.YT&&window.YT.Player){ytReady=true;return}if(document.getElementById('ytApi'))return;var s=document.createElement('script');s.id='ytApi';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)}
+window.onYouTubeIframeAPIReady=function(){ytReady=true;if(currentVideo&&document.getElementById('ytMount'))createPlayer(currentVideo)};
+function createPlayer(v){
+ var mount=document.getElementById('ytMount');if(!mount)return;
+ mount.innerHTML='<div id="ytFrame"></div>';
+ if(!(window.YT&&window.YT.Player)){mount.innerHTML='<iframe title="'+esc(v.title)+'" src="https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&playsinline=1&rel=0" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0"></iframe>';return}
+ if(ytPlayer&&ytPlayer.destroy){try{ytPlayer.destroy()}catch(e){}}
+ ytPlayer=new YT.Player('ytFrame',{videoId:v.id,host:'https://www.youtube-nocookie.com',playerVars:{autoplay:1,playsinline:1,rel:0,enablejsapi:1},events:{
+  onReady:function(e){try{e.target.playVideo()}catch(err){}setMediaSession(v,'playing');startProgress()},
+  onStateChange:function(e){playerState=e.data;
+   if(e.data===1)setMediaSession(v,'playing');
+   if(e.data===2){setMediaSession(v,'paused');saveProgress()}
+   if(e.data===0){saveProgress(true);if(pref('loop',false)){try{ytPlayer.seekTo(0);ytPlayer.playVideo()}catch(err){}}else if(pref('autonext',true))playNext()}
+  }}});
 }
+function saveProgress(done){if(!currentVideo||!ytPlayer||!ytPlayer.getCurrentTime)return;try{var st=store();st.progress=st.progress||{};st.progress[currentVideo.id]={at:done?0:ytPlayer.getCurrentTime(),dur:ytPlayer.getDuration()||0};setStore(st)}catch(e){}}
+function startProgress(){if(progressInt)clearInterval(progressInt);progressInt=setInterval(saveProgress,5000)}
+function setMediaSession(v,state){
+ if(!('mediaSession' in navigator))return;
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:v.title,artist:v.channel||'ChainlyVideo',album:'ChainlyVideo',artwork:[{src:thumb(v),sizes:'480x360',type:'image/jpeg'}]});
+ navigator.mediaSession.playbackState=state;
+ navigator.mediaSession.setActionHandler('play',function(){if(ytPlayer)ytPlayer.playVideo()});
+ navigator.mediaSession.setActionHandler('pause',function(){if(ytPlayer)ytPlayer.pauseVideo()});
+ navigator.mediaSession.setActionHandler('nexttrack',function(){playNext()});
+ navigator.mediaSession.setActionHandler('previoustrack',function(){playPrev()});
+ navigator.mediaSession.setActionHandler('seekbackward',function(d){if(ytPlayer)ytPlayer.seekTo(Math.max(0,ytPlayer.getCurrentTime()-(d.seekOffset||10)))});
+ navigator.mediaSession.setActionHandler('seekforward',function(d){if(ytPlayer)ytPlayer.seekTo(ytPlayer.getCurrentTime()+(d.seekOffset||10))});
+ }catch(e){}
+}
+function playNext(){if(queue.length)playVideo(queue[0],!!queue[0].short)}
+function playPrev(){var h=store().history||[];if(h[1])playVideo(h[1],!!h[1].short)}
+function openDetail(v){
+ currentVideo=v;var st=store();var liked=st.likes.indexOf(v.id)>-1,saved=st.later.indexOf(v.id)>-1;
+ var rel=currentList.concat(allVideos()).filter(function(x){return x.id!==v.id&&(x.cat===v.cat||x.channel===v.channel)}).slice(0,6);
+ if(rel.length<3)rel=rel.concat(allVideos().filter(function(x){return x.id!==v.id&&rel.indexOf(x)<0})).slice(0,6);
+ openSheet('<div class="thumb" style="border-radius:18px"><img src="'+esc(thumb(v).replace('hqdefault','maxresdefault'))+'" onerror="this.onerror=null;this.src=\''+esc(thumb(v))+'\'" alt=""></div>'+
+ '<h2 style="font-size:26px;margin-top:16px">'+esc(v.title)+'</h2><p class="sub">'+esc(v.channel||'')+(v.published?' · '+fmtDate(v.published):'')+(v.views?' · '+esc(v.views):'')+'</p>'+
+ '<div class="actions"><button class="btn white" id="dPlay" style="background:#fff;color:#0b2a5b">▶ '+t('play')+'</button><button class="btn2'+(saved?' on':'')+'" id="dSave">+ '+t('watchLater')+'</button><button class="btn2'+(liked?' on':'')+'" id="dLike">♥ '+t('like')+'</button><button class="btn2" id="dShare">↗ '+t('share')+'</button><button class="btn2" id="dClose">✕</button></div>'+
+ '<p class="small">'+t('bgHelp')+'</p><h3>'+t('related')+'</h3><div class="grid">'+rel.map(card).join('')+'</div>');
+ document.getElementById('dPlay').onclick=function(){closeSheet();playVideo(v,!!v.short)};
+ document.getElementById('dSave').onclick=function(){if(toggleList('later',v.id))openDetail(v)};
+ document.getElementById('dLike').onclick=function(){if(toggleList('likes',v.id))openDetail(v)};
+ document.getElementById('dShare').onclick=function(){shareVideo(v)};
+ document.getElementById('dClose').onclick=closeSheet;
+ document.querySelectorAll('#sheet [data-watch]').forEach(function(b){b.onclick=function(){var x=rel.find(function(y){return y.id===b.dataset.watch});if(x)openDetail(x)}});
+}
+function shareVideo(v){var url='https://www.youtube.com/watch?v='+v.id;if(navigator.share)navigator.share({title:v.title,url:url}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){toast(t('copied'))})}
+function playVideo(v,isShort){
+ currentVideo=v;var st=store();st.history=[v].concat((st.history||[]).filter(function(x){return x.id!==v.id})).slice(0,50);setStore(st);earn(v);
+ queue=currentList.concat(allVideos()).filter(function(x){return x.id!==v.id}).slice(0,8);
+ var dock=document.getElementById('playerDock');dock.classList.add('open');dock.classList.remove('mini');document.body.classList.add('miniplayer-on');
+ var dp=document.getElementById('dockPlayer');dp.className='player'+(isShort?' vertical':'')+(pref('audioonly',false)?' audioonly':'');
+ document.getElementById('audioCover').textContent='♪ '+v.title;
+ document.getElementById('dockTitle').textContent=v.title;
+ loadYT();createPlayer(v);setMediaSession(v,'playing');applyWake();
+ renderDockBody(v,isShort);
+ if(pref('bgplay',true))toast(t('bgOn'));
+}
+function renderDockBody(v,isShort){
+ var st=store();var liked=st.likes.indexOf(v.id)>-1,saved=st.later.indexOf(v.id)>-1,subbed=st.subs.some(function(s){return s.name===v.channel});
+ var comments=(st.comments&&st.comments[v.id])||[];
+ document.getElementById('dockBody').innerHTML='<div class="dockhide"><h2 style="margin-top:16px">'+esc(v.title)+'</h2>'+
+ '<div class="row"><button class="btn2" id="chanBtn"><b>'+esc(v.channel||t('channel'))+'</b></button><button class="btn2'+(subbed?' on':'')+'" id="subBtn">'+(subbed?t('subscribed'):t('subscribe'))+'</button><span class="small">'+(v.published?fmtDate(v.published):'')+'</span></div>'+
+ '<div class="actions"><button class="btn2" id="prevBtn">⏮ '+t('prev')+'</button><button class="btn2" id="playPauseBtn">⏯</button><button class="btn2" id="nextBtn">⏭ '+t('next')+'</button>'+
+ '<button class="btn2" id="miniBtn">▭ '+t('mini')+'</button><button class="btn2" id="pipBtn">'+t('pip')+'</button>'+
+ '<button class="btn2'+(liked?' on':'')+'" id="likeBtn">♥ '+t('like')+'</button><button class="btn2'+(saved?' on':'')+'" id="saveBtn">▣ '+t('save')+'</button>'+
+ '<button class="btn2" id="shareBtn">↗ '+t('share')+'</button><a class="btn2" style="display:inline-grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+v.id+'">'+t('openYt')+'</a><button class="btn2" id="closeBtn">✕</button></div>'+
+ switchRow('bgplay',t('bgPlay'),t('bgHelp'))+switchRow('audioonly',t('audioOnly'),'')+switchRow('autonext',t('autoNext'),'')+switchRow('loop',t('loop'),'')+switchRow('wake',t('wake'),'')+
+ '<div class="switchrow"><span><b>'+t('sleep')+'</b></span><select id="sleepSel"><option value="0">'+t('off')+'</option><option value="15">15 '+t('minutes')+'</option><option value="30">30 '+t('minutes')+'</option><option value="60">60 '+t('minutes')+'</option></select></div>'+
+ '<h3>'+t('comments')+'</h3><div>'+comments.map(function(c){return '<div class="listitem"><span class="cava">'+esc(c.name.charAt(0))+'</span><span><b>'+esc(c.name)+'</b><br>'+esc(c.text)+'</span></div>'}).join('')+'</div>'+
+ '<form id="commentForm" class="row" style="margin-top:12px"><input id="commentInput" type="text" placeholder="'+t('commentPh')+'" style="flex:1"><button class="btn" type="submit">'+t('send')+'</button></form>'+
+ '<h3>'+t('queue')+'</h3><div class="queue">'+queue.map(function(x){return '<div class="listitem" data-q="'+x.id+'"><img src="'+esc(thumb(x))+'" alt=""><span><b>'+esc(x.title)+'</b><br><span class="small">'+esc(x.channel||'')+'</span></span></div>'}).join('')+'</div></div>'+
+ '<div class="row" id="miniActions" style="display:none"><button class="iconbtn" id="miniPlay" aria-label="Play/Pause">⏯</button><button class="iconbtn" id="miniExpand" aria-label="Expand">⛶</button><button class="iconbtn" id="miniClose" aria-label="Close">✕</button></div>';
+ function pp(){if(!ytPlayer)return;if(playerState===1)ytPlayer.pauseVideo();else ytPlayer.playVideo()}
+ document.getElementById('playPauseBtn').onclick=pp;
+ document.getElementById('miniPlay').onclick=pp;
+ document.getElementById('nextBtn').onclick=playNext;
+ document.getElementById('prevBtn').onclick=playPrev;
+ document.getElementById('miniBtn').onclick=minimizePlayer;
+ document.getElementById('miniExpand').onclick=expandPlayer;
+ document.getElementById('miniClose').onclick=closePlayer;
+ document.getElementById('closeBtn').onclick=closePlayer;
+ document.getElementById('pipBtn').onclick=requestPiP;
+ document.getElementById('likeBtn').onclick=function(){if(toggleList('likes',v.id))renderDockBody(v,isShort)};
+ document.getElementById('saveBtn').onclick=function(){if(toggleList('later',v.id))renderDockBody(v,isShort)};
+ document.getElementById('subBtn').onclick=function(){if(!needLogin())return;var s2=store();if(s2.subs.some(function(s){return s.name===v.channel}))s2.subs=s2.subs.filter(function(s){return s.name!==v.channel});else s2.subs.push({name:v.channel,url:v.channelUrl||'',channelId:v.channelId||''});setStore(s2);renderDockBody(v,isShort)};
+ document.getElementById('chanBtn').onclick=function(){minimizePlayer();openChannel(v)};
+ document.getElementById('shareBtn').onclick=function(){shareVideo(v)};
+ document.getElementById('commentForm').onsubmit=function(e){e.preventDefault();if(!needLogin())return;var txt=document.getElementById('commentInput').value.trim();if(!txt)return;var s2=store();s2.comments=s2.comments||{};s2.comments[v.id]=s2.comments[v.id]||[];s2.comments[v.id].unshift({name:(session()&&session().name)||'Chainly',text:txt});setStore(s2);renderDockBody(v,isShort)};
+ document.querySelectorAll('[data-q]').forEach(function(el){el.onclick=function(){var x=queue.find(function(y){return y.id===el.dataset.q});if(x)playVideo(x,!!x.short)}});
+ bindSwitches(v,isShort);
+ document.getElementById('sleepSel').onchange=function(){if(sleepTimer)clearTimeout(sleepTimer);var m=Number(this.value);if(m)sleepTimer=setTimeout(function(){if(ytPlayer)ytPlayer.pauseVideo()},m*60000)};
+}
+function switchRow(k,label,help){var on=k==='bgplay'||k==='autonext'?pref(k,true):pref(k,false);return '<div class="switchrow"><span><b>'+label+'</b>'+(help?'<br><span class="small">'+help+'</span>':'')+'</span><button type="button" class="switch'+(on?' on':'')+'" data-pref="'+k+'" aria-label="'+label+'" aria-pressed="'+on+'"><i></i></button></div>'}
+function bindSwitches(v,isShort){document.querySelectorAll('[data-pref]').forEach(function(b){b.onclick=function(){var k=b.dataset.pref;var cur=k==='bgplay'||k==='autonext'?pref(k,true):pref(k,false);setPref(k,!cur);b.classList.toggle('on',!cur);b.setAttribute('aria-pressed',String(!cur));
+ if(k==='audioonly'){document.getElementById('dockPlayer').classList.toggle('audioonly',!cur);if(ytPlayer&&ytPlayer.setPlaybackQuality)try{ytPlayer.setPlaybackQuality(!cur?'tiny':'default')}catch(e){}}
+ if(k==='wake')applyWake();
+ if(k==='bgplay'&&!cur)toast(t('bgOn'));
+}})}
+function minimizePlayer(){var d=document.getElementById('playerDock');d.classList.add('mini');var m=document.getElementById('miniActions');if(m)m.style.display='flex'}
+function expandPlayer(){var d=document.getElementById('playerDock');d.classList.remove('mini');var m=document.getElementById('miniActions');if(m)m.style.display='none'}
+function closePlayer(){saveProgress();if(ytPlayer&&ytPlayer.stopVideo)try{ytPlayer.stopVideo()}catch(e){}var d=document.getElementById('playerDock');d.classList.remove('open','mini');document.body.classList.remove('miniplayer-on');if('mediaSession' in navigator)navigator.mediaSession.playbackState='none'}
+function requestPiP(){
+ var iframe=document.querySelector('#dockPlayer iframe');
+ function fallback(){minimizePlayer();toast(t('pipFail'))}
+ try{
+  if(iframe&&iframe.requestPictureInPicture){iframe.requestPictureInPicture().catch(fallback);return}
+  if(document.pictureInPictureEnabled&&iframe){fallback();return}
+  fallback();
+ }catch(e){fallback()}
+}
+function applyWake(){try{if(pref('wake',false)&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(w){wakeLock=w}).catch(function(){})}else if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}}
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden&&!pref('bgplay',true)&&ytPlayer&&playerState===1)ytPlayer.pauseVideo();
+ if(!document.hidden)applyWake();
+});
+function openWatch(v,isShort){playVideo(v,isShort)}
+
 function toggleList(k,id){if(!needLogin())return false;var st=store();var i=st[k].indexOf(id);if(i>-1)st[k].splice(i,1);else st[k].push(id);setStore(st);return true}
 function needLogin(){if(session())return true;toast(t('needLogin'));openAccount();return false}
 function openChannel(v){
@@ -174,7 +348,7 @@ function openChannel(v){
 }
 function listView(title,videos,extra){view='library';currentList=videos;document.getElementById('app').innerHTML='<h1>'+esc(title)+'</h1>'+(extra||'')+(videos.length?'<div class="grid">'+videos.map(card).join('')+'</div>':'<div class="empty">'+t('empty')+'</div>');bindCards();renderNav()}
 function go(v){view=v;closeSheet();
- if(v==='home'){cat='Semua';if(apiKey())loadCategory('Trending');else renderHome(allVideos());return}
+ if(v==='home'){cat='Semua';var _vp=new URLSearchParams(location.search).get('view');if(_vp==='shorts')loadCategory('Shorts');else if(_vp==='trending')loadCategory('Trending');else if(_vp==='later')go('library');else if(apiKey())loadCategory('Trending');else renderHome(allVideos());return}
  if(v==='shorts'){loadCategory('Shorts');return}
  if(v==='subs'){var st=store();var names=st.subs.map(function(s){return s.name});listView(t('subs'),allVideos().filter(function(x){return names.indexOf(x.channel)>-1}),st.subs.length?'<p class="sub">'+esc(names.join(' · '))+'</p>':'');return}
  if(v==='library'){var st2=store();var byId={};allVideos().concat(st2.history||[]).forEach(function(x){byId[x.id]=x});
@@ -188,8 +362,8 @@ function renderSettings(){view='settings';var s=session();var pts=ls('chainly_po
  '<label for="keyInput">'+t('apiKey')+'</label><input id="keyInput" type="password" autocomplete="off" placeholder="AIza…" value="'+esc(apiKey())+'"><p class="small">'+t('apiHelp')+'</p>'+
  '<div class="row"><button class="btn" id="saveKey">'+t('saveKey')+'</button><button class="btn2" id="testKey">'+t('testKey')+'</button><button class="btn2" id="delKey">'+t('deleteKey')+'</button></div>'+
  '<h2>'+t('about')+'</h2><p class="sub">ChainlyVideo v'+VERSION+'. '+(lang==='en'?'Videos belong to YouTube and their creators; playback uses the official YouTube embed. Without your API key this app shows an oEmbed-verified catalog and plays any pasted YouTube link; it does not claim to load every YouTube video. With your key, search, trending, categories, live, Shorts, and channels come live from youtube.com via YouTube Data API v3. Likes, history, subscriptions, and comments are local demo data tied to your ChainlySSO account in this browser.':'Video milik YouTube dan kreatornya; pemutaran memakai embed resmi YouTube. Tanpa API key kamu, aplikasi ini menampilkan katalog terverifikasi oEmbed dan memutar link YouTube apa pun yang ditempel; tidak mengklaim memuat semua video YouTube. Dengan key kamu, search, trending, kategori, live, Shorts, dan channel datang langsung dari youtube.com lewat YouTube Data API v3. Suka, riwayat, langganan, dan komentar adalah data demo lokal terikat akun ChainlySSO di browser ini.')+'</p>'+
- '<p class="small">'+t('version')+' '+VERSION+' · 27 Des 2026 · v1.0.0: ChainlyVideo rilis, terhubung ChainlySSO dan Chainly Super App.</p>';
- document.getElementById('accBtn').onclick=function(){if(session()){localStorage.removeItem('chainlyid_session');localStorage.removeItem('chainlysso.session.v1');renderAvatar();renderSettings()}else openAccount()};
+ '<p class="small">'+t('version')+' '+VERSION+' · 27 Des 2026 · v1.1.0: PWA bisa dipasang, background play + mini player + Media Session, UI gaya Netflix. v1.0.0: rilis, terhubung ChainlySSO dan Chainly Super App.</p>';
+ var ib2=document.getElementById('installBtn2');if(ib2)ib2.onclick=promptInstall;bindSwitches(null,false);document.getElementById('accBtn').onclick=function(){if(session()){localStorage.removeItem('chainlyid_session');localStorage.removeItem('chainlysso.session.v1');renderAvatar();renderSettings()}else openAccount()};
  document.getElementById('saveKey').onclick=function(){var k=document.getElementById('keyInput').value.trim();if(k)localStorage.setItem('chainlyvideo_yt_key',k);toast(t('keySaved'))};
  document.getElementById('delKey').onclick=function(){localStorage.removeItem('chainlyvideo_yt_key');renderSettings()};
  document.getElementById('testKey').onclick=function(){var k=document.getElementById('keyInput').value.trim();if(k)localStorage.setItem('chainlyvideo_yt_key',k);yt('videos',{part:'snippet',chart:'mostPopular',regionCode:'ID',maxResults:1}).then(function(){toast(t('keyOk'))}).catch(function(){toast(t('apiErr'))})};
@@ -222,12 +396,42 @@ function applyLang(){document.documentElement.lang=lang;document.getElementById(
  document.getElementById('langId').className=lang==='id'?'on':'';document.getElementById('langEn').className=lang==='en'?'on':''}
 document.getElementById('langId').onclick=function(){lang='id';localStorage.setItem('chainlyvideo_lang',lang);applyLang();go(view==='settings'?'settings':'home')};
 document.getElementById('langEn').onclick=function(){lang='en';localStorage.setItem('chainlyvideo_lang',lang);applyLang();go(view==='settings'?'settings':'home')};
-document.getElementById('darkBtn').onclick=function(){document.body.classList.toggle('dark');localStorage.setItem('chainlyvideo_dark',document.body.classList.contains('dark')?'1':'')};
+document.getElementById('darkBtn').onclick=function(){document.body.classList.toggle('light');localStorage.setItem('chainlyvideo_light',document.body.classList.contains('light')?'1':'')};
 document.getElementById('avatarBtn').onclick=openAccount;
 document.getElementById('searchForm').onsubmit=function(e){e.preventDefault();var q=document.getElementById('q').value.trim();if(q)doSearch(q)};
-if(localStorage.getItem('chainlyvideo_dark'))document.body.classList.add('dark');
+if(localStorage.getItem('chainlyvideo_light'))document.body.classList.add('light');
+
+var deferredInstall=null;
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
+function installBar(){
+ if(isStandalone()||localStorage.getItem('chainlyvideo_install_dismiss'))return '';
+ return '<section class="installbar"><div><b>'+t('installT')+'</b><br><span class="small">'+t('installP')+(isIOS()?' '+t('iosInstall'):'')+'</span></div><div class="row"><button class="btn" id="installBtn">'+t('install')+'</button><button class="btn2" id="installX" aria-label="Close">✕</button></div></section>';
+}
+function promptInstall(){
+ if(isStandalone()){toast(t('installed'));return}
+ if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.then(function(){deferredInstall=null});return}
+ toast(isIOS()?t('iosInstall'):t('installP'));
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;window.__cvInstallReady=true});
+window.addEventListener('appinstalled',function(){deferredInstall=null;toast(t('installed'))});
+window.addEventListener('scroll',function(){document.querySelector('header').classList.toggle('solid',window.scrollY>24)},{passive:true});
+if('serviceWorker' in navigator){
+ window.addEventListener('load',function(){
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+   window.__cvSW=reg;
+   reg.addEventListener('updatefound',function(){var nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',function(){
+     if(nw.state==='installed'&&navigator.serviceWorker.controller){
+       var bar=document.createElement('div');bar.className='installbar';bar.innerHTML='<div><b>'+t('updateAvail')+'</b></div><button class="btn" id="updBtn">'+t('reload')+'</button>';
+       document.getElementById('app').prepend(bar);
+       document.getElementById('updBtn').onclick=function(){nw.postMessage({type:'SKIP_WAITING'});setTimeout(function(){location.reload()},400)};
+     }})});
+  }).catch(function(){});
+ });
+}
+
 applyLang();renderAvatar();
 var act=ls('chainlyid_activity',[]);act.unshift({app:'ChainlyVideo',action:'visit',at:new Date().toISOString()});save('chainlyid_activity',act.slice(0,100));
-if(apiKey())loadCategory('Trending');else renderHome(allVideos());
-window.__chainlyVideo={version:VERSION,seed:SEED,extractId:extractId,parseSearch:parseSearch,parseVideos:parseVideos,search:doSearch,go:go};
+var _vp=new URLSearchParams(location.search).get('view');if(_vp==='shorts')loadCategory('Shorts');else if(_vp==='trending')loadCategory('Trending');else if(_vp==='later')go('library');else if(apiKey())loadCategory('Trending');else renderHome(allVideos());
+window.__chainlyVideo={version:VERSION,seed:SEED,extractId:extractId,parseSearch:parseSearch,parseVideos:parseVideos,search:doSearch,go:go,playVideo:playVideo,openDetail:openDetail,minimizePlayer:minimizePlayer,isStandalone:isStandalone,promptInstall:promptInstall};
 </script></body></html>
