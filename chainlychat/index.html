@@ -303,6 +303,7 @@ var GROUPS=[
 function allChats(){var list=CONTACTS.concat(GROUPS);
  VIRTUAL.forEach(function(v){if(S.friends.indexOf(v.id)>=0)list.push({id:v.id,name:v.name,color:v.color,online:v.online,bot:true,virtual:true,persona:v.persona,emoji:v.emoji,city:v.city})});
  Object.keys(S.realChats).forEach(function(id){list.push(S.realChats[id])});
+ Object.keys(S.realGroups||{}).forEach(function(id){list.push(S.realGroups[id])});
  return list}
 function chatInfo(id){return allChats().filter(function(c){return c.id===id})[0]||null}
 function chatState(id){if(!S.chats[id])S.chats[id]={msgs:[],unread:0,pinned:false,archived:false};return S.chats[id]}
@@ -789,13 +790,53 @@ function listenReal(cid){var c=chatInfo(cid);if(!c||!c.real)return;var gen=++_re
    st.msgs.forEach(function(m){byId[m.id]=m;if(m.clientId)byClient[m.clientId]=m});
    var tomb=st.deletedIds||[];
    snap.forEach(function(doc){if(tomb.indexOf(doc.id)>=0)return;var d=doc.data(),ex=byId[doc.id]||(d.clientId&&byClient[d.clientId]);
-    if(ex){ex.id=doc.id;ex.status=doc.metadata.hasPendingWrites?"sending":"sent";ex.at=d.at||ex.at;return}
+    if(ex){ex.id=doc.id;ex.status=doc.metadata.hasPendingWrites?"sending":"sent";ex.at=d.at||ex.at;
+     if(d.mediaType&&(d.mediaType==="image"||d.mediaType==="voice")){ex.type=d.mediaType;ex.meta={img:d.mediaData||"",url:d.mediaData||"",dur:d.mediaDur||""};ex.text=d.text||ex.text}return}
     var incoming=d.from!==FB.uid;if(incoming)newIncoming=true;
-    st.msgs.push({id:doc.id,clientId:d.clientId||null,from:incoming?"bot":"me",type:"text",text:d.text||"",replyTo:d.replyTo||null,at:d.at||Date.now(),status:"sent"})});
+    var _mt=(d.mediaType==="image"||d.mediaType==="voice")?d.mediaType:"text";
+    st.msgs.push({id:doc.id,clientId:d.clientId||null,from:incoming?"bot":"me",type:_mt,text:d.text||"",replyTo:d.replyTo||null,at:d.at||Date.now(),status:"sent",meta:_mt==="text"?null:{img:d.mediaData||"",url:d.mediaData||"",dur:d.mediaDur||""}})});
    st.msgs.sort(function(a,b){return a.at-b.at});persist();
    if(currentRoom===cid){renderMsgs();markRead(cid);if(newIncoming)beep()}
    else if(newIncoming){renderNav();if(view==="chats")render()}},
    function(e){realUnsub=null;rtFail(e,cid)})})}
+
+/* ---------- Grup asli v1.5.1 ---------- */
+var groupUnsub=null,groupPollUnsub=null;
+function listenGroup(gid){var c=chatInfo(gid);if(!c||!c.realGroup)return;
+ fbInit(function(ok){if(!ok||currentRoom!==gid)return;
+  if(groupUnsub)groupUnsub();if(groupPollUnsub)groupPollUnsub();
+  groupUnsub=firebase.firestore().collection("chainlychat_groups").doc(gid).collection("messages")
+   .orderBy("at","asc").limitToLast(100).onSnapshot(function(snap){
+    var st=chatState(gid),byId={};st.msgs.forEach(function(m){byId[m.id]=m});
+    snap.forEach(function(doc){var d=doc.data(),ex=byId[doc.id];
+     if(ex){ex.status="sent";return}
+     var _mt=(d.mediaType==="image"||d.mediaType==="voice")?d.mediaType:"text";
+     st.msgs.push({id:doc.id,clientId:d.clientId||null,from:d.from===FB.uid?"me":"bot",who:d.name||"Anggota",type:_mt,text:d.text||"",at:d.at||Date.now(),status:"sent",meta:_mt==="text"?null:{img:d.mediaData||"",url:d.mediaData||"",dur:d.mediaDur||""}})});
+    st.msgs.sort(function(a,b){return a.at-b.at});persist();
+    if(currentRoom===gid)renderMsgs()},
+   function(e){toast(T("Grup gagal dimuat: ","Group failed to load: ")+(e.code||e.message))});
+  groupPollUnsub=firebase.firestore().collection("chainlychat_groups").doc(gid).collection("polls")
+   .orderBy("at","asc").limitToLast(20).onSnapshot(function(snap){
+    var st=chatState(gid);
+    snap.forEach(function(doc){var d=doc.data(),id="poll-"+doc.id;
+     var opts=(d.options||[]).map(function(o,i){var v=0;Object.keys(d.votes||{}).forEach(function(u){if(d.votes[u]===i)v++});return{label:o,votes:v}});
+     var mine=(d.votes&&FB.uid!=null&&d.votes[FB.uid]!=null)?d.votes[FB.uid]:null;
+     var ex=st.msgs.filter(function(m){return m.id===id})[0];
+     if(ex){ex.meta={options:opts,voted:mine,pollId:doc.id,groupPoll:true};ex.text=d.question||ex.text}
+     else st.msgs.push({id:id,from:d.from===FB.uid?"me":"bot",who:d.name||"Anggota",type:"poll",text:d.question||"Polling",at:d.at||Date.now(),status:"sent",meta:{options:opts,voted:mine,pollId:doc.id,groupPoll:true}})});
+    st.msgs.sort(function(a,b){return a.at-b.at});persist();
+    if(currentRoom===gid)renderMsgs()},function(){})})}
+function fbSendGroup(c,text,localMsg,media){fbInit(function(ok){
+ if(!ok){if(localMsg){localMsg.status="failed";localMsg.err=FB.err||"auth";persist();renderMsgs()}toast(fbErrText());return}
+ var cid2=(localMsg&&(localMsg.clientId||localMsg.id))||uid("m"),now=Date.now();
+ var data={from:FB.uid,name:(S.myProfile&&S.myProfile.nickname)||profile().name,text:String(text||"").slice(0,2000),at:now,clientId:cid2,
+  serverAt:firebase.firestore.FieldValue.serverTimestamp()};
+ if(media){data.mediaType=media.type;data.mediaData=media.data;data.mediaDur=media.dur||""}
+ firebase.firestore().collection("chainlychat_groups").doc(c.id).collection("messages").doc(cid2).set(data)
+  .then(function(){if(localMsg){localMsg.id=cid2;localMsg.status="sent";localMsg.err=null;persist();if(currentRoom===c.id)renderMsgs()}
+   firebase.firestore().collection("chainlychat_groups").doc(c.id).update({updatedAt:now,lastText:String(text||"").slice(0,80),lastAt:now,lastFrom:FB.uid}).catch(function(){})})
+  .catch(function(e){if(localMsg){localMsg.status="failed";localMsg.err=e.code||"firestore";persist();if(currentRoom===c.id)renderMsgs()}
+   toast(T("Gagal kirim grup: ","Group send failed: ")+(e.code||e.message))})})}
 
 /* ---------- Status, Panggilan, Profil ---------- */
 function vStatus(){var cutoff=Date.now()-864e5;S.status=S.status.filter(function(x){return x.at>cutoff});if(S.myStatus&&S.myStatus.at<cutoff)S.myStatus=null;var mine=S.myStatus;
@@ -841,8 +882,8 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
- '<div class="card"><b>ℹ️ ChainlyChat v1.5.0</b><p class="small muted" style="margin:6px 0">'+
- T("Chat orang asli via Firebase project ChainlyChat. Saldo & poin fiktif demo, tersimpan di browser ini.","Real-people chat via the ChainlyChat Firebase project. Fictional demo balance & points, stored in this browser.")+"</p>"+'<p class="small muted">v1.5.0: '+T("8 fitur: foto/voice asli, panggilan WebRTC, grup asli, push, match minat swipe, lokasi live & ketemuan aman, terjemahan ID/EN/Batak, mode aman Verify. Teman virtual dihapus. ","8 features: real photo/voice, WebRTC calls, real groups, push, interest-match swipe, live location & safe meetup, ID/EN/Batak translation, Verify safe mode. Virtual friends removed. ")+'v1.4.1: '+T("Fix match permission-denied: chat baru yang belum ada di server kini langsung dibuat, tidak gagal di pengecekan awal. Riwayat versi di Profil diperbaiki tampilannya. ","Match permission-denied fix: a brand-new chat is now created directly instead of failing the initial check. Version history in Profile renders correctly. ")+'v1.4.0: '+T("Firebase project khusus ChainlyChat, terpisah dari Match Friends. ","Dedicated ChainlyChat Firebase project, separate from Match Friends. ")+'v1.3.4: '+T("Fix match & chat asli, tombol Match & Chat. ","Match & real chat fix, Match & Chat button. ")+'v1.3.3: '+T("Self-heal realtime, chat hantu pasca-reset dibersihkan otomatis. ","Realtime self-heal, ghost chats after reset auto-cleaned. ")+'v1.3.2: '+T("Retry realtime otomatis, banner hilang saat tersambung lagi. ","Automatic realtime retry, banner clears on reconnect. ")+'v1.3.1: '+T("Audit bug: PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan sebagai Permintaan Terima/Tolak. ","Strangers can message first as an Accept/Decline Request. ")+'v1.2.0: '+T("Login langsung diarahkan ke ChainlySSO. ","Sign-in redirects straight to ChainlySSO. ")+'v1.1.0: '+T("Chat realtime Teman Asli, daftar Chat hanya chat asli. ","Real-friend realtime chat, chat list shows real chats only. ")+'</p>'
+ '<div class="card"><b>ℹ️ ChainlyChat v1.5.1</b><p class="small muted" style="margin:6px 0">'+
+ T("Chat orang asli via Firebase project ChainlyChat. Saldo & poin fiktif demo, tersimpan di browser ini.","Real-people chat via the ChainlyChat Firebase project. Fictional demo balance & points, stored in this browser.")+"</p>"+'<p class="small muted">v1.5.1: '+T("Grup asli aktif (rules terbit), VAPID push terpasang, foto/voice asli gratis lewat Firestore terkompresi maks ~600 KB tanpa Storage berbayar. ","Real groups active (rules published), push VAPID installed, real photo/voice free via compressed Firestore max ~600 KB without paid Storage. ")+'v1.5.0: '+T("8 fitur: foto/voice asli, panggilan WebRTC, grup asli, push, match minat swipe, lokasi live & ketemuan aman, terjemahan ID/EN/Batak, mode aman Verify. Teman virtual dihapus. ","8 features: real photo/voice, WebRTC calls, real groups, push, interest-match swipe, live location & safe meetup, ID/EN/Batak translation, Verify safe mode. Virtual friends removed. ")+'v1.4.1: '+T("Fix match permission-denied: chat baru yang belum ada di server kini langsung dibuat, tidak gagal di pengecekan awal. Riwayat versi di Profil diperbaiki tampilannya. ","Match permission-denied fix: a brand-new chat is now created directly instead of failing the initial check. Version history in Profile renders correctly. ")+'v1.4.0: '+T("Firebase project khusus ChainlyChat, terpisah dari Match Friends. ","Dedicated ChainlyChat Firebase project, separate from Match Friends. ")+'v1.3.4: '+T("Fix match & chat asli, tombol Match & Chat. ","Match & real chat fix, Match & Chat button. ")+'v1.3.3: '+T("Self-heal realtime, chat hantu pasca-reset dibersihkan otomatis. ","Realtime self-heal, ghost chats after reset auto-cleaned. ")+'v1.3.2: '+T("Retry realtime otomatis, banner hilang saat tersambung lagi. ","Automatic realtime retry, banner clears on reconnect. ")+'v1.3.1: '+T("Audit bug: PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan sebagai Permintaan Terima/Tolak. ","Strangers can message first as an Accept/Decline Request. ")+'v1.2.0: '+T("Login langsung diarahkan ke ChainlySSO. ","Sign-in redirects straight to ChainlySSO. ")+'v1.1.0: '+T("Chat realtime Teman Asli, daftar Chat hanya chat asli. ","Real-friend realtime chat, chat list shows real chats only. ")+'</p>'
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
@@ -873,22 +914,22 @@ function openRoom(id){var c=chatInfo(id);if(!c)return;
  $("#room").classList.add("open");
  $("#roomAvatar").outerHTML=avatarHTML(c).replace('class="avatar','id="roomAvatar" class="avatar');
  $("#roomName").textContent=c.name;
- $("#roomSub").textContent=c.real?T("Pengguna asli • Firebase","Real user • Firebase"):
+ $("#roomSub").textContent=c.realGroup?T("Grup asli • Firebase","Real group • Firebase"):c.real?T("Pengguna asli • Firebase","Real user • Firebase"):
   c.group?c.members.length+" "+T("anggota","members"):c.channel?T("Saluran resmi Chainly","Official Chainly channel"):
   c.virtual?"AI "+T("Virtual","Virtual")+" • "+(c.city||"")+" • "+(c.online?"online":T("terakhir dilihat baru-baru ini","last seen recently")):
   "Bot • "+(c.online?"online":T("terakhir dilihat baru-baru ini","last seen recently"));
  $("#input").placeholder=T("Ketik pesan…","Type a message…");
  renderMsgs();renderNav();
- if(c.real){listenReal(id);markRead(id);updateRoomSub()}}
+ if(c.realGroup){listenGroup(id)}else if(c.real){listenReal(id);markRead(id);updateRoomSub()}}
 function closeRoom(){_realGen++;if(realUnsub){realUnsub();realUnsub=null}if(realChatUnsub){realChatUnsub();realChatUnsub=null}$("#room").classList.remove("open");currentRoom=null;replyTo=null;editId=null;updateReplyBar();render()}
 $("#roomBack").onclick=closeRoom;
 function msgHTML(m,c){var me=m.from==="me";
  var body="";
  if(m.replyTo)body+='<div class="quote">'+esc(m.replyTo)+"</div>";
- if(m.type==="image")body+='<img class="ph" src="'+esc(/^data:image\//.test(m.meta.img||"")?m.meta.img:"")+'" alt="'+T("Foto","Photo")+'">'+(m.text?"<div>"+esc(m.text)+"</div>":"");
+ if(m.type==="image"){var _img=(m.meta&&(m.meta.img||m.meta.url))||"";body+='<img class="ph" src="'+esc(/^(data:image\/|https:\/\/)/.test(_img)?_img:"")+'" alt="'+T("Foto","Photo")+'">'+(m.text&&m.text!=="[Foto]"?"<div>"+esc(m.text)+"</div>":"")}
  else if(m.type==="sticker")body+='<span style="font-size:52px;line-height:1.15">'+esc(m.text)+"</span>";
- else if(m.type==="voice")body+='<button data-voice="'+m.id+'" style="font-size:16px;color:inherit">▶️ 🎙️ '+(m.meta?m.meta.dur:"0:03")+"</button>"+
-  '<div class="small" style="opacity:.8">'+T("Pesan suara","Voice note")+(m.meta&&m.meta.demo?" (demo)":"")+"</div>";
+ else if(m.type==="voice"){var _au=(m.meta&&(m.meta.url||m.meta.img))||"";body+=(/^(data:audio\/|https:\/\/)/.test(_au)?'<audio controls preload="metadata" src="'+esc(_au)+'" style="width:100%;min-width:210px"></audio>':'<button data-voice="'+m.id+'" style="font-size:16px;color:inherit">▶️ 🎙️ '+((m.meta&&m.meta.dur)||"0:03")+"</button>")+
+  '<div class="small" style="opacity:.8">🎙️ '+T("Pesan suara","Voice note")+((m.meta&&m.meta.dur)?" • "+esc(m.meta.dur):"")+(m.meta&&m.meta.demo?" (demo)":"")+"</div>"}
  else if(m.type==="location")body+='<div style="font-size:34px">📍</div><b>'+esc(m.text)+'</b><div class="small" style="opacity:.85">'+
   T("Lokasi perkiraan kota, bukan titik persis","Approximate city location, not an exact point")+"</div>";
  else if(m.type==="contact")body+='<div style="font-size:30px">👤</div><b>'+esc(m.text)+'</b><div class="small" style="opacity:.85">ChainlyChat</div>';
@@ -937,6 +978,11 @@ function renderMsgs(){if(!currentRoom)return;var c=chatInfo(currentRoom),st=chat
  $$("#msgs [data-poll]").forEach(function(b){b.onclick=function(){var p=b.dataset.poll.split(":");
    var m=chatState(currentRoom).msgs.filter(function(x){return x.id===p[0]})[0];if(!m||m.meta.voted!=null)return;
    m.meta.voted=+p[1];m.meta.options[+p[1]].votes++;persist();renderMsgs();
+   var _gc=chatInfo(currentRoom);
+   if(_gc&&_gc.realGroup&&m.meta.groupPoll&&m.meta.pollId){fbInit(function(ok){if(!ok)return;
+    var _v={};_v["votes."+FB.uid]=+p[1];
+    firebase.firestore().collection("chainlychat_groups").doc(_gc.id).collection("polls").doc(m.meta.pollId)
+     .update(_v).catch(function(e){toast("Vote gagal: "+(e.code||e.message))})});return}
    setTimeout(function(){botSay(currentRoom,pick(["Aku juga pilih itu! 👍","Wah seru, hasilnya ketat nih.","Setuju, itu pilihan terbaik."]))},900)}});
  $$("#msgs [data-txdetail]").forEach(function(b){b.onclick=function(){txDetail(b.dataset.txdetail)}});
  $$("#msgs [data-voice]").forEach(function(b){b.onclick=function(){
@@ -959,6 +1005,7 @@ function sendText(){var text=$("#input").value.trim();if(!text||!currentRoom)ret
   if(m){m.text=text;m.edited=true}editId=null;$("#input").value="";updateReplyBar();persist();renderMsgs();return}
  var msg=pushMsg(currentRoom,{from:"me",type:"text",text:text,replyTo:replyTo});
  $("#input").value="";replyTo=null;updateReplyBar();hidePanels();
+ if(c.realGroup){msg.clientId=msg.id;msg.status="sending";persist();renderMsgs();fbSendGroup(c,text,msg);return}
  if(c.real){msg.clientId=msg.id;msg.status=navigator.onLine?"sending":"queued";persist();renderMsgs();fbSendReal(c,text,msg,msg.replyTo);return}
  if(c.channel){toast(T("Saluran hanya bisa dibaca","Channels are read-only"));return}
  botReply(currentRoom,text)}
@@ -968,7 +1015,9 @@ $("#input").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftK
 function resendMsg(mid){var c=chatInfo(currentRoom),st=chatState(currentRoom);
  var m=st.msgs.filter(function(x){return x.id===mid||x.clientId===mid})[0];if(!m||!c)return;
  m.status=navigator.onLine?"sending":"queued";m.err=null;persist();renderMsgs();
- if(c.real)fbSendReal(c,m.text,m,m.replyTo)}
+ if(c.realGroup)fbSendGroup(c,m.text,m,m.meta&&(m.type==="image"||m.type==="voice")?{type:m.type,data:m.meta.url||m.meta.img,dur:m.meta.dur}:null);
+ else if(c.real&&window.ccSendMediaMsg&&(m.type==="image"||m.type==="voice"))window.ccSendMediaMsg(c,m);
+ else if(c.real)fbSendReal(c,m.text,m,m.replyTo)}
 function fbSendReal(c,text,localMsg,replyText){fbInit(function(ok){
  if(!ok){if(localMsg){localMsg.status="failed";localMsg.err=FB.err||"auth";persist();if(currentRoom===c.id)renderMsgs()}
   toast(fbErrText());return}
@@ -1036,7 +1085,8 @@ function renderAttach(){$("#attachGrid").innerHTML=attachItems().map(function(a,
  return '<button data-att="'+i+'"><span class="ai2" style="background:'+a[1]+'">'+a[0]+"</span>"+a[2]+"</button>"}).join("");
  $$("#attachGrid [data-att]").forEach(function(b){b.onclick=function(){hidePanels();attachItems()[+b.dataset.att][3]()}})}
 $("#imgInput").onchange=function(){var f=this.files[0];this.value="";if(!f||!currentRoom)return;
- if(chatInfo(currentRoom).real){toast(T("Foto belum bisa dikirim ke chat asli, kirim teks dulu ya.","Photos cannot be sent to real chats yet; send text for now."));return}
+ var _rc=chatInfo(currentRoom);
+ if(_rc.real||_rc.realGroup){if(window.ccSendPhotoFile)window.ccSendPhotoFile(f);else toast(T("Foto asli sedang disiapkan, coba lagi sebentar.","Real photo is loading, try again shortly."));return}
  if(f.size>2500000){toast(T("Foto terlalu besar (maks 2,5 MB demo)","Photo too large (2.5 MB demo max)"));return}
  var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){
    var scale=Math.min(1,800/Math.max(img.width,img.height)),cv=document.createElement("canvas");
@@ -1044,7 +1094,7 @@ $("#imgInput").onchange=function(){var f=this.files[0];this.value="";if(!f||!cur
    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
    pushMsg(currentRoom,{from:"me",type:"image",text:"",meta:{img:cv.toDataURL("image/jpeg",0.78)}});
    botReply(currentRoom,"[foto]")};img.src=r.result};r.readAsDataURL(f)};
-function voiceNote(){if(!currentRoom)return;if(chatInfo(currentRoom).real){toast(T("Pesan suara belum bisa dikirim ke chat asli, kirim teks dulu ya.","Voice notes cannot be sent to real chats yet; send text for now."));return}
+function voiceNote(){if(!currentRoom)return;var _vc=chatInfo(currentRoom);if(_vc.real||_vc.realGroup){if(window.ccRecordVoiceReal)window.ccRecordVoiceReal();else toast(T("Voice asli sedang disiapkan, coba lagi sebentar.","Real voice is loading, try again shortly."));return}
  if(navigator.mediaDevices&&window.MediaRecorder){
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
    toast(T("Merekam… ketuk lagi untuk berhenti","Recording… tap again to stop"));
@@ -1079,7 +1129,7 @@ function stickerSheet(){var st=["😺","🐶","🦊","🐼","🔥","🎉","❤�
   pushMsg(currentRoom,{from:"me",type:"sticker",text:b.dataset.sticker});
   var cc=chatInfo(currentRoom);if(cc&&cc.real)fbSendReal(cc,b.dataset.sticker);else botReply(currentRoom,"[stiker]")}});
 }
-function pollSheet(){if(!currentRoom)return;if(chatInfo(currentRoom).real){toast(T("Polling belum tersedia di chat asli.","Polls are not available in real chats yet."));return}
+function pollSheet(){if(!currentRoom)return;var _pc=chatInfo(currentRoom);if(_pc.real&&!_pc.realGroup){toast(T("Polling asli tersedia di Grup Asli.","Real polls are available in Real Groups."));return}
  openSheet("<h2>📊 "+T("Buat Polling","Create Poll")+"</h2>"+
  '<div class="field"><label>'+T("Pertanyaan","Question")+'</label><input id="pollQ" placeholder="'+T("Makan siang di mana?","Where for lunch?")+'"></div>'+
  '<div class="field"><label>'+T("Pilihan (pisah koma)","Options (comma separated)")+'</label><input id="pollOpts" placeholder="Bakso, Mie Ayam, Nasi Padang"></div>'+
@@ -1087,7 +1137,14 @@ function pollSheet(){if(!currentRoom)return;if(chatInfo(currentRoom).real){toast
  $("#pollCreate").onclick=function(){var q=$("#pollQ").value.trim()||T("Polling","Poll");
   var opts=$("#pollOpts").value.split(",").map(function(s){return s.trim()}).filter(Boolean);
   if(opts.length<2)opts=["Ya","Tidak"];
-  closeSheet();pushMsg(currentRoom,{from:"me",type:"poll",text:q,
+  closeSheet();
+  if(_pc.realGroup){fbInit(function(ok){if(!ok)return toast(fbErrText());
+   firebase.firestore().collection("chainlychat_groups").doc(_pc.id).collection("polls").add({
+    from:FB.uid,name:(S.myProfile&&S.myProfile.nickname)||profile().name,question:q,options:opts,votes:{},at:Date.now(),
+    serverAt:firebase.firestore.FieldValue.serverTimestamp()})
+   .then(function(){toast("Polling grup terkirim 📊")})
+   .catch(function(e){toast("Polling gagal: "+(e.code||e.message))})});return}
+  pushMsg(currentRoom,{from:"me",type:"poll",text:q,
    meta:{options:opts.map(function(o){return{label:o,votes:0}}),voted:null}});
   setTimeout(function(){var ms=chatState(currentRoom).msgs,m=ms[ms.length-1];
    if(m&&m.type==="poll"){m.meta.options[0].votes++;persist();renderMsgs();
@@ -1303,7 +1360,7 @@ $("#langId").onclick=function(){S.lang="id";persist();render();renderAttach();if
 $("#langEn").onclick=function(){S.lang="en";persist();render();renderAttach();if(currentRoom)openRoom(currentRoom)};
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window._deferredPrompt=e;
  var bar=$("#installBar");if(bar)bar.classList.add("on")});
-var APP_VERSION="1.5.0";
+var APP_VERSION="1.5.1";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(function(reg){
  reg.update().catch(function(){});
  reg.addEventListener("updatefound",function(){var nw=reg.installing;if(!nw)return;
@@ -1357,55 +1414,102 @@ function loadSdk(file,cb){if(file.indexOf("storage")>=0&&window.firebase&&fireba
  if(file.indexOf("messaging")>=0&&window.firebase&&firebase.messaging)return cb(true);
  var s=document.createElement("script");s.src="https://www.gstatic.com/firebasejs/10.14.1/"+file;
  s.onload=function(){cb(true)};s.onerror=function(){cb(false)};document.head.appendChild(s)}
-function hub(){openSheet("<h2>✨ Fitur ChainlyChat v1.5.0</h2>"+
- '<p class="small muted">Hanya teman asli. Sebagian fitur butuh aktivasi Firebase Console oleh pemilik (Storage/FCM/rules grup).</p>'+
+function hub(){openSheet("<h2>✨ Fitur ChainlyChat v1.5.1</h2>"+
+ '<p class="small muted">Hanya teman asli. Grup asli aktif, foto/voice gratis via Firestore terkompresi, VAPID push terpasang.</p>'+
  [["📷🎙️","Foto & Voice Asli","media"],["📞","Panggilan Asli WebRTC","call"],["👥","Grup Asli + Polling","group"],
   ["🔔","Notifikasi Push","push"],["💘","Match Minat (Swipe)","swipe"],["📍","Lokasi Live & Ketemuan Aman","live"],
   ["🌐","Terjemahan ID/EN/Batak","translate"],["🛡️","Mode Aman & Verify","safe"]]
  .map(function(x){return '<button class="menuitem" data-feat="'+x[2]+'"><span>'+x[0]+" "+x[1]+'</span><span style="margin-left:auto">›</span></button>'}).join(""));
  $$("[data-feat]").forEach(function(b){b.onclick=function(){feat(b.dataset.feat)}})}
 function feat(k){({media:mediaSheet,call:callSheet,group:groupSheet,push:pushSheet,swipe:swipeSheet,live:liveSheet,translate:trSheet,safe:safeSheet}[k]||hub)()}
-/* 1 media */
+/* 1 media: fallback gratis Firestore data-URL (Storage butuh Blaze, belum disetujui) */
+var CC_MEDIA_MAX=600*1024;
+function mediaErr(m){var el=$("#ccMediaErr");if(el)el.textContent=m;toast(m)}
+function blobToDataURL(blob){return new Promise(function(res,rej){var r=new FileReader();
+ r.onload=function(){res(r.result)};r.onerror=function(){rej(new Error("read"))};r.readAsDataURL(blob)})}
+function compressImage(file){
+ return new Promise(function(res,rej){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){URL.revokeObjectURL(url);
+   var maxDim=1280,quality=0.7,out="";
+   for(var attempt=0;attempt<8;attempt++){
+    var scale=Math.min(1,maxDim/Math.max(img.width,img.height));
+    var cv=document.createElement("canvas");
+    cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    out=cv.toDataURL("image/jpeg",quality);
+    if(out.length<=CC_MEDIA_MAX)break;
+    if(quality>0.42)quality-=0.1;else maxDim=Math.round(maxDim*0.75);
+   }
+   if(out.length>CC_MEDIA_MAX)rej(new Error("Foto masih >600 KB setelah dikompresi. Coba foto lain / crop dulu ya."));
+   else res(out)};
+  img.onerror=function(){URL.revokeObjectURL(url);rej(new Error("Foto tidak bisa dibaca"))};
+  img.src=url})}
+function sendMediaData(c,kind,dataUrl,dur){
+ var isPhoto=kind==="photo"||kind==="image";
+ var text=isPhoto?"[Foto]":"[Voice]";
+ var m=pushMsg(c.id,{from:"me",type:isPhoto?"image":"voice",text:text,
+  meta:{img:dataUrl,url:dataUrl,dur:dur||""},status:"sending"});
+ m.clientId=m.id;persist();if(currentRoom===c.id)renderMsgs();
+ window.ccSendMediaMsg(c,m);closeSheet();return m}
+window.ccSendMediaMsg=function(c,m){
+ var media={type:m.type,data:(m.meta&&(m.meta.url||m.meta.img))||"",dur:(m.meta&&m.meta.dur)||""};
+ if(!media.data||media.data.length>CC_MEDIA_MAX){m.status="failed";m.err="media >600KB";persist();renderMsgs();
+  mediaErr("Media terlalu besar (maks ~600 KB setelah kompresi).");return}
+ if(c.realGroup){fbSendGroup(c,m.text,m,media);return}
+ fbInit(function(ok){
+  if(!ok){m.status="failed";m.err=FB.err||"auth";persist();renderMsgs();toast(fbErrText());return}
+  var cid2=m.clientId||m.id,now=Date.now();
+  var ref=firebase.firestore().collection("chainlychat_chats").doc(c.id).collection("messages").doc(cid2);
+  ref.set({from:FB.uid,text:m.text,at:now,clientId:cid2,replyTo:null,
+   mediaType:media.type,mediaData:media.data,mediaDur:media.dur,
+   serverAt:firebase.firestore.FieldValue.serverTimestamp()})
+  .then(function(){m.id=cid2;m.status="sent";m.err=null;persist();if(currentRoom===c.id)renderMsgs();
+   toast(media.type==="image"?"Foto terkirim ✓":"Voice terkirim ✓");
+   firebase.firestore().collection("chainlychat_chats").doc(c.id)
+    .update({updatedAt:now,lastText:m.text,lastAt:now,lastFrom:FB.uid}).catch(function(){})})
+  .catch(function(e){
+   ref.get().then(function(doc){
+    if(doc.exists&&(doc.data()||{}).from===FB.uid){m.id=cid2;m.status="sent";m.err=null;persist();renderMsgs();return}
+    throw e}).catch(function(){
+    m.status="failed";m.err=e.code||"firestore";persist();if(currentRoom===c.id)renderMsgs();
+    mediaErr("Gagal kirim media: "+(e.code||e.message))})})})};
+window.ccSendPhotoFile=function(file){
+ var c=currentRoom?chatInfo(currentRoom):null;
+ if(!c||!(c.real||c.realGroup)){toast("Buka chat/grup asli dulu");return}
+ if(!/^image\//.test(file.type||"")){mediaErr("File itu bukan foto.");return}
+ toast("Mengompresi foto…");
+ compressImage(file).then(function(dataUrl){sendMediaData(c,"photo",dataUrl,"")})
+ .catch(function(e){mediaErr(e.message||"Foto gagal diproses")})};
 function mediaSheet(){var c=currentRoom?chatInfo(currentRoom):null;
- openSheet("<h2>📷🎙️ Foto & Voice Asli</h2><p class='small muted'>Upload ke Firebase Storage <b>chainlychat</b>, link terkirim ke penerima dan tampil sebagai foto/audio. Buka ruang chat asli dulu.</p>"+
- (c&&c.real?"<p>Ke: <b>"+esc2(c.name)+"</b></p>":"<p style='color:var(--amber);font-weight:700'>Belum di ruang chat asli.</p>")+
- '<div class="field"><label>Foto (maks 5 MB)</label><input type="file" id="ccPhoto" accept="image/*"></div>'+
- '<button class="btn" id="ccVoice" style="width:100%">🎙️ Rekam Voice Note</button><p id="ccMediaErr" class="small" style="color:var(--red);font-weight:700"></p>');
- $("#ccPhoto").onchange=function(){if(this.files[0])uploadMedia(this.files[0],"photo")};
- $("#ccVoice").onclick=recordVoice}
-function uploadMedia(file,kind){var c=currentRoom?chatInfo(currentRoom):null;if(!c||!c.real){toast("Buka chat asli dulu");return}
- if(file.size>5*1024*1024){toast("Maks 5 MB");return}
- fbInit(function(ok){if(!ok){toast(fbErrText());return}loadSdk("firebase-storage-compat.js",function(ok2){
-  if(!ok2){toast("SDK Storage gagal dimuat");return}
-  var ext=(file.name||"").split(".").pop()||(kind==="photo"?"jpg":"webm");
-  var path="chainlychat/"+c.id+"/"+FB.uid+"/"+Date.now()+"."+ext;
-  toast("Mengunggah…");
-  firebase.storage().ref(path).put(file).then(function(snap){return snap.ref.getDownloadURL()})
-  .then(function(url){var txt=(kind==="photo"?"📷 Foto: ":"🎙️ Voice: ")+url;
-   pushMsg(c.id,{from:"me",type:kind==="photo"?"image":"voice",text:txt,meta:{img:url,url:url,dur:""}});
-   fbSendReal(c,txt);closeSheet();toast("Terkirim ✓")})
-  .catch(function(e){var el=$("#ccMediaErr");var m="Gagal upload: "+(e.code||e.message)+
-    (String(e.code).indexOf("unauthorized")>=0||String(e.code).indexOf("unknown")>=0?" — Firebase Storage mungkin belum diaktifkan / rules belum terbit di Console (parent).":"");
-   if(el)el.textContent=m;toast(m)})})})}
-var _rec=null,_chunks=[];
-function recordVoice(){if(_rec&&_rec.state==="recording"){_rec.stop();return}
- if(!navigator.mediaDevices||!window.MediaRecorder){toast("MediaRecorder tidak tersedia");return}
+ openSheet("<h2>📷🎙️ Foto & Voice Asli</h2><p class='small muted'>Gratis lewat Firestore (tanpa Storage berbayar): foto dikompresi maks 1280px JPEG, voice maks 60 detik bitrate rendah, target <b>&lt;600 KB</b> per pesan. Penerima langsung lihat foto / putar audio.</p>"+
+ (c&&(c.real||c.realGroup)?"<p>Ke: <b>"+esc2(c.name)+"</b></p>":"<p style='color:var(--amber);font-weight:700'>Belum di ruang chat/grup asli.</p>")+
+ '<div class="field"><label>Foto</label><input type="file" id="ccPhoto" accept="image/*"></div>'+
+ '<button class="btn" id="ccVoice" style="width:100%">🎙️ Rekam Voice Note (maks 60 dtk)</button><p id="ccMediaErr" class="small" style="color:var(--red);font-weight:700"></p>');
+ $("#ccPhoto").onchange=function(){if(this.files[0])window.ccSendPhotoFile(this.files[0])};
+ $("#ccVoice").onclick=function(){window.ccRecordVoiceReal()}}
+var _rec=null,_chunks=[],_recT0=0;
+window.ccRecordVoiceReal=function(){
+ var c=currentRoom?chatInfo(currentRoom):null;
+ if(!c||!(c.real||c.realGroup)){toast("Buka chat/grup asli dulu");return}
+ if(_rec&&_rec.state==="recording"){_rec.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){mediaErr("MediaRecorder tidak tersedia di browser ini.");return}
  navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-  _chunks=[];_rec=new MediaRecorder(st);
-  _rec.ondataavailable=function(e){_chunks.push(e.data)};
+  _chunks=[];_recT0=Date.now();
+  var opts={audioBitsPerSecond:16000};
+  try{_rec=new MediaRecorder(st,opts)}catch(e){_rec=new MediaRecorder(st)}
+  _rec.ondataavailable=function(e){if(e.data&&e.data.size)_chunks.push(e.data)};
   _rec.onstop=function(){st.getTracks().forEach(function(t){t.stop()});
-   uploadMedia(new File([new Blob(_chunks,{type:_rec.mimeType||"audio/webm"})],"voice.webm",{type:_rec.mimeType||"audio/webm"}),"voice")};
-  _rec.start();toast("Merekam… ketuk Rekam lagi untuk berhenti & kirim");
+   var secs=Math.max(1,Math.round((Date.now()-_recT0)/1000));
+   var dur=Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");
+   var blob=new Blob(_chunks,{type:_rec.mimeType||"audio/webm"});
+   blobToDataURL(blob).then(function(dataUrl){
+    if(dataUrl.length>CC_MEDIA_MAX){mediaErr("Voice terlalu besar (>600 KB). Rekam lebih singkat ya (maks ~60 detik).");return}
+    sendMediaData(c,"voice",dataUrl,dur)})
+   .catch(function(){mediaErr("Voice gagal diproses")})};
+  _rec.start();toast("Merekam… ketuk 🎙️ lagi untuk berhenti & kirim (maks 60 dtk)");
   setTimeout(function(){if(_rec&&_rec.state==="recording")_rec.stop()},60000);
- }).catch(function(){toast("Izin mikrofon ditolak")})}
-/* render media links */
-new MutationObserver(function(){$$("#msgs .msg").forEach(function(el){
- if(el.dataset.ccMedia)return;var t=el.textContent||"";
- var m=t.match(/https:\/\/firebasestorage\.googleapis\.com\/\S+/);if(!m)return;el.dataset.ccMedia=1;
- var url=m[0].replace(/[)"]+$/,"");
- if(t.indexOf("📷")>=0)el.insertAdjacentHTML("afterbegin",'<img class="ph" src="'+esc2(url)+'" alt="Foto">');
- else if(t.indexOf("🎙️")>=0)el.insertAdjacentHTML("afterbegin",'<audio controls src="'+esc2(url)+'" style="width:100%"></audio>')})})
- .observe(document.body,{childList:true,subtree:true});
+ }).catch(function(){mediaErr("Izin mikrofon ditolak")})};
 /* 2 WebRTC signaling via chat doc fields */
 var pc=null,localStream=null,callDocUnsub=null;
 function callSheet(){var c=currentRoom?chatInfo(currentRoom):null;
@@ -1462,43 +1566,62 @@ function hangCall(){if(pc){pc.close();pc=null}if(localStream){localStream.getTra
  if(callDocUnsub){callDocUnsub();callDocUnsub=null}callState("Panggilan ditutup")}
 /* 3 grup asli */
 function groupSheet(){fbInit(function(){var profs=FB.profiles||[];
- openSheet("<h2>👥 Grup Asli</h2><p class='small muted'>Grup realtime Firestore, admin pembuat, polling tersinkron. Butuh rules chainlychat_groups terbit (parent).</p>"+
+ openSheet("<h2>👥 Grup Asli</h2><p class='small muted'>Grup realtime Firestore, admin pembuat, pesan + polling tersinkron. Rules grup sudah terbit ✓</p>"+
+ (Object.keys(S.realGroups||{}).length?Object.keys(S.realGroups).map(function(gid){return '<button class="menuitem" data-open-group="'+gid+'"><span>👥 '+esc2(S.realGroups[gid].name)+'</span><span style="margin-left:auto">Buka ›</span></button>'}).join(""):"")+
  '<div class="field"><label>Nama grup</label><input id="ccGrpName" maxlength="40" placeholder="Keluarga Bekasi"></div>'+
  (profs.length?profs.map(function(x){return '<label class="menuitem"><span>'+esc2(x.d.nickname)+'</span><span class="switch" data-gm="'+x.uid+'"></span></label>'}).join("")
  :"<p class='small muted'>Belum ada profil asli lain tampil. Grup bisa dibuat, anggota ditambah nanti.</p>")+
  '<button class="btn" id="ccGrpCreate" style="width:100%">Buat Grup Asli</button><p id="ccGrpErr" class="small" style="color:var(--red);font-weight:700"></p>');
  var mem=[];$$("[data-gm]").forEach(function(el){el.onclick=function(){var u=el.dataset.gm;
   mem=mem.indexOf(u)>=0?mem.filter(function(x){return x!==u}):mem.concat(u);el.classList.toggle("on")}});
+ $$("[data-open-group]").forEach(function(b){b.onclick=function(){closeSheet();openRoom(b.dataset.openGroup)}});
  $("#ccGrpCreate").onclick=function(){var name=$("#ccGrpName").value.trim();if(!name)return toast("Isi nama grup");
   fbInit(function(ok){if(!ok)return toast(fbErrText());
    var gid="grp-"+FB.uid.slice(0,8)+"-"+Date.now();
    firebase.firestore().collection("chainlychat_groups").doc(gid).set({
     name:name,admin:FB.uid,members:[FB.uid].concat(mem),createdAt:Date.now(),updatedAt:Date.now()})
    .then(function(){S.realGroups=S.realGroups||{};S.realGroups[gid]={id:gid,name:name,real:true,group:true,realGroup:true,members:mem,admin:"Kamu"};
-    persist();closeSheet();toast("Grup asli dibuat ✓");render()})
-   .catch(function(e){$("#ccGrpErr").textContent="Gagal: "+(e.code||e.message)+" — rules chainlychat_groups belum terbit di Console (parent).";
+    persist();closeSheet();toast("Grup asli dibuat ✓");openRoom(gid)})
+   .catch(function(e){$("#ccGrpErr").textContent="Gagal buat grup: "+(e.code||e.message);
     toast("Grup belum bisa: "+(e.code||e.message))})})}})}
 /* polling sync via pesan teks JSON di chat/grup */
 window.ccPoll=function(q,opts){var c=currentRoom?chatInfo(currentRoom):null;if(!c)return;
+ if(c.realGroup){fbInit(function(ok){if(!ok)return toast(fbErrText());
+  firebase.firestore().collection("chainlychat_groups").doc(c.id).collection("polls").add({
+   from:FB.uid,name:(S.myProfile&&S.myProfile.nickname)||profile().name,question:q,options:opts,votes:{},at:Date.now()})
+  .then(function(){toast("Polling grup terkirim 📊")}).catch(function(e){toast("Polling gagal: "+(e.code||e.message))})});return}
  var txt="📊 Polling: "+q+" | "+opts.join(" / ")+" | balas nomor pilihanmu";
  pushMsg(c.id,{from:"me",type:"poll",text:q,meta:{options:opts.map(function(o){return{label:o,votes:0}}),voted:null}});
  if(c.real)fbSendReal(c,txt)};
 /* 4 push */
-var VAPID_KEY=""; /* isi setelah Web Push certificate dibuat di Console */
+var VAPID_KEY="BKQzvgZDI09ltlF4WqQPfG86I5teYsxLxvpcNpRG1JAjBp9rMB7E1Uk9OQSTVbYuoJ--K4CF93X_X7kQnOr5kXs"; /* Web Push certificate project chainlychat, dibuat 27 Des 2026 */
 function pushSheet(){openSheet("<h2>🔔 Notifikasi Push</h2>"+
- "<p class='small muted'>FCM Web Push walau aplikasi tertutup. Syarat: izin notifikasi + VAPID key dari Firebase Console → Project settings → Cloud Messaging → Web Push certificates (parent), lalu token tersimpan di profil.</p>"+
+ "<p class='small muted'>VAPID key sudah terpasang ✓. Aktifkan untuk menyimpan token FCM ke profil aslimu. Jujur: push saat aplikasi tertutup masih butuh pengirim server FCM (Cloud Functions/server) yang belum dipasang; notifikasi saat aplikasi terbuka tetap jalan.</p>"+
  "<p>Status izin: <b>"+("Notification" in window?Notification.permission:"tidak didukung")+"</b></p>"+
- "<p>VAPID: <b>"+(VAPID_KEY?"terpasang":"belum diisi — pending aktivasi Console")+"</b></p>"+
+ "<p>VAPID: <b>"+(VAPID_KEY?"terpasang ✓":"belum diisi")+"</b></p>"+(S.fcmToken?"<p class='small muted'>Token perangkat ini sudah tersimpan ✓</p>":"")+
  '<button class="btn" id="ccPushBtn" style="width:100%">Aktifkan Notifikasi</button><p id="ccPushErr" class="small muted"></p>');
  $("#ccPushBtn").onclick=function(){if(!("Notification" in window))return toast("Browser tidak mendukung notifikasi");
   Notification.requestPermission().then(function(p){if(p!=="granted"){toast("Izin notifikasi ditolak");return}
-   if(!VAPID_KEY){$("#ccPushErr").textContent="Izin diberikan ✓. Push tertutup masih pending VAPID key Console + pengirim FCM (Cloud Functions/server). Notifikasi saat aplikasi terbuka tetap jalan.";
-    toast("Izin notifikasi aktif, VAPID pending");return}
-   fbInit(function(ok){if(!ok)return;loadSdk("firebase-messaging-compat.js",function(){
+   fbInit(function(ok){if(!ok)return toast(fbErrText());loadSdk("firebase-messaging-compat.js",function(ok2){
+    if(!ok2){toast("SDK Messaging gagal dimuat");return}
+    var msg;try{msg=firebase.messaging()}catch(e){toast("Messaging tidak didukung browser ini");return}
+    if(msg.onMessage)msg.onMessage(function(pl){var n=(pl&&pl.notification)||{};
+     toast("🔔 "+(n.title||"ChainlyChat")+": "+(n.body||"Pesan baru"))});
     navigator.serviceWorker.register("firebase-messaging-sw.js").then(function(reg){
-     return firebase.messaging().getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg})})
-    .then(function(tok){return firebase.firestore().collection("chainlychat_profiles").doc(FB.uid).set({fcmToken:tok},{merge:true})})
-    .then(function(){toast("Push aktif ✓")}).catch(function(e){toast("Push gagal: "+(e.code||e.message))})})})})}}
+     return msg.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg})})
+    .then(function(tok){
+     if(!tok)throw new Error("token kosong");
+     S.fcmToken=tok;persist();
+     if(!(S.myProfile&&S.myProfile.synced)){
+      $("#ccPushErr").textContent="Token FCM didapat ✓ dan tersimpan di perangkat. Buat Profil Teman Asli dulu supaya token ikut tersimpan ke profil Firestore. Push tertutup masih butuh pengirim server FCM.";
+      toast("Token push tersimpan di perangkat ✓");return null}
+     return firebase.firestore().collection("chainlychat_profiles").doc(FB.uid)
+      .set({fcmToken:tok,fcmTokenAt:Date.now()},{merge:true})})
+    .then(function(r){if(r===null)return;
+     $("#ccPushErr").textContent="Token FCM tersimpan ke profil ✓. Push saat aplikasi tertutup masih butuh pengirim server FCM (Cloud Functions/server) — belum dipasang, jadi jangan anggap push tertutup sudah jalan.";
+     toast("Token push tersimpan ke profil ✓")})
+    .catch(function(e){$("#ccPushErr").textContent="Push gagal: "+(e.code||e.message);
+     toast("Push gagal: "+(e.code||e.message))})})})})}}
 /* 5 swipe match asli */
 var swipeIdx=0;
 function swipeSheet(){fbInit(function(){var my=(S.myProfile&&S.myProfile.interests)||[];
@@ -1584,7 +1707,7 @@ function safeSheet(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyve
 var fab=document.createElement("button");fab.textContent="✨ Fitur";fab.setAttribute("aria-label","Fitur ChainlyChat v1.5");
 fab.style.cssText="position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:55;background:linear-gradient(135deg,#0b1f4a,#0b5ed7);color:#fff;border:0;border-radius:999px;padding:13px 18px;font-weight:800;box-shadow:0 10px 26px rgba(11,31,74,.35);min-height:52px";
 fab.onclick=hub;document.body.appendChild(fab);
-window.ChainlyChat15={hub:hub,feat:feat,filter:ccFilter,translate:trLocal,version:"1.5.0"};
+window.ChainlyChat15={hub:hub,feat:feat,filter:ccFilter,translate:trLocal,version:"1.5.1",vapid:VAPID_KEY,mediaLimit:CC_MEDIA_MAX};
 setTimeout(function(){try{render()}catch(e){}},300);
 })();
 
