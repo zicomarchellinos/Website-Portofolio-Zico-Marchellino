@@ -222,10 +222,10 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
 <input type="file" id="imgInput" accept="image/*" hidden>
 <script>
 "use strict";
-/* ChainlyChat v1.3.4 — demo portofolio.
+/* ChainlyChat v1.4.0 — demo portofolio.
    Bot & teman virtual = AI berlabel, bukan orang asli.
-   Teman Asli = Firebase (match-friends-516902) anonymous auth + Firestore,
-   aktif setelah Anonymous Auth + firestore.rules di-deploy pemilik project.
+   Teman Asli = Firebase project khusus ChainlyChat (chainlychat,
+   Firestore asia-southeast2 Jakarta) anonymous auth + Firestore.
    Saldo = chainlybank_state (sumber tunggal), poin = chainly_points. */
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
@@ -240,6 +240,9 @@ S.status=S.status||[];S.calls=S.calls||[];S.settings=S.settings||{};S.myProfile=
 S.lang=S.lang||"id";S.theme=S.theme||"light";S.city=S.city||"Bekasi";S.myLoc=S.myLoc||null;
 S.realChats=S.realChats||{};if(S.settings.showBots==null)S.settings.showBots=false;if(S.settings.sound==null)S.settings.sound=true;
 function persist(){save("chainlychat_v1",S)}
+/* v1.4.0 migrasi Firebase: project lama match-friends-516902 -> chainlychat.
+   Uid anonim baru, cache chat asli + profil lama tidak valid lagi. */
+if(S.fbProject!=="chainlychat"){try{Object.keys(S.realChats||{}).forEach(function(id){delete S.chats[id]});S.realChats={};S.myProfile=null;S.fbProject="chainlychat";persist()}catch(e){}}
 function T(id,en){return S.lang==="en"?en:id}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},2600)}
 function timeStr(ts){var d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
@@ -479,7 +482,7 @@ function reportSheet(id){openSheet("<h2>🚩 "+T("Laporkan / Blokir","Report / B
 
 /* ---------- Teman Asli via Firebase ---------- */
 var FB={state:"idle",uid:null,profiles:[],err:""};
-var FIREBASE_CONFIG={"apiKey": "AIzaSyBSKhIU_FVrtNdJDKW8EoMSiaAtZE7p0tc", "authDomain": "match-friends-516902.firebaseapp.com", "projectId": "match-friends-516902"};/* config publik web app Match Friends (project pemilik) */
+var FIREBASE_CONFIG={"apiKey": "AIzaSyD1pmbryPD2JVU_XJdDxLqlKyVy4sOBrqk", "authDomain": "chainlychat.firebaseapp.com", "projectId": "chainlychat", "storageBucket": "chainlychat.firebasestorage.app", "messagingSenderId": "14278573856", "appId": "1:14278573856:web:be9ede5c90ce775ab06145"};/* config publik web app ChainlyChat (project chainlychat) */
 function fbLoad(cb){if(window.firebase&&window.firebase.auth)return cb(true);
  var base="https://www.gstatic.com/firebasejs/10.14.1/";
  var files=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"],i=0;
@@ -835,7 +838,7 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
- '<div class="card"><b>ℹ️ ChainlyChat v1.3.4</b><p class="small muted" style="margin:6px 0">'+
+ '<div class="card"><b>ℹ️ ChainlyChat v1.4.0</b><p class="small muted" style="margin:6px 0">'+
  T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.3.4: "+T("Fix match & chat asli: query daftar chat ditolak rules Firebase, chat masuk kini ditemukan per pasangan profil, tombol Match & Chat. ","Match & real chat fix: chat-list query rejected by Firebase rules, incoming chats now discovered per profile pair, Match & Chat button. ")+"v1.3.3: "+T("Self-heal realtime: chat hantu pasca-reset dibersihkan otomatis, error permanen tidak di-retry selamanya, tombol Perbaiki Koneksi, cek versi baru otomatis. ","Realtime self-heal: ghost chats after reset auto-cleaned, permanent errors no longer retry forever, Fix Connection button, automatic new-version check. ")+"v1.3.2: "+T("Fix realtime terputus: retry otomatis backoff, tombol Coba Lagi, banner hilang saat tersambung lagi. ","Realtime disconnect fix: automatic backoff retry, Retry button, banner clears on reconnect. ")+"'+T("Audit bug: cache chat hantu pasca-reset dibersihkan, loop tanda dibaca diperbaiki, PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: ghost chat cache after reset cleared, read-receipt loop fixed, PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan: masuk history sebagai Permintaan dengan notifikasi Terima/Tolak, maks 3 pesan sebelum diterima. ","Strangers can message first: it lands in history as a Request with Accept/Decline notification, max 3 messages before acceptance. ")+'v1.2.0: '+T("Belum login langsung diarahkan ke halaman login ChainlySSO, setelah login kembali otomatis ke ChainlyChat. ","Not signed in redirects straight to the ChainlySSO login page, then returns automatically to ChainlyChat. ")+'v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
@@ -1297,7 +1300,7 @@ $("#langId").onclick=function(){S.lang="id";persist();render();renderAttach();if
 $("#langEn").onclick=function(){S.lang="en";persist();render();renderAttach();if(currentRoom)openRoom(currentRoom)};
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window._deferredPrompt=e;
  var bar=$("#installBar");if(bar)bar.classList.add("on")});
-var APP_VERSION="1.3.3";
+var APP_VERSION="1.4.0";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(function(reg){
  reg.update().catch(function(){});
  reg.addEventListener("updatefound",function(){var nw=reg.installing;if(!nw)return;
