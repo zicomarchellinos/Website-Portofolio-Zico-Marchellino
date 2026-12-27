@@ -275,7 +275,7 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--blue)}
  <div class="chips" id="catChips"></div>
  <div id="grid"></div>
  <p class="empty" id="noSvc" hidden>Tidak ada layanan yang cocok.</p>
- <h2>ChainlyCard</h2>
+ <h2>Kartu saya</h2><p class="sub">Kartu ChainlyCard kamu, sinkron dari aplikasi ChainlyCard.</p>
  <div class="list" id="cardSync"></div>
  <h2>Promo untukmu</h2>
  <div class="promo" id="promo"></div>
@@ -625,31 +625,71 @@ function mission(id){
 }
 /* ===== ChainlyCard sinkron: baca state yang sama (chainlycard_state_v1) ===== */
 function cardState(){var c=ls("chainlycard_state_v1",null);return c&&Array.isArray(c.cards)?c:null}
+function ccGroups(){
+ var cs=cardState();if(!cs)return{cs:null,groups:[]};
+ var live=cs.cards.filter(function(c){return c.status!=="lost"&&c.status!=="closed"});
+ var seen={},groups=[];
+ live.forEach(function(c){var g=c.groupId||c.id;
+  if(seen[g]){seen[g].forms.push(c.form);if(c.status==="frozen")seen[g].status="frozen"}
+  else{var o=Object.assign({},c);o.forms=[c.form];o.groupKey=g;seen[g]=o;groups.push(o)}});
+ groups.sort(function(a,b){return (a.kind==="debit"?0:1)-(b.kind==="debit"?0:1)});
+ return{cs:cs,groups:groups.slice(0,2)};
+}
+function ccDesign(c){var d=String(c.design||"").toLowerCase();
+ return ["biru","langit","hitam","ungu","emas","platinum"].indexOf(d)>=0?d:(c.kind==="credit"?"ungu":"biru")}
+function ccCardHTML(c,pts){
+ var last4=String(c.number||"").slice(-4)||"0000";
+ var frozen=c.status==="frozen";
+ var status=frozen?'<span class="ccstatus frozen">Dibekukan</span>'
+   :c.status==="active"?'<span class="ccstatus">Aktif</span>'
+   :'<span class="ccstatus off">'+esc(c.status||"pending")+'</span>';
+ var kind=c.kind==="credit"?"Kredit":"Debit";
+ var forms=c.forms.map(function(f){return f==="virtual"?"Virtual":"Fisik"}).join(" + ");
+ var meta=c.kind==="credit"
+  ?'<div class="ccmeta"><div class="ccmetarow"><span>Limit terpakai</span><b>'+rp(c.used||0)+' dari '+rp(c.limit||0)+'</b></div>'
+   +'<span class="gauge"><i style="width:'+(c.limit?Math.min(100,(c.used||0)/c.limit*100):0)+'%"></i></span>'
+   +'<div class="ccmetarow"><span>Tersedia</span><b>'+rp(Math.max(0,(c.limit||0)-(c.used||0)))+'</b></div></div>'
+  :'<div class="ccmeta"><div class="ccmetarow"><span>Saldo ChainlyBank</span><b>'+rp(wallet().balance)+'</b></div>'
+   +'<div class="ccmetarow"><span>Poin Chainly</span><b>'+pts.toLocaleString("id-ID")+' poin</b></div></div>';
+ return '<div class="ccwrap">'
+ +'<div class="ccscene"><div class="cccard cc-'+ccDesign(c)+(frozen?' is-frozen':'')+'" data-cctilt>'
+ +'<div class="ccinner">'
+ +'<div class="ccface ccfront">'
+ +'<div class="cctop"><span class="ccbrand">Chainly<em>Card</em></span><span class="cckind">'+kind+' · '+esc(c.tier||"Classic")+'</span></div>'
+ +'<div class="ccchiprow"><span class="ccchip" aria-hidden="true"></span>'
+ +'<svg class="ccwave" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 0 8M9.5 5.5a10 10 0 0 1 0 13M13 3a14 14 0 0 1 0 18"/></svg>'
+ +status+'</div>'
+ +'<div class="ccnum" aria-label="Nomor kartu berakhir '+last4+'">••••&nbsp;&nbsp;••••&nbsp;&nbsp;••••&nbsp;&nbsp;'+last4+'</div>'
+ +'<div class="ccfoot"><span class="ccholder"><small>Pemegang kartu</small><b>'+esc(c.holder||account().name)+'</b></span>'
+ +'<span class="ccexp"><small>Berlaku s.d.</small><b>'+esc(c.expiry||"--/--")+'</b></span>'
+ +'<span class="ccforms">'+forms+'</span></div>'
+ +(frozen?'<div class="ccfrost">Kartu dibekukan</div>':'')
+ +'</div>'
+ +'<div class="ccface ccback"><div class="ccstripe"></div>'
+ +'<p class="ccbacknum">•••• •••• •••• '+last4+'</p>'
+ +'<p class="ccbacknote">CVV dan PIN tidak ditampilkan di Super App. Kelola keamanan kartu di ChainlyCard.</p>'
+ +'<p class="ccbackbrand">ChainlyCard '+kind+' · demo, bukan kartu sungguhan</p></div>'
+ +'</div></div></div>'
+ +meta
+ +'<div class="ccactions">'
+ +'<button type="button" class="ccbtn primary" data-ccact="reveal" data-ccgroup="'+esc(c.groupKey)+'">Lihat nomor</button>'
+ +'<button type="button" class="ccbtn" data-ccact="flip" aria-pressed="false">Balik kartu</button>'
+ +'<button type="button" class="ccbtn" data-ccact="freeze" data-ccgroup="'+esc(c.groupKey)+'">'+(frozen?'Aktifkan':'Bekukan')+'</button>'
+ +'<button type="button" class="ccbtn" data-ccact="open">Buka ChainlyCard</button>'
+ +'</div></div>';
+}
 function renderCard(){
- var el=$("#cardSync");if(!el)return;
- var cs=cardState(),pts=points().balance;
- var live=cs?cs.cards.filter(function(c){return c.status!=="lost"&&c.status!=="closed"}):[];
- if(!live.length){
-  el.innerHTML='<button class="cardrow" data-cardopen="1"><span class="grow"><b>Belum ada ChainlyCard</b><small>Ajukan kartu debit/kredit demo — tampil sinkron di sini.</small></span><span aria-hidden="true">›</span></button>';
- }else{
-  var seen={},groups=[];
-  live.forEach(function(c){var g=c.groupId||c.id;if(seen[g]){seen[g].forms.push(c.form);if(c.status==="frozen")seen[g].status="frozen"}else{var o=Object.assign({},c);o.forms=[c.form];seen[g]=o;groups.push(o)}});
-  groups.sort(function(a,b){return (a.kind==="debit"?0:1)-(b.kind==="debit"?0:1)});
-  var lastTx=cs.txs&&cs.txs[0];
-  el.innerHTML=groups.map(function(c){
-   var masked="•••• •••• •••• "+String(c.number||"").slice(-4);
-   var status=c.status==="frozen"?'<span class="pill frozen">❄️ Dibekukan</span>':c.status==="active"?'<span class="pill">Aktif</span>':'<span class="pill off">'+esc(c.status)+'</span>';
-   var sub=(c.kind==="credit"?"Kredit":"Debit")+" · "+c.forms.map(function(f){return f==="virtual"?"Virtual":"Fisik"}).join(" + ")+" · "+masked;
-   var limitLine=c.kind==="credit"
-     ?'<small>Limit terpakai '+rp(c.used||0)+" dari "+rp(c.limit||0)+" · tersedia "+rp(Math.max(0,(c.limit||0)-(c.used||0)))+'</small><span class="gauge"><i style="width:'+(c.limit?Math.min(100,(c.used||0)/c.limit*100):0)+'%"></i></span>'
-     :'<small>Saldo mengikuti ChainlyBank · '+rp(wallet().balance)+'</small>';
-   return '<button class="cardrow" data-cardopen="1"><span class="grow"><b>ChainlyCard '+(c.kind==="credit"?"Kredit":"Debit")+" "+status+'</b><small>'+esc(sub)+'</small>'+limitLine+'</span><span aria-hidden="true">›</span></button>';
-  }).join("")+
-  '<button class="cardrow" data-cardopen="1"><span class="grow"><b>'+pts.toLocaleString("id-ID")+' poin Chainly</b><small>'+
-  (lastTx?("Transaksi kartu terakhir: "+esc(lastTx.merchant||"Kartu")+" · "+(lastTx.amount<0?"+":"−")+rp(Math.abs(lastTx.amount||0))):"Belum ada transaksi kartu")+
-  '</small></span><span aria-hidden="true">›</span></button>';
- }
- $$("#cardSync [data-cardopen]").forEach(function(b){b.onclick=function(){openApp("card")}});
+ var pts=points().balance;
+ var r=ccGroups(),groups=r.groups;
+ var empty='<div class="ccempty"><div class="ccempty-card" aria-hidden="true"><span>Chainly<em>Card</em></span><b>•••• •••• •••• ••••</b></div>'
+  +'<b>Belum ada kartu</b><p>Kamu belum punya ChainlyCard di browser ini. Buat kartu debit atau kredit demo, kartunya langsung muncul di sini.</p>'
+  +'<button type="button" class="btn" data-ccact="open">Buat Kartu di ChainlyCard</button></div>';
+ var html=groups.length?groups.map(function(c){return ccCardHTML(c,pts)}).join(""):empty;
+ ["#cardSync","#akunCards"].forEach(function(sel){
+  var el=$(sel);if(!el)return;
+  el.className=groups.length?"ccstack":"list";
+  el.innerHTML=html;
+ });
 }
 
 /* ===== Transfer sinkron Super App <-> ChainlyBank =====
@@ -1865,7 +1905,7 @@ body.dark .demobanner{background:#3a2f10;color:#ffd97a}
 <script>
 (function(){
 "use strict";
-var VERSION="1.6.0", UPDATED="27 Desember 2026";
+var VERSION="1.7.0", UPDATED="27 Desember 2026";
 var DEMO='<div class="demobanner"><b>Demo.</b> Chainly Super App adalah demo portofolio. Saldo, poin, kartu, dan transaksi di dalamnya fiktif, tersimpan hanya di browser ini, dan bukan uang sungguhan. Jangan masukkan data pribadi atau keuangan asli.</div>';
 function ver(v,d,isNew,items){
  return '<div class="verrow"><div class="vtag"><b>v'+v+(isNew?'<span class="newpill">Baru</span>':"")+'</b><small>'+d+'</small></div><ul>'+items.map(function(i){return "<li>"+i+"</li>"}).join("")+"</ul></div>";
@@ -1900,7 +1940,7 @@ var PAGES={
  history:{title:"Riwayat Pembaruan",html:
   '<div class="legalhero"><h2>Riwayat Pembaruan</h2><p>Versi saat ini '+VERSION+' · '+UPDATED+'</p></div>'+
   '<div class="legalgroup">'+
-  ver("1.6.0","27 Des 2026",true,["Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.","Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO."])+
+  ver("1.7.0","27 Des 2026",true,["UI/UX baru seluruh Super App: bahasa desain 3D ChainlySSO di Beranda, Transaksi, QRIS, Poin, dan Akun, navigasi bawah melayang, kategori layanan bisa dibuka dan ditutup.","Data kartu ChainlyCard kini muncul di Beranda dan Akun: kartu 3D bisa dibalik, nomor termasking, status aktif atau dibekukan, limit dan poin tampil, bekukan dan aktifkan sinkron ke ChainlyCard.","Nomor penuh hanya tampil setelah verifikasi simulasi, CVV tidak pernah ditampilkan di Super App."])+ver("1.6.0","27 Des 2026",false,["Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.","Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO."])+
   ver("1.5.0","26 Des 2026",false,["Halaman Tentang Aplikasi, Syarat & Ketentuan, dan Kebijakan Privasi.","Riwayat pembaruan versi di menu Akun."])+
   ver("1.4.0","26 Des 2026",false,["Asisten AI dengan chat dan perintah suara.","Widget beranda yang bisa diatur urutannya.","Mode gelap, notifikasi satu inbox, kunci Face ID dan sesi perangkat.","Bahasa ID/EN, mata uang tampilan, mode offline, dan referral poin."])+
   ver("1.3.0","26 Des 2026",false,["Profil bisa diganti: data akun, email, kata sandi, dan foto profil dengan crop.","Perubahan profil sinkron ke semua aplikasi ChainlySSO."])+
@@ -2018,6 +2058,288 @@ if(!reduce)document.querySelectorAll(".sso3d-card").forEach(function(card){
  card.addEventListener("pointerleave",function(){card.style.setProperty("--rx","0deg");card.style.setProperty("--ry","0deg");card.style.setProperty("--shine","-70%")});
 });
 window.__superSSO3D={version:"1.6.0",refresh:render};
+})();
+</script>
+
+<!-- UI/UX Super App v1.7.0 (27 Des 2026): satu bahasa desain 3D ChainlySSO untuk seluruh shell.
+     Alasan tiap keputusan: navy mesh hanya di Beranda dan kartu (identitas), permukaan lain putih
+     berdepth agar hierarki jelas, gerak hanya untuk transisi view dan kartu, bukan dekorasi loop. -->
+<style>
+:root{--radius:22px;--shadow:0 14px 34px rgba(11,61,145,.10);--shadow-sm:0 6px 18px rgba(11,61,145,.08)}
+.shell{padding-bottom:124px}
+header{position:sticky;top:0;z-index:30;padding:14px 20px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+body[data-view=home] header{background:linear-gradient(180deg,#071f4a,#0a357e);border-radius:0 0 18px 18px;box-shadow:0 12px 28px rgba(2,12,34,.22)}
+.avatar{box-shadow:0 10px 22px rgba(2,12,34,.22)}
+.iconbtn{width:44px;height:44px;box-shadow:var(--shadow-sm)}
+.view.on{animation:viewIn .34s cubic-bezier(.2,.8,.25,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1{letter-spacing:-.03em}h2{letter-spacing:-.015em}
+.search{min-height:54px;border-radius:16px;padding:0 16px 0 46px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-position:15px center;background-size:20px}
+#view-home .search{padding-left:46px;background-color:rgba(255,255,255,.97);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:15px center;background-size:20px}
+.wallet{position:relative;overflow:hidden}
+.wallet::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);pointer-events:none}
+#view-poin .wallet{background:radial-gradient(420px 240px at 8% 0,rgba(56,182,255,.45),transparent 62%),linear-gradient(145deg,#061a3d,#0b3d91 58%,#082c66);color:#fff;border-radius:24px;padding:22px;box-shadow:0 26px 48px rgba(2,12,34,.32),inset 0 1px 0 rgba(255,255,255,.4)}
+#view-poin .wallet small{color:rgba(255,255,255,.85);opacity:1}
+.quick .ic{box-shadow:var(--shadow-sm)}
+.quick button:active .ic{transform:scale(.93)}
+.grid,.list,.card,.profcard{border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.tile .ic{transition:transform .18s ease}
+.tile:active .ic{transform:scale(.92)}
+.favbtn{min-width:44px;min-height:44px;top:-10px;right:-6px}
+.cathead-btn{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;cursor:pointer;text-align:left;
+ font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:20px 0 8px;padding:10px 4px;min-height:44px}
+.cathead-btn .chev{margin-left:auto;font-size:15px;transition:transform .22s ease;color:var(--mut)}
+.cathead-btn[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.cathead-btn .count{background:#e9e9ee;color:var(--mut);border-radius:999px;padding:1px 8px;font-size:11.5px;letter-spacing:0}
+body.dark .cathead-btn .count{background:#2c2c2e}
+.grid.catclosed{display:none}
+.chips{scrollbar-width:none;padding:2px 2px 12px}.chips::-webkit-scrollbar{display:none}
+.chips button{min-height:44px;border-radius:999px;box-shadow:var(--shadow-sm)}
+.chips button:active{transform:scale(.96)}
+.promo article{border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.btn{min-height:52px;border-radius:14px;transition:transform .15s ease}
+.btn:active{transform:scale(.98)}
+.rowitem,.cardrow,.merchant-row,.f8row{min-height:64px;transition:background .15s ease}
+.rowitem:active,.cardrow:active,.merchant-row:active,.f8row:active{background:#eef4ff}
+body.dark .rowitem:active,body.dark .cardrow:active,body.dark .merchant-row:active,body.dark .f8row:active{background:#2c2c2e}
+input[type=text],input[type=number],input[type=tel],input[type=email],input[type=password],select{border-radius:14px}
+input:focus,select:focus,textarea:focus{outline:3px solid #9ec5fe;outline-offset:1px;border-color:var(--blue)}
+textarea{border-radius:14px;font-size:16px}
+.seg,.authtabs,.tfseg{border-radius:14px}
+.seg button,.authtabs button{min-height:48px;border-radius:11px}
+.qrwrap canvas{border-radius:18px;box-shadow:var(--shadow-sm)}
+nav.tabs{width:min(448px,calc(100% - 24px));bottom:calc(10px + env(safe-area-inset-bottom));border-radius:26px;
+ background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+ border:.5px solid rgba(60,60,67,.18);box-shadow:0 20px 44px rgba(2,12,34,.20);padding:8px 6px}
+@media(min-width:900px){nav.tabs{width:448px}}
+nav.tabs button{position:relative;min-height:52px;border-radius:18px;padding:6px 0 4px}
+nav.tabs button.on{background:#e8f0fe}
+nav.tabs .qrbtn{background:none}
+nav.tabs .qrbtn .ic{width:50px;height:50px;margin-top:-26px;border:4px solid var(--bg);
+ background:linear-gradient(145deg,#0b5ed7,#0b3d91);box-shadow:0 14px 28px rgba(11,61,145,.42)}
+body.dark nav.tabs{background:rgba(28,28,30,.86)}
+body.dark nav.tabs button.on{background:#1d2f52}
+.sheet .box{border-radius:26px 26px 0 0;box-shadow:0 -18px 44px rgba(2,12,34,.24)}
+.mini .bar{backdrop-filter:blur(14px);background:rgba(255,255,255,.92)}
+body.dark .mini .bar{background:rgba(28,28,30,.92)}
+.toast{bottom:118px;border-radius:16px;box-shadow:0 16px 36px rgba(0,0,0,.28)}
+.empty{padding:30px 18px}
+.wtile{border-radius:20px;box-shadow:var(--shadow-sm)}
+.wtile .ic{box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+#aifab{bottom:118px;background:linear-gradient(145deg,#0b5ed7,#0b3d91)}
+body.dark .btn.plain{background:#2c2c2e;color:#f5f5f7;border-color:#48484a}
+body.dark .seg,body.dark .authtabs,body.dark .tfseg{background:#2c2c2e}
+body.dark .seg button.on,body.dark .authtabs button.on,body.dark .tfseg button.on{background:#48484a;color:#fff}
+body.dark .promo article,body.dark .wtile{background:#1c1c1e}
+/* Kartu ChainlyCard 3D di Super App: data asli same-browser, nomor termasking */
+.ccstack{display:grid;gap:18px}
+.ccwrap{background:var(--card);border:.5px solid rgba(60,60,67,.14);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:16px}
+.ccscene{perspective:1100px}
+.cccard{position:relative;aspect-ratio:1.586;border-radius:24px;color:#fff;
+ transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+ transition:transform .35s cubic-bezier(.2,.8,.25,1.2);will-change:transform;
+ box-shadow:0 28px 52px rgba(2,12,34,.34),inset 0 1px 0 rgba(255,255,255,.45)}
+.ccinner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.25,1)}
+.cccard.flipped .ccinner{transform:rotateY(180deg)}
+.ccface{position:absolute;inset:0;border-radius:24px;padding:18px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.ccface::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.20) 48%,transparent 62%);transform:translateX(var(--shine,-70%));pointer-events:none}
+.ccback{transform:rotateY(180deg);padding:0}
+.cc-biru .ccface{background:radial-gradient(420px 240px at 8% 0,rgba(56,182,255,.5),transparent 62%),linear-gradient(145deg,#061a3d,#0b3d91 58%,#082c66)}
+.cc-langit .ccface{background:radial-gradient(420px 240px at 8% 0,rgba(255,255,255,.35),transparent 60%),linear-gradient(145deg,#0369a1,#38b6ff 60%,#0b5ed7)}
+.cc-hitam .ccface{background:radial-gradient(420px 240px at 8% 0,rgba(255,255,255,.16),transparent 60%),linear-gradient(145deg,#101014,#2c2c34 58%,#0a0a0d)}
+.cc-ungu .ccface{background:radial-gradient(420px 240px at 8% 0,rgba(216,180,254,.4),transparent 62%),linear-gradient(145deg,#2e1065,#6d28d9 58%,#3b1470)}
+.cc-emas .ccface{background:radial-gradient(420px 240px at 8% 0,rgba(255,255,255,.5),transparent 60%),linear-gradient(145deg,#92600a,#d9a521 55%,#8a5a08);color:#2b1d02}
+.cc-platinum .ccface{background:radial-gradient(420px 240px at 8% 0,rgba(255,255,255,.75),transparent 60%),linear-gradient(145deg,#8e9bb0,#d7dee9 55%,#93a3ba);color:#16233a}
+.cctop{display:flex;align-items:baseline;justify-content:space-between;gap:10px;transform:translateZ(34px)}
+.ccbrand{font-weight:900;font-size:19px;letter-spacing:-.02em}.ccbrand em{font-style:normal;opacity:.75}
+.cckind{font-size:12.5px;font-weight:700;opacity:.85;text-align:right}
+.ccchiprow{display:flex;align-items:center;gap:12px;margin-top:5%;transform:translateZ(30px)}
+.ccchip{width:42px;height:31px;border-radius:8px;background:linear-gradient(145deg,#f3d27a,#c9962e);box-shadow:inset 0 0 0 2px rgba(90,60,0,.35),inset 0 -8px 0 rgba(90,60,0,.18)}
+.ccwave{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;opacity:.9}
+.ccstatus{margin-left:auto;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800}
+.ccstatus.frozen{background:rgba(186,230,253,.9);color:#075985;border-color:transparent}
+.ccstatus.off{background:rgba(255,255,255,.28)}
+.ccnum{margin-top:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(15px,4.6vw,19px);font-weight:700;letter-spacing:.02em;white-space:nowrap;transform:translateZ(28px)}
+.ccfoot{display:flex;align-items:flex-end;gap:12px;margin-top:10px;transform:translateZ(26px)}
+.ccfoot small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;opacity:.75;white-space:nowrap}
+.ccfoot b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ccholder{flex:1;min-width:0}.ccforms{font-size:12px;font-weight:700;opacity:.85;white-space:nowrap}
+.ccfrost{position:absolute;inset:0;display:grid;place-items:center;background:rgba(224,242,254,.28);backdrop-filter:blur(1.5px);
+ font-weight:900;letter-spacing:.04em;text-transform:uppercase;font-size:14px;color:#082f49}
+.ccstripe{height:52px;background:#111;margin-top:22px}
+.ccbacknum{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.06em;padding:18px 20px 0;margin:0}
+.ccbacknote,.ccbackbrand{padding:6px 20px 0;margin:0;font-size:13.5px;opacity:.88}
+.ccmeta{margin-top:14px;display:grid;gap:7px}
+.ccmetarow{display:flex;justify-content:space-between;gap:14px;font-size:14.5px}
+.ccmetarow span{color:var(--mut)}
+.ccactions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.ccbtn{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;padding:0 12px}
+.ccbtn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.ccbtn:active{transform:scale(.97)}
+body.dark .ccbtn{background:#2c2c2e;border-color:#48484a;color:#f5f5f7}
+body.dark .ccbtn.primary{background:var(--blue);color:#fff}
+.ccempty{padding:22px 18px;text-align:center}
+.ccempty p{color:var(--mut);margin:8px 0 16px}
+.ccempty-card{aspect-ratio:1.586;max-width:320px;margin:0 auto 16px;border-radius:20px;border:2px dashed #b9c6dd;color:var(--mut);
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:18px;text-align:left}
+.ccempty-card span{font-weight:900;color:var(--navy)}body.dark .ccempty-card span{color:#9ec5fe}
+.ccempty-card em{font-style:normal;opacity:.7}
+.ccempty-card b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.05em}
+.ccpin{text-align:center}
+.ccpin .ccfull{font-family:ui-monospace,Menlo,monospace;font-size:21px;font-weight:800;letter-spacing:.05em;margin:14px 0}
+@media(max-width:380px){.ccface{padding:16px}.ccactions{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){
+ .view.on{animation:none}.cccard,.ccinner{transition:none;transform:none}
+ .cccard.flipped .ccinner{transform:rotateY(180deg)}
+ .ccface::after{display:none}*{transition:none!important}}
+</style>
+<script>
+(function(){"use strict";
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+/* Akun: bagian Kartu saya di bawah kartu profil */
+var prof=$("#profCard");
+if(prof&&!$("#akunCards")){
+ var h=document.createElement("h2");h.textContent="Kartu saya";
+ var sub=document.createElement("p");sub.className="sub";
+ sub.textContent="Data kartu ChainlyCard kamu, sama persis dengan aplikasi ChainlyCard.";
+ var box=document.createElement("div");box.id="akunCards";box.className="list";
+ prof.after(h,sub,box);
+}
+if(window.renderCard)renderCard();
+
+/* Kategori layanan buka/tutup, pilihan tersimpan di browser ini */
+var CKEY="chainlysuperapp_catclosed_v1";
+function enhanceCats(){
+ var grid=$("#grid");if(!grid)return;
+ $$("#grid .cathead").forEach(function(h){
+  var name=h.textContent.trim();
+  var panel=h.nextElementSibling;
+  var count=panel?panel.querySelectorAll(".tile").length:0;
+  var btn=document.createElement("button");
+  btn.type="button";btn.className="cathead-btn";btn.dataset.catname=name;
+  btn.innerHTML="<span>"+name+"</span><span class='count'>"+count+"</span><span class='chev' aria-hidden='true'>▾</span>";
+  h.replaceWith(btn);
+ });
+ var closed=ls(CKEY,[]);
+ $$("#grid .cathead-btn").forEach(function(btn){
+  var panel=btn.nextElementSibling;
+  var isClosed=closed.indexOf(btn.dataset.catname)>=0;
+  btn.setAttribute("aria-expanded",isClosed?"false":"true");
+  if(panel)panel.classList.toggle("catclosed",isClosed);
+ });
+}
+var gridEl=$("#grid");
+if(gridEl&&window.MutationObserver){
+ var obs=new MutationObserver(function(){obs.disconnect();enhanceCats();obs.observe(gridEl,{childList:true})});
+ obs.observe(gridEl,{childList:true});
+ enhanceCats();
+}
+document.addEventListener("click",function(e){
+ var btn=e.target.closest?e.target.closest(".cathead-btn"):null;
+ if(!btn)return;
+ var panel=btn.nextElementSibling;
+ var nowClosed=!(panel&&panel.classList.contains("catclosed"));
+ if(panel)panel.classList.toggle("catclosed",nowClosed);
+ btn.setAttribute("aria-expanded",nowClosed?"false":"true");
+ var closed=ls(CKEY,[]),i=closed.indexOf(btn.dataset.catname);
+ if(nowClosed&&i<0)closed.push(btn.dataset.catname);
+ if(!nowClosed&&i>=0)closed.splice(i,1);
+ save(CKEY,closed);
+});
+
+/* Kartu: tilt, balik, bekukan sinkron, lihat nomor setelah verifikasi simulasi */
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!reduce){
+ document.addEventListener("pointermove",function(e){
+  var card=e.target.closest?e.target.closest("[data-cctilt]"):null;
+  if(!card)return;
+  var r=card.getBoundingClientRect();
+  var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  card.style.setProperty("--ry",(x*10)+"deg");
+  card.style.setProperty("--rx",(-y*8)+"deg");
+  card.style.setProperty("--shine",((x+.5)*140-70)+"%");
+ });
+ document.addEventListener("pointerout",function(e){
+  var card=e.target.closest?e.target.closest("[data-cctilt]"):null;
+  if(!card||card.contains(e.relatedTarget))return;
+  card.style.setProperty("--rx","0deg");card.style.setProperty("--ry","0deg");
+  card.style.setProperty("--shine","-70%");
+ });
+}
+function groupCards(groupKey){
+ var cs=ls("chainlycard_state_v1",null);
+ if(!cs||!Array.isArray(cs.cards))return{cs:null,cards:[]};
+ return{cs:cs,cards:cs.cards.filter(function(c){return (c.groupId||c.id)===groupKey})};
+}
+function publishSummary(cs){
+ var pts=ls("chainly_points",null);
+ save("chainlycard_summary_v1",{updatedAt:new Date().toISOString(),
+  points:pts&&typeof pts.balance==="number"?pts.balance:0,
+  cards:(cs.cards||[]).map(function(c){return{id:c.id,kind:c.kind,form:c.form,tier:c.tier,
+   last4:String(c.number||"").slice(-4),status:c.status,frozen:c.status==="frozen",
+   limit:c.limit||0,used:c.used||0,available:Math.max(0,(c.limit||0)-(c.used||0)),
+   limits:c.limits||null,holder:c.holder||""}}),
+  txs:(cs.txs||[]).slice(0,20)});
+}
+function toggleFreeze(groupKey){
+ var r=groupCards(groupKey);if(!r.cards.length)return;
+ var frozen=r.cards.some(function(c){return c.status==="frozen"});
+ r.cards.forEach(function(c){
+  if(frozen&&c.status==="frozen")c.status="active";
+  else if(!frozen&&(c.status==="active"||c.status==="pending"))c.status="frozen";
+ });
+ save("chainlycard_state_v1",r.cs);publishSummary(r.cs);
+ if(window.renderCard)renderCard();
+ if(window.toast)toast(frozen?"Kartu diaktifkan lagi, sinkron ke ChainlyCard.":"Kartu dibekukan, sinkron ke ChainlyCard.");
+}
+function revealSheet(groupKey){
+ var r=groupCards(groupKey);if(!r.cards.length)return;
+ var c=r.cards[0];
+ var last4=String(c.number||"").slice(-4);
+ openSheet('<div class="ccpin"><h2 style="margin-top:0">Lihat nomor kartu</h2>'
+ +'<p style="color:var(--mut)">Kartu '+(c.kind==="credit"?"kredit":"debit")+' berakhir '+last4+'. Verifikasi dulu sebelum nomor penuh tampil.</p>'
+ +'<button class="btn" id="ccVerify">Verifikasi Face ID (simulasi)</button>'
+ +'<p style="color:var(--mut);font-size:13px">Simulasi demo di browser ini, bukan biometrik sungguhan. CVV dan PIN tidak ditampilkan di Super App.</p>'
+ +'<div id="ccRevealOut"></div></div>');
+ var btn=$("#ccVerify");
+ btn.onclick=function(){
+  btn.disabled=true;btn.textContent="Memverifikasi...";
+  setTimeout(function(){
+   var full=String(c.number||"").replace(/(\d{4})(?=\d)/g,"$1 ");
+   $("#ccRevealOut").innerHTML='<div class="ccfull">'+full+'</div>'
+   +'<p style="color:var(--mut)">Berlaku s.d. '+(c.expiry||"--/--")+' · '+(c.holder||"")+'</p>'
+   +'<button class="btn ghost" id="ccCopy">Salin nomor kartu</button>'
+   +'<p style="color:var(--mut);font-size:13px">Tutup lembar ini setelah selesai. Nomor tidak disimpan ulang oleh Super App.</p>';
+   btn.remove();
+   $("#ccCopy").onclick=function(){
+    var done=function(){if(window.toast)toast("Nomor kartu tersalin.")};
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+     navigator.clipboard.writeText(String(c.number||"")).then(done,function(){if(window.toast)toast("Salin gagal, salin manual dari layar.")});
+    }else if(window.toast)toast("Clipboard tidak tersedia di browser ini.");
+   };
+  },650);
+ };
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest("[data-ccact]"):null;
+ if(!b)return;
+ var act=b.dataset.ccact;
+ if(act==="open"&&window.openApp)openApp("card");
+ else if(act==="flip"){
+  var wrap=b.closest(".ccwrap"),card=wrap?wrap.querySelector(".cccard"):null;
+  if(card){card.classList.toggle("flipped");
+   b.setAttribute("aria-pressed",card.classList.contains("flipped")?"true":"false");
+   b.textContent=card.classList.contains("flipped")?"Lihat depan":"Balik kartu";}
+ }
+ else if(act==="freeze")toggleFreeze(b.dataset.ccgroup);
+ else if(act==="reveal")revealSheet(b.dataset.ccgroup);
+});
+window.__superUI={version:"1.7.0",refreshCards:function(){if(window.renderCard)renderCard()}};
 })();
 </script>
 </body></html>
