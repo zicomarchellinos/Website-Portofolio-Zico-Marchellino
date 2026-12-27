@@ -51,6 +51,10 @@ main{flex:1;padding:14px 14px 96px}
 .ctime{text-align:right;font-size:12px;color:var(--muted);flex:none}
 .badge{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:var(--green);color:#fff;font-size:12px;font-weight:800;margin-top:5px}
 .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e8f0fe;color:var(--blue);vertical-align:middle}
+.vbadge{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:11px;font-weight:900;vertical-align:-3px;margin-left:4px;flex:none}
+.searchbig{border-radius:16px;padding:0 16px;box-shadow:0 2px 10px rgba(11,31,74,.08)}
+.searchbig input{min-height:58px;font-size:16px}
+.uname{color:var(--muted);font-size:13.5px;font-weight:600}
 .tag.ai{background:#f3eafd;color:#6941c6}.tag.real{background:#e6f4ea;color:var(--green)}.tag.warn{background:#fef3e2;color:var(--amber)}
 body.dark .tag{background:#1b3a66;color:#9ec5ff}body.dark .tag.ai{background:#33225e;color:#cdb8ff}body.dark .tag.real{background:#123c26;color:#7fe0a8}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:#fff;font-weight:700;border-radius:14px;padding:13px 18px;min-height:52px;font-size:16px}
@@ -261,7 +265,7 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
 <input type="file" id="imgInput" accept="image/*" hidden>
 <script>
 "use strict";
-/* ChainlySocial v2.1.0 — live, feed, follow, stories, channel, komunitas, ruang suara, game ChainlySocial.
+/* ChainlySocial v2.2.0 — live, feed, follow, stories, channel, komunitas, ruang suara, game ChainlySocial.
    Akun email/password atau tamu via Firebase Auth project chainlychat;
    data akun di Firestore chainlychat_users/{uid} (owner-only).
    Profil publik Teman Asli terpisah di chainlychat_profiles, tanpa email. */
@@ -274,6 +278,7 @@ function uid(p){return (p||"id")+Date.now().toString(36)+Math.random().toString(
 function djb2(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
 var S=ls("chainlychat_v1",null)||{};
 S.chats=S.chats||{};S.friends=S.friends||[];S.blocked=S.blocked||[];S.reports=S.reports||[];
+S.blockedUids=S.blockedUids||[];S.followingUids=S.followingUids||{};
 S.status=S.status||[];S.calls=S.calls||[];S.settings=S.settings||{};S.myProfile=S.myProfile||null;
 S.lang=S.lang||"id";S.theme=S.theme||"light";S.city=S.city||"Bekasi";S.myLoc=S.myLoc||null;
 S.realChats=S.realChats||{};if(S.settings.showBots==null)S.settings.showBots=false;if(S.settings.sound==null)S.settings.sound=true;
@@ -290,7 +295,131 @@ function dayStr(ts){var d=new Date(ts),n=new Date();if(d.toDateString()===n.toDa
 function account(){return S.account||null}
 function session(){var a=account();return a&&a.uid?a:null}
 function profile(){var a=account()||{},mp=S.myProfile||{};
- return{name:a.name||mp.nickname||T("Pengguna ChainlySocial","ChainlySocial User"),email:a.email||"",photo:a.photo||""}}
+ return{name:a.name||mp.nickname||T("Pengguna ChainlySocial","ChainlySocial User"),email:a.email||"",photo:a.photo||"",username:(mp.username||a.username||"")}}
+/* ===== v2.2.0: username unik, cari nama/@username, follow/unfollow/block, badge verified ===== */
+function normalizeUsername(u){return String(u||"").trim().replace(/^@+/,"").toLowerCase()}
+function validUsername(u){return /^[a-z0-9_]{3,20}$/.test(normalizeUsername(u))}
+function myUsername(){return normalizeUsername((S.myProfile&&S.myProfile.username)||(S.account&&S.account.username)||"")}
+function verifiedBadgeHTML(v){return v?'<span class="vbadge" title="Verified — liveness terverifikasi" aria-label="Verified">✓</span>':""}
+function profileVerified(uid2,fallback){if(fallback)return true;
+ if(uid2&&FB.uid&&uid2===FB.uid)return !!(S.account&&S.account.verifiedHuman);
+ var f=(FB.profiles||[]).filter(function(x){return x.uid===uid2})[0];
+ return !!(f&&f.d&&f.d.verifiedHuman)}
+function isBlockedUid(uid2){return !!uid2&&(S.blockedUids||[]).indexOf(uid2)>=0}
+function saveBlocks(){persist();
+ if(FB.uid&&window.firebase&&firebase.firestore)
+  firebase.firestore().collection("chainlychat_blocks").doc(FB.uid)
+   .set({blocked:S.blockedUids||[],updatedAt:Date.now()},{merge:true}).catch(function(){})}
+function loadBlocks(){if(!FB.uid||!window.firebase||!firebase.firestore)return;
+ firebase.firestore().collection("chainlychat_blocks").doc(FB.uid).get().then(function(doc){
+  if(!doc.exists)return;var arr=(doc.data()||{}).blocked||[];
+  arr.forEach(function(u){if(S.blockedUids.indexOf(u)<0)S.blockedUids.push(u);
+   if(S.blocked.indexOf("real-"+u)<0)S.blocked.push("real-"+u)});
+  persist()}).catch(function(){})}
+function blockUser(uid2,name,cb){if(!uid2||uid2===FB.uid)return;
+ if(S.blockedUids.indexOf(uid2)<0)S.blockedUids.push(uid2);
+ if(S.blocked.indexOf("real-"+uid2)<0)S.blocked.push("real-"+uid2);
+ delete S.followingUids[uid2];persist();saveBlocks();
+ if(FB.uid&&window.firebase&&firebase.firestore){var db=firebase.firestore();
+  db.collection("chainlychat_follows").doc(FB.uid+"_"+uid2).delete().catch(function(){});
+  db.collection("chainlychat_follows").doc(uid2+"_"+FB.uid).delete().catch(function(){});}
+ toast(T("Diblokir: ","Blocked: ")+(name||""));if(cb)cb()}
+function unblockUser(uid2,name,cb){
+ S.blockedUids=(S.blockedUids||[]).filter(function(x){return x!==uid2});
+ S.blocked=(S.blocked||[]).filter(function(x){return x!=="real-"+uid2});
+ persist();saveBlocks();toast(T("Blokir dibuka: ","Unblocked: ")+(name||""));if(cb)cb()}
+function confirmBlockSheet(uid2,name,cb){
+ openSheet("<h2>🚫 "+T("Blokir ","Block ")+esc(name||"")+"?</h2>"+
+ '<p class="muted">'+T("Follow dua arah diputus. Postingan, status, dan chat orang ini disembunyikan, dan dia tidak bisa chat/match denganmu dari aplikasi ini. Bisa dibuka lagi di Profil → Keamanan → Pengguna Diblokir.","Follows both ways are removed. Their posts, status, and chats are hidden, and they cannot chat/match you in this app. Undo anytime in Profile → Security → Blocked Users.")+"</p>"+
+ '<div class="btnrow"><button class="btn ghost" id="cbCancel">'+T("Batal","Cancel")+'</button>'+
+ '<button class="btn danger" id="cbYes">🚫 '+T("Blokir","Block")+"</button></div>");
+ $("#cbCancel").onclick=closeSheet;
+ $("#cbYes").onclick=function(){closeSheet();blockUser(uid2,name,cb)}}
+function userMenuSheet(uid2,name,cb){
+ var blocked=isBlockedUid(uid2),fol=!!S.followingUids[uid2];
+ openSheet("<h2>"+esc(name||T("Pengguna","User"))+"</h2>"+
+ '<button class="menuitem" id="umProfile"><span>👤 '+T("Lihat Profil","View Profile")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
+ (blocked?'<button class="menuitem" id="umUnblock"><span>✅ '+T("Buka Blokir","Unblock")+'</span><span style="margin-left:auto" class="muted">›</span></button>'
+ :'<button class="menuitem" id="umFollow"><span>'+(fol?"➖ "+T("Unfollow","Unfollow"):"➕ Follow")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
+  '<button class="menuitem" id="umChat"><span>💬 Chat</span><span style="margin-left:auto" class="muted">›</span></button>'+
+  '<button class="menuitem" id="umBlock"><span style="color:var(--red);font-weight:700">🚫 '+T("Blokir","Block")+'</span><span style="margin-left:auto" class="muted">›</span></button>')+
+ '<button class="menuitem" id="umReport"><span>🚩 '+T("Laporkan","Report")+'</span><span style="margin-left:auto" class="muted">›</span></button>');
+ $("#umProfile").onclick=function(){closeSheet();
+  if(window.ChainlySocial21&&window.ChainlySocial21.openUser)window.ChainlySocial21.openUser(uid2);
+  else showPublicProfile(uid2)};
+ var uf=$("#umFollow");if(uf)uf.onclick=function(){closeSheet();toggleFollowReal(uid2,name,cb)};
+ var uc=$("#umChat");if(uc)uc.onclick=function(){closeSheet();openRealChat(uid2)};
+ var ub=$("#umBlock");if(ub)ub.onclick=function(){confirmBlockSheet(uid2,name,cb)};
+ var uu=$("#umUnblock");if(uu)uu.onclick=function(){closeSheet();unblockUser(uid2,name,cb)};
+ $("#umReport").onclick=function(){reportSheet("real-"+uid2)}}
+function toggleFollowReal(uid2,name,cb){
+ if(isBlockedUid(uid2)){toast(T("Pengguna ini diblokir. Buka blokir dulu untuk follow.","This user is blocked. Unblock first to follow."));return}
+ fbInit(function(ok){if(!ok){toast(fbErrText());return}
+  var ref=firebase.firestore().collection("chainlychat_follows").doc(FB.uid+"_"+uid2);
+  if(S.followingUids[uid2])ref.delete().then(function(){delete S.followingUids[uid2];persist();
+    toast(T("Unfollow ","Unfollowed ")+name);if(cb)cb(false)})
+   .catch(function(e){toast("Unfollow gagal: "+(e.code||e.message))});
+  else ref.set({follower:FB.uid,followerName:(S.myProfile&&S.myProfile.nickname)||profile().name,
+    following:uid2,followingName:name,at:Date.now()})
+   .then(function(){S.followingUids[uid2]=1;persist();toast("Follow "+name+" ✓");if(cb)cb(true)})
+   .catch(function(e){toast("Follow gagal: "+(e.code||e.message))})})}
+function checkUsernameAvailable(u){u=normalizeUsername(u);
+ if(!validUsername(u))return Promise.resolve("invalid");
+ if(u===myUsername())return Promise.resolve("mine");
+ if(!window.firebase||!firebase.firestore)return Promise.resolve("unknown");
+ return firebase.firestore().collection("chainlychat_usernames").doc(u).get()
+  .then(function(doc){if(!doc.exists)return "available";
+   return (doc.data()||{}).uid===FB.uid?"mine":"taken"})
+  .catch(function(e){if(e.code==="permission-denied"){
+    return firebase.firestore().collection("chainlychat_profiles").where("visible","==",true).where("username","==",u).limit(1).get()
+     .then(function(snap){if(snap.empty)return "fallback-available";
+      var taken=false;snap.forEach(function(d){if(d.id!==FB.uid)taken=true});
+      return taken?"taken":"fallback-available"})
+     .catch(function(){return "fallback-available"})}
+   return "unknown"})}
+function claimUsername(newU,oldU){newU=normalizeUsername(newU);oldU=normalizeUsername(oldU);
+ if(!newU||newU===oldU)return Promise.resolve({ok:true});
+ if(!validUsername(newU))return Promise.reject(new Error("invalid-username"));
+ var db=firebase.firestore();
+ return db.runTransaction(function(tx){
+  var ref=db.collection("chainlychat_usernames").doc(newU);
+  return tx.get(ref).then(function(doc){
+   if(doc.exists&&(doc.data()||{}).uid!==FB.uid){var e=new Error("taken");e.code="username-taken";throw e}
+   tx.set(ref,{uid:FB.uid,username:newU,updatedAt:Date.now()});
+   if(oldU&&oldU!==newU)tx.delete(db.collection("chainlychat_usernames").doc(oldU));
+  })})
+ .then(function(){return{ok:true}})
+ .catch(function(e){
+  if(e.code==="username-taken")throw e;
+  if(e.code==="permission-denied")return checkUsernameAvailable(newU).then(function(st){
+   if(st==="taken"){var e2=new Error("taken");e2.code="username-taken";throw e2}
+   return{ok:true,fallback:true}});
+  throw e})}
+function personMatches(x,q){var d=x.d||x;var hay=((d.nickname||d.name||"")+" @"+(d.username||"")+" "+
+  (d.city||"")+" "+(d.bio||"")+" "+((d.interests||[]).join(" "))).toLowerCase();
+ return hay.indexOf(q)>=0}
+function searchPeopleRemote(q){q=String(q||"").trim().toLowerCase();var bare=normalizeUsername(q);
+ var found={},jobs=[];
+ (FB.profiles||[]).forEach(function(x){if(personMatches(x,q)||(bare&&normalizeUsername(x.d.username)===bare))found[x.uid]=x});
+ if(window.firebase&&firebase.firestore&&FB.uid){var db=firebase.firestore();
+  if(validUsername(bare))jobs.push(db.collection("chainlychat_usernames").doc(bare).get()
+   .then(function(doc){if(!doc.exists)return null;var uid2=(doc.data()||{}).uid;
+    if(!uid2||found[uid2])return null;
+    return db.collection("chainlychat_profiles").doc(uid2).get().then(function(pd){
+     if(pd.exists)found[uid2]={uid:uid2,d:pd.data()}})})
+   .catch(function(){}));
+  jobs.push(db.collection("chainlychat_profiles").where("visible","==",true).where("username","==",bare).limit(5).get()
+   .then(function(snap){snap.forEach(function(d){found[d.id]={uid:d.id,d:d.data()}})}).catch(function(){}));
+  jobs.push(db.collection("chainlychat_profiles").where("visible","==",true).where("nicknameLower",">=",q)
+   .where("nicknameLower","<=",q+"\uf8ff").limit(20).get()
+   .then(function(snap){snap.forEach(function(d){found[d.id]={uid:d.id,d:d.data()}})}).catch(function(){}));}
+ return Promise.all(jobs).then(function(){
+  return Object.keys(found).map(function(k){return found[k]})
+   .filter(function(x){return x.uid!==FB.uid})
+   .sort(function(a,b){var ea=normalizeUsername(a.d.username)===bare?0:1,
+     eb=normalizeUsername(b.d.username)===bare?0:1;
+    if(ea!==eb)return ea-eb;
+    return String(a.d.nickname||"").localeCompare(String(b.d.nickname||""))})})}
 function bankState(){var b=ls("chainlybank_state",null);return b&&b.account&&typeof b.account.balance==="number"?b:null}
 function ensureDemoBank(){/* saldo demo hanya bila ChainlyBank sudah ada di browser ini; login ChainlySocial tidak membuat rekening */}
 function saveBank(b){save("chainlybank_state",b);
@@ -379,9 +508,9 @@ function visibleChats(){return allChats().filter(function(c){return c.real||c.re
 function reqState(c){if(!c||!c.real)return "accepted";return c.status||"accepted"}
 function isIncomingReq(c){return c&&c.real&&reqState(c)==="requested"&&c.requestedBy&&FB.uid&&c.requestedBy!==FB.uid}
 function isOutgoingReq(c){return c&&c.real&&reqState(c)==="requested"&&c.requestedBy&&FB.uid&&c.requestedBy===FB.uid}
-function requestChats(){return allChats().filter(function(c){return isIncomingReq(c)||(c.real&&reqState(c)==="rejected"&&c.requestedBy!==FB.uid)})}
+function requestChats(){return allChats().filter(function(c){return !isBlockedUid(c.otherUid)&&(isIncomingReq(c)||(c.real&&reqState(c)==="rejected"&&c.requestedBy!==FB.uid))})}
 function pendingReqCount(){return allChats().filter(isIncomingReq).length}
-function totalUnread(){return visibleChats().filter(function(c){return !isIncomingReq(c)}).reduce(function(a,c){return a+(chatState(c.id).unread||0)},0)+pendingReqCount()}
+function totalUnread(){return visibleChats().filter(function(c){return !isIncomingReq(c)&&!isBlockedUid(c.otherUid)}).reduce(function(a,c){return a+(chatState(c.id).unread||0)},0)+pendingReqCount()}
 function renderNav(){$("#bottom").innerHTML=NAV.map(function(n){
  return '<button data-view="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span class="ic">'+n[1]+'</span>'+T(n[2],n[3])+
  (n[0]==="chats"&&totalUnread()?'<span class="nbadge">'+totalUnread()+'</span>':"")+"</button>"}).join("");
@@ -400,8 +529,8 @@ function bindInstall(){var b=$("#installBtn");if(!b)return;
  b.onclick=function(){if(window._deferredPrompt){window._deferredPrompt.prompt()}
   else openSheet("<h2>"+T("Pasang di iPhone","Install on iPhone")+"</h2><p>"+T("Ketuk tombol <b>Share</b> di Safari, lalu <b>Add to Home Screen</b>.","Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.")+"</p>")}}
 
-function vChats(){var list=visibleChats().filter(function(c){return S.blocked.indexOf(c.id)<0});
- if(chatTab==="requests")list=requestChats().filter(function(c){return S.blocked.indexOf(c.id)<0});
+function vChats(){var list=visibleChats().filter(function(c){return S.blocked.indexOf(c.id)<0&&!isBlockedUid(c.otherUid)});
+ if(chatTab==="requests")list=requestChats().filter(function(c){return S.blocked.indexOf(c.id)<0&&!isBlockedUid(c.otherUid)});
  else list=list.filter(function(c){return !isIncomingReq(c)&&!(c.real&&reqState(c)==="rejected")});
  list=list.filter(function(c){return showArchived?chatState(c.id).archived:!chatState(c.id).archived});
  if(searchQ)list=list.filter(function(c){return c.name.toLowerCase().indexOf(searchQ.toLowerCase())>=0});
@@ -417,7 +546,7 @@ function vChats(){var list=visibleChats().filter(function(c){return S.blocked.in
  '<button class="chip" id="findBtn">🧭 '+T("Cari Teman","Find Friends")+"</button></div>"+
  (list.length?list.map(function(c){var st=chatState(c.id),lm=lastMsg(c.id);
   return '<button class="chatrow" data-open="'+c.id+'">'+avatarHTML(c)+
-  '<span class="cmeta"><span class="cname">'+esc(c.name)+(st.pinned?" 📌":"")+
+  '<span class="cmeta"><span class="cname">'+esc(c.name)+verifiedBadgeHTML(profileVerified(c.otherUid,c.verifiedHuman))+(st.pinned?" 📌":"")+
   (isIncomingReq(c)?' <span class="tag" style="background:#f59e0b;color:#fff">📩 '+T("Permintaan","Request")+"</span>":isOutgoingReq(c)?' <span class="tag">⏳ '+T("Menunggu diterima","Awaiting acceptance")+"</span>":c.real&&reqState(c)==="rejected"?' <span class="tag">🚫 '+T("Ditolak","Declined")+"</span>":c.virtual?' <span class="tag ai">AI '+T("Virtual","Virtual")+"</span>":c.real?' <span class="tag real">'+T("Asli","Real")+"</span>":c.group?' <span class="tag">'+T("Grup","Group")+"</span>":c.channel?' <span class="tag">'+T("Saluran","Channel")+"</span>":' <span class="tag ai">Bot</span>')+
   '</span><span class="cprev" style="display:block">'+esc(lm?((lm.from==="me"?T("Kamu: ","You: "):lm.who?lm.who+": ":"")+previewText(lm)):(c.lastText||""))+"</span></span>"+
   '<span class="ctime">'+(lm?dayStr(lm.at):c.lastAt?dayStr(c.lastAt):"")+(st.unread?'<br><span class="badge">'+st.unread+"</span>":"")+"</span></button>"}).join("")
@@ -448,6 +577,8 @@ function sortFriends(list,getD,getName,getInterests){list.sort(function(a,b){
 function vDiscover(){var mc=myCoords();
  var head='<h2 class="sec">🧭 '+T("Cari Teman","Find Friends")+'</h2>'+
  '<div class="chips"><button class="chip on" data-dm="real">📍 '+T("Teman Asli Sekitar","Real Friends Nearby")+"</button></div>"+
+ '<div class="searchbar searchbig">🔍<input id="peopleSearch" placeholder="'+T("Cari nama akun atau @username…","Search account name or @username…")+'" value="'+esc(window._peopleQ||"")+'" autocomplete="off"></div>'+
+ '<div id="peopleResults"></div>'+
  '<div class="card"><b>📍 '+T("Lokasi kamu","Your location")+": "+esc(S.myLoc?T("GPS perangkat","Device GPS"):S.city)+'</b>'+
  '<p class="small muted" style="margin:6px 0 10px">'+T("Lokasi hanya dipakai di perangkat ini untuk mengurutkan jarak. Tidak diunggah, lokasi persis orang lain tidak pernah ditampilkan.","Location is only used on this device to sort by distance. Never uploaded, and nobody's exact location is ever shown.")+'</p>'+
  '<div class="btnrow"><button class="btn soft" id="gpsBtn">🎯 '+T("Gunakan Lokasiku","Use My Location")+'</button>'+
@@ -495,6 +626,7 @@ function vDiscover(){var mc=myCoords();
   function(){toast(T("Izin lokasi ditolak, pilih kota manual saja","Location denied, pick a city manually"))},{timeout:8000})};
  var go=$("#gpsOff");if(go)go.onclick=function(){S.myLoc=null;persist();render()};
  $("#citySel").onchange=function(e){S.city=e.target.value;S.myLoc=null;persist();render()};
+ bindPeopleSearch($("#peopleSearch"),$("#peopleResults"));
  var si=$("#searchInput");if(si)si.oninput=function(){searchQ=si.value;var v=si.value;vDiscover();var n=$("#searchInput");if(n){n.focus();n.setSelectionRange(v.length,v.length)}};
  $$("[data-fi]").forEach(function(b){b.onclick=function(){filterInterest=b.dataset.fi;render()}});
  $$("[data-rad]").forEach(function(b){b.onclick=function(){filterRadius=+b.dataset.rad;render()}});
@@ -513,7 +645,11 @@ function addVirtual(id){if(S.friends.indexOf(id)<0)S.friends.push(id);persist();
 function reportSheet(id){openSheet("<h2>🚩 "+T("Laporkan / Blokir","Report / Block")+"</h2>"+
  '<p class="muted">'+T("Teman virtual adalah AI dan tidak akan meminta data pribadi atau uang. Kalau ada yang terasa tidak aman, blokir saja.","Virtual friends are AI and will never ask for personal data or money. If anything feels unsafe, just block.")+"</p>"+
  '<div class="btnrow"><button class="btn danger" id="blockBtn">'+T("Blokir","Block")+'</button><button class="btn ghost" id="reportBtn">'+T("Laporkan","Report")+"</button></div>");
- $("#blockBtn").onclick=function(){if(S.blocked.indexOf(id)<0)S.blocked.push(id);S.friends=S.friends.filter(function(x){return x!==id});persist();closeSheet();toast(T("Diblokir","Blocked"));render()};
+ $("#blockBtn").onclick=function(){closeSheet();
+  if(id.indexOf("real-")===0){var bu=id.slice(5);
+   var bp=(FB.profiles||[]).filter(function(x){return x.uid===bu})[0];
+   confirmBlockSheet(bu,bp?bp.d.nickname:"",render);return}
+  if(S.blocked.indexOf(id)<0)S.blocked.push(id);S.friends=S.friends.filter(function(x){return x!==id});persist();toast(T("Diblokir","Blocked"));render()};
  $("#reportBtn").onclick=function(){S.reports.push({id:id,at:Date.now()});persist();closeSheet();toast(T("Laporan tersimpan, terima kasih","Report saved, thank you"))}}
 
 /* ---------- Teman Asli via Firebase ---------- */
@@ -542,6 +678,7 @@ function upsertAccount(u,extra){if(!u||!window.firebase||!firebase.firestore)ret
  var data={uid:u.uid,name:(extra&&extra.name)||u.displayName||(S.account&&S.account.uid===u.uid&&S.account.name)||(u.isAnonymous?"Tamu ChainlySocial":"Pengguna ChainlySocial"),
   email:u.email||"",provider:authProvider(u),createdAt:created||now,lastLoginAt:now,lastSeen:now,updatedAt:now};
  if(S.fcmToken)data.fcmToken=S.fcmToken;
+ if(myUsername())data.username=myUsername();
  if(S.account&&S.account.uid===u.uid&&S.account.photo&&S.account.photo.indexOf("data:")===0)data.photoData=S.account.photo;
  return firebase.firestore().collection("chainlychat_users").doc(u.uid).set(data,{merge:true})
   .then(function(){if(S.account&&S.account.uid===u.uid){S.account.createdAt=data.createdAt;S.account.dbSynced=true;persist();if(view==="profile")render()}return true})
@@ -554,6 +691,10 @@ function handleAuthUser(u){
  S.accountUid=u.uid;
  S.account={uid:u.uid,name:u.displayName||(S.account&&S.account.uid===u.uid&&S.account.name)||(u.isAnonymous?"Tamu ChainlySocial":"Pengguna ChainlySocial"),
   email:u.email||"",provider:authProvider(u),photo:(S.account&&S.account.uid===u.uid&&S.account.photo)||u.photoURL||"",
+  username:(S.account&&S.account.uid===u.uid&&S.account.username)||(S.myProfile&&S.myProfile.username)||"",
+  verifiedHuman:!!(S.account&&S.account.uid===u.uid&&S.account.verifiedHuman),
+  verifiedHumanAt:(S.account&&S.account.uid===u.uid&&S.account.verifiedHumanAt)||null,
+  verifyMethod:(S.account&&S.account.uid===u.uid&&S.account.verifyMethod)||"",
   createdAt:(u.metadata&&u.metadata.creationTime?Date.parse(u.metadata.creationTime):null)||(S.account&&S.account.createdAt)||Date.now(),
   lastLoginAt:Date.now(),dbSynced:!!(S.account&&S.account.uid===u.uid&&S.account.dbSynced)};
  persist();FB.uid=u.uid;FB.user=u;FB.state="ready";FB.err="";
@@ -561,7 +702,7 @@ function handleAuthUser(u){
  checkTotpGate(u,function(need){
   if(need){showTotpGate();return}
   $("#totpGate").hidden=true;$("#loginGate").classList.remove("open");
-  startRealtime();flushFbCbs(true);
+  startRealtime();loadBlocks();flushFbCbs(true);
   if(view==="profile"||view==="discover"||view==="chats")render()})}
 function flushFbCbs(v){var q=fbCbs;fbCbs=[];q.forEach(function(f){try{f(v)}catch(e){}})}
 function stopRealtime(){[profilesUnsub,chatsUnsub,realUnsub,realChatUnsub,groupUnsub,groupPollUnsub].forEach(function(u){try{if(u)u()}catch(e){}});
@@ -682,6 +823,7 @@ function checkTotpGate(u,cb){if(!u||u.isAnonymous)return cb(false);
   .then(function(doc){var d=doc.exists?doc.data():{};FB._userDoc=d;FB._totpCheckedUid=u.uid;
    if(d.photoData&&S.account){S.account.photo=d.photoData}
    if(d.verifiedHuman&&S.account){S.account.verifiedHuman=true;S.account.verifiedHumanAt=d.verifiedHumanAt;S.account.verifyMethod=d.verifyMethod}
+   if(d.username&&S.account){S.account.username=d.username;if(S.myProfile&&!S.myProfile.username)S.myProfile.username=d.username}
    if(S.account)S.account.totpEnabled=!!d.totpEnabled;persist();
    FB._totpNeed=!!d.totpEnabled;cb(FB._totpNeed)})
   .catch(function(){cb(false)})}
@@ -869,10 +1011,51 @@ function fbErrText(){if(FB.err==="auth/operation-not-allowed"||FB.err==="auth/ad
            "ChainlySocial sign-in is not enabled in Firebase Console yet.");
  return T("Masuk dulu dengan akun ChainlySocial atau sebagai tamu.",
           "Sign in with your ChainlySocial account or as a guest first.")}
+function personCardHTML(x){var d=x.d||{},blocked=isBlockedUid(x.uid),fol=!!S.followingUids[x.uid];
+ return '<div class="vcard"><div class="vhead">'+
+  avatarHTML({name:d.nickname||"?",color:"#128c4a",photo:d.photoData||"",online:Date.now()-(d.updatedAt||0)<15*6e4})+
+  '<div style="flex:1;min-width:0"><b>'+esc(d.nickname||"Pengguna Chainly")+"</b>"+verifiedBadgeHTML(!!d.verifiedHuman)+
+  (d.username?'<div class="uname">@'+esc(d.username)+"</div>":"")+
+  '<div class="small muted">📍 '+esc(d.city||"")+(blocked?' • 🚫 '+T("Diblokir","Blocked"):"")+"</div></div>"+
+  '<button class="chip" data-usermenu="'+x.uid+'" data-username2="'+esc(d.nickname||"")+'" aria-label="Menu">⋯</button></div>'+
+  (d.bio?'<p style="margin:10px 0 8px">'+esc(d.bio)+"</p>":"")+
+  '<div class="btnrow">'+(blocked
+   ?'<button class="btn ghost" data-unblockuid="'+x.uid+'" data-username2="'+esc(d.nickname||"")+'">✅ '+T("Buka Blokir","Unblock")+"</button>"
+   :'<button class="btn '+(fol?"soft":"")+'" data-followuid="'+x.uid+'" data-username2="'+esc(d.nickname||"")+'">'+
+     (fol?"✓ "+T("Mengikuti","Following"):"➕ Follow")+"</button>"+
+    '<button class="btn green" data-realchat="'+x.uid+'">💬 Chat</button>')+
+  '<button class="btn soft" data-viewprofile="'+x.uid+'">👤 '+T("Profil","Profile")+"</button></div></div>"}
+function bindPersonCards(scope,rerender){
+ $$("[data-followuid]").forEach(function(b){if(scope&&!scope.contains(b))return;
+  b.onclick=function(){toggleFollowReal(b.dataset.followuid,b.dataset.username2,rerender||render)}});
+ $$("[data-unblockuid]").forEach(function(b){if(scope&&!scope.contains(b))return;
+  b.onclick=function(){unblockUser(b.dataset.unblockuid,b.dataset.username2,rerender||render)}});
+ $$("[data-usermenu]").forEach(function(b){if(scope&&!scope.contains(b))return;
+  b.onclick=function(){userMenuSheet(b.dataset.usermenu,b.dataset.username2,rerender||render)}});
+ $$("[data-viewprofile]").forEach(function(b){if(scope&&!scope.contains(b))return;
+  b.onclick=function(){if(window.ChainlySocial21&&window.ChainlySocial21.openUser)
+   window.ChainlySocial21.openUser(b.dataset.viewprofile);else showPublicProfile(b.dataset.viewprofile)}});
+ $$("[data-realchat]").forEach(function(b){if(scope&&!scope.contains(b))return;
+  b.onclick=function(){openRealChat(b.dataset.realchat)}})}
+function bindPeopleSearch(input,box){if(!input||!box)return;var timer=null;
+ function run(){var q=input.value.trim();window._peopleQ=q;
+  if(!q){box.innerHTML="";return}
+  box.innerHTML='<div class="card muted">'+T("Mencari ","Searching ")+esc(q)+"…</div>";
+  fbInit(function(ok){if(!ok){box.innerHTML='<div class="card">'+esc(fbErrText())+"</div>";return}
+   searchPeopleRemote(q).then(function(list){
+    if(input.value.trim()!==q)return;
+    box.innerHTML='<p class="small muted" style="margin:2px 2px 10px">'+
+     T("Hasil untuk ","Results for ")+"<b>"+esc(q)+"</b> • "+list.length+" "+T("pengguna","users")+"</p>"+
+     (list.length?list.map(personCardHTML).join("")
+      :'<div class="empty"><div class="big">🔍</div><b>'+T("Tidak ditemukan.","Not found.")+'</b><p>'+
+       T("Coba nama akun lain atau @username persisnya. Pengguna harus sudah membuat profil publik.","Try another account name or the exact @username. The user must have a public profile.")+"</p></div>");
+    bindPersonCards(box,function(){run()})})})}
+ input.oninput=function(){clearTimeout(timer);timer=setTimeout(run,300)};
+ if(window._peopleQ)run()}
 function renderRealArea(){var el=$("#realArea");if(!el)return;
  var mp=S.myProfile;
  el.innerHTML='<div class="card"><b>🙋 '+T("Profil Teman Asli kamu","Your Real Friend profile")+'</b>'+
- (mp?'<p class="small muted" style="margin:6px 0">'+esc(mp.nickname)+" • "+esc(mp.city)+" • "+(mp.visible?T("Tampil di sekitar","Visible nearby"):T("Disembunyikan","Hidden"))+
+ (mp?'<p class="small muted" style="margin:6px 0">'+esc(mp.nickname)+verifiedBadgeHTML(!!(S.account&&S.account.verifiedHuman))+(mp.username?" @"+esc(mp.username):"")+" • "+esc(mp.city)+" • "+(mp.visible?T("Tampil di sekitar","Visible nearby"):T("Disembunyikan","Hidden"))+
   (mp.synced?" • ☁️ Firebase":" • "+T("tersimpan lokal, menunggu Firebase aktif","saved locally, waiting for Firebase"))+"</p>"
  :'<p class="small muted" style="margin:6px 0">'+T("Opt-in: nama panggilan + kota kasar saja. Lokasi persis tidak pernah ditampilkan, jarak dibulatkan.","Opt-in: nickname + coarse city only. Exact location is never shown, distance is rounded.")+"</p>")+
  '<div class="btnrow"><button class="btn" id="myProfileBtn">'+(mp?T("Ubah Profil","Edit Profile"):T("Buat Profil & Tampil","Create Profile & Appear"))+'</button>'+
@@ -884,7 +1067,9 @@ function renderRealArea(){var el=$("#realArea");if(!el)return;
  $("#myProfileBtn").onclick=myProfileSheet;
  var hb=$("#hideProfileBtn");if(hb)hb.onclick=function(){S.myProfile.visible=!S.myProfile.visible;persist();fbSaveProfile();render()};
  var db=$("#delProfileBtn");if(db)db.onclick=function(){var uidOld=FB.uid;S.myProfile=null;persist();
-  if(uidOld&&window.firebase&&firebase.firestore)firebase.firestore().collection("chainlychat_profiles").doc(uidOld).delete().catch(function(){});
+  if(uidOld&&window.firebase&&firebase.firestore){var _db=firebase.firestore();
+   _db.collection("chainlychat_profiles").doc(uidOld).delete().catch(function(){});
+   var _ou=myUsername();if(_ou)_db.collection("chainlychat_usernames").doc(_ou).delete().catch(function(){})}
   toast(T("Profil dihapus","Profile deleted"));render()};
  $("#shareInviteBtn").onclick=shareInvite;$("#qrInviteBtn").onclick=qrInvite;
  fbInit(function(ok){var list=$("#realList");if(!list)return;
@@ -894,7 +1079,6 @@ function renderRealArea(){var el=$("#realArea");if(!el)return;
   listenProfiles();(function(){var snap={forEach:function(f){(FB._snapDocs||[]).forEach(f)}};
    var mc=myCoords(),arr=[];
    snap.forEach(function(doc){var d=doc.data();if(doc.id===FB.uid)return;
-    if(S.blocked.indexOf("real-"+doc.id)>=0)return;
     var dkm=(typeof d.lat==="number"&&typeof d.lng==="number")?distKm(mc,[d.lat,d.lng]):9999;
     arr.push({uid:doc.id,d:d,dkm:dkm})});
    if(filterRadius)arr=arr.filter(function(x){return x.dkm<=filterRadius});
@@ -905,17 +1089,22 @@ function renderRealArea(){var el=$("#realArea");if(!el)return;
    '<p class="small muted" style="margin:2px 2px 10px">'+(filterRadius?T("Menampilkan ","Showing ")+arr.length+T(" pengguna asli dalam radius "+filterRadius+" km."," real users within "+filterRadius+" km."):T("🌍 Semua Lokasi: menampilkan ","🌍 All Locations: showing ")+arr.length+T(" pengguna asli dari seluruh Indonesia/dunia, tetap diurutkan dari yang terdekat."," real users from all of Indonesia/worldwide, still sorted nearest first."))+"</p>"+
    (arr.length?arr.map(function(x){var d=x.d;
      return '<div class="vcard"><div class="vhead">'+avatarHTML({name:d.nickname||"?",color:"#128c4a",photo:d.photoData||"",online:Date.now()-(d.updatedAt||0)<15*6e4})+
-     '<div style="flex:1"><b>'+esc(d.nickname||"Pengguna Chainly")+'</b> <span class="tag real">'+T("Asli","Real")+'</span>'+(d.verifiedHuman?' <span class="tag" style="background:#dcfce7;color:#166534">✓ '+T("Manusia Terverifikasi","Verified Human")+'</span>':"")+
-     '<div class="small muted">📍 '+esc(d.city||"")+" • ±"+fmtDist(x.dkm)+"</div></div></div>"+
+     '<div style="flex:1;min-width:0"><b>'+esc(d.nickname||"Pengguna Chainly")+'</b>'+verifiedBadgeHTML(!!d.verifiedHuman)+' <span class="tag real">'+T("Asli","Real")+'</span>'+
+     (d.username?'<div class="uname">@'+esc(d.username)+"</div>":"")+
+     '<div class="small muted">📍 '+esc(d.city||"")+" • ±"+fmtDist(x.dkm)+(isBlockedUid(x.uid)?' • 🚫 '+T("Diblokir","Blocked"):"")+"</div></div>"+
+     '<button class="chip" data-usermenu="'+x.uid+'" data-username2="'+esc(d.nickname||"")+'" aria-label="Menu">⋯</button></div>'+
      (d.bio?'<p style="margin:10px 0 8px">'+esc(d.bio)+"</p>":"")+
      '<div class="chips" style="padding-bottom:4px">'+(d.interests||[]).map(function(i){return '<span class="chip" style="min-height:36px;padding:6px 12px">'+interestLabel(i)+"</span>"}).join("")+"</div>"+
-     '<div class="btnrow"><button class="btn green" data-realchat="'+x.uid+'">🤝 '+T("Match & Chat","Match & Chat")+'</button>'+
-     '<button class="btn soft" data-report="real-'+x.uid+'" style="flex:0 0 auto">🚩</button></div></div>'}).join("")
+     '<div class="btnrow">'+(isBlockedUid(x.uid)
+      ?'<button class="btn ghost" data-unblockuid="'+x.uid+'" data-username2="'+esc(d.nickname||"")+'">✅ '+T("Buka Blokir","Unblock")+"</button>"
+      :'<button class="btn '+(S.followingUids[x.uid]?"soft":"")+'" data-followuid="'+x.uid+'" data-username2="'+esc(d.nickname||"")+'">'+
+        (S.followingUids[x.uid]?"✓ "+T("Mengikuti","Following"):"➕ Follow")+"</button>"+
+       '<button class="btn green" data-realchat="'+x.uid+'">🤝 '+T("Match & Chat","Match & Chat")+"</button>")+
+     '<button class="btn soft" data-viewprofile="'+x.uid+'">👤 '+T("Profil","Profile")+"</button></div></div>"}).join("")
    :'<div class="empty"><div class="big">📍</div><b>'+T("Belum ada pengguna asli terdaftar di sekitar.","No real users registered nearby yet.")+'</b><p>'+T("Jadilah yang pertama tampil, lalu bagikan link ChainlySocial ke temanmu supaya mereka ikut muncul di sini.","Be the first to appear, then share the ChainlySocial link so your friends show up here too.")+"</p></div>");
    $$("[data-rrad]").forEach(function(b){b.onclick=function(){filterRadius=+b.dataset.rrad;render()}});
    $$("[data-rsort]").forEach(function(b){b.onclick=function(){sortMode=b.dataset.rsort;render()}});
-   $$("[data-realchat]").forEach(function(b){b.onclick=function(){openRealChat(b.dataset.realchat)}});
-   $$("#realList [data-report]").forEach(function(b){b.onclick=function(){reportSheet(b.dataset.report)}});
+   bindPersonCards(el2,render);
   })()})}
 function shareInvite(){var url="https://zmsg.my.id/chainlysocial/";
  var text=T("Yuk chat di ChainlySocial, cari teman sekitar juga bisa: ","Chat with me on ChainlySocial, find friends nearby too: ")+url;
@@ -926,10 +1115,13 @@ function qrInvite(){var url="https://zmsg.my.id/chainlysocial/";
  openSheet("<h2>▦ "+T("QR Undangan ChainlySocial","ChainlySocial Invite QR")+'</h2><div style="text-align:center">'+
  '<img alt="QR ChainlySocial" style="width:230px;height:230px;border-radius:16px;border:1px solid var(--line)" src="https://api.qrserver.com/v1/create-qr-code/?size=460x460&margin=12&data='+encodeURIComponent(url)+'">'+
  '<p class="muted small">'+url+"</p></div>")}
-function myProfileSheet(){var mp=S.myProfile||{nickname:profile().name,city:S.city,interests:[],bio:"",visible:true};
+function myProfileSheet(){var mp=S.myProfile||{nickname:profile().name,username:myUsername(),city:S.city,interests:[],bio:"",visible:true};
  openSheet("<h2>🙋 "+T("Profil Teman Asli","Real Friend Profile")+"</h2>"+
  '<p class="small muted">'+T("Hanya nama panggilan, kota kasar, dan minat yang tampil. Koordinat dibulatkan ±1 km, lokasi persis tidak pernah ditampilkan.","Only nickname, coarse city, and interests are shown. Coordinates are rounded to ~1 km; exact location is never shown.")+"</p>"+
- '<div class="field"><label>'+T("Nama panggilan","Nickname")+'</label><input id="mpName" maxlength="30" value="'+esc(mp.nickname)+'"></div>'+
+ '<div class="field"><label>'+T("Nama akun","Account name")+'</label><input id="mpName" maxlength="30" value="'+esc(mp.nickname)+'"></div>'+
+ '<div class="field"><label>Username</label><input id="mpUsername" maxlength="21" autocapitalize="none" autocomplete="off" placeholder="@username" value="'+(mp.username?"@"+esc(mp.username):"")+'">'+
+ '<p class="small" id="mpUsernameHint" style="margin:6px 2px 0;color:var(--muted)">'+
+ T("Huruf kecil, angka, underscore, 3-20 karakter. Unik, dipakai orang untuk mencarimu: ?u=username","Lowercase letters, numbers, underscore, 3-20 chars. Unique, people find you by it: ?u=username")+'</p></div>'+
  '<div class="field"><label>'+T("Kota","City")+'</label><select id="mpCity">'+Object.keys(CITIES).map(function(c){return '<option '+(mp.city===c?"selected":"")+">"+c+"</option>"}).join("")+"</select></div>"+
  '<div class="field"><label>Bio</label><input id="mpBio" maxlength="90" value="'+esc(mp.bio||"")+'" placeholder="'+T("Suka ngopi dan futsal","Into coffee and futsal")+'"></div>'+
  '<div class="field"><label>'+T("Minat","Interests")+'</label><div class="chips" id="mpInterests">'+
@@ -940,22 +1132,53 @@ function myProfileSheet(){var mp=S.myProfile||{nickname:profile().name,city:S.ci
  $$("#mpInterests [data-mi]").forEach(function(b){b.onclick=function(){var k=b.dataset.mi;
   if(sel.indexOf(k)>=0)sel=sel.filter(function(x){return x!==k});else sel.push(k);b.classList.toggle("on")}});
  $("#mpVisible").onclick=function(){vis=!vis;this.classList.toggle("on",vis)};
- $("#mpSave").onclick=function(){var name=$("#mpName").value.trim();if(!name){toast(T("Isi nama panggilan dulu","Enter a nickname first"));return}
-  S.myProfile={nickname:name,city:$("#mpCity").value,bio:$("#mpBio").value.trim(),interests:sel,visible:vis,synced:false};
-  S.city=S.myProfile.city;persist();closeSheet();fbSaveProfile();render();
-  toast(T("Profil tersimpan","Profile saved"))}}
+ var uTimer=null,uInput=$("#mpUsername"),uHint=$("#mpUsernameHint");
+ uInput.oninput=function(){var u=normalizeUsername(uInput.value);clearTimeout(uTimer);
+  if(!u){uHint.textContent=T("Username boleh kosong, tapi lebih mudah dicari kalau diisi.","Username is optional, but easier to find you with one.");uHint.style.color="var(--muted)";return}
+  if(!validUsername(u)){uHint.textContent="✕ "+T("Format: huruf kecil, angka, underscore, 3–20 karakter.","Format: lowercase, numbers, underscore, 3–20 chars.");uHint.style.color="var(--red)";return}
+  uHint.textContent=T("Mengecek @","Checking @")+u+"…";uHint.style.color="var(--muted)";
+  uTimer=setTimeout(function(){checkUsernameAvailable(u).then(function(st){
+   if(normalizeUsername(uInput.value)!==u)return;
+   if(st==="available"||st==="fallback-available"){uHint.textContent="✓ @"+u+" "+T("tersedia","is available");uHint.style.color="var(--green)"}
+   else if(st==="mine"){uHint.textContent="✓ @"+u+" "+T("username kamu sekarang","is your current username");uHint.style.color="var(--green)"}
+   else if(st==="taken"){uHint.textContent="✕ @"+u+" "+T("sudah dipakai pengguna lain","is taken");uHint.style.color="var(--red)"}
+   else{uHint.textContent=T("Belum bisa dicek sekarang, akan dicek saat simpan.","Cannot check now; will check on save.");uHint.style.color="var(--muted)"}})},350)};
+ $("#mpSave").onclick=function(){var name=$("#mpName").value.trim();
+  if(!name){toast(T("Isi nama akun dulu","Enter an account name first"));return}
+  var newU=normalizeUsername($("#mpUsername").value),oldU=myUsername();
+  if(newU&&!validUsername(newU)){toast(T("Username: huruf kecil, angka, underscore, 3–20 karakter","Username: lowercase, numbers, underscore, 3–20 chars"));return}
+  var btn=$("#mpSave");btn.disabled=true;btn.textContent=T("Menyimpan…","Saving…");
+  fbInit(function(ok){
+   var finish=function(fallback){
+    S.myProfile={nickname:name,username:newU,city:$("#mpCity").value,bio:$("#mpBio").value.trim(),interests:sel,visible:vis,synced:false};
+    if(S.account)S.account.username=newU;
+    S.city=S.myProfile.city;persist();closeSheet();fbSaveProfile();render();
+    toast(fallback?T("Profil tersimpan. Klaim username unik menunggu rules Firebase diterbitkan.","Profile saved. Unique username claim awaits Firebase rules publish.")
+                   :T("Profil tersimpan","Profile saved"))};
+   if(!ok||!newU){finish(false);return}
+   claimUsername(newU,oldU).then(function(r){finish(!!r.fallback)})
+   .catch(function(e){btn.disabled=false;btn.textContent=T("Simpan Profil","Save Profile");
+    if(e.code==="username-taken"){uHint.textContent="✕ @"+newU+" "+T("sudah dipakai pengguna lain","is taken");uHint.style.color="var(--red)";
+     toast(T("Username sudah dipakai, pilih yang lain","Username taken, pick another"))}
+    else toast(T("Gagal klaim username: ","Username claim failed: ")+(e.code||e.message))})})}}
 function fbSaveProfile(){if(!S.myProfile)return;
  fbInit(function(ok){if(!ok)return;var mp=S.myProfile,c=CITIES[mp.city]||myCoords();
   var coarse=S.myLoc?[Math.round(S.myLoc[0]*100)/100,Math.round(S.myLoc[1]*100)/100]:c;
-  var pd={nickname:mp.nickname,city:mp.city,bio:mp.bio||"",interests:mp.interests,visible:!!mp.visible,
-   lat:coarse[0],lng:coarse[1],updatedAt:Date.now()};
+  var pd={nickname:mp.nickname,nicknameLower:String(mp.nickname||"").toLowerCase(),
+   username:normalizeUsername(mp.username||""),city:mp.city,bio:mp.bio||"",interests:mp.interests,visible:!!mp.visible,
+   lat:coarse[0],lng:coarse[1],updatedAt:Date.now(),
+   verifiedHuman:!!(S.account&&S.account.verifiedHuman)};
   if(S.account&&S.account.photo&&S.account.photo.indexOf("data:")===0)pd.photoData=S.account.photo;
-  if(S.account&&S.account.verifiedHuman){pd.verifiedHuman=true;pd.verifiedHumanAt=S.account.verifiedHumanAt||Date.now();pd.verifyMethod=S.account.verifyMethod||"liveness"}
+  if(S.account&&S.account.verifiedHuman){pd.verifiedHumanAt=S.account.verifiedHumanAt||Date.now();pd.verifyMethod=S.account.verifyMethod||"liveness"}
+  if(pd.username&&S.account){S.account.username=pd.username;persist();
+   firebase.firestore().collection("chainlychat_users").doc(FB.uid)
+    .set({username:pd.username,updatedAt:Date.now()},{merge:true}).catch(function(){})}
   firebase.firestore().collection("chainlychat_profiles").doc(FB.uid).set(pd,{merge:true})
   .then(function(){S.myProfile.synced=true;persist();if(view==="discover")render()})
   .catch(function(e){FB.err=e.code||"firestore";if(view==="discover")render()})})}
 function realChatId(other){return "real-"+[FB.uid,other].sort().join("_")}
-function openRealChat(otherUid,cb){var p=FB.profiles.filter(function(x){return x.uid===otherUid})[0];
+function openRealChat(otherUid,cb){if(isBlockedUid(otherUid)){toast(T("Pengguna ini diblokir, tidak bisa chat/match.","This user is blocked; chat/match unavailable."));if(cb)cb(false);return}
+ var p=FB.profiles.filter(function(x){return x.uid===otherUid})[0];
  var name=p?p.d.nickname:"Pengguna Chainly";
  fbInit(function(ok){if(!ok){toast(fbErrText());return}
   var cid=realChatId(otherUid);
@@ -1251,8 +1474,8 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
- '<div class="card"><b>ℹ️ ChainlySocial v2.1.0</b><p class="small muted" style="margin:6px 0">'+
- T("Chat orang asli via Firebase project ChainlySocial. Saldo & poin fiktif demo, tersimpan di browser ini.","Real-people chat via the ChainlySocial Firebase project. Fictional demo balance & points, stored in this browser.")+"</p>"+'<p class="small muted">v2.1.0: '+T("Rombak UI/UX gabungan Facebook + Instagram: Beranda feed + stories ring, profil grid foto, Jelajahi, Reels, nav bawah Beranda/Jelajahi/Buat/Chat/Profil. Semua fitur lama tetap ada. ","Facebook + Instagram UI overhaul: feed home with story rings, photo-grid profile, Explore, Reels, bottom nav Home/Explore/Create/Chat/Profile. All previous features kept. ")+'v2.0.0: '+T("Rebranding menjadi ChainlySocial (dulu ChainlyChat): chat, live, feed, follow, stories, channel, komunitas, game dalam satu aplikasi sosial. Link lama tetap jalan, data akun/chat tidak berubah. ","Rebranded to ChainlySocial (formerly ChainlyChat): chat, live, feed, follow, stories, channels, communities and games in one social app. Old links keep working, account/chat data unchanged. ")+'v1.9.0: '+T("Live streaming kamera/mic + penonton, komentar, hati; sosial Follow/Unfollow, feed postingan foto/teks, like, komentar, bagikan ke chat. ","Live streaming with viewers, comments and hearts; Follow/Unfollow, photo/text post feed, likes, comments, share to chat. ")+'v1.8.0: '+T("Status 24 jam foto/video + penonton, Channel publik, Komunitas + event, kirim saldo/poin bisa diklaim penerima, chat terjadwal + pengingat, Ruang Suara WebRTC, Game bareng (catur/tebak kata/suit), profil publik + QR tambah teman scan QR. ","24h photo/video Status + viewers, public Channels, Communities + events, claimable balance/points, scheduled chat + reminders, WebRTC Voice Rooms, in-chat Games (chess/word guess/rock-paper-scissors), public profile + QR add-friend with QR scan. ")+'v1.7.0: '+T("Halaman Login/Register penuh + Masuk dengan Google, ganti password, 2FA authenticator + kode pemulihan, foto profil kamera/upload, dan Verify Face ID/liveness untuk badge Manusia Terverifikasi. ","Full Login/Register page + Sign in with Google, password change, authenticator 2FA + recovery codes, camera/upload profile photo, and Face ID/liveness human-verified badge. ")+'v1.6.0: '+T("Login mandiri ChainlySocial: daftar/masuk email-password, lupa password, atau tamu. Data akun tersimpan di database Firebase (chainlychat_users, hanya pemilik yang bisa membaca), profil publik Teman Asli tetap terpisah tanpa email. Pengguna tamu lama tetap bisa lanjut dan bisa daftar email tanpa kehilangan chat. ","Standalone ChainlySocial sign-in: email/password register & sign-in, password reset, or guest. Account data is stored in Firebase (chainlychat_users, owner-only), public Real Friend profiles stay separate without email. Existing guests keep their chats and can add an email. ")+'v1.5.1: '+T("Grup asli aktif (rules terbit), VAPID push terpasang, foto/voice asli gratis lewat Firestore terkompresi maks ~600 KB tanpa Storage berbayar. ","Real groups active (rules published), push VAPID installed, real photo/voice free via compressed Firestore max ~600 KB without paid Storage. ")+'v1.5.0: '+T("8 fitur: foto/voice asli, panggilan WebRTC, grup asli, push, match minat swipe, lokasi live & ketemuan aman, terjemahan ID/EN/Batak, mode aman Verify. Teman virtual dihapus. ","8 features: real photo/voice, WebRTC calls, real groups, push, interest-match swipe, live location & safe meetup, ID/EN/Batak translation, Verify safe mode. Virtual friends removed. ")+'v1.4.1: '+T("Fix match permission-denied: chat baru yang belum ada di server kini langsung dibuat, tidak gagal di pengecekan awal. Riwayat versi di Profil diperbaiki tampilannya. ","Match permission-denied fix: a brand-new chat is now created directly instead of failing the initial check. Version history in Profile renders correctly. ")+'v1.4.0: '+T("Firebase project khusus ChainlySocial, terpisah dari Match Friends. ","Dedicated ChainlySocial Firebase project, separate from Match Friends. ")+'v1.3.4: '+T("Fix match & chat asli, tombol Match & Chat. ","Match & real chat fix, Match & Chat button. ")+'v1.3.3: '+T("Self-heal realtime, chat hantu pasca-reset dibersihkan otomatis. ","Realtime self-heal, ghost chats after reset auto-cleaned. ")+'v1.3.2: '+T("Retry realtime otomatis, banner hilang saat tersambung lagi. ","Automatic realtime retry, banner clears on reconnect. ")+'v1.3.1: '+T("Audit bug: PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan sebagai Permintaan Terima/Tolak. ","Strangers can message first as an Accept/Decline Request. ")+'v1.2.0: '+T("Login ChainlySocial. ","ChainlySocial sign-in. ")+'v1.1.0: '+T("Chat realtime Teman Asli, daftar Chat hanya chat asli. ","Real-friend realtime chat, chat list shows real chats only. ")+'</p>'+
+ '<div class="card"><b>ℹ️ ChainlySocial v2.2.0</b><p class="small muted" style="margin:6px 0">'+
+ T("Chat orang asli via Firebase project ChainlySocial. Saldo & poin fiktif demo, tersimpan di browser ini.","Real-people chat via the ChainlySocial Firebase project. Fictional demo balance & points, stored in this browser.")+"</p>"+'<p class="small muted">v2.2.0: '+T("Username unik @username + cari teman pakai nama akun/@username, Follow/Unfollow/Block di mana-mana, badge verified biru ✓ untuk yang lolos liveness. ","Unique @username + find friends by account name/@username, Follow/Unfollow/Block everywhere, blue verified badge for liveness-verified users. ")+'v2.1.0: '+T("Rombak UI/UX gabungan Facebook + Instagram: Beranda feed + stories ring, profil grid foto, Jelajahi, Reels, nav bawah Beranda/Jelajahi/Buat/Chat/Profil. Semua fitur lama tetap ada. ","Facebook + Instagram UI overhaul: feed home with story rings, photo-grid profile, Explore, Reels, bottom nav Home/Explore/Create/Chat/Profile. All previous features kept. ")+'v2.0.0: '+T("Rebranding menjadi ChainlySocial (dulu ChainlyChat): chat, live, feed, follow, stories, channel, komunitas, game dalam satu aplikasi sosial. Link lama tetap jalan, data akun/chat tidak berubah. ","Rebranded to ChainlySocial (formerly ChainlyChat): chat, live, feed, follow, stories, channels, communities and games in one social app. Old links keep working, account/chat data unchanged. ")+'v1.9.0: '+T("Live streaming kamera/mic + penonton, komentar, hati; sosial Follow/Unfollow, feed postingan foto/teks, like, komentar, bagikan ke chat. ","Live streaming with viewers, comments and hearts; Follow/Unfollow, photo/text post feed, likes, comments, share to chat. ")+'v1.8.0: '+T("Status 24 jam foto/video + penonton, Channel publik, Komunitas + event, kirim saldo/poin bisa diklaim penerima, chat terjadwal + pengingat, Ruang Suara WebRTC, Game bareng (catur/tebak kata/suit), profil publik + QR tambah teman scan QR. ","24h photo/video Status + viewers, public Channels, Communities + events, claimable balance/points, scheduled chat + reminders, WebRTC Voice Rooms, in-chat Games (chess/word guess/rock-paper-scissors), public profile + QR add-friend with QR scan. ")+'v1.7.0: '+T("Halaman Login/Register penuh + Masuk dengan Google, ganti password, 2FA authenticator + kode pemulihan, foto profil kamera/upload, dan Verify Face ID/liveness untuk badge Manusia Terverifikasi. ","Full Login/Register page + Sign in with Google, password change, authenticator 2FA + recovery codes, camera/upload profile photo, and Face ID/liveness human-verified badge. ")+'v1.6.0: '+T("Login mandiri ChainlySocial: daftar/masuk email-password, lupa password, atau tamu. Data akun tersimpan di database Firebase (chainlychat_users, hanya pemilik yang bisa membaca), profil publik Teman Asli tetap terpisah tanpa email. Pengguna tamu lama tetap bisa lanjut dan bisa daftar email tanpa kehilangan chat. ","Standalone ChainlySocial sign-in: email/password register & sign-in, password reset, or guest. Account data is stored in Firebase (chainlychat_users, owner-only), public Real Friend profiles stay separate without email. Existing guests keep their chats and can add an email. ")+'v1.5.1: '+T("Grup asli aktif (rules terbit), VAPID push terpasang, foto/voice asli gratis lewat Firestore terkompresi maks ~600 KB tanpa Storage berbayar. ","Real groups active (rules published), push VAPID installed, real photo/voice free via compressed Firestore max ~600 KB without paid Storage. ")+'v1.5.0: '+T("8 fitur: foto/voice asli, panggilan WebRTC, grup asli, push, match minat swipe, lokasi live & ketemuan aman, terjemahan ID/EN/Batak, mode aman Verify. Teman virtual dihapus. ","8 features: real photo/voice, WebRTC calls, real groups, push, interest-match swipe, live location & safe meetup, ID/EN/Batak translation, Verify safe mode. Virtual friends removed. ")+'v1.4.1: '+T("Fix match permission-denied: chat baru yang belum ada di server kini langsung dibuat, tidak gagal di pengecekan awal. Riwayat versi di Profil diperbaiki tampilannya. ","Match permission-denied fix: a brand-new chat is now created directly instead of failing the initial check. Version history in Profile renders correctly. ")+'v1.4.0: '+T("Firebase project khusus ChainlySocial, terpisah dari Match Friends. ","Dedicated ChainlySocial Firebase project, separate from Match Friends. ")+'v1.3.4: '+T("Fix match & chat asli, tombol Match & Chat. ","Match & real chat fix, Match & Chat button. ")+'v1.3.3: '+T("Self-heal realtime, chat hantu pasca-reset dibersihkan otomatis. ","Realtime self-heal, ghost chats after reset auto-cleaned. ")+'v1.3.2: '+T("Retry realtime otomatis, banner hilang saat tersambung lagi. ","Automatic realtime retry, banner clears on reconnect. ")+'v1.3.1: '+T("Audit bug: PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan sebagai Permintaan Terima/Tolak. ","Strangers can message first as an Accept/Decline Request. ")+'v1.2.0: '+T("Login ChainlySocial. ","ChainlySocial sign-in. ")+'v1.1.0: '+T("Chat realtime Teman Asli, daftar Chat hanya chat asli. ","Real-friend realtime chat, chat list shows real chats only. ")+'</p>'+
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
@@ -1278,13 +1501,14 @@ $("#sheetWrap").addEventListener("click",function(e){if(e.target===this)closeShe
 /* ---------- ruang chat ---------- */
 var currentRoom=null,replyTo=null,editId=null;
 function openRoom(id){var c=chatInfo(id);if(!c)return;
+ if(isBlockedUid(c.otherUid)){toast(T("Pengguna ini diblokir. Buka blokir di Profil → Keamanan untuk chat lagi.","This user is blocked. Unblock in Profile → Security to chat again."));return}
  if(S.settings.chatLock&&!window._chatUnlocked){pinSheet(T("Kunci Chat","Chat Lock"),
   T("Masukkan PIN ChainlyBank untuk membuka chat.","Enter your ChainlyBank PIN to open chats."),
   function(){window._chatUnlocked=true;openRoom(id)});return}
  currentRoom=id;var st=chatState(id);st.unread=0;persist();
  $("#room").classList.add("open");
  $("#roomAvatar").outerHTML=avatarHTML(c).replace('class="avatar','id="roomAvatar" class="avatar');
- $("#roomName").textContent=c.name;
+ $("#roomName").innerHTML=esc(c.name)+verifiedBadgeHTML(profileVerified(c.otherUid,c.verifiedHuman));
  $("#roomSub").textContent=c.realGroup?T("Grup asli • Firebase","Real group • Firebase"):c.real?T("Pengguna asli • Firebase","Real user • Firebase"):
   c.group?c.members.length+" "+T("anggota","members"):c.channel?T("Saluran resmi Chainly","Official Chainly channel"):
   c.virtual?"AI "+T("Virtual","Virtual")+" • "+(c.city||"")+" • "+(c.online?"online":T("terakhir dilihat baru-baru ini","last seen recently")):
@@ -1732,7 +1956,7 @@ $("#langId").onclick=function(){S.lang="id";persist();render();renderAttach();if
 $("#langEn").onclick=function(){S.lang="en";persist();render();renderAttach();if(currentRoom)openRoom(currentRoom)};
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window._deferredPrompt=e;
  var bar=$("#installBar");if(bar)bar.classList.add("on")});
-var APP_VERSION="2.1.0";
+var APP_VERSION="2.2.0";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(function(reg){
  reg.update().catch(function(){});
  reg.addEventListener("updatefound",function(){var nw=reg.installing;if(!nw)return;
@@ -1790,7 +2014,7 @@ function loadSdk(file,cb){if(file.indexOf("storage")>=0&&window.firebase&&fireba
  if(file.indexOf("messaging")>=0&&window.firebase&&firebase.messaging)return cb(true);
  var s=document.createElement("script");s.src="https://www.gstatic.com/firebasejs/10.14.1/"+file;
  s.onload=function(){cb(true)};s.onerror=function(){cb(false)};document.head.appendChild(s)}
-function hub(){openSheet("<h2>✨ Fitur ChainlySocial v2.1.0</h2>"+
+function hub(){openSheet("<h2>✨ Fitur ChainlySocial v2.2.0</h2>"+
  '<p class="small muted">Hanya teman asli. Grup asli aktif, foto/voice gratis via Firestore terkompresi, VAPID push terpasang.</p>'+
  [["📷🎙️","Foto & Voice Asli","media"],["📞","Panggilan Asli WebRTC","call"],["👥","Grup Asli + Polling","group"],
   ["🔔","Notifikasi Push","push"],["💘","Match Minat (Swipe)","swipe"],["📍","Lokasi Live & Ketemuan Aman","live"],
@@ -2120,7 +2344,7 @@ function viewStory(st){if(FB.uid&&st.uid!==FB.uid){
   :st.mediaType==="video"&&st.mediaData?'<video src="'+E(st.mediaData)+'" controls autoplay playsinline style="width:100%;border-radius:16px"></video>'
   :'<div style="font-size:22px;padding:34px 10px;text-align:center">'+E(st.text||"")+"</div>";
  openSheet('<div class="vhead">'+avatarHTML({name:st.name,color:"#0b5ed7",photo:st.photoData||""})+
-  '<div style="flex:1"><b>'+E(st.name)+'</b><div class="small muted">'+dayStr(st.createdAt)+' • hilang '+dayStr(st.expiresAt)+"</div></div></div>"+
+  '<div style="flex:1"><b>'+E(st.name)+'</b>'+verifiedBadgeHTML(profileVerified(st.uid,st.verifiedHuman))+(st.username?'<span class="uname"> @'+E(st.username)+'</span>':"")+'<div class="small muted">'+dayStr(st.createdAt)+' • hilang '+dayStr(st.expiresAt)+"</div></div></div>"+
   '<div style="margin:14px 0">'+media+"</div>"+
   (st.text&&st.mediaData?'<p>'+E(st.text)+"</p>":"")+
   (st.uid===FB.uid?'<div class="btnrow"><button class="btn soft" id="stViewers">👀 Penonton</button><button class="btn danger" id="stDel">Hapus</button></div>'
@@ -2140,6 +2364,7 @@ function createStorySheet(){openSheet("<h2>⭕ Buat Status 24 Jam</h2>"+
    var now=Date.now(),data={uid:FB.uid,name:myName(),text:text,mediaType:mediaType||"text",
     createdAt:now,expiresAt:now+864e5};
    if(mediaData)data.mediaData=mediaData;
+   data.username=myUsername();data.verifiedHuman=!!(S.account&&S.account.verifiedHuman);
    if(S.account&&S.account.photo&&S.account.photo.indexOf("data:")===0)data.photoData=S.account.photo;
    db().collection("chainlychat_stories").add(data)
    .then(function(){closeSheet();toast("Status dibagikan 24 jam ✓");view="status";render()})
@@ -2187,7 +2412,7 @@ function channelsSheet(){needFb(function(){
   openSheet("<h2>📣 Channel Publik</h2>"+
   (arr.length?arr.map(function(ch){var fol=(ch.followers||[]).indexOf(FB.uid)>=0;
    return '<div class="card"><b>📣 '+E(ch.name)+'</b><p class="small muted" style="margin:4px 0">'+E(ch.desc||"")+
-   '</p><p class="small muted">oleh '+E(ch.ownerName||"")+" • "+(ch.followers||[]).length+' pengikut</p>'+
+   '</p><p class="small muted">oleh '+E(ch.ownerName||"")+verifiedBadgeHTML(profileVerified(ch.owner,ch.ownerVerified))+(ch.ownerUsername?' <span class="uname">@'+E(ch.ownerUsername)+'</span>':"")+" • "+(ch.followers||[]).length+' pengikut</p>'+
    '<div class="btnrow"><button class="btn soft" data-ch-open="'+ch.id+'">Buka</button>'+
    '<button class="btn '+(fol?"ghost":"green")+'" data-ch-follow="'+ch.id+'">'+(fol?"Berhenti Ikuti":"Ikuti")+"</button></div></div>"}).join("")
    :"<p>Belum ada channel. Buat yang pertama!</p>")+
@@ -2204,7 +2429,7 @@ function channelsSheet(){needFb(function(){
    .then(function(){toast(fol?"Berhenti mengikuti":"Mengikuti channel ✓");channelsSheet()})
    .catch(errToast("Gagal"))}});
   $("#chCreate").onclick=function(){var name=$("#chName").value.trim();if(!name)return toast("Isi nama channel");
-   db().collection("chainlychat_channels").add({name:name,desc:$("#chDesc").value.trim(),
+   db().collection("chainlychat_channels").add({ownerVerified:!!(S.account&&S.account.verifiedHuman),ownerUsername:myUsername(),name:name,desc:$("#chDesc").value.trim(),
     owner:FB.uid,ownerName:myName(),followers:[FB.uid],createdAt:Date.now()})
    .then(function(r){toast("Channel dibuat ✓");openChannel({id:r.id,name:name,owner:FB.uid,followers:[FB.uid]})})
    .catch(function(e){toast("Gagal buat channel: "+(e.code||e.message)+
@@ -2246,7 +2471,8 @@ function communitiesSheet(){needFb(function(){
   (arr.length?arr.map(function(cm){var joined=(cm.members||[]).indexOf(FB.uid)>=0;
    return '<div class="card"><b>'+(cm.category==="kampus"?"🎓":cm.category==="hobi"?"🎨":"🏙️")+" "+E(cm.name)+
    '</b> <span class="tag">'+E(cm.category)+'</span><p class="small muted" style="margin:4px 0">'+E(cm.desc||"")+
-   '</p><p class="small muted">📍 '+E(cm.city||"")+" • "+(cm.members||[]).length+' anggota</p>'+
+   '</p><p class="small muted">📍 '+E(cm.city||"")+" • "+(cm.members||[]).length+' anggota'+
+   (cm.ownerName?' • oleh '+E(cm.ownerName)+verifiedBadgeHTML(profileVerified(cm.owner,cm.ownerVerified)):"")+'</p>'+
    '<div class="btnrow"><button class="btn soft" data-cm-open="'+cm.id+'">Event</button>'+
    '<button class="btn '+(joined?"ghost":"green")+'" data-cm-join="'+cm.id+'">'+(joined?"Keluar":"Gabung")+"</button></div></div>"}).join("")
    :"<p>Belum ada komunitas. Buat yang pertama!</p>")+
@@ -2265,7 +2491,7 @@ function communitiesSheet(){needFb(function(){
    .then(function(){toast(joined?"Keluar komunitas":"Gabung komunitas ✓");communitiesSheet()})
    .catch(errToast("Gagal"))}});
   $("#cmCreate").onclick=function(){var name=$("#cmName").value.trim();if(!name)return toast("Isi nama komunitas");
-   db().collection("chainlychat_communities").add({name:name,category:$("#cmCat").value,
+   db().collection("chainlychat_communities").add({ownerVerified:!!(S.account&&S.account.verifiedHuman),ownerUsername:myUsername(),name:name,category:$("#cmCat").value,
     city:$("#cmCity").value.trim(),desc:$("#cmDesc").value.trim(),owner:FB.uid,ownerName:myName(),
     members:[FB.uid],createdAt:Date.now()})
    .then(function(){toast("Komunitas dibuat ✓");communitiesSheet()})
@@ -2412,7 +2638,7 @@ function voiceRoomsSheet(){needFb(function(){
  .then(function(snap){var arr=[];snap.forEach(function(d){var x=d.data();x.id=d.id;arr.push(x)});
   openSheet("<h2>🎙️ Ruang Suara</h2><p class='small muted'>Maks 6 orang per ruang, WebRTC mesh, STUN publik tanpa TURN.</p>"+
   (arr.length?arr.map(function(r){return '<div class="card"><b>🎙️ '+E(r.name)+'</b>'+
-   '<p class="small muted" style="margin:4px 0">host '+E(r.hostName||"")+" • "+(r.participants||[]).length+' orang di dalam</p>'+
+   '<p class="small muted" style="margin:4px 0">host '+E(r.hostName||"")+verifiedBadgeHTML(profileVerified(r.host,r.hostVerified))+" • "+(r.participants||[]).length+' orang di dalam</p>'+
    '<button class="btn green" data-vr-join="'+r.id+'">Gabung & Bicara</button></div>'}).join("")
    :"<p>Belum ada ruang aktif. Buat yang pertama!</p>")+
   '<div class="field"><label>Nama ruang baru</label><input id="vrName" maxlength="40" placeholder="Ngobrol Santai Bekasi"></div>'+
@@ -2421,7 +2647,7 @@ function voiceRoomsSheet(){needFb(function(){
   $$("[data-vr-join]").forEach(function(b){b.onclick=function(){
    joinVoiceRoom(arr.filter(function(x){return x.id===b.dataset.vrJoin})[0])}});
   $("#vrCreate").onclick=function(){var name=$("#vrName").value.trim()||"Ruang Suara "+myName();
-   db().collection("chainlychat_voice_rooms").add({name:name,host:FB.uid,hostName:myName(),
+   db().collection("chainlychat_voice_rooms").add({name:name,host:FB.uid,hostName:myName(),hostVerified:!!(S.account&&S.account.verifiedHuman),hostUsername:myUsername(),
     participants:[],names:{},active:true,createdAt:Date.now()})
    .then(function(r){joinVoiceRoom({id:r.id,name:name,host:FB.uid,participants:[]})})
    .catch(function(e){toast("Gagal buat ruang: "+(e.code||e.message)+
@@ -2685,7 +2911,8 @@ function showPublicProfile(uid2){needFb(function(){
   openSheet('<div style="text-align:center">'+
    avatarHTML({name:d.nickname||"?",color:"#128c4a",photo:d.photoData||""})+
    '<h2 style="margin:10px 0 2px">'+E(d.nickname||"Pengguna Chainly")+"</h2>"+
-   (d.verifiedHuman?'<span class="tag" style="background:#dcfce7;color:#166534">✓ Manusia Terverifikasi</span> ':"")+
+   verifiedBadgeHTML(!!d.verifiedHuman)+
+   (d.username?'<div class="uname">@'+E(d.username)+"</div>":"")+
    '<p class="muted small">📍 '+E(d.city||"")+"</p>"+
    (d.bio?'<p>'+E(d.bio)+"</p>":"")+
    '<div class="chips" style="justify-content:center">'+(d.interests||[]).map(function(i){
@@ -2695,7 +2922,7 @@ function showPublicProfile(uid2){needFb(function(){
  .catch(function(e){toast("Profil gagal dimuat: "+(e.code||e.message))})})}
 
 /* ---------- hub v1.8 ---------- */
-function hub18(){openSheet("<h2>✨ Fitur ChainlySocial v2.1.0</h2>"+
+function hub18(){openSheet("<h2>✨ Fitur ChainlySocial v2.2.0</h2>"+
  '<p class="small muted">Hanya teman asli. Status, channel, komunitas, ruang suara & game tersinkron Firebase.</p>'+
  [["⭕","Status 24 Jam + Penonton","stories"],["📣","Channel Publik","channels"],
   ["🏘️","Komunitas + Event Ketemuan","communities"],["💸","Kirim Saldo/Poin + Klaim","money"],
@@ -2765,7 +2992,8 @@ function socialProfile(uid2){needFb(function(){
    openSheet('<div style="text-align:center">'+
     avatarHTML({name:d.nickname||"?",color:"#128c4a",photo:d.photoData||""})+
     '<h2 style="margin:10px 0 2px">'+E(d.nickname||"Pengguna Chainly")+"</h2>"+
-    (d.verifiedHuman?'<span class="tag" style="background:#dcfce7;color:#166534">✓ Manusia Terverifikasi</span> ':"")+
+    verifiedBadgeHTML(!!d.verifiedHuman)+
+   (d.username?'<div class="uname">@'+E(d.username)+"</div>":"")+
     '<p class="muted small">📍 '+E(d.city||"")+"</p>"+(d.bio?'<p>'+E(d.bio)+"</p>":"")+
     '<p><b>'+fol+'</b> follower • <b>'+fing+'</b> following</p></div>'+
     '<div class="btnrow"><button class="btn '+(isF?"ghost":"green")+'" id="spFollow">'+
@@ -2797,7 +3025,7 @@ function createPostSheet(){openSheet("<h2>✏️ Buat Postingan</h2>"+
  '<p id="poErr" class="small" style="color:var(--red);font-weight:700"></p>'+
  '<button class="btn" id="poSave" style="width:100%">Posting</button>');
  $("#poSave").onclick=function(){var text=$("#poText").value.trim(),f=$("#poPhoto").files[0];
-  function save(media){needFb(function(){var data={uid:FB.uid,name:myName(),text:text,
+  function save(media){needFb(function(){var data={uid:FB.uid,name:myName(),username:myUsername(),verifiedHuman:!!(S.account&&S.account.verifiedHuman),text:text,
     createdAt:Date.now(),likes:{},commentCount:0};
    if(media)data.mediaData=media;
    if(S.account&&S.account.photo&&S.account.photo.indexOf("data:")===0)data.photoData=S.account.photo;
@@ -2884,7 +3112,10 @@ function openComments(p){if(!p)return;needFb(function(){
  ref.collection("comments").orderBy("at","asc").limit(100).get().then(function(snap){
   var arr=[];snap.forEach(function(d){arr.push(d.data())});
   openSheet("<h2>💬 Komentar</h2>"+postHTML(p)+
-  (arr.length?arr.map(function(cm){return '<div class="menuitem"><span><b>'+E(cm.name)+"</b> "+E(cm.text)+
+  (arr.filter(function(cm){return !isBlockedUid(cm.uid)}).length?arr.filter(function(cm){return !isBlockedUid(cm.uid)})
+   .map(function(cm){return '<div class="menuitem"><span><b>'+E(cm.name)+"</b>"+
+   verifiedBadgeHTML(profileVerified(cm.uid,cm.verifiedHuman))+
+   (cm.username?'<span class="uname"> @'+E(cm.username)+"</span>":"")+" "+E(cm.text)+
    '</span><span style="margin-left:auto" class="muted small">'+dayStr(cm.at)+"</span></div>"}).join("")
    :"<p>Belum ada komentar.</p>")+
   '<div class="field"><label>Komentar kamu</label><input id="cmText" maxlength="500" placeholder="Tulis komentar…"></div>'+
@@ -2892,7 +3123,7 @@ function openComments(p){if(!p)return;needFb(function(){
   '<button class="btn ghost" id="cmBack" style="width:100%;margin-top:10px">← Feed</button>');
   $("#cmBack").onclick=function(){feedSheet()};
   $("#cmSend").onclick=function(){var t=$("#cmText").value.trim();if(!t)return;
-   ref.collection("comments").add({uid:FB.uid,name:myName(),text:t,at:Date.now()})
+   ref.collection("comments").add({uid:FB.uid,name:myName(),username:myUsername(),verifiedHuman:!!(S.account&&S.account.verifiedHuman),text:t,at:Date.now()})
    .then(function(){return ref.update({commentCount:firebase.firestore.FieldValue.increment(1)})})
    .then(function(){p.commentCount=(p.commentCount||0)+1;openComments(p)})
    .catch(errT("Komentar gagal"))}})
@@ -2908,7 +3139,7 @@ function livesSheet(){needFb(function(){
   openSheet("<h2>🔴 Live Sekarang</h2>"+
   "<p class='small muted'>WebRTC langsung dari kamera host, maks ~8 penonton (mesh tanpa SFU/TURN, NAT ketat bisa gagal).</p>"+
   (arr.length?arr.map(function(l){return '<div class="card"><b>🔴 '+E(l.title)+'</b>'+
-   '<p class="small muted" style="margin:4px 0">host '+E(l.hostName)+" • 👁️ "+(l.viewerCount||0)+
+   '<p class="small muted" style="margin:4px 0">host '+E(l.hostName)+verifiedBadgeHTML(profileVerified(l.host,l.hostVerified))+" • 👁️ "+(l.viewerCount||0)+
    " penonton • ❤️ "+(l.hearts||0)+"</p>"+
    (l.host===FB.uid?'<span class="tag">Live kamu</span>'
     :'<button class="btn green" data-live-join="'+l.id+'">▶️ Tonton Live</button>')+"</div>"}).join("")
@@ -2925,7 +3156,7 @@ function livesSheet(){needFb(function(){
   (e.code==="permission-denied"?" — rules lives belum diterbitkan parent":"")+"</p>")})})}
 function liveStage(live,isHost){
  openSheet("<h2>🔴 "+E(live.title)+"</h2>"+
- '<p class="small muted">host '+E(live.hostName)+' • 👁️ <b id="lvViewers">'+(live.viewerCount||0)+
+ '<p class="small muted">host '+E(live.hostName)+verifiedBadgeHTML(profileVerified(live.host,live.hostVerified))+' • 👁️ <b id="lvViewers">'+(live.viewerCount||0)+
  '</b> penonton • ❤️ <b id="lvHearts">'+(live.hearts||0)+"</b></p>"+
  '<video id="lvVideo" autoplay playsinline '+(isHost?"muted":"")+
  ' style="width:100%;border-radius:16px;background:#000;aspect-ratio:4/3;object-fit:cover"></video>'+
@@ -2950,7 +3181,8 @@ function liveStage(live,isHost){
  LV.unsubs.push(ref.collection("comments").orderBy("at","asc").limitToLast(50)
   .onSnapshot(function(snap){var el=$("#lvComments");if(!el)return;
    var html="";snap.forEach(function(d){var cm=d.data();
-    html+='<div class="small" style="margin:4px 0"><b>'+E(cm.name)+"</b> "+E(cm.text)+"</div>"});
+    if(isBlockedUid(cm.uid))return;
+    html+='<div class="small" style="margin:4px 0"><b>'+E(cm.name)+"</b>"+verifiedBadgeHTML(profileVerified(cm.uid,cm.verifiedHuman))+" "+E(cm.text)+"</div>"});
    el.innerHTML=html;el.scrollTop=el.scrollHeight},function(){}));
  LV.unsubs.push(ref.onSnapshot(function(doc){var d=doc.data()||{};
   var v=$("#lvViewers"),h=$("#lvHearts");
@@ -2992,7 +3224,7 @@ function startLive(title,useVideo){needFb(function(){
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast("Kamera/mic tidak tersedia");
  navigator.mediaDevices.getUserMedia({audio:true,video:useVideo?{facingMode:"user"}:false})
  .then(function(st){LV.stream=st;LV.isHost=true;LV.pcs={};LV.unsubs=[];
-  return db().collection("chainlychat_lives").add({title:title,host:FB.uid,hostName:myName(),
+  return db().collection("chainlychat_lives").add({title:title,host:FB.uid,hostName:myName(),hostVerified:!!(S.account&&S.account.verifiedHuman),hostUsername:myUsername(),
    active:true,viewerCount:0,hearts:0,video:useVideo,startedAt:Date.now()})
   .then(function(r){var live={id:r.id,title:title,host:FB.uid,hostName:myName(),viewerCount:0,hearts:0};
    LV.live=live;liveStage(live,true);
@@ -3025,7 +3257,7 @@ function endLive(){var live=LV.live,isHost=LV.isHost;
 
 /* ---------- hub tambahan + status live banner ---------- */
 var _hub18=window.ChainlySocial18.hub;
-function hub19(){openSheet("<h2>✨ Fitur ChainlySocial v2.1.0</h2>"+
+function hub19(){openSheet("<h2>✨ Fitur ChainlySocial v2.2.0</h2>"+
  '<p class="small muted">Live, feed, follow, stories, channel, komunitas, game — semua teman asli via Firebase.</p>'+
  [["🔴","Live Streaming","live"],["📰","Feed Postingan + Follow","feed"],
   ["👤","Profil Sosial (Follower)","social"],["⭕","Status 24 Jam + Penonton","stories"],
@@ -3060,7 +3292,7 @@ window.ChainlySocial19={hub:hub19,feat:feat19,version:"2.0.0",livesSheet:livesSh
 </script>
 
 <script>
-/* ===== v2.1.0: rombak UI/UX ChainlySocial gabungan Facebook + Instagram ===== */
+/* ===== v2.2.0: username/cari/follow-block/badge; v2.1.0 rombak UI/UX ChainlySocial gabungan Facebook + Instagram ===== */
 (function(){
 function E(s){return esc(String(s==null?"":s))}
 function db(){return firebase.firestore()}
@@ -3162,16 +3394,21 @@ function loadSocial(force){
   var now=Date.now();
   Promise.all([
    db().collection("chainlychat_posts").orderBy("createdAt","desc").limit(60).get()
-     .then(function(s){D.posts=[];s.forEach(function(d){var x=d.data();x.id=d.id;D.posts.push(x)})})
+     .then(function(s){D.posts=[];s.forEach(function(d){var x=d.data();x.id=d.id;
+      if(!isBlockedUid(x.uid))D.posts.push(x)})})
      .catch(function(e){D.err=e.code||"posts"}),
    db().collection("chainlychat_stories").orderBy("createdAt","desc").limit(100).get()
-     .then(function(s){D.stories=[];s.forEach(function(d){var x=d.data();x.id=d.id;if(x.expiresAt>now)D.stories.push(x)})})
+     .then(function(s){D.stories=[];s.forEach(function(d){var x=d.data();x.id=d.id;
+      if(x.expiresAt>now&&!isBlockedUid(x.uid))D.stories.push(x)})})
      .catch(function(){}),
    db().collection("chainlychat_lives").where("active","==",true).limit(20).get()
-     .then(function(s){D.lives=[];s.forEach(function(d){var x=d.data();x.id=d.id;D.lives.push(x)})})
+     .then(function(s){D.lives=[];s.forEach(function(d){var x=d.data();x.id=d.id;
+      if(!isBlockedUid(x.host))D.lives.push(x)})})
      .catch(function(){}),
    db().collection("chainlychat_follows").where("follower","==",FB.uid).get()
-     .then(function(s){D.following={};s.forEach(function(d){D.following[d.data().following]=1});D.followingN=s.size})
+     .then(function(s){D.following={};s.forEach(function(d){var f=d.data().following;
+      if(!isBlockedUid(f))D.following[f]=1});D.followingN=Object.keys(D.following).length;
+      S.followingUids=Object.assign({},D.following);persist()})
      .catch(function(){}),
    db().collection("chainlychat_follows").where("following","==",FB.uid).get()
      .then(function(s){D.followers=s.size}).catch(function(){})
@@ -3180,12 +3417,10 @@ function loadSocial(force){
  })}
 function likeCount(p){var l=p.likes||{};return Object.keys(l).filter(function(u){return l[u]}).length}
 function toggleFollow2(uid2,name,cb){
- var ref=db().collection("chainlychat_follows").doc(FB.uid+"_"+uid2);
- if(D.following[uid2])ref.delete().then(function(){delete D.following[uid2];D.followingN=Math.max(0,D.followingN-1);
-   toast("Berhenti mengikuti "+name);cb&&cb()}).catch(function(e){toast("Gagal: "+(e.code||e.message))});
- else ref.set({follower:FB.uid,followerName:myName(),following:uid2,followingName:name,at:Date.now()})
-  .then(function(){D.following[uid2]=1;D.followingN++;toast("Mengikuti "+name+" ✓");cb&&cb()})
-  .catch(function(e){toast("Follow gagal: "+(e.code||e.message))})}
+ toggleFollowReal(uid2,name,function(now){
+  if(now){if(!D.following[uid2])D.followingN++;D.following[uid2]=1}
+  else{if(D.following[uid2])D.followingN=Math.max(0,D.followingN-1);delete D.following[uid2]}
+  cb&&cb()})}
 function likePost(p,cb){if(!FB.uid)return toast("Masuk dulu ya");
  var u={};u["likes."+FB.uid]=!((p.likes||{})[FB.uid]);
  db().collection("chainlychat_posts").doc(p.id).update(u).then(function(){
@@ -3205,7 +3440,7 @@ function commentsSheet(p){
   '<div class="field" style="margin-top:12px"><label>Komentar kamu</label><input id="cm2Text" maxlength="500" placeholder="Tulis komentar…"></div>'+
   '<button class="btn" id="cm2Send" style="width:100%">Kirim Komentar</button>');
   $("#cm2Send").onclick=function(){var t=$("#cm2Text").value.trim();if(!t)return;
-   ref.collection("comments").add({uid:FB.uid,name:myName(),text:t,at:Date.now()})
+   ref.collection("comments").add({uid:FB.uid,name:myName(),username:myUsername(),verifiedHuman:!!(S.account&&S.account.verifiedHuman),text:t,at:Date.now()})
    .then(function(){return ref.update({commentCount:firebase.firestore.FieldValue.increment(1)})})
    .then(function(){p.commentCount=(p.commentCount||0)+1;commentsSheet(p)})
    .catch(function(e){toast("Komentar gagal: "+(e.code||e.message))})}})
@@ -3223,9 +3458,12 @@ function postHead(p){
  return '<div class="posthead"><button data-user="'+E(p.uid)+'" style="padding:0">'+
   avatarHTML({name:p.name,color:"#0b5ed7",photo:p.photoData||""})+"</button>"+
   '<div style="flex:1;min-width:0"><button data-user="'+E(p.uid)+'" style="font-weight:800;color:inherit;padding:0;text-align:left">'+E(p.name)+"</button>"+
+  verifiedBadgeHTML(profileVerified(p.uid,p.verifiedHuman))+
+  (p.username?'<span class="uname"> @'+E(p.username)+"</span>":"")+
   '<div class="small muted">'+dayStr(p.createdAt)+" • 🌐 Publik</div></div>"+
   (p.uid!==FB.uid?'<button class="chip" data-fol="'+E(p.uid)+'" data-folname="'+E(p.name)+'">'+
-   (D.following[p.uid]?"Mengikuti":"➕ Ikuti")+"</button>":"")+"</div>"}
+   (D.following[p.uid]?"✓ Mengikuti":"➕ Follow")+"</button>"+
+   '<button class="chip" data-usermenu21="'+E(p.uid)+'" data-username2="'+E(p.name)+'" aria-label="Menu">⋯</button>':"")+"</div>"}
 function postCard(p){
  var liked=(p.likes||{})[FB.uid];
  return '<article class="fbcard">'+postHead(p)+
@@ -3245,7 +3483,9 @@ function bindFeed(){
   var p=D.posts.filter(function(x){return x.id===b.dataset.shr})[0];if(p)sharePost(p)}});
  $$("[data-user]").forEach(function(b){b.onclick=function(){openUserProfile(b.dataset.user)}});
  $$("[data-fol]").forEach(function(b){b.onclick=function(){
-  toggleFollow2(b.dataset.fol,b.dataset.folname,render)}});
+  toggleFollow2(b.dataset.fol,b.dataset.folname,function(){loadSocial(true);render()})}});
+ $$("[data-usermenu21]").forEach(function(b){b.onclick=function(){
+  userMenuSheet(b.dataset.usermenu21,b.dataset.username2,function(){loadSocial(true);render()})}});
  $$("[data-story2]").forEach(function(b){b.onclick=function(){
   var st=D.stories.filter(function(s){return s.id===b.dataset.story2})[0];if(st)storySheet(st)}});
 }
@@ -3256,7 +3496,7 @@ function storySheet(st){
   :st.mediaType==="video"&&st.mediaData?'<video src="'+E(st.mediaData)+'" controls autoplay playsinline style="width:100%;border-radius:16px"></video>'
   :'<div style="font-size:22px;padding:34px 10px;text-align:center">'+E(st.text||"")+"</div>";
  openSheet('<div class="vhead">'+avatarHTML({name:st.name,color:"#0b5ed7",photo:st.photoData||""})+
-  '<div style="flex:1"><b>'+E(st.name)+'</b><div class="small muted">'+dayStr(st.createdAt)+"</div></div></div>"+
+  '<div style="flex:1"><b>'+E(st.name)+'</b>'+verifiedBadgeHTML(profileVerified(st.uid,st.verifiedHuman))+(st.username?'<span class="uname"> @'+E(st.username)+'</span>':"")+'<div class="small muted">'+dayStr(st.createdAt)+"</div></div></div>"+
   '<div style="margin:14px 0">'+media+"</div>"+
   (st.text&&st.mediaData?'<p>'+E(st.text)+"</p>":"")+
   (st.uid!==FB.uid?'<div class="btnrow"><button class="btn green" id="st2Reply">💬 Balas via Chat</button>'+
@@ -3272,7 +3512,7 @@ function vHome(){
  var byUser={};D.stories.forEach(function(s){if(!byUser[s.uid])byUser[s.uid]=s});
  var storyUsers=Object.keys(byUser).filter(function(u){return u!==FB.uid});
  var mine=D.stories.filter(function(s){return s.uid===FB.uid})[0];
- var sugg=(FB.profiles||[]).filter(function(x){return x.uid!==FB.uid&&!D.following[x.uid]}).slice(0,10);
+ var sugg=(FB.profiles||[]).filter(function(x){return x.uid!==FB.uid&&!D.following[x.uid]&&!isBlockedUid(x.uid)}).slice(0,10);
  $("#view").innerHTML=
  '<section class="fbcard"><div class="storyrow">'+
   '<button class="storyitem storyplus" id="hmStory"><span class="storyring '+(mine?"":"seen")+'">'+
@@ -3289,7 +3529,7 @@ function vHome(){
   '<button id="hmStatus">⭕ Status</button></div></section>'+
  (D.lives.length?'<section class="fbcard"><div class="fbpad" style="padding-bottom:4px"><span class="livechip">🔴 LIVE SEKARANG</span></div>'+
   D.lives.map(function(l){return '<button class="menuitem" data-livesheet="1" style="padding-left:14px;padding-right:14px"><span><b>'+E(l.title)+
-   '</b><br><span class="small muted">host '+E(l.hostName)+" • 👁️ "+(l.viewerCount||0)+' penonton</span></span><span style="margin-left:auto">▶️</span></button>'}).join("")+"</section>":"")+
+   '</b><br><span class="small muted">host '+E(l.hostName)+verifiedBadgeHTML(profileVerified(l.host,l.hostVerified))+" • 👁️ "+(l.viewerCount||0)+' penonton</span></span><span style="margin-left:auto">▶️</span></button>'}).join("")+"</section>":"")+
  (!D.loaded?'<div class="skel"></div><div class="skel"></div>'
   :D.posts.length?D.posts.map(postCard).join("")
   :'<section class="fbcard"><div class="empty"><div class="big">📰</div><b>Belum ada postingan</b>'+
@@ -3299,9 +3539,10 @@ function vHome(){
   '<div class="small muted">Teman asli di ChainlySocial</div></div><div class="suggrow">'+
   sugg.map(function(x){var d=x.d||{};
    return '<div class="suggcard">'+avatarHTML({name:d.nickname||"?",color:"#128c4a",photo:d.photoData||""})+
-   '<b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+E(d.nickname||"Pengguna")+"</b>"+
-   '<div class="small muted" style="margin:2px 0 10px">📍 '+E(d.city||"")+(d.verifiedHuman?" • ✓ Manusia":"")+"</div>"+
-   '<button class="btn" style="width:100%;min-height:44px" data-fol="'+E(x.uid)+'" data-folname="'+E(d.nickname||"")+'">➕ Ikuti</button>'+
+   '<b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+E(d.nickname||"Pengguna")+verifiedBadgeHTML(!!d.verifiedHuman)+"</b>"+
+   (d.username?'<div class="uname">@'+E(d.username)+"</div>":"")+
+   '<div class="small muted" style="margin:2px 0 10px">📍 '+E(d.city||"")+"</div>"+
+   '<button class="btn" style="width:100%;min-height:44px" data-fol="'+E(x.uid)+'" data-folname="'+E(d.nickname||"")+'">➕ Follow</button>'+
    '<button class="btn soft" style="width:100%;min-height:44px;margin-top:8px" data-user="'+E(x.uid)+'">Profil</button></div>'}).join("")+
   "</div></section>":"")+
  '<section class="fbcard"><div class="fbpad"><b>🏘️ Komunitas & Channel</b>'+
@@ -3333,28 +3574,22 @@ function vExplore(){
  if(exploreTab==="video")media=media.filter(function(m){return m.kind==="video"});
  var people=(FB.profiles||[]).filter(function(x){return x.uid!==FB.uid});
  $("#view").innerHTML=
- '<div class="searchbar">🔍<input id="exSearch" placeholder="Cari orang, kota, minat…"></div>'+
+ '<div class="searchbar searchbig">🔍<input id="exSearch" placeholder="Cari nama akun atau @username…" value="'+E(window._peopleQ||"")+'" autocomplete="off"></div>'+
  '<div class="chips">'+[["all","✨ Semua"],["photo","📷 Foto"],["video","🎬 Video"],["live","🔴 Live"],["people","👥 Orang"]]
   .map(function(t){return '<button class="chip '+(exploreTab===t[0]?"on":"")+'" data-extab="'+t[0]+'">'+t[1]+"</button>"}).join("")+
   '<button class="chip" id="exReels">🎞️ Reels</button><button class="chip" id="exMatch">💘 Match Minat</button></div>'+
  '<div id="exBody"></div>';
  function drawPeople(list){
-  return list.length?list.map(function(x){var d=x.d||{};
-   return '<div class="fbcard"><div class="posthead">'+
-    '<button data-user="'+E(x.uid)+'" style="padding:0">'+avatarHTML({name:d.nickname||"?",color:"#128c4a",photo:d.photoData||""})+"</button>"+
-    '<div style="flex:1;min-width:0"><b>'+E(d.nickname||"Pengguna")+"</b>"+
-    (d.verifiedHuman?' <span class="tag" style="background:#dcfce7;color:#166534">✓ Manusia</span>':"")+
-    '<div class="small muted">📍 '+E(d.city||"")+(d.bio?" • "+E(d.bio):"")+"</div></div>"+
-    '<button class="chip" data-fol="'+E(x.uid)+'" data-folname="'+E(d.nickname||"")+'">'+
-    (D.following[x.uid]?"Mengikuti":"➕ Ikuti")+"</button></div></div>"}).join("")
+  return list.length?list.map(personCardHTML).join("")
    :'<div class="empty"><div class="big">👥</div>Belum ada pengguna asli lain yang tampil.</div>'}
+ function bindPeople(){bindPersonCards($("#exBody"),function(){loadSocial(true);render()});bindFeed()}
  function draw(){
   var el=$("#exBody");if(!el)return;
-  if(exploreTab==="people"){el.innerHTML=drawPeople(people)}
+  if(exploreTab==="people"){el.innerHTML=drawPeople(people);bindPeople();return}
   else if(exploreTab==="live"){
    el.innerHTML=(D.lives.length?D.lives.map(function(l){
      return '<div class="fbcard"><div class="fbpad"><span class="livechip">🔴 LIVE</span> <b>'+E(l.title)+"</b>"+
-     '<p class="small muted">host '+E(l.hostName)+" • 👁️ "+(l.viewerCount||0)+' penonton</p>'+
+     '<p class="small muted">host '+E(l.hostName)+verifiedBadgeHTML(profileVerified(l.host,l.hostVerified))+" • 👁️ "+(l.viewerCount||0)+' penonton</p>'+
      '<button class="btn danger" data-livesheet="1" style="width:100%">▶️ Tonton / Mulai Live</button></div></div>'}).join("")
     :'<div class="empty"><div class="big">🔴</div><b>Belum ada yang live</b><p>Mulai live pertamamu sekarang.</p>'+
      '<button class="btn danger" data-livesheet="1">🔴 Mulai Live</button></div>');
@@ -3377,25 +3612,34 @@ function vExplore(){
  $$("[data-extab]").forEach(function(b){b.onclick=function(){exploreTab=b.dataset.extab;render()}});
  $("#exReels").onclick=function(){view="reels";render()};
  $("#exMatch").onclick=function(){window.ChainlySocial18.feat("swipe")};
- var si=$("#exSearch");
- si.oninput=function(){var q=si.value.toLowerCase();
+ var si=$("#exSearch"),exTimer=null;
+ function exRun(){var q=si.value.trim();window._peopleQ=q;
   if(!q){draw();return}
   exploreTab="people";
   $$("[data-extab]").forEach(function(b){b.classList.toggle("on",b.dataset.extab==="people")});
-  $("#exBody").innerHTML=drawPeople(people.filter(function(x){var d=x.d||{};
-   return ((d.nickname||"")+" "+(d.city||"")+" "+(d.bio||"")+" "+((d.interests||[]).join(" "))).toLowerCase().indexOf(q)>=0}));
-  bindFeed()}}
+  $("#exBody").innerHTML='<div class="card muted">Mencari '+E(q)+'…</div>';
+  fbInit(function(ok){if(!ok){$("#exBody").innerHTML='<div class="card">'+E(fbErrText())+"</div>";return}
+   searchPeopleRemote(q).then(function(list){
+    if(si.value.trim()!==q)return;
+    $("#exBody").innerHTML='<p class="small muted" style="margin:2px 2px 10px">Hasil untuk <b>'+E(q)+"</b> • "+
+     list.length+" pengguna</p>"+
+     (list.length?list.map(personCardHTML).join("")
+      :'<div class="empty"><div class="big">🔍</div><b>Tidak ditemukan.</b><p>Coba nama akun lain atau @username persisnya.</p></div>');
+    bindPeople()})})}
+ si.oninput=function(){clearTimeout(exTimer);exTimer=setTimeout(exRun,300)};
+ if(window._peopleQ)exRun()}
 
 /* ---------- Reels vertikal ---------- */
 function vReels(){
  loadSocial();
  var vids=[];
- D.stories.forEach(function(s){if(s.mediaType==="video"&&s.mediaData)vids.push({name:s.name,photo:s.photoData,text:s.text,src:s.mediaData,at:s.createdAt,uid:s.uid})});
- D.posts.forEach(function(p){if(p.mediaType==="video"&&p.mediaData)vids.push({name:p.name,photo:p.photoData,text:p.text,src:p.mediaData,at:p.createdAt,uid:p.uid})});
+ D.stories.forEach(function(s){if(s.mediaType==="video"&&s.mediaData)vids.push({name:s.name,username:s.username,verifiedHuman:s.verifiedHuman,photo:s.photoData,text:s.text,src:s.mediaData,at:s.createdAt,uid:s.uid})});
+ D.posts.forEach(function(p){if(p.mediaType==="video"&&p.mediaData)vids.push({name:p.name,username:p.username,verifiedHuman:p.verifiedHuman,photo:p.photoData,text:p.text,src:p.mediaData,at:p.createdAt,uid:p.uid})});
  $("#view").innerHTML='<h2 class="sec">🎬 Reels</h2>'+
  (vids.length?'<div class="reelwrap">'+vids.map(function(v){
    return '<div class="reel"><video src="'+E(v.src)+'" controls playsinline loop preload="metadata"></video>'+
-   '<div class="reelmeta"><b>@'+E(v.name)+"</b>"+(v.text?'<div>'+E(v.text)+"</div>":"")+"</div>"+
+   '<div class="reelmeta"><b>'+E(v.name)+"</b>"+verifiedBadgeHTML(profileVerified(v.uid,v.verifiedHuman))+
+   (v.username?'<div>@'+E(v.username)+"</div>":"")+(v.text?'<div>'+E(v.text)+"</div>":"")+"</div>"+
    '<div class="reelacts"><span><button data-user="'+E(v.uid)+'">👤</button><br>Profil</span>'+
    '<span><button data-reelchat="'+E(v.uid)+'">💬</button><br>Chat</span></div></div>'}).join("")+"</div>"
   :'<div class="empty"><div class="big">🎬</div><b>Belum ada Reels</b>'+
@@ -3431,7 +3675,14 @@ function vProfileIG(){
   '<div><b>'+D.followers+'</b><span>Follower</span></div>'+
   '<div><b>'+D.followingN+'</b><span>Mengikuti</span></div></div></div>'+
   '<div style="margin-top:12px"><b style="font-size:17px">'+E(p.name)+"</b>"+
-  (account()&&account().verifiedHuman?' <span class="tag" style="background:#dcfce7;color:#166534">✓ Manusia Terverifikasi</span>':"")+
+  verifiedBadgeHTML(!!(account()&&account().verifiedHuman))+
+  (p.username?'<div class="uname">@'+E(p.username)+"</div>":
+   '<div class="small" style="color:var(--amber);font-weight:700">Belum punya @username — Edit Profil untuk buat</div>')+
+  (account()&&account().verifiedHuman
+   ?'<div class="small" style="margin-top:4px;color:var(--green);font-weight:700">✓ Verified'+
+     (account().verifiedHumanAt?" sejak "+dayStr(account().verifiedHumanAt):"")+"</div>"
+   :'<div class="small" style="margin-top:4px;color:var(--muted);font-weight:700">Belum Verified</div>'+
+     '<button class="btn" id="igVerifyLiveness" style="width:100%;margin-top:8px">🪪 Verify Liveness</button>')+
   '<div class="small muted">'+E(p.email||"Akun tamu ChainlySocial")+" • 📍 "+E((S.myProfile&&S.myProfile.city)||S.city)+"</div>"+
   ((S.myProfile&&S.myProfile.bio)?'<div style="margin-top:4px">'+E(S.myProfile.bio)+"</div>":"")+"</div>"+
   '<div class="btnrow" style="margin-top:13px"><button class="btn soft" id="igEdit">✏️ Edit Profil</button>'+
@@ -3454,18 +3705,22 @@ function vProfileIG(){
   .map(function(m){return '<button class="menuitem" data-menu21="'+m[2]+'" style="padding-left:14px;padding-right:14px"><span>'+m[0]+" "+m[1]+
    '</span><span style="margin-left:auto" class="muted">›</span></button>'}).join("")+"</section>"+
  '<section class="fbcard"><div class="fbpad" style="padding-bottom:2px"><b>🛡️ Akun & Keamanan</b>'+
-  '<div class="small muted">Data akun tersimpan di database Firebase ChainlySocial • v2.1.0</div></div>'+
+  '<div class="small muted">Data akun tersimpan di database Firebase ChainlySocial • v2.2.0</div></div>'+
   '<button class="menuitem" id="igPhoto" style="padding-left:14px;padding-right:14px"><span>📷 Ganti Foto Profil</span><span style="margin-left:auto" class="muted">›</span></button>'+
   '<button class="menuitem" id="igPass" style="padding-left:14px;padding-right:14px"><span>🔑 Ganti Password</span><span style="margin-left:auto" class="muted">›</span></button>'+
   '<button class="menuitem" id="ig2fa" style="padding-left:14px;padding-right:14px"><span>🛡️ 2FA Authenticator</span><span style="margin-left:auto" class="muted">'+
    (account()&&account().totpEnabled?"Aktif ✓":"Belum aktif")+' ›</span></button>'+
   '<button class="menuitem" id="igFace" style="padding-left:14px;padding-right:14px"><span>🪪 Verify Face ID / Manusia</span><span style="margin-left:auto" class="muted">'+
    (account()&&account().verifiedHuman?"✓ ":"")+'›</span></button>'+
+  '<button class="menuitem" id="igBlocked" style="padding-left:14px;padding-right:14px"><span>🚫 Pengguna Diblokir</span><span style="margin-left:auto" class="muted">'+
+   ((S.blockedUids||[]).length)+" ›</span></button>"+
   '<div class="fbpad"><div class="btnrow"><button class="btn soft" id="igTheme">'+(S.theme==="dark"?"☀️ Mode Terang":"🌙 Mode Gelap")+"</button>"+
   '<button class="btn soft" id="igLang">'+(S.lang==="en"?"🇮🇩 Bahasa Indonesia":"🇬🇧 English")+"</button></div>"+
   '<a class="btn soft" style="width:100%;margin-top:10px;text-decoration:none" href="/chainlysuperapp/">Buka Chainly Super App</a>'+
   '<button class="btn ghost" id="igLogout" style="width:100%;margin-top:10px">Keluar</button></div></section>';
  $("#igEdit").onclick=function(){myProfileSheet()};
+ var ivl=$("#igVerifyLiveness");if(ivl)ivl.onclick=faceVerifySheet;
+ $("#igBlocked").onclick=blockedSheet;
  $("#igQr").onclick=function(){window.ChainlySocial18.feat("qr")};
  $("#igPost").onclick=function(){window.ChainlySocial19.createPostSheet()};
  $("#igHlAdd").onclick=function(){view="status";render()};
@@ -3483,12 +3738,28 @@ function vProfileIG(){
   else if(k==="liveLoc"){window.ChainlySocial19.feat("liveLoc")}
   else window.ChainlySocial18.feat(k)}});
  bindGrid()}
+function blockedSheet(){
+ var ids=(S.blockedUids||[]).slice();
+ function nameOf(uid2){var f=(FB.profiles||[]).filter(function(x){return x.uid===uid2})[0];
+  return f?f.d:{}}
+ openSheet("<h2>🚫 Pengguna Diblokir</h2>"+
+ '<p class="small muted">Orang yang kamu blokir tidak bisa chat/match denganmu, dan kontennya disembunyikan.</p>'+
+ (ids.length?ids.map(function(uid2){var d=nameOf(uid2);
+   return '<div class="menuitem"><span style="display:flex;gap:10px;align-items:center">'+
+    avatarHTML({name:d.nickname||"?",color:"#5b6b82",photo:d.photoData||""})+
+    '<span><b>'+E(d.nickname||"Pengguna")+"</b>"+verifiedBadgeHTML(!!d.verifiedHuman)+
+    (d.username?'<br><span class="uname">@'+E(d.username)+"</span>":"")+"</span></span>"+
+    '<button class="chip" style="margin-left:auto" data-unblock21="'+E(uid2)+
+    '" data-username2="'+E(d.nickname||"")+'">Buka Blokir</button></div>'}).join("")
+  :'<div class="empty"><div class="big">✅</div>Belum ada pengguna yang diblokir.</div>'));
+ $$("[data-unblock21]").forEach(function(b){b.onclick=function(){
+  unblockUser(b.dataset.unblock21,b.dataset.username2,function(){loadSocial(true);blockedSheet();render()})}})}
 function vUserProfile(){
  loadSocial();
  var uid2=profileUid;
  var prof=(FB.profiles||[]).filter(function(x){return x.uid===uid2})[0];
  var d=prof?prof.d:{};
- var posts=D.posts.filter(function(p){return p.uid===uid2});
+ var posts=isBlockedUid(uid2)?[]:D.posts.filter(function(p){return p.uid===uid2});
  var name=d.nickname||(posts[0]&&posts[0].name)||"Pengguna Chainly";
  $("#view").innerHTML=
  '<button class="chip" id="upBack">← Kembali</button>'+
@@ -3498,17 +3769,24 @@ function vUserProfile(){
   '<div><b id="upFol">…</b><span>Follower</span></div>'+
   '<div><b id="upFing">…</b><span>Mengikuti</span></div></div></div>'+
   '<div style="margin-top:12px"><b style="font-size:17px">'+E(name)+"</b>"+
-  (d.verifiedHuman?' <span class="tag" style="background:#dcfce7;color:#166534">✓ Manusia Terverifikasi</span>':"")+
+  verifiedBadgeHTML(profileVerified(uid2,d.verifiedHuman))+
+  (d.username?'<div class="uname">@'+E(d.username)+"</div>":"")+
+  (isBlockedUid(uid2)?'<div class="small" style="color:var(--red);font-weight:800;margin-top:4px">🚫 Kamu memblokir pengguna ini</div>':"")+
   '<div class="small muted">📍 '+E(d.city||"")+"</div>"+
   (d.bio?'<div style="margin-top:4px">'+E(d.bio)+"</div>":"")+"</div>"+
   '<div class="btnrow" style="margin-top:13px">'+
-  '<button class="btn '+(D.following[uid2]?"soft":"")+'" id="upFollow">'+(D.following[uid2]?"Mengikuti":"➕ Follow")+"</button>"+
-  '<button class="btn soft" id="upChat">💬 Chat</button></div></div>'+
+  (isBlockedUid(uid2)
+   ?'<button class="btn ghost" id="upUnblock">✅ Buka Blokir</button>'
+   :'<button class="btn '+(D.following[uid2]?"soft":"")+'" id="upFollow">'+(D.following[uid2]?"✓ Mengikuti":"➕ Follow")+"</button>"+
+    '<button class="btn soft" id="upChat">💬 Chat</button>')+
+  '<button class="btn soft" id="upMenu" style="flex:0 0 auto" aria-label="Menu">⋯</button></div></div>'+
   profileGrid(posts)+"</section>"+
  (posts.length?posts.map(postCard).join(""):"");
  $("#upBack").onclick=function(){view="home";render()};
- $("#upChat").onclick=function(){openRealChat(uid2)};
- $("#upFollow").onclick=function(){toggleFollow2(uid2,name,render)};
+ var upc=$("#upChat");if(upc)upc.onclick=function(){openRealChat(uid2)};
+ var upf=$("#upFollow");if(upf)upf.onclick=function(){toggleFollow2(uid2,name,function(){loadSocial(true);render()})};
+ var upu=$("#upUnblock");if(upu)upu.onclick=function(){unblockUser(uid2,name,function(){loadSocial(true);render()})};
+ $("#upMenu").onclick=function(){userMenuSheet(uid2,name,function(){loadSocial(true);render()})};
  if(window.firebase&&firebase.firestore){
   db().collection("chainlychat_follows").where("following","==",uid2).get()
    .then(function(s){var e=$("#upFol");if(e)e.textContent=s.size}).catch(function(){});
@@ -3585,10 +3863,16 @@ render=function(){
  if(map[view]){map[view]();return}
  ({chats:vChats,discover:vDiscover,status:vStatus,calls:vCalls,profile:vProfile}[view]||vHome)()};
 view="home";
-window.ChainlySocial21={version:"2.1.0",home:function(){view="home";render()},
+window.ChainlySocial21={version:"2.2.0",home:function(){view="home";render()},
  explore:function(){view="explore";render()},reels:function(){view="reels";render()},
  create:createSheet,notifications:notifSheet,reload:function(){loadSocial(true)},
- data:function(){return D}};
+ openUser:openUserProfile,blocked:blockedSheet,data:function(){return D}};
+var uParam=normalizeUsername(new URLSearchParams(location.search).get("u")||"");
+if(uParam)setTimeout(function(){fbInit(function(ok){if(!ok)return;
+ searchPeopleRemote(uParam).then(function(list){
+  var hit=list.filter(function(x){return normalizeUsername(x.d.username)===uParam})[0]||list[0];
+  if(hit)openUserProfile(hit.uid);
+  else toast("Pengguna @"+uParam+" tidak ditemukan")})})},900);
 setTimeout(function(){try{render()}catch(e){console.warn(e)}},60);
 })();
 </script>
