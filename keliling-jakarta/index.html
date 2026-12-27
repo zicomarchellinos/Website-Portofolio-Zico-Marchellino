@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Keliling Jakarta — Game Nyetir 3D</title>
+<meta name="description" content="Game nyetir 3D keliling Jakarta: pilih kendaraan, antar misi ke Monas, Sudirman, Blok M, Ancol dan landmark lain. Ringan di HP.">
+<meta name="theme-color" content="#0b5ed7">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd3f5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0f2233}
+#game{position:fixed;inset:0}
+canvas.webgl{display:block;width:100%;height:100%}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+/* ---------- start screen ---------- */
+#start{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:14px;
+ background:linear-gradient(180deg,rgba(6,48,105,.18),rgba(6,48,105,.55))}
+.card{background:rgba(255,255,255,.96);border-radius:22px;max-width:560px;width:100%;max-height:94dvh;overflow:auto;
+ padding:20px 20px 16px;box-shadow:0 18px 50px rgba(4,32,72,.35)}
+.badge{display:inline-block;background:#e3efff;color:#0b5ed7;font-weight:700;font-size:12px;border-radius:999px;padding:4px 10px}
+h1{margin:8px 0 2px;font-size:34px;letter-spacing:-.5px;color:#08306b}
+.sub{margin:0 0 14px;color:#486581;font-size:14px;line-height:1.45}
+label.lbl{display:block;font-weight:700;font-size:13px;margin:14px 0 7px;color:#16324f}
+#nickname{width:100%;min-height:52px;font-size:17px;border:2px solid #c8dcf5;border-radius:14px;padding:0 14px;outline:none}
+#nickname:focus{border-color:#0b5ed7}
+.vehicles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.veh{border:2px solid #dbe7f5;background:#f4f9ff;border-radius:16px;padding:10px 2px 8px;text-align:center;font-size:12px;font-weight:700;color:#16324f}
+.veh .emo{font-size:27px;display:block;line-height:1.15}
+.veh small{display:block;font-weight:600;color:#6b87a3;font-size:10.5px;margin-top:2px}
+.veh.sel{border-color:#0b5ed7;background:#e3efff;box-shadow:0 0 0 2px #bcd8ff inset}
+.seg{display:flex;background:#e8f0fa;border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;border-radius:10px;min-height:44px;font-weight:700;color:#486581;font-size:14px}
+.seg button.sel{background:#fff;color:#0b5ed7;box-shadow:0 2px 8px rgba(4,32,72,.15)}
+#play{width:100%;min-height:58px;border:0;border-radius:16px;margin-top:18px;background:#0b5ed7;color:#fff;
+ font-size:19px;font-weight:800;box-shadow:0 10px 24px rgba(11,94,215,.4)}
+#play:active{transform:scale(.985)}
+#play:disabled{background:#8fb8e8;box-shadow:none}
+.controls{margin-top:14px;background:#f4f9ff;border-radius:14px;padding:11px 13px;font-size:12.5px;line-height:1.75;color:#33526e}
+.controls b{background:#fff;border:1px solid #c8dcf5;border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:11.5px;color:#08306b}
+.links{display:flex;gap:8px;margin-top:12px}
+.links a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:13px;color:#0b5ed7;
+ border:1.5px solid #c8dcf5;border-radius:12px;padding:11px 4px;background:#fff}
+#loadErr{margin-top:12px;background:#fdecec;color:#8c1d18;border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.5}
+#loadErr button{margin-top:8px;border:0;background:#c92a20;color:#fff;font-weight:700;border-radius:10px;padding:10px 16px;min-height:44px}
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none}
+.pill{background:rgba(8,34,66,.78);color:#fff;border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px)}
+#topbar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;display:flex;gap:8px;align-items:flex-start}
+#mission{flex:1;max-width:430px;font-size:13.5px;line-height:1.4}
+#mission b{font-size:14.5px}
+#mission .dist{color:#ffd23f;font-weight:800}
+#points{font-weight:800;font-size:14px;white-space:nowrap}
+#speedo{position:absolute;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));text-align:center;min-width:96px}
+#speed{font-size:34px;font-weight:900;line-height:1}
+#speedo small{opacity:.8;font-weight:700}
+#engine{font-size:11.5px;font-weight:800;margin-top:3px;color:#7ee2a8}
+#minimapWrap{position:absolute;left:10px;top:calc(86px + env(safe-area-inset-top));padding:5px;border-radius:16px}
+#minimap{display:block;width:128px;height:128px;border-radius:12px;background:#dcead2}
+#arrowWrap{position:absolute;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center}
+#arrow{font-size:34px;line-height:1;color:#ffd23f;text-shadow:0 2px 8px rgba(0,0,0,.5);display:inline-block}
+#toast{position:absolute;left:50%;bottom:calc(190px + env(safe-area-inset-bottom));transform:translateX(-50%);
+ font-weight:800;font-size:15px;text-align:center;max-width:92vw;opacity:0;transition:opacity .25s}
+#toast.show{opacity:1}
+#area{position:absolute;left:50%;bottom:calc(216px + env(safe-area-inset-bottom));transform:translateX(-50%);
+ font-weight:800;font-size:15px;opacity:0;transition:opacity .3s;white-space:nowrap}
+#area.show{opacity:1}
+/* tombol aksi kanan atas */
+#actions{position:absolute;right:10px;top:calc(64px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.abtn{width:52px;height:52px;border-radius:16px;border:0;background:rgba(255,255,255,.92);font-size:22px;
+ box-shadow:0 4px 14px rgba(4,32,72,.25);display:flex;align-items:center;justify-content:center}
+.abtn:active{background:#dceeff}
+/* ---------- touch controls ---------- */
+#touch{position:absolute;inset:auto 0 0 0;display:none;justify-content:space-between;align-items:flex-end;
+ padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+body.touch #touch{display:flex}
+.tgroup{display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
+.tbtn{width:74px;height:74px;border-radius:50%;border:0;background:rgba(8,34,66,.55);color:#fff;font-size:30px;
+ backdrop-filter:blur(4px);touch-action:none;user-select:none;-webkit-user-select:none}
+.tbtn.on{background:rgba(11,94,215,.9)}
+.tbtn.pedal{width:84px;height:104px;border-radius:22px;font-size:15px;font-weight:900}
+.tbtn.pedal small{display:block;font-size:26px}
+#btnGas{background:rgba(22,163,74,.65)} #btnGas.on{background:rgba(22,163,74,.95)}
+#btnBrake{background:rgba(201,42,32,.6)} #btnBrake.on{background:rgba(201,42,32,.95)}
+@media (max-height:480px){ /* landscape HP */
+ #minimap{width:92px;height:92px} #speedo{bottom:calc(96px + env(safe-area-inset-bottom))}
+ .tbtn{width:62px;height:62px} .tbtn.pedal{width:72px;height:84px}
+ #mission{font-size:12.5px} #toast{bottom:calc(120px + env(safe-area-inset-bottom))}
+}
+/* ---------- overlay peta & chat ---------- */
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(5,26,52,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.sheet{background:#fff;border-radius:20px;width:100%;max-width:620px;max-height:92dvh;overflow:auto;padding:16px}
+.sheet h2{margin:0 0 4px;color:#08306b;font-size:21px}
+.sheet p{margin:0 0 10px;color:#486581;font-size:13.5px;line-height:1.5}
+#bigmap{width:100%;aspect-ratio:1;border-radius:14px;background:#dcead2;display:block}
+.closeBtn{width:100%;min-height:52px;border:0;border-radius:14px;background:#0b5ed7;color:#fff;font-weight:800;font-size:16px;margin-top:12px}
+#chatLog{height:240px;overflow:auto;background:#f4f9ff;border-radius:14px;padding:11px;font-size:14px;line-height:1.55}
+#chatLog .bot{color:#33526e} #chatLog .me{color:#08306b}
+#chatRow{display:flex;gap:8px;margin-top:10px}
+#chatInput{flex:1;min-height:52px;font-size:16px;border:2px solid #c8dcf5;border-radius:14px;padding:0 13px;outline:none;min-width:0}
+#chatSend{min-height:52px;border:0;border-radius:14px;background:#0b5ed7;color:#fff;font-weight:800;padding:0 20px}
+@media (max-width:480px){.vehicles{grid-template-columns:repeat(5,1fr);gap:6px}.veh{font-size:10.5px}.veh .emo{font-size:22px}h1{font-size:29px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="mission" class="pill"></div>
+    <div id="points" class="pill">⭐ 0 poin</div>
+  </div>
+  <div id="minimapWrap" class="pill"><canvas id="minimap" width="256" height="256"></canvas></div>
+  <div id="arrowWrap"><span id="arrow">⬆</span></div>
+  <div id="area" class="pill"></div>
+  <div id="actions">
+    <button class="abtn" id="btnMap" title="Peta (M)" aria-label="Peta">🗺️</button>
+    <button class="abtn" id="btnCam" title="Kamera (C)" aria-label="Kamera">📷</button>
+    <button class="abtn" id="btnHorn" title="Klakson (H)" aria-label="Klakson">📯</button>
+    <button class="abtn" id="btnVehicle" title="Ganti kendaraan (G)" aria-label="Ganti kendaraan">🔁</button>
+    <button class="abtn" id="btnChat" title="Chat (Enter)" aria-label="Chat">💬</button>
+    <button class="abtn" id="btnSound" title="Suara (N)" aria-label="Suara">🔊</button>
+  </div>
+  <div id="speedo" class="pill"><div id="speed">0</div><small>km/jam</small><div id="engine">MESIN HIDUP</div></div>
+  <div id="toast" class="pill"></div>
+  <div id="touch">
+    <div class="tgroup">
+      <button class="tbtn" id="btnLeft" aria-label="Belok kiri">◀</button>
+      <button class="tbtn" id="btnRight" aria-label="Belok kanan">▶</button>
+    </div>
+    <div class="tgroup">
+      <button class="tbtn pedal" id="btnBrake"><small>🛑</small>REM</button>
+      <button class="tbtn pedal" id="btnGas"><small>🚀</small>GAS</button>
+    </div>
+  </div>
+</div>
+
+<div id="mapOverlay" class="overlay hidden">
+  <div class="sheet">
+    <h2>Peta Jakarta</h2>
+    <p>Titik biru itu kamu. Bintang kuning tujuan misi. Ketuk nama kawasan di peta buat lihat landmark-nya, jalan ke sana buat misi berikutnya.</p>
+    <canvas id="bigmap" width="720" height="720"></canvas>
+    <button class="closeBtn" id="closeMap">Tutup peta</button>
+  </div>
+</div>
+
+<div id="chatOverlay" class="overlay hidden">
+  <div class="sheet">
+    <h2>Chat jalanan</h2>
+    <p>Pengemudi lain di sini adalah bot demo, bukan pemain asli. Multiplayer beneran belum aktif.</p>
+    <div id="chatLog"></div>
+    <div id="chatRow">
+      <input id="chatInput" maxlength="120" placeholder="Tulis pesan..." autocomplete="off">
+      <button id="chatSend">Kirim</button>
+    </div>
+    <button class="closeBtn" id="closeChat">Kembali nyetir</button>
+  </div>
+</div>
+
+<div id="start">
+  <div class="card">
+    <span class="badge">GAME NYETIR 3D · JAKARTA</span>
+    <h1>Keliling Jakarta</h1>
+    <p class="sub">Nyetir bebas keliling kota, antar penumpang dan paket ke Monas, Sudirman, Blok M, Ancol, JIExpo Kemayoran dan kawasan lain. Selesaikan misi, kumpulkan poin Chainly.</p>
+    <label class="lbl" for="nickname">Nama panggilan</label>
+    <input id="nickname" maxlength="18" placeholder="Contoh: Zico" autocomplete="off">
+    <label class="lbl">Pilih kendaraan</label>
+    <div class="vehicles" id="vehicles"></div>
+    <label class="lbl">Kualitas grafis</label>
+    <div class="seg" id="quality">
+      <button data-q="auto" class="sel">Otomatis</button>
+      <button data-q="0">Ringan</button>
+      <button data-q="1">Sedang</button>
+      <button data-q="2">Berat</button>
+    </div>
+    <button id="play" disabled>Memuat kota...</button>
+    <div id="loadErr" class="hidden"></div>
+    <div class="controls">
+      <b>W A S D</b> / <b>←↑↓→</b> nyetir · <b>Spasi</b> rem tangan · <b>H</b> klakson · <b>C</b> kamera ·
+      <b>M</b> peta · <b>R</b> derek/perbaiki · <b>G</b> ganti kendaraan · <b>J</b> misi baru · <b>N</b> suara · <b>Enter</b> chat.
+      Di HP pakai tombol GAS, REM, dan panah di layar.
+    </div>
+    <div class="links">
+      <a href="/chainly-superapp/">Chainly Super App</a>
+      <a href="/nyelip-listrik/">Chainly Games</a>
+      <a href="/chainlyid/">ChainlySSO</a>
+    </div>
+  </div>
+</div>
+
+<script>
+window.__kjBootTimer=setTimeout(function(){
+  var b=document.getElementById('play');
+  if(b&&b.disabled){var e=document.getElementById('loadErr');e.classList.remove('hidden');
+    e.innerHTML='Kota belum termuat. File game mungkin belum termuat sempurna.<br><button onclick="location.reload()">Muat ulang</button>';}
+},12000);
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

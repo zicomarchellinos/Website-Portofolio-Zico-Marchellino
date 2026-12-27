@@ -1,0 +1,11 @@
+{
+  "name": "keliling-jakarta-game",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Keliling Jakarta - game nyetir 3D ringan di browser",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}
