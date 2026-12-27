@@ -211,7 +211,69 @@ nav.tabs .qrbtn .ic{box-shadow:0 12px 24px rgba(11,94,215,.4)}
 input[type=range]{width:100%;min-height:44px;accent-color:var(--blue)}
 .pwrow{position:relative}.pwrow .showpw{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--blue);font-weight:700;font-size:14px;min-height:44px;padding:0 10px}
 .pwrow input{padding-right:84px!important}
-</style></head><body data-view="home">
+</style><style>
+/* Grab-style super app pattern, Chainly blue-white iOS template v1.8.0 (27 Des 2026).
+   Layout pattern only, no Grab assets/logo. White dominant, Chainly blue accent, navy only wallet/card. */
+:root{--bg:#f2f6fc;--blue:#0b5ed7;--navy:#0b3d91}
+body{background:#e8eef7}
+.shell{background:#fff;box-shadow:0 0 0 .5px rgba(11,61,145,.08),0 18px 50px rgba(11,61,145,.10)}
+.demo{background:#eef4ff;color:#0b3d91;font-weight:600}
+header{position:sticky;top:0;z-index:30;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:rgba(255,255,255,.88);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-bottom:.5px solid rgba(60,60,67,.14)}
+body[data-view=home] header{background:linear-gradient(135deg,#0b5ed7,#0b3d91);color:#fff;border-bottom:0}
+body[data-view=home] .greet small{color:rgba(255,255,255,.82)}
+.avatar{background:#0b5ed7}
+body[data-view=home] .avatar{background:#fff;color:#0b3d91;border:0}
+.iconbtn{width:44px;height:44px;background:#eef4ff;border:0}
+body[data-view=home] .iconbtn{background:rgba(255,255,255,.18)}
+main{padding:6px 16px 24px}
+h1{font-size:32px;font-weight:800;letter-spacing:-.03em}
+#view-home>h1{display:none}
+#view-home .search{margin-top:12px;min-height:52px;border-radius:999px;background:#fff;box-shadow:0 10px 28px rgba(11,61,145,.16);padding:0 20px;border:.5px solid rgba(11,61,145,.10)}
+body[data-view=home] .shell::before{height:238px;border-radius:0 0 28px 28px;background:linear-gradient(135deg,#0b5ed7 0%,#0b3d91 72%,#082c66 100%);animation:none}
+#view-home .wallet{background:#fff;color:var(--ink);border:.5px solid rgba(11,61,145,.10);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 16px 36px rgba(11,61,145,.16);border-radius:22px;padding:18px 20px;transform:none}
+#view-home .wallet small{color:var(--mut)}
+#view-home .saldo{color:#0b3d91;font-size:34px}
+#view-home .eye{color:#0b5ed7;font-weight:700;text-decoration:none;min-height:44px}
+#view-home .poinpill{background:#eef4ff;color:#0b3d91;min-height:36px}
+#view-home .quick{margin-top:14px;background:#fff;border-radius:22px;padding:14px 6px 10px;box-shadow:0 10px 28px rgba(11,61,145,.08);border:.5px solid rgba(11,61,145,.08)}
+#view-home .quick button{color:var(--ink)}
+#view-home .quick .ic{width:54px;height:54px;border-radius:50%;background:#eef4ff;box-shadow:none}
+#view-home .grid{border-radius:22px;box-shadow:none;border:.5px solid rgba(11,61,145,.08);padding:16px 8px}
+#view-home .tile .ic{width:60px;height:60px;border-radius:50%;box-shadow:none}
+#view-home .tile:hover .ic,#view-home .tile:focus-visible .ic{transform:translateY(-2px)}
+.chips button{min-height:44px;border:0;background:#eef4ff;color:#0b3d91;font-weight:700}
+.chips button.on{background:#0b5ed7;color:#fff}
+.cathead-btn{color:#0b3d91}
+#view-home .promo article{flex-basis:86%;border-radius:22px;background:linear-gradient(135deg,#eef4ff,#fff);border:.5px solid rgba(11,61,145,.12);box-shadow:none}
+#view-home .promo .btn{width:auto;min-height:44px;border-radius:999px}
+.list,.card,.profcard{border-radius:20px;border:.5px solid rgba(11,61,145,.09);box-shadow:none}
+.rowitem{min-height:64px}
+.btn{border-radius:14px;min-height:52px;background:#0b5ed7}
+.btn.ghost{background:#eef4ff;color:#0b5ed7}
+.switch[aria-checked=true]{background:#0b5ed7}
+.seg,.authtabs,.tfseg{border-radius:999px;padding:4px;background:#e9eef6}
+.seg button,.authtabs button,.tfseg button{border-radius:999px}
+nav.tabs{background:rgba(255,255,255,.94);border-top:.5px solid rgba(60,60,67,.16);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px rgba(11,61,145,.08)}
+nav.tabs button{min-height:52px;border-radius:16px;color:#6e6e73}
+nav.tabs button.on{color:#0b5ed7;background:#eef4ff}
+nav.tabs .qrbtn .ic{width:52px;height:52px;background:#0b5ed7;border:4px solid #fff;box-shadow:0 10px 22px rgba(11,94,215,.38)}
+.sheet .box{border-radius:24px 24px 0 0}
+.langswitch{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.4);color:#fff}
+header .langswitch{background:#e9eef6;border-color:transparent;color:var(--ink)}
+body[data-view=home] header .langswitch{background:rgba(255,255,255,.22);color:#fff}
+body[data-view=home] header .langswitch button.on{background:#fff;color:#0b3d91}
+body.dark{background:#000}body.dark .shell{background:#000;box-shadow:none}
+body.dark header{background:rgba(28,28,30,.9)}
+body.dark #view-home .wallet,body.dark #view-home .quick{background:#1c1c1e;color:#f5f5f7}
+body.dark #view-home .saldo{color:#7db3ff}body.dark #view-home .quick button{color:#f5f5f7}
+body.dark #view-home .quick .ic{background:#26324a}
+body.dark .chips button{background:#26324a;color:#cfe2ff}body.dark .chips button.on{background:#0b5ed7;color:#fff}
+body.dark #view-home .promo article{background:#1c1c1e}
+body.dark nav.tabs{background:rgba(28,28,30,.94)}body.dark nav.tabs button.on{background:#1d2f52;color:#7db3ff}
+body.dark header .langswitch{background:#2c2c2e;color:#f5f5f7}
+@media(prefers-reduced-motion:reduce){#view-home .tile .ic{transition:none}}
+</style>
+</head><body data-view="home">
 <div class="login" id="loginGate" role="main" aria-label="Masuk ChainlySSO">
  <div class="wrap">
   <div class="hero">
@@ -1905,7 +1967,7 @@ body.dark .demobanner{background:#3a2f10;color:#ffd97a}
 <script>
 (function(){
 "use strict";
-var VERSION="1.7.0", UPDATED="27 Desember 2026";
+var VERSION="1.8.0", UPDATED="27 Desember 2026";
 var DEMO='<div class="demobanner"><b>Demo.</b> Chainly Super App adalah demo portofolio. Saldo, poin, kartu, dan transaksi di dalamnya fiktif, tersimpan hanya di browser ini, dan bukan uang sungguhan. Jangan masukkan data pribadi atau keuangan asli.</div>';
 function ver(v,d,isNew,items){
  return '<div class="verrow"><div class="vtag"><b>v'+v+(isNew?'<span class="newpill">Baru</span>':"")+'</b><small>'+d+'</small></div><ul>'+items.map(function(i){return "<li>"+i+"</li>"}).join("")+"</ul></div>";
@@ -1940,7 +2002,7 @@ var PAGES={
  history:{title:"Riwayat Pembaruan",html:
   '<div class="legalhero"><h2>Riwayat Pembaruan</h2><p>Versi saat ini '+VERSION+' · '+UPDATED+'</p></div>'+
   '<div class="legalgroup">'+
-  ver("1.7.0","27 Des 2026",true,["UI/UX baru seluruh Super App: bahasa desain 3D ChainlySSO di Beranda, Transaksi, QRIS, Poin, dan Akun, navigasi bawah melayang, kategori layanan bisa dibuka dan ditutup.","Data kartu ChainlyCard kini muncul di Beranda dan Akun: kartu 3D bisa dibalik, nomor termasking, status aktif atau dibekukan, limit dan poin tampil, bekukan dan aktifkan sinkron ke ChainlyCard.","Nomor penuh hanya tampil setelah verifikasi simulasi, CVV tidak pernah ditampilkan di Super App."])+ver("1.6.0","27 Des 2026",false,["Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.","Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO."])+
+  ver("1.8.0","27 Des 2026",true,["Bahasa Inggris penuh: tombol ID | EN di header dan halaman masuk, seluruh Super App kini bisa berbahasa Inggris dan pilihan tersimpan.","Tampilan baru gaya super app: biru-putih template iOS, header ringkas, kartu saldo putih, grid layanan ikon bulat, promo carousel, dan navigasi bawah iOS dengan QRIS timbul.","Redeem poin ke saldo ChainlyBank kurs 1 poin = Rp10, minimal 100 poin, langsung masuk saldo dan tercatat di riwayat."])+ver("1.7.0","27 Des 2026",false,["UI/UX baru seluruh Super App: bahasa desain 3D ChainlySSO di Beranda, Transaksi, QRIS, Poin, dan Akun, navigasi bawah melayang, kategori layanan bisa dibuka dan ditutup.","Data kartu ChainlyCard kini muncul di Beranda dan Akun: kartu 3D bisa dibalik, nomor termasking, status aktif atau dibekukan, limit dan poin tampil, bekukan dan aktifkan sinkron ke ChainlyCard.","Nomor penuh hanya tampil setelah verifikasi simulasi, CVV tidak pernah ditampilkan di Super App."])+ver("1.6.0","27 Des 2026",false,["Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.","Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO."])+
   ver("1.5.0","26 Des 2026",false,["Halaman Tentang Aplikasi, Syarat & Ketentuan, dan Kebijakan Privasi.","Riwayat pembaruan versi di menu Akun."])+
   ver("1.4.0","26 Des 2026",false,["Asisten AI dengan chat dan perintah suara.","Widget beranda yang bisa diatur urutannya.","Mode gelap, notifikasi satu inbox, kunci Face ID dan sesi perangkat.","Bahasa ID/EN, mata uang tampilan, mode offline, dan referral poin."])+
   ver("1.3.0","26 Des 2026",false,["Profil bisa diganti: data akun, email, kata sandi, dan foto profil dengan crop.","Perubahan profil sinkron ke semua aplikasi ChainlySSO."])+
@@ -2339,7 +2401,350 @@ document.addEventListener("click",function(e){
  else if(act==="freeze")toggleFreeze(b.dataset.ccgroup);
  else if(act==="reveal")revealSheet(b.dataset.ccgroup);
 });
-window.__superUI={version:"1.7.0",refreshCards:function(){if(window.renderCard)renderCard()}};
+window.__superUI={version:"1.8.0",refreshCards:function(){if(window.renderCard)renderCard()}};
+})();
+</script>
+<style>
+.redeem-bank{background:#fff;border:.5px solid rgba(11,61,145,.10);border-radius:22px;padding:18px;margin-top:14px}
+.redeem-bank h2{margin:0 0 4px}.redeem-bank .kurs{color:#0b3d91;font-weight:800}
+.redeem-bank input{width:100%;min-height:56px;border:1px solid #c9c9d1;border-radius:14px;padding:0 16px;font-size:18px;font-weight:700;background:#fff;color:var(--ink)}
+.quickpts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.quickpts button{min-height:44px;border:0;border-radius:999px;background:#eef4ff;color:#0b3d91;font-weight:800;padding:0 16px;cursor:pointer}
+.redeem-prev{background:#eef4ff;border-radius:14px;padding:12px 14px;margin:10px 0;color:#0b3d91;font-weight:700}
+.redeem-err{display:none;background:#fdecea;color:var(--red);border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:600}
+.redeem-err.on{display:block}
+body.dark .redeem-bank{background:#1c1c1e}body.dark .redeem-bank input{background:#2c2c2e;color:#f5f5f7;border-color:#48484a}
+body.dark .redeem-prev{background:#1d2f52;color:#cfe2ff}body.dark .quickpts button{background:#26324a;color:#cfe2ff}
+</style>
+<script>
+/* Redeem poin ke saldo ChainlyBank, kurs 1 poin = Rp10 (1:10), min 100 poin. */
+(function(){
+"use strict";
+var RATE=10,MIN=100,busy=false;
+function fmt(n){return Math.round(n).toLocaleString("id-ID")}
+function parsePts(){var el=document.querySelector("#redeemPts");return el?parseInt(String(el.value).replace(/\D/g,""),10)||0:0}
+function preview(){
+ var pts=parsePts(),p=points(),w=wallet(),prev=document.querySelector("#redeemPrev"),err=document.querySelector("#redeemErr");
+ if(!prev)return;
+ prev.textContent=pts>0?(fmt(pts)+" poin = "+rp(pts*RATE)+" · Saldo Bank "+rp(w.balance)+" → "+rp(w.balance+pts*RATE)):("1 poin = Rp10 · Saldo Bank "+rp(w.balance));
+ if(err){err.classList.remove("on");err.textContent=""}
+}
+function showErr(m){var e=document.querySelector("#redeemErr");if(e){e.textContent=m;e.classList.add("on")}}
+function validate(){
+ var pts=parsePts(),p=points();
+ if(pts<MIN){showErr("Minimal redeem 100 poin = Rp1.000.");return 0}
+ if(pts>p.balance){showErr("Poin tidak cukup. Saldo poin kamu "+fmt(p.balance)+" poin.");return 0}
+ return pts;
+}
+function confirmRedeem(){
+ var pts=validate();if(!pts||busy)return;
+ var w=wallet();
+ openSheet('<h2 style="margin-top:0">Tukar poin ke saldo ChainlyBank?</h2>'
+  +'<div class="redeem-prev">'+fmt(pts)+' poin = '+rp(pts*RATE)+'<br>Saldo Bank '+rp(w.balance)+' → '+rp(w.balance+pts*RATE)+'</div>'
+  +'<p class="hint">Kurs 1 poin = Rp10. Demo same-browser: poin berkurang dan saldo ChainlyBank bertambah di browser ini.</p>'
+  +'<div style="height:14px"></div><button class="btn" id="redeemYes">Ya, tukar sekarang</button>'
+  +'<div style="height:10px"></div><button class="btn plain" id="redeemNo">Batal</button>');
+ document.querySelector("#redeemNo").onclick=function(){closeSheet()};
+ document.querySelector("#redeemYes").onclick=function(){execute(pts)};
+}
+function execute(pts){
+ if(busy)return;busy=true;
+ var p=points();
+ if(pts<MIN||pts>p.balance){busy=false;closeSheet();showErr("Poin tidak cukup. Saldo poin kamu "+fmt(p.balance)+" poin.");return}
+ var ref="RDM"+Date.now();
+ p.balance-=pts;p.ledger=p.ledger||[];
+ p.ledger.unshift({title:"Tukar poin ke saldo ChainlyBank",label:"Tukar poin ke saldo ChainlyBank",amount:-pts,at:new Date().toISOString(),source:"Chainly Super App",ref:ref});
+ save("chainly_points",p);
+ creditBank(pts*RATE,"Tukar poin ke saldo ChainlyBank","points_redeem",fmt(pts)+" poin ditukar kurs 1 poin = Rp10 ("+ref+")");
+ closeSheet();renderAll();preview();busy=false;
+ var el=document.querySelector("#redeemPts");if(el)el.value="";
+ toast(fmt(pts)+" poin berhasil ditukar jadi "+rp(pts*RATE)+" saldo ChainlyBank.");
+}
+function mount(){
+ var view=document.querySelector("#view-poin");if(!view||document.querySelector("#redeemBank"))return;
+ var card=document.createElement("div");card.className="redeem-bank";card.id="redeemBank";
+ card.innerHTML='<h2>Tukar poin jadi saldo</h2>'
+  +'<p class="sub" style="margin:0 0 8px">Redeem poin ke saldo ChainlyBank. <span class="kurs">Kurs 1 poin = Rp10</span> · minimal 100 poin = Rp1.000.</p>'
+  +'<label for="redeemPts">Jumlah poin</label>'
+  +'<input id="redeemPts" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 1.000">'
+  +'<div class="quickpts"><button type="button" data-q="100">100</button><button type="button" data-q="500">500</button><button type="button" data-q="1000">1.000</button><button type="button" data-q="half">50%</button><button type="button" data-q="all">Semua</button></div>'
+  +'<div class="redeem-prev" id="redeemPrev"></div><div class="redeem-err" id="redeemErr" role="alert"></div>'
+  +'<button class="btn" id="redeemBtn" type="button">Tukar ke Saldo ChainlyBank</button>';
+ var walletEl=view.querySelector(".wallet");
+ walletEl.after(card);
+ var input=card.querySelector("#redeemPts");
+ input.addEventListener("input",function(){
+   var v=parseInt(String(input.value).replace(/\D/g,""),10)||0;
+   input.value=v?fmt(v):"";preview();
+ });
+ card.querySelectorAll("[data-q]").forEach(function(b){b.onclick=function(){
+   var bal=points().balance,v=b.dataset.q==="all"?bal:b.dataset.q==="half"?Math.floor(bal/2):parseInt(b.dataset.q,10);
+   input.value=v?fmt(v):"";preview();
+ }});
+ card.querySelector("#redeemBtn").onclick=confirmRedeem;
+ preview();
+}
+mount();
+window.__superRedeem={rate:RATE,min:MIN,refresh:preview};
+})();
+</script>
+<!-- English language v1.8.0 (27 Des 2026): full EN shell translation, ID|EN switcher header + login, persisted in chainlysuperapp_prefs_v1. -->
+<style>
+.langswitch{display:inline-flex;align-items:center;background:rgba(127,140,160,.18);border:1px solid rgba(127,140,160,.35);border-radius:999px;padding:3px;gap:2px;flex:none}
+.langswitch button{border:0;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:13px;min-width:44px;min-height:44px;padding:0 10px;border-radius:999px;cursor:pointer;opacity:.65}
+.langswitch button.on{background:var(--navy,#0b3d91);color:#fff;opacity:1;box-shadow:0 4px 12px rgba(11,61,145,.35)}
+.langswitch button:focus-visible{outline:3px solid #0194f3;outline-offset:2px}
+#loginLang{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:5;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45);color:#fff}
+#loginLang button.on{background:#fff;color:var(--navy,#0b3d91)}
+header .langswitch{margin-left:auto}
+header .greet{min-width:0}
+@media(max-width:380px){.langswitch button{min-width:40px;padding:0 7px}}
+</style>
+<script>
+(function(){
+"use strict";
+var PKEY="chainlysuperapp_prefs_v1";
+function prefs(){try{return JSON.parse(localStorage.getItem(PKEY)||"{}")}catch(e){return{}}}
+function lang(){return prefs().lang==="en"?"en":"id"}
+var D={
+"Masuk dengan":"Sign in with","— satu akun untuk Bank, Card, Food, Ride, Go, Edu, Games, dan semua aplikasi Chainly.":"— one account for Bank, Card, Food, Ride, Go, Edu, Games, and every Chainly app.",
+"Portal identitas, satu akun semua aplikasi":"Identity portal, one account for every app","Belum masuk":"Not signed in","Portal identitas Chainly":"Chainly identity portal",
+"Masuk sekali, semua aplikasi terbuka.":"Sign in once, every app opens.","ChainlyVerify: belum terverifikasi":"ChainlyVerify: not verified yet","Buka portal ChainlySSO":"Open ChainlySSO portal",
+"Selamat datang kembali":"Welcome back","Masuk untuk lanjut ke Super App.":"Sign in to continue to the Super App.","Masuk":"Sign in","Daftar":"Sign up","Nama":"Name","Kata sandi":"Password",
+"Masuk dengan Passkey":"Sign in with Passkey","Masuk akun demo":"Use demo account","Belum punya akun? Daftar":"No account yet? Sign up","Sudah punya akun? Masuk":"Already have an account? Sign in",
+"Daftar & Masuk":"Sign up & Sign in","Buat akun ChainlySSO":"Create a ChainlySSO account","Satu akun untuk semua aplikasi Chainly.":"One account for every Chainly app.",
+"Akun demo:":"Demo account:","Demo — akun & sesi hanya tersimpan di browser ini (localStorage bersama ChainlySSO). Jangan pakai kata sandi sungguhan.":"Demo — your account and session are stored only in this browser (shared ChainlySSO localStorage). Do not use a real password.",
+"Demo Chainly Super App — saldo & transaksi fiktif, tersimpan di browser ini.":"Chainly Super App demo — fictional balance and transactions, stored in this browser.",
+"Selamat datang":"Welcome","Selamat pagi":"Good morning","Selamat siang":"Good afternoon","Selamat sore":"Good afternoon","Selamat malam":"Good evening","Pengguna Chainly":"Chainly User",
+"Beranda":"Home","Transaksi":"Transactions","Poin":"Points","Akun":"Account","Saldo ChainlyBank · sinkron":"ChainlyBank balance · synced","Saldo Chainly (demo) · buka ChainlyBank untuk sinkron":"Chainly balance (demo) · open ChainlyBank to sync",
+"Sembunyikan":"Hide","Tampilkan":"Show","Tersembunyi — ketuk untuk tampilkan":"Hidden — tap to show","Ketuk untuk sembunyikan":"Tap to hide","Riwayat":"History","Semua layanan Chainly":"All Chainly services",
+"Atur":"Manage","Selesai":"Done","Tidak ada layanan yang cocok.":"No matching services.","Kartu saya":"My cards","Kartu ChainlyCard kamu, sinkron dari aplikasi ChainlyCard.":"Your ChainlyCards, synced from the ChainlyCard app.",
+"Data kartu ChainlyCard kamu, sama persis dengan aplikasi ChainlyCard.":"Your ChainlyCard data, exactly as in the ChainlyCard app.","Promo untukmu":"Promos for you","Aktivitas terakhir":"Recent activity",
+"Mutasi yang sama persis dengan ChainlyBank — satu riwayat, dua aplikasi.":"The exact same statement as ChainlyBank — one history, two apps.","Semua":"All","Keluar":"Out","Masuk":"In",
+"Sinkron dengan fitur QR ChainlyBank — saldo, QR saya, dan riwayat yang sama.":"Synced with ChainlyBank QR — same balance, my QR, and history.","Scan & Bayar":"Scan & Pay","QR Saya":"My QR",
+"Saldo ChainlyBank":"ChainlyBank balance","Scan QRIS dengan Kamera":"Scan QRIS with Camera","Atau tempel payload QRIS":"Or paste a QRIS payload","Proses Payload":"Process Payload",
+"Merchant Demo":"Demo Merchants","Sama seperti di ChainlyBank — payload QRIS EMVCo asli, dana simulasi.":"Just like in ChainlyBank — real EMVCo QRIS payloads, simulated funds.",
+"Bayar Manual":"Manual Payment","Tujuan / merchant":"Destination / merchant","Nominal (Rp)":"Amount (Rp)","Bayar dari saldo":"Pay from balance","Nominal bebas":"Any amount",
+"QR yang sama dengan ChainlyBank — bisa dipindai untuk membayar ke rekeningmu.":"The same QR as ChainlyBank — scan it to pay into your account.","Nominal terima (Rp, kosongkan = bebas)":"Receive amount (Rp, blank = any)",
+"Buat QRIS":"Create QRIS","Salin Payload":"Copy Payload","Simulasikan pembayaran masuk":"Simulate incoming payment","Riwayat QRIS":"QRIS History","Mutasi QRIS ChainlyBank yang sama.":"The same ChainlyBank QRIS statement.",
+"Kumpulkan dari transaksi, tukar jadi voucher.":"Earn from transactions, redeem for vouchers.","Saldo poin":"Points balance","Tukar poin":"Redeem points","Misi poin":"Points missions","Tukar":"Redeem","Kerjakan":"Do it",
+"Satu akun ChainlySSO untuk semua layanan.":"One ChainlySSO account for every service.","Profil & keamanan":"Profile & security","Layanan akun":"Account services","Pengaturan":"Settings",
+"Keluar dari ChainlySSO":"Sign out of ChainlySSO","Buka penuh":"Open full app","‹ Kembali":"‹ Back","Tentang":"About","Widget saya":"My widgets","Favorit":"Favorites","FAVORIT":"FAVORITES",
+"Keuangan":"Finance","KEUANGAN":"FINANCE","Belanja":"Shopping","BELANJA":"SHOPPING","Travel & Mobilitas":"Travel & Mobility","TRAVEL & MOBILITAS":"TRAVEL & MOBILITY","QRIS & Merchant":"QRIS & Merchants","QRIS & MERCHANT":"QRIS & MERCHANTS",
+"Hiburan":"Entertainment","HIBURAN":"ENTERTAINMENT","Edukasi & Karier":"Education & Careers","EDUKASI & KARIER":"EDUCATION & CAREERS","Publik & Data":"Public & Data","PUBLIK & DATA":"PUBLIC & DATA",
+"Saldo & transfer":"Balance & transfers","Debit & kredit":"Debit & credit","Pinjaman & PayLater":"Loans & PayLater","Dompet digital":"Digital wallet","1 verifikasi semua app":"1 verification, every app","1 akun semua app":"1 account, every app",
+"Belanja & lelang":"Shopping & auctions","Belanja luar negeri":"International shopping","Toko online":"Online store","Pesan makanan":"Order food","Motor & mobil":"Motorbike & car","Kirim paket":"Send packages","Tiket & rental":"Tickets & rentals",
+"Terima QRIS":"Accept QRIS","Kasir toko":"Store cashier","Generator QRIS":"QRIS generator","Patungan QR":"Split bills by QR","Donasi":"Donations","Galang dana QRIS":"QRIS fundraising","Parkir":"Parking","Bayar parkir QR":"Pay parking by QR",
+"Tiket QR":"QR Tickets","Gate e-tiket":"E-ticket gate","Tagihan B2B":"B2B invoices","19 game + poin":"19 games + points","Musik & playlist":"Music & playlists","Feed sosial":"Social feed","Token & trading demo":"Token & demo trading",
+"Kursus & sertifikat":"Courses & certificates","Layanan kampus":"Campus services","Lowongan kerja":"Job openings","Dokumen & file":"Documents & files","Lapor & lacak":"Report & track","Layanan pemerintah":"Government services",
+"Dashboard data":"Data dashboard","Hub semua aplikasi":"Every app in one hub","Teknologi":"Technology",
+"Belum terverifikasi":"Not verified yet","Belum ada kartu":"No cards yet","Kamu belum punya ChainlyCard di browser ini. Buat kartu debit atau kredit demo, kartunya langsung muncul di sini.":"You do not have a ChainlyCard in this browser yet. Create a demo debit or credit card and it will appear here right away.",
+"Buat Kartu di ChainlyCard":"Create a Card in ChainlyCard","Lihat nomor":"View number","Balik kartu":"Flip card","Lihat depan":"View front","Bekukan":"Freeze","Aktifkan":"Unfreeze","Buka ChainlyCard":"Open ChainlyCard",
+"Aktif":"Active","Dibekukan":"Frozen","Virtual":"Virtual","Fisik":"Physical","Debit":"Debit","Kredit":"Credit","Poin Chainly":"Chainly Points","Limit kredit":"Credit limit","Terpakai":"Used","Tersedia":"Available",
+"CVV dan PIN tidak ditampilkan di Super App. Kelola keamanan kartu di ChainlyCard.":"CVV and PIN are never shown in the Super App. Manage card security in ChainlyCard.",
+"Diskon Food 40%":"40% off Food","Pakai voucher SUPERFOOD di ChainlyFood, maks. Rp30.000.":"Use voucher SUPERFOOD in ChainlyFood, up to Rp30,000.","Ride hemat jam sibuk":"Save on Ride at rush hour",
+"Potongan Rp10.000 perjalanan motor pertama hari ini.":"Rp10,000 off your first motorbike ride today.","Pesan Ride":"Book a Ride","Tiket Go, poin dobel":"Go tickets, double points",
+"Checkout ChainlyGo minggu ini dapat 2x Chainly Points.":"Check out on ChainlyGo this week and earn 2x Chainly Points.","Cari tiket":"Find tickets","Kursus Edu mulai gratis":"Edu courses from free",
+"Selesaikan kursus, dapat 500 poin dan sertifikat Verify.":"Finish a course, earn 500 points and a Verify certificate.","Lihat kursus":"View courses",
+"Belum ada mutasi ChainlyBank. Top up, transfer, atau bayar QRIS untuk mulai.":"No ChainlyBank transactions yet. Top up, transfer, or pay with QRIS to get started.",
+"Tidak ada transaksi pada filter ini.":"No transactions match this filter.","Belum ada mutasi QRIS ChainlyBank.":"No ChainlyBank QRIS transactions yet.",
+"QR statis — isi nominal saat bayar":"Static QR — enter the amount when paying","Voucher Food Rp25.000":"Food voucher Rp25,000","Voucher Ride Rp15.000":"Ride voucher Rp15,000","Saldo Super App Rp10.000":"Super App balance Rp10,000","Voucher Go Rp50.000":"Go voucher Rp50,000",
+"Buka ChainlyEdu":"Open ChainlyEdu","Main ChainlyGames":"Play ChainlyGames","Cek limit ChainlyFinance":"Check your ChainlyFinance limit","Tier Bronze":"Bronze tier","Tier Silver":"Silver tier","Tier Gold":"Gold tier","Tier Platinum":"Platinum tier",
+"Edit profil":"Edit profile","Ganti foto":"Change photo","Data akun":"Account details","Email":"Email","Foto profil":"Profile photo","Belum ada foto":"No photo yet","Sudah diatur, tampil di semua aplikasi":"Set, shown in every app",
+"Untuk masuk ChainlySSO":"For signing in to ChainlySSO","Belum masuk ChainlySSO":"Not signed in to ChainlySSO","Belum masuk":"Not signed in",
+"Belum terverifikasi, verifikasi sekali untuk semua app":"Not verified yet, verify once for every app","Kelola akun, PIN, passkey":"Manage account, PIN, passkey","Ekosistem Chainly":"Chainly Ecosystem","Semua aplikasi Chainly":"Every Chainly app",
+"Payment gateway & keamanan transaksi":"Payment gateway & transaction security","Notifikasi transaksi":"Transaction notifications","Info promo":"Promo updates","Face ID / biometrik (demo)":"Face ID / biometrics (demo)",
+"Asisten AI":"AI Assistant","Chat & perintah suara":"Chat & voice commands","Mode gelap":"Dark mode","Mati":"Off","Bahasa":"Language","Mata uang tampilan":"Display currency","Notifikasi":"Notifications",
+"Semua aplikasi, satu inbox":"Every app, one inbox","Keamanan & sesi":"Security & sessions","Face ID lock, perangkat login":"Face ID lock, signed-in devices","Mode offline":"Offline mode","Belum ada snapshot":"No snapshot yet",
+"Undang teman":"Invite friends","Tentang Aplikasi":"About the App","Syarat & Ketentuan":"Terms & Conditions","Ketentuan penggunaan demo":"Demo usage terms","Kebijakan Privasi":"Privacy Policy",
+"Data demo tersimpan di browser ini":"Demo data stored in this browser","Riwayat Pembaruan":"Update History","Baru":"New","Kembali":"Back",
+"Nama lengkap":"Full name","Nomor HP":"Mobile number","Alamat":"Address","Simpan data akun":"Save account details","Ganti email":"Change email","Email baru":"New email","Ganti kata sandi":"Change password",
+"Atur foto profil":"Set profile photo","Simpan foto profil":"Save profile photo","Batal":"Cancel","Hapus foto profil":"Delete profile photo","Kembali ke inisial nama":"Back to name initials",
+"Hapus foto profil?":"Delete profile photo?","Foto hilang dari Super App dan semua aplikasi Chainly. Akun tetap sama.":"The photo will be removed from the Super App and every Chainly app. Your account stays the same.","Ya, hapus foto":"Yes, delete photo",
+"Nama, nomor HP, dan alamat tampil sama di semua aplikasi Chainly.":"Your name, mobile number, and address appear the same in every Chainly app.",
+"Email baru langsung dipakai masuk ChainlySSO di semua aplikasi.":"The new email is used right away to sign in to ChainlySSO in every app.",
+"Kata sandi baru berlaku untuk ChainlySSO di semua aplikasi.":"The new password applies to ChainlySSO in every app.",
+"Geser foto untuk posisi, pakai slider untuk zoom. Foto tampil di semua aplikasi Chainly.":"Drag the photo to position it, use the slider to zoom. The photo appears in every Chainly app.",
+"Kata sandi saat ini":"Current password","Kata sandi baru":"New password","Ulangi kata sandi baru":"Repeat new password","Tampilkan kata sandi":"Show password","Sembunyikan kata sandi":"Hide password",
+"Isi nama lengkap dulu.":"Enter your full name first.","Nomor HP tidak valid. Contoh: 081234567890.":"Invalid mobile number. Example: 081234567890.",
+"Data akun tersimpan dan sinkron ke semua aplikasi.":"Account details saved and synced to every app.","Isi email baru yang valid.":"Enter a valid new email.",
+"Email baru sama dengan email sekarang.":"The new email is the same as your current email.","Isi kata sandi saat ini untuk konfirmasi.":"Enter your current password to confirm.",
+"Kata sandi saat ini salah. Email tidak diganti.":"Current password is wrong. Email was not changed.","Email ChainlySSO sudah diganti.":"ChainlySSO email changed.",
+"Isi kata sandi saat ini.":"Enter your current password.","Ulangi kata sandi baru tidak sama.":"The repeated new password does not match.",
+"Kata sandi saat ini salah. Kata sandi tidak diganti.":"Current password is wrong. Password was not changed.","Kata sandi sudah diganti. Sesi ini tetap masuk.":"Password changed. This session stays signed in.",
+"Kata sandi ChainlySSO sudah diganti.":"ChainlySSO password changed.","Foto profil tersimpan dan sinkron ke semua aplikasi.":"Profile photo saved and synced to every app.",
+"Foto maksimal 8 MB.":"Photo must be at most 8 MB.","Foto tidak bisa dibaca. Coba gambar lain.":"The photo could not be read. Try another image.","Foto profil dihapus dari semua aplikasi.":"Profile photo deleted from every app.",
+"Nominal minimal Rp1.000.":"Minimum amount is Rp1,000.","Rekening tidak ditemukan di ChainlyBank":"Account not found in ChainlyBank","Tidak bisa transfer ke rekening sendiri.":"You cannot transfer to your own account.",
+"Belum ada rekening ChainlyBank di browser ini. Buka ChainlyBank dulu untuk membuat rekening.":"No ChainlyBank account in this browser yet. Open ChainlyBank first to create one.",
+"Nomor rekening harus 10 digit.":"Account number must be 10 digits.","Rekening tujuan tidak ditemukan di ChainlyBank.":"Destination account not found in ChainlyBank.",
+"Nomor HP e-wallet tidak valid (08xxxxxxxx).":"Invalid e-wallet mobile number (08xxxxxxxx).","Belum ada rekening ChainlyBank di browser ini":"No ChainlyBank account in this browser yet",
+"QRIS dibuat — sama dengan QR ChainlyBank.":"QRIS created — the same as your ChainlyBank QR.","Payload QRIS disalin.":"QRIS payload copied.",
+"Kode QR rusak / CRC tidak cocok. Minta merchant menampilkan QR lagi, lalu pindai ulang.":"Damaged QR code / CRC mismatch. Ask the merchant to show the QR again, then rescan.",
+"Payload QRIS tidak valid. Pastikan kode QR adalah QRIS yang benar, lalu coba lagi.":"Invalid QRIS payload. Make sure the QR code is a valid QRIS code, then try again.",
+"Merchant QRIS ini tidak dikenal.":"This QRIS merchant is not recognized.","Nominal tidak valid.":"Invalid amount.","Saldo tidak cukup.":"Insufficient balance.","Isi nama merchant.":"Enter the merchant name.","Isi nominal.":"Enter an amount.",
+"Kamera pemindai tidak tersedia di browser ini. Tempel payload QRIS di bawah, atau pakai merchant demo.":"Scanner camera is not available in this browser. Paste a QRIS payload below, or use a demo merchant.",
+"Izin kamera ditolak/tidak tersedia. Tempel payload QRIS di bawah.":"Camera permission denied/unavailable. Paste a QRIS payload below.",
+"Isi email yang valid.":"Enter a valid email.","Isi nama kamu.":"Enter your name.","Akun ChainlySSO tidak ditemukan. Daftar dulu, atau pakai akun demo.":"ChainlySSO account not found. Sign up first, or use the demo account.",
+"Kata sandi salah. Coba lagi.":"Wrong password. Try again.","Belum ada passkey di browser ini. Buat passkey dulu di portal ChainlySSO, atau masuk dengan email/demo.":"No passkey in this browser yet. Create one in the ChainlySSO portal first, or sign in with email/demo.",
+"Passkey tidak didukung browser ini. Masuk dengan email/demo.":"Passkeys are not supported in this browser. Sign in with email/demo.",
+"Verifikasi passkey dibatalkan/gagal. Coba lagi, atau masuk dengan email/demo.":"Passkey verification was cancelled/failed. Try again, or sign in with email/demo.",
+"Mode offline — menampilkan saldo & data terakhir yang tersimpan.":"Offline mode — showing your last saved balance and data.","Asisten AI Chainly":"Chainly AI Assistant","Urutan widget disimpan.":"Widget order saved.",
+"Perintah suara tidak didukung browser ini — ketik saja ya.":"Voice commands are not supported in this browser — just type instead.","Suara tidak terdengar, coba lagi.":"No voice heard, try again.",
+"Semua notifikasi ditandai dibaca.":"All notifications marked as read.","Tandai semua dibaca":"Mark all as read","Kembali online — data disinkronkan.":"Back online — data synced.",
+"Link undangan disalin.":"Invite link copied.","Isi nama teman dulu.":"Enter your friend's name first.","Nama teman":"Friend's name","Kunci Face ID aktif.":"Face ID lock on.","Kunci Face ID mati.":"Face ID lock off.",
+"Sesi perangkat dikeluarkan.":"Device session signed out.","Face ID dibatalkan. Coba lagi.":"Face ID cancelled. Try again.","Memindai wajah (simulasi demo)…":"Scanning face (demo simulation)…","Face ID (demo)":"Face ID (demo)",
+"Kunci Face ID":"Face ID lock","Minta Face ID setiap membuka Super App":"Ask for Face ID every time the Super App opens","Perangkat":"Devices","Sesi aktif":"Active session",
+"Snapshot offline diperbarui.":"Offline snapshot updated.","Sudah keluar dari ChainlySSO.":"Signed out of ChainlySSO.","Kartu diaktifkan lagi, sinkron ke ChainlyCard.":"Card unfrozen, synced to ChainlyCard.",
+"Kartu dibekukan, sinkron ke ChainlyCard.":"Card frozen, synced to ChainlyCard.","Memverifikasi...":"Verifying...","Nomor kartu tersalin.":"Card number copied.",
+"Salin gagal, salin manual dari layar.":"Copy failed, copy it manually from the screen.","Clipboard tidak tersedia di browser ini.":"Clipboard is not available in this browser.",
+"Salin nomor kartu":"Copy card number","Verifikasi Face ID (simulasi)":"Verify with Face ID (simulation)",
+"Simulasi demo di browser ini, bukan biometrik sungguhan. CVV dan PIN tidak ditampilkan di Super App.":"Demo simulation in this browser, not real biometrics. CVV and PIN are never shown in the Super App.",
+"Tutup lembar ini setelah selesai. Nomor tidak disimpan ulang oleh Super App.":"Close this sheet when done. The number is not stored again by the Super App.",
+"Lihat nomor kartu":"View card number","Nomor penuh hanya tampil setelah verifikasi.":"The full number is shown only after verification.",
+"Satu aplikasi, semua layanan":"One app, every service","Satu akun, satu saldo, satu poin":"One account, one balance, one points wallet","Dibuat oleh":"Made by",
+"Data yang disimpan":"Data stored","Data tidak dikirim ke server":"Data is not sent to a server","Kamera, Face ID, dan passkey":"Camera, Face ID, and passkeys",
+"Jangan masukkan data asli":"Do not enter real data","Menghapus data":"Deleting data","Perubahan kebijakan":"Policy changes","Perubahan syarat":"Changes to these terms",
+"1. Tentang layanan":"1. About the service","2. Akun":"2. Account","3. Saldo, poin, dan transaksi demo":"3. Demo balance, points, and transactions","4. Penggunaan yang wajar":"4. Fair use",
+"5. Layanan pihak ketiga":"5. Third-party services","6. Ketersediaan":"6. Availability","7. Batasan tanggung jawab":"7. Limitation of liability","8. Perubahan syarat":"8. Changes to these terms",
+"Demo.":"Demo.","Saldo saya berapa?":"What is my balance?","Poin saya berapa?":"How many points do I have?","Promo apa saja?":"What promos are available?",
+"Pesan untuk asisten":"Message for the assistant","Perintah suara":"Voice command","Kirim":"Send","Tutup":"Close","Simpan":"Save","Hapus":"Delete","Tambah":"Add","Pilih":"Choose","Lanjut":"Continue","Konfirmasi":"Confirm","Ya":"Yes","Tidak":"No",
+"Top Up Saldo":"Top Up Balance","Transfer ke":"Transfer to","Nomor rekening":"Account number","Nomor HP / e-wallet":"Mobile / e-wallet number","Catatan (opsional)":"Note (optional)","Kirim transfer":"Send transfer",
+"Atur layanan":"Manage services","Sembunyikan layanan":"Hide service","Tampilkan layanan":"Show service","Tambah favorit":"Add to favorites","Hapus favorit":"Remove from favorites",
+"Notifikasi":"Notifications","Belum ada notifikasi.":"No notifications yet.","Undang teman, dapat poin":"Invite friends, earn points","Salin link undangan":"Copy invite link","Kode undangan":"Invite code",
+"Keamanan":"Security","Sesi perangkat":"Device sessions","Keluar semua perangkat":"Sign out all devices","Atur widget":"Manage widgets","Pilih widget beranda":"Choose home widgets",
+"Cari layanan: bank, makanan, tiket…":"Search services: bank, food, tickets…","Nama kamu":"Your name","Kata sandi ChainlySSO":"ChainlySSO password","Nama merchant":"Merchant name",
+"Jalan, kota, kode pos":"Street, city, postal code","nama@email.com":"name@email.com","Cari layanan":"Search services","Notifikasi":"Notifications","Kamera pemindai QRIS":"QRIS scanner camera",
+"Kode QRIS saya":"My QRIS code","Pilih foto profil":"Choose profile photo","Pratinjau foto profil":"Profile photo preview","Foto profil":"Profile photo","Navigasi utama":"Main navigation","Masuk ChainlySSO":"Sign in to ChainlySSO",
+"Saldo ChainlyBank kamu":"Your ChainlyBank balance","ChainlyVerify aktif":"ChainlyVerify active","Satu verifikasi untuk semua aplikasi.":"One verification for every app.",
+"Promo Food 40% hari ini":"40% off Food today","Voucher SUPERFOOD di ChainlyFood.":"SUPERFOOD voucher in ChainlyFood.","Bayar QRIS":"Pay with QRIS",
+"UI/UX baru seluruh Super App: bahasa desain 3D ChainlySSO di Beranda, Transaksi, QRIS, Poin, dan Akun, navigasi bawah melayang, kategori layanan bisa dibuka dan ditutup.":"New UI/UX across the Super App: ChainlySSO 3D design language on Home, Transactions, QRIS, Points, and Account, floating bottom navigation, collapsible service categories.",
+"Data kartu ChainlyCard kini muncul di Beranda dan Akun: kartu 3D bisa dibalik, nomor termasking, status aktif atau dibekukan, limit dan poin tampil, bekukan dan aktifkan sinkron ke ChainlyCard.":"ChainlyCard data now appears on Home and Account: flippable 3D cards, masked numbers, active or frozen status, limits and points shown, freeze and unfreeze synced to ChainlyCard.",
+"Nomor penuh hanya tampil setelah verifikasi simulasi, CVV tidak pernah ditampilkan di Super App.":"The full number is shown only after simulated verification, and CVV is never shown in the Super App.",
+"Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.":"ChainlySSO 3D portal: an interactive identity card on login and in the Account menu, matching the ChainlySSO portal.",
+"Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO.":"Session and ChainlyVerify status shown on the portal card, with a direct button to the ChainlySSO portal.",
+"Halaman Tentang Aplikasi, Syarat & Ketentuan, dan Kebijakan Privasi.":"About the App, Terms & Conditions, and Privacy Policy pages.","Riwayat pembaruan versi di menu Akun.":"Version update history in the Account menu.",
+"Asisten AI dengan chat dan perintah suara.":"AI assistant with chat and voice commands.","Widget beranda yang bisa diatur urutannya.":"Home widgets you can reorder.",
+"Mode gelap, notifikasi satu inbox, kunci Face ID dan sesi perangkat.":"Dark mode, one notification inbox, Face ID lock, and device sessions.",
+"Bahasa ID/EN, mata uang tampilan, mode offline, dan referral poin.":"ID/EN language, display currency, offline mode, and referral points.",
+"Profil bisa diganti: data akun, email, kata sandi, dan foto profil dengan crop.":"Editable profile: account details, email, password, and profile photo with cropping.",
+"Perubahan profil sinkron ke semua aplikasi ChainlySSO.":"Profile changes sync to every ChainlySSO app.","Login dan daftar ChainlySSO dengan tampilan 3D.":"ChainlySSO sign in and sign up with a 3D look.",
+"Halaman utama senada login: kartu saldo glass dan tile 3D.":"Home matching login: glass balance card and 3D tiles.",
+"Semua aplikasi sinkron: satu login, saldo ChainlyBank, kartu, transfer, QRIS, poin, dan ChainlyVerify.":"Every app synced: one login, ChainlyBank balance, cards, transfers, QRIS, points, and ChainlyVerify.",
+"Perbaikan bug di berbagai aplikasi.":"Bug fixes across apps.","Chainly Super App rilis: 36 layanan dalam 7 kategori.":"Chainly Super App launch: 36 services in 7 categories.",
+"Satu saldo, satu poin, QRIS, favorit, dan mini-app di dalam aplikasi.":"One balance, one points wallet, QRIS, favorites, and mini-apps inside the app.",
+"ChainlyEdu bergabung sebagai layanan edukasi.":"ChainlyEdu joins as the education service.",
+"Bahasa Inggris penuh: tombol ID | EN di header dan halaman masuk, seluruh Super App kini bisa berbahasa Inggris dan pilihan tersimpan.":"Full English: an ID | EN switch in the header and on the sign-in page, the whole Super App now speaks English and your choice is saved.",
+"QR statis — isi nominal saat bayar":"Static QR — enter the amount when paying","LMS & poin":"LMS & points","Pengguna Chainly · nomor HP belum diisi":"Chainly User · mobile number not set","Tampilan baru gaya super app: biru-putih template iOS, header ringkas, kartu saldo putih, grid layanan ikon bulat, promo carousel, dan navigasi bawah iOS dengan QRIS timbul.":"New super app look: blue-white iOS template, compact header, white balance card, round service icon grid, promo carousel, and iOS bottom navigation with a raised QRIS button.","Tukar poin jadi saldo":"Redeem points for balance","Redeem poin ke saldo ChainlyBank.":"Redeem points into your ChainlyBank balance.","Kurs 1 poin = Rp10":"Rate: 1 point = Rp10","· minimal 100 poin = Rp1.000.":"· minimum 100 points = Rp1,000.","Jumlah poin":"Points amount","Contoh: 1.000":"Example: 1,000","Semua":"All","Tukar ke Saldo ChainlyBank":"Redeem to ChainlyBank Balance","Tukar poin ke saldo ChainlyBank?":"Redeem points to ChainlyBank balance?","Ya, tukar sekarang":"Yes, redeem now","Kurs 1 poin = Rp10. Demo same-browser: poin berkurang dan saldo ChainlyBank bertambah di browser ini.":"Rate: 1 point = Rp10. Same-browser demo: points decrease and ChainlyBank balance increases in this browser.","Minimal redeem 100 poin = Rp1.000.":"Minimum redemption is 100 points = Rp1,000.","Redeem poin ke saldo ChainlyBank kurs 1 poin = Rp10, minimal 100 poin, langsung masuk saldo dan tercatat di riwayat.":"Redeem points into ChainlyBank balance at 1 point = Rp10, minimum 100 points, credited instantly and recorded in history.","27 Des 2026":"27 Dec 2026","26 Des 2026":"26 Dec 2026","27 Desember 2026":"27 December 2026"
+};
+var PATTERNS=[
+ [/^(\d[\d.]*) poin = (.+) · Saldo Bank (.+) → (.+)$/,"$1 points = $2 · Bank balance $3 → $4"], [/^1 poin = Rp10 · Saldo Bank (.+)$/,"1 point = Rp10 · Bank balance $1"], [/^Poin tidak cukup\. Saldo poin kamu ([\d.]+) poin\.$/,"Not enough points. Your points balance is $1 points."], [/^([\d.]+) poin berhasil ditukar jadi (.+) saldo ChainlyBank\.$/,"$1 points redeemed into $2 ChainlyBank balance."],
+ [/^(.+) · QR statis — isi nominal saat bayar$/,"$1 · Static QR — enter the amount when paying"],
+ [/^Semua layanan Chainly \((\d+)\)$/,"All Chainly services ($1)"],
+ [/^(\d[\d.]*)\s*poin$/,"$1 points"],[/^\+(\d[\d.]*)\s*poin$/,"+$1 points"],[/^(\d[\d.]*)\s*poin\/teman$/,"$1 points/friend"],
+ [/^Kode (\S+) · \+500 poin\/teman$/,"Code $1 · +500 points/friend"],
+ [/^Selamat datang, (.+)\.$/,"Welcome, $1."],[/^Selamat (pagi|siang|sore|malam),?\s*(.*)$/,function(m){return ({pagi:"Good morning",siang:"Good afternoon",sore:"Good afternoon",malam:"Good evening"})[m[1]]+(m[2]?", "+m[2]:"")}],
+ [/^Chainly Super App versi (.+)$/,"Chainly Super App version $1"],[/^Versi (.+) · (\d{1,2}) Desember (\d{4})$/,"Version $1 · $2 December $3"],[/^Versi (.+)$/,"Version $1"],[/^Versi saat ini (.+)$/,"Current version $1"],
+ [/^Berlaku sejak (.+) · Versi (.+)$/,"Effective $1 · Version $2"],[/^Chainly Super App v(.+) · Demo, bukan layanan keuangan sungguhan\.$/,"Chainly Super App v$1 · Demo, not a real financial service."],
+ [/^(.+) · nomor HP belum diisi$/,"$1 · mobile number not set"],[/^Terakhir diganti (.+)$/,"Last changed $1"],[/^Email sekarang: (.+)$/,"Current email: $1"],
+ [/^Saldo tidak cukup\. Saldo: (.+)$/,"Insufficient balance. Balance: $1"],[/^(.+) berhasil ditukar\.$/,"$1 redeemed successfully."],[/^Tukar (.+)$/,"Redeem $1"],
+ [/^Misi: (.+)$/,"Mission: $1"],[/^Poin kamu (.+)$/,"Your points: $1"],[/^Kamu punya (.+) Chainly Points\. 1\.000 poin bisa ditukar saldo Rp10\.000 di menu Poin\.$/,"You have $1 Chainly Points. 1,000 points can be redeemed for Rp10,000 balance in the Points menu."],
+ [/^Saldo ChainlyBank kamu (.+)$/,"Your ChainlyBank balance is $1"],[/^(.+) terhubung ke Super App\.$/,"$1 is connected to the Super App."],
+ [/^Membuka (.+)…$/,"Opening $1…"],[/^Transfer masuk dari (.+)$/,"Incoming transfer from $1"],[/^QRIS masuk dari (.+)$/,"QRIS received from $1"],
+ [/^(.+) sudah pernah bergabung\.$/,"$1 has already joined."],[/^Email diganti ke (.+)\. Pakai email ini untuk masuk berikutnya\.$/,"Email changed to $1. Use this email for your next sign in."],
+ [/^Akun ChainlySSO sudah ada di browser ini \((.+)\)\. Masuk dengan akun itu, atau kelola di portal ChainlySSO\.$/,"A ChainlySSO account already exists in this browser ($1). Sign in with that account, or manage it in the ChainlySSO portal."],
+ [/^Akun di browser ini bukan akun demo\. Masuk dengan email (.+)$/,"The account in this browser is not the demo account. Sign in with email $1"],
+ [/^Berlaku s\.d\. (.+)$/,"Valid until $1"],[/^Nomor kartu berakhir (.+)$/,"Card number ending $1"],[/^Kartu (Debit|Kredit) · (.+)$/,function(m){return (m[1]==="Debit"?"Debit":"Credit")+" card · "+m[2]}],
+ [/^ChainlyCard (Debit|Kredit) · demo, bukan kartu sungguhan$/,function(m){return "ChainlyCard "+(m[1]==="Debit"?"Debit":"Credit")+" · demo, not a real card"}],
+ [/^(\d+) layanan$/,"$1 services"],[/^Snapshot (.+) · (\d+) poin$/,"Snapshot $1 · $2 points"],[/^Snapshot (.+)$/,"Snapshot $1"],[/^Versi (.+) · (\d{1,2}) Desember (\d{4})$/,"Version $1 · $2 December $3"],[/^Mata uang: (.+)$/,"Currency: $1"],[/^(.+) \(kurs demo\)$/,"$1 (demo rate)"],
+ [/^≈ (.+) \(kurs demo\)$/,"≈ $1 (demo rate)"],[/^(.+) · biaya (.+)$/,"$1 · fee $2"],[/^(.+) · saldo (.+)$/,"$1 · balance $2"],
+ [/^(.+) masuk ke ChainlyBank\. \+(\d+) poin\.$/,"$1 received into ChainlyBank. +$2 points."],[/^(.+) sudah dibayar$/,"$1 already paid"],[/^(.+) kedaluwarsa\/tidak valid$/,"$1 expired/invalid"],
+ [/^Bayar QRIS dari tab QRIS di bawah — saldo yang terpotong saldo ChainlyBank yang sama\. Ketik "buka qris" dan aku bukakan\.$/,'Pay with QRIS from the QRIS tab below — it deducts from the same ChainlyBank balance. Type "open qris" and I will open it.'],
+ [/^! Tanya saldo, poin, promo, atau minta bukakan Food\/Ride\/Go\.$/,"! Ask about balance, points, promos, or ask me to open Food/Ride/Go."],
+ [/^Aku bisa bantu cek saldo, poin, promo, QRIS, atau membuka aplikasi\. Coba: "saldo saya berapa\?"$/,'I can help check your balance, points, promos, QRIS, or open an app. Try: "what is my balance?"'],
+ [/^(\d{1,2}) (Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des) (\d{4})$/,function(m){return m[1]+" "+({Mei:"May",Agu:"Aug",Okt:"Oct",Des:"Dec"}[m[2]]||m[2])+" "+m[3]}],
+ [/^(\d{1,2}) (Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember) (\d{4})$/,function(m){return m[1]+" "+({Januari:"January",Februari:"February",Maret:"March",April:"April",Mei:"May",Juni:"June",Juli:"July",Agustus:"August",September:"September",Oktober:"October",November:"November",Desember:"December"})[m[2]]+" "+m[3]}]
+];
+function trText(s){
+ var t=s.trim();if(!t)return s;
+ var lead=s.slice(0,s.indexOf(t)),tail=s.slice(s.indexOf(t)+t.length);
+ if(D[t])return lead+D[t]+tail;
+ for(var i=0;i<PATTERNS.length;i++){var m=t.match(PATTERNS[i][0]);if(m){var r=PATTERNS[i][1];return lead+(typeof r==="function"?r(m):t.replace(PATTERNS[i][0],r))+tail}}
+ // Long legal / paragraph fallback: phrase-level replacements
+ if(t.length>60&&/[a-z]/.test(t)){
+  var out=t,changed=false;
+  var PH=[["Chainly Super App adalah demo portofolio","Chainly Super App is a portfolio demo"],["Saldo, poin, kartu, dan transaksi di dalamnya fiktif, tersimpan hanya di browser ini, dan bukan uang sungguhan","The balance, points, cards, and transactions in it are fictional, stored only in this browser, and are not real money"],["Jangan masukkan data pribadi atau keuangan asli","Do not enter real personal or financial data"],["menggabungkan 36 layanan Chainly dalam satu aplikasi","combines 36 Chainly services in one app"],["keuangan","finance"],["belanja","shopping"],["perjalanan dan mobilitas","travel and mobility"],["hiburan","entertainment"],["edukasi dan karier","education and careers"],["sampai layanan publik dan data","through to public and data services"],["Login sekali dengan ChainlySSO untuk semua layanan","Sign in once with ChainlySSO for every service"],["Saldo bersumber dari ChainlyBank dan sinkron ke semua aplikasi","Balance comes from ChainlyBank and syncs to every app"],["Poin terkumpul dalam satu kantong dari semua transaksi","Points collect in one wallet from every transaction"],["Verifikasi sekali dengan ChainlyVerify, berlaku di semua aplikasi","Verify once with ChainlyVerify, valid in every app"],["Pembayaran diproses lewat ChainlySecure, payment gateway Chainly","Payments are processed through ChainlySecure, the Chainly payment gateway"],["Halaman perusahaan","Company page"],["Aplikasi ini demo dan tidak terhubung ke bank, e-wallet, atau penyedia pembayaran sungguhan","This app is a demo and is not connected to any real bank, e-wallet, or payment provider"],["adalah demo portofolio yang menampilkan konsep super app","is a portfolio demo showcasing a super app concept"],["perbankan, kartu, pembiayaan, belanja, perjalanan, makanan, transportasi, pengiriman, edukasi, permainan, dan layanan QRIS/merchant","banking, cards, financing, shopping, travel, food, transport, delivery, education, games, and QRIS/merchant services"],["Seluruh saldo, poin, kartu, limit, dan transaksi bersifat fiktif","All balances, points, cards, limits, and transactions are fictional"],["Akun ChainlySSO yang kamu buat tersimpan hanya di browser perangkat ini","The ChainlySSO account you create is stored only in this device's browser"],["Kamu bertanggung jawab menjaga kata sandi dan perangkatmu","You are responsible for keeping your password and device safe"],["Jangan gunakan kata sandi yang sama dengan akun penting lain, dan jangan masukkan data pribadi asli","Do not use the same password as other important accounts, and do not enter real personal data"],["tidak memiliki nilai uang, tidak dapat dicairkan, ditukar, atau ditransfer ke layanan sungguhan, dan dapat berubah atau terhapus kapan saja, misalnya saat data browser dibersihkan","have no monetary value, cannot be cashed out, exchanged, or transferred to real services, and may change or be deleted at any time, for example when browser data is cleared"],["Gunakan aplikasi untuk melihat dan mencoba fitur demo","Use the app to view and try the demo features"],["Dilarang menyalahgunakan aplikasi untuk penipuan, menyamar sebagai pihak lain, atau mengklaim saldo dan transaksi demo sebagai bukti pembayaran sungguhan","Do not misuse the app for fraud, impersonation, or claiming demo balances and transactions as proof of real payment"],["Nama, logo, dan tampilan layanan lain yang dirujuk (misalnya jaringan kartu dan QRIS) dipakai sebagai referensi desain demo dan tetap milik pemiliknya masing-masing","Names, logos, and appearances of other referenced services (for example card networks and QRIS) are used as demo design references and remain the property of their respective owners"],["Aplikasi ini tidak berafiliasi dengan pihak tersebut","This app is not affiliated with those parties"],["Demo disediakan apa adanya tanpa jaminan ketersediaan","The demo is provided as is without any availability guarantee"],["Fitur dapat ditambah, diubah, atau dihentikan tanpa pemberitahuan","Features may be added, changed, or discontinued without notice"],["Karena seluruh data bersifat fiktif dan tersimpan lokal, pengembang tidak bertanggung jawab atas kerugian yang timbul dari penggunaan demo ini, termasuk kehilangan data di browser","Because all data is fictional and stored locally, the developer is not liable for losses arising from use of this demo, including loss of browser data"],["Syarat ini dapat diperbarui","These terms may be updated"],["Versi terbaru selalu tampil di halaman ini beserta tanggal berlakunya","The latest version always appears on this page with its effective date"],["Aplikasi demo ini menyimpan data hanya di penyimpanan lokal (localStorage) browser kamu, antara lain","This demo app stores data only in your browser's local storage (localStorage), including"],["nama, email, dan kata sandi ter-hash akun demo","demo account name, email, and hashed password"],["foto profil yang kamu unggah","profile photo you upload"],["saldo, poin, dan riwayat transaksi fiktif","fictional balance, points, and transaction history"],["status verifikasi demo","demo verification status"],["serta pengaturan aplikasi seperti bahasa, mata uang tampilan, dan mode gelap","and app settings such as language, display currency, and dark mode"],["Tidak ada server Chainly yang menerima data akun, saldo, atau transaksi demo kamu","No Chainly server receives your demo account, balance, or transaction data"],["Data hanya berpindah antar aplikasi Chainly di browser yang sama agar saldo, poin, dan profil tetap sinkron","Data only moves between Chainly apps in the same browser so balance, points, and profile stay in sync"],["Fitur pindai QR memakai kamera hanya saat kamu membukanya","The QR scan feature uses the camera only when you open it"],["Face ID dan passkey memakai mekanisme perangkat/browser kamu; data biometrik tidak pernah masuk ke aplikasi","Face ID and passkeys use your device/browser mechanisms; biometric data never enters the app"],["Jangan memasukkan nomor identitas, nomor kartu, PIN, atau kata sandi asli","Do not enter real ID numbers, card numbers, PINs, or passwords"],["Gunakan akun demo atau data contoh","Use the demo account or sample data"],["Kamu dapat menghapus seluruh data demo kapan saja dengan membersihkan data situs (site data) untuk zmsg.my.id di pengaturan browser","You can delete all demo data at any time by clearing site data for zmsg.my.id in your browser settings"],["Setelah dihapus, akun dan saldo demo tidak dapat dipulihkan","Once deleted, the demo account and balance cannot be recovered"],["Kebijakan ini dapat diperbarui mengikuti fitur demo","This policy may be updated as demo features change"],["Versi terbaru tampil di halaman ini","The latest version appears on this page"]];
+  PH.forEach(function(p){if(out.indexOf(p[0])>=0){out=out.split(p[0]).join(p[1]);changed=true}});
+  if(changed)return lead+out+tail;
+ }
+ return s;
+}
+var orig=new WeakMap(),attrOrig=new WeakMap(),applying=false;
+function walk(root){
+ if(!root)return;
+ var en=lang()==="en";
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+   var p=n.parentElement;if(!p)return NodeFilter.FILTER_REJECT;
+   if(p.closest("script,style,textarea,.langswitch"))return NodeFilter.FILTER_REJECT;
+   return n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+ var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(function(n){
+   if(!orig.has(n))orig.set(n,n.nodeValue);
+   var src=orig.get(n);
+   // If app re-rendered new Indonesian into same node, refresh source
+   if(en&&n.nodeValue!==src&&n.nodeValue!==trText(src))orig.set(n,n.nodeValue),src=n.nodeValue;
+   var want=en?trText(src):src;
+   if(n.nodeValue!==want)n.nodeValue=want;
+ });
+ root.querySelectorAll&&root.querySelectorAll("[placeholder],[aria-label],[title]").forEach(function(el){
+   if(el.closest(".langswitch"))return;
+   ["placeholder","aria-label","title"].forEach(function(a){
+     if(!el.hasAttribute(a))return;
+     var store=attrOrig.get(el)||{};attrOrig.set(el,store);
+     if(!(a in store))store[a]=el.getAttribute(a);
+     var src=store[a],want=en?trText(src):src;
+     if(el.getAttribute(a)!==want)el.setAttribute(a,want);
+   });
+ });
+}
+function syncSwitchers(){
+ document.querySelectorAll(".langswitch").forEach(function(sw){
+   sw.querySelectorAll("button").forEach(function(b){
+     var on=b.dataset.lang===lang();b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+   });
+ });
+ document.documentElement.lang=lang();
+}
+function apply(){applying=true;walk(document.body);syncSwitchers();applying=false}
+function setLang(l){
+ var p=prefs();p.lang=l;try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}
+ try{var prof=JSON.parse(localStorage.getItem("chainlyid_profile")||"null");if(prof&&typeof prof==="object"){prof.language=l;localStorage.setItem("chainlyid_profile",JSON.stringify(prof))}}catch(e){}
+ if(typeof window.applyPrefs==="function")try{applyPrefs()}catch(e){}
+ if(typeof window.renderAll==="function")try{renderAll()}catch(e){}
+ apply();
+ if(typeof window.toast==="function")toast(l==="en"?"Language: English":"Bahasa: Indonesia");
+}
+function makeSwitch(id){
+ var sw=document.createElement("div");sw.className="langswitch";if(id)sw.id=id;
+ sw.setAttribute("role","group");sw.setAttribute("aria-label","Language / Bahasa");
+ sw.innerHTML='<button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button>';
+ sw.addEventListener("click",function(e){var b=e.target.closest("button[data-lang]");if(b)setLang(b.dataset.lang)});
+ return sw;
+}
+function mount(){
+ var header=document.querySelector("header"),bell=document.querySelector("#bell");
+ if(header&&!header.querySelector(".langswitch"))header.insertBefore(makeSwitch("headerLang"),bell||null);
+ var gate=document.querySelector("#loginGate");
+ if(gate&&!gate.querySelector(".langswitch"))gate.appendChild(makeSwitch("loginLang"));
+}
+mount();apply();
+var obs=new MutationObserver(function(muts){
+ if(applying)return;
+ var need=false;
+ muts.forEach(function(m){if(m.type==="childList"&&m.addedNodes.length)need=true;if(m.type==="characterData")need=true});
+ if(need){mount();apply()}
+});
+obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+window.__superLang={version:"1.8.0",get:lang,set:setLang,apply:apply};
 })();
 </script>
 </body></html>
