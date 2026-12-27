@@ -1967,7 +1967,7 @@ body.dark .demobanner{background:#3a2f10;color:#ffd97a}
 <script>
 (function(){
 "use strict";
-var VERSION="1.9.1", UPDATED="27 Desember 2026";
+var VERSION="1.10.0", UPDATED="27 Desember 2026";
 var DEMO='<div class="demobanner"><b>Demo.</b> Chainly Super App adalah demo portofolio. Saldo, poin, kartu, dan transaksi di dalamnya fiktif, tersimpan hanya di browser ini, dan bukan uang sungguhan. Jangan masukkan data pribadi atau keuangan asli.</div>';
 function ver(v,d,isNew,items){
  return '<div class="verrow"><div class="vtag"><b>v'+v+(isNew?'<span class="newpill">Baru</span>':"")+'</b><small>'+d+'</small></div><ul>'+items.map(function(i){return "<li>"+i+"</li>"}).join("")+"</ul></div>";
@@ -2002,7 +2002,8 @@ var PAGES={
  history:{title:"Riwayat Pembaruan",html:
   '<div class="legalhero"><h2>Riwayat Pembaruan</h2><p>Versi saat ini '+VERSION+' · '+UPDATED+'</p></div>'+
   '<div class="legalgroup">'+
-  ver("1.9.1","27 Des 2026",true,["Verifikasi transaksi kini memakai PIN ChainlyBank, bukan Face ID: transfer dan lihat nomor kartu meminta PIN 6 digit dengan keypad iOS, 3 kali salah terkunci sementara.",
+  ver("1.10.0","27 Des 2026",true,["Customer Service terpusat: 1 CS untuk semua aplikasi Chainly, ikon CS di header dan menu Bantuan di Akun, FAQ bisa dicari, live chat demo dengan balasan kontekstual, dan tiket bantuan per aplikasi dengan filter.",
+"Dari detail/report transaksi ada tombol Hubungi CS yang membawa referensi laporan. CS tidak pernah meminta PIN atau OTP."])+ver("1.9.1","27 Des 2026",false,["Verifikasi transaksi kini memakai PIN ChainlyBank, bukan Face ID: transfer dan lihat nomor kartu meminta PIN 6 digit dengan keypad iOS, 3 kali salah terkunci sementara.",
 "PIN demo ChainlyBank tetap 123456 untuk akun demo; PIN yang kamu buat tersimpan ter-hash dan sinkron dengan ChainlyBank."])+ver("1.9.0","27 Des 2026",false,["Form transfer detail baru: sesama ChainlyBank, bank lain, internasional, dan e-wallet dalam satu form iOS.","Transfer ke bank lain Indonesia dengan pencarian bank, cek nama penerima simulasi, penerima tersimpan, dan transfer terjadwal.","Transfer mata uang selain IDR (USD, EUR, SGD, JPY, GBP, AUD, MYR, CNY, HKD, SAR, AED, dan lainnya) dengan kurs bank, konversi dua arah, rincian biaya, review, dan bukti transfer.","Receipt transfer rapi yang bisa disimpan sebagai JPG atau PDF dan dibagikan.","Menu Transaksi kini bisa diklik: detail lengkap tiap transaksi, simpan bukti JPG/PDF, dan laporkan transaksi."])+ver("1.8.0","27 Des 2026",false,["Bahasa Inggris penuh: tombol ID | EN di header dan halaman masuk, seluruh Super App kini bisa berbahasa Inggris dan pilihan tersimpan.","Tampilan baru gaya super app: biru-putih template iOS, header ringkas, kartu saldo putih, grid layanan ikon bulat, promo carousel, dan navigasi bawah iOS dengan QRIS timbul.","Redeem poin ke saldo ChainlyBank kurs 1 poin = Rp10, minimal 100 poin, langsung masuk saldo dan tercatat di riwayat."])+ver("1.7.0","27 Des 2026",false,["UI/UX baru seluruh Super App: bahasa desain 3D ChainlySSO di Beranda, Transaksi, QRIS, Poin, dan Akun, navigasi bawah melayang, kategori layanan bisa dibuka dan ditutup.","Data kartu ChainlyCard kini muncul di Beranda dan Akun: kartu 3D bisa dibalik, nomor termasking, status aktif atau dibekukan, limit dan poin tampil, bekukan dan aktifkan sinkron ke ChainlyCard.","Nomor penuh hanya tampil setelah verifikasi simulasi, CVV tidak pernah ditampilkan di Super App."])+ver("1.6.0","27 Des 2026",false,["Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.","Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO."])+
   ver("1.5.0","26 Des 2026",false,["Halaman Tentang Aplikasi, Syarat & Ketentuan, dan Kebijakan Privasi.","Riwayat pembaruan versi di menu Akun."])+
   ver("1.4.0","26 Des 2026",false,["Asisten AI dengan chat dan perintah suara.","Widget beranda yang bisa diatur urutannya.","Mode gelap, notifikasi satu inbox, kunci Face ID dan sesi perangkat.","Bahasa ID/EN, mata uang tampilan, mode offline, dan referral poin."])+
@@ -3318,12 +3319,14 @@ function openDetail(t){
  +'<button class="btn tf2ghost" id="rcPdf">Simpan PDF</button></div>'
  +'<div style="height:10px"></div><button class="btn tf2ghost" id="rcShare">Bagikan Bukti</button>'
  +'<div style="height:10px"></div><button class="btn" id="rcReport" style="background:#fff;color:#d92d20;border:1px solid #f2b8b5">Laporkan Transaksi</button>'
+ +'<div style="height:10px"></div><button class="btn tf2ghost" id="rcCS">Hubungi CS</button>'
  +'<div style="height:10px"></div><button class="btn tf2ghost" id="rcBack">Kembali</button>');
  $("#rcJpg").onclick=function(){saveJpg(t)};
  $("#rcPdf").onclick=function(){savePdf(t)};
  $("#rcShare").onclick=function(){share(t)};
  $("#rcBack").onclick=function(){closeSheet()};
  $("#rcReport").onclick=function(){openReport(t)};
+ $("#rcCS").onclick=function(){if(window.openCS)openCS({app:"bank",ref:rep?rep.id:(t.ref||"")})};
 }
 function openReport(t){
  var rep=reports()[keyOf(t)];
@@ -3499,6 +3502,320 @@ window.askBankPin=function(opts){
  else render(T("Masukkan PIN ChainlyBank","Enter ChainlyBank PIN"),opts.subtitle||"");
 };
 window.__superPin={version:"1.9.1"};
+})();
+</script>
+<!-- Customer Service terpusat v1.10.0 (27 Des 2026): 1 CS untuk semua aplikasi Chainly.
+     Data bersama same-browser: chainly_cs_chat_v1, chainly_cs_tickets_v1 (aplikasi lain bisa membaca key yang sama; bukan lintas perangkat). Demo, balasan agen simulasi berlabel. -->
+<style>
+.csbadge{position:absolute;top:-4px;right:-4px;background:#d92d20;color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.iconbtn{position:relative}
+.csstatus{display:flex;align-items:center;gap:10px;background:#eef5ff;border-radius:16px;padding:14px;margin:12px 0}
+body.dark .csstatus{background:#1d2f52}
+.csdot{width:12px;height:12px;border-radius:50%;background:#12b76a;flex:none}
+.cswarn{background:#fff8e6;border:1px solid #f2d492;color:#7a4d00;border-radius:14px;padding:12px 14px;font-weight:600;margin:12px 0}
+body.dark .cswarn{background:#3a2f14;color:#ffd88a}
+.cstopics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.cstopics button{min-height:56px;border:1px solid rgba(11,94,215,.3);background:var(--card,#fff);color:var(--ink);border-radius:16px;font-weight:700;cursor:pointer;padding:8px}
+body.dark .cstopics button{background:#2c2c2e}
+.csfaq{border:.5px solid rgba(60,60,67,.18);border-radius:16px;overflow:hidden;margin:10px 0}
+.csfaq button{width:100%;text-align:left;border:0;border-bottom:.5px solid rgba(60,60,67,.14);background:none;color:var(--ink);min-height:52px;padding:12px 14px;font-weight:700;cursor:pointer}
+.csfaq .csans{padding:12px 14px;color:var(--mut);border-bottom:.5px solid rgba(60,60,67,.14)}
+.csapps{max-height:240px;overflow:auto;border:.5px solid rgba(60,60,67,.2);border-radius:14px;margin:8px 0}
+.csapps button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;border-bottom:.5px solid rgba(60,60,67,.12);background:none;color:var(--ink);min-height:50px;padding:10px 14px;font-weight:600;cursor:pointer}
+.csapps button.on{background:#eef5ff;color:#0b5ed7}body.dark .csapps button.on{background:#1d2f52}
+.csapps .cscat{padding:10px 14px 2px;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.cschat{display:flex;flex-direction:column;gap:10px;max-height:46dvh;overflow:auto;padding:6px 2px}
+.csmsg{max-width:84%;padding:11px 14px;border-radius:18px;line-height:1.45;white-space:pre-wrap}
+.csmsg.me{align-self:flex-end;background:#0b5ed7;color:#fff;border-bottom-right-radius:6px}
+.csmsg.agent{align-self:flex-start;background:#eef2f7;color:#14213d;border-bottom-left-radius:6px}
+body.dark .csmsg.agent{background:#2c2c2e;color:#f5f5f7}
+.csmsg small{display:block;opacity:.75;font-size:11px;margin-bottom:3px;font-weight:700}
+.cschips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cschips button{border:1px solid rgba(11,94,215,.35);background:#eef5ff;color:#0b5ed7;border-radius:999px;min-height:44px;padding:0 14px;font-weight:700;cursor:pointer}
+body.dark .cschips button{background:#1d2f52;color:#7db3ff}
+.csrow{display:flex;gap:8px}.csrow input,.csrow select{flex:1;min-width:0}
+.csticket{width:100%;text-align:left;border:.5px solid rgba(60,60,67,.18);background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:14px;margin:8px 0;cursor:pointer}
+body.dark .csticket{background:#2c2c2e}
+.cspill{display:inline-block;background:#eef5ff;color:#0b5ed7;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;margin-right:6px}
+body.dark .cspill{background:#1d2f52;color:#7db3ff}
+</style>
+<script>
+(function(){"use strict";
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function lang(){var p=ls("chainlysuperapp_prefs_v1",{});return p&&p.lang==="en"?"en":"id"}
+function T(id,en){return lang()==="en"?en:id}
+var CHAT="chainly_cs_chat_v1",TIX="chainly_cs_tickets_v1";
+var selApp="bank",selTopic="Transfer";
+function apps(){return (window.APPS||[]).slice()}
+function appName(id){var a=apps().filter(function(x){return x.id===id})[0];return a?"Chainly"+a.name:id}
+function chat(){var c=ls(CHAT,[]);return Array.isArray(c)?c:[]}
+function tickets(){var t=ls(TIX,[]);return Array.isArray(t)?t:[]}
+function unread(){return chat().filter(function(m){return m.from==="agent"&&!m.read}).length+
+ tickets().reduce(function(n,t){return n+(t.replies||[]).filter(function(r){return r.from==="agent"&&!r.read}).length},0)}
+function badge(){var n=unread();
+ document.querySelectorAll(".csbadge").forEach(function(b){b.textContent=n;b.style.display=n?"grid":"none"});}
+var FAQ=[
+ {q:["PIN ChainlyBank saya terkunci, bagaimana?","My ChainlyBank PIN is locked, what now?"],
+  a:["Tunggu hitung mundur 30 detik selesai, lalu masukkan PIN yang benar. PIN demo akun demo adalah 123456. CS tidak pernah meminta PIN atau OTP kamu.","Wait for the 30-second countdown, then enter the correct PIN. The demo account PIN is 123456. CS never asks for your PIN or OTP."]},
+ {q:["Transfer ke bank lain gagal atau saldo terpotong?","Other-bank transfer failed or balance deducted?"],
+  a:["Buka menu Transaksi, klik transaksinya untuk detail dan receipt. Kalau tidak sesuai, pakai Laporkan Transaksi di detail itu, lalu Hubungi CS dengan nomor laporannya.","Open Transactions and tap the transaction for detail and receipt. If something is wrong, use Report Transaction there, then contact CS with the report number."]},
+ {q:["Bagaimana transfer mata uang selain IDR?","How do I transfer in a currency other than IDR?"],
+  a:["Di form Transfer pilih Internasional atau Bank Lain, lalu ganti mata uang (USD, EUR, SGD, dan lainnya). Kurs, biaya, dan total debit rupiah tampil sebelum kamu konfirmasi dengan PIN.","In the Transfer form choose International or Other Bank, then change the currency (USD, EUR, SGD, and more). Rate, fees, and total IDR debit show before you confirm with your PIN."]},
+ {q:["Redeem poin jadi saldo bagaimana kursnya?","What is the points-to-balance redeem rate?"],
+  a:["1 poin = Rp10, minimal 100 poin, di menu Poin. Saldo ChainlyBank langsung bertambah dan tercatat di riwayat.","1 point = Rp10, minimum 100 points, in the Points menu. Your ChainlyBank balance increases immediately and is recorded in history."]},
+ {q:["Kartu saya dibekukan, cara mengaktifkan?","My card is frozen, how do I unfreeze it?"],
+  a:["Di Beranda bagian Kartu saya atau menu Akun, tekan Aktifkan pada kartu. Statusnya sinkron ke ChainlyCard. Nomor penuh hanya tampil setelah PIN ChainlyBank.","On Home under My Cards or in Account, tap Unfreeze on the card. Status syncs to ChainlyCard. The full number only shows after your ChainlyBank PIN."]},
+ {q:["Receipt transaksi bisa disimpan?","Can I save a transaction receipt?"],
+  a:["Bisa. Buka Transaksi, klik transaksinya, lalu Simpan JPG atau Simpan PDF, atau Bagikan Bukti.","Yes. Open Transactions, tap the transaction, then Save JPG or Save PDF, or Share Receipt."]},
+ {q:["QRIS saya bermasalah saat bayar","My QRIS payment has a problem"],
+  a:["Periksa saldo ChainlyBank dan status kartu, lalu coba lagi. Kalau saldo terpotong tapi pembayaran gagal, laporkan dari detail transaksi dan buat tiket CS dengan referensinya.","Check your ChainlyBank balance and card status, then try again. If balance was deducted but payment failed, report it from the transaction detail and create a CS ticket with its reference."]},
+ {q:["Satu akun untuk semua aplikasi bagaimana?","How does one account for every app work?"],
+  a:["ChainlySSO adalah 1 login untuk semua aplikasi, ChainlyVerify 1 verifikasi untuk semua aplikasi, dan Customer Service ini 1 CS untuk semua aplikasi Chainly.","ChainlySSO is one login for every app, ChainlyVerify is one verification for every app, and this Customer Service is one CS for every Chainly app."]}
+];
+function appPickerHTML(id){
+ var cats={};apps().forEach(function(a){(cats[a.cat]=cats[a.cat]||[]).push(a)});
+ var h='<label for="'+id+'Search">'+T("Aplikasi Chainly","Chainly app")+'</label>'
+  +'<input id="'+id+'Search" type="text" placeholder="'+T("Cari aplikasi: Bank, Go, Games...","Search apps: Bank, Go, Games...")+'">'
+  +'<div class="csapps" id="'+id+'List">';
+ Object.keys(cats).forEach(function(cat){
+  h+='<div class="cscat">'+esc(cat)+'</div>';
+  cats[cat].forEach(function(a){
+   h+='<button type="button" data-csapp="'+a.id+'" data-name="'+esc(("Chainly"+a.name+" "+a.sub).toLowerCase())+'" class="'+(selApp===a.id?"on":"")+'"><span>Chainly'+esc(a.name)+'</span><small>'+esc(a.sub)+'</small></button>';
+  });});
+ return h+'</div>';
+}
+function bindAppPicker(id){
+ var search=document.querySelector("#"+id+"Search");
+ document.querySelectorAll("#"+id+"List [data-csapp]").forEach(function(b){
+  b.onclick=function(){selApp=b.dataset.csapp;
+   document.querySelectorAll("#"+id+"List [data-csapp]").forEach(function(x){x.classList.toggle("on",x===b)});};});
+ if(search)search.oninput=function(){var q=search.value.toLowerCase();
+  document.querySelectorAll("#"+id+"List [data-csapp]").forEach(function(b){
+   b.style.display=b.dataset.name.indexOf(q)>=0?"flex":"none";});};
+}
+function openCS(opts){
+ opts=opts||{};if(opts.app)selApp=opts.app;
+ var topics=[["Transfer","Transfer"],["QRIS","QRIS"],["Kartu","Card"],["Poin","Points"],["Akun/SSO","Account/SSO"],["Lainnya","Other"]];
+ openSheet('<h2 style="margin-top:0">Customer Service</h2>'
+ +'<p class="sub"><b>'+T("1 CS untuk semua aplikasi Chainly","One CS for every Chainly app")+'</b> · '
+ +T("satu tempat bantuan untuk Bank, Card, Go, Games, QRIS, dan semua layanan.","one help desk for Bank, Card, Go, Games, QRIS, and every service.")+'</p>'
+ +'<div class="csstatus"><span class="csdot" aria-hidden="true"></span><div><b>'+T("CS Online (demo)","CS Online (demo)")+'</b><br><small>'
+ +T("Jam layanan demo 07.00-22.00 WIB, balasan agen adalah simulasi di browser ini.","Demo service hours 07:00-22:00 WIB, agent replies are simulated in this browser.")+'</small></div></div>'
+ +'<div class="cswarn">'+T("Keamanan: CS tidak pernah meminta PIN, OTP, atau kata sandi kamu.","Security: CS never asks for your PIN, OTP, or password.")+'</div>'
+ +(opts.ref?'<div class="csstatus"><div><b>'+T("Referensi terlampir","Attached reference")+': '+esc(opts.ref)+'</b></div></div>':"")
+ +'<h3>'+T("Pilih topik","Choose a topic")+'</h3><div class="cstopics">'
+ +topics.map(function(t){return '<button type="button" data-cstopic="'+t[0]+'">'+T(t[0],t[1])+'</button>'}).join("")+'</div>'
+ +'<button class="btn" id="csChatBtn">'+T("Chat CS","Chat with CS")+'</button>'
+ +'<div style="height:10px"></div><button class="btn plain" id="csTicketBtn">'+T("Buat Tiket Bantuan","Create Support Ticket")+'</button>'
+ +'<div style="height:10px"></div><button class="btn plain" id="csMyTickets">'+T("Tiket Saya","My Tickets")+' ('+tickets().length+')</button>'
+ +'<h3>FAQ</h3><input id="csFaqSearch" type="text" placeholder="'+T("Cari FAQ: PIN, poin, transfer...","Search FAQ: PIN, points, transfer...")+'">'
+ +'<div class="csfaq" id="csFaqList"></div>'
+ +'<p class="hint">'+T("Kontak lain (demo):","Other contact (demo):")+' <a href="mailto:cs@chainly.id">cs@chainly.id</a> · '
+ +T("Tidak ada nomor telepon asli pada demo ini.","No real phone number in this demo.")+'</p>');
+ function drawFaq(q){q=(q||"").toLowerCase();
+  var list=FAQ.filter(function(f){return !q||(f.q[0]+" "+f.q[1]+" "+f.a[0]).toLowerCase().indexOf(q)>=0});
+  document.querySelector("#csFaqList").innerHTML=list.length?list.map(function(f,i){
+   return '<button type="button" data-faq="'+i+'">'+esc(T(f.q[0],f.q[1]))+'</button><div class="csans" hidden>'+esc(T(f.a[0],f.a[1]))+'</div>';
+  }).join(""):'<div class="csans">'+T("FAQ tidak ditemukan. Coba kata lain atau Chat CS.","No FAQ found. Try another word or Chat with CS.")+'</div>';
+  document.querySelectorAll("#csFaqList [data-faq]").forEach(function(b){
+   b.onclick=function(){var a=b.nextElementSibling;a.hidden=!a.hidden};});}
+ drawFaq("");
+ document.querySelector("#csFaqSearch").oninput=function(){drawFaq(this.value)};
+ document.querySelectorAll("[data-cstopic]").forEach(function(b){
+  b.onclick=function(){selTopic=b.dataset.cstopic;openChat(opts)};});
+ document.querySelector("#csChatBtn").onclick=function(){openChat(opts)};
+ document.querySelector("#csTicketBtn").onclick=function(){openTicketForm(opts)};
+ document.querySelector("#csMyTickets").onclick=function(){openTickets()};
+}
+function replyFor(text){
+ var t=text.toLowerCase();
+ if(/pin|terkunci|locked/.test(t))return{text:T("Kalau PIN terkunci, tunggu hitung mundur 30 detik lalu coba PIN yang benar. PIN demo akun demo 123456. Jangan pernah kirim PIN/OTP ke siapa pun, termasuk CS.","If your PIN is locked, wait for the 30-second countdown then try the correct PIN. Demo account PIN is 123456. Never send your PIN/OTP to anyone, including CS."),act:null};
+ if(/transfer|gagal|failed|terpotong/.test(t))return{text:T("Cek detailnya di menu Transaksi: klik transaksi untuk receipt. Kalau saldo terpotong tapi gagal, laporkan dari detail itu lalu buat tiket dengan nomor referensinya.","Check the detail in Transactions: tap the transaction for its receipt. If balance was deducted but it failed, report it from that detail and create a ticket with its reference."),act:["transaksi",T("Buka Transaksi","Open Transactions")]};
+ if(/poin|point|redeem/.test(t))return{text:T("Redeem poin kursnya 1 poin = Rp10, minimal 100 poin, di menu Poin. Saldo ChainlyBank langsung bertambah.","Points redeem at 1 point = Rp10, minimum 100 points, in the Points menu. Your ChainlyBank balance increases immediately."),act:["poin",T("Buka Poin","Open Points")]};
+ if(/kartu|card|freeze|beku/.test(t))return{text:T("Kartu dibekukan bisa diaktifkan lagi di Beranda bagian Kartu saya atau menu Akun, statusnya sinkron ke ChainlyCard.","A frozen card can be unfrozen on Home under My Cards or in Account; status syncs to ChainlyCard."),act:["akun",T("Buka Akun","Open Account")]};
+ if(/qris/.test(t))return{text:T("Untuk QRIS, periksa saldo ChainlyBank dan status kartu, lalu coba lagi. Kalau terpotong tapi gagal, laporkan dari detail transaksi.","For QRIS, check your ChainlyBank balance and card status, then try again. If deducted but failed, report it from the transaction detail."),act:["qris",T("Buka QRIS","Open QRIS")]};
+ return{text:T("Terima kasih, pesanmu tercatat untuk aplikasi ","Thanks, your message is recorded for ")+appName(selApp)+T(" topik "," topic ")+selTopic+T(". Ini balasan simulasi demo. Untuk tindak lanjut, buat tiket bantuan supaya dapat nomor tiket.",". This is a simulated demo reply. For follow-up, create a support ticket to get a ticket number."),act:null};
+}
+function openChat(opts){
+ opts=opts||{};
+ var msgs=chat();msgs.forEach(function(m){m.read=true});save(CHAT,msgs);badge();
+ openSheet('<h2 style="margin-top:0">'+T("Chat CS Chainly","Chat CS Chainly")+'</h2>'
+ +'<p class="sub">'+T("1 CS untuk semua aplikasi Chainly","One CS for every Chainly app")+' · '+esc(appName(selApp))+' · '+esc(selTopic)
+ +'<br><small>'+T("Live chat demo: balasan agen simulasi di browser ini.","Demo live chat: simulated agent replies in this browser.")+'</small></p>'
+ +appPickerHTML("csChatApp")
+ +'<div class="cschat" id="csChatBox"></div>'
+ +'<div class="cschips">'
+ +[T("Transfer saya gagal","My transfer failed"),T("PIN terkunci","PIN locked"),T("Redeem poin bagaimana?","How do I redeem points?"),T("Kartu dibekukan","Card frozen"),T("QRIS bermasalah","QRIS problem")]
+  .map(function(c){return '<button type="button" data-quick="'+esc(c)+'">'+esc(c)+'</button>'}).join("")+'</div>'
+ +'<div class="csrow"><input id="csChatInput" type="text" placeholder="'+T("Tulis pesan untuk CS...","Message CS...")+'" aria-label="Chat CS">'
+ +'<button class="btn" id="csChatSend" style="width:auto;padding:0 20px">'+T("Kirim","Send")+'</button></div>'
+ +'<div style="height:10px"></div><button class="btn plain" id="csChatTicket">'+T("Buat Tiket dari Chat Ini","Create Ticket from This Chat")+'</button>'
+ +'<div style="height:10px"></div><button class="btn plain" id="csChatClear">'+T("Hapus Riwayat Chat","Clear Chat History")+'</button>'
+ +'<div style="height:10px"></div><button class="btn plain" id="csBack">'+T("Kembali","Back")+'</button>');
+ bindAppPicker("csChatApp");
+ function draw(){
+  var box=document.querySelector("#csChatBox"),list=chat();
+  box.innerHTML=list.length?list.map(function(m){
+   return '<div class="csmsg '+(m.from==="me"?"me":"agent")+'"><small>'
+    +(m.from==="me"?T("Kamu","You"):"CS Chainly ("+T("simulasi","simulation")+")")+" · "+esc(appName(m.app||selApp))+'</small>'
+    +esc(m.text)
+    +(m.act?'<br><button type="button" class="cspill" data-csgo="'+m.act[0]+'" style="border:0;cursor:pointer;margin-top:8px;min-height:36px">'+esc(m.act[1])+'</button>':"")
+    +'</div>';}).join("")
+   :'<p class="hint">'+T("Belum ada chat. Tulis pesan atau pilih topik cepat di bawah.","No chat yet. Write a message or pick a quick topic below.")+'</p>';
+  box.scrollTop=box.scrollHeight;
+  box.querySelectorAll("[data-csgo]").forEach(function(b){
+   b.onclick=function(){closeSheet();var nav=document.querySelector('[data-go="'+b.dataset.csgo+'"]');if(nav)nav.click()};});
+ }
+ draw();
+ function send(text){text=(text||"").trim();if(!text)return;
+  var list=chat();
+  list.push({from:"me",text:text,app:selApp,topic:selTopic,at:new Date().toISOString(),read:true});
+  save(CHAT,list);draw();
+  setTimeout(function(){var r=replyFor(text),l2=chat();
+   l2.push({from:"agent",text:r.text,app:selApp,topic:selTopic,at:new Date().toISOString(),read:true,act:r.act});
+   save(CHAT,l2);if(document.querySelector("#csChatBox"))draw();badge();},650);
+ }
+ document.querySelector("#csChatSend").onclick=function(){
+  var i=document.querySelector("#csChatInput");send(i.value);i.value=""};
+ document.querySelector("#csChatInput").addEventListener("keydown",function(e){
+  if(e.key==="Enter")document.querySelector("#csChatSend").click()});
+ document.querySelectorAll("[data-quick]").forEach(function(b){
+  b.onclick=function(){send(b.dataset.quick)}});
+ document.querySelector("#csChatClear").onclick=function(){save(CHAT,[]);draw();badge()};
+ document.querySelector("#csChatTicket").onclick=function(){openTicketForm(opts)};
+ document.querySelector("#csBack").onclick=function(){openCS(opts)};
+ if(opts.ref&&!chat().some(function(m){return m.text.indexOf(opts.ref)>=0}))
+  send(T("Halo CS, saya butuh bantuan untuk referensi ","Hi CS, I need help with reference ")+opts.ref);
+}
+function txRefs(){var b=ls("chainlybank_state",null),out=[];
+ if(b&&b.txs)b.txs.slice(0,20).forEach(function(t){if(t.ref)out.push(t.ref+" · "+(t.title||"Transaksi"))});
+ return out;}
+function openTicketForm(opts){
+ opts=opts||{};
+ openSheet('<h2 style="margin-top:0">'+T("Buat Tiket Bantuan","Create Support Ticket")+'</h2>'
+ +'<p class="sub">'+T("1 CS untuk semua aplikasi Chainly. Tiket tercatat di browser ini (demo).","One CS for every Chainly app. Tickets are stored in this browser (demo).")+'</p>'
+ +appPickerHTML("csTixApp")
+ +'<label for="csTixCat">'+T("Kategori","Category")+'</label><select id="csTixCat">'
+ +["Transfer","QRIS","Kartu","Poin","Akun/SSO","Lainnya"].map(function(c){
+   return '<option'+(c===selTopic?' selected':'')+'>'+c+'</option>'}).join("")+'</select>'
+ +'<label for="csTixSubject">'+T("Subjek","Subject")+'</label><input id="csTixSubject" type="text" maxlength="90" placeholder="'+T("Contoh: Transfer bank lain gagal","Example: Other-bank transfer failed")+'">'
+ +'<label for="csTixDesc">'+T("Deskripsi","Description")+'</label><textarea id="csTixDesc" maxlength="600" placeholder="'+T("Ceritakan masalahnya. Jangan tulis PIN/OTP.","Describe the problem. Never write your PIN/OTP.")+'"></textarea>'
+ +'<label for="csTixRef">'+T("Referensi transaksi (opsional)","Transaction reference (optional)")+'</label><select id="csTixRef">'
+ +'<option value="">'+T("Tanpa referensi","No reference")+'</option>'
+ +(opts.ref?'<option selected>'+esc(opts.ref)+'</option>':"")
+ +txRefs().map(function(r){return '<option>'+esc(r)+'</option>'}).join("")+'</select>'
+ +'<div class="qrerr" id="csTixErr" role="alert"></div>'
+ +'<div style="height:14px"></div><button class="btn" id="csTixSend">'+T("Kirim Tiket","Submit Ticket")+'</button>'
+ +'<div style="height:10px"></div><button class="btn plain" id="csTixBack">'+T("Kembali","Back")+'</button>');
+ bindAppPicker("csTixApp");
+ document.querySelector("#csTixBack").onclick=function(){openCS(opts)};
+ document.querySelector("#csTixSend").onclick=function(){
+  var subject=document.querySelector("#csTixSubject").value.trim(),
+      desc=document.querySelector("#csTixDesc").value.trim(),
+      err=document.querySelector("#csTixErr");
+  if(!subject||!desc){err.textContent=T("Subjek dan deskripsi wajib diisi.","Subject and description are required.");err.classList.add("on");return}
+  var list=tickets(),id="CS-"+Math.floor(1000+Math.random()*9000);
+  while(list.some(function(t){return t.id===id}))id="CS-"+Math.floor(1000+Math.random()*9000);
+  list.unshift({id:id,app:selApp,category:document.querySelector("#csTixCat").value,
+   subject:subject,desc:desc,ref:document.querySelector("#csTixRef").value,
+   status:"Diterima",at:new Date().toISOString(),
+   replies:[{from:"agent",read:false,at:new Date().toISOString(),
+     text:T("Halo, tiketmu untuk ","Hi, your ticket for ")+appName(selApp)+T(" sudah kami terima (simulasi demo). Tim CS akan memeriksa dan membalas di tiket ini. Jangan kirim PIN/OTP."," has been received (demo simulation). Our CS team will check and reply on this ticket. Never send your PIN/OTP.")}]});
+  save(TIX,list);badge();
+  if(window.toast)toast(T("Tiket ","Ticket ")+id+T(" diterima (demo)."," received (demo)."));
+  openTickets();};
+}
+function openTickets(){
+ openSheet('<h2 style="margin-top:0">'+T("Tiket Saya","My Tickets")+'</h2>'
+ +'<p class="sub">'+T("Semua tiket dari semua aplikasi Chainly dalam satu daftar.","All tickets from every Chainly app in one list.")+'</p>'
+ +'<div class="csrow"><select id="csFilterApp" aria-label="Filter aplikasi"><option value="">'+T("Semua aplikasi","All apps")+'</option>'
+ +apps().map(function(a){return '<option value="'+a.id+'">Chainly'+esc(a.name)+'</option>'}).join("")+'</select>'
+ +'<select id="csFilterStatus" aria-label="Filter status"><option value="">'+T("Semua status","All statuses")+'</option>'
+ +["Diterima","Diproses","Selesai"].map(function(s){return '<option>'+s+'</option>'}).join("")+'</select></div>'
+ +'<div id="csTicketList"></div>'
+ +'<div style="height:10px"></div><button class="btn" id="csNewTicket">'+T("Buat Tiket Baru","New Ticket")+'</button>'
+ +'<div style="height:10px"></div><button class="btn plain" id="csBack2">'+T("Kembali","Back")+'</button>');
+ function draw(){
+  var fa=document.querySelector("#csFilterApp").value,fs=document.querySelector("#csFilterStatus").value;
+  var rows=tickets().filter(function(t){return(!fa||t.app===fa)&&(!fs||t.status===fs)});
+  document.querySelector("#csTicketList").innerHTML=rows.length?rows.map(function(t){
+   var un=(t.replies||[]).filter(function(r){return r.from==="agent"&&!r.read}).length;
+   return '<button type="button" class="csticket" data-ticket="'+t.id+'"><span class="cspill">'+esc(appName(t.app))+'</span>'
+    +'<span class="cspill">'+esc(t.status)+'</span>'+(un?'<span class="cspill">'+un+' '+T("baru","new")+'</span>':"")
+    +'<br><b>'+esc(t.id)+' · '+esc(t.subject)+'</b><br><small>'+esc(t.category)
+    +(t.ref?" · Ref "+esc(t.ref):"")+'</small></button>';}).join("")
+   :'<p class="hint">'+T("Belum ada tiket pada filter ini.","No tickets for this filter.")+'</p>';
+  document.querySelectorAll("[data-ticket]").forEach(function(b){
+   b.onclick=function(){openTicketDetail(b.dataset.ticket)};});
+ }
+ draw();
+ document.querySelector("#csFilterApp").onchange=draw;
+ document.querySelector("#csFilterStatus").onchange=draw;
+ document.querySelector("#csNewTicket").onclick=function(){openTicketForm({})};
+ document.querySelector("#csBack2").onclick=function(){openCS({})};
+}
+function openTicketDetail(id){
+ var list=tickets(),t=list.filter(function(x){return x.id===id})[0];if(!t)return openTickets();
+ (t.replies||[]).forEach(function(r){r.read=true});save(TIX,list);badge();
+ openSheet('<h2 style="margin-top:0">'+esc(t.id)+'</h2>'
+ +'<p><span class="cspill">'+esc(appName(t.app))+'</span><span class="cspill">'+esc(t.status)+'</span><span class="cspill">'+esc(t.category)+'</span></p>'
+ +'<h3>'+esc(t.subject)+'</h3><p>'+esc(t.desc)+'</p>'
+ +(t.ref?'<p class="hint">Ref: '+esc(t.ref)+'</p>':"")
+ +'<div class="cschat">'
+ +(t.replies||[]).map(function(r){
+   return '<div class="csmsg '+(r.from==="me"?"me":"agent")+'"><small>'
+    +(r.from==="me"?T("Kamu","You"):"CS Chainly ("+T("simulasi","simulation")+")")+'</small>'+esc(r.text)+'</div>';}).join("")+'</div>'
+ +'<div class="csrow"><input id="csReplyInput" type="text" placeholder="'+T("Balas tiket ini...","Reply to this ticket...")+'">'
+ +'<button class="btn" id="csReplySend" style="width:auto;padding:0 20px">'+T("Kirim","Send")+'</button></div>'
+ +'<div style="height:10px"></div><button class="btn plain" id="csDetailBack">'+T("Kembali ke Tiket Saya","Back to My Tickets")+'</button>');
+ document.querySelector("#csDetailBack").onclick=openTickets;
+ document.querySelector("#csReplySend").onclick=function(){
+  var v=document.querySelector("#csReplyInput").value.trim();if(!v)return;
+  var l2=tickets(),t2=l2.filter(function(x){return x.id===id})[0];
+  t2.replies.push({from:"me",text:v,at:new Date().toISOString(),read:true});
+  t2.status="Diproses";
+  t2.replies.push({from:"agent",read:true,at:new Date().toISOString(),
+   text:T("Terima kasih, balasanmu tercatat (simulasi demo). Kami lanjutkan pemeriksaan tiket ini.","Thanks, your reply is recorded (demo simulation). We will continue checking this ticket.")});
+  save(TIX,l2);openTicketDetail(id);};
+}
+var bell=document.querySelector("#bell");
+if(bell&&!document.querySelector("#csBtn")){
+ var b=document.createElement("button");
+ b.className="iconbtn";b.id="csBtn";b.setAttribute("aria-label","Customer Service");
+ b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M3 13h3v6H3zM18 13h3v6h-3z"/><path d="M19 19a4 4 0 0 1-4 2h-2"/></svg><span class="csbadge" style="display:none">0</span>';
+ b.onclick=function(){openCS({})};
+ bell.before(b);
+}
+var akun=document.querySelector("#view-akun"),logout=document.querySelector("#logoutBtn");
+if(akun&&logout&&!document.querySelector("#csAkun")){
+ var h=document.createElement("h2");h.textContent=T("Bantuan","Help");
+ var box=document.createElement("div");box.className="list";box.id="csAkun";
+ box.innerHTML='<button class="rowitem" id="csAkunBtn" style="position:relative"><span class="grow"><b>Customer Service</b><small>'
+  +T("1 CS untuk semua aplikasi Chainly","One CS for every Chainly app")+'</small></span><span class="csbadge" style="display:none;position:static">0</span><span aria-hidden="true">›</span></button>';
+ logout.before(h,box);
+ box.querySelector("#csAkunBtn").onclick=function(){openCS({})};
+}
+var miniBar=document.querySelector(".mini .bar");
+if(miniBar&&!document.querySelector("#csMini")){
+ var mb=document.createElement("button");mb.className="barbtn";mb.id="csMini";mb.textContent="CS";
+ mb.setAttribute("aria-label","Customer Service");
+ mb.onclick=function(){
+  var title=(document.querySelector("#miniTitle")||{}).textContent||"";
+  var found=apps().filter(function(a){return title.toLowerCase().indexOf(a.name.toLowerCase())>=0})[0];
+  openCS({app:found?found.id:selApp});};
+ miniBar.appendChild(mb);
+}
+badge();
+window.openCS=openCS;
+window.__superCS={version:"1.10.0",open:openCS,tickets:tickets,chat:chat};
+try{
+ var q=new URLSearchParams(location.search).get("cs");
+ if(q){var slug=q.toLowerCase().replace(/^chainly/,"");
+  var found=apps().filter(function(a){return a.id===slug||a.url.indexOf(q.toLowerCase())>=0})[0];
+  if(found)setTimeout(function(){openCS({app:found.id})},900);}
+}catch(e){}
 })();
 </script>
 </body></html>
