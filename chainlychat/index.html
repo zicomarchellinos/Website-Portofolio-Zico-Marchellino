@@ -87,7 +87,7 @@ nav#bottom .nbadge{position:absolute;top:2px;right:calc(50% - 22px);background:v
 .typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tp 1s infinite}
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes tp{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-.composer{background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.reqbar{background:#fff7e6;border:1px solid #f0d48a;color:#5c4300;border-radius:16px;padding:14px;margin:10px 0}.reqbar .btnrow{margin-top:10px}body.dark .reqbar{background:#3a2f10;color:#ffe1a1;border-color:#6b5518}.composer{background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
 .replybar{display:none;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:7px 10px;margin-bottom:7px;font-size:13px}
 .replybar.on{display:flex}
 .crow{display:flex;gap:7px;align-items:flex-end}
@@ -222,7 +222,7 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
 <input type="file" id="imgInput" accept="image/*" hidden>
 <script>
 "use strict";
-/* ChainlyChat v1.2.0 — demo portofolio.
+/* ChainlyChat v1.3.0 — demo portofolio.
    Bot & teman virtual = AI berlabel, bukan orang asli.
    Teman Asli = Firebase (match-friends-516902) anonymous auth + Firestore,
    aktif setelah Anonymous Auth + firestore.rules di-deploy pemilik project.
@@ -333,10 +333,15 @@ function previewText(m){if(!m)return "";if(m.type==="image")return "📷 "+T("Fo
  return m.text||""}
 
 /* ---------- navigasi & view ---------- */
-var view="chats",discoverMode="virtual",filterInterest="all",filterRadius=0,sortMode="distance",searchQ="",showArchived=false;
+var view="chats",chatTab="main",discoverMode="virtual",filterInterest="all",filterRadius=0,sortMode="distance",searchQ="",showArchived=false;
 var NAV=[["chats","💬","Chat","Chats"],["discover","🧭","Cari Teman","Find Friends"],["status","⭕","Status","Status"],["calls","📞","Panggilan","Calls"],["profile","👤","Profil","Profile"]];
 function visibleChats(){return allChats().filter(function(c){return c.real||S.settings.showBots})}
-function totalUnread(){return visibleChats().reduce(function(a,c){return a+(chatState(c.id).unread||0)},0)}
+function reqState(c){if(!c||!c.real)return "accepted";return c.status||"accepted"}
+function isIncomingReq(c){return c&&c.real&&reqState(c)==="requested"&&c.requestedBy&&FB.uid&&c.requestedBy!==FB.uid}
+function isOutgoingReq(c){return c&&c.real&&reqState(c)==="requested"&&c.requestedBy&&FB.uid&&c.requestedBy===FB.uid}
+function requestChats(){return allChats().filter(function(c){return isIncomingReq(c)||(c.real&&reqState(c)==="rejected"&&c.requestedBy!==FB.uid)})}
+function pendingReqCount(){return allChats().filter(isIncomingReq).length}
+function totalUnread(){return visibleChats().filter(function(c){return !isIncomingReq(c)}).reduce(function(a,c){return a+(chatState(c.id).unread||0)},0)+pendingReqCount()}
 function renderNav(){$("#bottom").innerHTML=NAV.map(function(n){
  return '<button data-view="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span class="ic">'+n[1]+'</span>'+T(n[2],n[3])+
  (n[0]==="chats"&&totalUnread()?'<span class="nbadge">'+totalUnread()+'</span>':"")+"</button>"}).join("");
@@ -356,6 +361,8 @@ function bindInstall(){var b=$("#installBtn");if(!b)return;
   else openSheet("<h2>"+T("Pasang di iPhone","Install on iPhone")+"</h2><p>"+T("Ketuk tombol <b>Share</b> di Safari, lalu <b>Add to Home Screen</b>.","Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.")+"</p>")}}
 
 function vChats(){var list=visibleChats().filter(function(c){return S.blocked.indexOf(c.id)<0});
+ if(chatTab==="requests")list=requestChats().filter(function(c){return S.blocked.indexOf(c.id)<0});
+ else list=list.filter(function(c){return !isIncomingReq(c)&&!(c.real&&reqState(c)==="rejected")});
  list=list.filter(function(c){return showArchived?chatState(c.id).archived:!chatState(c.id).archived});
  if(searchQ)list=list.filter(function(c){return c.name.toLowerCase().indexOf(searchQ.toLowerCase())>=0});
  list.sort(function(a,b){var pa=chatState(a.id).pinned?1:0,pb=chatState(b.id).pinned?1:0;
@@ -363,19 +370,22 @@ function vChats(){var list=visibleChats().filter(function(c){return S.blocked.in
  var archivedCount=visibleChats().filter(function(c){return chatState(c.id).archived}).length;
  $("#view").innerHTML=installBarHTML()+
  '<div class="searchbar">🔍<input id="searchInput" placeholder="'+T("Cari chat atau nama…","Search chats or names…")+'" value="'+esc(searchQ)+'"></div>'+
+ '<div class="chips"><button class="chip '+(chatTab==="main"?"on":"")+'" id="tabMain">💬 '+T("Chat","Chats")+'</button>'+
+ '<button class="chip '+(chatTab==="requests"?"on":"")+'" id="tabReq">📩 '+T("Permintaan","Requests")+(pendingReqCount()?" ("+pendingReqCount()+")":"")+'</button></div>'+
  '<div class="chips"><button class="chip" id="newGroupBtn">👥 '+T("Grup Baru","New Group")+'</button>'+
  '<button class="chip" id="archBtn">🗄️ '+(showArchived?T("Lihat Chat","View Chats"):T("Arsip","Archived")+" ("+archivedCount+")")+'</button>'+
  '<button class="chip" id="findBtn">🧭 '+T("Cari Teman","Find Friends")+"</button></div>"+
  (list.length?list.map(function(c){var st=chatState(c.id),lm=lastMsg(c.id);
   return '<button class="chatrow" data-open="'+c.id+'">'+avatarHTML(c)+
   '<span class="cmeta"><span class="cname">'+esc(c.name)+(st.pinned?" 📌":"")+
-  (c.virtual?' <span class="tag ai">AI '+T("Virtual","Virtual")+"</span>":c.real?' <span class="tag real">'+T("Asli","Real")+"</span>":c.group?' <span class="tag">'+T("Grup","Group")+"</span>":c.channel?' <span class="tag">'+T("Saluran","Channel")+"</span>":' <span class="tag ai">Bot</span>')+
-  '</span><span class="cprev" style="display:block">'+esc(lm?((lm.from==="me"?T("Kamu: ","You: "):lm.who?lm.who+": ":"")+previewText(lm)):"")+"</span></span>"+
-  '<span class="ctime">'+(lm?dayStr(lm.at):"")+(st.unread?'<br><span class="badge">'+st.unread+"</span>":"")+"</span></button>"}).join("")
- :'<div class="empty"><div class="big">💬</div><b>'+T("Belum ada chat asli.","No real chats yet.")+'</b><p>'+T("Cari teman asli untuk mulai chat realtime.","Find a real friend to start realtime chat.")+'</p><button class="btn green" id="emptyRealBtn">📍 '+T("Cari Teman Asli","Find Real Friends")+"</button></div>")+
+  (isIncomingReq(c)?' <span class="tag" style="background:#f59e0b;color:#fff">📩 '+T("Permintaan","Request")+"</span>":isOutgoingReq(c)?' <span class="tag">⏳ '+T("Menunggu diterima","Awaiting acceptance")+"</span>":c.real&&reqState(c)==="rejected"?' <span class="tag">🚫 '+T("Ditolak","Declined")+"</span>":c.virtual?' <span class="tag ai">AI '+T("Virtual","Virtual")+"</span>":c.real?' <span class="tag real">'+T("Asli","Real")+"</span>":c.group?' <span class="tag">'+T("Grup","Group")+"</span>":c.channel?' <span class="tag">'+T("Saluran","Channel")+"</span>":' <span class="tag ai">Bot</span>')+
+  '</span><span class="cprev" style="display:block">'+esc(lm?((lm.from==="me"?T("Kamu: ","You: "):lm.who?lm.who+": ":"")+previewText(lm)):(c.lastText||""))+"</span></span>"+
+  '<span class="ctime">'+(lm?dayStr(lm.at):c.lastAt?dayStr(c.lastAt):"")+(st.unread?'<br><span class="badge">'+st.unread+"</span>":"")+"</span></button>"}).join("")
+ :'<div class="empty"><div class="big">'+(chatTab==="requests"?"📩":"💬")+'</div><b>'+(chatTab==="requests"?T("Belum ada permintaan chat.","No chat requests yet."):T("Belum ada chat asli.","No real chats yet."))+'</b><p>'+(chatTab==="requests"?T("Kalau orang asing mengirim chat, permintaannya muncul di sini untuk kamu terima atau tolak.","When a stranger messages you, their request appears here to accept or decline."):T("Cari teman asli untuk mulai chat realtime.","Find a real friend to start realtime chat."))+'</p><button class="btn green" id="emptyRealBtn">📍 '+T("Cari Teman Asli","Find Real Friends")+"</button></div>")+
  '<p class="small muted" style="text-align:center">'+(S.settings.showBots?T("Chat bot ditampilkan, berlabel Bot/AI.","Bot chats are shown, labeled Bot/AI."):T("Daftar ini hanya chat asli. Chat bot disembunyikan, nyalakan di Pengaturan kalau mau.","This list shows real chats only. Bot chats are hidden; turn them on in Settings."))+"</p>";
  bindInstall();
  var si=$("#searchInput");si.oninput=function(){searchQ=si.value;var v=si.value;vChats();var n=$("#searchInput");n.focus();n.setSelectionRange(v.length,v.length)};
+ $("#tabMain").onclick=function(){chatTab="main";render()};$("#tabReq").onclick=function(){chatTab="requests";render()};
  $("#archBtn").onclick=function(){showArchived=!showArchived;render()};
  $("#findBtn").onclick=function(){view="discover";render()};
  $("#newGroupBtn").onclick=newGroupSheet;
@@ -578,12 +588,30 @@ function openRealChat(otherUid){var p=FB.profiles.filter(function(x){return x.ui
  var name=p?p.d.nickname:"Pengguna Chainly";
  fbInit(function(ok){if(!ok){toast(fbErrText());return}
   var cid=realChatId(otherUid);
-  S.realChats[cid]={id:cid,name:name,color:"#128c4a",real:true,otherUid:otherUid,online:false};
+  if(!S.realChats[cid])S.realChats[cid]={id:cid,name:name,color:"#128c4a",real:true,otherUid:otherUid,online:false};
   persist();
-  firebase.firestore().collection("chainlychat_chats").doc(cid).set({
-   participants:[FB.uid,otherUid],names:(function(){var o={};o[FB.uid]=(S.myProfile&&S.myProfile.nickname)||profile().name;o[otherUid]=name;return o})(),
-   updatedAt:Date.now()},{merge:true}).catch(function(){});
+  var ref=firebase.firestore().collection("chainlychat_chats").doc(cid);
+  ref.get().then(function(doc){
+   var names={};names[FB.uid]=(S.myProfile&&S.myProfile.nickname)||profile().name;names[otherUid]=name;
+   if(!doc.exists){S.realChats[cid].status="requested";S.realChats[cid].requestedBy=FB.uid;persist();
+    return ref.set({participants:[FB.uid,otherUid],names:names,status:"requested",requestedBy:FB.uid,updatedAt:Date.now()})}
+   var d=doc.data()||{};S.realChats[cid].status=d.status||"accepted";S.realChats[cid].requestedBy=d.requestedBy||null;persist();
+   return ref.set({names:names,updatedAt:Date.now()},{merge:true});
+  }).then(function(){if(currentRoom===cid)renderMsgs()}).catch(function(){});
   openRoom(cid);listenReal(cid)})}
+function setReqStatus(cid,status){var c=chatInfo(cid);if(!c)return;
+ c.status=status;persist();
+ fbInit(function(ok){if(!ok)return;
+  firebase.firestore().collection("chainlychat_chats").doc(cid)
+  .set({status:status,updatedAt:Date.now()},{merge:true}).catch(function(e){toast(T("Gagal: ","Failed: ")+(e.code||e.message))})});
+ toast(status==="accepted"?T("Permintaan diterima, sekarang bisa balas 💬","Request accepted, you can reply now 💬"):T("Permintaan ditolak","Request declined"));
+ renderNav();if(currentRoom===cid)renderMsgs();else if(view==="chats")render()}
+function notifyRequest(c){beep();
+ var title=T("Chat baru dari ","New chat from ")+c.name;
+ toast("📩 "+title);
+ if("Notification" in window&&S.settings.notif!==false){
+  if(Notification.permission==="granted"){try{new Notification(title,{body:T("Buka Permintaan untuk menerima atau menolak.","Open Requests to accept or decline."),tag:"req-"+c.id})}catch(e){}}
+  else if(Notification.permission==="default")Notification.requestPermission().catch(function(){})}}
 
 var realUnsub=null,realChatUnsub=null,profilesUnsub=null,chatsUnsub=null,presenceTimer=null,typingTimer=null,lastTypingSent=0;
 function netBar(msg){var b=$("#netBar");if(!b)return;if(msg){b.textContent=msg;b.style.display="block"}else b.style.display="none"}
@@ -614,6 +642,11 @@ function listenMyChats(){if(chatsUnsub||!FB.uid)return;
    var name=(d.names&&d.names[other])||"Pengguna Chainly";
    if(!S.realChats[doc.id]){S.realChats[doc.id]={id:doc.id,name:name,color:"#128c4a",real:true,otherUid:other,online:false};changed=true}
    var c=S.realChats[doc.id];c.name=name;c.otherUid=other;
+   var prevStatus=c.status;c.status=d.status||"accepted";c.requestedBy=d.requestedBy||null;
+   c.lastText=d.lastText||c.lastText||"";c.lastAt=d.lastAt||c.lastAt||0;
+   var st0=chatState(doc.id);
+   if(isIncomingReq(c)&&d.lastAt&&st0.reqNotified!==d.lastAt){st0.reqNotified=d.lastAt;notifyRequest(c);changed=true}
+   if(prevStatus!==c.status)changed=true;
    c.typingAt=d.typing&&d.typing[other]||0;c.otherReadAt=d.readAt&&d.readAt[other]||0;
    var st=chatState(doc.id),myRead=(d.readAt&&d.readAt[FB.uid])||st.readAt||0;
    if(d.lastFrom&&d.lastFrom!==FB.uid&&d.lastAt&&d.lastAt>myRead&&currentRoom!==doc.id){
@@ -695,8 +728,8 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
- '<div class="card"><b>ℹ️ ChainlyChat v1.2.0</b><p class="small muted" style="margin:6px 0">'+
- T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.2.0: '+T("Belum login langsung diarahkan ke halaman login ChainlySSO, setelah login kembali otomatis ke ChainlyChat. ","Not signed in redirects straight to the ChainlySSO login page, then returns automatically to ChainlyChat. ")+'v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
+ '<div class="card"><b>ℹ️ ChainlyChat v1.3.0</b><p class="small muted" style="margin:6px 0">'+
+ T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.3.0: '+T("Orang asing bisa chat duluan: masuk history sebagai Permintaan dengan notifikasi Terima/Tolak, maks 3 pesan sebelum diterima. ","Strangers can message first: it lands in history as a Request with Accept/Decline notification, max 3 messages before acceptance. ")+'v1.2.0: '+T("Belum login langsung diarahkan ke halaman login ChainlySSO, setelah login kembali otomatis ke ChainlyChat. ","Not signed in redirects straight to the ChainlySSO login page, then returns automatically to ChainlyChat. ")+'v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
@@ -764,7 +797,21 @@ function renderMsgs(){if(!currentRoom)return;var c=chatInfo(currentRoom),st=chat
  var enc='<div class="sysmsg">🔒 '+(c.real?T("Chat asli via Firebase. Jangan bagikan PIN/OTP.","Real chat via Firebase. Never share PIN/OTP."):
   c.virtual?T("Teman virtual AI. Bukan orang asli, tidak meminta data pribadi/uang.","AI virtual friend. Not a real person, never asks for personal data/money."):
   T("Pesan demo tersimpan di perangkat ini.","Demo messages are stored on this device."))+"</div>";
- $("#msgs").innerHTML=enc+st.msgs.map(function(m){return msgHTML(m,c)}).join("");
+ var reqBar="";
+ if(isIncomingReq(c))reqBar='<div class="reqbar"><b>📩 '+T("Permintaan chat dari ","Chat request from ")+esc(c.name)+'</b><div class="small">'+T("Orang ini belum pernah chat denganmu. Baca pesannya di atas, lalu terima untuk bisa balas, atau tolak.","This person has not chatted with you before. Read their message above, then accept to reply, or decline.")+'</div><div class="btnrow"><button class="btn green" id="reqAccept">✅ '+T("Terima","Accept")+'</button><button class="btn ghost" id="reqReject">✕ '+T("Tolak","Decline")+'</button><button class="btn ghost" id="reqBlock">🚩 '+T("Blokir/Lapor","Block/Report")+"</button></div></div>";
+ else if(isOutgoingReq(c)){var mine=st.msgs.filter(function(m){return m.from==="me"}).length;
+  reqBar='<div class="reqbar">⏳ <b>'+T("Menunggu diterima","Awaiting acceptance")+'</b><div class="small">'+T("Permintaan chatmu terkirim. Kamu bisa kirim maks 3 pesan sebelum diterima ("+mine+"/3).","Your chat request was sent. You can send up to 3 messages before acceptance ("+mine+"/3).")+"</div></div>"}
+ else if(c.real&&reqState(c)==="rejected"&&c.requestedBy!==FB.uid)
+  reqBar='<div class="reqbar">🚫 <b>'+T("Permintaan ditolak","Request declined")+'</b><div class="btnrow"><button class="btn green" id="reqAccept">✅ '+T("Terima Saja","Accept Anyway")+'</button><button class="btn ghost" id="reqBlock">🚩 '+T("Blokir/Lapor","Block/Report")+"</button></div></div>";
+ else if(c.real&&reqState(c)==="rejected")
+  reqBar='<div class="reqbar">⏳ '+T("Kamu belum bisa mengirim pesan ke pengguna ini.","You cannot message this user right now.")+"</div>";
+ $("#msgs").innerHTML=enc+st.msgs.map(function(m){return msgHTML(m,c)}).join("")+reqBar;
+ var ra=$("#reqAccept");if(ra)ra.onclick=function(){setReqStatus(c.id,"accepted")};
+ var rj=$("#reqReject");if(rj)rj.onclick=function(){setReqStatus(c.id,"rejected")};
+ var rb=$("#reqBlock");if(rb)rb.onclick=function(){reportSheet(c.id)};
+ var inp=$("#input"),canType=!(isIncomingReq(c)||(c.real&&reqState(c)==="rejected"));
+ inp.disabled=!canType;$("#sendBtn").disabled=!canType;
+ inp.placeholder=isIncomingReq(c)?T("Terima permintaan dulu untuk balas…","Accept the request to reply…"):canType?T("Ketik pesan…","Type a message…"):T("Tidak bisa mengirim pesan","Cannot send messages");
  $("#msgs").scrollTop=$("#msgs").scrollHeight;
  $$("#msgs [data-msg]").forEach(function(el){el.onclick=function(e){
    if(e.target.closest("[data-poll],[data-txdetail],[data-voice]"))return;
@@ -786,6 +833,10 @@ function pushMsg(id,m){m.id=m.id||uid("m");m.at=m.at||Date.now();chatState(id).m
  if(currentRoom===id)renderMsgs();return m}
 function sendText(){var text=$("#input").value.trim();if(!text||!currentRoom)return;
  var c=chatInfo(currentRoom);
+ if(c.real&&reqState(c)==="rejected"){toast(T("Kamu belum bisa mengirim pesan ke pengguna ini.","You cannot message this user right now."));return}
+ if(isIncomingReq(c)){toast(T("Terima permintaan dulu untuk balas.","Accept the request first to reply."));return}
+ if(isOutgoingReq(c)&&chatState(currentRoom).msgs.filter(function(m){return m.from==="me"}).length>=3){
+  toast(T("Maks 3 pesan sebelum diterima. Tunggu dia menerima ya.","Max 3 messages before acceptance. Please wait for them to accept."));return}
  if(editId){var m=chatState(currentRoom).msgs.filter(function(x){return x.id===editId})[0];
   if(m){m.text=text;m.edited=true}editId=null;$("#input").value="";updateReplyBar();persist();renderMsgs();return}
  var msg=pushMsg(currentRoom,{from:"me",type:"text",text:text,replyTo:replyTo});
@@ -1090,7 +1141,7 @@ function goSSO(){try{sessionStorage.setItem("chainlychat_sso_redirect",String(Da
  $("#loginGate").classList.add("open");goSSO();
 })();
 render();if(session())fbInit(function(){});
-window.ChainlyChat={openRoom:openRoom,addVirtual:addVirtual,state:function(){return S},
+window.ChainlyChat={openRoom:openRoom,openRealChat:openRealChat,setReqStatus:setReqStatus,fb:function(){return FB},addVirtual:addVirtual,state:function(){return S},
  setView:function(v){view=v;render()},setDiscover:function(m){discoverMode=m;view="discover";render()}};
 </script>
 </body>
