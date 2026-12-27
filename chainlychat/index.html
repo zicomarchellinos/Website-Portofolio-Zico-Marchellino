@@ -222,7 +222,7 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
 <input type="file" id="imgInput" accept="image/*" hidden>
 <script>
 "use strict";
-/* ChainlyChat v1.3.3 — demo portofolio.
+/* ChainlyChat v1.3.4 — demo portofolio.
    Bot & teman virtual = AI berlabel, bukan orang asli.
    Teman Asli = Firebase (match-friends-516902) anonymous auth + Firestore,
    aktif setelah Anonymous Auth + firestore.rules di-deploy pemilik project.
@@ -546,7 +546,7 @@ function renderRealArea(){var el=$("#realArea");if(!el)return;
      '<div class="small muted">📍 '+esc(d.city||"")+" • ±"+fmtDist(x.dkm)+"</div></div></div>"+
      (d.bio?'<p style="margin:10px 0 8px">'+esc(d.bio)+"</p>":"")+
      '<div class="chips" style="padding-bottom:4px">'+(d.interests||[]).map(function(i){return '<span class="chip" style="min-height:36px;padding:6px 12px">'+interestLabel(i)+"</span>"}).join("")+"</div>"+
-     '<div class="btnrow"><button class="btn green" data-realchat="'+x.uid+'">💬 '+T("Chat","Chat")+'</button>'+
+     '<div class="btnrow"><button class="btn green" data-realchat="'+x.uid+'">🤝 '+T("Match & Chat","Match & Chat")+'</button>'+
      '<button class="btn soft" data-report="real-'+x.uid+'" style="flex:0 0 auto">🚩</button></div></div>'}).join("")
    :'<div class="empty"><div class="big">📍</div><b>'+T("Belum ada pengguna asli terdaftar di sekitar.","No real users registered nearby yet.")+'</b><p>'+T("Jadilah yang pertama tampil, lalu bagikan link ChainlyChat ke temanmu supaya mereka ikut muncul di sini.","Be the first to appear, then share the ChainlyChat link so your friends show up here too.")+"</p></div>");
    $$("[data-rrad]").forEach(function(b){b.onclick=function(){filterRadius=+b.dataset.rrad;render()}});
@@ -603,7 +603,7 @@ function openRealChat(otherUid,cb){var p=FB.profiles.filter(function(x){return x
     return ref.set({participants:[FB.uid,otherUid],names:names,status:"requested",requestedBy:FB.uid,updatedAt:Date.now()})}
    var d=doc.data()||{};S.realChats[cid].status=d.status||"accepted";S.realChats[cid].requestedBy=d.requestedBy||null;persist();
    return ref.update({names:names,updatedAt:Date.now()});
-  }).then(function(){if(currentRoom===cid)renderMsgs();if(cb)cb(true)}).catch(function(e){if(cb)cb(false,e)});
+  }).then(function(){if(currentRoom===cid)renderMsgs();if(cb)cb(true)}).catch(function(e){toast(T("Gagal match/chat: ","Match/chat failed: ")+(e.code||e.message));if(cb)cb(false,e)});
   openRoom(cid);listenReal(cid)})}
 function setReqStatus(cid,status){var c=chatInfo(cid);if(!c)return;if(c.requestedBy&&FB.uid&&c.requestedBy===FB.uid){toast(T("Pengirim tidak bisa menerima permintaannya sendiri.","The sender cannot accept their own request."));return}
  c.status=status;persist();
@@ -625,7 +625,7 @@ var PERM_ERR={"permission-denied":1,"not-found":1,"unauthenticated":1,"invalid-a
 function netBar(msg,retry){var b=$("#netBar");if(!b)return;if(msg){b.innerHTML=esc(msg)+(retry?' <button id="rtRetry" style="margin-left:8px;background:#fff;color:#b54708;border:0;border-radius:999px;padding:4px 12px;font-weight:800;cursor:pointer">'+T("Coba Lagi","Retry")+'</button> <button id="rtFix" style="margin-left:6px;background:#7a2e0e;color:#fff;border:0;border-radius:999px;padding:4px 12px;font-weight:800;cursor:pointer">'+T("Perbaiki Koneksi","Fix Connection")+"</button>":"");b.style.display="block";var r=$("#rtRetry");if(r)r.onclick=function(){retryRealtime(true)};var f=$("#rtFix");if(f)f.onclick=fixConnection}else b.style.display="none"}
 function fixConnection(){/* bersihkan cache chat asli lokal + cache SW, lalu muat ulang bersih */
  try{Object.keys(S.realChats||{}).forEach(function(id){delete S.chats[id]});S.realChats={};persist()}catch(e){}
- function go(){location.replace(location.pathname+"?v=133&fix="+Date.now())}
+ function go(){location.replace(location.pathname+"?v=134&fix="+Date.now())}
  if(window.caches&&caches.keys)caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("chainlychat-")===0}).map(function(k){return caches.delete(k)}))}).then(go,go);
  else go()}
 function purgeGhostChat(cid,why){if(!S.realChats[cid])return false;
@@ -689,10 +689,43 @@ function listenProfiles(){if(profilesUnsub||!FB.uid)return;
  .onSnapshot(function(snap){rtOk("global");FB._snapDocs=[];snap.forEach(function(d){FB._snapDocs.push(d);
    var rc=S.realChats["real-"+[FB.uid,d.id].sort().join("_")];
    if(rc){rc.online=Date.now()-(d.data().updatedAt||0)<90000;rc.lastSeen=d.data().updatedAt||0}});
+  discoverPairChats();
   if(view==="discover"&&discoverMode==="real")renderRealArea();
   if(currentRoom&&chatInfo(currentRoom)&&chatInfo(currentRoom).real)updateRoomSub();
   renderNav()},
   function(e){profilesUnsub=null;rtFail(e)})}
+
+/* v1.3.4: query daftar chat (participants array-contains) ditolak rules
+   terbit (permission-denied terbukti via REST), jadi chat masuk tidak
+   pernah muncul. Fallback: chatId deterministik per pasangan profil,
+   cek dokumen chat tiap profil tampil secara berkala (get peserta sah). */
+var _pairTimer=null,_pairBusy=false;
+function mergeRealChatDoc(docId,d){var other=(d.participants||[]).filter(function(x){return x!==FB.uid})[0];if(!other)return false;
+ var name=(d.names&&d.names[other])||"Pengguna Chainly",changed=false;
+ if(!S.realChats[docId]){S.realChats[docId]={id:docId,name:name,color:"#128c4a",real:true,otherUid:other,online:false};changed=true}
+ var c=S.realChats[docId];c.name=name;c.otherUid=other;
+ var prev=c.status;c.status=d.status||"accepted";c.requestedBy=d.requestedBy||null;
+ c.lastText=d.lastText||c.lastText||"";c.lastAt=d.lastAt||c.lastAt||0;
+ c.typingAt=d.typing&&d.typing[other]||0;c.otherReadAt=d.readAt&&d.readAt[other]||0;
+ var st=chatState(docId);
+ if(isIncomingReq(c)&&d.lastAt&&st.reqNotified!==d.lastAt){st.reqNotified=d.lastAt;notifyRequest(c);changed=true}
+ var myRead=(d.readAt&&d.readAt[FB.uid])||st.readAt||0;
+ if(d.lastFrom&&d.lastFrom!==FB.uid&&d.lastAt&&d.lastAt>myRead&&currentRoom!==docId&&st.lastNotified!==d.lastAt){
+   st.unread=(st.unread||0)+1;st.lastNotified=d.lastAt;beep();changed=true}
+ if(prev!==c.status)changed=true;
+ if(changed)persist();
+ return changed}
+function discoverPairChats(){if(_pairBusy||!FB.uid||!window.firebase||!firebase.firestore)return;
+ var docs=(FB._snapDocs||[]).filter(function(d){return d.id!==FB.uid});
+ if(!docs.length)return;_pairBusy=true;var pending=docs.length,any=false;
+ docs.forEach(function(d){var cid=realChatId(d.id);
+  firebase.firestore().collection("chainlychat_chats").doc(cid).get().then(function(doc){
+   if(doc.exists&&mergeRealChatDoc(cid,doc.data()||{}))any=true;
+  }).catch(function(){}).then(function(){if(--pending<=0){_pairBusy=false;
+   if(any){renderNav();if(view==="chats"&&!currentRoom)render();
+    if(currentRoom&&chatInfo(currentRoom)&&chatInfo(currentRoom).real)renderMsgs()}}})})}
+function startPairDiscovery(){discoverPairChats();
+ if(_pairTimer)clearInterval(_pairTimer);_pairTimer=setInterval(discoverPairChats,12000)}
 function listenMyChats(){if(chatsUnsub||!FB.uid)return;
  chatsUnsub=firebase.firestore().collection("chainlychat_chats").where("participants","array-contains",FB.uid)
  .onSnapshot(function(snap){rtOk("global");var changed=false,seen={};
@@ -714,7 +747,11 @@ function listenMyChats(){if(chatsUnsub||!FB.uid)return;
    if(!seen[id]&&!(rc._pendingAt&&Date.now()-rc._pendingAt<60000)){delete S.realChats[id];delete S.chats[id];changed=true;
     if(currentRoom===id){currentRoom=null;$("#room").classList.remove("open")}}});
   if(changed)persist();renderNav();if(view==="chats"&&!currentRoom)render()},
-  function(e){chatsUnsub=null;rtFail(e)})}
+  function(e){chatsUnsub=null;
+   if(e&&e.code==="permission-denied"){/* rules menolak query daftar chat: pakai penemuan per pasangan */
+     console.warn("[ChainlyChat] query daftar chat ditolak rules, fallback pair discovery");
+     rtOk("global");startPairDiscovery();return}
+   rtFail(e)})}
 function updateRoomSub(){var c=chatInfo(currentRoom);if(!c||!c.real)return;var el=$("#roomSub");if(!el)return;
  if(c.typingAt&&Date.now()-c.typingAt<6000)el.textContent=T("sedang mengetik…","typing…");
  else if(!navigator.onLine)el.textContent=T("offline, menunggu koneksi","offline, waiting for connection");
@@ -798,8 +835,8 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
- '<div class="card"><b>ℹ️ ChainlyChat v1.3.3</b><p class="small muted" style="margin:6px 0">'+
- T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.3.3: "+T("Self-heal realtime: chat hantu pasca-reset dibersihkan otomatis, error permanen tidak di-retry selamanya, tombol Perbaiki Koneksi, cek versi baru otomatis. ","Realtime self-heal: ghost chats after reset auto-cleaned, permanent errors no longer retry forever, Fix Connection button, automatic new-version check. ")+"v1.3.2: "+T("Fix realtime terputus: retry otomatis backoff, tombol Coba Lagi, banner hilang saat tersambung lagi. ","Realtime disconnect fix: automatic backoff retry, Retry button, banner clears on reconnect. ")+"'+T("Audit bug: cache chat hantu pasca-reset dibersihkan, loop tanda dibaca diperbaiki, PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: ghost chat cache after reset cleared, read-receipt loop fixed, PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan: masuk history sebagai Permintaan dengan notifikasi Terima/Tolak, maks 3 pesan sebelum diterima. ","Strangers can message first: it lands in history as a Request with Accept/Decline notification, max 3 messages before acceptance. ")+'v1.2.0: '+T("Belum login langsung diarahkan ke halaman login ChainlySSO, setelah login kembali otomatis ke ChainlyChat. ","Not signed in redirects straight to the ChainlySSO login page, then returns automatically to ChainlyChat. ")+'v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
+ '<div class="card"><b>ℹ️ ChainlyChat v1.3.4</b><p class="small muted" style="margin:6px 0">'+
+ T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.3.4: "+T("Fix match & chat asli: query daftar chat ditolak rules Firebase, chat masuk kini ditemukan per pasangan profil, tombol Match & Chat. ","Match & real chat fix: chat-list query rejected by Firebase rules, incoming chats now discovered per profile pair, Match & Chat button. ")+"v1.3.3: "+T("Self-heal realtime: chat hantu pasca-reset dibersihkan otomatis, error permanen tidak di-retry selamanya, tombol Perbaiki Koneksi, cek versi baru otomatis. ","Realtime self-heal: ghost chats after reset auto-cleaned, permanent errors no longer retry forever, Fix Connection button, automatic new-version check. ")+"v1.3.2: "+T("Fix realtime terputus: retry otomatis backoff, tombol Coba Lagi, banner hilang saat tersambung lagi. ","Realtime disconnect fix: automatic backoff retry, Retry button, banner clears on reconnect. ")+"'+T("Audit bug: cache chat hantu pasca-reset dibersihkan, loop tanda dibaca diperbaiki, PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: ghost chat cache after reset cleared, read-receipt loop fixed, PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan: masuk history sebagai Permintaan dengan notifikasi Terima/Tolak, maks 3 pesan sebelum diterima. ","Strangers can message first: it lands in history as a Request with Accept/Decline notification, max 3 messages before acceptance. ")+'v1.2.0: '+T("Belum login langsung diarahkan ke halaman login ChainlySSO, setelah login kembali otomatis ke ChainlyChat. ","Not signed in redirects straight to the ChainlySSO login page, then returns automatically to ChainlyChat. ")+'v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
