@@ -214,16 +214,15 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
 <div id="loginGate"><div class="loginbox">
  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#0b5ed7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8c-1.4 0-2.8-.3-4-1L3 20l1.1-5.2A8 8 0 1 1 21 12z" fill="#e8f0fe"/></svg></div>
  <h1>ChainlyChat</h1>
- <p id="loginText">Satu login ChainlySSO untuk semua aplikasi Chainly. Chat, grup, panggilan, kirim saldo &amp; poin, cari teman virtual dan teman asli sekitar.</p>
- <button class="btn" id="demoLoginBtn">Masuk sebagai Demo</button>
- <a class="btn ghost" href="/chainlyid/" style="text-decoration:none">Login ChainlySSO</a>
+ <p id="loginText">Mengarahkan ke halaman login ChainlySSO… Satu login ChainlySSO untuk semua aplikasi Chainly. Chat, grup, panggilan, kirim saldo &amp; poin, cari teman virtual dan teman asli sekitar.</p>
+ <a class="btn" id="ssoLoginBtn" href="/chainlyid/?authorize=chainlychat&amp;redirect=%2Fchainlychat%2F&amp;scope=openid%20profile%20email" style="text-decoration:none;text-align:center">Login ChainlySSO</a>
  <p class="small" style="opacity:.85">Demo portofolio. Kontak bot &amp; teman virtual berlabel AI. Teman asli memakai Firebase bila sudah diaktifkan.</p>
 </div></div>
 <div id="toast" role="status"></div>
 <input type="file" id="imgInput" accept="image/*" hidden>
 <script>
 "use strict";
-/* ChainlyChat v1.1.0 — demo portofolio.
+/* ChainlyChat v1.2.0 — demo portofolio.
    Bot & teman virtual = AI berlabel, bukan orang asli.
    Teman Asli = Firebase (match-friends-516902) anonymous auth + Firestore,
    aktif setelah Anonymous Auth + firestore.rules di-deploy pemilik project.
@@ -696,8 +695,8 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
- '<div class="card"><b>ℹ️ ChainlyChat v1.1.0</b><p class="small muted" style="margin:6px 0">'+
- T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
+ '<div class="card"><b>ℹ️ ChainlyChat v1.2.0</b><p class="small muted" style="margin:6px 0">'+
+ T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.2.0: '+T("Belum login langsung diarahkan ke halaman login ChainlySSO, setelah login kembali otomatis ke ChainlyChat. ","Not signed in redirects straight to the ChainlySSO login page, then returns automatically to ChainlyChat. ")+'v1.1.0: '+T("Chat realtime Teman Asli: pesan masuk tanpa refresh, mengetik, online, tanda dibaca, badge belum dibaca. Daftar Chat hanya chat asli, bot disembunyikan (toggle di Pengaturan).","Real-friend realtime chat: messages arrive without refresh, typing, online, read receipts, unread badge. Chat list shows real chats only, bots hidden (toggle in Settings).")+"</p>"+
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
@@ -711,7 +710,7 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  $("#installBtn2").onclick=function(){if(window._deferredPrompt)window._deferredPrompt.prompt();
   else openSheet("<h2>📲 "+T("Pasang ChainlyChat","Install ChainlyChat")+"</h2><p>"+T("Android/Chrome: menu ⋮ → <b>Install app</b>. iPhone/Safari: <b>Share</b> → <b>Add to Home Screen</b>.","Android/Chrome: ⋮ menu → <b>Install app</b>. iPhone/Safari: <b>Share</b> → <b>Add to Home Screen</b>.")+"</p>")};
  $("#logoutBtn").onclick=function(){localStorage.removeItem("chainlyid_session");localStorage.removeItem("chainlysso.session.v1");
-  save("chainlysso.logout.v1",{at:Date.now(),from:"chainlychat",reason:"logout"});location.reload()}}
+  save("chainlysso.logout.v1",{at:Date.now(),from:"chainlychat",reason:"logout"});try{sessionStorage.removeItem("chainlychat_sso_redirect")}catch(e){}location.replace(SSO_URL)}}
 
 /* ---------- sheet ---------- */
 function openSheet(html){$("#sheet").innerHTML=html;$("#sheetWrap").classList.add("open")}
@@ -1076,13 +1075,20 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 window.addEventListener("storage",function(e){
  if(["chainlybank_state","chainly_points","chainlyid_session","chainlysso.session.v1"].indexOf(e.key)>=0&&view==="profile")render()});
 seed();renderAttach();
-if(!session()){$("#loginGate").classList.add("open")}
-else ensureDemoBank();
-$("#demoLoginBtn").onclick=function(){
- save("chainlyid_session",{email:"chainly@chainly.id",name:"Pengguna Chainly",demo:true,at:Date.now()});
- if(!ls("chainlyid_account",null))save("chainlyid_account",{email:"chainly@chainly.id",name:"Pengguna Chainly",demo:true});
- ensureDemoBank();$("#loginGate").classList.remove("open");render();fbInit(function(){});
- toast(T("Masuk sebagai demo ChainlySSO","Signed in as ChainlySSO demo"))};
+var SSO_URL="/chainlyid/?authorize=chainlychat&redirect="+encodeURIComponent("/chainlychat/")+"&scope="+encodeURIComponent("openid profile email");
+function goSSO(){try{sessionStorage.setItem("chainlychat_sso_redirect",String(Date.now()))}catch(e){}location.replace(SSO_URL)}
+(function(){
+ var q=new URLSearchParams(location.search),st=q.get("chainlyid");
+ if(st){q.delete("chainlyid");q.delete("code");history.replaceState(null,"",location.pathname+(q.toString()?"?"+q.toString():"")+location.hash)}
+ if(session()){ensureDemoBank();try{sessionStorage.removeItem("chainlychat_sso_redirect")}catch(e){}
+   if(st==="approved")setTimeout(function(){toast(T("Login ChainlySSO berhasil","Signed in with ChainlySSO"))},400);return}
+ /* Belum login: langsung ke halaman login ChainlySSO.
+    Anti-loop: bila baru saja kembali tanpa sesi (ditolak/dibatalkan), tampilkan gate. */
+ var last=0;try{last=+sessionStorage.getItem("chainlychat_sso_redirect")||0}catch(e){}
+ if(st==="denied"||st==="error"||(last&&Date.now()-last<15000)){$("#loginGate").classList.add("open");
+   $("#loginText").textContent=T("Login dibatalkan. Tekan Login ChainlySSO untuk masuk, setelah login kamu kembali otomatis ke ChainlyChat.","Sign-in was cancelled. Tap Login ChainlySSO to continue; you will return to ChainlyChat automatically.");return}
+ $("#loginGate").classList.add("open");goSSO();
+})();
 render();if(session())fbInit(function(){});
 window.ChainlyChat={openRoom:openRoom,addVirtual:addVirtual,state:function(){return S},
  setView:function(v){view=v;render()},setDiscover:function(m){discoverMode=m;view="discover";render()}};
