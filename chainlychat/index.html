@@ -223,7 +223,7 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
 <input type="file" id="imgInput" accept="image/*" hidden>
 <script>
 "use strict";
-/* ChainlyChat v1.0.0 — demo portofolio.
+/* ChainlyChat v1.0.1 — demo portofolio.
    Bot & teman virtual = AI berlabel, bukan orang asli.
    Teman Asli = Firebase (match-friends-516902) anonymous auth + Firestore,
    aktif setelah Anonymous Auth + firestore.rules di-deploy pemilik project.
@@ -334,7 +334,7 @@ function previewText(m){if(!m)return "";if(m.type==="image")return "📷 "+T("Fo
  return m.text||""}
 
 /* ---------- navigasi & view ---------- */
-var view="chats",discoverMode="virtual",filterInterest="all",filterRadius=0,searchQ="",showArchived=false;
+var view="chats",discoverMode="virtual",filterInterest="all",filterRadius=0,sortMode="distance",searchQ="",showArchived=false;
 var NAV=[["chats","💬","Chat","Chats"],["discover","🧭","Cari Teman","Find Friends"],["status","⭕","Status","Status"],["calls","📞","Panggilan","Calls"],["profile","👤","Profil","Profile"]];
 function totalUnread(){return allChats().reduce(function(a,c){return a+(chatState(c.id).unread||0)},0)}
 function renderNav(){$("#bottom").innerHTML=NAV.map(function(n){
@@ -345,7 +345,7 @@ function render(){renderNav();document.body.classList.toggle("dark",S.theme==="d
  $("#themeBtn").textContent=S.theme==="dark"?"☀️":"🌙";
  $("#langId").classList.toggle("on",S.lang==="id");$("#langEn").classList.toggle("on",S.lang==="en");
  document.documentElement.lang=S.lang;
- $("#hSub").textContent=T("Chat • Teman Virtual • Teman Asli Sekitar","Chat • Virtual Friends • Real Friends Nearby");
+ $("#hSub").textContent=T("Chat • Teman Virtual • Teman Asli Semua Lokasi","Chat • Virtual Friends • Real Friends, All Locations");
  ({chats:vChats,discover:vDiscover,status:vStatus,calls:vCalls,profile:vProfile}[view]||vChats)()}
 function installBarHTML(){return '<div class="installbar" id="installBar"><div style="flex:1"><b>'+T("Pasang ChainlyChat","Install ChainlyChat")+
  '</b><div class="small" style="opacity:.9">'+T("Bisa dibuka offline, full screen seperti aplikasi.","Works offline, full screen like an app.")+
@@ -387,6 +387,13 @@ function distKm(a,b){var R=6371,dLat=(b[0]-a[0])*Math.PI/180,dLng=(b[1]-a[1])*Ma
  var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
 function fmtDist(km){if(km<1)return Math.round(km*1000)+" m";return (km<10?km.toFixed(1):Math.round(km))+" km"}
+function radiusChipsHTML(attr){return '<div class="chips">'+[0,5,10,25,50].map(function(r){return '<button class="chip '+(filterRadius===r?"on":"")+'" '+attr+'="'+r+'">'+(r?r+" km":"🌍 "+T("Semua Lokasi","All Locations"))+"</button>"}).join("")+"</div>"}
+function sortChipsHTML(attr){return '<div class="chips"><span class="chip" style="border:0;background:transparent;padding-left:2px">'+T("Urut:","Sort:")+'</span>'+[["distance",T("Terdekat","Nearest")],["name",T("Nama","Name")],["interest",T("Minat","Interest")]].map(function(o){return '<button class="chip '+(sortMode===o[0]?"on":"")+'" '+attr+'="'+o[0]+'">'+o[1]+"</button>"}).join("")+"</div>"}
+function sortFriends(list,getD,getName,getInterests){list.sort(function(a,b){
+ if(sortMode==="name")return getName(a).localeCompare(getName(b));
+ if(sortMode==="interest"){var ma=filterInterest!=="all"&&getInterests(a).indexOf(filterInterest)>=0?0:1,mb=filterInterest!=="all"&&getInterests(b).indexOf(filterInterest)>=0?0:1;
+  if(ma!==mb)return ma-mb;var ia=getInterests(a).join(","),ib=getInterests(b).join(",");if(ia!==ib)return ia.localeCompare(ib)}
+ return getD(a)-getD(b)});return list}
 
 function vDiscover(){var mc=myCoords();
  var head='<h2 class="sec">🧭 '+T("Cari Teman","Find Friends")+'</h2>'+
@@ -403,7 +410,7 @@ function vDiscover(){var mc=myCoords();
   if(filterInterest!=="all")list=list.filter(function(x){return x.v.interests.indexOf(filterInterest)>=0});
   if(filterRadius)list=list.filter(function(x){return x.d<=filterRadius});
   if(searchQ)list=list.filter(function(x){return x.v.name.toLowerCase().indexOf(searchQ.toLowerCase())>=0});
-  list.sort(function(a,b){return a.d-b.d});
+  sortFriends(list,function(x){return x.d},function(x){return x.v.name},function(x){return x.v.interests});
   var pins=list.slice(0,8).map(function(x,i){var ang=i*47*Math.PI/180,r=Math.min(42,8+x.d*0.55);
    var left=50+Math.cos(ang)*r,top=52+Math.sin(ang)*r*0.72;
    return '<div class="pin" style="left:'+left+"%;top:"+top+'%">📍<small>'+esc(x.v.name)+" • "+fmtDist(x.d)+"</small></div>"}).join("");
@@ -411,7 +418,8 @@ function vDiscover(){var mc=myCoords();
   '<div class="searchbar">🔍<input id="searchInput" placeholder="'+T("Cari nama teman virtual…","Search virtual friends…")+'" value="'+esc(searchQ)+'"></div>'+
   '<div class="chips"><button class="chip '+(filterInterest==="all"?"on":"")+'" data-fi="all">'+T("Semua minat","All interests")+"</button>"+
   INTERESTS.map(function(i){return '<button class="chip '+(filterInterest===i[0]?"on":"")+'" data-fi="'+i[0]+'">'+interestLabel(i[0])+"</button>"}).join("")+"</div>"+
-  '<div class="chips">'+[0,5,10,25,50].map(function(r){return '<button class="chip '+(filterRadius===r?"on":"")+'" data-rad="'+r+'">'+(r?r+" km":T("Semua jarak","Any distance"))+"</button>"}).join("")+"</div>"+
+  radiusChipsHTML("data-rad")+sortChipsHTML("data-sort")+
+  '<p class="small muted" style="margin:2px 2px 10px">'+(filterRadius?T("Menampilkan ","Showing ")+list.length+T(" teman virtual dalam radius "+filterRadius+" km dari "," virtual friends within "+filterRadius+" km of ")+esc(S.myLoc?T("lokasi GPS kamu","your GPS location"):S.city)+".":T("🌍 Semua Lokasi: menampilkan ","🌍 All Locations: showing ")+list.length+T(" teman virtual dari seluruh Indonesia, tetap diurutkan dari yang terdekat dengan "," virtual friends from all over Indonesia, still sorted nearest to ")+esc(S.myLoc?T("lokasi GPS kamu","your GPS location"):S.city)+".")+"</p>"+
   '<div class="mapbox"><div class="road" style="left:-10%;top:46%;width:120%;height:16px;transform:rotate(-8deg)"></div>'+
   '<div class="road" style="left:44%;top:-10%;width:14px;height:120%;transform:rotate(6deg)"></div>'+
   '<div class="pin me" style="left:50%;top:54%">🔵<small>'+T("Kamu","You")+"</small></div>"+pins+"</div>"+
@@ -441,6 +449,7 @@ function vDiscover(){var mc=myCoords();
  var si=$("#searchInput");if(si)si.oninput=function(){searchQ=si.value;var v=si.value;vDiscover();var n=$("#searchInput");if(n){n.focus();n.setSelectionRange(v.length,v.length)}};
  $$("[data-fi]").forEach(function(b){b.onclick=function(){filterInterest=b.dataset.fi;render()}});
  $$("[data-rad]").forEach(function(b){b.onclick=function(){filterRadius=+b.dataset.rad;render()}});
+ $$("[data-sort]").forEach(function(b){b.onclick=function(){sortMode=b.dataset.sort;render()}});
  $$("[data-add]").forEach(function(b){b.onclick=function(){addVirtual(b.dataset.add)}});
  $$("[data-remove]").forEach(function(b){b.onclick=function(){S.friends=S.friends.filter(function(x){return x!==b.dataset.remove});persist();toast(T("Teman virtual dihapus","Virtual friend removed"));render()}});
  $$("[data-unblock]").forEach(function(b){b.onclick=function(){S.blocked=S.blocked.filter(function(x){return x!==b.dataset.unblock});persist();render()}});
@@ -500,17 +509,18 @@ function renderRealArea(){var el=$("#realArea");if(!el)return;
  fbInit(function(ok){var list=$("#realList");if(!list)return;
   if(!ok){list.innerHTML='<div class="card"><b>☁️ '+T("Teman Asli menunggu aktivasi Firebase","Real Friends waiting for Firebase activation")+'</b><p class="small muted">'+esc(fbErrText())+'</p><p class="small">'+T("Sambil menunggu, Teman Virtual AI tetap bisa diajak chat sekarang. Jadilah yang pertama tampil, lalu bagikan link ChainlyChat ke temanmu.","Meanwhile, AI Virtual Friends can chat right now. Be the first to appear, then share the ChainlyChat link with your friends.")+"</p></div>";return}
   if(S.myProfile&&!S.myProfile.synced)fbSaveProfile();
-  firebase.firestore().collection("chainlychat_profiles").where("visible","==",true).limit(100).onSnapshot(function(snap){
+  firebase.firestore().collection("chainlychat_profiles").where("visible","==",true).limit(500).onSnapshot(function(snap){
    var mc=myCoords(),arr=[];
    snap.forEach(function(doc){var d=doc.data();if(doc.id===FB.uid)return;
     if(S.blocked.indexOf("real-"+doc.id)>=0)return;
     var dkm=(typeof d.lat==="number"&&typeof d.lng==="number")?distKm(mc,[d.lat,d.lng]):9999;
     arr.push({uid:doc.id,d:d,dkm:dkm})});
-   arr.sort(function(a,b){return a.dkm-b.dkm});
    if(filterRadius)arr=arr.filter(function(x){return x.dkm<=filterRadius});
+   sortFriends(arr,function(x){return x.dkm},function(x){return x.d.nickname||""},function(x){return x.d.interests||[]});
    FB.profiles=arr;
    var el2=$("#realList");if(!el2)return;
-   el2.innerHTML='<div class="chips">'+[0,5,10,25,50].map(function(r){return '<button class="chip '+(filterRadius===r?"on":"")+'" data-rrad="'+r+'">'+(r?r+" km":T("Semua jarak","Any distance"))+"</button>"}).join("")+"</div>"+
+   el2.innerHTML=radiusChipsHTML("data-rrad")+sortChipsHTML("data-rsort")+
+   '<p class="small muted" style="margin:2px 2px 10px">'+(filterRadius?T("Menampilkan ","Showing ")+arr.length+T(" pengguna asli dalam radius "+filterRadius+" km."," real users within "+filterRadius+" km."):T("🌍 Semua Lokasi: menampilkan ","🌍 All Locations: showing ")+arr.length+T(" pengguna asli dari seluruh Indonesia/dunia, tetap diurutkan dari yang terdekat."," real users from all of Indonesia/worldwide, still sorted nearest first."))+"</p>"+
    (arr.length?arr.map(function(x){var d=x.d;
      return '<div class="vcard"><div class="vhead">'+avatarHTML({name:d.nickname||"?",color:"#128c4a",online:Date.now()-(d.updatedAt||0)<15*6e4})+
      '<div style="flex:1"><b>'+esc(d.nickname||"Pengguna Chainly")+'</b> <span class="tag real">'+T("Asli","Real")+'</span>'+
@@ -521,6 +531,7 @@ function renderRealArea(){var el=$("#realArea");if(!el)return;
      '<button class="btn soft" data-report="real-'+x.uid+'" style="flex:0 0 auto">🚩</button></div></div>'}).join("")
    :'<div class="empty"><div class="big">📍</div><b>'+T("Belum ada pengguna asli terdaftar di sekitar.","No real users registered nearby yet.")+'</b><p>'+T("Jadilah yang pertama tampil, lalu bagikan link ChainlyChat ke temanmu supaya mereka ikut muncul di sini.","Be the first to appear, then share the ChainlyChat link so your friends show up here too.")+"</p></div>");
    $$("[data-rrad]").forEach(function(b){b.onclick=function(){filterRadius=+b.dataset.rrad;render()}});
+   $$("[data-rsort]").forEach(function(b){b.onclick=function(){sortMode=b.dataset.rsort;render()}});
    $$("[data-realchat]").forEach(function(b){b.onclick=function(){openRealChat(b.dataset.realchat)}});
    $$("#realList [data-report]").forEach(function(b){b.onclick=function(){reportSheet(b.dataset.report)}});
   },function(e){FB.err=e.code||"firestore";var el2=$("#realList");
@@ -627,8 +638,8 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
- '<div class="card"><b>ℹ️ ChainlyChat v1.0.0</b><p class="small muted" style="margin:6px 0">'+
- T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+
+ '<div class="card"><b>ℹ️ ChainlyChat v1.0.1</b><p class="small muted" style="margin:6px 0">'+
+ T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+'<p class="small muted">v1.0.1: '+T("Cari teman di Semua Lokasi (seluruh Indonesia/dunia), urut terdekat/nama/minat.","Find friends in All Locations (all of Indonesia/worldwide), sort by nearest/name/interest.")+"</p>"+
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
