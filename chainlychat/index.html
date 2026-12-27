@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChainlyChat — Chat, Teman Virtual & Teman Asli Sekitar</title>
+<meta name="description" content="ChainlyChat: chat, grup, panggilan, status, kirim saldo ChainlyBank dan poin di chat, cari teman virtual AI dan teman asli sekitar berbasis lokasi. Terhubung ChainlySSO dan Chainly Super App.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b5ed7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ChainlyChat">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--blue:#0b5ed7;--blue2:#0194f3;--navy:#0b1f4a;--bg:#eef4ff;--card:#fff;--text:#10233f;--muted:#5b6b82;--line:#dbe6f5;--bubble:#fff;--mine:#0b5ed7;--green:#128c4a;--red:#d92d20;--amber:#b54708;--radius:18px}
+body.dark{--bg:#0a1424;--card:#12233d;--text:#eaf2ff;--muted:#9db4d0;--line:#21395c;--bubble:#162c4c;--mine:#0b5ed7}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font:inherit;font-size:16px;color:var(--text)}
+a{color:var(--blue)}
+#app{max-width:760px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;border-radius:0 0 22px 22px;box-shadow:0 8px 24px rgba(11,31,74,.25)}
+.hrow{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;background:#fff;display:grid;place-items:center;flex:none}
+.logo svg{width:26px;height:26px}
+.htitle{flex:1;min-width:0}
+.htitle h1{font-size:20px;margin:0;line-height:1.1}
+.htitle p{margin:2px 0 0;font-size:12px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;font-size:17px;flex:none}
+.seg{display:flex;background:rgba(255,255,255,.18);border-radius:11px;padding:3px;flex:none}
+.seg button{color:#fff;padding:5px 10px;border-radius:8px;font-size:13px;font-weight:700}
+.seg button.on{background:#fff;color:var(--blue)}
+main{flex:1;padding:14px 14px 96px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.searchbar{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:12px}
+.searchbar input{flex:1;border:0;outline:0;background:none;min-height:50px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;scroll-snap-align:start;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;min-height:42px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chatrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:9px;min-height:72px}
+.avatar{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;position:relative}
+.avatar .dot{position:absolute;right:1px;bottom:1px;width:13px;height:13px;border-radius:50%;background:#22c55e;border:2.5px solid var(--card)}
+.avatar.ring{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--blue2)}
+.cmeta{flex:1;min-width:0}
+.cname{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cprev{color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ctime{text-align:right;font-size:12px;color:var(--muted);flex:none}
+.badge{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:var(--green);color:#fff;font-size:12px;font-weight:800;margin-top:5px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e8f0fe;color:var(--blue);vertical-align:middle}
+.tag.ai{background:#f3eafd;color:#6941c6}.tag.real{background:#e6f4ea;color:var(--green)}.tag.warn{background:#fef3e2;color:var(--amber)}
+body.dark .tag{background:#1b3a66;color:#9ec5ff}body.dark .tag.ai{background:#33225e;color:#cdb8ff}body.dark .tag.real{background:#123c26;color:#7fe0a8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:#fff;font-weight:700;border-radius:14px;padding:13px 18px;min-height:52px;font-size:16px}
+.btn.ghost{background:var(--card);color:var(--blue);border:1.5px solid var(--blue)}
+.btn.soft{background:#e8f0fe;color:var(--blue)}body.dark .btn.soft{background:#1b3a66;color:#9ec5ff}
+.btn.danger{background:var(--red)}.btn.green{background:var(--green)}
+.btn:disabled{opacity:.55}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}.btnrow .btn{flex:1}
+.muted{color:var(--muted)}.small{font-size:13px}
+h2.sec{font-size:18px;margin:6px 2px 10px}
+nav#bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(760px,100%);z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav#bottom button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:600;color:var(--muted);padding:6px 2px;border-radius:12px;min-height:54px;position:relative}
+nav#bottom button.on{color:var(--blue)}
+nav#bottom .ic{font-size:21px;line-height:1}
+nav#bottom .nbadge{position:absolute;top:2px;right:calc(50% - 22px);background:var(--green);color:#fff;font-size:11px;font-weight:800;border-radius:999px;min-width:19px;height:19px;display:grid;place-items:center;padding:0 5px}
+/* room */
+#room{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column;max-width:760px;margin:0 auto}
+#room.open{display:flex}
+.roomhead{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:10px}
+.roomhead .avatar{width:44px;height:44px;font-size:16px}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:7px;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+.msg{max-width:82%;padding:9px 12px;border-radius:16px;background:var(--bubble);border:1px solid var(--line);align-self:flex-start;position:relative;word-break:break-word;line-height:1.42}
+.msg.me{align-self:flex-end;background:var(--mine);color:#fff;border-color:var(--mine);border-bottom-right-radius:5px}
+.msg:not(.me){border-bottom-left-radius:5px}
+.msg .who{font-size:12px;font-weight:800;color:var(--blue);margin-bottom:2px}
+.msg .mt{font-size:11px;opacity:.75;text-align:right;margin-top:3px}
+.msg img.ph{max-width:100%;border-radius:12px;display:block}
+.msg .react{position:absolute;bottom:-11px;right:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:13px}
+.msg .quote{border-left:3px solid var(--blue2);padding:4px 8px;background:rgba(127,160,220,.16);border-radius:8px;font-size:13px;margin-bottom:5px}
+.txcard{min-width:230px}
+.txcard .amt{font-size:22px;font-weight:800}
+.sysmsg{align-self:center;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:12.5px;padding:6px 12px;border-radius:999px;text-align:center;max-width:92%}
+.typing{align-self:flex-start;background:var(--bubble);border:1px solid var(--line);border-radius:16px;padding:11px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.composer{background:var(--card);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.replybar{display:none;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:7px 10px;margin-bottom:7px;font-size:13px}
+.replybar.on{display:flex}
+.crow{display:flex;gap:7px;align-items:flex-end}
+.crow textarea{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:22px;padding:12px 15px;min-height:50px;max-height:120px;resize:none;outline:0}
+.round{width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px;background:var(--bg);border:1px solid var(--line)}
+.round.send{background:var(--blue);color:#fff;border-color:var(--blue)}
+.panel{display:none;padding:10px 2px 2px}.panel.on{display:block}
+.emojigrid{display:flex;flex-wrap:wrap;gap:4px}
+.emojigrid button{font-size:27px;width:48px;height:48px;border-radius:12px}
+.attachgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.attachgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:8px 2px}
+.attachgrid .ai2{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:25px;color:#fff}
+/* sheet */
+#sheetWrap{position:fixed;inset:0;z-index:60;background:rgba(5,15,35,.55);display:none;align-items:flex-end;justify-content:center}
+#sheetWrap.open{display:flex}
+#sheet{background:var(--card);width:min(760px,100%);max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+#sheet h2{margin:2px 0 12px;font-size:20px}
+.field{margin-bottom:13px}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:13px;padding:13px 14px;min-height:54px;outline:0}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.menuitem{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px 6px;border-bottom:1px solid var(--line);font-size:16px;min-height:56px}
+.menuitem:last-child{border-bottom:0}
+.switch{margin-left:auto;width:52px;height:31px;border-radius:999px;background:#c7d5ea;position:relative;flex:none;transition:.2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch.on{background:var(--green)}.switch.on::after{left:24px}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:104px;z-index:90;background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:92%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.vhead{display:flex;gap:13px;align-items:center}
+.vhead .avatar{width:64px;height:64px;font-size:27px}
+.mapbox{position:relative;height:190px;border-radius:18px;background:linear-gradient(160deg,#dceafe,#eaf6ee);border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
+body.dark .mapbox{background:linear-gradient(160deg,#10294d,#0e2c22)}
+.mapbox .road{position:absolute;background:rgba(255,255,255,.75);border-radius:99px}
+body.dark .mapbox .road{background:rgba(255,255,255,.14)}
+.pin{position:absolute;transform:translate(-50%,-100%);text-align:center;font-size:19px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.pin small{display:block;font-size:10px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:1px 6px;color:var(--text)}
+.pin.me{font-size:23px}
+.statusrow{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none}
+.statusrow::-webkit-scrollbar{display:none}
+.statusitem{flex:none;text-align:center;width:74px;font-size:12.5px;font-weight:600}
+.statusitem .avatar{margin:0 auto 5px;width:62px;height:62px}
+.callrow{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:9px}
+#call{position:fixed;inset:0;z-index:70;background:linear-gradient(170deg,#0b1f4a,#0b5ed7);color:#fff;display:none;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));text-align:center}
+#call.open{display:flex}
+#call .avatar{width:118px;height:118px;font-size:44px;margin-top:26px;box-shadow:0 0 0 8px rgba(255,255,255,.15)}
+#callVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.callbtns{margin-top:auto;display:flex;gap:16px;position:relative;z-index:2}
+.callbtns button{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:25px;display:grid;place-items:center}
+.callbtns button.off{background:#fff;color:var(--navy)}
+.callbtns button.end{background:var(--red);width:72px;height:72px}
+#loginGate{position:fixed;inset:0;z-index:80;background:linear-gradient(165deg,var(--navy),var(--blue));color:#fff;display:none;align-items:center;justify-content:center;padding:22px}
+#loginGate.open{display:flex}
+.loginbox{max-width:430px;width:100%;text-align:center}
+.loginbox .logo{width:78px;height:78px;border-radius:24px;margin:0 auto 16px}
+.loginbox .logo svg{width:46px;height:46px}
+.loginbox h1{margin:0 0 8px;font-size:30px}
+.loginbox .btn{width:100%;margin-top:12px;background:#fff;color:var(--blue)}
+.loginbox .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.installbar{display:none;gap:10px;align-items:center;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:16px;padding:13px 15px;margin-bottom:12px}
+.installbar.on{display:flex}
+.pollbar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:5px}
+.pollbar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.pollopt{width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:var(--card)}
+.msg.me .pollopt{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+.empty{text-align:center;padding:34px 18px;color:var(--muted)}
+.empty .big{font-size:46px;margin-bottom:8px}
+@media (max-width:420px){.msg{max-width:88%}.attachgrid{grid-template-columns:repeat(4,1fr)}}
+@media (orientation:landscape) and (max-height:500px){header{padding-top:6px;padding-bottom:8px}main{padding-bottom:86px}#call .avatar{width:76px;height:76px;margin-top:4px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="hrow">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0b5ed7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8c-1.4 0-2.8-.3-4-1L3 20l1.1-5.2A8 8 0 1 1 21 12z" fill="#e8f0fe"/><circle cx="8.5" cy="12" r=".6" fill="#0b5ed7"/><circle cx="12" cy="12" r=".6" fill="#0b5ed7"/><circle cx="15.5" cy="12" r=".6" fill="#0b5ed7"/></svg></div>
+  <div class="htitle"><h1>ChainlyChat</h1><p id="hSub">Chat • Teman Virtual • Teman Asli Sekitar</p></div>
+  <div class="seg" role="group" aria-label="Language"><button id="langId">ID</button><button id="langEn">EN</button></div>
+  <button class="hbtn" id="themeBtn" aria-label="Mode gelap/terang">🌙</button>
+ </div>
+</header>
+<main id="view"></main>
+<nav id="bottom"></nav>
+</div>
+
+<div id="room" aria-label="Ruang chat">
+ <div class="roomhead">
+  <button class="hbtn" id="roomBack" aria-label="Kembali">←</button>
+  <div class="avatar" id="roomAvatar">?</div>
+  <div style="flex:1;min-width:0"><div id="roomName" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div id="roomSub" style="font-size:12.5px;opacity:.9"></div></div>
+  <button class="hbtn" id="roomVoice" aria-label="Panggilan suara">📞</button>
+  <button class="hbtn" id="roomVideo" aria-label="Panggilan video">🎥</button>
+  <button class="hbtn" id="roomInfo" aria-label="Info">⋮</button>
+ </div>
+ <div id="msgs"></div>
+ <div class="composer">
+  <div class="replybar" id="replyBar"><span style="flex:1" id="replyText"></span><button id="replyCancel" aria-label="Batal balas">✕</button></div>
+  <div class="crow">
+   <button class="round" id="emojiBtn" aria-label="Emoji">😊</button>
+   <textarea id="input" rows="1" placeholder="Ketik pesan…"></textarea>
+   <button class="round" id="attachBtn" aria-label="Lampiran">＋</button>
+   <button class="round send" id="sendBtn" aria-label="Kirim">➤</button>
+  </div>
+  <div class="panel" id="emojiPanel"><div class="emojigrid" id="emojiGrid"></div></div>
+  <div class="panel" id="attachPanel"><div class="attachgrid" id="attachGrid"></div></div>
+ </div>
+</div>
+
+<div id="sheetWrap"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="call">
+ <video id="callVideo" autoplay playsinline muted></video>
+ <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center">
+  <div class="avatar" id="callAvatar">?</div>
+  <h2 id="callName" style="margin:16px 0 4px"></h2>
+  <div id="callState" style="opacity:.92"></div>
+  <div id="callTimer" style="font-size:20px;font-weight:800;margin-top:8px">00:00</div>
+ </div>
+ <div class="callbtns">
+  <button id="callMute" aria-label="Bisukan">🎙️</button>
+  <button id="callCam" aria-label="Kamera">🎥</button>
+  <button id="callEnd" class="end" aria-label="Akhiri panggilan">📞</button>
+ </div>
+</div>
+<div id="loginGate"><div class="loginbox">
+ <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#0b5ed7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8c-1.4 0-2.8-.3-4-1L3 20l1.1-5.2A8 8 0 1 1 21 12z" fill="#e8f0fe"/></svg></div>
+ <h1>ChainlyChat</h1>
+ <p id="loginText">Satu login ChainlySSO untuk semua aplikasi Chainly. Chat, grup, panggilan, kirim saldo &amp; poin, cari teman virtual dan teman asli sekitar.</p>
+ <button class="btn" id="demoLoginBtn">Masuk sebagai Demo</button>
+ <a class="btn ghost" href="/chainlyid/" style="text-decoration:none">Login ChainlySSO</a>
+ <p class="small" style="opacity:.85">Demo portofolio. Kontak bot &amp; teman virtual berlabel AI. Teman asli memakai Firebase bila sudah diaktifkan.</p>
+</div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="imgInput" accept="image/*" hidden>
+<script>
+"use strict";
+/* ChainlyChat v1.0.0 — demo portofolio.
+   Bot & teman virtual = AI berlabel, bukan orang asli.
+   Teman Asli = Firebase (match-friends-516902) anonymous auth + Firestore,
+   aktif setelah Anonymous Auth + firestore.rules di-deploy pemilik project.
+   Saldo = chainlybank_state (sumber tunggal), poin = chainly_points. */
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function ls(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function rp(n){return "Rp"+Math.round(n).toLocaleString("id-ID")}
+function uid(p){return (p||"id")+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function djb2(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
+var S=ls("chainlychat_v1",null)||{};
+S.chats=S.chats||{};S.friends=S.friends||[];S.blocked=S.blocked||[];S.reports=S.reports||[];
+S.status=S.status||[];S.calls=S.calls||[];S.settings=S.settings||{};S.myProfile=S.myProfile||null;
+S.lang=S.lang||"id";S.theme=S.theme||"light";S.city=S.city||"Bekasi";S.myLoc=S.myLoc||null;
+S.realChats=S.realChats||{};
+function persist(){save("chainlychat_v1",S)}
+function T(id,en){return S.lang==="en"?en:id}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on")},2600)}
+function timeStr(ts){var d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+function dayStr(ts){var d=new Date(ts),n=new Date();if(d.toDateString()===n.toDateString())return timeStr(ts);var y=new Date(n-864e5);if(d.toDateString()===y.toDateString())return T("Kemarin","Yesterday");return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear()}
+
+/* ---------- SSO & Bank ---------- */
+function session(){return ls("chainlyid_session",null)||ls("chainlysso.session.v1",null)}
+function profile(){var p=ls("chainlyid_profile",{})||{},a=ls("chainlyid_account",{})||{},s=session()||{};
+ return{name:p.name||a.name||s.name||T("Pengguna Chainly","Chainly User"),email:s.email||a.email||"",photo:p.photoDataUrl||p.photo||a.photo||""}}
+function bankState(){var b=ls("chainlybank_state",null);return b&&b.account&&typeof b.account.balance==="number"?b:null}
+function ensureDemoBank(){if(bankState())return;var s=session();if(!s||s.email!=="chainly@chainly.id")return;
+ var m=ls("chainly_wallet",null),bal=m&&typeof m.balance==="number"?m.balance:250000;
+ var b={lang:"id",session:null,kyc:{status:"verified",demo:true},tab:"home",showBal:true,txs:[],
+  account:{number:"1012345678",holder:profile().name,owner:s.email,balance:bal,type:"reguler",
+  branch:"ChainlyBank Jakarta",branchCode:"101",pinHash:djb2("pin:123456"),openedAt:new Date().toISOString(),demo:true}};
+ saveBank(b)}
+function saveBank(b){save("chainlybank_state",b);
+ save("chainly_wallet",{balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",account:b.account.number||"",updatedAt:new Date().toISOString()})}
+function points(){var p=ls("chainly_points",null);if(!p||typeof p.balance!=="number")p={balance:0,ledger:[]};p.ledger=p.ledger||[];return p}
+function bankTx(b,delta,title,note){var ref="CC"+Date.now();b.txs=b.txs||[];
+ b.txs.unshift({id:ref,ref:ref,at:new Date().toISOString(),icon:delta>=0?"💬":"💸",title:title,type:delta>=0?"in":"out",
+ kind:"chainlychat",amount:delta,nominal:Math.abs(delta),fee:0,balance:b.account.balance,status:"success",
+ senderName:delta>=0?title:(b.account.holder||"ChainlyBank"),senderBank:"ChainlyBank",senderAcct:b.account.number||"-",
+ recipientName:delta>=0?(b.account.holder||"ChainlyBank"):title,recipientBank:"ChainlyBank",recipientAcct:"-",
+ channel:"ChainlyChat",note:note||"Transfer via chat ChainlyChat (demo)"});return ref}
+
+/* ---------- katalog kontak & teman virtual ---------- */
+var CITIES={"Bekasi":[-6.2383,106.9756],"Jakarta":[-6.2088,106.8456],"Depok":[-6.4025,106.7942],
+"Bogor":[-6.5971,106.806],"Tangerang":[-6.1783,106.6319],"Bandung":[-6.9175,107.6191],
+"Semarang":[-6.9667,110.4167],"Yogyakarta":[-7.7956,110.3695],"Surabaya":[-7.2575,112.7521],
+"Medan":[3.5952,98.6722],"Palembang":[-2.9761,104.7754],"Makassar":[-5.1477,119.4327],"Denpasar":[-8.65,115.2167]};
+var INTERESTS=[["musik","🎵 Musik","Music"],["game","🎮 Game","Games"],["film","🎬 Film","Movies"],
+["teknologi","💻 Teknologi","Tech"],["olahraga","⚽ Olahraga","Sports"],["masak","🍳 Masak","Cooking"],["bahasa","🗣️ Bahasa","Languages"]];
+function interestLabel(k){var f=INTERESTS.filter(function(x){return x[0]===k})[0];return f?(S.lang==="en"?f[2]:f[1]):k}
+var VIRTUAL=[
+{id:"v-nadia",name:"Nadia",emoji:"🎧",city:"Bekasi",interests:["musik","film"],lang:"ID/EN",online:true,color:"#7c3aed",bio:"Suka playlist lo-fi dan film drama. Teman ngobrol santai sepulang kerja.",persona:"musik"},
+{id:"v-raka",name:"Raka",emoji:"🎮",city:"Bekasi",interests:["game","teknologi"],lang:"ID",online:true,color:"#0b5ed7",bio:"Gamer kasual, lagi push rank dan ngulik gadget baru.",persona:"game"},
+{id:"v-sinta",name:"Sinta",emoji:"🍳",city:"Jakarta",interests:["masak","film"],lang:"ID",online:true,color:"#c4320a",bio:"Hobi masak rumahan, koleksi resep sambal nusantara.",persona:"masak"},
+{id:"v-bima",name:"Bima",emoji:"⚽",city:"Jakarta",interests:["olahraga","game"],lang:"ID/EN",online:false,color:"#128c4a",bio:"Futsal tiap Sabtu, fans liga Eropa, suka lari pagi.",persona:"olahraga"},
+{id:"v-dewi",name:"Dewi",emoji:"🌸",city:"Depok",interests:["bahasa","musik"],lang:"ID/EN/JP",online:true,color:"#d6336c",bio:"Belajar bahasa Jepang, suka karaoke dan drama musikal.",persona:"bahasa"},
+{id:"v-fajar",name:"Fajar",emoji:"💻",city:"Bogor",interests:["teknologi","game"],lang:"ID/EN",online:true,color:"#0e7c66",bio:"Developer web, suka bahas AI dan bikin side project.",persona:"teknologi"},
+{id:"v-laras",name:"Laras",emoji:"🎬",city:"Tangerang",interests:["film","musik"],lang:"ID",online:false,color:"#6941c6",bio:"Penonton setia bioskop, review film tiap akhir pekan.",persona:"film"},
+{id:"v-yoga",name:"Yoga",emoji:"🏃",city:"Bandung",interests:["olahraga","masak"],lang:"ID",online:true,color:"#b54708",bio:"Meal prep sehat dan trail running di akhir pekan.",persona:"olahraga"},
+{id:"v-maya",name:"Maya",emoji:"🎨",city:"Surabaya",interests:["musik","bahasa"],lang:"ID/EN",online:true,color:"#0b7285",bio:"Suka konser indie dan latihan conversation bahasa Inggris.",persona:"musik"},
+{id:"v-ivan",name:"Ivan",emoji:"🕹️",city:"Semarang",interests:["game","film"],lang:"ID",online:false,color:"#364fc7",bio:"Kolektor game retro dan marathon film sci-fi.",persona:"game"},
+{id:"v-rina",name:"Rina",emoji:"🧁",city:"Yogyakarta",interests:["masak","bahasa"],lang:"ID/EN",online:true,color:"#a61e4d",bio:"Baking tiap Minggu, lagi belajar bahasa Korea.",persona:"masak"},
+{id:"v-dimas",name:"Dimas",emoji:"📱",city:"Makassar",interests:["teknologi","olahraga"],lang:"ID",online:true,color:"#1971c2",bio:"Review HP dan smartwatch, badminton dua kali seminggu.",persona:"teknologi"}];
+var CONTACTS=[
+{id:"c-nadia",name:"Nadia Prameswari",color:"#7c3aed",online:true,bot:true,persona:"musik"},
+{id:"c-raka",name:"Raka Aditya",color:"#0b5ed7",online:true,bot:true,persona:"game"},
+{id:"c-sinta",name:"Sinta Maharani",color:"#c4320a",online:false,bot:true,persona:"masak"},
+{id:"c-bima",name:"Bima Nugraha",color:"#128c4a",online:true,bot:true,persona:"olahraga"}];
+var GROUPS=[
+{id:"g-keluarga",name:"Keluarga Chainly",color:"#0b5ed7",group:true,members:["Nadia","Raka","Sinta","Bima","Dewi"],admin:"Kamu"},
+{id:"g-produk",name:"Tim Produk Chainly",color:"#6941c6",group:true,members:["Fajar","Dewi","Raka","Maya"],admin:"Fajar"},
+{id:"g-musik",name:"Komunitas Musik",color:"#d6336c",group:true,members:["Nadia","Laras","Maya","Dewi"],admin:"Nadia"},
+{id:"ch-info",name:"Chainly Info",color:"#0e7c66",channel:true,members:["Chainly"],admin:"Chainly"}];
+function allChats(){var list=CONTACTS.concat(GROUPS);
+ VIRTUAL.forEach(function(v){if(S.friends.indexOf(v.id)>=0)list.push({id:v.id,name:v.name,color:v.color,online:v.online,bot:true,virtual:true,persona:v.persona,emoji:v.emoji,city:v.city})});
+ Object.keys(S.realChats).forEach(function(id){list.push(S.realChats[id])});
+ return list}
+function chatInfo(id){return allChats().filter(function(c){return c.id===id})[0]||null}
+function chatState(id){if(!S.chats[id])S.chats[id]={msgs:[],unread:0,pinned:false,archived:false};return S.chats[id]}
+function seed(){if(S.seeded)return;S.seeded=true;
+ var now=Date.now();
+ function m(id,from,text,ago,type,meta){chatState(id).msgs.push({id:uid("m"),from:from,type:type||"text",text:text,at:now-ago,meta:meta||null})}
+ m("c-nadia","bot","Hai! Playlist baruku sudah jadi, mau dengar? 🎧",36e5*2);
+ m("c-nadia","me","Mau dong, kirim linknya",36e5*2-6e5);
+ m("c-nadia","bot","Nanti aku kirim. Eh, kamu sudah coba ChainlyVideo? Trending-nya lagi bagus.",36e5);
+ chatState("c-nadia").unread=1;
+ m("c-raka","bot","Push rank malam ini jam 8, gas? 🎮",36e5*5);
+ m("g-keluarga","bot","Jangan lupa kumpul Minggu ini ya 🙏",36e5*8);chatState("g-keluarga").msgs[0].who="Sinta";
+ m("g-produk","bot","Super App sekarang 40 layanan, ChainlyChat baru bergabung 🎉",36e5*3);chatState("g-produk").msgs[0].who="Fajar";
+ m("ch-info","bot","Selamat datang di ChainlyChat. Satu login ChainlySSO, kirim saldo & poin langsung di chat.",36e5*26);
+ S.status=[{id:uid("s"),who:"Nadia",emoji:"🎧",text:"Lagi dengerin album baru 🎵",at:now-36e5,color:"#7c3aed"},
+  {id:uid("s"),who:"Raka",emoji:"🎮",text:"Menang 5x beruntun!",at:now-36e5*3,color:"#0b5ed7"},
+  {id:uid("s"),who:"Sinta",emoji:"🍳",text:"Rendang hari ini empuk banget",at:now-36e5*6,color:"#c4320a"}];
+ persist()}
+function initials(name){return name.split(" ").map(function(w){return w[0]}).slice(0,2).join("").toUpperCase()}
+function avatarHTML(c,cls){return '<div class="avatar '+(cls||"")+'" style="background:'+(c.color||"#0b5ed7")+'">'+
+ (c.emoji?esc(c.emoji):esc(initials(c.name)))+(c.online?'<span class="dot"></span>':"")+"</div>"}
+function lastMsg(id){var ms=chatState(id).msgs;return ms[ms.length-1]||null}
+function previewText(m){if(!m)return "";if(m.type==="image")return "📷 "+T("Foto","Photo");
+ if(m.type==="voice")return "🎙️ "+T("Pesan suara","Voice note");
+ if(m.type==="sticker")return m.text+" "+T("Stiker","Sticker");
+ if(m.type==="location")return "📍 "+T("Lokasi","Location");
+ if(m.type==="contact")return "👤 "+T("Kontak","Contact");
+ if(m.type==="transfer")return "💸 "+m.text;
+ if(m.type==="poll")return "📊 "+m.text;
+ if(m.type==="call")return "📞 "+m.text;
+ return m.text||""}
+
+/* ---------- navigasi & view ---------- */
+var view="chats",discoverMode="virtual",filterInterest="all",filterRadius=0,searchQ="",showArchived=false;
+var NAV=[["chats","💬","Chat","Chats"],["discover","🧭","Cari Teman","Find Friends"],["status","⭕","Status","Status"],["calls","📞","Panggilan","Calls"],["profile","👤","Profil","Profile"]];
+function totalUnread(){return allChats().reduce(function(a,c){return a+(chatState(c.id).unread||0)},0)}
+function renderNav(){$("#bottom").innerHTML=NAV.map(function(n){
+ return '<button data-view="'+n[0]+'" class="'+(view===n[0]?"on":"")+'"><span class="ic">'+n[1]+'</span>'+T(n[2],n[3])+
+ (n[0]==="chats"&&totalUnread()?'<span class="nbadge">'+totalUnread()+'</span>':"")+"</button>"}).join("");
+ $$("#bottom button").forEach(function(b){b.onclick=function(){view=b.dataset.view;render()}})}
+function render(){renderNav();document.body.classList.toggle("dark",S.theme==="dark");
+ $("#themeBtn").textContent=S.theme==="dark"?"☀️":"🌙";
+ $("#langId").classList.toggle("on",S.lang==="id");$("#langEn").classList.toggle("on",S.lang==="en");
+ document.documentElement.lang=S.lang;
+ $("#hSub").textContent=T("Chat • Teman Virtual • Teman Asli Sekitar","Chat • Virtual Friends • Real Friends Nearby");
+ ({chats:vChats,discover:vDiscover,status:vStatus,calls:vCalls,profile:vProfile}[view]||vChats)()}
+function installBarHTML(){return '<div class="installbar" id="installBar"><div style="flex:1"><b>'+T("Pasang ChainlyChat","Install ChainlyChat")+
+ '</b><div class="small" style="opacity:.9">'+T("Bisa dibuka offline, full screen seperti aplikasi.","Works offline, full screen like an app.")+
+ '</div></div><button class="btn" style="background:#fff;color:var(--blue);min-height:46px" id="installBtn">'+T("Pasang","Install")+"</button></div>"}
+function bindInstall(){var b=$("#installBtn");if(!b)return;
+ if(window._deferredPrompt||/iphone|ipad/i.test(navigator.userAgent))$("#installBar").classList.add("on");
+ b.onclick=function(){if(window._deferredPrompt){window._deferredPrompt.prompt()}
+  else openSheet("<h2>"+T("Pasang di iPhone","Install on iPhone")+"</h2><p>"+T("Ketuk tombol <b>Share</b> di Safari, lalu <b>Add to Home Screen</b>.","Tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.")+"</p>")}}
+
+function vChats(){var list=allChats().filter(function(c){return S.blocked.indexOf(c.id)<0});
+ list=list.filter(function(c){return showArchived?chatState(c.id).archived:!chatState(c.id).archived});
+ if(searchQ)list=list.filter(function(c){return c.name.toLowerCase().indexOf(searchQ.toLowerCase())>=0});
+ list.sort(function(a,b){var pa=chatState(a.id).pinned?1:0,pb=chatState(b.id).pinned?1:0;
+  if(pa!==pb)return pb-pa;var la=lastMsg(a.id),lb=lastMsg(b.id);return (lb?lb.at:0)-(la?la.at:0)});
+ var archivedCount=allChats().filter(function(c){return chatState(c.id).archived}).length;
+ $("#view").innerHTML=installBarHTML()+
+ '<div class="searchbar">🔍<input id="searchInput" placeholder="'+T("Cari chat atau nama…","Search chats or names…")+'" value="'+esc(searchQ)+'"></div>'+
+ '<div class="chips"><button class="chip" id="newGroupBtn">👥 '+T("Grup Baru","New Group")+'</button>'+
+ '<button class="chip" id="archBtn">🗄️ '+(showArchived?T("Lihat Chat","View Chats"):T("Arsip","Archived")+" ("+archivedCount+")")+'</button>'+
+ '<button class="chip" id="findBtn">🧭 '+T("Cari Teman","Find Friends")+"</button></div>"+
+ (list.length?list.map(function(c){var st=chatState(c.id),lm=lastMsg(c.id);
+  return '<button class="chatrow" data-open="'+c.id+'">'+avatarHTML(c)+
+  '<span class="cmeta"><span class="cname">'+esc(c.name)+(st.pinned?" 📌":"")+
+  (c.virtual?' <span class="tag ai">AI '+T("Virtual","Virtual")+"</span>":c.real?' <span class="tag real">'+T("Asli","Real")+"</span>":c.group?' <span class="tag">'+T("Grup","Group")+"</span>":c.channel?' <span class="tag">'+T("Saluran","Channel")+"</span>":' <span class="tag ai">Bot</span>')+
+  '</span><span class="cprev" style="display:block">'+esc(lm?((lm.from==="me"?T("Kamu: ","You: "):lm.who?lm.who+": ":"")+previewText(lm)):"")+"</span></span>"+
+  '<span class="ctime">'+(lm?dayStr(lm.at):"")+(st.unread?'<br><span class="badge">'+st.unread+"</span>":"")+"</span></button>"}).join("")
+ :'<div class="empty"><div class="big">💬</div>'+T("Tidak ada chat. Cari teman virtual atau asli untuk mulai.","No chats. Find a virtual or real friend to start.")+"</div>")+
+ '<p class="small muted" style="text-align:center">'+T("Kontak bot & teman virtual berlabel AI, bukan orang asli. Teman asli ada di menu Cari Teman.","Bot contacts & virtual friends are labeled AI, not real people. Real friends are in Find Friends.")+"</p>";
+ bindInstall();
+ var si=$("#searchInput");si.oninput=function(){searchQ=si.value;var v=si.value;vChats();var n=$("#searchInput");n.focus();n.setSelectionRange(v.length,v.length)};
+ $("#archBtn").onclick=function(){showArchived=!showArchived;render()};
+ $("#findBtn").onclick=function(){view="discover";render()};
+ $("#newGroupBtn").onclick=newGroupSheet;
+ $$("[data-open]").forEach(function(b){b.onclick=function(){openRoom(b.dataset.open)}})}
+
+/* ---------- lokasi & jarak ---------- */
+function myCoords(){if(S.myLoc)return S.myLoc;return CITIES[S.city]||CITIES.Bekasi}
+function distKm(a,b){var R=6371,dLat=(b[0]-a[0])*Math.PI/180,dLng=(b[1]-a[1])*Math.PI/180;
+ var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+ return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
+function fmtDist(km){if(km<1)return Math.round(km*1000)+" m";return (km<10?km.toFixed(1):Math.round(km))+" km"}
+
+function vDiscover(){var mc=myCoords();
+ var head='<h2 class="sec">🧭 '+T("Cari Teman","Find Friends")+'</h2>'+
+ '<div class="chips"><button class="chip '+(discoverMode==="virtual"?"on":"")+'" data-dm="virtual">🤖 '+T("Teman Virtual (AI)","Virtual Friends (AI)")+'</button>'+
+ '<button class="chip '+(discoverMode==="real"?"on":"")+'" data-dm="real">📍 '+T("Teman Asli Sekitar","Real Friends Nearby")+"</button></div>"+
+ '<div class="card"><b>📍 '+T("Lokasi kamu","Your location")+": "+esc(S.myLoc?T("GPS perangkat","Device GPS"):S.city)+'</b>'+
+ '<p class="small muted" style="margin:6px 0 10px">'+T("Lokasi hanya dipakai di perangkat ini untuk mengurutkan jarak. Tidak diunggah, lokasi persis orang lain tidak pernah ditampilkan.","Location is only used on this device to sort by distance. Never uploaded, and nobody's exact location is ever shown.")+'</p>'+
+ '<div class="btnrow"><button class="btn soft" id="gpsBtn">🎯 '+T("Gunakan Lokasiku","Use My Location")+'</button>'+
+ '<select id="citySel" style="flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px;min-height:52px">'+
+ Object.keys(CITIES).map(function(c){return '<option '+(S.city===c&&!S.myLoc?"selected":"")+">"+c+"</option>"}).join("")+"</select></div>"+
+ (S.myLoc?'<button class="chip" id="gpsOff" style="margin-top:10px">✕ '+T("Matikan lokasi GPS","Turn off GPS location")+"</button>":"")+"</div>";
+ if(discoverMode==="virtual"){
+  var list=VIRTUAL.map(function(v){var hh=0;for(var i=0;i<v.id.length;i++)hh=(hh*31+v.id.charCodeAt(i))%97;return{v:v,d:distKm(mc,CITIES[v.city])+0.6+(hh%30)/10}});
+  if(filterInterest!=="all")list=list.filter(function(x){return x.v.interests.indexOf(filterInterest)>=0});
+  if(filterRadius)list=list.filter(function(x){return x.d<=filterRadius});
+  if(searchQ)list=list.filter(function(x){return x.v.name.toLowerCase().indexOf(searchQ.toLowerCase())>=0});
+  list.sort(function(a,b){return a.d-b.d});
+  var pins=list.slice(0,8).map(function(x,i){var ang=i*47*Math.PI/180,r=Math.min(42,8+x.d*0.55);
+   var left=50+Math.cos(ang)*r,top=52+Math.sin(ang)*r*0.72;
+   return '<div class="pin" style="left:'+left+"%;top:"+top+'%">📍<small>'+esc(x.v.name)+" • "+fmtDist(x.d)+"</small></div>"}).join("");
+  $("#view").innerHTML=head+
+  '<div class="searchbar">🔍<input id="searchInput" placeholder="'+T("Cari nama teman virtual…","Search virtual friends…")+'" value="'+esc(searchQ)+'"></div>'+
+  '<div class="chips"><button class="chip '+(filterInterest==="all"?"on":"")+'" data-fi="all">'+T("Semua minat","All interests")+"</button>"+
+  INTERESTS.map(function(i){return '<button class="chip '+(filterInterest===i[0]?"on":"")+'" data-fi="'+i[0]+'">'+interestLabel(i[0])+"</button>"}).join("")+"</div>"+
+  '<div class="chips">'+[0,5,10,25,50].map(function(r){return '<button class="chip '+(filterRadius===r?"on":"")+'" data-rad="'+r+'">'+(r?r+" km":T("Semua jarak","Any distance"))+"</button>"}).join("")+"</div>"+
+  '<div class="mapbox"><div class="road" style="left:-10%;top:46%;width:120%;height:16px;transform:rotate(-8deg)"></div>'+
+  '<div class="road" style="left:44%;top:-10%;width:14px;height:120%;transform:rotate(6deg)"></div>'+
+  '<div class="pin me" style="left:50%;top:54%">🔵<small>'+T("Kamu","You")+"</small></div>"+pins+"</div>"+
+  '<p class="small muted">'+T("Peta sederhana perkiraan dari koordinat kota, bukan lokasi persis. Semua teman virtual adalah AI.","Simple approximate map from city coordinates, not exact locations. All virtual friends are AI.")+"</p>"+
+  (list.length?list.map(function(x){var v=x.v,added=S.friends.indexOf(v.id)>=0,blocked=S.blocked.indexOf(v.id)>=0;
+   return '<div class="vcard"><div class="vhead">'+avatarHTML(v)+'<div style="flex:1;min-width:0"><b>'+esc(v.name)+'</b> <span class="tag ai">AI '+T("Virtual","Virtual")+'</span>'+
+   '<div class="small muted">📍 '+esc(v.city)+" • ±"+fmtDist(x.d)+" • "+(v.online?'<span style="color:var(--green);font-weight:700">● '+T("Online","Online")+"</span>":T("Terakhir dilihat baru-baru ini","Last seen recently"))+" • "+esc(v.lang)+"</div></div></div>"+
+   '<p style="margin:10px 0 8px">'+esc(v.bio)+'</p><div class="chips" style="padding-bottom:4px">'+
+   v.interests.map(function(i){return '<span class="chip" style="min-height:36px;padding:6px 12px">'+interestLabel(i)+"</span>"}).join("")+"</div>"+
+   '<div class="btnrow">'+(blocked?'<button class="btn ghost" data-unblock="'+v.id+'">'+T("Buka Blokir","Unblock")+"</button>"
+    :added?'<button class="btn" data-open="'+v.id+'">💬 '+T("Chat Sekarang","Chat Now")+'</button><button class="btn ghost" data-remove="'+v.id+'">'+T("Hapus Teman","Remove")+"</button>"
+    :'<button class="btn" data-add="'+v.id+'">➕ '+T("Tambah Teman","Add Friend")+"</button>")+
+   '<button class="btn soft" data-report="'+v.id+'" style="flex:0 0 auto">🚩</button></div></div>'}).join("")
+  :'<div class="empty"><div class="big">🧭</div>'+T("Tidak ada teman virtual dalam radius/filter ini. Coba lebarkan radius.","No virtual friends in this radius/filter. Try a wider radius.")+"</div>");
+ }else{
+  $("#view").innerHTML=head+'<div id="realArea"></div>';
+  renderRealArea();
+ }
+ $$("[data-dm]").forEach(function(b){b.onclick=function(){discoverMode=b.dataset.dm;render()}});
+ $("#gpsBtn").onclick=function(){if(!navigator.geolocation){toast(T("GPS tidak tersedia, pilih kota manual","GPS unavailable, pick a city manually"));return}
+  toast(T("Meminta izin lokasi…","Requesting location…"));
+  navigator.geolocation.getCurrentPosition(function(p){S.myLoc=[Math.round(p.coords.latitude*100)/100,Math.round(p.coords.longitude*100)/100];persist();render();
+   toast(T("Lokasi dipakai hanya di perangkat ini","Location used only on this device"))},
+  function(){toast(T("Izin lokasi ditolak, pilih kota manual saja","Location denied, pick a city manually"))},{timeout:8000})};
+ var go=$("#gpsOff");if(go)go.onclick=function(){S.myLoc=null;persist();render()};
+ $("#citySel").onchange=function(e){S.city=e.target.value;S.myLoc=null;persist();render()};
+ var si=$("#searchInput");if(si)si.oninput=function(){searchQ=si.value;var v=si.value;vDiscover();var n=$("#searchInput");if(n){n.focus();n.setSelectionRange(v.length,v.length)}};
+ $$("[data-fi]").forEach(function(b){b.onclick=function(){filterInterest=b.dataset.fi;render()}});
+ $$("[data-rad]").forEach(function(b){b.onclick=function(){filterRadius=+b.dataset.rad;render()}});
+ $$("[data-add]").forEach(function(b){b.onclick=function(){addVirtual(b.dataset.add)}});
+ $$("[data-remove]").forEach(function(b){b.onclick=function(){S.friends=S.friends.filter(function(x){return x!==b.dataset.remove});persist();toast(T("Teman virtual dihapus","Virtual friend removed"));render()}});
+ $$("[data-unblock]").forEach(function(b){b.onclick=function(){S.blocked=S.blocked.filter(function(x){return x!==b.dataset.unblock});persist();render()}});
+ $$("[data-report]").forEach(function(b){b.onclick=function(){reportSheet(b.dataset.report)}});
+ $$("[data-open]").forEach(function(b){b.onclick=function(){openRoom(b.dataset.open)}})}
+function addVirtual(id){if(S.friends.indexOf(id)<0)S.friends.push(id);persist();
+ var v=VIRTUAL.filter(function(x){return x.id===id})[0];
+ var st=chatState(id);
+ if(!st.msgs.length)st.msgs.push({id:uid("m"),from:"bot",type:"text",at:Date.now(),
+  text:"Hai! Aku "+v.name+", teman virtual AI kamu dari "+v.city+" "+v.emoji+" Aku suka "+v.interests.map(interestLabel).join(" dan ")+". Cerita dong, hari ini ngapain?"});
+ persist();openRoom(id)}
+function reportSheet(id){openSheet("<h2>🚩 "+T("Laporkan / Blokir","Report / Block")+"</h2>"+
+ '<p class="muted">'+T("Teman virtual adalah AI dan tidak akan meminta data pribadi atau uang. Kalau ada yang terasa tidak aman, blokir saja.","Virtual friends are AI and will never ask for personal data or money. If anything feels unsafe, just block.")+"</p>"+
+ '<div class="btnrow"><button class="btn danger" id="blockBtn">'+T("Blokir","Block")+'</button><button class="btn ghost" id="reportBtn">'+T("Laporkan","Report")+"</button></div>");
+ $("#blockBtn").onclick=function(){if(S.blocked.indexOf(id)<0)S.blocked.push(id);S.friends=S.friends.filter(function(x){return x!==id});persist();closeSheet();toast(T("Diblokir","Blocked"));render()};
+ $("#reportBtn").onclick=function(){S.reports.push({id:id,at:Date.now()});persist();closeSheet();toast(T("Laporan tersimpan, terima kasih","Report saved, thank you"))}}
+
+/* ---------- Teman Asli via Firebase ---------- */
+var FB={state:"idle",uid:null,profiles:[],err:""};
+var FIREBASE_CONFIG={"apiKey": "AIzaSyBSKhIU_FVrtNdJDKW8EoMSiaAtZE7p0tc", "authDomain": "match-friends-516902.firebaseapp.com", "projectId": "match-friends-516902"};/* config publik web app Match Friends (project pemilik) */
+function fbLoad(cb){if(window.firebase&&window.firebase.auth)return cb(true);
+ var base="https://www.gstatic.com/firebasejs/10.14.1/";
+ var files=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"],i=0;
+ (function next(){if(i>=files.length)return cb(!!(window.firebase&&window.firebase.auth));
+  var s=document.createElement("script");s.src=base+files[i++];
+  s.onload=next;s.onerror=function(){cb(false)};document.head.appendChild(s)})()}
+function fbInit(cb){if(FB.state==="ready")return cb(true);
+ if(!FIREBASE_CONFIG){FB.state="error";FB.err="no-config";return cb(false)}
+ fbLoad(function(ok){if(!ok){FB.state="error";FB.err="sdk";return cb(false)}
+  try{if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG)}catch(e){}
+  firebase.auth().onAuthStateChanged(function(u){
+   if(u){FB.uid=u.uid;FB.state="ready";cb(true)}
+   else firebase.auth().signInAnonymously().catch(function(e){FB.state="error";FB.err=e.code||"auth";cb(false)})})})}
+function fbErrText(){if(FB.err==="auth/operation-not-allowed"||FB.err==="auth/admin-restricted-operation")
+  return T("Firebase belum diaktifkan: pemilik project perlu mengaktifkan Anonymous Auth di Firebase Console, lalu deploy firestore.rules ChainlyChat.",
+           "Firebase is not activated yet: the project owner must enable Anonymous Auth in Firebase Console and deploy the ChainlyChat firestore.rules.");
+ return T("Firebase belum bisa diakses ("+FB.err+"). Aktifkan Anonymous Auth dan deploy firestore.rules, lalu coba lagi.",
+          "Firebase is not reachable yet ("+FB.err+"). Enable Anonymous Auth and deploy firestore.rules, then retry.")}
+function renderRealArea(){var el=$("#realArea");if(!el)return;
+ var mp=S.myProfile;
+ el.innerHTML='<div class="card"><b>🙋 '+T("Profil Teman Asli kamu","Your Real Friend profile")+'</b>'+
+ (mp?'<p class="small muted" style="margin:6px 0">'+esc(mp.nickname)+" • "+esc(mp.city)+" • "+(mp.visible?T("Tampil di sekitar","Visible nearby"):T("Disembunyikan","Hidden"))+
+  (mp.synced?" • ☁️ Firebase":" • "+T("tersimpan lokal, menunggu Firebase aktif","saved locally, waiting for Firebase"))+"</p>"
+ :'<p class="small muted" style="margin:6px 0">'+T("Opt-in: nama panggilan + kota kasar saja. Lokasi persis tidak pernah ditampilkan, jarak dibulatkan.","Opt-in: nickname + coarse city only. Exact location is never shown, distance is rounded.")+"</p>")+
+ '<div class="btnrow"><button class="btn" id="myProfileBtn">'+(mp?T("Ubah Profil","Edit Profile"):T("Buat Profil & Tampil","Create Profile & Appear"))+'</button>'+
+ (mp?'<button class="btn ghost" id="hideProfileBtn">'+(mp.visible?T("Sembunyikan","Hide"):T("Tampilkan","Show"))+'</button><button class="btn ghost" id="delProfileBtn">🗑️</button>':"")+"</div>"+
+ '<div class="btnrow" style="margin-top:10px"><button class="btn soft" id="shareInviteBtn">🔗 '+T("Bagikan Link Undangan","Share Invite Link")+'</button>'+
+ '<button class="btn soft" id="qrInviteBtn">▦ QR</button></div>'+
+ '<p class="small muted" style="margin:10px 0 0">⚠️ '+T("Keamanan: jangan bagikan alamat rumah, PIN, OTP, atau uang ke orang yang baru dikenal. Kalau ketemuan, pilih tempat ramai dan beri tahu keluarga.","Safety: never share your home address, PIN, OTP, or money with someone new. If meeting, choose a public place and tell family.")+"</p></div>"+
+ '<div id="realList"><div class="card muted">'+T("Memuat pengguna asli sekitar dari Firebase…","Loading real users nearby from Firebase…")+"</div></div>";
+ $("#myProfileBtn").onclick=myProfileSheet;
+ var hb=$("#hideProfileBtn");if(hb)hb.onclick=function(){S.myProfile.visible=!S.myProfile.visible;persist();fbSaveProfile();render()};
+ var db=$("#delProfileBtn");if(db)db.onclick=function(){var uidOld=FB.uid;S.myProfile=null;persist();
+  if(uidOld&&window.firebase&&firebase.firestore)firebase.firestore().collection("chainlychat_profiles").doc(uidOld).delete().catch(function(){});
+  toast(T("Profil dihapus","Profile deleted"));render()};
+ $("#shareInviteBtn").onclick=shareInvite;$("#qrInviteBtn").onclick=qrInvite;
+ fbInit(function(ok){var list=$("#realList");if(!list)return;
+  if(!ok){list.innerHTML='<div class="card"><b>☁️ '+T("Teman Asli menunggu aktivasi Firebase","Real Friends waiting for Firebase activation")+'</b><p class="small muted">'+esc(fbErrText())+'</p><p class="small">'+T("Sambil menunggu, Teman Virtual AI tetap bisa diajak chat sekarang. Jadilah yang pertama tampil, lalu bagikan link ChainlyChat ke temanmu.","Meanwhile, AI Virtual Friends can chat right now. Be the first to appear, then share the ChainlyChat link with your friends.")+"</p></div>";return}
+  if(S.myProfile&&!S.myProfile.synced)fbSaveProfile();
+  firebase.firestore().collection("chainlychat_profiles").where("visible","==",true).limit(100).onSnapshot(function(snap){
+   var mc=myCoords(),arr=[];
+   snap.forEach(function(doc){var d=doc.data();if(doc.id===FB.uid)return;
+    if(S.blocked.indexOf("real-"+doc.id)>=0)return;
+    var dkm=(typeof d.lat==="number"&&typeof d.lng==="number")?distKm(mc,[d.lat,d.lng]):9999;
+    arr.push({uid:doc.id,d:d,dkm:dkm})});
+   arr.sort(function(a,b){return a.dkm-b.dkm});
+   if(filterRadius)arr=arr.filter(function(x){return x.dkm<=filterRadius});
+   FB.profiles=arr;
+   var el2=$("#realList");if(!el2)return;
+   el2.innerHTML='<div class="chips">'+[0,5,10,25,50].map(function(r){return '<button class="chip '+(filterRadius===r?"on":"")+'" data-rrad="'+r+'">'+(r?r+" km":T("Semua jarak","Any distance"))+"</button>"}).join("")+"</div>"+
+   (arr.length?arr.map(function(x){var d=x.d;
+     return '<div class="vcard"><div class="vhead">'+avatarHTML({name:d.nickname||"?",color:"#128c4a",online:Date.now()-(d.updatedAt||0)<15*6e4})+
+     '<div style="flex:1"><b>'+esc(d.nickname||"Pengguna Chainly")+'</b> <span class="tag real">'+T("Asli","Real")+'</span>'+
+     '<div class="small muted">📍 '+esc(d.city||"")+" • ±"+fmtDist(x.dkm)+"</div></div></div>"+
+     (d.bio?'<p style="margin:10px 0 8px">'+esc(d.bio)+"</p>":"")+
+     '<div class="chips" style="padding-bottom:4px">'+(d.interests||[]).map(function(i){return '<span class="chip" style="min-height:36px;padding:6px 12px">'+interestLabel(i)+"</span>"}).join("")+"</div>"+
+     '<div class="btnrow"><button class="btn green" data-realchat="'+x.uid+'">💬 '+T("Chat","Chat")+'</button>'+
+     '<button class="btn soft" data-report="real-'+x.uid+'" style="flex:0 0 auto">🚩</button></div></div>'}).join("")
+   :'<div class="empty"><div class="big">📍</div><b>'+T("Belum ada pengguna asli terdaftar di sekitar.","No real users registered nearby yet.")+'</b><p>'+T("Jadilah yang pertama tampil, lalu bagikan link ChainlyChat ke temanmu supaya mereka ikut muncul di sini.","Be the first to appear, then share the ChainlyChat link so your friends show up here too.")+"</p></div>");
+   $$("[data-rrad]").forEach(function(b){b.onclick=function(){filterRadius=+b.dataset.rrad;render()}});
+   $$("[data-realchat]").forEach(function(b){b.onclick=function(){openRealChat(b.dataset.realchat)}});
+   $$("#realList [data-report]").forEach(function(b){b.onclick=function(){reportSheet(b.dataset.report)}});
+  },function(e){FB.err=e.code||"firestore";var el2=$("#realList");
+   if(el2)el2.innerHTML='<div class="card"><b>☁️ '+T("Firebase belum diaktifkan","Firebase not activated yet")+'</b><p class="small muted">'+esc(fbErrText())+"</p></div>"})})}
+function shareInvite(){var url="https://zmsg.my.id/chainlychat/";
+ var text=T("Yuk chat di ChainlyChat, cari teman sekitar juga bisa: ","Chat with me on ChainlyChat, find friends nearby too: ")+url;
+ if(navigator.share)navigator.share({title:"ChainlyChat",text:text,url:url}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){toast(T("Link undangan disalin","Invite link copied"))});
+ else toast(url)}
+function qrInvite(){var url="https://zmsg.my.id/chainlychat/";
+ openSheet("<h2>▦ "+T("QR Undangan ChainlyChat","ChainlyChat Invite QR")+'</h2><div style="text-align:center">'+
+ '<img alt="QR ChainlyChat" style="width:230px;height:230px;border-radius:16px;border:1px solid var(--line)" src="https://api.qrserver.com/v1/create-qr-code/?size=460x460&margin=12&data='+encodeURIComponent(url)+'">'+
+ '<p class="muted small">'+url+"</p></div>")}
+function myProfileSheet(){var mp=S.myProfile||{nickname:profile().name,city:S.city,interests:[],bio:"",visible:true};
+ openSheet("<h2>🙋 "+T("Profil Teman Asli","Real Friend Profile")+"</h2>"+
+ '<p class="small muted">'+T("Hanya nama panggilan, kota kasar, dan minat yang tampil. Koordinat dibulatkan ±1 km, lokasi persis tidak pernah ditampilkan.","Only nickname, coarse city, and interests are shown. Coordinates are rounded to ~1 km; exact location is never shown.")+"</p>"+
+ '<div class="field"><label>'+T("Nama panggilan","Nickname")+'</label><input id="mpName" maxlength="30" value="'+esc(mp.nickname)+'"></div>'+
+ '<div class="field"><label>'+T("Kota","City")+'</label><select id="mpCity">'+Object.keys(CITIES).map(function(c){return '<option '+(mp.city===c?"selected":"")+">"+c+"</option>"}).join("")+"</select></div>"+
+ '<div class="field"><label>Bio</label><input id="mpBio" maxlength="90" value="'+esc(mp.bio||"")+'" placeholder="'+T("Suka ngopi dan futsal","Into coffee and futsal")+'"></div>'+
+ '<div class="field"><label>'+T("Minat","Interests")+'</label><div class="chips" id="mpInterests">'+
+ INTERESTS.map(function(i){return '<button class="chip '+(mp.interests.indexOf(i[0])>=0?"on":"")+'" data-mi="'+i[0]+'">'+interestLabel(i[0])+"</button>"}).join("")+"</div></div>"+
+ '<label class="menuitem"><span>👁️ '+T("Tampil di Teman Asli Sekitar","Appear in Real Friends Nearby")+'</span><span class="switch '+(mp.visible?"on":"")+'" id="mpVisible"></span></label>'+
+ '<button class="btn" id="mpSave" style="width:100%;margin-top:14px">'+T("Simpan Profil","Save Profile")+"</button>");
+ var sel=mp.interests.slice(),vis=mp.visible;
+ $$("#mpInterests [data-mi]").forEach(function(b){b.onclick=function(){var k=b.dataset.mi;
+  if(sel.indexOf(k)>=0)sel=sel.filter(function(x){return x!==k});else sel.push(k);b.classList.toggle("on")}});
+ $("#mpVisible").onclick=function(){vis=!vis;this.classList.toggle("on",vis)};
+ $("#mpSave").onclick=function(){var name=$("#mpName").value.trim();if(!name){toast(T("Isi nama panggilan dulu","Enter a nickname first"));return}
+  S.myProfile={nickname:name,city:$("#mpCity").value,bio:$("#mpBio").value.trim(),interests:sel,visible:vis,synced:false};
+  S.city=S.myProfile.city;persist();closeSheet();fbSaveProfile();render();
+  toast(T("Profil tersimpan","Profile saved"))}}
+function fbSaveProfile(){if(!S.myProfile)return;
+ fbInit(function(ok){if(!ok)return;var mp=S.myProfile,c=CITIES[mp.city]||myCoords();
+  var coarse=S.myLoc?[Math.round(S.myLoc[0]*100)/100,Math.round(S.myLoc[1]*100)/100]:c;
+  firebase.firestore().collection("chainlychat_profiles").doc(FB.uid).set({
+   nickname:mp.nickname,city:mp.city,bio:mp.bio||"",interests:mp.interests,visible:!!mp.visible,
+   lat:coarse[0],lng:coarse[1],updatedAt:Date.now()},{merge:true})
+  .then(function(){S.myProfile.synced=true;persist();if(view==="discover")render()})
+  .catch(function(e){FB.err=e.code||"firestore";if(view==="discover")render()})})}
+function realChatId(other){return "real-"+[FB.uid,other].sort().join("_")}
+function openRealChat(otherUid){var p=FB.profiles.filter(function(x){return x.uid===otherUid})[0];
+ var name=p?p.d.nickname:"Pengguna Chainly";
+ fbInit(function(ok){if(!ok){toast(fbErrText());return}
+  var cid=realChatId(otherUid);
+  S.realChats[cid]={id:cid,name:name,color:"#128c4a",real:true,otherUid:otherUid,online:false};
+  persist();
+  firebase.firestore().collection("chainlychat_chats").doc(cid).set({
+   participants:[FB.uid,otherUid],names:(function(){var o={};o[FB.uid]=(S.myProfile&&S.myProfile.nickname)||profile().name;o[otherUid]=name;return o})(),
+   updatedAt:Date.now()},{merge:true}).catch(function(){});
+  openRoom(cid);listenReal(cid)})}
+var realUnsub=null;
+function listenReal(cid){var c=chatInfo(cid);if(!c||!c.real||!window.firebase||!firebase.firestore)return;
+ if(realUnsub)realUnsub();
+ realUnsub=firebase.firestore().collection("chainlychat_chats").doc(cid).collection("messages")
+  .orderBy("at","asc").limitToLast(100).onSnapshot(function(snap){
+   var st=chatState(cid),seen={};
+   st.msgs.forEach(function(m){seen[m.id]=true});
+   snap.forEach(function(doc){var d=doc.data();if(seen[doc.id])return;
+    st.msgs.push({id:doc.id,from:d.from===FB.uid?"me":"bot",type:"text",text:d.text||"",at:d.at||Date.now()})});
+   st.msgs.sort(function(a,b){return a.at-b.at});persist();
+   if(currentRoom===cid)renderMsgs()},function(){})}
+
+/* ---------- Status, Panggilan, Profil ---------- */
+function vStatus(){var mine=S.myStatus;
+ $("#view").innerHTML='<h2 class="sec">⭕ Status</h2><div class="statusrow">'+
+ '<button class="statusitem" id="addStatus"><span class="avatar" style="background:var(--blue)">＋</span>'+T("Statusku","My Status")+"</button>"+
+ S.status.map(function(s){return '<button class="statusitem" data-status="'+s.id+'"><span class="avatar ring" style="background:'+s.color+'">'+esc(s.emoji)+"</span>"+esc(s.who)+"</button>"}).join("")+"</div>"+
+ (mine?'<div class="card"><b>'+T("Statusku","My Status")+'</b><p style="margin:6px 0">'+esc(mine.text)+'</p><p class="small muted">'+dayStr(mine.at)+'</p><button class="btn ghost" id="delStatus">'+T("Hapus Status","Delete Status")+"</button></div>":"")+
+ '<div class="card"><b>🔒 '+T("Privasi status","Status privacy")+'</b><p class="small muted" style="margin:6px 0 0">'+
+ T("Status demo tersimpan di perangkat ini dan hilang setelah 24 jam. Status kontak adalah contoh bot berlabel.","Demo status is stored on this device and expires after 24 hours. Contact statuses are labeled bot examples.")+"</p></div>";
+ $("#addStatus").onclick=function(){openSheet("<h2>⭕ "+T("Buat Status","Create Status")+"</h2>"+
+  '<div class="field"><label>'+T("Teks status","Status text")+'</label><input id="statusText" maxlength="80" placeholder="'+T("Lagi di Bekasi, ngopi yuk ☕","In Bekasi, coffee anyone? ☕")+'"></div>'+
+  '<div class="field"><label>'+T("Atau foto","Or a photo")+'</label><input type="file" id="statusPhoto" accept="image/*"></div>'+
+  '<button class="btn" id="statusSave" style="width:100%">'+T("Bagikan Status","Share Status")+"</button>");
+  $("#statusSave").onclick=function(){var f=$("#statusPhoto").files[0];
+   function done(img){S.myStatus={text:$("#statusText").value.trim()||"📷",img:img||null,at:Date.now()};persist();closeSheet();render();toast(T("Status dibagikan","Status shared"))}
+   if(f){var r=new FileReader();r.onload=function(){done(r.result)};r.readAsDataURL(f)}else done(null)}};
+ var ds=$("#delStatus");if(ds)ds.onclick=function(){S.myStatus=null;persist();render()};
+ $$("[data-status]").forEach(function(b){b.onclick=function(){var s=S.status.filter(function(x){return x.id===b.dataset.status})[0];
+  openSheet('<div style="text-align:center;padding:14px 0"><div style="font-size:64px">'+esc(s.emoji)+'</div><h2>'+esc(s.who)+' <span class="tag ai">Bot</span></h2><p style="font-size:18px">'+esc(s.text)+'</p><p class="muted small">'+dayStr(s.at)+"</p></div>")}})}
+function vCalls(){$("#view").innerHTML='<h2 class="sec">📞 '+T("Panggilan","Calls")+"</h2>"+
+ '<p class="small muted">'+T("Panggilan ke kontak bot adalah simulasi UI di perangkat ini, belum terhubung ke orang asli. Panggilan asli antar HP menyusul via WebRTC.","Calls to bot contacts are a UI simulation on this device, not connected to a real person yet. Real calls will follow via WebRTC.")+"</p>"+
+ CONTACTS.concat(VIRTUAL.filter(function(v){return S.friends.indexOf(v.id)>=0})).map(function(c){
+  return '<div class="callrow">'+avatarHTML(c)+'<div style="flex:1"><b>'+esc(c.name)+'</b> <span class="tag ai">'+(c.virtual?"AI":"Bot")+'</span><div class="small muted">'+(c.online?T("Online","Online"):T("Terakhir dilihat baru-baru ini","Last seen recently"))+'</div></div>'+
+  '<button class="round" data-call-voice="'+c.id+'" aria-label="Panggilan suara">📞</button><button class="round" data-call-video="'+c.id+'" aria-label="Panggilan video">🎥</button></div>'}).join("")+
+ (S.calls.length?'<h2 class="sec" style="margin-top:18px">'+T("Riwayat","History")+"</h2>"+S.calls.slice(0,10).map(function(c){
+  return '<div class="callrow"><div style="font-size:24px">'+(c.video?"🎥":"📞")+'</div><div style="flex:1"><b>'+esc(c.name)+'</b><div class="small muted">'+dayStr(c.at)+" • "+c.dur+"</div></div></div>"}).join(""):"");
+ $$("[data-call-voice]").forEach(function(b){b.onclick=function(){startCall(b.dataset.callVoice,false)}});
+ $$("[data-call-video]").forEach(function(b){b.onclick=function(){startCall(b.dataset.callVideo,true)}})}
+function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
+ function sw(key,label,icon){return '<label class="menuitem"><span>'+icon+" "+label+'</span><span class="switch '+(st[key]?"on":"")+'" data-set="'+key+'"></span></label>'}
+ $("#view").innerHTML='<h2 class="sec">👤 '+T("Profil & Pengaturan","Profile & Settings")+"</h2>"+
+ '<div class="card"><div class="vhead">'+(p.photo?'<img src="'+esc(p.photo)+'" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover">':avatarHTML({name:p.name,color:"#0b5ed7"}))+
+ '<div style="flex:1"><b style="font-size:18px">'+esc(p.name)+'</b><div class="small muted">'+esc(p.email)+'</div><span class="tag">ChainlySSO • '+T("1 login semua aplikasi","1 login for all apps")+"</span></div></div>"+
+ '<div class="btnrow" style="margin-top:13px"><a class="btn soft" style="text-decoration:none" href="/chainlyid/">'+T("Kelola ChainlySSO","Manage ChainlySSO")+'</a>'+
+ '<a class="btn soft" style="text-decoration:none" href="/chainlysuperapp/">Super App</a></div></div>'+
+ '<div class="card"><b>💰 ChainlyBank & '+T("Poin","Points")+'</b><p style="margin:8px 0 4px">'+
+ (b?T("Saldo","Balance")+": <b>"+rp(b.account.balance)+"</b> • "+T("Rekening","Account")+" "+esc(b.account.number):T("Belum ada rekening ChainlyBank di browser ini.","No ChainlyBank account in this browser yet."))+
+ '</p><p style="margin:0">'+T("Poin","Points")+': <b>'+pts.balance.toLocaleString("id-ID")+'</b></p>'+
+ '<p class="small muted">'+T("Kirim saldo/poin langsung dari tombol ＋ di ruang chat, konfirmasi PIN ChainlyBank.","Send balance/points from the ＋ button in a chat, confirmed with your ChainlyBank PIN.")+"</p></div>"+
+ '<div class="card"><b>🔒 '+T("Privasi & Keamanan","Privacy & Security")+"</b>"+
+ sw("lastSeen",T("Terakhir dilihat","Last seen"),"👁️")+sw("readReceipt",T("Tanda dibaca","Read receipts"),"✔️")+
+ sw("notif",T("Notifikasi pesan","Message notifications"),"🔔")+sw("chatLock",T("Kunci chat (PIN/Face ID)","Chat lock (PIN/Face ID)"),"🔐")+
+ '<button class="menuitem" id="e2eBtn"><span>🛡️ '+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+'</span><span style="margin-left:auto" class="muted">›</span></button>'+
+ '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
+ Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
+ '<div class="card"><b>ℹ️ ChainlyChat v1.0.0</b><p class="small muted" style="margin:6px 0">'+
+ T("Demo portofolio: bot & teman virtual adalah AI berlabel; teman asli memakai Firebase setelah diaktifkan pemilik project. Saldo & poin fiktif, tersimpan di browser ini.","Portfolio demo: bots & virtual friends are labeled AI; real friends use Firebase once the project owner activates it. Balance & points are fictional, stored in this browser.")+"</p>"+
+ '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
+ '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
+ $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
+  if(k==="chatLock"&&S.settings[k])toast(T("Kunci chat aktif: PIN/Face ID diminta saat membuka chat","Chat lock on: PIN/Face ID asked when opening chats"))}});
+ $("#e2eBtn").onclick=function(){openSheet("<h2>🛡️ "+T("Enkripsi ujung-ke-ujung","End-to-end encryption")+"</h2><p>"+
+  T("Di ChainlyChat versi produksi, pesan dirancang terenkripsi ujung-ke-ujung: hanya pengirim dan penerima yang bisa membaca. Di demo ini, chat bot tersimpan lokal di perangkatmu dan chat teman asli tersimpan di Firestore project pemilik; jangan kirim data sensitif asli.","In production ChainlyChat, messages are designed to be end-to-end encrypted: only sender and recipient can read them. In this demo, bot chats are stored locally on your device and real-friend chats in the owner's Firestore project; do not send real sensitive data.")+"</p>")};
+ $("#storageBtn").onclick=function(){openSheet("<h2>🗄️ "+T("Penyimpanan","Storage")+"</h2><p>"+
+  T("Data ChainlyChat di perangkat ini sekitar ","ChainlyChat data on this device is about ")+Math.round(JSON.stringify(S).length/102.4)/10+" KB. "+
+  T("Hapus data situs di pengaturan browser untuk menghapus semuanya.","Clear site data in browser settings to delete everything.")+'</p><button class="btn danger" id="wipeBtn" style="width:100%">'+T("Hapus Data Chat Lokal","Delete Local Chat Data")+"</button>");
+  $("#wipeBtn").onclick=function(){localStorage.removeItem("chainlychat_v1");location.reload()}};
+ $("#installBtn2").onclick=function(){if(window._deferredPrompt)window._deferredPrompt.prompt();
+  else openSheet("<h2>📲 "+T("Pasang ChainlyChat","Install ChainlyChat")+"</h2><p>"+T("Android/Chrome: menu ⋮ → <b>Install app</b>. iPhone/Safari: <b>Share</b> → <b>Add to Home Screen</b>.","Android/Chrome: ⋮ menu → <b>Install app</b>. iPhone/Safari: <b>Share</b> → <b>Add to Home Screen</b>.")+"</p>")};
+ $("#logoutBtn").onclick=function(){localStorage.removeItem("chainlyid_session");localStorage.removeItem("chainlysso.session.v1");
+  save("chainlysso.logout.v1",{at:Date.now(),from:"chainlychat",reason:"logout"});location.reload()}}
+
+/* ---------- sheet ---------- */
+function openSheet(html){$("#sheet").innerHTML=html;$("#sheetWrap").classList.add("open")}
+function closeSheet(){$("#sheetWrap").classList.remove("open")}
+$("#sheetWrap").addEventListener("click",function(e){if(e.target===this)closeSheet()});
+
+/* ---------- ruang chat ---------- */
+var currentRoom=null,replyTo=null,editId=null;
+function openRoom(id){var c=chatInfo(id);if(!c)return;
+ if(S.settings.chatLock&&!window._chatUnlocked){pinSheet(T("Kunci Chat","Chat Lock"),
+  T("Masukkan PIN ChainlyBank untuk membuka chat.","Enter your ChainlyBank PIN to open chats."),
+  function(){window._chatUnlocked=true;openRoom(id)});return}
+ currentRoom=id;var st=chatState(id);st.unread=0;persist();
+ $("#room").classList.add("open");
+ $("#roomAvatar").outerHTML=avatarHTML(c).replace('class="avatar','id="roomAvatar" class="avatar');
+ $("#roomName").textContent=c.name;
+ $("#roomSub").textContent=c.real?T("Pengguna asli • Firebase","Real user • Firebase"):
+  c.group?c.members.length+" "+T("anggota","members"):c.channel?T("Saluran resmi Chainly","Official Chainly channel"):
+  c.virtual?"AI "+T("Virtual","Virtual")+" • "+(c.city||"")+" • "+(c.online?"online":T("terakhir dilihat baru-baru ini","last seen recently")):
+  "Bot • "+(c.online?"online":T("terakhir dilihat baru-baru ini","last seen recently"));
+ $("#input").placeholder=T("Ketik pesan…","Type a message…");
+ renderMsgs();renderNav();
+ if(c.real)listenReal(id)}
+function closeRoom(){$("#room").classList.remove("open");currentRoom=null;replyTo=null;editId=null;updateReplyBar();render()}
+$("#roomBack").onclick=closeRoom;
+function msgHTML(m,c){var me=m.from==="me";
+ var body="";
+ if(m.replyTo)body+='<div class="quote">'+esc(m.replyTo)+"</div>";
+ if(m.type==="image")body+='<img class="ph" src="'+m.meta.img+'" alt="'+T("Foto","Photo")+'">'+(m.text?"<div>"+esc(m.text)+"</div>":"");
+ else if(m.type==="sticker")body+='<span style="font-size:52px;line-height:1.15">'+esc(m.text)+"</span>";
+ else if(m.type==="voice")body+='<button data-voice="'+m.id+'" style="font-size:16px;color:inherit">▶️ 🎙️ '+(m.meta?m.meta.dur:"0:03")+"</button>"+
+  '<div class="small" style="opacity:.8">'+T("Pesan suara","Voice note")+(m.meta&&m.meta.demo?" (demo)":"")+"</div>";
+ else if(m.type==="location")body+='<div style="font-size:34px">📍</div><b>'+esc(m.text)+'</b><div class="small" style="opacity:.85">'+
+  T("Lokasi perkiraan kota, bukan titik persis","Approximate city location, not an exact point")+"</div>";
+ else if(m.type==="contact")body+='<div style="font-size:30px">👤</div><b>'+esc(m.text)+'</b><div class="small" style="opacity:.85">ChainlyChat</div>';
+ else if(m.type==="transfer")body+='<div class="txcard"><div class="small" style="opacity:.85">💸 '+esc(m.meta.kind==="poin"?T("Kirim Poin Chainly","Chainly Points sent"):T("Kirim Saldo ChainlyBank","ChainlyBank balance sent"))+
+  '</div><div class="amt">'+esc(m.text)+'</div><div class="small" style="opacity:.85">'+esc(m.meta.note||"")+'</div>'+
+  '<button data-txdetail="'+m.id+'" style="margin-top:7px;font-weight:800;color:inherit;text-decoration:underline">'+T("Lihat detail & struk","View detail & receipt")+"</button></div>";
+ else if(m.type==="poll"){var total=m.meta.options.reduce(function(a,o){return a+o.votes},0);
+  body+="<b>📊 "+esc(m.text)+"</b>"+m.meta.options.map(function(o,i){
+   var pct=total?Math.round(o.votes/total*100):0;
+   return '<button class="pollopt" data-poll="'+m.id+":"+i+'">'+esc(o.label)+(m.meta.voted===i?" ✓":"")+" • "+pct+"% ("+o.votes+
+   ')<span class="pollbar"><i style="width:'+pct+'%"></i></span></button>'}).join("")}
+ else if(m.type==="call")body+="📞 <b>"+esc(m.text)+"</b>";
+ else body+=esc(m.text).replace(/\n/g,"<br>");
+ return '<div class="msg '+(me?"me":"")+'" data-msg="'+m.id+'">'+
+  (!me&&m.who?'<div class="who">'+esc(m.who)+"</div>":"")+body+
+  '<div class="mt">'+(m.edited?T("diedit • ","edited • "):"")+timeStr(m.at)+(me?(S.settings.readReceipt===false?" ✓":" ✓✓"):"")+"</div>"+
+  (m.react?'<span class="react">'+esc(m.react)+"</span>":"")+"</div>"}
+function renderMsgs(){if(!currentRoom)return;var c=chatInfo(currentRoom),st=chatState(currentRoom);
+ var enc='<div class="sysmsg">🔒 '+(c.real?T("Chat asli via Firebase. Jangan bagikan PIN/OTP.","Real chat via Firebase. Never share PIN/OTP."):
+  c.virtual?T("Teman virtual AI. Bukan orang asli, tidak meminta data pribadi/uang.","AI virtual friend. Not a real person, never asks for personal data/money."):
+  T("Pesan demo tersimpan di perangkat ini.","Demo messages are stored on this device."))+"</div>";
+ $("#msgs").innerHTML=enc+st.msgs.map(function(m){return msgHTML(m,c)}).join("");
+ $("#msgs").scrollTop=$("#msgs").scrollHeight;
+ $$("#msgs [data-msg]").forEach(function(el){el.onclick=function(e){
+   if(e.target.closest("[data-poll],[data-txdetail],[data-voice]"))return;
+   msgMenu(el.dataset.msg)}});
+ $$("#msgs [data-poll]").forEach(function(b){b.onclick=function(){var p=b.dataset.poll.split(":");
+   var m=chatState(currentRoom).msgs.filter(function(x){return x.id===p[0]})[0];if(!m||m.meta.voted!=null)return;
+   m.meta.voted=+p[1];m.meta.options[+p[1]].votes++;persist();renderMsgs();
+   setTimeout(function(){botSay(currentRoom,pick(["Aku juga pilih itu! 👍","Wah seru, hasilnya ketat nih.","Setuju, itu pilihan terbaik."]))},900)}});
+ $$("#msgs [data-txdetail]").forEach(function(b){b.onclick=function(){txDetail(b.dataset.txdetail)}});
+ $$("#msgs [data-voice]").forEach(function(b){b.onclick=function(){
+   if(window._voiceAudio&&window._voiceAudio[b.dataset.voice]){new Audio(window._voiceAudio[b.dataset.voice]).play()}
+   else toast(T("Pesan suara demo, tidak ada audio tersimpan","Demo voice note, no stored audio"))}})}
+function updateReplyBar(){var bar=$("#replyBar");
+ if(replyTo){bar.classList.add("on");$("#replyText").textContent="↩️ "+replyTo.slice(0,70)}
+ else if(editId){bar.classList.add("on");$("#replyText").textContent="✏️ "+T("Mengedit pesan","Editing message")}
+ else bar.classList.remove("on")}
+$("#replyCancel").onclick=function(){replyTo=null;editId=null;$("#input").value="";updateReplyBar()};
+function pushMsg(id,m){m.id=m.id||uid("m");m.at=m.at||Date.now();chatState(id).msgs.push(m);persist();
+ if(currentRoom===id)renderMsgs();return m}
+function sendText(){var text=$("#input").value.trim();if(!text||!currentRoom)return;
+ var c=chatInfo(currentRoom);
+ if(editId){var m=chatState(currentRoom).msgs.filter(function(x){return x.id===editId})[0];
+  if(m){m.text=text;m.edited=true}editId=null;$("#input").value="";updateReplyBar();persist();renderMsgs();return}
+ var msg=pushMsg(currentRoom,{from:"me",type:"text",text:text,replyTo:replyTo});
+ $("#input").value="";replyTo=null;updateReplyBar();hidePanels();
+ if(c.real){fbSendReal(c,text);return}
+ if(c.channel){toast(T("Saluran hanya bisa dibaca","Channels are read-only"));return}
+ botReply(currentRoom,text)}
+$("#sendBtn").onclick=sendText;
+$("#input").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendText()}});
+function fbSendReal(c,text){fbInit(function(ok){if(!ok){toast(fbErrText());return}
+ firebase.firestore().collection("chainlychat_chats").doc(c.id).collection("messages")
+  .add({from:FB.uid,text:text.slice(0,2000),at:Date.now()})
+  .then(function(){firebase.firestore().collection("chainlychat_chats").doc(c.id)
+   .set({updatedAt:Date.now(),lastText:text.slice(0,80)},{merge:true}).catch(function(){})})
+  .catch(function(e){toast(T("Gagal kirim: ","Send failed: ")+(e.code||e.message))})})}
+function hidePanels(){$("#emojiPanel").classList.remove("on");$("#attachPanel").classList.remove("on")}
+$("#emojiBtn").onclick=function(){$("#attachPanel").classList.remove("on");$("#emojiPanel").classList.toggle("on")};
+$("#attachBtn").onclick=function(){$("#emojiPanel").classList.remove("on");$("#attachPanel").classList.toggle("on")};
+var EMOJIS=["😀","😂","🥰","😍","😎","🤔","😴","😭","🔥","❤️","👍","👏","🙏","🎉","☕","🍜","⚽","🎮","🎵","🎬","📸","🌸","⭐","💯"];
+$("#emojiGrid").innerHTML=EMOJIS.map(function(e){return "<button>"+e+"</button>"}).join("");
+$$("#emojiGrid button").forEach(function(b){b.onclick=function(){$("#input").value+=b.textContent;$("#input").focus()}});
+function attachItems(){return [
+ ["💸","#0b5ed7",T("Kirim Saldo","Send Balance"),function(){transferSheet("saldo")}],
+ ["⭐","#b54708",T("Kirim Poin","Send Points"),function(){transferSheet("poin")}],
+ ["📷","#6941c6",T("Foto","Photo"),function(){$("#imgInput").click()}],
+ ["🎙️","#d6336c",T("Suara","Voice"),voiceNote],
+ ["📍","#128c4a",T("Lokasi","Location"),sendLocation],
+ ["👤","#0e7c66",T("Kontak","Contact"),sendContact],
+ ["😺","#e8590c",T("Stiker","Sticker"),stickerSheet],
+ ["📊","#364fc7",T("Polling","Poll"),pollSheet]]}
+function renderAttach(){$("#attachGrid").innerHTML=attachItems().map(function(a,i){
+ return '<button data-att="'+i+'"><span class="ai2" style="background:'+a[1]+'">'+a[0]+"</span>"+a[2]+"</button>"}).join("");
+ $$("#attachGrid [data-att]").forEach(function(b){b.onclick=function(){hidePanels();attachItems()[+b.dataset.att][3]()}})}
+$("#imgInput").onchange=function(){var f=this.files[0];this.value="";if(!f||!currentRoom)return;
+ if(f.size>2500000){toast(T("Foto terlalu besar (maks 2,5 MB demo)","Photo too large (2.5 MB demo max)"));return}
+ var r=new FileReader();r.onload=function(){pushMsg(currentRoom,{from:"me",type:"image",text:"",meta:{img:r.result}});
+  botReply(currentRoom,"[foto]")};r.readAsDataURL(f)};
+function voiceNote(){if(!currentRoom)return;
+ if(navigator.mediaDevices&&window.MediaRecorder){
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+   toast(T("Merekam… ketuk lagi untuk berhenti","Recording… tap again to stop"));
+   var rec=new MediaRecorder(stream),chunks=[],t0=Date.now();
+   rec.ondataavailable=function(e){chunks.push(e.data)};
+   rec.onstop=function(){stream.getTracks().forEach(function(t){t.stop()});
+    var blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"});
+    var dur="0:"+String(Math.max(1,Math.round((Date.now()-t0)/1000))).padStart(2,"0");
+    var m=pushMsg(currentRoom,{from:"me",type:"voice",text:"",meta:{dur:dur}});
+    window._voiceAudio=window._voiceAudio||{};window._voiceAudio[m.id]=URL.createObjectURL(blob);
+    botReply(currentRoom,"[voice]")};
+   rec.start();window._rec=rec;
+   setTimeout(function(){if(rec.state==="recording")rec.stop()},15000);
+   $("#attachBtn").onclick=function(){if(window._rec&&window._rec.state==="recording")window._rec.stop();
+    $("#attachBtn").onclick=function(){$("#emojiPanel").classList.remove("on");$("#attachPanel").classList.toggle("on")}};
+  }).catch(function(){demoVoice()});
+ }else demoVoice()}
+function demoVoice(){pushMsg(currentRoom,{from:"me",type:"voice",text:"",meta:{dur:"0:04",demo:true}});
+ toast(T("Mikrofon tidak tersedia, pesan suara demo terkirim","Mic unavailable, demo voice note sent"));
+ botReply(currentRoom,"[voice]")}
+function sendLocation(){if(!currentRoom)return;
+ pushMsg(currentRoom,{from:"me",type:"location",text:(S.myLoc?T("Sekitar lokasiku","Near my location"):S.city)+", Indonesia"});
+ botReply(currentRoom,"[lokasi]")}
+function sendContact(){if(!currentRoom)return;
+ pushMsg(currentRoom,{from:"me",type:"contact",text:profile().name});botReply(currentRoom,"[kontak]")}
+function stickerSheet(){var st=["😺","🐶","🦊","🐼","🔥","🎉","❤️","⭐","🍜","☕","🎮","⚽"];
+ openSheet("<h2>😺 "+T("Kirim Stiker","Send Sticker")+'</h2><div class="emojigrid">'+
+ st.map(function(s){return '<button data-sticker="'+s+'" style="font-size:40px;width:64px;height:64px">'+s+"</button>"}).join("")+"</div>");
+ $$("[data-sticker]").forEach(function(b){b.onclick=function(){closeSheet();
+  pushMsg(currentRoom,{from:"me",type:"sticker",text:b.dataset.sticker});botReply(currentRoom,"[stiker]")}});
+}
+function pollSheet(){if(!currentRoom)return;
+ openSheet("<h2>📊 "+T("Buat Polling","Create Poll")+"</h2>"+
+ '<div class="field"><label>'+T("Pertanyaan","Question")+'</label><input id="pollQ" placeholder="'+T("Makan siang di mana?","Where for lunch?")+'"></div>'+
+ '<div class="field"><label>'+T("Pilihan (pisah koma)","Options (comma separated)")+'</label><input id="pollOpts" placeholder="Bakso, Mie Ayam, Nasi Padang"></div>'+
+ '<button class="btn" id="pollCreate" style="width:100%">'+T("Kirim Polling","Send Poll")+"</button>");
+ $("#pollCreate").onclick=function(){var q=$("#pollQ").value.trim()||T("Polling","Poll");
+  var opts=$("#pollOpts").value.split(",").map(function(s){return s.trim()}).filter(Boolean);
+  if(opts.length<2)opts=["Ya","Tidak"];
+  closeSheet();pushMsg(currentRoom,{from:"me",type:"poll",text:q,
+   meta:{options:opts.map(function(o){return{label:o,votes:0}}),voted:null}});
+  setTimeout(function(){var ms=chatState(currentRoom).msgs,m=ms[ms.length-1];
+   if(m&&m.type==="poll"){m.meta.options[0].votes++;persist();renderMsgs();
+    botSay(currentRoom,pick(["Aku sudah vote! 📊","Sudah aku pilih, gas!"]))}},1400)}}
+function msgMenu(id){var st=chatState(currentRoom),m=st.msgs.filter(function(x){return x.id===id})[0];if(!m)return;
+ openSheet("<h2>"+T("Pesan","Message")+'</h2><div class="emojigrid">'+
+ ["❤️","😂","👍","🔥","😮","🙏"].map(function(e){return '<button data-react="'+e+'">'+e+"</button>"}).join("")+"</div>"+
+ '<button class="menuitem" id="mmReply">↩️ '+T("Balas","Reply")+"</button>"+
+ (m.from==="me"&&m.type==="text"?'<button class="menuitem" id="mmEdit">✏️ '+T("Edit","Edit")+"</button>":"")+
+ '<button class="menuitem" id="mmForward">➡️ '+T("Teruskan","Forward")+"</button>"+
+ '<button class="menuitem" id="mmDelete">🗑️ '+T("Hapus","Delete")+"</button>");
+ $$("[data-react]").forEach(function(b){b.onclick=function(){m.react=b.dataset.react;persist();closeSheet();renderMsgs()}});
+ $("#mmReply").onclick=function(){replyTo=previewText(m);updateReplyBar();closeSheet();$("#input").focus()};
+ var ed=$("#mmEdit");if(ed)ed.onclick=function(){editId=m.id;$("#input").value=m.text;updateReplyBar();closeSheet();$("#input").focus()};
+ $("#mmForward").onclick=function(){openSheet("<h2>➡️ "+T("Teruskan ke","Forward to")+"</h2>"+
+  allChats().filter(function(c){return c.id!==currentRoom&&!c.channel}).map(function(c){
+   return '<button class="menuitem" data-fwd="'+c.id+'">'+esc(c.name)+"</button>"}).join(""));
+  $$("[data-fwd]").forEach(function(b){b.onclick=function(){
+   pushMsg(b.dataset.fwd,{from:"me",type:m.type,text:m.text,meta:m.meta});
+   closeSheet();toast(T("Diteruskan ke ","Forwarded to ")+chatInfo(b.dataset.fwd).name)}})};
+ $("#mmDelete").onclick=function(){st.msgs=st.msgs.filter(function(x){return x.id!==id});persist();closeSheet();renderMsgs()}}
+function txDetail(id){var m=chatState(currentRoom).msgs.filter(function(x){return x.id===id})[0];if(!m)return;
+ openSheet("<h2>🧾 "+T("Detail Transaksi","Transaction Detail")+"</h2>"+
+ '<div class="card" style="text-align:center"><div class="small muted">'+esc(m.meta.kind==="poin"?"Chainly Points":"ChainlyBank")+
+ '</div><div style="font-size:30px;font-weight:800">'+esc(m.text)+'</div><div class="muted">'+esc(m.meta.note||"")+"</div></div>"+
+ '<button class="menuitem"><span>'+T("Referensi","Reference")+'</span><b style="margin-left:auto">'+esc(m.meta.ref||"-")+"</b></button>"+
+ '<button class="menuitem"><span>'+T("Waktu","Time")+'</span><b style="margin-left:auto">'+new Date(m.at).toLocaleString(S.lang==="en"?"en-GB":"id-ID")+"</b></button>"+
+ '<button class="menuitem"><span>Status</span><b style="margin-left:auto;color:var(--green)">'+T("Berhasil (demo)","Successful (demo)")+"</b></button>"+
+ '<p class="small muted">'+T("Saldo/poin fiktif demo, bukan uang sungguhan.","Fictional demo balance/points, not real money.")+"</p>")}
+
+/* ---------- bot & teman virtual ---------- */
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+var PERSONA={
+ musik:["Playlist apa yang lagi kamu putar? Aku lagi suka lo-fi 🎧","Konser indie bulan depan seru tuh, mau bareng nonton?","Coba dengar album baru ini di ChainlyMusic, enak banget."],
+ game:["Push rank malam ini gas? Aku lagi win streak 🎮","Sudah coba Keliling Jakarta di Super App? Misi antar paketnya seru.","Game ChainlySpin lagi hoki-hokian, poinnya lumayan."],
+ film:["Film musikal Pulang Kampung lagi tayang, sudah nonton? 🎬","Rekomendasi film akhir pekan: cek trending di ChainlyVideo yuk.","Trailer barunya keren, nanti aku kirim linknya."],
+ teknologi:["Side project apa yang lagi kamu bangun? 💻","Fitur AI di HP baru sekarang makin pintar ya.","Aku lagi ngulik PWA, bisa offline dan install kayak aplikasi."],
+ olahraga:["Futsal Sabtu ini jadi? Lapangan sudah aku booking ⚽","Lari pagi 5 km besok, ikut?","Skor pertandingan semalam gila sih, gol di menit akhir."],
+ masak:["Resep sambal bawang andalanku mau? 🍳","Hari ini masak apa? Aku lagi coba rendang empuk.","Tips: tumis bumbu sampai minyaknya keluar, aromanya beda."],
+ bahasa:["Latihan conversation 10 menit yuk, mulai dari topik liburan 🗣️","Kata baru hari ini: 'serendipity', artinya keberuntungan tak terduga.","Belajar bahasa itu kuncinya konsisten sedikit-sedikit."]};
+function botSay(id,text,extra){var c=chatInfo(id);if(!c)return;
+ var typing=document.createElement("div");typing.className="typing";typing.innerHTML="<i></i><i></i><i></i>";
+ if(currentRoom===id){$("#msgs").appendChild(typing);$("#msgs").scrollTop=$("#msgs").scrollHeight}
+ setTimeout(function(){typing.remove();
+  var m={from:"bot",type:(extra&&extra.type)||"text",text:text,meta:extra&&extra.meta};
+  if(c.group)m.who=pick(c.members.filter(function(x){return x!=="Kamu"}));
+  pushMsg(id,m);
+  if(currentRoom!==id){chatState(id).unread=(chatState(id).unread||0)+1;persist();renderNav()}
+ },1100+Math.random()*700)}
+function botReply(id,userText){var c=chatInfo(id);if(!c||c.real||c.channel)return;
+ var t=(userText||"").toLowerCase(),reply=null,extra=null;
+ if(t==="[foto]")reply=pick(["Wah fotonya bagus! 📸","Keren! Diambil di mana itu?"]);
+ else if(t==="[voice]")reply=pick(["Suaramu jelas kok 🎙️","Oke, aku dengar. Lanjut cerita dong."]);
+ else if(t==="[stiker]")reply=pick(["😂😂","Stikernya lucu!","🔥🔥"]);
+ else if(t==="[lokasi]")reply="Oke, dekat situ ada tempat ngopi enak tuh 📍";
+ else if(t==="[kontak]")reply="Siap, kontaknya aku simpan 👤";
+ else if(/halo|hai|hei|pagi|siang|malam/.test(t))reply=pick(["Hai juga! Gimana kabarmu hari ini?","Halo! Lagi santai atau lagi sibuk?"]);
+ else if(/saldo|transfer|kirim uang|poin/.test(t))reply="Kirim saldo/poin bisa dari tombol ＋ di bawah, nanti konfirmasi PIN ChainlyBank. Aman, demo kok 💸";
+ else if(/game|main|rank/.test(t))reply="Gas main! Ada Chainly Games dan Keliling Jakarta di Super App, poinnya bisa ditukar saldo 🎮";
+ else if(/video|film|nonton|youtube/.test(t))reply="Cek ChainlyVideo deh, trending YouTube-nya lengkap, bisa background play juga 🎬";
+ else if(/makan|lapar|kuliner/.test(t))reply="Lapar? Pesan lewat ChainlyFood, bayar pakai saldo Bank atau QRIS 🍜";
+ else if(/terima kasih|makasih|thanks/.test(t))reply=pick(["Sama-sama! 😊","Siap, kapan pun."]);
+ else if(/siapa kamu|kamu siapa|asli|bot|ai/.test(t))reply=c.virtual?
+  "Aku teman virtual AI di ChainlyChat, bukan orang asli. Aku menemani ngobrol sesuai minatku, dan tidak akan meminta data pribadi atau uang 🤖":
+  "Aku kontak bot demo ChainlyChat. Untuk orang asli, buka menu Cari Teman → Teman Asli Sekitar ya 🤖";
+ else if(/\?$/.test(t.trim()))reply=pick(["Menurutku sih iya, tapi ceritain dulu detailnya.","Hmm menarik. Kamu sendiri gimana?","Boleh juga tuh. Lanjutin ceritanya dong."]);
+ if(!reply)reply=pick(PERSONA[c.persona]||PERSONA.musik);
+ botSay(id,reply,extra);
+ if(c.virtual&&Math.random()<0.3)setTimeout(function(){
+  botSay(id,pick(["😺","🔥","🎉"]),{type:"sticker"})},2600)}
+
+/* ---------- kirim saldo / poin + PIN ---------- */
+function pinSheet(title,sub,onOk){var b=bankState();
+ var hint=b&&b.account.pinHash===djb2("pin:123456")?'<p class="small muted" style="text-align:center">PIN demo ChainlyBank: 123456</p>':"";
+ openSheet("<h2>🔐 "+esc(title)+'</h2><p class="muted">'+esc(sub)+"</p>"+
+ '<div class="field"><label>PIN ChainlyBank (6 digit)</label>'+
+ '<input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" style="text-align:center;font-size:26px;letter-spacing:8px;min-height:64px"></div>'+
+ '<p id="pinErr" style="color:var(--red);font-weight:700;min-height:20px"></p>'+hint+
+ '<button class="btn" id="pinOk" style="width:100%">'+T("Konfirmasi PIN","Confirm PIN")+"</button>");
+ setTimeout(function(){$("#pinInput").focus()},60);
+ $("#pinOk").onclick=function(){var pin=$("#pinInput").value.trim();
+  if(!/^\d{6}$/.test(pin)){$("#pinErr").textContent=T("PIN harus 6 digit angka.","PIN must be 6 digits.");return}
+  var bb=bankState();
+  if(bb&&bb.account.pinHash&&bb.account.pinHash!==djb2("pin:"+pin)){
+   $("#pinErr").textContent=T("PIN salah, coba lagi. Saldo tidak berkurang.","Wrong PIN, try again. Balance unchanged.");return}
+  closeSheet();onOk(pin)}}
+function transferSheet(kind){if(!currentRoom)return;var c=chatInfo(currentRoom);
+ ensureDemoBank();var b=bankState(),pts=points();
+ var avail=kind==="poin"?pts.balance:(b?b.account.balance:0);
+ openSheet("<h2>"+(kind==="poin"?"⭐ ":"💸 ")+T(kind==="poin"?"Kirim Poin ke ":"Kirim Saldo ke ","Send "+(kind==="poin"?"Points to ":"Balance to "))+esc(c.name)+"</h2>"+
+ '<p class="muted">'+(kind==="poin"?T("Poin kamu: ","Your points: ")+"<b>"+avail.toLocaleString("id-ID")+"</b>"
+  :b?T("Saldo ChainlyBank: ","ChainlyBank balance: ")+"<b>"+rp(avail)+"</b>":T("Belum ada rekening ChainlyBank. Buka ChainlyBank dulu.","No ChainlyBank account yet. Open ChainlyBank first."))+"</p>"+
+ '<div class="field"><label>'+T(kind==="poin"?"Jumlah poin":"Nominal (Rp)",kind==="poin"?"Points amount":"Amount (Rp)")+'</label>'+
+ '<input id="txAmt" type="number" inputmode="numeric" min="1" placeholder="'+(kind==="poin"?"100":"50000")+'" style="font-size:22px;min-height:62px"></div>'+
+ '<div class="chips">'+(kind==="poin"?[100,500,1000]:[10000,50000,100000]).map(function(a){
+  return '<button class="chip" data-quick="'+a+'">'+(kind==="poin"?a+" poin":rp(a))+"</button>"}).join("")+"</div>"+
+ '<div class="field"><label>'+T("Catatan","Note")+'</label><input id="txNote" maxlength="60" placeholder="'+T("Buat jajan kopi ☕","For coffee ☕")+'"></div>'+
+ '<p id="txErr" style="color:var(--red);font-weight:700;min-height:20px"></p>'+
+ '<button class="btn" id="txReview" style="width:100%">'+T("Review & Masukkan PIN","Review & Enter PIN")+"</button>"+
+ '<p class="small muted">'+T("Demo: saldo/poin fiktif di browser ini. Kontak bot tidak menerima uang sungguhan.","Demo: fictional balance/points in this browser. Bot contacts receive no real money.")+"</p>");
+ $$("[data-quick]").forEach(function(btn){btn.onclick=function(){$("#txAmt").value=btn.dataset.quick}});
+ var busy=false;
+ $("#txReview").onclick=function(){if(busy)return;
+  var amt=Math.floor(+$("#txAmt").value||0),note=$("#txNote").value.trim();
+  if(amt<=0){$("#txErr").textContent=T("Isi nominal yang benar.","Enter a valid amount.");return}
+  if(kind==="saldo"&&!bankState()){$("#txErr").textContent=T("Belum ada rekening ChainlyBank.","No ChainlyBank account yet.");return}
+  var cur=kind==="poin"?points().balance:bankState().account.balance;
+  if(amt>cur){$("#txErr").textContent=(kind==="poin"?T("Poin tidak cukup.","Not enough points."):T("Saldo tidak cukup.","Insufficient balance."));return}
+  pinSheet(T("Konfirmasi Transfer","Confirm Transfer"),
+   (kind==="poin"?amt.toLocaleString("id-ID")+" poin":rp(amt))+" → "+c.name,
+   function(){if(busy)return;busy=true;
+    var ref;
+    if(kind==="poin"){var p=points();if(amt>p.balance){toast(T("Poin tidak cukup","Not enough points"));return}
+     p.balance-=amt;ref="CCP"+Date.now();
+     p.ledger.unshift({title:"Kirim poin ke "+c.name+" (ChainlyChat)",label:"Kirim poin ke "+c.name,amount:-amt,at:new Date().toISOString(),source:"ChainlyChat",ref:ref});
+     save("chainly_points",p)}
+    else{var bb=bankState();if(amt>bb.account.balance){toast(T("Saldo tidak cukup","Insufficient balance"));return}
+     bb.account.balance-=amt;ref=bankTx(bb,-amt,"Kirim saldo ke "+c.name,note||"Transfer via ChainlyChat (demo)");saveBank(bb)}
+    pushMsg(currentRoom,{from:"me",type:"transfer",
+     text:kind==="poin"?amt.toLocaleString("id-ID")+" poin":rp(amt),
+     meta:{kind:kind,note:note,ref:ref,to:c.name}});
+    toast(T("Transfer berhasil (demo)","Transfer successful (demo)"));
+    if(!c.real&&!c.channel)setTimeout(function(){
+     botSay(currentRoom,pick(["Wah terima kasih banyak! 🙏","Sudah masuk, makasih ya! 😊","Baik banget sih, nanti aku traktir balik."]))},1300);
+    if(c.real)fbSendReal(c,"💸 "+T("Mengirim ","Sent ")+(kind==="poin"?amt+" poin":rp(amt))+(note?" — "+note:"")+" (demo ChainlyChat)");
+   })}}
+
+/* ---------- panggilan ---------- */
+var callTimerInt=null,callStart=0,callStream=null,callTarget=null;
+function startCall(id,video){var c=chatInfo(id);if(!c)return;callTarget=c;
+ $("#call").classList.add("open");
+ $("#callAvatar").outerHTML=avatarHTML(c).replace('class="avatar','id="callAvatar" class="avatar');
+ $("#callName").textContent=c.name;
+ $("#callState").textContent=(video?T("Panggilan video","Video call"):T("Panggilan suara","Voice call"))+
+  " • "+(c.real?T("demo, belum terhubung WebRTC","demo, WebRTC not connected yet"):T("simulasi bot demo","bot demo simulation"));
+ $("#callTimer").textContent="00:00";callStart=Date.now();
+ clearInterval(callTimerInt);
+ callTimerInt=setInterval(function(){var s=Math.floor((Date.now()-callStart)/1000);
+  $("#callTimer").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);
+ var v=$("#callVideo");v.style.display="none";
+ if(video&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  navigator.mediaDevices.getUserMedia({video:true,audio:false}).then(function(stream){
+   callStream=stream;v.srcObject=stream;v.style.display="block";
+   $("#callState").textContent=T("Pratinjau kameramu • simulasi demo, lawan bicara bot","Your camera preview • demo simulation, bot on the other side");
+  }).catch(function(){$("#callState").textContent=T("Kamera ditolak/tidak tersedia • simulasi demo","Camera denied/unavailable • demo simulation")})}}
+function endCall(){if(!callTarget)return;
+ var s=Math.floor((Date.now()-callStart)/1000);
+ var dur=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+ S.calls.unshift({name:callTarget.name,video:$("#callVideo").style.display==="block",at:Date.now(),dur:dur});
+ persist();clearInterval(callTimerInt);
+ if(callStream){callStream.getTracks().forEach(function(t){t.stop()});callStream=null}
+ $("#call").classList.remove("open");
+ if(currentRoom&&chatInfo(currentRoom)&&chatInfo(currentRoom).id===callTarget.id)
+  pushMsg(currentRoom,{from:"me",type:"call",text:T("Panggilan berakhir • ","Call ended • ")+dur});
+ callTarget=null;if(view==="calls")render()}
+$("#callEnd").onclick=endCall;
+$("#callMute").onclick=function(){this.classList.toggle("off");toast(this.classList.contains("off")?T("Mikrofon dibisukan","Mic muted"):T("Mikrofon aktif","Mic on"))};
+$("#callCam").onclick=function(){var v=$("#callVideo");
+ if(callStream){var on=v.style.display!=="block";v.style.display=on?"block":"none";this.classList.toggle("off",!on)}
+ else toast(T("Kamera tidak aktif di panggilan ini","Camera is not active on this call"))};
+$("#roomVoice").onclick=function(){if(currentRoom)startCall(currentRoom,false)};
+$("#roomVideo").onclick=function(){if(currentRoom)startCall(currentRoom,true)};
+
+/* ---------- grup & info ---------- */
+function newGroupSheet(){var pool=CONTACTS.concat(VIRTUAL.filter(function(v){return S.friends.indexOf(v.id)>=0}));
+ openSheet("<h2>👥 "+T("Grup Baru","New Group")+"</h2>"+
+ '<div class="field"><label>'+T("Nama grup","Group name")+'</label><input id="grpName" maxlength="40" placeholder="'+T("Arisan Sabtu","Saturday Hangout")+'"></div>'+
+ '<div class="field"><label>'+T("Anggota (bot/teman virtual)","Members (bots/virtual friends)")+'</label>'+
+ pool.map(function(c){return '<label class="menuitem"><span>'+esc(c.name)+' <span class="tag ai">'+(c.virtual?"AI":"Bot")+'</span></span><span class="switch" data-member="'+esc(c.name)+'"></span></label>'}).join("")+"</div>"+
+ '<button class="btn" id="grpCreate" style="width:100%">'+T("Buat Grup","Create Group")+"</button>");
+ var members=[];
+ $$("[data-member]").forEach(function(el){el.onclick=function(){var n=el.dataset.member;
+  if(members.indexOf(n)>=0)members=members.filter(function(x){return x!==n});else members.push(n);
+  el.classList.toggle("on")}});
+ $("#grpCreate").onclick=function(){var name=$("#grpName").value.trim();
+  if(!name){toast(T("Isi nama grup dulu","Enter a group name first"));return}
+  if(!members.length)members=["Nadia"];
+  var g={id:uid("g-"),name:name,color:"#0b5ed7",group:true,members:members,admin:"Kamu"};
+  S.customGroups=S.customGroups||[];S.customGroups.push(g);persist();closeSheet();
+  pushMsg(g.id,{from:"bot",type:"text",who:members[0],text:"Halo semua! Grup "+name+" resmi dibuat 🎉"});
+  openRoom(g.id)}}
+var _allChats=allChats;
+allChats=function(){return _allChats().concat(S.customGroups||[])};
+$("#roomInfo").onclick=function(){if(!currentRoom)return;var c=chatInfo(currentRoom),st=chatState(currentRoom);
+ openSheet('<div style="text-align:center">'+avatarHTML(c)+'<h2 style="margin:10px 0 2px">'+esc(c.name)+"</h2>"+
+ '<p class="muted small">'+(c.group?c.members.join(", "):c.virtual?"AI "+T("Virtual","Virtual")+" • "+(c.city||""):c.real?T("Pengguna asli via Firebase","Real user via Firebase"):"Bot demo")+"</p></div>"+
+ (c.group?'<p class="small muted">'+T("Admin: ","Admin: ")+esc(c.admin||"-")+" • "+c.members.length+" "+T("anggota","members")+"</p>":"")+
+ '<button class="menuitem" id="infoPin">📌 '+(st.pinned?T("Lepas Sematan","Unpin"):T("Sematkan Chat","Pin Chat"))+"</button>"+
+ '<button class="menuitem" id="infoArchive">🗄️ '+(st.archived?T("Keluarkan dari Arsip","Unarchive"):T("Arsipkan Chat","Archive Chat"))+"</button>"+
+ '<button class="menuitem" id="infoTransfer">💸 '+T("Kirim Saldo / Poin","Send Balance / Points")+"</button>"+
+ '<button class="menuitem" id="infoReport">🚩 '+T("Blokir / Laporkan","Block / Report")+"</button>");
+ $("#infoPin").onclick=function(){st.pinned=!st.pinned;persist();closeSheet();toast(st.pinned?T("Chat disematkan","Chat pinned"):T("Sematan dilepas","Unpinned"))};
+ $("#infoArchive").onclick=function(){st.archived=!st.archived;persist();closeSheet();closeRoom();toast(st.archived?T("Chat diarsipkan","Chat archived"):T("Chat dikeluarkan dari arsip","Chat unarchived"))};
+ $("#infoTransfer").onclick=function(){closeSheet();transferSheet("saldo")};
+ $("#infoReport").onclick=function(){closeSheet();reportSheet(c.id)}};
+
+/* ---------- init ---------- */
+$("#themeBtn").onclick=function(){S.theme=S.theme==="dark"?"light":"dark";persist();render()};
+$("#langId").onclick=function(){S.lang="id";persist();render();renderAttach();if(currentRoom)openRoom(currentRoom)};
+$("#langEn").onclick=function(){S.lang="en";persist();render();renderAttach();if(currentRoom)openRoom(currentRoom)};
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window._deferredPrompt=e;
+ var bar=$("#installBar");if(bar)bar.classList.add("on")});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+window.addEventListener("storage",function(e){
+ if(["chainlybank_state","chainly_points","chainlyid_session","chainlysso.session.v1"].indexOf(e.key)>=0&&view==="profile")render()});
+seed();renderAttach();
+if(!session()){$("#loginGate").classList.add("open")}
+else ensureDemoBank();
+$("#demoLoginBtn").onclick=function(){
+ save("chainlyid_session",{email:"chainly@chainly.id",name:"Pengguna Chainly",demo:true,at:Date.now()});
+ if(!ls("chainlyid_account",null))save("chainlyid_account",{email:"chainly@chainly.id",name:"Pengguna Chainly",demo:true});
+ ensureDemoBank();$("#loginGate").classList.remove("open");render();
+ toast(T("Masuk sebagai demo ChainlySSO","Signed in as ChainlySSO demo"))};
+render();
+window.ChainlyChat={openRoom:openRoom,addVirtual:addVirtual,state:function(){return S},
+ setView:function(v){view=v;render()},setDiscover:function(m){discoverMode=m;view="discover";render()}};
+</script>
+</body>
+</html>
