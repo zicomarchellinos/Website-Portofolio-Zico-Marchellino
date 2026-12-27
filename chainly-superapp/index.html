@@ -1967,7 +1967,7 @@ body.dark .demobanner{background:#3a2f10;color:#ffd97a}
 <script>
 (function(){
 "use strict";
-var VERSION="1.10.2", UPDATED="27 Desember 2026";
+var VERSION="1.11.0", UPDATED="27 Desember 2026";
 var DEMO='<div class="demobanner"><b>Demo.</b> Chainly Super App adalah demo portofolio. Saldo, poin, kartu, dan transaksi di dalamnya fiktif, tersimpan hanya di browser ini, dan bukan uang sungguhan. Jangan masukkan data pribadi atau keuangan asli.</div>';
 function ver(v,d,isNew,items){
  return '<div class="verrow"><div class="vtag"><b>v'+v+(isNew?'<span class="newpill">Baru</span>':"")+'</b><small>'+d+'</small></div><ul>'+items.map(function(i){return "<li>"+i+"</li>"}).join("")+"</ul></div>";
@@ -2002,7 +2002,7 @@ var PAGES={
  history:{title:"Riwayat Pembaruan",html:
   '<div class="legalhero"><h2>Riwayat Pembaruan</h2><p>Versi saat ini '+VERSION+' · '+UPDATED+'</p></div>'+
   '<div class="legalgroup">'+
-  ver("1.10.2","27 Des 2026",true,["Nomor rekening ChainlyBank kini tampil di kartu saldo Beranda dan menu Akun, lengkap nama pemilik, tombol Salin, dan mata sembunyi/tampil."])+ver("1.10.1","27 Des 2026",false,["Flow transfer kini persis: form, review detail, Konfirmasi & Masukkan PIN ChainlyBank, lalu langsung Transaksi Berhasil dengan receipt. Tanpa Face ID dan tanpa konfirmasi tambahan."])+ver("1.10.0","27 Des 2026",false,["Customer Service terpusat: 1 CS untuk semua aplikasi Chainly, ikon CS di header dan menu Bantuan di Akun, FAQ bisa dicari, live chat demo dengan balasan kontekstual, dan tiket bantuan per aplikasi dengan filter.",
+  ver("1.11.0","27 Des 2026",true,["8 fitur keuangan baru di Beranda: Top up saldo (bank lain VA, e-wallet, kartu OTP ChainlySecure), Bayar tagihan (listrik token dan pascabayar, air PDAM, internet, pulsa/data, BPJS, e-money), QRIS terima pembayaran, Split bill patungan, Minta uang pakai link dan QR, Dompet valas USD/SGD/EUR/JPY/GBP/AUD, Autodebet dan pengingat tagihan, Insight keuangan dengan grafik, kategori, dan budget bulanan.","Semua fitur sinkron saldo ChainlyBank, debit memakai PIN ChainlyBank, receipt dan detail transaksi berlaku untuk transaksi baru, bahasa ID/EN penuh."])+ver("1.10.2","27 Des 2026",false,["Nomor rekening ChainlyBank kini tampil di kartu saldo Beranda dan menu Akun, lengkap nama pemilik, tombol Salin, dan mata sembunyi/tampil."])+ver("1.10.1","27 Des 2026",false,["Flow transfer kini persis: form, review detail, Konfirmasi & Masukkan PIN ChainlyBank, lalu langsung Transaksi Berhasil dengan receipt. Tanpa Face ID dan tanpa konfirmasi tambahan."])+ver("1.10.0","27 Des 2026",false,["Customer Service terpusat: 1 CS untuk semua aplikasi Chainly, ikon CS di header dan menu Bantuan di Akun, FAQ bisa dicari, live chat demo dengan balasan kontekstual, dan tiket bantuan per aplikasi dengan filter.",
 "Dari detail/report transaksi ada tombol Hubungi CS yang membawa referensi laporan. CS tidak pernah meminta PIN atau OTP."])+ver("1.9.1","27 Des 2026",false,["Verifikasi transaksi kini memakai PIN ChainlyBank, bukan Face ID: transfer dan lihat nomor kartu meminta PIN 6 digit dengan keypad iOS, 3 kali salah terkunci sementara.",
 "PIN demo ChainlyBank tetap 123456 untuk akun demo; PIN yang kamu buat tersimpan ter-hash dan sinkron dengan ChainlyBank."])+ver("1.9.0","27 Des 2026",false,["Form transfer detail baru: sesama ChainlyBank, bank lain, internasional, dan e-wallet dalam satu form iOS.","Transfer ke bank lain Indonesia dengan pencarian bank, cek nama penerima simulasi, penerima tersimpan, dan transfer terjadwal.","Transfer mata uang selain IDR (USD, EUR, SGD, JPY, GBP, AUD, MYR, CNY, HKD, SAR, AED, dan lainnya) dengan kurs bank, konversi dua arah, rincian biaya, review, dan bukti transfer.","Receipt transfer rapi yang bisa disimpan sebagai JPG atau PDF dan dibagikan.","Menu Transaksi kini bisa diklik: detail lengkap tiap transaksi, simpan bukti JPG/PDF, dan laporkan transaksi."])+ver("1.8.0","27 Des 2026",false,["Bahasa Inggris penuh: tombol ID | EN di header dan halaman masuk, seluruh Super App kini bisa berbahasa Inggris dan pilihan tersimpan.","Tampilan baru gaya super app: biru-putih template iOS, header ringkas, kartu saldo putih, grid layanan ikon bulat, promo carousel, dan navigasi bawah iOS dengan QRIS timbul.","Redeem poin ke saldo ChainlyBank kurs 1 poin = Rp10, minimal 100 poin, langsung masuk saldo dan tercatat di riwayat."])+ver("1.7.0","27 Des 2026",false,["UI/UX baru seluruh Super App: bahasa desain 3D ChainlySSO di Beranda, Transaksi, QRIS, Poin, dan Akun, navigasi bawah melayang, kategori layanan bisa dibuka dan ditutup.","Data kartu ChainlyCard kini muncul di Beranda dan Akun: kartu 3D bisa dibalik, nomor termasking, status aktif atau dibekukan, limit dan poin tampil, bekukan dan aktifkan sinkron ke ChainlyCard.","Nomor penuh hanya tampil setelah verifikasi simulasi, CVV tidak pernah ditampilkan di Super App."])+ver("1.6.0","27 Des 2026",false,["Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.","Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO."])+
   ver("1.5.0","26 Des 2026",false,["Halaman Tentang Aplikasi, Syarat & Ketentuan, dan Kebijakan Privasi.","Riwayat pembaruan versi di menu Akun."])+
@@ -3890,6 +3890,1149 @@ function render(){
 render();
 setInterval(render,800);
 window.__superAcct={version:"1.10.2",render:render};
+})();
+</script>
+<!-- 8 fitur keuangan v1.11.0 (27 Des 2026): top up, tagihan, QRIS terima, split bill,
+     request money, dompet valas, autodebet & pengingat, insight keuangan.
+     Demo same-browser: saldo ChainlyBank satu sumber, PIN ChainlyBank untuk debit. -->
+<style>
+.f8grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;background:var(--card,#fff);border-radius:20px;padding:18px 10px}
+body.dark .f8grid{background:#1c1c1e}
+.f8tile{min-width:0;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);padding:2px 0;min-height:88px;cursor:pointer}
+.f8tile .ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center}
+.f8tile svg{width:26px;height:26px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.f8tile small{color:var(--mut);font-weight:500;font-size:11px;line-height:1.2;text-align:center}
+.f8seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#e9e9ee;border-radius:12px;padding:3px;margin:12px 0}
+body.dark .f8seg{background:#2c2c2e}
+.f8seg button{border:0;background:none;border-radius:10px;min-height:48px;font-weight:700;color:var(--mut);cursor:pointer;padding:4px 2px;font-size:14px}
+.f8seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+body.dark .f8seg button.on{background:#48484a;color:#fff}
+.f8group{background:var(--card,#fff);border:.5px solid rgba(60,60,67,.16);border-radius:18px;padding:16px;margin:12px 0}
+body.dark .f8group{background:#1c1c1e}
+.f8group h3{margin:0 0 6px;font-size:16px}
+.f8quick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.f8quick button{border:1px solid var(--line);background:var(--card,#fff);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer;min-height:44px}
+body.dark .f8quick button{background:#2c2c2e}
+.f8quick button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.f8cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.f8cats button{min-height:76px;border:1px solid rgba(11,94,215,.28);background:var(--card,#fff);color:var(--ink);border-radius:16px;font-weight:700;cursor:pointer;padding:8px 4px;font-size:14px}
+body.dark .f8cats button{background:#2c2c2e}
+.f8cats button.on{background:#eef5ff;border-color:var(--blue);color:var(--navy)}
+body.dark .f8cats button.on{background:#1d2f52;color:#fff}
+.f8cats small{display:block;color:var(--mut);font-weight:500;font-size:11px;margin-top:3px}
+.f8kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:.5px solid rgba(60,60,67,.14)}
+.f8kv:last-child{border-bottom:0}.f8kv span{color:var(--mut)}.f8kv b{text-align:right}
+.f8note{color:var(--mut);font-size:13px}
+.f8err{display:none;background:#fdecea;color:#d92d20;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;font-weight:600}
+.f8err.on{display:block}
+.f8ok{background:#e6f4ea;color:#0e6b38;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;font-weight:600}
+body.dark .f8ok{background:#12351f;color:#7ee2a8}
+.f8va{font-size:26px;font-weight:800;letter-spacing:1px;text-align:center;padding:14px;background:#eef5ff;border-radius:16px;color:var(--navy);word-break:break-all}
+body.dark .f8va{background:#1d2f52;color:#fff}
+.f8token{font-size:22px;font-weight:800;letter-spacing:2px;text-align:center;padding:14px;background:#eef5ff;border-radius:16px;color:var(--navy);word-break:break-all}
+body.dark .f8token{background:#1d2f52;color:#fff}
+.f8bar{height:10px;border-radius:999px;background:#e9e9ee;overflow:hidden;margin:8px 0}
+body.dark .f8bar{background:#2c2c2e}
+.f8bar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.f8bar i.over{background:#d92d20}
+.f8remind{display:flex;gap:10px;align-items:center;background:#fff8e6;border:1px solid #f2d492;color:#7a4d00;border-radius:16px;padding:13px 15px;margin:12px 0;font-weight:600;width:100%;text-align:left;cursor:pointer}
+body.dark .f8remind{background:#3a2f14;color:#ffd88a}
+.f8qr{text-align:center}.f8qr canvas{width:240px;height:240px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.f8link{word-break:break-all;background:#f2f2f7;border-radius:12px;padding:12px;font-size:13px}
+body.dark .f8link{background:#2c2c2e}
+.sheet input[type=date]{width:100%;min-height:54px;border:1px solid #c9c9d1;border-radius:12px;padding:0 14px;font-size:16px;background:#fff;color:var(--ink)}
+body.dark .sheet input[type=date]{background:#2c2c2e;color:#f5f5f7;border-color:#48484a}
+</style>
+<script>
+(function(){
+"use strict";
+function lang(){var p=ls("chainlysuperapp_prefs_v1",{});return p&&p.lang==="en"?"en":"id"}
+function T(id,en){return lang()==="en"?en:id}
+var KEY="chainlysuperapp_f8_v1";
+function st(){var s=ls(KEY,null);if(!s||typeof s!=="object")s={};
+ s.topups=s.topups||[];s.billFavs=s.billFavs||[];s.qrisRecv=s.qrisRecv||[];
+ s.splits=s.splits||[];s.requests=s.requests||[];s.fx=s.fx||{};
+ s.schedules=s.schedules||[];s.budgets=s.budgets||{};return s}
+function saveSt(s){save(KEY,s)}
+function uid(p){return p+Date.now().toString(36).toUpperCase()+Math.floor(100+Math.random()*900)}
+function hash(s){var h=0;for(var i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))>>>0;return h}
+function parseAmt(v){return Math.round(parseFloat(String(v||"").replace(/[^\d]/g,""))||0)}
+function fmtAmtInput(el){var v=parseAmt(el.value);el.value=v?v.toLocaleString("id-ID"):""}
+function copyText(t,msg){
+ function done(){toast(msg||T("Tersalin.","Copied."))}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){fb()});
+ else fb();
+ function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");done()}catch(e){toast(T("Salin gagal, salin manual.","Copy failed, copy manually."))}ta.remove()}
+}
+function kv(k,v){return '<div class="f8kv"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>'}
+function errBox(id){return '<div class="f8err" id="'+id+'" role="alert"></div>'}
+function showErr(id,m){var e=document.querySelector("#"+id);if(e){e.textContent=m;e.classList.add("on")}else toast(m)}
+function demoNote(){return '<p class="f8note">'+T("Demo same-browser: dana fiktif tersimpan di browser ini, bukan uang sungguhan.","Same-browser demo: fictional funds stored in this browser, not real money.")+'</p>'}
+function acct(){var b=bankState();return b?{name:b.account.holder||account().name,number:b.account.number||"-"}:{name:account().name,number:"-"}}
+/* Mutasi: satu sumber chainlybank_state.txs lewat pushBankTx; tanpa rekening Bank, mirror wallet. */
+function postTx(amount,title,kind,detail){
+ detail=detail||{};
+ var b=bankState(),tx;
+ if(b){
+  tx=pushBankTx(b,amount>=0?"📥":"📤",title,amount,Object.assign({kind:kind,nominal:Math.abs(amount),fee:detail.fee||0,
+   senderName:amount>=0?(detail.senderName||"Chainly Super App"):acct().name,
+   senderBank:amount>=0?(detail.senderBank||"Chainly Super App"):"ChainlyBank",
+   senderAcct:amount>=0?(detail.senderAcct||"SUPERAPP"):acct().number,
+   recipientName:amount>=0?acct().name:(detail.recipientName||"Chainly Super App"),
+   recipientBank:amount>=0?"ChainlyBank":(detail.recipientBank||"Chainly Super App"),
+   recipientAcct:amount>=0?acct().number:(detail.recipientAcct||"SUPERAPP"),
+   channel:detail.channel||"Chainly Super App",note:detail.note||title},detail.extra||{}));
+ }else{
+  var w=wallet();w.balance+=amount;saveWallet(w,title);
+  tx={id:uid("SA"),ref:uid("SA"),at:new Date().toISOString(),title:title,kind:kind,amount:amount,
+   nominal:Math.abs(amount),fee:detail.fee||0,balance:w.balance,status:"success",
+   senderName:detail.senderName||"Chainly Super App",recipientName:detail.recipientName||acct().name,
+   channel:detail.channel||"Chainly Super App",note:detail.note||title};
+ }
+ renderAll();
+ return tx;
+}
+function debit(amount,title,kind,detail){
+ if(amount<=0)return null;
+ if(wallet().balance<amount)return null;
+ return postTx(-amount,title,kind,detail);
+}
+function credit(amount,title,kind,detail){return amount>0?postTx(amount,title,kind,detail):null}
+function pinThen(subtitle,onOk,onCancel){
+ askBankPin({subtitle:subtitle,onOk:onOk,onCancel:onCancel||function(){toast(T("Dibatalkan, tidak ada debit.","Cancelled, no debit made."))}});
+}
+function successSheet(tx,extraHTML){
+ openSheet('<h2 style="margin-top:0">'+T("Transaksi Berhasil","Transaction Successful")+'</h2>'
+  +'<div class="f8ok">'+esc(tx.title)+' · '+esc((tx.amount>=0?"+":"−")+rp(Math.abs(tx.amount)))+'</div>'
+  +(extraHTML||"")
+  +'<div style="height:14px"></div><button class="btn" id="f8Rcpt">'+T("Lihat Receipt","View Receipt")+'</button>'
+  +'<div style="height:10px"></div><button class="btn plain" id="f8Done">'+T("Selesai","Done")+'</button>'+demoNote());
+ document.querySelector("#f8Rcpt").onclick=function(){if(window.__superReceipt)__superReceipt.openDetail(tx)};
+ document.querySelector("#f8Done").onclick=function(){closeSheet();renderAll()};
+}
+function quickRow(id,vals){return '<div class="f8quick" data-quickfor="'+id+'">'
+ +vals.map(function(n){return '<button type="button" data-qv="'+n+'">'+rp(n)+'</button>'}).join("")+'</div>'}
+function bindQuick(){
+ document.querySelectorAll("[data-quickfor]").forEach(function(box){
+  box.querySelectorAll("[data-qv]").forEach(function(b){b.onclick=function(){
+   var el=document.querySelector("#"+box.dataset.quickfor);
+   if(el){el.value=(+b.dataset.qv).toLocaleString("id-ID");el.dispatchEvent(new Event("input",{bubbles:true}))}
+  }})});
+}
+function bindAmt(id){var el=document.querySelector("#"+id);if(el)el.addEventListener("input",function(){fmtAmtInput(el)})}
+
+/* ===== Entry points Beranda ===== */
+var FEATURES=[
+ {id:"topup",t:["Top up","Top up"],s:["Bank, e-wallet, kartu","Bank, e-wallet, card"],bg:"#e8f0fe",stroke:"#0b5ed7",icon:'<path d="M12 5v14M5 12h14"/>',kw:"top up saldo isi"},
+ {id:"tagihan",t:["Tagihan","Bills"],s:["Listrik, air, BPJS","Electricity, water, BPJS"],bg:"#fdf3e3",stroke:"#b54708",icon:'<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>',kw:"tagihan bayar listrik air internet pulsa bpjs emoney"},
+ {id:"qrisrecv",t:["QRIS Terima","QRIS Receive"],s:["Buat QR nominal","Create amount QR"],bg:"#e6f4ea",stroke:"#178a4c",icon:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3zM20 20h.01"/>',kw:"qris terima pembayaran qr nominal"},
+ {id:"split",t:["Split Bill","Split Bill"],s:["Patungan bareng","Share a bill"],bg:"#eef0ff",stroke:"#3b4bb5",icon:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="16" r="3"/><path d="M10.5 10.5l3 3"/>',kw:"split bill patungan bagi"},
+ {id:"request",t:["Minta Uang","Request Money"],s:["Link + QR","Link + QR"],bg:"#e8f4fd",stroke:"#0194f3",icon:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',kw:"minta uang request money link"},
+ {id:"fx",t:["Dompet Valas","FX Wallet"],s:["USD, SGD, EUR","USD, SGD, EUR"],bg:"#e6f7f4",stroke:"#0e7c66",icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',kw:"valas dompet mata uang usd sgd eur tukar kurs"},
+ {id:"autodebet",t:["Autodebet","Auto-debit"],s:["Jadwal & pengingat","Schedules & reminders"],bg:"#f3eafd",stroke:"#6941c6",icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',kw:"autodebet pengingat jadwal tagihan"},
+ {id:"insight",t:["Insight","Insights"],s:["Grafik & budget","Charts & budget"],bg:"#fdecea",stroke:"#c4320a",icon:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',kw:"insight keuangan grafik pengeluaran budget kategori"}
+];
+function dueSoon(){
+ var s=st(),today=new Date(),out=[];
+ s.schedules.forEach(function(x){
+  var due=new Date(today.getFullYear(),today.getMonth(),Math.min(x.day,28));
+  var diff=Math.round((due-new Date(today.getFullYear(),today.getMonth(),today.getDate()))/86400000);
+  if(diff>=0&&diff<=(x.remind==null?3:x.remind)&&x.lastRunMonth!==today.getFullYear()+"-"+today.getMonth())out.push({x:x,diff:diff});
+ });
+ return out;
+}
+function renderHome(){
+ var quick=document.querySelector(".quick");if(!quick)return;
+ var box=document.querySelector("#f8Home");
+ if(!box){
+  box=document.createElement("div");box.id="f8Home";
+  quick.after(box);
+ }
+ var rem=dueSoon();
+ var html='<h2>'+T("Layanan keuangan","Financial services")+'</h2>'
+  +rem.map(function(r){return '<button type="button" class="f8remind" data-f8open="autodebet"><span>'+esc(T("Pengingat: ","Reminder: ")+r.x.name+" "+(r.diff===0?T("jatuh tempo hari ini", "is due today"):T("jatuh tempo "+r.diff+" hari lagi","is due in "+r.diff+" days"))+" · "+rp(r.x.amount))+'</span></button>'}).join("")
+  +'<div class="f8grid">'+FEATURES.map(function(f){
+    return '<button type="button" class="f8tile" data-f8open="'+f.id+'" data-kw="'+esc((f.t.join(" ")+" "+f.s.join(" ")+" "+f.kw).toLowerCase())+'">'
+     +'<span class="ic" style="background:'+f.bg+'"><svg viewBox="0 0 24 24" stroke="'+f.stroke+'">'+f.icon+'</svg></span>'
+     +esc(T(f.t[0],f.t[1]))+'<small>'+esc(T(f.s[0],f.s[1]))+'</small></button>'}).join("")+'</div>';
+ if(box._f8html!==html){
+  box._f8html=html;box.innerHTML=html;
+  box.querySelectorAll("[data-f8open]").forEach(function(b){b.onclick=function(){openFeature(b.dataset.f8open)}});
+ }
+}
+function openFeature(id){
+ ({topup:openTopup,tagihan:openTagihan,qrisrecv:openQrisRecv,split:openSplit,
+   request:openRequest,fx:openFx,autodebet:openAutodebet,insight:openInsight}[id]||openTopup)();
+}
+
+/* ===== 1. Top up saldo ===== */
+var TOPUP_BANKS=[["BCA","3901"],["BRI","8888"],["Mandiri","89508"],["BNI","8810"],["BSI","900"],["CIMB Niaga","934"],["Danamon","8528"],["Permata","8528"],["Bank Jago","542"],["SeaBank","535"]];
+var tuMode="va";
+function openTopup(){
+ var s=st(),pend=s.topups.filter(function(x){return x.status==="pending"});
+ openSheet('<h2 style="margin-top:0">'+T("Top up saldo","Top up balance")+'</h2>'
+ +'<p class="f8note">'+T("Saldo ChainlyBank sekarang","Current ChainlyBank balance")+': <b>'+rp(wallet().balance)+'</b></p>'
+ +'<div class="f8seg" role="tablist">'
+ +[["va",T("Bank Lain (VA)","Other Bank (VA)")],["ewallet","E-Wallet"],["card",T("Kartu","Card")]].map(function(m){
+   return '<button type="button" class="'+(tuMode===m[0]?"on":"")+'" data-tumode="'+m[0]+'">'+m[1]+'</button>'}).join("")+'</div>'
+ +'<div id="tuBody"></div>'
+ +(pend.length?'<div class="f8group"><h3>'+T("Menunggu pembayaran VA","Waiting for VA payment")+'</h3>'
+   +pend.map(function(x){return '<div class="f8kv"><span>'+esc(x.bank)+" · "+esc(x.va)+'</span><b>'+rp(x.amount)
+     +' <button type="button" class="barbtn" data-tupay="'+esc(x.id)+'">'+T("Sudah transfer","I have transferred")+'</button></b></div>'}).join("")+'</div>':"")
+ +demoNote());
+ document.querySelectorAll("[data-tumode]").forEach(function(b){b.onclick=function(){tuMode=b.dataset.tumode;openTopup()}});
+ document.querySelectorAll("[data-tupay]").forEach(function(b){b.onclick=function(){confirmVaTopup(b.dataset.tupay)}});
+ drawTopupBody();
+}
+function drawTopupBody(){
+ var el=document.querySelector("#tuBody");if(!el)return;
+ if(tuMode==="va"){
+  el.innerHTML='<label for="tuBank">'+T("Bank asal","Source bank")+'</label><select id="tuBank">'
+   +TOPUP_BANKS.map(function(b){return '<option>'+b[0]+'</option>'}).join("")+'</select>'
+   +'<label for="tuAmt">'+T("Nominal top up (Rp)","Top-up amount (Rp)")+'</label>'
+   +'<input id="tuAmt" type="text" inputmode="numeric" placeholder="100.000">'+quickRow("tuAmt",[50000,100000,250000,500000])
+   +kv(T("Biaya","Fee"),T("Gratis","Free"))+errBox("tuErr")
+   +'<div style="height:12px"></div><button class="btn" id="tuGo">'+T("Buat Nomor VA","Create VA Number")+'</button>';
+  bindAmt("tuAmt");bindQuick();
+  document.querySelector("#tuGo").onclick=function(){
+   var amt=parseAmt(document.querySelector("#tuAmt").value),bank=document.querySelector("#tuBank").value;
+   if(amt<10000){showErr("tuErr",T("Nominal minimal Rp10.000.","Minimum amount is Rp10,000."));return}
+   var prefix=(TOPUP_BANKS.filter(function(b){return b[0]===bank})[0]||["","8808"])[1];
+   var va=prefix+String(acct().number).replace(/\D/g,"").padStart(10,"0");
+   var s=st(),rec={id:uid("TU"),bank:bank,va:va,amount:amt,status:"pending",at:new Date().toISOString()};
+   s.topups.unshift(rec);saveSt(s);
+   openSheet('<h2 style="margin-top:0">'+T("Transfer ke Virtual Account","Transfer to Virtual Account")+'</h2>'
+    +'<p class="f8note">'+esc(bank)+' · '+esc(acct().name)+'</p>'
+    +'<div class="f8va" id="tuVa">'+esc(va)+'</div>'
+    +kv(T("Nominal","Amount"),rp(amt))+kv(T("Biaya","Fee"),T("Gratis","Free"))
+    +'<div style="height:12px"></div><button class="btn ghost" id="tuCopy">'+T("Salin Nomor VA","Copy VA Number")+'</button>'
+    +'<div style="height:10px"></div><button class="btn" id="tuPaid">'+T("Saya Sudah Transfer","I Have Transferred")+'</button>'
+    +'<div style="height:10px"></div><button class="btn plain" id="tuLater">'+T("Bayar Nanti","Pay Later")+'</button>'+demoNote());
+   document.querySelector("#tuCopy").onclick=function(){copyText(va,T("Nomor VA tersalin.","VA number copied."))};
+   document.querySelector("#tuPaid").onclick=function(){confirmVaTopup(rec.id)};
+   document.querySelector("#tuLater").onclick=function(){closeSheet();toast(T("VA tersimpan di menu Top up.","VA saved in the Top up menu."))};
+  };
+ }else if(tuMode==="ewallet"){
+  el.innerHTML='<label for="tuWallet">E-wallet</label><select id="tuWallet">'
+   +EWALLETS.map(function(w){return '<option value="'+w.id+'">'+w.id+'</option>'}).join("")+'</select>'
+   +'<label for="tuPhone">'+T("Nomor HP e-wallet","E-wallet mobile number")+'</label>'
+   +'<input id="tuPhone" type="tel" inputmode="tel" placeholder="0812xxxxxxxx">'
+   +'<label for="tuAmt">'+T("Nominal top up (Rp)","Top-up amount (Rp)")+'</label>'
+   +'<input id="tuAmt" type="text" inputmode="numeric" placeholder="100.000">'+quickRow("tuAmt",[50000,100000,250000,500000])
+   +'<div id="tuSum"></div>'+errBox("tuErr")
+   +'<div style="height:12px"></div><button class="btn" id="tuGo">'+T("Top up dari E-Wallet","Top up from E-Wallet")+'</button>';
+  bindAmt("tuAmt");bindQuick();
+  function sum(){var amt=parseAmt(document.querySelector("#tuAmt").value);
+   document.querySelector("#tuSum").innerHTML=kv(T("Biaya","Fee"),rp(1000))+kv(T("Saldo masuk","Balance received"),rp(Math.max(0,amt-1000)))}
+  document.querySelector("#tuAmt").addEventListener("input",sum);sum();
+  document.querySelector("#tuGo").onclick=function(){
+   var amt=parseAmt(document.querySelector("#tuAmt").value),
+       phone=document.querySelector("#tuPhone").value.replace(/\D/g,""),
+       w=document.querySelector("#tuWallet").value;
+   if(!/^08\d{7,12}$/.test(phone)){showErr("tuErr",T("Nomor HP tidak valid (08xxxxxxxx).","Invalid mobile number (08xxxxxxxx)."));return}
+   if(amt<11000){showErr("tuErr",T("Nominal minimal Rp11.000.","Minimum amount is Rp11,000."));return}
+   var tx=credit(amt-1000,T("Top up dari ","Top up from ")+w,"topup",
+    {fee:1000,senderName:simNameFor(phone),senderBank:w,senderAcct:phone,channel:"E-Wallet "+w,
+     note:T("Top up saldo dari e-wallet (simulasi debit e-wallet)","Balance top-up from e-wallet (simulated e-wallet debit)")});
+   successSheet(tx);
+  };
+ }else{
+  el.innerHTML='<label for="tuCardNum">'+T("Nomor kartu","Card number")+'</label>'
+   +'<input id="tuCardNum" type="text" inputmode="numeric" autocomplete="off" placeholder="5412 3456 7890 1234" maxlength="19">'
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label for="tuCardExp">'+T("Berlaku s.d.","Expiry")+'</label>'
+   +'<input id="tuCardExp" type="text" inputmode="numeric" placeholder="MM/YY" maxlength="5"></div>'
+   +'<div><label for="tuCardCvv">CVV</label><input id="tuCardCvv" type="password" inputmode="numeric" placeholder="123" maxlength="4"></div></div>'
+   +'<label for="tuAmt">'+T("Nominal top up (Rp)","Top-up amount (Rp)")+'</label>'
+   +'<input id="tuAmt" type="text" inputmode="numeric" placeholder="100.000">'+quickRow("tuAmt",[50000,100000,250000,500000])
+   +'<div id="tuSum"></div>'+errBox("tuErr")
+   +'<div style="height:12px"></div><button class="btn" id="tuGo">'+T("Top up dari Kartu","Top up from Card")+'</button>'
+   +'<p class="f8note">'+T("Nomor kartu dan CVV tidak disimpan. Verifikasi OTP ChainlySecure (simulasi).","Card number and CVV are never stored. ChainlySecure OTP verification (simulation).")+'</p>';
+  bindAmt("tuAmt");bindQuick();
+  var num=document.querySelector("#tuCardNum"),exp=document.querySelector("#tuCardExp");
+  num.addEventListener("input",function(){var d=num.value.replace(/\D/g,"").slice(0,16);
+   num.value=d.replace(/(\d{4})(?=\d)/g,"$1 ")});
+  exp.addEventListener("input",function(){var d=exp.value.replace(/\D/g,"").slice(0,4);
+   exp.value=d.length>2?d.slice(0,2)+"/"+d.slice(2):d});
+  function sum2(){var amt=parseAmt(document.querySelector("#tuAmt").value),fee=Math.round(amt*0.015);
+   document.querySelector("#tuSum").innerHTML=kv(T("Biaya kartu 1,5%","Card fee 1.5%"),rp(fee))
+    +kv(T("Saldo masuk","Balance received"),rp(Math.max(0,amt-fee)))}
+  document.querySelector("#tuAmt").addEventListener("input",sum2);sum2();
+  document.querySelector("#tuGo").onclick=function(){
+   var digits=num.value.replace(/\D/g,""),amt=parseAmt(document.querySelector("#tuAmt").value);
+   if(digits.length!==16){showErr("tuErr",T("Nomor kartu harus 16 digit.","Card number must be 16 digits."));return}
+   if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp.value)){showErr("tuErr",T("Masa berlaku harus MM/YY.","Expiry must be MM/YY."));return}
+   if(document.querySelector("#tuCardCvv").value.length<3){showErr("tuErr",T("CVV harus 3 digit.","CVV must be 3 digits."));return}
+   if(amt<10000){showErr("tuErr",T("Nominal minimal Rp10.000.","Minimum amount is Rp10,000."));return}
+   var otp=String(100000+hash(digits.slice(-4)+amt)%900000),fee=Math.round(amt*0.015),last4=digits.slice(-4);
+   openSheet('<h2 style="margin-top:0">ChainlySecure OTP</h2>'
+    +'<p class="f8note">'+T("Kode OTP simulasi untuk kartu ••••","Simulated OTP for card ••••")+last4+': <b>'+otp+'</b> '
+    +T("(di layanan sungguhan kode dikirim ke bank penerbit)","(in a real service the code is sent by the issuing bank)")+'</p>'
+    +'<label for="tuOtp">'+T("Masukkan OTP","Enter OTP")+'</label>'
+    +'<input id="tuOtp" type="text" inputmode="numeric" maxlength="6" placeholder="6 digit">'
+    +errBox("tuOtpErr")
+    +'<div style="height:12px"></div><button class="btn" id="tuOtpGo">'+T("Verifikasi & Top up","Verify & Top up")+'</button>');
+   document.querySelector("#tuOtpGo").onclick=function(){
+    if(document.querySelector("#tuOtp").value.trim()!==otp){
+     showErr("tuOtpErr",T("OTP salah. Saldo tidak berubah.","Wrong OTP. Balance unchanged."));return}
+    var tx=credit(amt-fee,T("Top up dari kartu ••••","Top up from card ••••")+last4,"topup",
+     {fee:fee,senderName:acct().name,senderBank:"ChainlySecure",senderAcct:"••••"+last4,channel:"Kartu via ChainlySecure",
+      note:T("Top up saldo dari kartu, OTP terverifikasi (simulasi). PAN/CVV tidak disimpan.","Balance top-up from card, OTP verified (simulation). PAN/CVV not stored.")});
+    successSheet(tx);
+   };
+  };
+ }
+}
+function confirmVaTopup(id){
+ var s=st(),rec=s.topups.filter(function(x){return x.id===id})[0];
+ if(!rec||rec.status!=="pending"){toast(T("VA ini sudah diproses.","This VA has already been processed."));return}
+ rec.status="paid";rec.paidAt=new Date().toISOString();saveSt(s);
+ var tx=credit(rec.amount,T("Top up VA ","VA top-up ")+rec.bank,"topup",
+  {senderName:acct().name,senderBank:rec.bank,senderAcct:rec.va,channel:"Virtual Account "+rec.bank,
+   note:T("Top up saldo via Virtual Account (simulasi transfer bank lain)","Balance top-up via Virtual Account (simulated other-bank transfer)")});
+ successSheet(tx);
+}
+
+/* ===== 2. Bayar tagihan ===== */
+var BILLS=[
+ {id:"listrik-token",t:["Listrik Token","Electricity Token"],s:["PLN prabayar","PLN prepaid"],fee:2500,nominal:true},
+ {id:"listrik",t:["Listrik Pascabayar","Electricity Postpaid"],s:["PLN bulanan","PLN monthly"],fee:2500,min:75000,max:850000},
+ {id:"air",t:["Air PDAM","Water (PDAM)"],s:["Tagihan air","Water bill"],fee:2500,min:45000,max:380000},
+ {id:"internet",t:["Internet","Internet"],s:["WiFi rumah","Home WiFi"],fee:2500,min:150000,max:650000},
+ {id:"pulsa",t:["Pulsa / Data","Mobile Credit / Data"],s:["Semua operator","All operators"],fee:1000,nominal:true},
+ {id:"bpjs",t:["BPJS Kesehatan","BPJS Health"],s:["Iuran bulanan","Monthly premium"],fee:2500,min:35000,max:450000},
+ {id:"emoney",t:["E-Money","E-Money"],s:["Top up kartu","Card top-up"],fee:1000,nominal:true}
+];
+var billCat="listrik-token",billChecked=null;
+function billAmount(cat,custId){
+ var b=BILLS.filter(function(x){return x.id===cat})[0];
+ var month=new Date().getFullYear()+"-"+new Date().getMonth();
+ var h=hash(cat+"|"+custId+"|"+month);
+ return b.min+Math.round((h%1000)/1000*(b.max-b.min)/500)*500;
+}
+function openTagihan(prefill){
+ billChecked=null;
+ var s=st();
+ openSheet('<h2 style="margin-top:0">'+T("Bayar tagihan","Pay bills")+'</h2>'
+ +'<div class="f8cats">'+BILLS.map(function(b){
+   return '<button type="button" class="'+(billCat===b.id?"on":"")+'" data-billcat="'+b.id+'">'
+    +esc(T(b.t[0],b.t[1]))+'<small>'+esc(T(b.s[0],b.s[1]))+'</small></button>'}).join("")+'</div>'
+ +'<div id="billBody"></div>'
+ +(s.billFavs.length?'<div class="f8group"><h3>'+T("Pelanggan tersimpan","Saved customers")+'</h3>'
+   +s.billFavs.map(function(f,i){var b=BILLS.filter(function(x){return x.id===f.cat})[0];
+     return '<div class="f8kv"><span>'+esc(b?T(b.t[0],b.t[1]):f.cat)+" · "+esc(f.custId)+'</span><b>'
+      +'<button type="button" class="barbtn" data-billfav="'+i+'">'+T("Bayar","Pay")+'</button> '
+      +'<button type="button" class="barbtn" data-billfavdel="'+i+'" aria-label="'+T("Hapus","Delete")+'">✕</button></b></div>'}).join("")+'</div>':"")
+ +demoNote());
+ document.querySelectorAll("[data-billcat]").forEach(function(b){b.onclick=function(){billCat=b.dataset.billcat;openTagihan()}});
+ document.querySelectorAll("[data-billfav]").forEach(function(b){b.onclick=function(){
+   var f=st().billFavs[+b.dataset.billfav];billCat=f.cat;openTagihan(f.custId)}});
+ document.querySelectorAll("[data-billfavdel]").forEach(function(b){b.onclick=function(){
+   var s2=st();s2.billFavs.splice(+b.dataset.billfavdel,1);saveSt(s2);openTagihan()}});
+ drawBillBody(prefill);
+}
+function drawBillBody(prefill){
+ var el=document.querySelector("#billBody");if(!el)return;
+ var b=BILLS.filter(function(x){return x.id===billCat})[0];
+ var idLabel=billCat==="pulsa"?T("Nomor HP","Mobile number")
+  :billCat==="emoney"?T("Nomor kartu e-money","E-money card number")
+  :billCat==="bpjs"?T("Nomor peserta BPJS","BPJS member number")
+  :T("ID pelanggan","Customer ID");
+ el.innerHTML='<label for="billId">'+idLabel+'</label>'
+  +'<input id="billId" type="text" inputmode="numeric" placeholder="12345678901" value="'+esc(prefill||"")+'">'
+  +(b.nominal?'<label for="billAmt">'+T("Nominal (Rp)","Amount (Rp)")+'</label>'
+    +'<input id="billAmt" type="text" inputmode="numeric" placeholder="50.000">'+quickRow("billAmt",[20000,50000,100000,200000]):"")
+  +'<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="billSave" style="width:22px;height:22px">'
+  +T("Simpan pelanggan ini","Save this customer")+'</label>'
+  +'<div id="billCheck"></div>'+errBox("billErr")
+  +'<div style="height:12px"></div><button class="btn" id="billCheckBtn">'+T("Cek Tagihan","Check Bill")+'</button>';
+ bindAmt("billAmt");bindQuick();
+ document.querySelector("#billCheckBtn").onclick=function(){
+  var custId=document.querySelector("#billId").value.replace(/\s/g,"");
+  if(custId.length<6){showErr("billErr",T("ID pelanggan minimal 6 karakter.","Customer ID must be at least 6 characters."));return}
+  var amt=b.nominal?parseAmt(document.querySelector("#billAmt").value):billAmount(billCat,custId);
+  if(amt<1000){showErr("billErr",T("Nominal tidak valid.","Invalid amount."));return}
+  var total=amt+b.fee;
+  billChecked={cat:billCat,custId:custId,amount:amt,fee:b.fee,total:total,
+   name:simNameFor(billCat+custId),saveFav:document.querySelector("#billSave").checked};
+  document.querySelector("#billCheck").innerHTML='<div class="f8group"><h3>'+T("Rincian tagihan (simulasi)","Bill details (simulation)")+'</h3>'
+   +kv(T("Jenis","Type"),T(b.t[0],b.t[1]))+kv(T("ID pelanggan","Customer ID"),custId)
+   +kv(T("Nama","Name"),billChecked.name)
+   +kv(T("Tagihan","Bill"),rp(amt))+kv(T("Biaya admin","Admin fee"),rp(b.fee))
+   +kv(T("Total debit","Total debit"),rp(total))
+   +kv(T("Saldo ChainlyBank","ChainlyBank balance"),rp(wallet().balance))+'</div>'
+   +'<button class="btn" id="billPay">'+T("Review & Masukkan PIN","Review & Enter PIN")+'</button>';
+  document.querySelector("#billPay").onclick=function(){
+   if(!billChecked)return;
+   if(wallet().balance<billChecked.total){showErr("billErr",T("Saldo tidak cukup.","Insufficient balance."));return}
+   var c=billChecked;
+   pinThen(T("Bayar ","Pay ")+T(b.t[0],b.t[1])+" "+rp(c.total),function(){payBill(c,b)},
+    function(){openTagihan(c.custId)});
+  };
+ };
+}
+function payBill(c,b){
+ var tx=debit(c.total,T("Bayar ","Pay ")+T(b.t[0],b.t[1]),"tagihan",
+  {fee:c.fee,recipientName:c.name,recipientBank:T(b.t[0],b.t[1]),recipientAcct:c.custId,
+   channel:"Chainly Super App",note:T("Pembayaran tagihan (simulasi cek tagihan demo)","Bill payment (simulated demo bill check)")});
+ if(!tx){toast(T("Saldo tidak cukup, pembayaran dibatalkan.","Insufficient balance, payment cancelled."));return}
+ var s=st();
+ if(c.saveFav&&!s.billFavs.some(function(f){return f.cat===c.cat&&f.custId===c.custId})){
+  s.billFavs.unshift({cat:c.cat,custId:c.custId});saveSt(s)}
+ var pts=Math.max(1,Math.floor(c.amount/50000)*5);
+ earnPoints(pts,T("Bayar tagihan ","Bill payment ")+T(b.t[0],b.t[1]));
+ var extra="";
+ if(c.cat==="listrik-token"){
+  var digits="",h=hash(tx.ref+c.custId);
+  for(var i=0;i<20;i++){h=(h*1103515245+12345)>>>0;digits+=String(h%10)}
+  extra='<div class="f8group"><h3>'+T("Token listrik PLN","PLN electricity token")+'</h3>'
+   +'<div class="f8token">'+esc(digits.replace(/(\d{4})(?=\d)/g,"$1 "))+'</div>'
+   +'<div style="height:10px"></div><button class="btn ghost" id="billTokenCopy">'+T("Salin Token","Copy Token")+'</button></div>';
+  setTimeout(function(){var btn=document.querySelector("#billTokenCopy");
+   if(btn)btn.onclick=function(){copyText(digits,T("Token tersalin.","Token copied."))}},50);
+ }
+ extra+='<p class="f8note">+'+pts+' '+T("poin masuk.","points earned.")+'</p>';
+ successSheet(tx,extra);
+}
+
+/* ===== 3. QRIS terima pembayaran ===== */
+function drawQrCanvas(cv,text){
+ var x=cv.getContext("2d");
+ try{
+  var qr=qrcode(0,"M");qr.addData(text,"Byte");qr.make();
+  var n=qr.getModuleCount(),quiet=4,cell=cv.width/(n+quiet*2);
+  x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.fillStyle="#0B2A52";
+  for(var r=0;r<n;r++)for(var col=0;col<n;col++)
+   if(qr.isDark(r,col))x.fillRect((col+quiet)*cell,(r+quiet)*cell,Math.ceil(cell),Math.ceil(cell));
+ }catch(e){x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height)}
+}
+function openQrisRecv(){
+ var s=st(),list=s.qrisRecv;
+ openSheet('<h2 style="margin-top:0">'+T("QRIS terima pembayaran","QRIS receive payment")+'</h2>'
+ +'<p class="f8note">'+T("Buat QR nominal tetap atau bebas. Payload EMVCo sama seperti QR ChainlyBank.","Create a fixed or open amount QR. EMVCo payload, same as your ChainlyBank QR.")+'</p>'
+ +'<label for="qrRecvAmt">'+T("Nominal (Rp, kosongkan untuk bebas)","Amount (Rp, leave empty for open)")+'</label>'
+ +'<input id="qrRecvAmt" type="text" inputmode="numeric" placeholder="50.000">'+quickRow("qrRecvAmt",[10000,25000,50000,100000])
+ +'<label for="qrRecvNote">'+T("Catatan (opsional)","Note (optional)")+'</label>'
+ +'<input id="qrRecvNote" type="text" maxlength="40" placeholder="'+T("Contoh: Kopi susu","Example: Iced coffee")+'">'
+ +errBox("qrRecvErr")
+ +'<div style="height:12px"></div><button class="btn" id="qrRecvMake">'+T("Buat QRIS","Create QRIS")+'</button>'
+ +'<div id="qrRecvOut"></div>'
+ +(list.length?'<div class="f8group"><h3>'+T("QR aktif saya","My active QRs")+'</h3>'
+   +list.map(function(x){return '<div class="f8kv"><span>'+esc(x.note||T("Tanpa catatan","No note"))+" · "
+     +esc(x.status==="paid"?T("Sudah dibayar","Paid"):T("Aktif","Active"))+'</span><b>'
+     +(x.amount?rp(x.amount):T("Bebas","Open"))
+     +(x.status!=="paid"?' <button type="button" class="barbtn" data-qrsim="'+esc(x.id)+'">'+T("Simulasi dibayar","Simulate paid")+'</button>':"")
+     +'</b></div>'}).join("")+'</div>':"")
+ +demoNote());
+ bindAmt("qrRecvAmt");bindQuick();
+ document.querySelectorAll("[data-qrsim]").forEach(function(b){b.onclick=function(){simulateQrisIn(b.dataset.qrsim)}});
+ document.querySelector("#qrRecvMake").onclick=function(){
+  var amt=parseAmt(document.querySelector("#qrRecvAmt").value),
+      note=document.querySelector("#qrRecvNote").value.trim();
+  var payload=myQrisPayload(amt);
+  var s2=st(),rec={id:uid("QR"),amount:amt,note:note,payload:payload,status:"active",at:new Date().toISOString()};
+  s2.qrisRecv.unshift(rec);saveSt(s2);
+  document.querySelector("#qrRecvOut").innerHTML='<div class="f8group f8qr">'
+   +'<p style="margin:0"><b>'+esc(acct().name.toUpperCase())+'</b></p>'
+   +'<p class="f8note" style="margin:2px 0 10px">ChainlyBank · '+esc(acct().number)+'</p>'
+   +'<canvas id="qrRecvCanvas" width="480" height="480" aria-label="QRIS"></canvas>'
+   +'<p style="font-weight:800;font-size:20px;margin:10px 0 2px">'+(amt?rp(amt):T("Nominal bebas","Open amount"))+'</p>'
+   +(note?'<p class="f8note">'+esc(note)+'</p>':"")
+   +'<div class="f8link">'+esc(payload)+'</div>'
+   +'<div style="height:12px"></div><button class="btn ghost" id="qrRecvDl">'+T("Unduh QR (JPG)","Download QR (JPG)")+'</button>'
+   +'<div style="height:10px"></div><button class="btn" id="qrRecvSim">'+T("Simulasikan Pembayaran Masuk","Simulate Incoming Payment")+'</button></div>';
+  drawQrCanvas(document.querySelector("#qrRecvCanvas"),payload);
+  document.querySelector("#qrRecvDl").onclick=function(){
+   var cv=document.createElement("canvas");cv.width=720;cv.height=860;
+   var x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,720,860);
+   x.fillStyle="#0b3d91";x.fillRect(0,0,720,120);
+   x.fillStyle="#fff";x.textAlign="center";x.font="800 40px -apple-system,Helvetica,Arial,sans-serif";
+   x.fillText("QRIS Chainly",360,74);
+   x.drawImage(document.querySelector("#qrRecvCanvas"),120,150,480,480);
+   x.fillStyle="#14213d";x.font="800 38px -apple-system,Helvetica,Arial,sans-serif";
+   x.fillText(amt?rp(amt):T("Nominal bebas","Open amount"),360,700);
+   x.font="400 28px -apple-system,Helvetica,Arial,sans-serif";x.fillStyle="#5b6b82";
+   x.fillText(acct().name+(note?" · "+note:""),360,748);
+   x.font="400 22px -apple-system,Helvetica,Arial,sans-serif";
+   x.fillText(T("Demo Chainly Super App","Chainly Super App demo"),360,800);
+   cv.toBlob(function(bl){if(!bl)return;
+    var a=document.createElement("a");a.href=URL.createObjectURL(bl);
+    a.download="chainly-qris-"+rec.id+".jpg";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
+    toast(T("QR JPG tersimpan.","QR JPG saved."))},"image/jpeg",0.92);
+  };
+  document.querySelector("#qrRecvSim").onclick=function(){simulateQrisIn(rec.id)};
+  renderHome();
+ };
+}
+function simulateQrisIn(id){
+ var s=st(),rec=s.qrisRecv.filter(function(x){return x.id===id})[0];
+ if(!rec||rec.status==="paid"){toast(T("QR ini sudah dibayar.","This QR has already been paid."));return}
+ var amt=rec.amount||50000;
+ rec.status="paid";rec.paidAt=new Date().toISOString();saveSt(s);
+ var payer=simNameFor(rec.id);
+ var tx=credit(amt,T("QRIS masuk dari ","QRIS received from ")+payer,"qris",
+  {senderName:payer,senderBank:"QRIS",senderAcct:"QRIS",channel:"QRIS terima",
+   note:(rec.note?rec.note+" · ":"")+T("Pembayaran QRIS masuk (simulasi)","Incoming QRIS payment (simulation)")});
+ toast(T("Pembayaran QRIS masuk ","QRIS payment received ")+rp(amt));
+ successSheet(tx);
+}
+
+/* ===== 4. Split bill ===== */
+function openSplit(prefill){
+ var s=st();
+ openSheet('<h2 style="margin-top:0">Split Bill</h2>'
+ +'<p class="f8note">'+T("Patungan bareng teman. Tandai lunas saat peserta membayar, saldo kamu bertambah (simulasi).","Share a bill with friends. Mark paid when a participant pays, your balance increases (simulation).")+'</p>'
+ +'<label for="spTitle">'+T("Judul patungan","Split title")+'</label>'
+ +'<input id="spTitle" type="text" maxlength="60" placeholder="'+T("Contoh: Makan siang","Example: Lunch")+'" value="'+esc(prefill&&prefill.title||"")+'">'
+ +'<label for="spTotal">'+T("Total tagihan (Rp)","Total bill (Rp)")+'</label>'
+ +'<input id="spTotal" type="text" inputmode="numeric" placeholder="300.000" value="'+(prefill&&prefill.amount?prefill.amount.toLocaleString("id-ID"):"")+'">'
+ +'<label for="spNames">'+T("Peserta (pisahkan koma, termasuk kamu)","Participants (comma separated, including you)")+'</label>'
+ +'<input id="spNames" type="text" placeholder="'+esc(acct().name)+', Budi, Sari">'
+ +'<div class="f8seg"><button type="button" class="on" data-spmode="equal">'+T("Bagi rata","Split equally")+'</button>'
+ +'<button type="button" data-spmode="custom">'+T("Nominal custom","Custom amounts")+'</button></div>'
+ +'<div id="spCustom"></div>'+errBox("spErr")
+ +'<div style="height:12px"></div><button class="btn" id="spCreate">'+T("Buat Split Bill","Create Split Bill")+'</button>'
+ +'<div id="spList"></div>'+demoNote());
+ bindAmt("spTotal");
+ var mode="equal";
+ function names(){return document.querySelector("#spNames").value.split(",").map(function(x){return x.trim()}).filter(Boolean)}
+ function drawCustom(){
+  var box=document.querySelector("#spCustom");
+  if(mode!=="custom"){box.innerHTML="";return}
+  box.innerHTML=names().map(function(n,i){
+   return '<label for="spAmt'+i+'">'+esc(n)+' (Rp)</label><input id="spAmt'+i+'" type="text" inputmode="numeric" placeholder="0">'}).join("");
+  names().forEach(function(_,i){bindAmt("spAmt"+i)});
+ }
+ document.querySelectorAll("[data-spmode]").forEach(function(b){b.onclick=function(){
+  mode=b.dataset.spmode;
+  document.querySelectorAll("[data-spmode]").forEach(function(x){x.classList.toggle("on",x===b)});
+  drawCustom()}});
+ document.querySelector("#spNames").addEventListener("input",drawCustom);
+ document.querySelector("#spCreate").onclick=function(){
+  var title=document.querySelector("#spTitle").value.trim()||"Split Bill",
+      total=parseAmt(document.querySelector("#spTotal").value),ns=names();
+  if(total<1000){showErr("spErr",T("Total minimal Rp1.000.","Minimum total is Rp1,000."));return}
+  if(ns.length<2){showErr("spErr",T("Isi minimal 2 peserta.","Enter at least 2 participants."));return}
+  var parts;
+  if(mode==="custom"){
+   parts=ns.map(function(n,i){return{name:n,amount:parseAmt((document.querySelector("#spAmt"+i)||{}).value),paid:i===0}});
+   var sum=parts.reduce(function(a,p){return a+p.amount},0);
+   if(sum!==total){showErr("spErr",T("Jumlah custom harus sama dengan total: ","Custom amounts must equal the total: ")+rp(total)+" ("+rp(sum)+").");return}
+  }else{
+   var base=Math.floor(total/ns.length),rest=total-base*ns.length;
+   parts=ns.map(function(n,i){return{name:n,amount:base+(i<rest?1:0),paid:i===0}});
+  }
+  var s2=st();
+  s2.splits.unshift({id:uid("SP"),title:title,total:total,parts:parts,at:new Date().toISOString(),
+   ref:prefill&&prefill.ref||""});
+  saveSt(s2);openSplit();
+  toast(T("Split bill dibuat.","Split bill created."));
+ };
+ drawSplitList();
+}
+function drawSplitList(){
+ var box=document.querySelector("#spList");if(!box)return;
+ var s=st();
+ if(!s.splits.length){box.innerHTML="";return}
+ box.innerHTML=s.splits.map(function(sp){
+  var collected=sp.parts.filter(function(p){return p.paid}).reduce(function(a,p){return a+p.amount},0);
+  var pct=sp.total?Math.round(collected/sp.total*100):0;
+  return '<div class="f8group"><h3>'+esc(sp.title)+'</h3>'
+   +kv(T("Total","Total"),rp(sp.total))+kv(T("Terkumpul","Collected"),rp(collected)+" ("+pct+"%)")
+   +'<div class="f8bar"><i style="width:'+pct+'%"></i></div>'
+   +sp.parts.map(function(p,i){
+     return '<div class="f8kv"><span>'+esc(p.name)+(i===0?" ("+T("kamu","you")+")":"")+" · "
+      +(p.paid?T("Lunas","Paid"):T("Belum lunas","Unpaid"))+'</span><b>'+rp(p.amount)
+      +(!p.paid?' <button type="button" class="barbtn" data-sppay="'+esc(sp.id)+":"+i+'">'+T("Tandai lunas","Mark paid")+'</button>':"")
+      +'</b></div>'}).join("")
+   +'<div style="height:10px"></div><button class="btn ghost" data-spremind="'+esc(sp.id)+'">'
+   +T("Salin Pengingat","Copy Reminder")+'</button></div>';
+ }).join("");
+ box.querySelectorAll("[data-sppay]").forEach(function(b){b.onclick=function(){
+  var seg=b.dataset.sppay.split(":"),s2=st(),
+      sp=s2.splits.filter(function(x){return x.id===seg[0]})[0];
+  if(!sp)return;
+  var p=sp.parts[+seg[1]];
+  if(!p||p.paid){toast(T("Peserta ini sudah lunas.","This participant has already paid."));return}
+  p.paid=true;p.paidAt=new Date().toISOString();saveSt(s2);
+  credit(p.amount,T("Split bill ","Split bill ")+sp.title+" · "+p.name,"split",
+   {senderName:p.name,senderBank:"Chainly Super App",channel:"Split Bill",
+    note:T("Pembayaran patungan (simulasi peserta membayar)","Split payment (simulated participant payment)")});
+  toast(p.name+" "+T("lunas","paid")+" "+rp(p.amount));
+  openSplit();
+ }});
+ box.querySelectorAll("[data-spremind]").forEach(function(b){b.onclick=function(){
+  var sp=st().splits.filter(function(x){return x.id===b.dataset.spremind})[0];if(!sp)return;
+  var lines=sp.parts.filter(function(p,i){return i>0&&!p.paid})
+   .map(function(p){return "- "+p.name+": "+rp(p.amount)});
+  copyText(T("Pengingat patungan ","Split reminder ")+sp.title+" ("+rp(sp.total)+"):\n"
+   +(lines.length?lines.join("\n"):T("Semua sudah lunas. Terima kasih!","Everyone has paid. Thank you!"))
+   +"\n"+T("Transfer ke ChainlyBank ","Transfer to ChainlyBank ")+acct().number+" a.n. "+acct().name,
+   T("Pengingat tersalin.","Reminder copied."));
+ }});
+}
+
+/* ===== 5. Request money ===== */
+function requestLink(r){
+ return location.origin+"/chainly-superapp/?req="+encodeURIComponent(r.id)
+  +"&amt="+r.amount+"&note="+encodeURIComponent(r.note||"")
+  +"&from="+encodeURIComponent(acct().name);
+}
+function openRequest(){
+ var s=st();
+ openSheet('<h2 style="margin-top:0">'+T("Minta uang","Request money")+'</h2>'
+ +'<p class="f8note">'+T("Buat link dan QR permintaan. Teman membuka link untuk membayar (demo same-browser).","Create a request link and QR. A friend opens the link to pay (same-browser demo).")+'</p>'
+ +'<label for="rqAmt">'+T("Nominal (Rp)","Amount (Rp)")+'</label>'
+ +'<input id="rqAmt" type="text" inputmode="numeric" placeholder="100.000">'+quickRow("rqAmt",[25000,50000,100000,250000])
+ +'<label for="rqTo">'+T("Ke siapa (opsional)","To whom (optional)")+'</label>'
+ +'<input id="rqTo" type="text" maxlength="40" placeholder="'+T("Nama teman","Friend name")+'">'
+ +'<label for="rqNote">'+T("Catatan (opsional)","Note (optional)")+'</label>'
+ +'<input id="rqNote" type="text" maxlength="60" placeholder="'+T("Contoh: Patungan kado","Example: Gift share")+'">'
+ +errBox("rqErr")
+ +'<div style="height:12px"></div><button class="btn" id="rqCreate">'+T("Buat Permintaan","Create Request")+'</button>'
+ +'<div id="rqOut"></div>'
+ +(s.requests.length?'<div class="f8group"><h3>'+T("Permintaan saya","My requests")+'</h3>'
+   +s.requests.map(function(r){
+     var status=r.status==="paid"?T("Dibayar","Paid"):r.status==="cancelled"?T("Dibatalkan","Cancelled")
+      :(r.expiresAt&&Date.now()>r.expiresAt)?T("Kedaluwarsa","Expired"):T("Menunggu","Pending");
+     return '<div class="f8kv"><span>'+esc(r.to||T("Siapa saja","Anyone"))+" · "+esc(r.note||"-")+" · "+esc(status)+'</span><b>'+rp(r.amount)
+      +(status===T("Menunggu","Pending")
+        ?' <button type="button" class="barbtn" data-rqsim="'+esc(r.id)+'">'+T("Simulasi dibayar","Simulate paid")+'</button>'
+         +' <button type="button" class="barbtn" data-rqcancel="'+esc(r.id)+'">'+T("Batalkan","Cancel")+'</button>':"")
+      +'</b></div>'}).join("")+'</div>':"")
+ +demoNote());
+ bindAmt("rqAmt");bindQuick();
+ document.querySelector("#rqCreate").onclick=function(){
+  var amt=parseAmt(document.querySelector("#rqAmt").value);
+  if(amt<1000){showErr("rqErr",T("Nominal minimal Rp1.000.","Minimum amount is Rp1,000."));return}
+  var s2=st(),r={id:uid("RQ"),amount:amt,to:document.querySelector("#rqTo").value.trim(),
+   note:document.querySelector("#rqNote").value.trim(),status:"pending",
+   at:new Date().toISOString(),expiresAt:Date.now()+7*86400000};
+  s2.requests.unshift(r);saveSt(s2);
+  var link=requestLink(r);
+  document.querySelector("#rqOut").innerHTML='<div class="f8group f8qr">'
+   +'<canvas id="rqCanvas" width="480" height="480" aria-label="QR permintaan"></canvas>'
+   +'<p style="font-weight:800;font-size:20px;margin:10px 0 2px">'+rp(amt)+'</p>'
+   +'<div class="f8link">'+esc(link)+'</div>'
+   +'<div style="height:12px"></div><button class="btn ghost" id="rqCopy">'+T("Salin Link","Copy Link")+'</button>'
+   +'<div style="height:10px"></div><button class="btn plain" id="rqShare">'+T("Bagikan","Share")+'</button>'
+   +'<div style="height:10px"></div><button class="btn ghost" data-rqsim="'+esc(r.id)+'">'+T("Simulasi Dibayar","Simulate Paid")+'</button></div>';
+  drawQrCanvas(document.querySelector("#rqCanvas"),link);
+  document.querySelector("#rqCopy").onclick=function(){copyText(link,T("Link permintaan tersalin.","Request link copied."))};
+  var simBtn=document.querySelector("#rqOut [data-rqsim]");
+  if(simBtn)simBtn.onclick=function(){simulateRequestPaid(r.id)};
+  document.querySelector("#rqShare").onclick=function(){
+   if(navigator.share)navigator.share({title:T("Minta uang Chainly","Chainly money request"),text:T("Bayar ","Pay ")+rp(amt)+" · "+(r.note||""),url:link}).catch(function(){});
+   else copyText(link,T("Link permintaan tersalin.","Request link copied."))};
+ };
+ document.querySelectorAll("[data-rqsim]").forEach(function(b){b.onclick=function(){simulateRequestPaid(b.dataset.rqsim)}});
+ document.querySelectorAll("[data-rqcancel]").forEach(function(b){b.onclick=function(){
+  var s2=st(),r=s2.requests.filter(function(x){return x.id===b.dataset.rqcancel})[0];
+  if(r&&r.status==="pending"){r.status="cancelled";saveSt(s2)}
+  openRequest()}});
+}
+function simulateRequestPaid(id){
+ var s=st(),r=s.requests.filter(function(x){return x.id===id})[0];
+ if(!r||r.status!=="pending"){toast(T("Permintaan ini sudah diproses.","This request has already been processed."));return}
+ r.status="paid";r.paidAt=new Date().toISOString();saveSt(s);
+ var payer=r.to||simNameFor(r.id);
+ var tx=credit(r.amount,T("Permintaan uang dibayar ","Money request paid by ")+payer,"request",
+  {senderName:payer,senderBank:"Chainly Super App",channel:"Request Money",
+   note:(r.note?r.note+" · ":"")+T("Permintaan uang dibayar (simulasi)","Money request paid (simulation)")});
+ toast(T("Permintaan dibayar ","Request paid ")+rp(r.amount));
+ successSheet(tx);
+}
+function handleRequestLink(){
+ var q=new URLSearchParams(location.search);
+ if(!q.get("req"))return;
+ var amt=parseAmt(q.get("amt")),note=q.get("note")||"",from=q.get("from")||"Chainly",
+     id=q.get("req");
+ if(amt<1000)return;
+ setTimeout(function(){
+  openSheet('<h2 style="margin-top:0">'+T("Permintaan uang","Money request")+'</h2>'
+   +'<div class="f8group" style="text-align:center"><p class="f8note" style="margin:0">'
+   +esc(from)+' '+T("meminta","requests")+'</p>'
+   +'<p style="font-size:32px;font-weight:800;margin:8px 0">'+rp(amt)+'</p>'
+   +(note?'<p class="f8note">'+esc(note)+'</p>':"")
+   +kv(T("Saldo kamu","Your balance"),rp(wallet().balance))+'</div>'
+   +errBox("rqPayErr")
+   +'<button class="btn" id="rqPay">'+T("Review & Masukkan PIN","Review & Enter PIN")+'</button>'
+   +'<div style="height:10px"></div><button class="btn plain" id="rqDecline">'+T("Tolak","Decline")+'</button>'
+   +demoNote());
+  document.querySelector("#rqDecline").onclick=function(){closeSheet();
+   history.replaceState(null,"",location.pathname)};
+  document.querySelector("#rqPay").onclick=function(){
+   if(wallet().balance<amt){showErr("rqPayErr",T("Saldo tidak cukup.","Insufficient balance."));return}
+   pinThen(T("Bayar permintaan ","Pay request ")+rp(amt),function(){
+    var tx=debit(amt,T("Bayar permintaan uang ke ","Pay money request to ")+from,"request",
+     {recipientName:from,recipientBank:"ChainlyBank",channel:"Request Money",
+      note:(note?note+" · ":"")+T("Membayar link permintaan uang (demo)","Paying a money request link (demo)")});
+    if(!tx){toast(T("Saldo tidak cukup.","Insufficient balance."));return}
+    var s=st(),r=s.requests.filter(function(x){return x.id===id})[0];
+    if(r&&r.status==="pending"){r.status="paid";r.paidAt=new Date().toISOString();saveSt(s)}
+    history.replaceState(null,"",location.pathname);
+    successSheet(tx);
+   },function(){handleRequestLink()});
+  };
+ },600);
+}
+
+/* ===== 6. Dompet valas ===== */
+var FX_CCYS=[{c:"USD",d:2,f:16750},{c:"SGD",d:2,f:13000},{c:"EUR",d:2,f:19500},
+ {c:"JPY",d:0,f:107},{c:"GBP",d:2,f:22500},{c:"AUD",d:2,f:11000}];
+var fxRates=null,fxLive=false,fxMode="buy",fxCcy="USD";
+function fxMid(c){
+ if(fxRates&&fxRates[c])return fxRates[c];
+ var cache=ls("chainlybank_fx",null);
+ if(cache&&cache.idrPerUnit&&cache.idrPerUnit[c])return cache.idrPerUnit[c];
+ return (FX_CCYS.filter(function(x){return x.c===c})[0]||{f:1}).f;
+}
+function fxFetch(cb){
+ var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},7000):null;
+ fetch("https://open.er-api.com/v6/latest/IDR",ctrl?{signal:ctrl.signal}:undefined)
+ .then(function(r){if(!r.ok)throw new Error("http");return r.json()})
+ .then(function(j){
+  if(timer)clearTimeout(timer);
+  if(!j||j.result!=="success"||!j.rates)throw new Error("bad");
+  fxRates={};FX_CCYS.forEach(function(x){if(j.rates[x.c])fxRates[x.c]=1/j.rates[x.c]});
+  fxLive=true;
+  var per=Object.assign({},(ls("chainlybank_fx",{})||{}).idrPerUnit||{});
+  Object.keys(fxRates).forEach(function(k){per[k]=fxRates[k]});
+  save("chainlybank_fx",{idrPerUnit:per,updatedAt:new Date().toISOString(),source:"open.er-api.com"});
+  if(cb)cb();
+ }).catch(function(){if(timer)clearTimeout(timer);if(cb)cb()});
+}
+function fmtFx(c,amt){
+ var d=(FX_CCYS.filter(function(x){return x.c===c})[0]||{d:2}).d;
+ try{return new Intl.NumberFormat("en-US",{style:"currency",currency:c,
+  minimumFractionDigits:d,maximumFractionDigits:d}).format(amt)}
+ catch(e){return c+" "+amt}
+}
+function fxBal(c){return st().fx[c]||0}
+function openFx(){
+ var s=st();
+ var totalIdr=FX_CCYS.reduce(function(a,x){return a+fxBal(x.c)*fxMid(x.c)},0);
+ openSheet('<h2 style="margin-top:0">'+T("Dompet valas","FX wallet")+'</h2>'
+ +'<p class="f8note">'+(fxLive?T("Kurs live open.er-api.com, spread bank 0,5%.","Live rates from open.er-api.com, 0.5% bank spread.")
+   :T("Kurs indikatif, memuat kurs live...","Indicative rates, loading live rates..."))+'</p>'
+ +'<div class="f8group"><h3>'+T("Saldo valas","FX balances")+'</h3>'
+ +FX_CCYS.map(function(x){
+   return '<div class="f8kv"><span>'+x.c+" · 1 "+x.c+" = "+rp(fxMid(x.c))+'</span><b>'
+    +fmtFx(x.c,fxBal(x.c))+'<br><small style="color:var(--mut)">≈ '+rp(fxBal(x.c)*fxMid(x.c))+'</small></b></div>'}).join("")
+ +kv(T("Total ekuivalen","Total equivalent"),"≈ "+rp(totalIdr))
+ +kv(T("Saldo ChainlyBank","ChainlyBank balance"),rp(wallet().balance))+'</div>'
+ +'<div class="f8seg">'
+ +[["buy",T("Beli","Buy")],["sell",T("Jual","Sell")],["swap",T("Tukar","Swap")],["send",T("Kirim","Send")]].map(function(m){
+   return '<button type="button" class="'+(fxMode===m[0]?"on":"")+'" data-fxmode="'+m[0]+'">'+m[1]+'</button>'}).join("")+'</div>'
+ +'<div id="fxBody"></div>'+demoNote());
+ document.querySelectorAll("[data-fxmode]").forEach(function(b){b.onclick=function(){fxMode=b.dataset.fxmode;openFx()}});
+ drawFxBody();
+ if(!fxLive)fxFetch(function(){
+  var amtEl=document.querySelector("#fxAmt");
+  if(amtEl&&amtEl.value){amtEl.dispatchEvent(new Event("input",{bubbles:true}))}
+  else if(document.querySelector("#fxBody"))openFx();
+ });
+}
+function drawFxBody(){
+ var el=document.querySelector("#fxBody");if(!el)return;
+ var ccyOpts=function(sel){return FX_CCYS.map(function(x){
+  return '<option value="'+x.c+'"'+(sel===x.c?" selected":"")+'>'+x.c+'</option>'}).join("")};
+ if(fxMode==="buy"||fxMode==="sell"){
+  el.innerHTML='<label for="fxCcy">'+T("Mata uang","Currency")+'</label><select id="fxCcy">'+ccyOpts(fxCcy)+'</select>'
+   +'<label for="fxAmt">'+T("Jumlah","Amount")+' (<span id="fxAmtCcy">'+fxCcy+'</span>)</label>'
+   +'<input id="fxAmt" type="text" inputmode="decimal" placeholder="100">'
+   +'<div id="fxSum"></div>'+errBox("fxErr")
+   +'<div style="height:12px"></div><button class="btn" id="fxGo">'
+   +(fxMode==="buy"?T("Review Beli & PIN","Review Buy & PIN"):T("Review Jual & PIN","Review Sell & PIN"))+'</button>';
+  function calc(){
+   var c=document.querySelector("#fxCcy").value,
+       amt=parseFloat(String(document.querySelector("#fxAmt").value).replace(",","."))||0,
+       mid=fxMid(c),rate=fxMode==="buy"?mid*1.005:mid*0.995,idR=Math.round(amt*rate);
+   document.querySelector("#fxAmtCcy").textContent=c;
+   document.querySelector("#fxSum").innerHTML=
+    kv(T("Kurs bank","Bank rate"),"1 "+c+" = "+rp(rate))
+    +(fxMode==="buy"?kv(T("Debit rupiah","Rupiah debit"),rp(idR))
+                    :kv(T("Kredit rupiah","Rupiah credit"),rp(idR)))
+    +kv(T("Saldo","Balance")+" "+c,fmtFx(c,fxBal(c)));
+   return{c:c,amt:amt,rate:rate,idR:idR};
+  }
+  document.querySelector("#fxCcy").onchange=function(){fxCcy=this.value;calc()};
+  document.querySelector("#fxAmt").addEventListener("input",calc);calc();
+  document.querySelector("#fxGo").onclick=function(){
+   var x=calc();
+   if(x.amt<=0){showErr("fxErr",T("Jumlah tidak valid.","Invalid amount."));return}
+   if(fxMode==="buy"&&wallet().balance<x.idR){showErr("fxErr",T("Saldo rupiah tidak cukup.","Insufficient rupiah balance."));return}
+   if(fxMode==="sell"&&fxBal(x.c)<x.amt){showErr("fxErr",T("Saldo valas tidak cukup.","Insufficient FX balance."));return}
+   pinThen((fxMode==="buy"?T("Beli ","Buy "):T("Jual ","Sell "))+fmtFx(x.c,x.amt),function(){
+    var s=st();s.fx[x.c]=Math.round(((s.fx[x.c]||0)+(fxMode==="buy"?x.amt:-x.amt))*100)/100;saveSt(s);
+    var tx;
+    if(fxMode==="buy"){
+     tx=debit(x.idR,T("Beli valas ","Buy FX ")+fmtFx(x.c,x.amt),"fx-buy",
+      {recipientName:T("Dompet Valas","FX Wallet"),recipientBank:"Chainly Super App",channel:"Dompet Valas",
+       note:"1 "+x.c+" = "+rp(x.rate)+" · "+T("kurs bank termasuk spread 0,5%","bank rate incl. 0.5% spread"),
+       extra:{fx:{ccy:x.c,amount:x.amt,rate:x.rate,idr:x.idR}}});
+     if(!tx){var s2=st();s2.fx[x.c]-=x.amt;saveSt(s2);
+      toast(T("Saldo tidak cukup, pembelian dibatalkan.","Insufficient balance, purchase cancelled."));return}
+    }else{
+     tx=credit(x.idR,T("Jual valas ","Sell FX ")+fmtFx(x.c,x.amt),"fx-sell",
+      {senderName:T("Dompet Valas","FX Wallet"),senderBank:"Chainly Super App",channel:"Dompet Valas",
+       note:"1 "+x.c+" = "+rp(x.rate)+" · "+T("kurs bank termasuk spread 0,5%","bank rate incl. 0.5% spread"),
+       extra:{fx:{ccy:x.c,amount:x.amt,rate:x.rate,idr:x.idR}}});
+    }
+    successSheet(tx,'<p class="f8note">'+T("Saldo","Balance")+" "+x.c+": <b>"+fmtFx(x.c,fxBal(x.c))+'</b></p>');
+   },function(){openFx()});
+  };
+ }else if(fxMode==="swap"){
+  el.innerHTML='<label for="fxFrom">'+T("Dari mata uang","From currency")+'</label><select id="fxFrom">'+ccyOpts("USD")+'</select>'
+   +'<label for="fxTo">'+T("Ke mata uang","To currency")+'</label><select id="fxTo">'+ccyOpts("SGD")+'</select>'
+   +'<label for="fxAmt">'+T("Jumlah ditukar","Amount to swap")+'</label>'
+   +'<input id="fxAmt" type="text" inputmode="decimal" placeholder="100">'
+   +'<div id="fxSum"></div>'+errBox("fxErr")
+   +'<div style="height:12px"></div><button class="btn" id="fxGo">'+T("Review Tukar & PIN","Review Swap & PIN")+'</button>';
+  function calcSwap(){
+   var from=document.querySelector("#fxFrom").value,to=document.querySelector("#fxTo").value,
+       amt=parseFloat(String(document.querySelector("#fxAmt").value).replace(",","."))||0,
+       out=amt*fxMid(from)/fxMid(to)*0.995;
+   document.querySelector("#fxSum").innerHTML=
+    kv(T("Kamu terima","You receive"),fmtFx(to,out))
+    +kv(T("Saldo","Balance")+" "+from,fmtFx(from,fxBal(from)))
+    +'<p class="f8note">'+T("Kurs silang tengah dikurangi spread 0,5%.","Mid cross rate minus 0.5% spread.")+'</p>';
+   return{from:from,to:to,amt:amt,out:Math.round(out*100)/100};
+  }
+  ["fxFrom","fxTo"].forEach(function(id){document.querySelector("#"+id).onchange=calcSwap});
+  document.querySelector("#fxAmt").addEventListener("input",calcSwap);calcSwap();
+  document.querySelector("#fxGo").onclick=function(){
+   var x=calcSwap();
+   if(x.from===x.to){showErr("fxErr",T("Mata uang asal dan tujuan harus beda.","Source and destination currencies must differ."));return}
+   if(x.amt<=0){showErr("fxErr",T("Jumlah tidak valid.","Invalid amount."));return}
+   if(fxBal(x.from)<x.amt){showErr("fxErr",T("Saldo valas tidak cukup.","Insufficient FX balance."));return}
+   pinThen(T("Tukar ","Swap ")+fmtFx(x.from,x.amt)+" → "+fmtFx(x.to,x.out),function(){
+    var s=st();
+    s.fx[x.from]=Math.round(((s.fx[x.from]||0)-x.amt)*100)/100;
+    s.fx[x.to]=Math.round(((s.fx[x.to]||0)+x.out)*100)/100;
+    saveSt(s);
+    var tx=postTx(0,T("Tukar valas ","Swap FX ")+x.from+" → "+x.to,"fx-swap",
+     {channel:"Dompet Valas",note:fmtFx(x.from,x.amt)+" → "+fmtFx(x.to,x.out),
+      extra:{fx:{ccy:x.to,amount:x.out,rate:fxMid(x.to),idr:Math.round(x.out*fxMid(x.to))},nominal:Math.round(x.amt*fxMid(x.from))}});
+    successSheet(tx,'<p class="f8note">'+x.from+": <b>"+fmtFx(x.from,fxBal(x.from))+"</b> · "
+     +x.to+": <b>"+fmtFx(x.to,fxBal(x.to))+'</b></p>');
+   },function(){openFx()});
+  };
+ }else{
+  el.innerHTML='<label for="fxCcy">'+T("Kirim dari dompet","Send from wallet")+'</label><select id="fxCcy">'+ccyOpts(fxCcy)+'</select>'
+   +'<label for="fxAmt">'+T("Jumlah kirim","Send amount")+'</label>'
+   +'<input id="fxAmt" type="text" inputmode="decimal" placeholder="100">'
+   +'<label for="fxName">'+T("Nama penerima","Recipient name")+'</label>'
+   +'<input id="fxName" type="text" maxlength="60" placeholder="'+T("Nama sesuai rekening tujuan","Name as on destination account")+'">'
+   +'<label for="fxBank">'+T("Bank tujuan","Destination bank")+'</label>'
+   +'<input id="fxBank" type="text" maxlength="60" placeholder="'+T("Contoh: DBS Bank","Example: DBS Bank")+'">'
+   +'<label for="fxAcct">'+T("Nomor rekening / IBAN","Account number / IBAN")+'</label>'
+   +'<input id="fxAcct" type="text" autocomplete="off" placeholder="IBAN">'
+   +'<div id="fxSum"></div>'+errBox("fxErr")
+   +'<div style="height:12px"></div><button class="btn" id="fxGo">'+T("Review Kirim & PIN","Review Send & PIN")+'</button>';
+  function calcSend(){
+   var c=document.querySelector("#fxCcy").value,
+       amt=parseFloat(String(document.querySelector("#fxAmt").value).replace(",","."))||0;
+   document.querySelector("#fxSum").innerHTML=
+    kv(T("Saldo dompet","Wallet balance")+" "+c,fmtFx(c,fxBal(c)))
+    +kv(T("Setara rupiah","Rupiah equivalent"),"≈ "+rp(amt*fxMid(c)))
+    +kv(T("Debit","Debit"),T("Dompet valas, bukan saldo rupiah","FX wallet, not rupiah balance"));
+   return{c:c,amt:amt};
+  }
+  document.querySelector("#fxCcy").onchange=function(){fxCcy=this.value;calcSend()};
+  document.querySelector("#fxAmt").addEventListener("input",calcSend);calcSend();
+  document.querySelector("#fxGo").onclick=function(){
+   var x=calcSend(),name=document.querySelector("#fxName").value.trim(),
+       bank=document.querySelector("#fxBank").value.trim(),
+       acctNo=document.querySelector("#fxAcct").value.trim();
+   if(x.amt<=0){showErr("fxErr",T("Jumlah tidak valid.","Invalid amount."));return}
+   if(fxBal(x.c)<x.amt){showErr("fxErr",T("Saldo valas tidak cukup.","Insufficient FX balance."));return}
+   if(!name||!bank||acctNo.length<6){showErr("fxErr",T("Lengkapi nama, bank, dan rekening tujuan.","Complete recipient name, bank, and account."));return}
+   pinThen(T("Kirim ","Send ")+fmtFx(x.c,x.amt)+" "+T("ke","to")+" "+name,function(){
+    var s=st();s.fx[x.c]=Math.round(((s.fx[x.c]||0)-x.amt)*100)/100;saveSt(s);
+    var tx=postTx(0,T("Kirim valas ","Send FX ")+fmtFx(x.c,x.amt)+" "+T("ke","to")+" "+name,"fx-send",
+     {recipientName:name,recipientBank:bank,recipientAcct:acctNo,channel:"Dompet Valas",
+      note:T("Transfer internasional dari dompet valas (demo, tidak terkirim ke bank asli)","International transfer from FX wallet (demo, not sent to a real bank)"),
+      extra:{fx:{ccy:x.c,amount:x.amt,rate:fxMid(x.c),idr:Math.round(x.amt*fxMid(x.c))},
+             nominal:Math.round(x.amt*fxMid(x.c))}});
+    successSheet(tx,'<p class="f8note">'+T("Saldo","Balance")+" "+x.c+": <b>"+fmtFx(x.c,fxBal(x.c))+'</b></p>');
+   },function(){openFx()});
+  };
+ }
+}
+
+/* ===== 7. Autodebet & pengingat ===== */
+function openAutodebet(edit){
+ var s=st();
+ openSheet('<h2 style="margin-top:0">'+T("Autodebet & pengingat","Auto-debit & reminders")+'</h2>'
+ +'<p class="f8note">'+T("Jadwalkan tagihan bulanan. Autodebet mendebit saldo ChainlyBank saat jatuh tempo (demo).","Schedule monthly bills. Auto-debit debits your ChainlyBank balance on the due date (demo).")+'</p>'
+ +'<div class="f8group"><h3>'+(edit?T("Edit jadwal","Edit schedule"):T("Jadwal baru","New schedule"))+'</h3>'
+ +'<label for="adName">'+T("Nama tagihan","Bill name")+'</label>'
+ +'<input id="adName" type="text" maxlength="50" placeholder="'+T("Contoh: Listrik rumah","Example: Home electricity")+'" value="'+esc(edit?edit.name:"")+'">'
+ +'<label for="adCat">'+T("Kategori","Category")+'</label><select id="adCat">'
+ +BILLS.map(function(b){return '<option value="'+b.id+'"'+(edit&&edit.cat===b.id?" selected":"")+'>'+esc(T(b.t[0],b.t[1]))+'</option>'}).join("")+'</select>'
+ +'<label for="adCust">'+T("ID pelanggan","Customer ID")+'</label>'
+ +'<input id="adCust" type="text" placeholder="12345678901" value="'+esc(edit?edit.custId:"")+'">'
+ +'<label for="adAmt">'+T("Nominal / batas maks autodebet (Rp)","Amount / auto-debit cap (Rp)")+'</label>'
+ +'<input id="adAmt" type="text" inputmode="numeric" placeholder="300.000" value="'+(edit?edit.amount.toLocaleString("id-ID"):"")+'">'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div>'
+ +'<label for="adDay">'+T("Tanggal jatuh tempo","Due date")+'</label>'
+ +'<select id="adDay">'+Array.from({length:28},function(_,i){return '<option value="'+(i+1)+'"'+(edit&&edit.day===i+1?" selected":"")+'>'+(i+1)+'</option>'}).join("")+'</select></div><div>'
+ +'<label for="adRemind">'+T("Pengingat","Reminder")+'</label>'
+ +'<select id="adRemind">'+[[0,T("Hari H","On the day")],[1,"H-1"],[3,"H-3"],[7,"H-7"]].map(function(r){
+   return '<option value="'+r[0]+'"'+(edit&&edit.remind===r[0]?" selected":"")+'>'+r[1]+'</option>'}).join("")+'</select></div></div>'
+ +'<label style="display:flex;gap:10px;align-items:center;font-weight:600">'
+ +'<input type="checkbox" id="adAuto" style="width:22px;height:22px"'+(edit&&edit.auto?" checked":"")+'>'
+ +T("Aktifkan autodebet","Enable auto-debit")+'</label>'
+ +errBox("adErr")
+ +'<div style="height:12px"></div><button class="btn" id="adSave">'
+ +(edit?T("Simpan Jadwal","Save Schedule"):T("Buat Jadwal","Create Schedule"))+'</button></div>'
+ +(s.schedules.length?'<div class="f8group"><h3>'+T("Jadwal saya","My schedules")+'</h3>'
+   +s.schedules.map(function(x){
+     var b=BILLS.filter(function(y){return y.id===x.cat})[0];
+     return '<div class="f8kv"><span><b>'+esc(x.name)+'</b><br><small style="color:var(--mut)">'
+      +esc(b?T(b.t[0],b.t[1]):x.cat)+" · "+esc(x.custId)+" · "+T("tiap tanggal","every")+" "+x.day
+      +" · "+(x.auto?T("Autodebet aktif","Auto-debit on"):T("Pengingat saja","Reminder only"))
+      +(x.lastRunMonth?" · "+T("terakhir","last")+" "+esc(x.lastRunMonth):"")+'</small></span><b>'+rp(x.amount)
+      +'<br><button type="button" class="barbtn" data-adedit="'+esc(x.id)+'">'+T("Edit","Edit")+'</button> '
+      +'<button type="button" class="barbtn" data-addel="'+esc(x.id)+'">'+T("Hapus","Delete")+'</button> '
+      +'<button type="button" class="barbtn" data-adrun="'+esc(x.id)+'">'+T("Simulasi jatuh tempo","Simulate due")+'</button></b></div>'}).join("")
+   +'</div>':"")
+ +demoNote());
+ bindAmt("adAmt");
+ document.querySelector("#adSave").onclick=function(){
+  var name=document.querySelector("#adName").value.trim(),
+      cat=document.querySelector("#adCat").value,
+      custId=document.querySelector("#adCust").value.trim(),
+      amount=parseAmt(document.querySelector("#adAmt").value),
+      day=+document.querySelector("#adDay").value,
+      remind=+document.querySelector("#adRemind").value,
+      auto=document.querySelector("#adAuto").checked;
+  if(!name||custId.length<6||amount<1000){
+   showErr("adErr",T("Lengkapi nama, ID pelanggan, dan nominal.","Complete name, customer ID, and amount."));return}
+  function saveSched(){
+   var s2=st();
+   if(edit){
+    var x=s2.schedules.filter(function(y){return y.id===edit.id})[0];
+    if(x)Object.assign(x,{name:name,cat:cat,custId:custId,amount:amount,day:day,remind:remind,auto:auto});
+   }else{
+    s2.schedules.unshift({id:uid("AD"),name:name,cat:cat,custId:custId,amount:amount,
+     day:day,remind:remind,auto:auto,lastRunMonth:"",at:new Date().toISOString()});
+   }
+   saveSt(s2);renderHome();openAutodebet();
+   toast(T("Jadwal tersimpan.","Schedule saved."));
+  }
+  if(auto&&(!edit||!edit.auto)){
+   pinThen(T("Aktifkan autodebet ","Enable auto-debit ")+name+" "+rp(amount),saveSched,function(){openAutodebet(edit)});
+  }else saveSched();
+ };
+ document.querySelectorAll("[data-adedit]").forEach(function(b){b.onclick=function(){
+  openAutodebet(st().schedules.filter(function(x){return x.id===b.dataset.adedit})[0])}});
+ document.querySelectorAll("[data-addel]").forEach(function(b){b.onclick=function(){
+  var s2=st();s2.schedules=s2.schedules.filter(function(x){return x.id!==b.dataset.addel});
+  saveSt(s2);renderHome();openAutodebet()}});
+ document.querySelectorAll("[data-adrun]").forEach(function(b){b.onclick=function(){runAutodebet(b.dataset.adrun,true)}});
+}
+function runAutodebet(id,manual){
+ var s=st(),x=s.schedules.filter(function(y){return y.id===id})[0];
+ if(!x)return;
+ var monthKey=new Date().getFullYear()+"-"+new Date().getMonth();
+ if(!manual&&x.lastRunMonth===monthKey)return;
+ var b=BILLS.filter(function(y){return y.id===x.cat})[0]||BILLS[1];
+ var bill=b.nominal?x.amount:Math.min(billAmount(x.cat,x.custId),x.amount);
+ var total=bill+b.fee;
+ if(!x.auto){
+  toast(T("Pengingat: ","Reminder: ")+x.name+" "+rp(total)+" "+T("jatuh tempo.","is due."));
+  if(manual)openTagihan(x.custId);
+  return;
+ }
+ var tx=debit(total,T("Autodebet ","Auto-debit ")+x.name,"autodebet",
+  {fee:b.fee,recipientName:simNameFor(x.cat+x.custId),recipientBank:T(b.t[0],b.t[1]),
+   recipientAcct:x.custId,channel:"Autodebet",
+   note:T("Autodebet tagihan terjadwal (demo)","Scheduled bill auto-debit (demo)")});
+ if(!tx){
+  toast(T("Autodebet gagal, saldo tidak cukup: ","Auto-debit failed, insufficient balance: ")+x.name);
+  return;
+ }
+ x.lastRunMonth=monthKey;saveSt(s);renderHome();
+ toast(T("Autodebet berhasil: ","Auto-debit successful: ")+x.name+" "+rp(total));
+ if(manual)successSheet(tx);
+}
+function checkAutodebet(){
+ var today=new Date();
+ st().schedules.forEach(function(x){
+  if(x.auto&&today.getDate()>=Math.min(x.day,28))runAutodebet(x.id,false);
+ });
+}
+
+/* ===== 8. Insight keuangan ===== */
+var insightDays=30;
+function txCategory(t){
+ var k=t.kind||"",title=(t.title||"").toLowerCase();
+ if(k==="tagihan"||k==="autodebet")return "tagihan";
+ if(k==="topup")return "topup";
+ if(k==="qris")return "qris";
+ if(k.indexOf("fx-")===0)return "valas";
+ if(k==="points_redeem"||k==="poin")return "poin";
+ if(k==="split")return "split";
+ if(k==="request")return "request";
+ if(k.indexOf("transfer")===0||k==="ewallet"||title.indexOf("transfer")>=0)return "transfer";
+ return "lainnya";
+}
+var CAT_LABELS={transfer:["Transfer","Transfers"],tagihan:["Tagihan","Bills"],qris:["QRIS","QRIS"],
+ topup:["Top up","Top-ups"],valas:["Valas","FX"],poin:["Poin","Points"],split:["Split bill","Split bill"],
+ request:["Minta uang","Money requests"],lainnya:["Lainnya","Other"]};
+function bankTxs(){var b=bankState();return b?(b.txs||[]):[]}
+function openInsight(){
+ var now=Date.now(),since=now-insightDays*86400000;
+ var txsAll=bankTxs().filter(function(t){return new Date(t.at).getTime()>=since});
+ var income=0,expense=0,byCat={};
+ txsAll.forEach(function(t){
+  if(t.amount>0)income+=t.amount;else expense+=Math.abs(t.amount);
+  var c=txCategory(t);
+  byCat[c]=byCat[c]||{in:0,out:0};
+  if(t.amount>0)byCat[c].in+=t.amount;else byCat[c].out+=Math.abs(t.amount);
+ });
+ var monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+ var monthOut={};
+ bankTxs().forEach(function(t){
+  if(t.amount<0&&new Date(t.at)>=monthStart){
+   var c=txCategory(t);monthOut[c]=(monthOut[c]||0)+Math.abs(t.amount)}});
+ var budgets=st().budgets;
+ var catRows=Object.keys(byCat).sort(function(a,b){return byCat[b].out-byCat[a].out}).map(function(c){
+  var label=T(CAT_LABELS[c][0],CAT_LABELS[c][1]);
+  var budget=budgets[c]||0,spent=monthOut[c]||0;
+  var pct=budget?Math.min(100,Math.round(spent/budget*100)):0;
+  return '<div class="f8kv"><span><b>'+esc(label)+'</b><br><small style="color:var(--mut)">'
+   +T("Keluar","Out")+" "+rp(byCat[c].out)+" · "+T("Masuk","In")+" "+rp(byCat[c].in)
+   +(budget?"<br>"+T("Budget bulan ini","Budget this month")+": "+rp(spent)+" / "+rp(budget)
+     +(spent>budget?" · <b style=\"color:#d92d20\">"+T("Lewat budget!","Over budget!")+"</b>":""):"")
+   +'</small>'+(budget?'<span class="f8bar" style="display:block"><i class="'+(spent>budget?"over":"")+'" style="width:'+pct+'%"></i></span>':"")
+   +'</span><b><button type="button" class="barbtn" data-budget="'+c+'">'+T("Atur budget","Set budget")+'</button></b></div>';
+ }).join("");
+ openSheet('<h2 style="margin-top:0">'+T("Insight keuangan","Financial insights")+'</h2>'
+ +'<div class="f8seg">'
+ +[[7,T("7 hari","7 days")],[30,T("30 hari","30 days")]].map(function(d){
+   return '<button type="button" class="'+(insightDays===d[0]?"on":"")+'" data-insdays="'+d[0]+'">'+d[1]+'</button>'}).join("")+'</div>'
+ +'<div class="f8group"><canvas id="insCanvas" width="640" height="320" style="width:100%;height:auto" aria-label="'+T("Grafik pemasukan dan pengeluaran","Income and expense chart")+'"></canvas>'
+ +'<p class="f8note"><span style="color:#178a4c">■</span> '+T("Pemasukan","Income")
+ +' &nbsp;<span style="color:#0b5ed7">■</span> '+T("Pengeluaran","Expenses")+'</p>'
+ +kv(T("Total pemasukan","Total income"),rp(income))
+ +kv(T("Total pengeluaran","Total expenses"),rp(expense))
+ +kv(T("Selisih","Net"),(income-expense>=0?"+":"−")+rp(Math.abs(income-expense)))+'</div>'
+ +'<div class="f8group"><h3>'+T("Kategori","Categories")+'</h3>'
+ +(catRows||'<p class="empty">'+T("Belum ada transaksi pada periode ini.","No transactions in this period.")+'</p>')+'</div>'
+ +'<button class="btn ghost" id="insCsv">'+T("Export CSV Ringkasan","Export Summary CSV")+'</button>'
+ +demoNote());
+ document.querySelectorAll("[data-insdays]").forEach(function(b){b.onclick=function(){
+  insightDays=+b.dataset.insdays;openInsight()}});
+ document.querySelectorAll("[data-budget]").forEach(function(b){b.onclick=function(){
+  var c=b.dataset.budget,label=T(CAT_LABELS[c][0],CAT_LABELS[c][1]);
+  openSheet('<h2 style="margin-top:0">'+T("Budget bulanan","Monthly budget")+" · "+esc(label)+'</h2>'
+   +'<p class="f8note">'+T("Terpakai bulan ini","Spent this month")+": <b>"+rp(monthOut[c]||0)+'</b></p>'
+   +'<label for="budAmt">'+T("Budget per bulan (Rp)","Monthly budget (Rp)")+'</label>'
+   +'<input id="budAmt" type="text" inputmode="numeric" placeholder="500.000" value="'
+   +(budgets[c]?budgets[c].toLocaleString("id-ID"):"")+'">'+quickRow("budAmt",[100000,300000,500000,1000000])
+   +'<div style="height:12px"></div><button class="btn" id="budSave">'+T("Simpan Budget","Save Budget")+'</button>'
+   +'<div style="height:10px"></div><button class="btn plain" id="budBack">'+T("Kembali","Back")+'</button>');
+  bindAmt("budAmt");bindQuick();
+  document.querySelector("#budBack").onclick=openInsight;
+  document.querySelector("#budSave").onclick=function(){
+   var v=parseAmt(document.querySelector("#budAmt").value),s=st();
+   if(v>0)s.budgets[c]=v;else delete s.budgets[c];
+   saveSt(s);toast(T("Budget tersimpan.","Budget saved."));openInsight();
+  };
+ }});
+ document.querySelector("#insCsv").onclick=function(){
+  var rows=[["kategori","masuk","keluar","budget_bulan_ini","terpakai_bulan_ini"]];
+  Object.keys(byCat).forEach(function(c){
+   rows.push([CAT_LABELS[c][0],byCat[c].in,byCat[c].out,budgets[c]||"",monthOut[c]||0])});
+  rows.push(["TOTAL",income,expense,"",""]);
+  var csv=rows.map(function(r){return r.join(",")}).join("\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="chainly-insight-"+insightDays+"hari.csv";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},3000);
+  toast(T("CSV ringkasan tersimpan.","Summary CSV saved."));
+ };
+ drawInsightChart();
+}
+function drawInsightChart(){
+ var cv=document.querySelector("#insCanvas");if(!cv)return;
+ var x=cv.getContext("2d"),W=cv.width,H=cv.height;
+ var days=[],labels=[];
+ for(var i=insightDays-1;i>=0;i--){
+  var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
+  days.push({start:d.getTime(),end:d.getTime()+86400000,in:0,out:0});
+  labels.push(d.getDate()+"/"+(d.getMonth()+1));
+ }
+ bankTxs().forEach(function(t){
+  var at=new Date(t.at).getTime();
+  days.forEach(function(d){if(at>=d.start&&at<d.end){
+   if(t.amount>0)d.in+=t.amount;else d.out+=Math.abs(t.amount)}});
+ });
+ var max=Math.max(1,Math.max.apply(null,days.map(function(d){return Math.max(d.in,d.out)})));
+ var padL=10,padB=34,padT=16,chartH=H-padB-padT,chartW=W-padL*2;
+ var slot=chartW/days.length,bw=Math.max(2,slot*0.32);
+ var dark=document.body.classList.contains("dark");
+ x.clearRect(0,0,W,H);
+ x.strokeStyle=dark?"rgba(255,255,255,.18)":"rgba(60,60,67,.18)";
+ x.beginPath();x.moveTo(padL,padT+chartH);x.lineTo(W-padL,padT+chartH);x.stroke();
+ days.forEach(function(d,i){
+  var cx=padL+slot*i+slot/2;
+  var hOut=d.out/max*chartH,hIn=d.in/max*chartH;
+  x.fillStyle="#0b5ed7";
+  x.fillRect(cx-bw-1,padT+chartH-hOut,bw,hOut);
+  x.fillStyle="#178a4c";
+  x.fillRect(cx+1,padT+chartH-hIn,bw,hIn);
+  if(insightDays<=7||i%5===0||i===days.length-1){
+   x.fillStyle=dark?"#aeaeb2":"#6e6e73";x.font="20px -apple-system,Helvetica,Arial,sans-serif";
+   x.textAlign="center";x.fillText(labels[i],cx,H-8);
+  }
+ });
+ x.fillStyle=dark?"#aeaeb2":"#6e6e73";x.font="20px -apple-system,Helvetica,Arial,sans-serif";
+ x.textAlign="left";x.fillText(rp(max),padL,padT-2+14);
+}
+
+/* ===== Init: Beranda, search, top up hijack, split dari detail, link request ===== */
+function init(){
+ renderHome();
+ var topBtn=document.querySelector('[data-act="topup"]');
+ if(topBtn)topBtn.onclick=function(){openTopup()};
+ var search=document.querySelector("#search");
+ if(search)search.addEventListener("input",function(){
+  var q=search.value.trim().toLowerCase();
+  document.querySelectorAll("#f8Home .f8tile").forEach(function(t){
+   t.style.display=(!q||t.dataset.kw.indexOf(q)>=0)?"":"none"});
+ });
+ /* Tombol Split Bill di detail transaksi (detail dibuka lewat closure receipt,
+    jadi tombol disisipkan saat sheet detail tampil) */
+ new MutationObserver(function(){
+  var report=document.querySelector("#rcReport");
+  if(!report||document.querySelector("#rcSplit"))return;
+  var btn=document.createElement("button");
+  btn.className="btn tf2ghost";btn.id="rcSplit";btn.type="button";
+  btn.textContent=T("Split Bill Transaksi Ini","Split This Transaction");
+  btn.style.marginTop="10px";
+  report.after(btn);
+  btn.onclick=function(){
+   var titleEl=document.querySelector("#sheetBody .rtitle");
+   var amtEl=document.querySelector("#sheetBody .ramt");
+   openSplit({title:titleEl?titleEl.textContent.trim():"Split Bill",
+    amount:amtEl?parseAmt(amtEl.textContent):0});
+  };
+ }).observe(document.body,{childList:true,subtree:true});
+ checkAutodebet();
+ handleRequestLink();
+ var _renderAllF8=renderAll;
+ renderAll=function(){_renderAllF8();renderHome()};
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+window.__superF8={version:"1.11.0",open:openFeature,state:st};
 })();
 </script>
 </body></html>
