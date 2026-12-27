@@ -501,6 +501,34 @@ var state={hide:false,qrAmt:0,txFilter:"all",cat:"Semua",edit:false,q:""};
    nilai mirror terakhir yang sinkron, jadi perubahan mirror dari app lain terdeteksi sebagai
    delta dan diterapkan ke rekening Bank, bukan ditimpa. */
 function bankState(){var b=ls("chainlybank_state",null);return b&&b.account&&typeof b.account.balance==="number"?b:null}
+/* Akun demo harus punya rekening ChainlyBank demo supaya saldo, nomor rekening,
+   PIN, dan transfer sesama Chainly konsisten. Tanpa ini saldo tampil Rp250.000
+   tapi "Belum punya rekening" dan transfer ditolak "Saldo tidak cukup". */
+function ensureDemoBank(){
+ if(bankState())return;
+ var acc=ls("chainlyid_account",null),ses=ls("chainlyid_session",null);
+ var email=(ses&&ses.email)||(acc&&acc.email)||"";
+ if(email!=="chainly@chainly.id")return;
+ var m=ls("chainly_wallet",null);
+ var bal=m&&typeof m.balance==="number"?m.balance:250000;
+ var h=5381,s="pin:123456";for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;
+ var b={lang:"id",session:null,kyc:{status:"verified",demo:true},tab:"home",showBal:true,txs:[],
+  account:{number:"1012345678",holder:(acc&&acc.name)||"Pengguna Chainly",owner:email,
+   balance:bal,type:"reguler",branch:"ChainlyBank Jakarta",branchCode:"101",
+   pinHash:"djb2-"+h.toString(16),openedAt:new Date().toISOString(),demo:true}};
+ save("chainlybank_state",b);
+ var d=ls("chainlybank_directory",{})||{};
+ [["2012932626","Budi Santoso","201","reguler",2750000],
+  ["1023456781","Anna Danielle","102","prioritas",12500000],
+  ["3014567899","Citra Lestari","301","muda",1350000],
+  ["4015678909","Dimas Pratama","401","giro",48250000],
+  ["8017890123","Eka Putri","801","reguler",3900000],
+  ["6016789015","Sari Wulandari","601","reguler",6100000]
+ ].forEach(function(x){if(!d[x[0]])d[x[0]]={number:x[0],name:x[1],branchCode:x[2],accountType:x[3],balance:x[4],demo:true}});
+ d[b.account.number]={number:b.account.number,name:b.account.holder,branchCode:"101",accountType:"reguler",balance:bal,demo:true};
+ save("chainlybank_directory",d);
+ save("chainly_wallet",{balance:bal,bankBalance:bal,source:"chainlybank",account:b.account.number,updatedAt:new Date().toISOString()});
+}
 function bankTx(b,delta,title){
  var ref="SA"+Date.now();
  b.txs=b.txs||[];
@@ -518,6 +546,7 @@ function saveBank(b){
  save("chainly_wallet",{balance:b.account.balance,bankBalance:b.account.balance,source:"chainlybank",account:b.account.number||"",updatedAt:new Date().toISOString()});
 }
 function wallet(){
+ ensureDemoBank();
  var b=bankState(),m=ls("chainly_wallet",null);
  if(b){
   if(m&&typeof m.balance==="number"&&typeof m.bankBalance==="number"&&m.balance!==m.bankBalance){
@@ -547,6 +576,7 @@ function earnPoints(n,title){var p=points();p.balance+=n;p.ledger.unshift({title
 function txs(){
  var b=bankState(),out=[];
  if(b)(b.txs||[]).forEach(function(x){out.push({kind:x.amount>=0?"in":"out",amount:x.amount,title:x.title,at:x.at,ref:x.ref,note:x.note,fee:x.fee||0,nominal:x.nominal,balance:x.balance})});
+ else (ls("chainlysuperapp_txs_v1",[])||[]).forEach(function(x){out.push(Object.assign({},x,{kind:x.amount>=0?"in":"out"}))});
  points().ledger.forEach(function(e){out.push({kind:"poin",amount:e.amount,title:e.title||e.label||e.note||"Chainly Points",at:e.at,ref:e.ref||""})});
  out.sort(function(a,c){return new Date(c.at)-new Date(a.at)});
  return out;
@@ -772,7 +802,14 @@ function creditBank(amount,title,kind,note){
   senderName:"Chainly Super App",senderBank:"Chainly Super App",senderAcct:"SUPERAPP",
   recipientName:b.account.holder,recipientBank:"ChainlyBank",recipientAcct:b.account.number,
   channel:"Chainly Super App",note:note||title});}
- else{var w=wallet();w.balance+=amount;saveWallet(w,title)}
+ else{var w=wallet();w.balance+=amount;saveWallet(w,title);
+  var _r="SA"+Date.now(),_led=ls("chainlysuperapp_txs_v1",[])||[];
+  _led.unshift({id:_r,ref:_r,at:new Date().toISOString(),title:title,kind:kind||"superapp",
+   amount:amount,nominal:amount,fee:0,balance:w.balance,status:"success",
+   senderName:"Chainly Super App",senderBank:"Chainly Super App",senderAcct:"SUPERAPP",
+   recipientName:acct().name,recipientBank:"ChainlyBank",recipientAcct:"-",
+   channel:"Chainly Super App",note:note||title});
+  save("chainlysuperapp_txs_v1",_led.slice(0,200));}
  renderAll();
 }
 function creditRecipient(dest,amount,ref,senderName,senderAcct,note){
@@ -1616,6 +1653,7 @@ $("#demoLoginBtn").onclick=function(){
    loginError("Akun di browser ini bukan akun demo. Masuk dengan email "+acc.email+".");
    return;
   }
+  ensureDemoBank();
   startSession(acc,"ChainlySSO Demo");
  });
 };
@@ -1967,7 +2005,7 @@ body.dark .demobanner{background:#3a2f10;color:#ffd97a}
 <script>
 (function(){
 "use strict";
-var VERSION="1.12.0", UPDATED="27 Desember 2026";
+var VERSION="1.12.1", UPDATED="27 Desember 2026";
 var DEMO='<div class="demobanner"><b>Demo.</b> Chainly Super App adalah demo portofolio. Saldo, poin, kartu, dan transaksi di dalamnya fiktif, tersimpan hanya di browser ini, dan bukan uang sungguhan. Jangan masukkan data pribadi atau keuangan asli.</div>';
 function ver(v,d,isNew,items){
  return '<div class="verrow"><div class="vtag"><b>v'+v+(isNew?'<span class="newpill">Baru</span>':"")+'</b><small>'+d+'</small></div><ul>'+items.map(function(i){return "<li>"+i+"</li>"}).join("")+"</ul></div>";
@@ -2002,7 +2040,7 @@ var PAGES={
  history:{title:"Riwayat Pembaruan",html:
   '<div class="legalhero"><h2>Riwayat Pembaruan</h2><p>Versi saat ini '+VERSION+' · '+UPDATED+'</p></div>'+
   '<div class="legalgroup">'+
-  ver("1.12.0","27 Des 2026",true,["Chainly Super App kini PWA: bisa dipasang ke layar utama Android dan iPhone, ikon Chainly, mode standalone, dan bisa dibuka offline.","Tombol Pasang Aplikasi di menu Akun, banner install, shortcut Transfer, QRIS, Poin, dan CS, serta pemberitahuan versi baru tersedia."])+ver("1.11.0","27 Des 2026",false,["8 fitur keuangan baru di Beranda: Top up saldo (bank lain VA, e-wallet, kartu OTP ChainlySecure), Bayar tagihan (listrik token dan pascabayar, air PDAM, internet, pulsa/data, BPJS, e-money), QRIS terima pembayaran, Split bill patungan, Minta uang pakai link dan QR, Dompet valas USD/SGD/EUR/JPY/GBP/AUD, Autodebet dan pengingat tagihan, Insight keuangan dengan grafik, kategori, dan budget bulanan.","Semua fitur sinkron saldo ChainlyBank, debit memakai PIN ChainlyBank, receipt dan detail transaksi berlaku untuk transaksi baru, bahasa ID/EN penuh."])+ver("1.10.2","27 Des 2026",false,["Nomor rekening ChainlyBank kini tampil di kartu saldo Beranda dan menu Akun, lengkap nama pemilik, tombol Salin, dan mata sembunyi/tampil."])+ver("1.10.1","27 Des 2026",false,["Flow transfer kini persis: form, review detail, Konfirmasi & Masukkan PIN ChainlyBank, lalu langsung Transaksi Berhasil dengan receipt. Tanpa Face ID dan tanpa konfirmasi tambahan."])+ver("1.10.0","27 Des 2026",false,["Customer Service terpusat: 1 CS untuk semua aplikasi Chainly, ikon CS di header dan menu Bantuan di Akun, FAQ bisa dicari, live chat demo dengan balasan kontekstual, dan tiket bantuan per aplikasi dengan filter.",
+  ver("1.12.1","27 Des 2026",true,["Perbaikan bug: akun demo kini punya rekening ChainlyBank demo (nomor rekening tampil, PIN 123456, transfer sesama Chainly dan bank lain bisa jalan).","Transaksi 8 fitur keuangan dan redeem poin kini selalu tercatat di menu Transaksi dan Insight, termasuk saat belum punya rekening Bank.","Sheet Dompet Valas tidak lagi terbuka sendiri setelah ditutup, redeem poin tidak bisa dobel saat tombol ditekan dua kali, dan kartu ChainlySSO langsung menampilkan Sesi aktif setelah masuk."])+ver("1.12.0","27 Des 2026",false,["Chainly Super App kini PWA: bisa dipasang ke layar utama Android dan iPhone, ikon Chainly, mode standalone, dan bisa dibuka offline.","Tombol Pasang Aplikasi di menu Akun, banner install, shortcut Transfer, QRIS, Poin, dan CS, serta pemberitahuan versi baru tersedia."])+ver("1.11.0","27 Des 2026",false,["8 fitur keuangan baru di Beranda: Top up saldo (bank lain VA, e-wallet, kartu OTP ChainlySecure), Bayar tagihan (listrik token dan pascabayar, air PDAM, internet, pulsa/data, BPJS, e-money), QRIS terima pembayaran, Split bill patungan, Minta uang pakai link dan QR, Dompet valas USD/SGD/EUR/JPY/GBP/AUD, Autodebet dan pengingat tagihan, Insight keuangan dengan grafik, kategori, dan budget bulanan.","Semua fitur sinkron saldo ChainlyBank, debit memakai PIN ChainlyBank, receipt dan detail transaksi berlaku untuk transaksi baru, bahasa ID/EN penuh."])+ver("1.10.2","27 Des 2026",false,["Nomor rekening ChainlyBank kini tampil di kartu saldo Beranda dan menu Akun, lengkap nama pemilik, tombol Salin, dan mata sembunyi/tampil."])+ver("1.10.1","27 Des 2026",false,["Flow transfer kini persis: form, review detail, Konfirmasi & Masukkan PIN ChainlyBank, lalu langsung Transaksi Berhasil dengan receipt. Tanpa Face ID dan tanpa konfirmasi tambahan."])+ver("1.10.0","27 Des 2026",false,["Customer Service terpusat: 1 CS untuk semua aplikasi Chainly, ikon CS di header dan menu Bantuan di Akun, FAQ bisa dicari, live chat demo dengan balasan kontekstual, dan tiket bantuan per aplikasi dengan filter.",
 "Dari detail/report transaksi ada tombol Hubungi CS yang membawa referensi laporan. CS tidak pernah meminta PIN atau OTP."])+ver("1.9.1","27 Des 2026",false,["Verifikasi transaksi kini memakai PIN ChainlyBank, bukan Face ID: transfer dan lihat nomor kartu meminta PIN 6 digit dengan keypad iOS, 3 kali salah terkunci sementara.",
 "PIN demo ChainlyBank tetap 123456 untuk akun demo; PIN yang kamu buat tersimpan ter-hash dan sinkron dengan ChainlyBank."])+ver("1.9.0","27 Des 2026",false,["Form transfer detail baru: sesama ChainlyBank, bank lain, internasional, dan e-wallet dalam satu form iOS.","Transfer ke bank lain Indonesia dengan pencarian bank, cek nama penerima simulasi, penerima tersimpan, dan transfer terjadwal.","Transfer mata uang selain IDR (USD, EUR, SGD, JPY, GBP, AUD, MYR, CNY, HKD, SAR, AED, dan lainnya) dengan kurs bank, konversi dua arah, rincian biaya, review, dan bukti transfer.","Receipt transfer rapi yang bisa disimpan sebagai JPG atau PDF dan dibagikan.","Menu Transaksi kini bisa diklik: detail lengkap tiap transaksi, simpan bukti JPG/PDF, dan laporkan transaksi."])+ver("1.8.0","27 Des 2026",false,["Bahasa Inggris penuh: tombol ID | EN di header dan halaman masuk, seluruh Super App kini bisa berbahasa Inggris dan pilihan tersimpan.","Tampilan baru gaya super app: biru-putih template iOS, header ringkas, kartu saldo putih, grid layanan ikon bulat, promo carousel, dan navigasi bawah iOS dengan QRIS timbul.","Redeem poin ke saldo ChainlyBank kurs 1 poin = Rp10, minimal 100 poin, langsung masuk saldo dan tercatat di riwayat."])+ver("1.7.0","27 Des 2026",false,["UI/UX baru seluruh Super App: bahasa desain 3D ChainlySSO di Beranda, Transaksi, QRIS, Poin, dan Akun, navigasi bawah melayang, kategori layanan bisa dibuka dan ditutup.","Data kartu ChainlyCard kini muncul di Beranda dan Akun: kartu 3D bisa dibalik, nomor termasking, status aktif atau dibekukan, limit dan poin tampil, bekukan dan aktifkan sinkron ke ChainlyCard.","Nomor penuh hanya tampil setelah verifikasi simulasi, CVV tidak pernah ditampilkan di Super App."])+ver("1.6.0","27 Des 2026",false,["Portal ChainlySSO 3D: kartu identitas interaktif di login dan menu Akun, senada portal ChainlySSO.","Status sesi dan ChainlyVerify tampil di kartu portal, tombol langsung ke portal ChainlySSO."])+
   ver("1.5.0","26 Des 2026",false,["Halaman Tentang Aplikasi, Syarat & Ketentuan, dan Kebijakan Privasi.","Riwayat pembaruan versi di menu Akun."])+
@@ -2109,6 +2147,8 @@ function render(){
  document.querySelectorAll("[data-sso-verify]").forEach(function(el){el.textContent="ChainlyVerify: "+(level?String(level):"belum terverifikasi")});
 }
 render();
+window.__sso3dRender=render;
+document.addEventListener("click",function(){setTimeout(render,700);setTimeout(render,1600)});
 window.addEventListener("storage",function(e){if(["chainlyid_session","chainlysso.session.v1","chainlyid_profile","chainlyid_account","chainlyverify_status_v1"].indexOf(e.key)>=0)render()});
 setInterval(render,4000);
 var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2401,7 +2441,7 @@ document.addEventListener("click",function(e){
  else if(act==="freeze")toggleFreeze(b.dataset.ccgroup);
  else if(act==="reveal")revealSheet(b.dataset.ccgroup);
 });
-window.__superUI={version:"1.8.0",refreshCards:function(){if(window.renderCard)renderCard()}};
+window.__superUI={version:"1.12.1",refreshCards:function(){if(window.renderCard)renderCard()}};
 })();
 </script>
 <style>
@@ -2445,7 +2485,7 @@ function confirmRedeem(){
   +'<div style="height:14px"></div><button class="btn" id="redeemYes">Ya, tukar sekarang</button>'
   +'<div style="height:10px"></div><button class="btn plain" id="redeemNo">Batal</button>');
  document.querySelector("#redeemNo").onclick=function(){closeSheet()};
- document.querySelector("#redeemYes").onclick=function(){execute(pts)};
+ document.querySelector("#redeemYes").onclick=function(){this.disabled=true;execute(pts)};
 }
 function execute(pts){
  if(busy)return;busy=true;
@@ -2456,7 +2496,8 @@ function execute(pts){
  p.ledger.unshift({title:"Tukar poin ke saldo ChainlyBank",label:"Tukar poin ke saldo ChainlyBank",amount:-pts,at:new Date().toISOString(),source:"Chainly Super App",ref:ref});
  save("chainly_points",p);
  creditBank(pts*RATE,"Tukar poin ke saldo ChainlyBank","points_redeem",fmt(pts)+" poin ditukar kurs 1 poin = Rp10 ("+ref+")");
- closeSheet();renderAll();preview();busy=false;
+ closeSheet();renderAll();preview();
+ setTimeout(function(){busy=false},800);
  var el=document.querySelector("#redeemPts");if(el)el.value="";
  toast(fmt(pts)+" poin berhasil ditukar jadi "+rp(pts*RATE)+" saldo ChainlyBank.");
 }
@@ -3066,21 +3107,35 @@ function execute(v,btn){
   done.push(S.draftId);save("chainlysuperapp_transfer_done_v1",done.slice(-50));
   success(v,null,true);return}
  var bb=bankState();
- if(!bb||c.total>bb.account.balance){S.processing=false;fail("Saldo tidak cukup. Saldo: "+rp(wallet().balance));return}
+ if(bb&&c.total>bb.account.balance){S.processing=false;fail("Saldo tidak cukup. Saldo: "+rp(wallet().balance));return}
+ if(!bb&&c.total>wallet().balance){S.processing=false;fail("Saldo tidak cukup. Saldo: "+rp(wallet().balance));return}
  var kind=S.mode==="chainly"?"transfer":S.mode==="other"?"transfer-other":S.mode==="intl"?"transfer-intl":"ewallet";
  var title=S.mode==="chainly"?"Transfer ChainlyBank ••••"+acct.slice(-4)+" a.n. "+name
   :S.mode==="other"?"Transfer "+bank+" ••••"+acct.slice(-4)+" a.n. "+name
   :S.mode==="intl"?"Transfer Internasional "+fmtCcy(S.ccy,c.amt)+" ke "+name
   :"Top Up E-Wallet "+bank+" ••••"+acct.slice(-4);
- var tx=pushBankTx(bb,S.mode==="intl"?"🌐":S.mode==="ewallet"?"👛":"🔁",title,-c.total,
+ var tx;
+ if(bb){tx=pushBankTx(bb,S.mode==="intl"?"🌐":S.mode==="ewallet"?"👛":"🔁",title,-c.total,
   {kind:kind,nominal:c.idr,fee:c.fee+c.corr,senderName:bb.account.holder,senderBank:"ChainlyBank",
    senderAcct:bb.account.number,recipientName:name,recipientBank:bank,recipientAcct:acct,
    channel:"Chainly Super App",note:v.note||title,
    fx:S.ccy==="IDR"?null:{ccy:S.ccy,amount:c.amt,rate:c.rate,idr:c.idr,
      source:FX.live?"open.er-api.com (live)":"kurs indikatif (offline)",spread:"0,5%"},
-   country:v.country||null,swift:v.swift||null,eta:eta(),source:v.source});
- if(S.mode==="chainly")creditRecipient(acct,c.idr,tx.ref,bb.account.holder,bb.account.number,v.note||"Transfer sesama ChainlyBank");
- if(S.mode==="ewallet"){var b2=bankState();
+   country:v.country||null,swift:v.swift||null,eta:eta(),source:v.source});}
+ else{var _w=wallet();_w.balance-=c.total;saveWallet(_w,title);
+  var _ref="TF"+Date.now();
+  tx={id:_ref,ref:_ref,at:new Date().toISOString(),icon:"🔁",title:title,type:"out",kind:kind,
+   amount:-c.total,nominal:c.idr,fee:c.fee+c.corr,balance:_w.balance,status:"success",
+   senderName:account().name,senderBank:"Chainly Super App",senderAcct:"-",
+   recipientName:name,recipientBank:bank,recipientAcct:acct,
+   channel:"Chainly Super App",note:v.note||title,
+   fx:S.ccy==="IDR"?null:{ccy:S.ccy,amount:c.amt,rate:c.rate,idr:c.idr,
+     source:FX.live?"open.er-api.com (live)":"kurs indikatif (offline)",spread:"0,5%"},
+   country:v.country||null,swift:v.swift||null,eta:eta(),source:v.source};
+  var _led=ls("chainlysuperapp_txs_v1",[])||[];_led.unshift(tx);
+  save("chainlysuperapp_txs_v1",_led.slice(0,200));}
+ if(S.mode==="chainly"&&bb)creditRecipient(acct,c.idr,tx.ref,bb.account.holder,bb.account.number,v.note||"Transfer sesama ChainlyBank");
+ if(S.mode==="ewallet"&&bb){var b2=bankState();
   b2.ewalletRecent=[{wallet:bank,phone:acct,name:name}].concat((b2.ewalletRecent||[]).filter(function(r){return !(r.wallet===bank&&r.phone===acct)})).slice(0,5);
   saveBank(b2)}
  if(v.saveRecv){var sv=savedList().filter(function(r){return !(r.bank===bank&&r.acct===acct)});
@@ -3985,10 +4040,16 @@ function postTx(amount,title,kind,detail){
    channel:detail.channel||"Chainly Super App",note:detail.note||title},detail.extra||{}));
  }else{
   var w=wallet();w.balance+=amount;saveWallet(w,title);
-  tx={id:uid("SA"),ref:uid("SA"),at:new Date().toISOString(),title:title,kind:kind,amount:amount,
+  var _ref=uid("SA");
+  tx={id:_ref,ref:_ref,at:new Date().toISOString(),title:title,kind:kind,amount:amount,
    nominal:Math.abs(amount),fee:detail.fee||0,balance:w.balance,status:"success",
-   senderName:detail.senderName||"Chainly Super App",recipientName:detail.recipientName||acct().name,
+   senderName:detail.senderName||"Chainly Super App",senderBank:detail.senderBank||"Chainly Super App",
+   senderAcct:detail.senderAcct||"SUPERAPP",
+   recipientName:detail.recipientName||acct().name,recipientBank:detail.recipientBank||"Chainly Super App",
+   recipientAcct:detail.recipientAcct||"SUPERAPP",
    channel:detail.channel||"Chainly Super App",note:detail.note||title};
+  var _led=ls("chainlysuperapp_txs_v1",[])||[];_led.unshift(tx);
+  save("chainlysuperapp_txs_v1",_led.slice(0,200));
  }
  renderAll();
  return tx;
@@ -4632,7 +4693,7 @@ function openFx(){
  if(!fxLive)fxFetch(function(){
   var amtEl=document.querySelector("#fxAmt");
   if(amtEl&&amtEl.value){amtEl.dispatchEvent(new Event("input",{bubbles:true}))}
-  else if(document.querySelector("#fxBody"))openFx();
+  else if(document.querySelector("#fxBody")&&document.querySelector("#sheet").classList.contains("on"))openFx();
  });
 }
 function drawFxBody(){
@@ -4884,7 +4945,7 @@ function txCategory(t){
 var CAT_LABELS={transfer:["Transfer","Transfers"],tagihan:["Tagihan","Bills"],qris:["QRIS","QRIS"],
  topup:["Top up","Top-ups"],valas:["Valas","FX"],poin:["Poin","Points"],split:["Split bill","Split bill"],
  request:["Minta uang","Money requests"],lainnya:["Lainnya","Other"]};
-function bankTxs(){var b=bankState();return b?(b.txs||[]):[]}
+function bankTxs(){var b=bankState();return b?(b.txs||[]):(ls("chainlysuperapp_txs_v1",[])||[])}
 function openInsight(){
  var now=Date.now(),since=now-insightDays*86400000;
  var txsAll=bankTxs().filter(function(t){return new Date(t.at).getTime()>=since});
@@ -5170,7 +5231,7 @@ function init(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
 else init();
-window.__superPWA={version:"1.12.0",standalone:standalone,promptInstall:promptInstall};
+window.__superPWA={version:"1.12.1",standalone:standalone,promptInstall:promptInstall};
 })();
 </script>
 </body></html>

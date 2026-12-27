@@ -1,7 +1,7 @@
-/* Chainly Super App service worker v1.12.0
+/* Chainly Super App service worker v1.12.1
    Network-first halaman (update cepat), cache-first aset statis se-origin,
    API kurs tidak di-cache. Data demo tetap di localStorage, bukan di cache. */
-var CACHE = "chainly-superapp-v1.12.0";
+var CACHE = "chainly-superapp-v1.12.1";
 var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }));
