@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jump Cat: Lompat ke Warung Ikan</title>
+<meta name="description" content="Jump Cat, game kucing lompat platform vertikal. Kumpulkan koin dan ikan, hindari duri, capai warung ikan di atap.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="shell">
+ <header class="topbar">
+  <a class="brand" href="./" aria-label="Jump Cat beranda"><span class="brand-cat" aria-hidden="true">🐱</span><span>Jump Cat</span></a>
+  <div class="top-actions">
+   <button id="soundBtn" class="icon-btn" type="button" aria-label="Suara">♪</button>
+   <button id="pauseBtn" class="icon-btn" type="button" aria-label="Jeda">Ⅱ</button>
+  </div>
+ </header>
+
+ <section class="stage" aria-label="Area permainan Jump Cat">
+  <canvas id="game" width="420" height="720" aria-label="Kucing oranye melompat antar atap"></canvas>
+
+  <div class="hud" aria-live="polite">
+   <div class="hud-left">
+    <strong id="hudLevel">Level 1</strong>
+    <span id="hudScore">Skor 0</span>
+   </div>
+   <div class="hud-right">
+    <span id="hudCoins">¢ 0</span><span id="hudFish">🐟 0</span><span id="hudLives">♥♥♥</span>
+   </div>
+   <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+  </div>
+
+  <div id="overlay" class="overlay">
+   <div class="panel">
+    <p class="eyebrow">Atap pasar · Gang lampion · Menara bulan</p>
+    <h1>Jump Cat</h1>
+    <p class="lead">Bantu Mochi si kucing oranye naik ke warung ikan. Lompat dua kali, ambil koin dan ikan, jangan kena duri.</p>
+    <div class="level-row" role="group" aria-label="Pilih level">
+     <button class="level-btn" data-level="0" type="button">1<span>Atap Pasar</span></button>
+     <button class="level-btn" data-level="1" type="button">2<span>Gang Lampion</span></button>
+     <button class="level-btn" data-level="2" type="button">3<span>Menara Bulan</span></button>
+    </div>
+    <button id="startBtn" class="primary" type="button">Mulai Lompat</button>
+    <p class="controls-note">Keyboard: ← → atau A/D bergerak, Spasi lompat dua kali. HP: tombol kiri, kanan, dan LOMPAT.</p>
+    <p id="bestLine" class="best"></p>
+   </div>
+  </div>
+
+  <div id="endOverlay" class="overlay hidden">
+   <div class="panel">
+    <p class="eyebrow" id="endEyebrow">Level selesai</p>
+    <h2 id="endTitle">Mochi kenyang!</h2>
+    <p class="lead" id="endText"></p>
+    <div class="stats">
+     <div><strong id="endScore">0</strong><span>Skor</span></div>
+     <div><strong id="endCoins">0</strong><span>Koin</span></div>
+     <div><strong id="endFish">0</strong><span>Ikan</span></div>
+     <div><strong id="endTime">0s</strong><span>Waktu</span></div>
+    </div>
+    <button id="nextBtn" class="primary" type="button">Level Berikutnya</button>
+    <button id="retryBtn" class="secondary" type="button">Main Lagi</button>
+    <button id="menuBtn" class="secondary" type="button">Menu</button>
+   </div>
+  </div>
+
+  <div class="touch" aria-label="Kontrol sentuh">
+   <div class="touch-left">
+    <button id="leftBtn" type="button" aria-label="Gerak kiri">◀</button>
+    <button id="rightBtn" type="button" aria-label="Gerak kanan">▶</button>
+   </div>
+   <button id="jumpBtn" class="jump" type="button">LOMPAT</button>
+  </div>
+ </section>
+
+ <footer>
+  <span>Platform bertanda ◀ ▶ bergerak · cokelat rapuh · duri mengurangi nyawa</span>
+  <a href="https://github.com/zicomarchellinos/jump-cat-game" target="_blank" rel="noopener">Repo GitHub</a>
+ </footer>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
