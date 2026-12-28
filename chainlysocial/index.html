@@ -177,6 +177,72 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
 .empty{text-align:center;padding:34px 18px;color:var(--muted)}
 .empty .big{font-size:46px;margin-bottom:8px}
 @media (max-width:420px){.msg{max-width:88%}.attachgrid{grid-template-columns:repeat(4,1fr)}}
+
+/* ===== v2.4.0 login/register desktop split-screen ===== */
+.authbrand{display:none}
+#authTitle{display:none}
+.ferr{display:none;color:#ffd7d2;font-size:13px;font-weight:650;margin-top:6px}
+.ferr.on{display:block}
+.loginbox input.invalid{outline-color:var(--red)!important;box-shadow:0 0 0 2px var(--red) inset}
+.termsrow{display:flex;gap:11px;align-items:flex-start;margin-top:14px;font-size:13.5px;line-height:1.45;cursor:pointer}
+.termsrow input{width:22px;height:22px;min-height:22px;flex:none;margin-top:1px;accent-color:var(--blue)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:authspin .7s linear infinite;vertical-align:-4px;margin-right:9px}
+@keyframes authspin{to{transform:rotate(360deg)}}
+.loginbox button:disabled{opacity:.65;cursor:wait}
+@media (min-width:768px){
+ #loginGate{background:var(--bg);padding:28px}
+ .authsplit{width:min(560px,100%);max-height:94dvh;display:flex;flex-direction:column;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(11,31,74,.18)}
+ .authbrand{display:block;background:var(--navy);color:#fff;padding:26px 34px 22px}
+ body.dark .authbrand{background:#0d1d38}
+ .authbrand .blogo{display:flex;align-items:center;gap:13px}
+ .authbrand .blogo .logo{width:52px;height:52px;border-radius:16px;background:#fff;display:grid;place-items:center;flex:none}
+ .authbrand .blogo .logo svg{width:32px;height:32px}
+ .authbrand h2{margin:0;font-size:25px;letter-spacing:-.02em}
+ .authbrand .btag{margin:5px 0 0;opacity:.88;font-size:14.5px;line-height:1.5}
+ .authbrand ul{display:none}
+ .authmock{display:none}
+ .loginbox{max-width:none;max-height:none;overflow:auto;padding:26px 34px 30px}
+ .loginbox>.logo,.loginbox>h1{display:none}
+ #authTitle{display:block;margin:0 0 6px;font-size:27px;letter-spacing:-.02em}
+ #loginText{color:var(--muted);margin:0 0 6px;line-height:1.55;text-align:left}
+ .termsrow input.invalid{box-shadow:none;outline:2px solid var(--red);outline-offset:2px}
+ .loginseg{background:var(--bg);border:1px solid var(--line)}
+ .loginseg button{color:var(--muted)}
+ .loginseg button.on{background:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(11,94,215,.3)}
+ .loginbox label{color:var(--text)}
+ .loginbox input{background:var(--bg);color:var(--text);border:1.5px solid var(--line)}
+ .loginbox input:focus{border-color:var(--blue);outline-color:rgba(11,94,215,.25)}
+ .loginbox input.invalid{border-color:var(--red)}
+ .ferr{color:var(--red)}
+ .loginbox .btn{background:var(--blue);color:#fff}
+ .loginbox .btn:hover{filter:brightness(1.07)}
+ .loginbox .btn.ghost{background:transparent;color:var(--blue);border-color:var(--blue)}
+ .googlebtn{border:1.5px solid var(--line)}
+ .loginlink{color:var(--blue)}
+ .author{color:var(--muted)}
+ .author:before,.author:after{background:var(--line)}
+ .loginbox>p.small{color:var(--muted);opacity:1!important}
+ .pweye{color:var(--muted)}
+}
+@media (min-width:1024px){
+ body.cs-desktop #loginGate{padding:34px}
+ body.cs-desktop .authsplit{width:min(1160px,100%);height:min(780px,94dvh);display:grid;grid-template-columns:1.02fr .98fr}
+ body.cs-desktop .authbrand{padding:46px 48px;display:flex;flex-direction:column}
+ body.cs-desktop .authbrand h2{font-size:34px}
+ body.cs-desktop .authbrand .btag{font-size:16.5px;max-width:420px}
+ body.cs-desktop .authbrand ul{display:grid;gap:15px;list-style:none;margin:34px 0 0;padding:0;font-size:15.5px;font-weight:650}
+ body.cs-desktop .authbrand li{display:flex;gap:13px;align-items:center}
+ body.cs-desktop .authbrand li .bic{width:42px;height:42px;flex:none;border-radius:13px;background:rgba(255,255,255,.13);display:grid;place-items:center;font-size:20px}
+ body.cs-desktop .authbrand li small{display:block;font-weight:500;opacity:.82;font-size:13.5px;margin-top:2px}
+ body.cs-desktop .authmock{display:block;margin-top:auto;background:#fff;color:#10233f;border-radius:20px;padding:17px 19px;max-width:430px}
+ body.dark.cs-desktop .authmock{background:#12233d;color:#eaf2ff}
+ body.cs-desktop .authmock .mhead{display:flex;align-items:center;gap:11px;font-weight:800}
+ body.cs-desktop .authmock .mava{width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:850}
+ body.cs-desktop .authmock p{margin:11px 0 0;line-height:1.55;font-size:14.5px}
+ body.cs-desktop .authmock .macts{display:flex;gap:20px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;font-weight:750;color:var(--muted)}
+ body.cs-desktop .loginbox{padding:40px 46px;align-self:center;width:100%}
+ body.cs-desktop #authTitle{font-size:30px}
+}
 @media (orientation:landscape) and (max-height:500px){header{padding-top:6px;padding-bottom:8px}main{padding-bottom:86px}#call .avatar{width:76px;height:76px;margin-top:4px}}
 </style>
 </head>
@@ -232,16 +298,31 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
   <button id="callEnd" class="end" aria-label="Akhiri panggilan">📞</button>
  </div>
 </div>
-<div id="loginGate"><div class="loginbox">
+<div id="loginGate"><div class="authsplit"><aside class="authbrand" aria-hidden="true">
+ <div class="blogo"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#0b5ed7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8c-1.4 0-2.8-.3-4-1L3 20l1.1-5.2A8 8 0 1 1 21 12z" fill="#e8f0fe"/><circle cx="8.5" cy="12" r=".6" fill="#0b5ed7"/><circle cx="12" cy="12" r=".6" fill="#0b5ed7"/><circle cx="15.5" cy="12" r=".6" fill="#0b5ed7"/></svg></div>
+ <div><h2>ChainlySocial</h2><p class="btag">Teman asli, feed, reels, live, dan grup — dalam satu aplikasi sosial.</p></div></div>
+ <ul>
+  <li><span class="bic">📰</span><span>Feed, Stories & Reels<small>Postingan foto/video, stiker interaktif, komentar berulir</small></span></li>
+  <li><span class="bic">💬</span><span>Chat & panggilan orang asli<small>Permintaan pesan Terima/Tolak, tanpa teman virtual</small></span></li>
+  <li><span class="bic">🔴</span><span>Live & Mode Kreator<small>Gift poin saat live, insight grafik jangkauan</small></span></li>
+  <li><span class="bic">🛡️</span><span>Akun aman<small>Login mandiri, 2FA authenticator, badge liveness</small></span></li>
+ </ul>
+ <div class="authmock"><div class="mhead"><span class="mava">C</span><span>ChainlySocial<br><small style="font-weight:600;opacity:.65">@chainlysocial · baru saja</small></span></div>
+ <p>Selamat datang! Masuk untuk melihat feed teman aslimu, ikut grup, dan mulai live pertamamu. 🎉</p>
+ <div class="macts"><span>❤️ Suka</span><span>💬 Komentar</span><span>↗ Bagikan</span></div></div>
+</aside><div class="loginbox">
  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#0b5ed7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8c-1.4 0-2.8-.3-4-1L3 20l1.1-5.2A8 8 0 1 1 21 12z" fill="#e8f0fe"/></svg></div>
  <h1>ChainlySocial</h1>
+ <h2 id="authTitle">Selamat datang kembali</h2>
  <p id="loginText">Masuk dengan akun ChainlySocial kamu. Data akun tersimpan aman di database Firebase ChainlySocial.</p>
  <div class="loginseg" role="tablist"><button id="authTabLogin" class="on" type="button">Masuk</button><button id="authTabRegister" type="button">Daftar</button></div>
  <form id="authForm" novalidate>
-  <div id="authNameWrap" hidden><label for="authName">Nama</label><input id="authName" autocomplete="name" placeholder="Nama kamu" maxlength="60"></div>
-  <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="nama@email.com" required>
-  <label for="authPassword">Password</label><div class="pwwrap"><input id="authPassword" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" minlength="6" required><button class="pweye" id="authPwEye" type="button" aria-label="Tampil atau sembunyi password">👁️</button></div>
-  <div id="authConfirmWrap" hidden><label for="authConfirm">Konfirmasi Password</label><div class="pwwrap"><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Ulangi password" minlength="6"><button class="pweye" id="authConfirmEye" type="button" aria-label="Tampil atau sembunyi konfirmasi password">👁️</button></div></div>
+  <div id="authNameWrap" hidden><label for="authName">Nama</label><input id="authName" autocomplete="name" placeholder="Nama kamu" maxlength="60"><small class="ferr" id="err-authName"></small></div>
+  <div id="authUsernameWrap" hidden><label for="authUsername">Username</label><input id="authUsername" autocomplete="username" placeholder="@username (3-20 huruf, angka, _)" maxlength="21"><small class="ferr" id="err-authUsername"></small></div>
+  <label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="nama@email.com" required><small class="ferr" id="err-authEmail"></small>
+  <label for="authPassword">Password</label><div class="pwwrap"><input id="authPassword" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" minlength="6" required><button class="pweye" id="authPwEye" type="button" aria-label="Tampil atau sembunyi password">👁️</button></div><small class="ferr" id="err-authPassword"></small>
+  <div id="authConfirmWrap" hidden><label for="authConfirm">Konfirmasi Password</label><div class="pwwrap"><input id="authConfirm" type="password" autocomplete="new-password" placeholder="Ulangi password" minlength="6"><button class="pweye" id="authConfirmEye" type="button" aria-label="Tampil atau sembunyi konfirmasi password">👁️</button></div><small class="ferr" id="err-authConfirm"></small></div>
+  <div id="authTermsWrap" hidden><label class="termsrow" for="authTerms"><input type="checkbox" id="authTerms"><span>Saya setuju dengan Syarat Layanan & Kebijakan Privasi ChainlySocial, dan akan memakai akun ini dengan identitas asli.</span></label><small class="ferr" id="err-authTerms"></small></div>
   <div class="loginerr" id="authError" role="alert"></div>
   <button class="btn" id="authSubmit" type="submit">Masuk</button>
  </form>
@@ -260,12 +341,12 @@ body.dark .mapbox .road{background:rgba(255,255,255,.14)}
   <button class="btn ghost" id="totpCancel" type="button">Batal & Keluar</button>
  </div>
  <p class="small" style="opacity:.88">Akun email bisa dipakai lagi di HP lain. Tamu tersimpan di perangkat ini; daftar email untuk mengamankan akun dan chat kamu.</p>
-</div></div>
+</div></div></div>
 <div id="toast" role="status"></div>
 <input type="file" id="imgInput" accept="image/*" hidden>
 <script>
 "use strict";
-/* ChainlySocial v2.3.0 — live, feed, follow, stories, channel, komunitas, ruang suara, game ChainlySocial.
+/* ChainlySocial v2.4.0 — live, feed, follow, stories, channel, komunitas, ruang suara, game ChainlySocial.
    Akun email/password atau tamu via Firebase Auth project chainlychat;
    data akun di Firestore chainlychat_users/{uid} (owner-only).
    Profil publik Teman Asli terpisah di chainlychat_profiles, tanpa email. */
@@ -725,8 +806,13 @@ function authErrText(e){var c=(e&&e.code)||"";
  "auth/popup-closed-by-user":"Jendela Google ditutup sebelum selesai. Coba lagi ya.",
  "auth/unauthorized-domain":"Domain ini belum diizinkan untuk login Google di Firebase."};
  return map[c]||("Gagal: "+(c||(e&&e.message)||"coba lagi"))}
+function fieldErr(id,msg){var e=$("#err-"+id),i=$("#"+id);if(e){e.textContent=msg||"";e.classList.toggle("on",!!msg)}if(i&&i.classList)i.classList.toggle("invalid",!!msg);return!msg}
+function clearFieldErrs(){["authName","authUsername","authEmail","authPassword","authConfirm","authTerms"].forEach(function(id){fieldErr(id,"")})}
 function setAuthMode(m){authMode=m;$("#authTabLogin").classList.toggle("on",m==="login");
  $("#authTabRegister").classList.toggle("on",m==="register");$("#authNameWrap").hidden=m!=="register";$("#authConfirmWrap").hidden=m!=="register";
+ $("#authUsernameWrap").hidden=m!=="register";$("#authTermsWrap").hidden=m!=="register";clearFieldErrs();
+ var at=$("#authTitle");if(at)at.textContent=m==="register"?T("Buat akun ChainlySocial","Create your ChainlySocial account"):T("Selamat datang kembali","Welcome back");
+ $("#authForgot").style.visibility=m==="register"?"hidden":"visible";
  $("#authSubmit").textContent=m==="register"?T("Daftar & Masuk","Create account"):T("Masuk","Sign in");
  $("#authPassword").autocomplete=m==="register"?"new-password":"current-password";authShowErr("")}
 function authShowErr(m){var e=$("#authError");e.textContent=m||"";e.classList.toggle("on",!!m)}
@@ -736,16 +822,26 @@ function showLoginGate(mode){if(mode)setAuthMode(mode);
  $("#loginText").textContent=guest?T("Daftar email untuk mengamankan akun tamu kamu. Chat dan profil yang sudah ada tetap sama.","Add an email to secure your guest account. Your existing chats and profile stay the same."):
   T("Masuk dengan akun ChainlySocial kamu. Data akun tersimpan aman di database Firebase ChainlySocial.","Sign in with your ChainlySocial account. Account data is stored securely in the ChainlySocial Firebase database.");
  $("#loginGate").classList.add("open")}
-function authBusySet(v,label){authBusy=v;["#authSubmit","#authGuest","#authForgot"].forEach(function(x){var e=$(x);if(e)e.disabled=v});
- if(label)$("#authSubmit").textContent=label;else setAuthMode(authMode)}
+function authBusySet(v,label){authBusy=v;["#authSubmit","#authGuest","#authForgot","#authGoogle","#authTabLogin","#authTabRegister"].forEach(function(x){var e=$(x);if(e)e.disabled=v});
+ if(label)$("#authSubmit").innerHTML='<span class="spin" aria-hidden="true"></span>'+esc(label);else setAuthMode(authMode)}
 function submitAuth(ev){if(ev)ev.preventDefault();if(authBusy)return;
  var name=$("#authName").value.trim(),email=$("#authEmail").value.trim(),pass=$("#authPassword").value;
- if(authMode==="register"&&name.length<2)return authShowErr(T("Isi nama kamu dulu ya.","Please enter your name."));
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return authShowErr(authErrText({code:"auth/invalid-email"}));
- if(pass.length<6)return authShowErr(authErrText({code:"auth/weak-password"}));
- if(authMode==="register"&&pass!==$("#authConfirm").value)return authShowErr(T("Konfirmasi password belum sama.","Password confirmation does not match."));
+ var uname=normalizeUsername($("#authUsername").value);clearFieldErrs();var firstBad=null;
+ function bad(id,msg){fieldErr(id,msg);if(!firstBad)firstBad=id}
+ if(authMode==="register"&&name.length<2)bad("authName",T("Isi nama kamu dulu ya (min. 2 huruf).","Please enter your name."));
+ if(authMode==="register"&&!validUsername(uname))bad("authUsername",T("Username 3-20 karakter: huruf kecil, angka, atau _.","Username: 3-20 lowercase letters, numbers or _."));
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))bad("authEmail",authErrText({code:"auth/invalid-email"}));
+ if(pass.length<6)bad("authPassword",authErrText({code:"auth/weak-password"}));
+ if(authMode==="register"&&pass!==$("#authConfirm").value)bad("authConfirm",T("Konfirmasi password belum sama.","Password confirmation does not match."));
+ if(authMode==="register"&&!$("#authTerms").checked)bad("authTerms",T("Centang persetujuan dulu untuk daftar.","Please accept the terms to register."));
+ if(firstBad){authShowErr("");var fe=$("#"+firstBad);if(fe)fe.focus();return}
  authShowErr("");authBusySet(true,T("Memproses…","Working…"));
  fbEnsure(function(ok){if(!ok){authBusySet(false);return authShowErr(T("Firebase belum bisa diakses. Coba lagi.","Firebase is unreachable. Try again."))}
+  if(authMode==="register"){checkUsernameAvailable(uname).then(function(st){
+   if(st==="taken"){authBusySet(false);fieldErr("authUsername",T("Username sudah dipakai, pilih yang lain.","Username is taken, pick another."));$("#authUsername").focus();return}
+   doAuth()}).catch(function(){doAuth()});return}
+  doAuth();
+  function doAuth(){
   var cur=firebase.auth().currentUser,p;
   if(authMode==="register"&&cur&&cur.isAnonymous){
    var cred=firebase.auth.EmailAuthProvider.credential(email,pass);
@@ -756,9 +852,11 @@ function submitAuth(ev){if(ev)ev.preventDefault();if(authBusy)return;
   }else p=firebase.auth().signInWithEmailAndPassword(email,pass);
   p.then(function(r){authBusySet(false);$("#authPassword").value="";
     if(S.account&&S.account.uid===r.user.uid&&name)S.account.name=name;
+    if(authMode==="register"&&uname){if(S.account)S.account.username=uname;if(S.myProfile)S.myProfile.username=uname;persist();
+     claimUsername(uname,"").catch(function(){})}
     upsertAccount(r.user,{name:name||undefined});handleAuthUser(r.user);
     toast(authMode==="register"?T("Akun ChainlySocial dibuat ✓","ChainlySocial account created ✓"):T("Berhasil masuk ✓","Signed in ✓"))})
-   .catch(function(e){authBusySet(false);authShowErr(authErrText(e))})})}
+   .catch(function(e){authBusySet(false);authShowErr(authErrText(e))})}})}
 function guestAuth(){if(authBusy)return;authShowErr("");authBusySet(true);
  fbEnsure(function(ok){if(!ok){authBusySet(false);return authShowErr(T("Firebase belum bisa diakses. Coba lagi.","Firebase is unreachable. Try again."))}
   var cur=firebase.auth().currentUser;
@@ -1476,7 +1574,7 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
  '<div class="card"><b>ℹ️ ChainlySocial v2.3.0</b><p class="small muted" style="margin:6px 0">'+
- T("Chat orang asli via Firebase project ChainlySocial. Saldo & poin fiktif demo, tersimpan di browser ini.","Real-people chat via the ChainlySocial Firebase project. Fictional demo balance & points, stored in this browser.")+"</p>"+'<p class="small muted">v2.3.0: '+T("8 fitur baru: komentar berulir + @mention + #hashtag, Bookmark/Koleksi privat, akun privat + privasi komentar/pesan/online + mode gelap sistem, stiker Stories interaktif (polling/Q&A/slider/countdown/musik), Grup publik/privat + event, Mini Marketplace bayar ChainlyPay/QRIS Secure demo, Mode Kreator + insight grafik garis + gift poin live, laporan/filter kata kasar/blur sensitif/riwayat login. Mode Desktop 3 kolom + pintasan keyboard. Fix: tamu lokal saat Firebase tak terjangkau, feed tidak nyangkut skeleton setelah login, cache lama dibersihkan. ","8 new features + Desktop mode + bug fixes. ")+'v2.2.0: '+T("Username unik @username + cari teman pakai nama akun/@username, Follow/Unfollow/Block di mana-mana, badge verified biru ✓ untuk yang lolos liveness. ","Unique @username + find friends by account name/@username, Follow/Unfollow/Block everywhere, blue verified badge for liveness-verified users. ")+'v2.1.0: '+T("Rombak UI/UX gabungan Facebook + Instagram: Beranda feed + stories ring, profil grid foto, Jelajahi, Reels, nav bawah Beranda/Jelajahi/Buat/Chat/Profil. Semua fitur lama tetap ada. ","Facebook + Instagram UI overhaul: feed home with story rings, photo-grid profile, Explore, Reels, bottom nav Home/Explore/Create/Chat/Profile. All previous features kept. ")+'v2.0.0: '+T("Rebranding menjadi ChainlySocial (dulu ChainlyChat): chat, live, feed, follow, stories, channel, komunitas, game dalam satu aplikasi sosial. Link lama tetap jalan, data akun/chat tidak berubah. ","Rebranded to ChainlySocial (formerly ChainlyChat): chat, live, feed, follow, stories, channels, communities and games in one social app. Old links keep working, account/chat data unchanged. ")+'v1.9.0: '+T("Live streaming kamera/mic + penonton, komentar, hati; sosial Follow/Unfollow, feed postingan foto/teks, like, komentar, bagikan ke chat. ","Live streaming with viewers, comments and hearts; Follow/Unfollow, photo/text post feed, likes, comments, share to chat. ")+'v1.8.0: '+T("Status 24 jam foto/video + penonton, Channel publik, Komunitas + event, kirim saldo/poin bisa diklaim penerima, chat terjadwal + pengingat, Ruang Suara WebRTC, Game bareng (catur/tebak kata/suit), profil publik + QR tambah teman scan QR. ","24h photo/video Status + viewers, public Channels, Communities + events, claimable balance/points, scheduled chat + reminders, WebRTC Voice Rooms, in-chat Games (chess/word guess/rock-paper-scissors), public profile + QR add-friend with QR scan. ")+'v1.7.0: '+T("Halaman Login/Register penuh + Masuk dengan Google, ganti password, 2FA authenticator + kode pemulihan, foto profil kamera/upload, dan Verify Face ID/liveness untuk badge Manusia Terverifikasi. ","Full Login/Register page + Sign in with Google, password change, authenticator 2FA + recovery codes, camera/upload profile photo, and Face ID/liveness human-verified badge. ")+'v1.6.0: '+T("Login mandiri ChainlySocial: daftar/masuk email-password, lupa password, atau tamu. Data akun tersimpan di database Firebase (chainlychat_users, hanya pemilik yang bisa membaca), profil publik Teman Asli tetap terpisah tanpa email. Pengguna tamu lama tetap bisa lanjut dan bisa daftar email tanpa kehilangan chat. ","Standalone ChainlySocial sign-in: email/password register & sign-in, password reset, or guest. Account data is stored in Firebase (chainlychat_users, owner-only), public Real Friend profiles stay separate without email. Existing guests keep their chats and can add an email. ")+'v1.5.1: '+T("Grup asli aktif (rules terbit), VAPID push terpasang, foto/voice asli gratis lewat Firestore terkompresi maks ~600 KB tanpa Storage berbayar. ","Real groups active (rules published), push VAPID installed, real photo/voice free via compressed Firestore max ~600 KB without paid Storage. ")+'v1.5.0: '+T("8 fitur: foto/voice asli, panggilan WebRTC, grup asli, push, match minat swipe, lokasi live & ketemuan aman, terjemahan ID/EN/Batak, mode aman Verify. Teman virtual dihapus. ","8 features: real photo/voice, WebRTC calls, real groups, push, interest-match swipe, live location & safe meetup, ID/EN/Batak translation, Verify safe mode. Virtual friends removed. ")+'v1.4.1: '+T("Fix match permission-denied: chat baru yang belum ada di server kini langsung dibuat, tidak gagal di pengecekan awal. Riwayat versi di Profil diperbaiki tampilannya. ","Match permission-denied fix: a brand-new chat is now created directly instead of failing the initial check. Version history in Profile renders correctly. ")+'v1.4.0: '+T("Firebase project khusus ChainlySocial, terpisah dari Match Friends. ","Dedicated ChainlySocial Firebase project, separate from Match Friends. ")+'v1.3.4: '+T("Fix match & chat asli, tombol Match & Chat. ","Match & real chat fix, Match & Chat button. ")+'v1.3.3: '+T("Self-heal realtime, chat hantu pasca-reset dibersihkan otomatis. ","Realtime self-heal, ghost chats after reset auto-cleaned. ")+'v1.3.2: '+T("Retry realtime otomatis, banner hilang saat tersambung lagi. ","Automatic realtime retry, banner clears on reconnect. ")+'v1.3.1: '+T("Audit bug: PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan sebagai Permintaan Terima/Tolak. ","Strangers can message first as an Accept/Decline Request. ")+'v1.2.0: '+T("Login ChainlySocial. ","ChainlySocial sign-in. ")+'v1.1.0: '+T("Chat realtime Teman Asli, daftar Chat hanya chat asli. ","Real-friend realtime chat, chat list shows real chats only. ")+'</p>'+
+ T("Chat orang asli via Firebase project ChainlySocial. Saldo & poin fiktif demo, tersimpan di browser ini.","Real-people chat via the ChainlySocial Firebase project. Fictional demo balance & points, stored in this browser.")+"</p>"+'<p class="small muted">v2.4.0: '+T("Halaman Login/Register mode Desktop: split-screen panel branding + kartu form, tab Masuk/Daftar, daftar pakai @username + persetujuan syarat, validasi per kolom, tampil/sembunyi password, mode gelap, tablet kartu ringkas, mobile tetap. ","Desktop Login/Register split-screen with @username sign-up, inline validation and dark mode. ")+'v2.3.0: '+T("8 fitur baru: komentar berulir + @mention + #hashtag, Bookmark/Koleksi privat, akun privat + privasi komentar/pesan/online + mode gelap sistem, stiker Stories interaktif (polling/Q&A/slider/countdown/musik), Grup publik/privat + event, Mini Marketplace bayar ChainlyPay/QRIS Secure demo, Mode Kreator + insight grafik garis + gift poin live, laporan/filter kata kasar/blur sensitif/riwayat login. Mode Desktop 3 kolom + pintasan keyboard. Fix: tamu lokal saat Firebase tak terjangkau, feed tidak nyangkut skeleton setelah login, cache lama dibersihkan. ","8 new features + Desktop mode + bug fixes. ")+'v2.2.0: '+T("Username unik @username + cari teman pakai nama akun/@username, Follow/Unfollow/Block di mana-mana, badge verified biru ✓ untuk yang lolos liveness. ","Unique @username + find friends by account name/@username, Follow/Unfollow/Block everywhere, blue verified badge for liveness-verified users. ")+'v2.1.0: '+T("Rombak UI/UX gabungan Facebook + Instagram: Beranda feed + stories ring, profil grid foto, Jelajahi, Reels, nav bawah Beranda/Jelajahi/Buat/Chat/Profil. Semua fitur lama tetap ada. ","Facebook + Instagram UI overhaul: feed home with story rings, photo-grid profile, Explore, Reels, bottom nav Home/Explore/Create/Chat/Profile. All previous features kept. ")+'v2.0.0: '+T("Rebranding menjadi ChainlySocial (dulu ChainlyChat): chat, live, feed, follow, stories, channel, komunitas, game dalam satu aplikasi sosial. Link lama tetap jalan, data akun/chat tidak berubah. ","Rebranded to ChainlySocial (formerly ChainlyChat): chat, live, feed, follow, stories, channels, communities and games in one social app. Old links keep working, account/chat data unchanged. ")+'v1.9.0: '+T("Live streaming kamera/mic + penonton, komentar, hati; sosial Follow/Unfollow, feed postingan foto/teks, like, komentar, bagikan ke chat. ","Live streaming with viewers, comments and hearts; Follow/Unfollow, photo/text post feed, likes, comments, share to chat. ")+'v1.8.0: '+T("Status 24 jam foto/video + penonton, Channel publik, Komunitas + event, kirim saldo/poin bisa diklaim penerima, chat terjadwal + pengingat, Ruang Suara WebRTC, Game bareng (catur/tebak kata/suit), profil publik + QR tambah teman scan QR. ","24h photo/video Status + viewers, public Channels, Communities + events, claimable balance/points, scheduled chat + reminders, WebRTC Voice Rooms, in-chat Games (chess/word guess/rock-paper-scissors), public profile + QR add-friend with QR scan. ")+'v1.7.0: '+T("Halaman Login/Register penuh + Masuk dengan Google, ganti password, 2FA authenticator + kode pemulihan, foto profil kamera/upload, dan Verify Face ID/liveness untuk badge Manusia Terverifikasi. ","Full Login/Register page + Sign in with Google, password change, authenticator 2FA + recovery codes, camera/upload profile photo, and Face ID/liveness human-verified badge. ")+'v1.6.0: '+T("Login mandiri ChainlySocial: daftar/masuk email-password, lupa password, atau tamu. Data akun tersimpan di database Firebase (chainlychat_users, hanya pemilik yang bisa membaca), profil publik Teman Asli tetap terpisah tanpa email. Pengguna tamu lama tetap bisa lanjut dan bisa daftar email tanpa kehilangan chat. ","Standalone ChainlySocial sign-in: email/password register & sign-in, password reset, or guest. Account data is stored in Firebase (chainlychat_users, owner-only), public Real Friend profiles stay separate without email. Existing guests keep their chats and can add an email. ")+'v1.5.1: '+T("Grup asli aktif (rules terbit), VAPID push terpasang, foto/voice asli gratis lewat Firestore terkompresi maks ~600 KB tanpa Storage berbayar. ","Real groups active (rules published), push VAPID installed, real photo/voice free via compressed Firestore max ~600 KB without paid Storage. ")+'v1.5.0: '+T("8 fitur: foto/voice asli, panggilan WebRTC, grup asli, push, match minat swipe, lokasi live & ketemuan aman, terjemahan ID/EN/Batak, mode aman Verify. Teman virtual dihapus. ","8 features: real photo/voice, WebRTC calls, real groups, push, interest-match swipe, live location & safe meetup, ID/EN/Batak translation, Verify safe mode. Virtual friends removed. ")+'v1.4.1: '+T("Fix match permission-denied: chat baru yang belum ada di server kini langsung dibuat, tidak gagal di pengecekan awal. Riwayat versi di Profil diperbaiki tampilannya. ","Match permission-denied fix: a brand-new chat is now created directly instead of failing the initial check. Version history in Profile renders correctly. ")+'v1.4.0: '+T("Firebase project khusus ChainlySocial, terpisah dari Match Friends. ","Dedicated ChainlySocial Firebase project, separate from Match Friends. ")+'v1.3.4: '+T("Fix match & chat asli, tombol Match & Chat. ","Match & real chat fix, Match & Chat button. ")+'v1.3.3: '+T("Self-heal realtime, chat hantu pasca-reset dibersihkan otomatis. ","Realtime self-heal, ghost chats after reset auto-cleaned. ")+'v1.3.2: '+T("Retry realtime otomatis, banner hilang saat tersambung lagi. ","Automatic realtime retry, banner clears on reconnect. ")+'v1.3.1: '+T("Audit bug: PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan sebagai Permintaan Terima/Tolak. ","Strangers can message first as an Accept/Decline Request. ")+'v1.2.0: '+T("Login ChainlySocial. ","ChainlySocial sign-in. ")+'v1.1.0: '+T("Chat realtime Teman Asli, daftar Chat hanya chat asli. ","Real-friend realtime chat, chat list shows real chats only. ")+'</p>'+
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
@@ -1957,7 +2055,7 @@ $("#langId").onclick=function(){S.lang="id";persist();render();renderAttach();if
 $("#langEn").onclick=function(){S.lang="en";persist();render();renderAttach();if(currentRoom)openRoom(currentRoom)};
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window._deferredPrompt=e;
  var bar=$("#installBar");if(bar)bar.classList.add("on")});
-var APP_VERSION="2.3.0";
+var APP_VERSION="2.4.0";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(function(reg){
  reg.update().catch(function(){});
  reg.addEventListener("updatefound",function(){var nw=reg.installing;if(!nw)return;
@@ -1981,6 +2079,9 @@ seed();renderAttach();
 $("#authTabLogin").onclick=function(){setAuthMode("login")};
 $("#authTabRegister").onclick=function(){setAuthMode("register")};
 $("#authForm").addEventListener("submit",submitAuth);
+["authName","authUsername","authEmail","authPassword","authConfirm","authTerms"].forEach(function(id){
+ var el=$("#"+id);if(el)el.addEventListener("input",function(){fieldErr(id,"")});
+ if(el)el.addEventListener("change",function(){fieldErr(id,"")})});
 $("#authGuest").onclick=guestAuth;
 $("#authForgot").onclick=forgotAuth;
 $("#authClose").onclick=function(){$("#loginGate").classList.remove("open")};
