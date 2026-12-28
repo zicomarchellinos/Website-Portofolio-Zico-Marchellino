@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>OjekKu Simulator — Antar Penumpang, Paket & Makanan di Jakarta–Bekasi</title>
+<meta name="description" content="Game simulator ojek online Indonesia: terima order penumpang, paket, dan makanan, keliling Jakarta sampai Bekasi, isi bensin, upgrade motor, kejar rating bintang 5.">
+<meta name="theme-color" content="#007aff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Area permainan OjekKu Simulator"></canvas>
+
+<header id="hud" class="hidden">
+  <div class="hud-card brand"><span class="logo">🛵</span><div><strong>OjekKu</strong><small id="clock">07:00 · Pagi</small></div></div>
+  <div class="hud-card"><small>Pendapatan</small><strong id="earnings">Rp0</strong></div>
+  <div class="hud-card"><small>Order Selesai</small><strong id="doneCount">0</strong></div>
+  <div class="hud-card"><small>Rating</small><strong id="rating">★ —</strong></div>
+  <div class="hud-card fuel"><small>Bensin <b id="fuelPct">100%</b></small><div class="bar"><i id="fuelBar"></i></div></div>
+  <div class="hud-card"><small>Sisa Shift</small><strong id="shiftTimer">4:00</strong></div>
+  <div class="hud-btns">
+    <button id="soundBtn" aria-label="Suara">🔊</button>
+    <button id="pauseBtn" aria-label="Jeda">⏸️</button>
+  </div>
+</header>
+
+<canvas id="minimap" width="156" height="114" class="hidden" aria-label="Peta mini"></canvas>
+<div id="navArrow" class="hidden"><span id="navArrowIcon">➤</span><small id="navDist"></small></div>
+<div id="speedo" class="hidden"><strong id="speedVal">0</strong><small>km/j</small></div>
+<div id="toast" class="hidden" role="status"></div>
+
+<section id="orderCard" class="sheet hidden" aria-live="polite">
+  <div class="order-head"><span id="orderIcon">🧑</span><div><strong id="orderTitle">Order baru</strong><small id="orderDetail"></small></div><b id="orderFare"></b></div>
+  <p id="orderRoute"></p>
+  <div class="order-actions">
+    <button id="declineBtn" class="ghost">Tolak</button>
+    <button id="acceptBtn" class="primary">Terima Order</button>
+  </div>
+</section>
+
+<section id="activeCard" class="sheet hidden">
+  <div class="order-head"><span id="activeIcon">🧑</span><div><strong id="activeTitle"></strong><small id="activeSub"></small></div><b id="activeTimer"></b></div>
+  <div class="bar thin"><i id="activeBar"></i></div>
+  <p id="activeHint"></p>
+</section>
+
+<div id="touch" class="hidden">
+  <div class="touch-left">
+    <button data-k="left" aria-label="Belok kiri">◀</button>
+    <button data-k="right" aria-label="Belok kanan">▶</button>
+  </div>
+  <div class="touch-right">
+    <button data-k="horn" aria-label="Klakson">📯</button>
+    <button data-k="brake" class="brake" aria-label="Rem / mundur">REM</button>
+    <button data-k="gas" class="gas" aria-label="Gas">GAS</button>
+  </div>
+</div>
+<button id="actionBtn" class="hidden">⛽ Isi Bensin</button>
+
+<div id="overlay">
+  <div class="panel" id="startPanel">
+    <div class="hero">🛵</div>
+    <h1>OjekKu Simulator</h1>
+    <p class="sub">Satu shift, satu motor, kota Jakarta–Bekasi. Terima order <b>penumpang, paket, dan makanan</b>, ikuti panah navigasi, jaga bensin, dan pulang dengan rating bintang 5.</p>
+    <ul class="how">
+      <li>⌨️ <b>WASD / panah</b> untuk gas, rem, belok · <b>H</b> klakson · <b>P</b> jeda</li>
+      <li>📱 Di HP pakai tombol GAS, REM, dan belok di layar</li>
+      <li>⛽ Bensin habis? Mampir SPBU, tekan tombol isi bensin</li>
+      <li>🔧 Pendapatan bisa dipakai upgrade mesin, top speed, tangki</li>
+      <li>🌆 Shift berjalan dari pagi sampai malam — lampu motor menyala sendiri</li>
+    </ul>
+    <button id="startBtn" class="primary big">Mulai Shift ▶</button>
+    <small class="fine">Game fiktif buatan Zico Marchellino Sinaga. Bukan aplikasi ojek sungguhan, tidak ada uang asli.</small>
+  </div>
+
+  <div class="panel hidden" id="pausePanel">
+    <h2>Jeda — Bengkel & Upgrade</h2>
+    <p class="sub">Saldo dompet: <b id="walletVal">Rp0</b></p>
+    <div id="upgradeList"></div>
+    <div class="row">
+      <button id="resumeBtn" class="primary">Lanjut Jalan</button>
+      <button id="restartBtn" class="ghost">Shift Baru</button>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="endPanel">
+    <div class="hero">🏁</div>
+    <h2>Shift Selesai!</h2>
+    <div id="summary"></div>
+    <button id="againBtn" class="primary big">Shift Lagi ▶</button>
+    <small class="fine">Upgrade motor tersimpan di perangkat ini.</small>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
