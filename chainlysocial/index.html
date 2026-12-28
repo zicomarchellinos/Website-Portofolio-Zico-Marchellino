@@ -1574,7 +1574,7 @@ function vProfile(){var p=profile(),b=bankState(),pts=points(),st=S.settings;
  '<button class="menuitem" id="storageBtn"><span>🗄️ '+T("Penyimpanan","Storage")+'</span><span style="margin-left:auto" class="muted">'+
  Math.round((JSON.stringify(S).length)/102.4)/10+" KB ›</span></button></div>"+
  '<div class="card"><b>ℹ️ ChainlySocial v2.3.0</b><p class="small muted" style="margin:6px 0">'+
- T("Chat orang asli via Firebase project ChainlySocial. Saldo & poin fiktif demo, tersimpan di browser ini.","Real-people chat via the ChainlySocial Firebase project. Fictional demo balance & points, stored in this browser.")+"</p>"+'<p class="small muted">v2.5.0: '+T("Buat postingan langsung naik ke feed Beranda tanpa refresh: tampil seketika dengan status mengunggah di kartu, terbit terkonfirmasi, gagal jadi draft aman dengan tombol Coba Lagi, listener realtime anti postingan dobel, tamu lokal tersimpan di perangkat berlabel jelas, draft teks composer tidak hilang. ","Posts now appear in the home feed instantly with upload status, retry on failure, realtime dedupe, and local-guest saving. ")+'v2.4.0: '+T("Halaman Login/Register mode Desktop: split-screen panel branding + kartu form, tab Masuk/Daftar, daftar pakai @username + persetujuan syarat, validasi per kolom, tampil/sembunyi password, mode gelap, tablet kartu ringkas, mobile tetap. ","Desktop Login/Register split-screen with @username sign-up, inline validation and dark mode. ")+'v2.3.0: '+T("8 fitur baru: komentar berulir + @mention + #hashtag, Bookmark/Koleksi privat, akun privat + privasi komentar/pesan/online + mode gelap sistem, stiker Stories interaktif (polling/Q&A/slider/countdown/musik), Grup publik/privat + event, Mini Marketplace bayar ChainlyPay/QRIS Secure demo, Mode Kreator + insight grafik garis + gift poin live, laporan/filter kata kasar/blur sensitif/riwayat login. Mode Desktop 3 kolom + pintasan keyboard. Fix: tamu lokal saat Firebase tak terjangkau, feed tidak nyangkut skeleton setelah login, cache lama dibersihkan. ","8 new features + Desktop mode + bug fixes. ")+'v2.2.0: '+T("Username unik @username + cari teman pakai nama akun/@username, Follow/Unfollow/Block di mana-mana, badge verified biru ✓ untuk yang lolos liveness. ","Unique @username + find friends by account name/@username, Follow/Unfollow/Block everywhere, blue verified badge for liveness-verified users. ")+'v2.1.0: '+T("Rombak UI/UX gabungan Facebook + Instagram: Beranda feed + stories ring, profil grid foto, Jelajahi, Reels, nav bawah Beranda/Jelajahi/Buat/Chat/Profil. Semua fitur lama tetap ada. ","Facebook + Instagram UI overhaul: feed home with story rings, photo-grid profile, Explore, Reels, bottom nav Home/Explore/Create/Chat/Profile. All previous features kept. ")+'v2.0.0: '+T("Rebranding menjadi ChainlySocial (dulu ChainlyChat): chat, live, feed, follow, stories, channel, komunitas, game dalam satu aplikasi sosial. Link lama tetap jalan, data akun/chat tidak berubah. ","Rebranded to ChainlySocial (formerly ChainlyChat): chat, live, feed, follow, stories, channels, communities and games in one social app. Old links keep working, account/chat data unchanged. ")+'v1.9.0: '+T("Live streaming kamera/mic + penonton, komentar, hati; sosial Follow/Unfollow, feed postingan foto/teks, like, komentar, bagikan ke chat. ","Live streaming with viewers, comments and hearts; Follow/Unfollow, photo/text post feed, likes, comments, share to chat. ")+'v1.8.0: '+T("Status 24 jam foto/video + penonton, Channel publik, Komunitas + event, kirim saldo/poin bisa diklaim penerima, chat terjadwal + pengingat, Ruang Suara WebRTC, Game bareng (catur/tebak kata/suit), profil publik + QR tambah teman scan QR. ","24h photo/video Status + viewers, public Channels, Communities + events, claimable balance/points, scheduled chat + reminders, WebRTC Voice Rooms, in-chat Games (chess/word guess/rock-paper-scissors), public profile + QR add-friend with QR scan. ")+'v1.7.0: '+T("Halaman Login/Register penuh + Masuk dengan Google, ganti password, 2FA authenticator + kode pemulihan, foto profil kamera/upload, dan Verify Face ID/liveness untuk badge Manusia Terverifikasi. ","Full Login/Register page + Sign in with Google, password change, authenticator 2FA + recovery codes, camera/upload profile photo, and Face ID/liveness human-verified badge. ")+'v1.6.0: '+T("Login mandiri ChainlySocial: daftar/masuk email-password, lupa password, atau tamu. Data akun tersimpan di database Firebase (chainlychat_users, hanya pemilik yang bisa membaca), profil publik Teman Asli tetap terpisah tanpa email. Pengguna tamu lama tetap bisa lanjut dan bisa daftar email tanpa kehilangan chat. ","Standalone ChainlySocial sign-in: email/password register & sign-in, password reset, or guest. Account data is stored in Firebase (chainlychat_users, owner-only), public Real Friend profiles stay separate without email. Existing guests keep their chats and can add an email. ")+'v1.5.1: '+T("Grup asli aktif (rules terbit), VAPID push terpasang, foto/voice asli gratis lewat Firestore terkompresi maks ~600 KB tanpa Storage berbayar. ","Real groups active (rules published), push VAPID installed, real photo/voice free via compressed Firestore max ~600 KB without paid Storage. ")+'v1.5.0: '+T("8 fitur: foto/voice asli, panggilan WebRTC, grup asli, push, match minat swipe, lokasi live & ketemuan aman, terjemahan ID/EN/Batak, mode aman Verify. Teman virtual dihapus. ","8 features: real photo/voice, WebRTC calls, real groups, push, interest-match swipe, live location & safe meetup, ID/EN/Batak translation, Verify safe mode. Virtual friends removed. ")+'v1.4.1: '+T("Fix match permission-denied: chat baru yang belum ada di server kini langsung dibuat, tidak gagal di pengecekan awal. Riwayat versi di Profil diperbaiki tampilannya. ","Match permission-denied fix: a brand-new chat is now created directly instead of failing the initial check. Version history in Profile renders correctly. ")+'v1.4.0: '+T("Firebase project khusus ChainlySocial, terpisah dari Match Friends. ","Dedicated ChainlySocial Firebase project, separate from Match Friends. ")+'v1.3.4: '+T("Fix match & chat asli, tombol Match & Chat. ","Match & real chat fix, Match & Chat button. ")+'v1.3.3: '+T("Self-heal realtime, chat hantu pasca-reset dibersihkan otomatis. ","Realtime self-heal, ghost chats after reset auto-cleaned. ")+'v1.3.2: '+T("Retry realtime otomatis, banner hilang saat tersambung lagi. ","Automatic realtime retry, banner clears on reconnect. ")+'v1.3.1: '+T("Audit bug: PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan sebagai Permintaan Terima/Tolak. ","Strangers can message first as an Accept/Decline Request. ")+'v1.2.0: '+T("Login ChainlySocial. ","ChainlySocial sign-in. ")+'v1.1.0: '+T("Chat realtime Teman Asli, daftar Chat hanya chat asli. ","Real-friend realtime chat, chat list shows real chats only. ")+'</p>'+
+ T("Chat orang asli via Firebase project ChainlySocial. Saldo & poin fiktif demo, tersimpan di browser ini.","Real-people chat via the ChainlySocial Firebase project. Fictional demo balance & points, stored in this browser.")+"</p>"+'<p class="small muted">v2.6.0: '+T("8 fitur baru + rombak UI/UX sidebar kiri: Reels Editor (potong/teks/stiker/musik ChainlyMusic/cover/jadwal), Event & RSVP + undang + peta, Teman Baru khusus manusia terverifikasi (tanpa profil palsu), Live Shopping pin produk + keranjang checkout ChainlyPay/QRIS Secure demo, AI Caption & filter foto lokal, Panggilan Video Grup WebRTC + berbagi layar + rekaman, Halaman Bisnis & boost poin + insight iklan grafik garis, Game Bareng + peringkat mingguan + tantangan foto harian. Semua fitur kini di menu kiri berkelompok dengan pencarian: desktop penuh/ikon/sembunyi (tombol M, tersimpan), mobile drawer geser dari kiri, nav bawah tetap. ","8 new features + left-sidebar UI overhaul with hide/unhide. ")+'v2.5.0: '+T("Buat postingan langsung naik ke feed Beranda tanpa refresh: tampil seketika dengan status mengunggah di kartu, terbit terkonfirmasi, gagal jadi draft aman dengan tombol Coba Lagi, listener realtime anti postingan dobel, tamu lokal tersimpan di perangkat berlabel jelas, draft teks composer tidak hilang. ","Posts now appear in the home feed instantly with upload status, retry on failure, realtime dedupe, and local-guest saving. ")+'v2.4.0: '+T("Halaman Login/Register mode Desktop: split-screen panel branding + kartu form, tab Masuk/Daftar, daftar pakai @username + persetujuan syarat, validasi per kolom, tampil/sembunyi password, mode gelap, tablet kartu ringkas, mobile tetap. ","Desktop Login/Register split-screen with @username sign-up, inline validation and dark mode. ")+'v2.3.0: '+T("8 fitur baru: komentar berulir + @mention + #hashtag, Bookmark/Koleksi privat, akun privat + privasi komentar/pesan/online + mode gelap sistem, stiker Stories interaktif (polling/Q&A/slider/countdown/musik), Grup publik/privat + event, Mini Marketplace bayar ChainlyPay/QRIS Secure demo, Mode Kreator + insight grafik garis + gift poin live, laporan/filter kata kasar/blur sensitif/riwayat login. Mode Desktop 3 kolom + pintasan keyboard. Fix: tamu lokal saat Firebase tak terjangkau, feed tidak nyangkut skeleton setelah login, cache lama dibersihkan. ","8 new features + Desktop mode + bug fixes. ")+'v2.2.0: '+T("Username unik @username + cari teman pakai nama akun/@username, Follow/Unfollow/Block di mana-mana, badge verified biru ✓ untuk yang lolos liveness. ","Unique @username + find friends by account name/@username, Follow/Unfollow/Block everywhere, blue verified badge for liveness-verified users. ")+'v2.1.0: '+T("Rombak UI/UX gabungan Facebook + Instagram: Beranda feed + stories ring, profil grid foto, Jelajahi, Reels, nav bawah Beranda/Jelajahi/Buat/Chat/Profil. Semua fitur lama tetap ada. ","Facebook + Instagram UI overhaul: feed home with story rings, photo-grid profile, Explore, Reels, bottom nav Home/Explore/Create/Chat/Profile. All previous features kept. ")+'v2.0.0: '+T("Rebranding menjadi ChainlySocial (dulu ChainlyChat): chat, live, feed, follow, stories, channel, komunitas, game dalam satu aplikasi sosial. Link lama tetap jalan, data akun/chat tidak berubah. ","Rebranded to ChainlySocial (formerly ChainlyChat): chat, live, feed, follow, stories, channels, communities and games in one social app. Old links keep working, account/chat data unchanged. ")+'v1.9.0: '+T("Live streaming kamera/mic + penonton, komentar, hati; sosial Follow/Unfollow, feed postingan foto/teks, like, komentar, bagikan ke chat. ","Live streaming with viewers, comments and hearts; Follow/Unfollow, photo/text post feed, likes, comments, share to chat. ")+'v1.8.0: '+T("Status 24 jam foto/video + penonton, Channel publik, Komunitas + event, kirim saldo/poin bisa diklaim penerima, chat terjadwal + pengingat, Ruang Suara WebRTC, Game bareng (catur/tebak kata/suit), profil publik + QR tambah teman scan QR. ","24h photo/video Status + viewers, public Channels, Communities + events, claimable balance/points, scheduled chat + reminders, WebRTC Voice Rooms, in-chat Games (chess/word guess/rock-paper-scissors), public profile + QR add-friend with QR scan. ")+'v1.7.0: '+T("Halaman Login/Register penuh + Masuk dengan Google, ganti password, 2FA authenticator + kode pemulihan, foto profil kamera/upload, dan Verify Face ID/liveness untuk badge Manusia Terverifikasi. ","Full Login/Register page + Sign in with Google, password change, authenticator 2FA + recovery codes, camera/upload profile photo, and Face ID/liveness human-verified badge. ")+'v1.6.0: '+T("Login mandiri ChainlySocial: daftar/masuk email-password, lupa password, atau tamu. Data akun tersimpan di database Firebase (chainlychat_users, hanya pemilik yang bisa membaca), profil publik Teman Asli tetap terpisah tanpa email. Pengguna tamu lama tetap bisa lanjut dan bisa daftar email tanpa kehilangan chat. ","Standalone ChainlySocial sign-in: email/password register & sign-in, password reset, or guest. Account data is stored in Firebase (chainlychat_users, owner-only), public Real Friend profiles stay separate without email. Existing guests keep their chats and can add an email. ")+'v1.5.1: '+T("Grup asli aktif (rules terbit), VAPID push terpasang, foto/voice asli gratis lewat Firestore terkompresi maks ~600 KB tanpa Storage berbayar. ","Real groups active (rules published), push VAPID installed, real photo/voice free via compressed Firestore max ~600 KB without paid Storage. ")+'v1.5.0: '+T("8 fitur: foto/voice asli, panggilan WebRTC, grup asli, push, match minat swipe, lokasi live & ketemuan aman, terjemahan ID/EN/Batak, mode aman Verify. Teman virtual dihapus. ","8 features: real photo/voice, WebRTC calls, real groups, push, interest-match swipe, live location & safe meetup, ID/EN/Batak translation, Verify safe mode. Virtual friends removed. ")+'v1.4.1: '+T("Fix match permission-denied: chat baru yang belum ada di server kini langsung dibuat, tidak gagal di pengecekan awal. Riwayat versi di Profil diperbaiki tampilannya. ","Match permission-denied fix: a brand-new chat is now created directly instead of failing the initial check. Version history in Profile renders correctly. ")+'v1.4.0: '+T("Firebase project khusus ChainlySocial, terpisah dari Match Friends. ","Dedicated ChainlySocial Firebase project, separate from Match Friends. ")+'v1.3.4: '+T("Fix match & chat asli, tombol Match & Chat. ","Match & real chat fix, Match & Chat button. ")+'v1.3.3: '+T("Self-heal realtime, chat hantu pasca-reset dibersihkan otomatis. ","Realtime self-heal, ghost chats after reset auto-cleaned. ")+'v1.3.2: '+T("Retry realtime otomatis, banner hilang saat tersambung lagi. ","Automatic realtime retry, banner clears on reconnect. ")+'v1.3.1: '+T("Audit bug: PIN terkunci 3x salah, lampiran chat asli jujur. ","Bug audit: PIN locks after 3 wrong tries, honest real-chat attachments. ")+'v1.3.0: '+T("Orang asing bisa chat duluan sebagai Permintaan Terima/Tolak. ","Strangers can message first as an Accept/Decline Request. ")+'v1.2.0: '+T("Login ChainlySocial. ","ChainlySocial sign-in. ")+'v1.1.0: '+T("Chat realtime Teman Asli, daftar Chat hanya chat asli. ","Real-friend realtime chat, chat list shows real chats only. ")+'</p>'+
  '<div class="btnrow"><button class="btn soft" id="installBtn2">📲 '+T("Pasang Aplikasi","Install App")+'</button>'+
  '<button class="btn ghost" id="logoutBtn">'+T("Keluar","Log Out")+"</button></div></div>";
  $$("[data-set]").forEach(function(el){el.onclick=function(){var k=el.dataset.set;S.settings[k]=!S.settings[k];persist();el.classList.toggle("on",S.settings[k]);
@@ -2055,7 +2055,7 @@ $("#langId").onclick=function(){S.lang="id";persist();render();renderAttach();if
 $("#langEn").onclick=function(){S.lang="en";persist();render();renderAttach();if(currentRoom)openRoom(currentRoom)};
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window._deferredPrompt=e;
  var bar=$("#installBar");if(bar)bar.classList.add("on")});
-var APP_VERSION="2.5.0";
+var APP_VERSION="2.6.0";
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(function(reg){
  reg.update().catch(function(){});
  reg.addEventListener("updatefound",function(){var nw=reg.installing;if(!nw)return;
@@ -3807,7 +3807,7 @@ function vProfileIG(){
   .map(function(m){return '<button class="menuitem" data-menu21="'+m[2]+'" style="padding-left:14px;padding-right:14px"><span>'+m[0]+" "+m[1]+
    '</span><span style="margin-left:auto" class="muted">›</span></button>'}).join("")+"</section>"+
  '<section class="fbcard"><div class="fbpad" style="padding-bottom:2px"><b>🛡️ Akun & Keamanan</b>'+
-  '<div class="small muted">Data akun tersimpan di database Firebase ChainlySocial • v2.3.0</div></div>'+
+  '<div class="small muted">Data akun tersimpan di database Firebase ChainlySocial • v2.6.0</div></div>'+
   '<button class="menuitem" id="igPhoto" style="padding-left:14px;padding-right:14px"><span>📷 Ganti Foto Profil</span><span style="margin-left:auto" class="muted">›</span></button>'+
   '<button class="menuitem" id="igPass" style="padding-left:14px;padding-right:14px"><span>🔑 Ganti Password</span><span style="margin-left:auto" class="muted">›</span></button>'+
   '<button class="menuitem" id="ig2fa" style="padding-left:14px;padding-right:14px"><span>🛡️ 2FA Authenticator</span><span style="margin-left:auto" class="muted">'+
@@ -4898,6 +4898,754 @@ function restoreLocalGuest(){
 setInterval(function(){restoreLocalGuest();mergeStored();startPostsListener()},2500);
 restoreLocalGuest();mergeStored();startPostsListener();decorate();
 window.ChainlySocial25={version:"2.5.0",publish:publishNow,retry:retryPost,decorate:decorate};
+})();
+</script>
+
+
+<script>
+/* ===== ChainlySocial v2.6.0: 8 fitur baru =====
+   Reels Editor, Event & RSVP, Teman Baru (match orang asli), Live Shopping,
+   AI Caption & Filter Foto, Panggilan Video Grup, Halaman Bisnis & Iklan,
+   Game Bareng & Tantangan. Login tetap mandiri, tanpa teman virtual/palsu.
+   Bagian demo/simulasi diberi label jujur di UI. */
+(function(){
+"use strict";
+function E(s){return esc(String(s==null?"":s))}
+function D(){try{return window.ChainlySocial21.data()}catch(e){return{posts:[],stories:[],lives:[],following:{}}}}
+function dbok(){return !!(window.firebase&&firebase.firestore&&FB.uid&&FB.uid!=="local-guest")}
+function myUid(){return FB.uid||(S.account&&S.account.uid)||"local"}
+function myName2(){return profile().name}
+S.cs26=S.cs26||{};var C=S.cs26;
+C.events=C.events||null;C.rsvp=C.rsvp||{};C.reminders=C.reminders||{};
+C.dating=C.dating||{likes:{},passes:{},matches:[],interests:[]};
+C.cart=C.cart||[];C.shopOrders=C.shopOrders||[];C.pinned=C.pinned||null;
+C.scheduled=C.scheduled||[];C.biz=C.biz||null;C.boosts=C.boosts||[];
+C.scores=C.scores||[];C.challenge=C.challenge||{};C.aiCaps=C.aiCaps||[];
+if(!C.events){C.events=[
+ {id:"ev-kopdar",title:"Kopi Darat Chainly Bekasi",desc:"Ketemuan santai pengguna Chainly, tukar cerita project. (acara contoh komunitas)",at:Date.now()+5*864e5,place:"Alun-alun Kota Bekasi",host:"Komunitas Chainly",photos:[]},
+ {id:"ev-devtalk",title:"DevTalk: Bangun Super App",desc:"Sharing membangun ekosistem aplikasi web. (acara contoh komunitas)",at:Date.now()+9*864e5,place:"Bekasi (detail menyusul)",host:"Developer Indonesia",photos:[]}];}
+function saveC(){S.cs26=C;persist()}
+function ptsBal(){try{return points().balance}catch(e){return 0}}
+function ptsAdd(n,title){try{var p=points();p.balance+=n;p.ledger=p.ledger||[];
+ p.ledger.unshift({id:uid("pts"),amount:n,title:title,at:new Date().toISOString()});
+ save("chainly_points",p)}catch(e){}}
+function ptsSpend(n,title){if(ptsBal()<n)return false;ptsAdd(-n,title);return true}
+function notify(icon,text){try{var c=S.cs23;if(c){c.notifs=c.notifs||[];
+ c.notifs.unshift({id:uid("n"),icon:icon,text:text,at:Date.now(),read:false});persist()}}catch(e){}}
+function field(label,inner){return '<div class="field"><label>'+label+'</label>'+inner+'</div>'}
+function inp(id,ph,val){return '<input id="'+id+'" placeholder="'+E(ph||"")+'" value="'+E(val||"")+'">'}
+function dtLocal(ts){var d=new Date(ts);function p(n){return String(n).padStart(2,"0")}
+ return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())}
+
+var css=document.createElement("style");css.textContent=[
+".cs26grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}",
+".cs26grid button{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 10px;font-weight:750;min-height:62px;text-align:left}",
+".cs26grid button:hover{background:#e8f0fe}body.dark .cs26grid button:hover{background:#1b3a66}",
+".cs26stage{position:relative;background:#0b1f3a;border-radius:18px;overflow:hidden;min-height:300px;color:#fff}",
+".cs26stage video{width:100%;max-height:52dvh;display:block;background:#000}",
+".cs26overlay{position:absolute;left:14px;right:14px;bottom:52px;text-align:center;font-weight:900;font-size:24px;text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none}",
+".cs26sticker{position:absolute;top:14px;right:14px;font-size:44px;pointer-events:none}",
+".cs26tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}",
+".cs26tile{position:relative;background:#0b1f3a;border-radius:16px;overflow:hidden;min-height:150px;color:#fff;display:grid;place-items:center}",
+".cs26tile video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}",
+".cs26tile .tag2{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:750}",
+".cs26card{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--card);margin:12px 0}",
+".cs26swipe{touch-action:pan-y;transition:transform .18s}",
+".cs26filters{display:flex;gap:8px;overflow:auto;padding:8px 0}.cs26filters button{flex:0 0 auto}",
+"input[type=range].cs26r{width:100%;min-height:44px;accent-color:var(--blue)}",
+".cs26pin{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.96);color:#0b1f3a;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}",
+"@media(max-width:420px){.cs26grid{grid-template-columns:1fr 1fr}.cs26tiles{grid-template-columns:1fr 1fr}}",
+".cs26side{position:fixed;top:0;left:0;bottom:0;width:284px;z-index:90;background:var(--card);border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .22s ease;overflow-y:auto;padding:14px 12px calc(20px + env(safe-area-inset-bottom));box-shadow:0 0 40px rgba(0,0,0,.18)}",
+"body.cs26-open .cs26side{transform:none}",
+".cs26scrim{position:fixed;inset:0;background:rgba(4,18,38,.45);z-index:89;opacity:0;pointer-events:none;transition:opacity .2s}",
+"body.cs26-open .cs26scrim{opacity:1;pointer-events:auto}",
+".cs26side h4{margin:16px 8px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}",
+".cs26side .sbtn{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:11px 10px;border-radius:12px;font-weight:720;min-height:48px}",
+".cs26side .sbtn:hover,.cs26side .sbtn.on{background:#e8f0fe;color:var(--blue)}body.dark .cs26side .sbtn:hover,body.dark .cs26side .sbtn.on{background:#1b3a66}",
+".cs26side .sbtn .bdg{margin-left:auto;background:#e41e3f;color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;font-weight:850;padding:0 6px}",
+".cs26side .shead{display:flex;align-items:center;gap:10px;padding:4px 6px 10px;border-bottom:1px solid var(--line)}",
+".cs26search{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 13px;margin:12px 2px 2px}",
+".cs26search input{flex:1;border:0;outline:0;background:none;min-height:44px;min-width:0;color:var(--text)}",
+"#cs26Burger{min-width:44px;min-height:44px;font-size:20px}",
+"#cs26Restore{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:88;width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;font-size:22px;box-shadow:0 6px 20px rgba(11,31,74,.35);display:none}",
+"body.cs-desktop #cs26Burger{display:none}",
+"body.cs-desktop .cs26side{position:sticky;top:86px;transform:none;box-shadow:none;border:1px solid var(--line);border-radius:18px;max-height:calc(100dvh - 100px);width:auto;grid-area:left;z-index:5}",
+"body.cs-desktop .cs26scrim{display:none}",
+"body.cs-desktop.cs26-rail #app{grid-template-columns:84px minmax(0,660px) 324px}",
+"body.cs-desktop.cs26-rail .cs26side{padding:12px 8px}",
+"body.cs-desktop.cs26-rail .cs26side .lbl,body.cs-desktop.cs26-rail .cs26side h4,body.cs-desktop.cs26-rail .cs26search,body.cs-desktop.cs26-rail .cs26side .shead .who{display:none}",
+"body.cs-desktop.cs26-rail .cs26side .sbtn{justify-content:center;padding:11px 4px}",
+"body.cs-desktop.cs26-rail .cs26side .sbtn .bdg{position:absolute;margin:-26px -30px 0 0}",
+"body.cs-desktop.cs26-hidden #app{grid-template-columns:minmax(0,760px) 324px;grid-template-areas:'head head' 'main right';justify-content:center}",
+"body.cs-desktop.cs26-hidden .cs26side{display:none}",
+"body.cs-desktop.cs26-hidden #cs26Restore{display:grid;place-items:center;bottom:22px}",
+"body.cs-desktop #cs23Left{display:none!important}",
+].join("\n");document.head.appendChild(css);
+
+/* ---------- hub ---------- */
+var FEATS=[["🎬","Reels Editor","reels"],["📅","Event & RSVP","events"],
+ ["💘","Teman Baru","dating"],["🛍️","Live Shopping","liveshop"],
+ ["✨","AI Caption & Filter","aiphoto"],["📹","Panggilan Video Grup","vidcall"],
+ ["🏢","Halaman Bisnis & Iklan","biz"],["🎮","Game & Tantangan","games"]];
+function hub26(){openSheet("<h2>✨ Fitur Baru v2.6.0</h2>"+
+ '<p class="small muted">Delapan fitur baru ChainlySocial. Bagian demo/simulasi diberi label jelas.</p>'+
+ '<div class="cs26grid">'+FEATS.map(function(f){
+  return '<button data-cs26feat="'+f[2]+'">'+f[0]+" "+f[1]+'</button>'}).join("")+"</div>");
+ bindFeat($$("#sheet [data-cs26feat]"))}
+function bindFeat(btns){btns.forEach(function(b){b.onclick=function(){open26(b.dataset.cs26feat)}})}
+function open26(k){({reels:reelsEditor,events:eventsSheet,dating:datingSheet,
+ liveshop:liveShopSheet,aiphoto:aiPhotoSheet,vidcall:vidCallSheet,
+ biz:bizSheet,games:gamesSheet}[k]||hub26)()}
+
+/* ---------- 1. Reels Editor ---------- */
+var MUSIC=[["Tanpa musik",""],["Lo-fi Senja — ChainlyMusic","lofi"],["Pop Akustik — ChainlyMusic","akustik"],
+ ["Dangdut Koplo — ChainlyMusic","dangdut"],["EDM Party — ChainlyMusic","edm"],["Jazz Kafe — ChainlyMusic","jazz"]];
+function reelsEditor(){var st={url:"",cover:"",dur:0};
+ openSheet("<h2>🎬 Reels Editor</h2>"+
+ '<p class="small muted">Potong, teks, stiker, musik, cover, lalu posting atau jadwalkan. '+
+ 'Pemotongan diekspor di browser ini (WebM) — tanpa server, video asli tidak diunggah ke mana pun.</p>'+
+ field("Video (dari perangkat)",'<input type="file" id="cs26Vid" accept="video/*">')+
+ '<div class="cs26stage" id="cs26Stage"><div style="padding:44px 20px;text-align:center">🎬<br>Pilih video untuk mulai mengedit</div>'+
+ '<div class="cs26sticker" id="cs26Stk"></div><div class="cs26overlay" id="cs26Ovl"></div></div>'+
+ field("Mulai potong (detik)",'<input type="range" class="cs26r" id="cs26Start" min="0" max="60" step="0.1" value="0">')+
+ field("Akhir potong (detik)",'<input type="range" class="cs26r" id="cs26End" min="1" max="60" step="0.1" value="15">')+
+ '<p class="small muted" id="cs26TrimInfo">Durasi hasil: 15 detik</p>'+
+ field("Teks di video",inp("cs26Text","Tulis teks overlay…"))+
+ field("Stiker",'<select id="cs26Sticker"><option value="">Tanpa stiker</option>'+
+  ["🔥","❤️","😂","🎉","⭐","🚀"].map(function(s){return "<option>"+s+"</option>"}).join("")+"</select>")+
+ field("Musik (katalog ChainlyMusic)",'<select id="cs26Music">'+
+  MUSIC.map(function(m){return '<option value="'+m[1]+'">'+E(m[0])+"</option>"}).join("")+"</select>")+
+ '<a class="chip" style="text-decoration:none" href="/chainlymusic/" target="_blank" rel="noopener">🎵 Buka ChainlyMusic ↗</a>'+
+ field("Caption",'<textarea id="cs26Cap" rows="2" maxlength="300" placeholder="Caption reels… #reels"></textarea>')+
+ '<div class="btnrow" style="margin-top:10px"><button class="btn soft" id="cs26CoverBtn">🖼️ Ambil Cover dari Frame</button>'+
+ '<button class="btn soft" id="cs26Export">⬇️ Ekspor Potongan (WebM)</button></div>'+
+ '<div id="cs26CoverPrev"></div>'+
+ field("Jadwalkan posting (kosong = sekarang)",'<input type="datetime-local" id="cs26When">')+
+ '<button class="btn" id="cs26Publish" style="width:100%;margin-top:8px">🚀 Posting Reels ke Feed</button>'+
+ (C.scheduled.length?'<h3>Terjadwal</h3>'+C.scheduled.map(function(s,i){
+   return '<div class="menuitem"><span><b>'+E(s.caption||"Reels")+'</b><br><span class="small muted">'+
+   dayStr(s.at)+" "+timeStr(s.at)+'</span></span><button class="chip" style="margin-left:auto" data-cs26sched="'+i+'">Posting Sekarang</button></div>'}).join(""):""));
+ function video(){return $("#cs26Stage video")}
+ function trimInfo(){var a=+$("#cs26Start").value,b=+$("#cs26End").value;
+  $("#cs26TrimInfo").textContent="Potong "+a.toFixed(1)+"–"+b.toFixed(1)+" dtk • durasi hasil "+
+   Math.max(0,b-a).toFixed(1)+" detik"}
+ $("#cs26Vid").onchange=function(){var f=this.files[0];if(!f)return;
+  st.url=URL.createObjectURL(f);
+  $("#cs26Stage").innerHTML='<video id="cs26Video" src="'+st.url+'" controls playsinline loop></video>'+
+   '<div class="cs26sticker" id="cs26Stk"></div><div class="cs26overlay" id="cs26Ovl"></div>';
+  var v=video();v.onloadedmetadata=function(){st.dur=v.duration||0;
+   ["cs26Start","cs26End"].forEach(function(id){$("#"+id).max=Math.max(1,st.dur)});
+   $("#cs26End").value=Math.min(15,st.dur||15);trimInfo()};
+  v.ontimeupdate=function(){var a=+$("#cs26Start").value,b=+$("#cs26End").value;
+   if(v.currentTime>=b||v.currentTime<a)v.currentTime=a};
+  syncOverlay()};
+ function syncOverlay(){var o=$("#cs26Ovl"),s=$("#cs26Stk");
+  if(o)o.textContent=$("#cs26Text").value;if(s)s.textContent=$("#cs26Sticker").value}
+ $("#cs26Text").oninput=syncOverlay;$("#cs26Sticker").onchange=syncOverlay;
+ $("#cs26Start").oninput=trimInfo;$("#cs26End").oninput=trimInfo;
+ $("#cs26CoverBtn").onclick=function(){var v=video();if(!v)return toast("Pilih video dulu");
+  var cv=document.createElement("canvas");cv.width=360;cv.height=640;var x=cv.getContext("2d");
+  x.fillStyle="#0b1f3a";x.fillRect(0,0,360,640);
+  try{x.drawImage(v,0,90,360,360)}catch(e){}
+  x.fillStyle="#fff";x.font="900 30px sans-serif";x.textAlign="center";
+  x.fillText($("#cs26Text").value||"Reels",180,540);
+  st.cover=cv.toDataURL("image/jpeg",0.72);
+  $("#cs26CoverPrev").innerHTML='<p class="small muted">Cover terpilih:</p><img src="'+st.cover+
+   '" alt="Cover reels" style="width:140px;border-radius:14px">';toast("Cover diambil 🖼️")};
+ $("#cs26Export").onclick=function(){var v=video();if(!v)return toast("Pilih video dulu");
+  if(!v.captureStream||!window.MediaRecorder)return toast("Browser ini belum mendukung ekspor video lokal");
+  var a=+$("#cs26Start").value,b=+$("#cs26End").value;v.currentTime=a;v.play();
+  var rec=new MediaRecorder(v.captureStream(),{mimeType:MediaRecorder.isTypeSupported("video/webm")?"video/webm":""});
+  var chunks=[];rec.ondataavailable=function(e){chunks.push(e.data)};
+  rec.onstop=function(){var blob=new Blob(chunks,{type:"video/webm"});
+   var aEl=document.createElement("a");aEl.href=URL.createObjectURL(blob);
+   aEl.download="chainlysocial-reels.webm";aEl.click();toast("Potongan WebM diunduh ⬇️")};
+  rec.start();toast("Mengekspor potongan…");
+  setTimeout(function(){try{rec.stop()}catch(e){}v.pause()},Math.max(500,(b-a)*1000))};
+ function publishReel(){var cap=$("#cs26Cap").value.trim()||"Reels baru 🎬";
+  var music=$("#cs26Music").value;
+  var text="🎬 "+cap+(music?"\n🎵 Musik: "+$("#cs26Music").selectedOptions[0].textContent:"")+
+   ($("#cs26Text").value?"\n"+$("#cs26Text").value:"")+" #reels";
+  if(window.ChainlySocial25&&window.ChainlySocial25.publish){
+   window.ChainlySocial25.publish(text,st.cover||null);closeSheet();
+   toast("Reels terbit di feed 🎬")}
+  else toast("Feed belum siap, coba lagi sebentar")}
+ $("#cs26Publish").onclick=function(){var when=$("#cs26When").value;
+  if(when&&new Date(when).getTime()>Date.now()){
+   C.scheduled.unshift({caption:$("#cs26Cap").value.trim()||"Reels",at:new Date(when).getTime(),
+    cover:st.cover||"",music:$("#cs26Music").value});saveC();
+   toast("Reels dijadwalkan ⏰ "+dayStr(new Date(when).getTime()));reelsEditor();return}
+  publishReel()};
+ $$("[data-cs26sched]").forEach(function(b){b.onclick=function(){
+  var s=C.scheduled[+b.dataset.cs26sched];C.scheduled.splice(+b.dataset.cs26sched,1);saveC();
+  if(window.ChainlySocial25)window.ChainlySocial25.publish("🎬 "+(s.caption||"Reels")+" #reels",s.cover||null);
+  closeSheet();toast("Reels terjadwal terbit 🎬")}})}
+
+/* ---------- 2. Event & RSVP ---------- */
+function rsvpCounts(ev){var r=C.rsvp[ev.id]||{};var c={hadir:0,mungkin:0,tidak:0};
+ Object.keys(r).forEach(function(k){if(c[r[k]]!=null)c[r[k]]++});
+ c.hadir+=(ev.baseHadir||0);return c}
+function eventsSheet(){openSheet("<h2>📅 Event & RSVP</h2>"+
+ '<p class="small muted">Buat acara, undang teman asli, konfirmasi hadir, pengingat, lokasi, dan foto acara.</p>'+
+ '<button class="btn" id="cs26EvNew" style="width:100%">＋ Buat Event</button>'+
+ C.events.map(function(ev){var c=rsvpCounts(ev),mine=(C.rsvp[ev.id]||{})[myUid()];
+  return '<article class="cs26card"><b style="font-size:17px">'+E(ev.title)+'</b>'+
+  '<div class="small muted">🗓️ '+dayStr(ev.at)+" "+timeStr(ev.at)+" • 📍 "+E(ev.place)+
+  "<br>👤 "+E(ev.host)+"</div><p>"+E(ev.desc)+"</p>"+
+  (ev.photos&&ev.photos.length?'<div style="display:flex;gap:8px;overflow:auto">'+
+   ev.photos.map(function(p){return '<img src="'+p+'" alt="Foto event" style="width:110px;height:80px;object-fit:cover;border-radius:12px">'}).join("")+"</div>":"")+
+  '<p class="small"><b>'+c.hadir+'</b> hadir • <b>'+c.mungkin+'</b> mungkin • <b>'+c.tidak+'</b> tidak bisa</p>'+
+  '<div class="btnrow">'+[["hadir","✅ Hadir"],["mungkin","🤔 Mungkin"],["tidak","❌ Tidak"]].map(function(o){
+   return '<button class="btn '+(mine===o[0]?"":"soft")+'" data-cs26rsvp="'+ev.id+":"+o[0]+'">'+o[1]+"</button>"}).join("")+"</div>"+
+  '<div class="btnrow" style="margin-top:8px"><button class="btn soft" data-cs26invite="'+ev.id+'">✉️ Undang Teman</button>'+
+  '<button class="btn soft" data-cs26remind="'+ev.id+'">'+(C.reminders[ev.id]?"🔔 Pengingat Aktif":"🔕 Ingatkan Saya")+"</button></div>"+
+  '<div class="btnrow" style="margin-top:8px"><a class="btn soft" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+
+   encodeURIComponent(ev.place)+'">🗺️ Buka Peta</a>'+
+  '<label class="btn soft" style="text-align:center">📷 Foto Event<input type="file" accept="image/*" hidden data-cs26evphoto="'+ev.id+'"></label></div>'+
+  '<iframe title="Peta lokasi event" loading="lazy" style="width:100%;height:180px;border:0;border-radius:14px;margin-top:10px" src="https://www.google.com/maps?q='+
+   encodeURIComponent(ev.place)+'&output=embed"></iframe></article>'}).join(""));
+ $("#cs26EvNew").onclick=eventCreate;
+ $$("[data-cs26rsvp]").forEach(function(b){b.onclick=function(){
+  var p=b.dataset.cs26rsvp.split(":");C.rsvp[p[0]]=C.rsvp[p[0]]||{};
+  C.rsvp[p[0]][myUid()]=p[1];saveC();toast("RSVP tersimpan: "+p[1]+" ✓");eventsSheet()}});
+ $$("[data-cs26remind]").forEach(function(b){b.onclick=function(){
+  var id=b.dataset.cs26remind;C.reminders[id]=!C.reminders[id];saveC();
+  if(C.reminders[id]&&window.Notification&&Notification.permission==="default")
+   Notification.requestPermission();
+  toast(C.reminders[id]?"Pengingat event aktif 🔔":"Pengingat dimatikan");eventsSheet()}});
+ $$("[data-cs26invite]").forEach(function(b){b.onclick=function(){inviteSheet(b.dataset.cs26invite)}});
+ $$("[data-cs26evphoto]").forEach(function(inp2){inp2.onchange=function(){
+  var f=this.files[0];if(!f)return;var id=this.dataset.cs26evphoto;
+  var r=new FileReader();r.onload=function(){var ev=C.events.filter(function(x){return x.id===id})[0];
+   if(ev){ev.photos=ev.photos||[];ev.photos.unshift(String(r.result).slice(0,400000));
+    ev.photos=ev.photos.slice(0,6);saveC();toast("Foto event ditambah 📷");eventsSheet()}};
+  r.readAsDataURL(f)}})}
+function eventCreate(){openSheet("<h2>📅 Buat Event</h2>"+
+ field("Judul",inp("cs26EvTitle","Nama acara"))+
+ field("Deskripsi",'<textarea id="cs26EvDesc" rows="3" maxlength="400"></textarea>')+
+ field("Waktu",'<input type="datetime-local" id="cs26EvAt" value="'+dtLocal(Date.now()+7*864e5)+'">')+
+ field("Lokasi",inp("cs26EvPlace","Nama tempat / alamat"))+
+ '<button class="btn" id="cs26EvSave" style="width:100%">Terbitkan Event</button>');
+ $("#cs26EvSave").onclick=function(){var t=$("#cs26EvTitle").value.trim();
+  if(!t)return toast("Isi judul event dulu");
+  C.events.unshift({id:uid("ev"),title:t,desc:$("#cs26EvDesc").value.trim(),
+   at:new Date($("#cs26EvAt").value).getTime()||Date.now()+864e5,
+   place:$("#cs26EvPlace").value.trim()||"Bekasi",host:myName2(),photos:[]});
+  saveC();notify("📅","Event kamu terbit: "+t);toast("Event terbit 📅");eventsSheet()}}
+function inviteSheet(evId){var ev=C.events.filter(function(x){return x.id===evId})[0];
+ var people=(FB.profiles||[]).filter(function(x){return x.uid!==FB.uid});
+ openSheet("<h2>✉️ Undang Teman</h2><p class='small muted'>Ke event <b>"+E(ev?ev.title:"")+"</b>. Hanya akun asli terdaftar.</p>"+
+ (people.length?people.slice(0,20).map(function(x){var d=x.d||{};
+   return '<div class="menuitem"><span><b>'+E(d.nickname||"Pengguna")+'</b>'+
+   (d.username?'<br><span class="uname">@'+E(d.username)+"</span>":"")+"</span>"+
+   '<button class="chip" style="margin-left:auto" data-cs26inv="'+E(x.uid)+":"+E(d.nickname||"")+'">Undang</button></div>'}).join("")
+  :'<div class="empty"><div class="big">👥</div>Belum ada akun asli lain yang tampil. Undang lewat bagikan link event ini ke temanmu.</div>'));
+ $$("[data-cs26inv]").forEach(function(b){b.onclick=function(){
+  var p=b.dataset.cs26inv.split(":");
+  if(dbok())firebase.firestore().collection("chainlychat_notifications").add(
+   {toUid:p[0],fromUid:FB.uid,fromName:myName2(),type:"event-invite",
+    text:"mengundang kamu ke event "+(ev?ev.title:""),at:Date.now()}).catch(function(){});
+  b.textContent="Terundang ✓";b.disabled=true;toast("Undangan terkirim ke "+p[1]+" ✉️")}})}
+
+/* ---------- 3. Teman Baru / Dating (orang asli saja) ---------- */
+function datingSheet(){var verified=!!(account()&&account().verifiedHuman);
+ if(!verified){openSheet("<h2>💘 Teman Baru</h2>"+
+  '<div class="empty"><div class="big">🪪</div><b>Khusus manusia terverifikasi</b>'+
+  '<p>Fitur kenalan hanya untuk akun lolos Verify Liveness, demi keamanan. '+
+  'Tidak ada profil palsu/virtual di sini — hanya orang asli terdaftar.</p>'+
+  '<button class="btn" id="cs26Verify">🪪 Verify Liveness Sekarang</button></div>');
+  $("#cs26Verify").onclick=function(){if(typeof faceVerifySheet==="function")faceVerifySheet()};
+  return}
+ var people=(FB.profiles||[]).filter(function(x){var d=x.d||{};
+  return x.uid!==FB.uid&&!isBlockedUid(x.uid)&&d.verifiedHuman&&
+   !C.dating.likes[x.uid]&&!C.dating.passes[x.uid]});
+ if(C.dating.interests.length)people=people.filter(function(x){
+  var ints=(x.d&&x.d.interests)||[];
+  return ints.some(function(i){return C.dating.interests.indexOf(i)>=0})});
+ var cur=people[0];
+ openSheet("<h2>💘 Teman Baru</h2>"+
+ '<p class="small muted">Hanya orang asli terverifikasi liveness. Match terbentuk kalau dua-duanya saling suka, baru bisa chat. '+
+ 'Lokasi persis tidak pernah ditampilkan.</p>'+
+ field("Minatku (pisah koma)",inp("cs26Ints","musik, game, film",C.dating.interests.join(", ")))+
+ '<button class="btn soft" id="cs26IntsSave" style="width:100%">Simpan Minat & Saring</button>'+
+ (cur?'<article class="cs26card cs26swipe" id="cs26SwipeCard"><div style="text-align:center;font-size:64px">'+
+   (cur.d.photoData?'<img src="'+E(cur.d.photoData)+'" alt="Foto profil" style="width:150px;height:150px;object-fit:cover;border-radius:50%">':"👤")+
+   '</div><h3 style="text-align:center">'+E(cur.d.nickname||"Pengguna")+" ✓"+
+   (cur.d.username?'<div class="uname">@'+E(cur.d.username)+"</div>":"")+"</h3>"+
+   '<p class="small muted" style="text-align:center">📍 '+E(cur.d.city||"")+
+   ((cur.d.interests||[]).length?" • "+E(cur.d.interests.join(", ")):"")+"</p>"+
+   "<p>"+E(cur.d.bio||"")+"</p>"+
+   '<div class="btnrow"><button class="btn ghost" id="cs26Pass">✕ Lewati</button>'+
+   '<button class="btn" id="cs26Like">❤️ Suka</button></div>'+
+   '<div class="btnrow" style="margin-top:8px"><button class="btn soft" id="cs26DReport">🚩 Laporkan</button>'+
+   '<button class="btn soft" id="cs26DBlock">🚫 Blokir</button></div></article>'
+  :'<div class="empty"><div class="big">💘</div><b>Belum ada profil asli terverifikasi lain</b>'+
+   '<p>Begitu pengguna asli lain lolos liveness dan tampil di sekitar, kartunya muncul di sini. '+
+   'Kami tidak menampilkan orang virtual/palsu.</p></div>')+
+ (C.dating.matches.length?'<h3>Match kamu</h3>'+C.dating.matches.map(function(m){
+   return '<div class="menuitem"><span><b>'+E(m.name)+'</b><br><span class="small muted">Saling suka ✓</span></span>'+
+   '<button class="chip" style="margin-left:auto" data-cs26matchchat="'+E(m.uid)+'">💬 Chat</button></div>'}).join(""):""));
+ $("#cs26IntsSave").onclick=function(){
+  C.dating.interests=$("#cs26Ints").value.split(",").map(function(s){return s.trim().toLowerCase()}).filter(Boolean);
+  saveC();datingSheet()};
+ if(cur){var card=$("#cs26SwipeCard"),sx=0;
+  card.addEventListener("pointerdown",function(e){sx=e.clientX});
+  card.addEventListener("pointerup",function(e){var dx=e.clientX-sx;
+   if(dx>70)$("#cs26Like").click();else if(dx<-70)$("#cs26Pass").click()});
+  $("#cs26Pass").onclick=function(){C.dating.passes[cur.uid]=Date.now();saveC();datingSheet()};
+  $("#cs26Like").onclick=function(){C.dating.likes[cur.uid]=Date.now();saveC();
+   function done(mutual){if(mutual&&!C.dating.matches.some(function(m){return m.uid===cur.uid})){
+     C.dating.matches.unshift({uid:cur.uid,name:cur.d.nickname||"Pengguna",at:Date.now()});saveC();
+     notify("💘","Match baru dengan "+(cur.d.nickname||"pengguna")+"!");
+     toast("Match! Kalian saling suka 💘")}
+    else toast("Suka terkirim ❤️ Match kalau dia juga suka kamu");
+    datingSheet()}
+   if(dbok()){var col=firebase.firestore().collection("chainlychat_dating");
+    col.doc(FB.uid+"_"+cur.uid).set({from:FB.uid,to:cur.uid,at:Date.now()}).catch(function(){});
+    col.doc(cur.uid+"_"+FB.uid).get().then(function(s){done(s.exists)}).catch(function(){done(false)})}
+   else done(false)};
+  $("#cs26DBlock").onclick=function(){if(typeof blockUser==="function")
+   blockUser(cur.uid,cur.d.nickname||"",function(){datingSheet()});else datingSheet()};
+  $("#cs26DReport").onclick=function(){toast("Laporan terkirim, profil disembunyikan untukmu 🚩");
+   C.dating.passes[cur.uid]=Date.now();saveC();datingSheet()}}
+ $$("[data-cs26matchchat]").forEach(function(b){b.onclick=function(){
+  closeSheet();if(typeof openRealChat==="function")openRealChat(b.dataset.cs26matchchat)}})}
+
+/* ---------- 4. Live Shopping ---------- */
+function shopProducts(){var demo=[
+ {id:"mp-1",name:"Kopi Arabika Gayo 200g",price:68000,emoji:"☕"},
+ {id:"mp-2",name:"Kaos Chainly Biru",price:99000,emoji:"👕"},
+ {id:"mp-3",name:"Headphone Bluetooth",price:249000,emoji:"🎧"}];
+ var mine=[];try{mine=(S.cs23&&S.cs23.products)||[]}catch(e){}
+ return mine.concat(demo)}
+function liveShopSheet(){var prods=shopProducts();
+ var pinned=prods.filter(function(p){return p.id===C.pinned})[0]||prods[0];
+ var total=C.cart.reduce(function(a,i){return a+i.price*i.qty},0);
+ openSheet("<h2>🛍️ Live Shopping</h2>"+
+ '<p class="small muted">Jualan saat live: pin produk, penonton masukkan keranjang, checkout demo '+
+ 'Saldo ChainlyPay / QRIS ChainlySecure. Kartu tidak diminta/disimpan. Bukan uang asli.</p>'+
+ '<div class="cs26stage" style="min-height:260px"><div style="padding:34px 20px;text-align:center">'+
+ '<span class="tag" style="background:#e41e3f;color:#fff">🔴 LIVE DEMO</span>'+
+ '<h3 style="margin:12px 0 4px">'+E(myName2())+' Live Shopping</h3>'+
+ '<p class="small" style="opacity:.85">Mulai live asli dari menu Buat → Live Streaming, lalu pin produk di sini.</p>'+
+ '<button class="btn" id="cs26GoLive">🔴 Buka Live Streaming</button></div>'+
+ (pinned?'<div class="cs26pin"><span style="font-size:30px">'+E(pinned.emoji||"🛍️")+'</span>'+
+  '<span style="flex:1;min-width:0"><b>'+E(pinned.name)+'</b><br><b style="color:var(--blue)">'+rp(pinned.price)+'</b></span>'+
+  '<button class="btn" data-cs26addcart="'+pinned.id+'">＋ Keranjang</button></div>':"")+"</div>"+
+ '<h3>Produk untuk di-pin</h3><div class="cs26grid">'+prods.map(function(p){
+  return '<button data-cs26pin="'+p.id+'">'+E(p.emoji||"🛍️")+" "+E(p.name)+"<br>"+rp(p.price)+
+   (C.pinned===p.id?"<br>📌 Ter-pin":"")+"</button>"}).join("")+"</div>"+
+ '<h3>🧺 Keranjang ('+C.cart.reduce(function(a,i){return a+i.qty},0)+')</h3>'+
+ (C.cart.length?C.cart.map(function(i,ix){
+   return '<div class="menuitem"><span><b>'+E(i.name)+'</b><br><span class="small muted">'+
+   rp(i.price)+" × "+i.qty+'</span></span><button class="chip" style="margin-left:auto" data-cs26rmcart="'+ix+'">Hapus</button></div>'}).join("")+
+  '<p><b>Total: '+rp(total)+'</b></p>'+
+  '<button class="btn" id="cs26ShopPay" style="width:100%">💙 Checkout Saldo ChainlyPay (Demo)</button>'+
+  '<button class="btn soft" id="cs26ShopQris" style="width:100%;margin-top:8px">▦ Checkout QRIS ChainlySecure (Demo)</button>'
+  :'<p class="small muted">Keranjang kosong. Pin produk lalu tambahkan.</p>')+
+ (C.shopOrders.length?'<h3>Pesanan live terakhir</h3>'+C.shopOrders.slice(0,4).map(function(o){
+   return '<div class="menuitem"><span><b>'+E(o.items)+' item</b><br><span class="small muted">'+
+   E(o.method)+" • "+dayStr(o.at)+'</span></span><span style="margin-left:auto"><b>'+rp(o.total)+"</b></span></div>"}).join(""):""));
+ $("#cs26GoLive").onclick=function(){if(window.ChainlySocial19)window.ChainlySocial19.livesSheet()};
+ $$("[data-cs26pin]").forEach(function(b){b.onclick=function(){C.pinned=b.dataset.cs26pin;saveC();
+  toast("Produk di-pin 📌");liveShopSheet()}});
+ $$("[data-cs26addcart]").forEach(function(b){b.onclick=function(){
+  var p=prods.filter(function(x){return x.id===b.dataset.cs26addcart})[0];if(!p)return;
+  var ex=C.cart.filter(function(i){return i.id===p.id})[0];
+  if(ex)ex.qty++;else C.cart.push({id:p.id,name:p.name,price:p.price,qty:1});
+  saveC();toast("Masuk keranjang 🧺");liveShopSheet()}});
+ $$("[data-cs26rmcart]").forEach(function(b){b.onclick=function(){
+  C.cart.splice(+b.dataset.cs26rmcart,1);saveC();liveShopSheet()}});
+ function checkout(method,href){if(!C.cart.length)return;
+  C.shopOrders.unshift({items:C.cart.reduce(function(a,i){return a+i.qty},0),
+   total:total,method:method,at:Date.now()});C.cart=[];saveC();
+  notify("🛍️","Pesanan Live Shopping demo dibuat via "+method);
+  openSheet("<h2>✅ Pesanan Demo Dibuat</h2><p>Total <b>"+rp(total)+"</b> via "+E(method)+
+   ".</p><p class='small muted'>Demo ekosistem, bukan transaksi uang asli. Kartu tidak disimpan.</p>"+
+   '<a class="btn" style="width:100%;text-decoration:none" href="'+href+'">Lanjut di '+E(method)+' ↗</a>'+
+   '<button class="btn soft" id="cs26ShopBack" style="width:100%;margin-top:8px">Kembali Live Shopping</button>');
+  $("#cs26ShopBack").onclick=liveShopSheet}
+ var bp=$("#cs26ShopPay"),bq=$("#cs26ShopQris");
+ if(bp)bp.onclick=function(){checkout("Saldo ChainlyPay","/chainlypay/")};
+ if(bq)bq.onclick=function(){checkout("QRIS ChainlySecure","/chainlysecure/")}}
+
+/* ---------- 5. AI Caption & Filter Foto ---------- */
+function aiPhotoSheet(){var st={img:null,filter:"none"};
+ openSheet("<h2>✨ AI Caption & Filter Foto</h2>"+
+ '<p class="small muted">Caption dibuat <b>AI demo di perangkat</b> dari warna/cahaya foto (heuristik lokal, '+
+ 'bukan model AI server). Filter dan hapus background juga diproses lokal di browser.</p>'+
+ field("Foto",'<input type="file" id="cs26Photo" accept="image/*">')+
+ '<button class="btn soft" id="cs26Sample" style="width:100%">🖼️ Pakai Foto Contoh</button>'+
+ '<canvas id="cs26Canvas" width="640" height="480" style="width:100%;border-radius:16px;background:var(--bg);margin-top:12px"></canvas>'+
+ '<div class="cs26filters">'+[["none","Asli"],["sepia(0.7)","Sepia"],["grayscale(1)","Hitam Putih"],
+  ["saturate(1.8)","Vivid"],["hue-rotate(40deg)","Hangat"],["contrast(1.3) brightness(1.1)","Cerah"],
+  ["blur(2px)","Lembut"]].map(function(f){
+   return '<button class="chip" data-cs26filter="'+f[0]+'">'+f[1]+"</button>"}).join("")+"</div>"+
+ '<button class="btn" id="cs26GenCap" style="width:100%">✨ Buat Caption AI</button>'+
+ '<div id="cs26Caps"></div>'+
+ field("Tulisanmu",'<textarea id="cs26MyText" rows="2" placeholder="tulis caption kasar di sini"></textarea>')+
+ '<button class="btn soft" id="cs26Improve" style="width:100%">🪄 Perbaiki Tulisan</button>'+
+ '<div class="btnrow" style="margin-top:10px"><button class="btn soft" id="cs26BgRemove">✂️ Hapus Background (sederhana)</button>'+
+ '<button class="btn soft" id="cs26Download">⬇️ Unduh Hasil</button></div>'+
+ '<p class="small muted">Hapus background versi sederhana: warna sudut foto dijadikan transparan. '+
+ 'Hasil terbaik untuk foto berlatar polos.</p>');
+ var cv=$("#cs26Canvas"),ctx=cv.getContext("2d");
+ function draw(){ctx.filter=st.filter;ctx.clearRect(0,0,640,480);
+  if(st.img)ctx.drawImage(st.img,0,0,640,480);
+  else{ctx.fillStyle="#dbeafe";ctx.fillRect(0,0,640,480);ctx.fillStyle="#0b5ed7";
+   ctx.font="900 34px sans-serif";ctx.textAlign="center";ctx.fillText("Pilih foto dulu",320,250)}}
+ draw();
+ function loadSrc(src){var im=new Image();im.onload=function(){st.img=im;draw()};im.src=src}
+ $("#cs26Photo").onchange=function(){var f=this.files[0];if(!f)return;
+  var r=new FileReader();r.onload=function(){loadSrc(r.result)};r.readAsDataURL(f)};
+ $("#cs26Sample").onclick=function(){var c2=document.createElement("canvas");c2.width=640;c2.height=480;
+  var x=c2.getContext("2d");var g=x.createLinearGradient(0,0,0,480);
+  g.addColorStop(0,"#38bdf8");g.addColorStop(0.65,"#fbbf24");g.addColorStop(1,"#166534");
+  x.fillStyle=g;x.fillRect(0,0,640,480);x.fillStyle="#fff7cc";
+  x.beginPath();x.arc(500,110,52,0,7);x.fill();x.fillStyle="#14532d";
+  x.beginPath();x.moveTo(0,480);x.lineTo(220,300);x.lineTo(420,480);x.fill();
+  loadSrc(c2.toDataURL())};
+ $$("[data-cs26filter]").forEach(function(b){b.onclick=function(){
+  st.filter=b.dataset.cs26filter;draw();toast("Filter diterapkan 🎨")}});
+ function analyze(){if(!st.img)return null;
+  var c2=document.createElement("canvas");c2.width=32;c2.height=24;var x=c2.getContext("2d");
+  x.drawImage(st.img,0,0,32,24);var d=x.getImageData(0,0,32,24).data;
+  var r=0,g=0,b=0,n=d.length/4;
+  for(var i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}
+  r/=n;g/=n;b/=n;var bright=(r+g+b)/3;
+  var mood=bright>170?"cerah dan hangat":bright>100?"tenang dan seimbang":"syahdu dan dalam";
+  var tone=b>r&&b>g?"biru langit":g>r?"hijau alam":r>150?"keemasan":"netral";
+  return{mood:mood,tone:tone,bright:Math.round(bright)}}
+ $("#cs26GenCap").onclick=function(){var a=analyze();
+  if(!a)return toast("Pilih foto dulu");
+  var caps=["Momen "+a.mood+" dengan nuansa "+a.tone+" hari ini. ✨ #ChainlySocial #momen",
+   "Kadang yang sederhana justru paling berkesan. 📸 #fotohariini",
+   "Menikmati warna "+a.tone+" dan cerita di baliknya. 🌿 #ceritahariini"];
+  C.aiCaps=caps;saveC();
+  $("#cs26Caps").innerHTML='<p class="small muted">Saran caption (AI demo lokal, cahaya '+a.bright+'/255):</p>'+
+   caps.map(function(c,i){return '<button class="menuitem" data-cs26cap="'+i+'"><span>'+E(c)+"</span></button>"}).join("");
+  $$("[data-cs26cap]").forEach(function(b){b.onclick=function(){
+   $("#cs26MyText").value=caps[+b.dataset.cs26cap];toast("Caption dipakai ✨")}})};
+ $("#cs26Improve").onclick=function(){var t=$("#cs26MyText").value.trim();
+  if(!t)return toast("Tulis dulu caption-nya");
+  t=t.charAt(0).toUpperCase()+t.slice(1);
+  if(!/[.!?]$/.test(t))t+=".";
+  if(t.indexOf("#")<0)t+=" #ChainlySocial";
+  $("#cs26MyText").value=t;toast("Tulisan dirapikan 🪄")};
+ $("#cs26BgRemove").onclick=function(){if(!st.img)return toast("Pilih foto dulu");
+  draw();var im=ctx.getImageData(0,0,640,480),d=im.data;
+  var r0=d[0],g0=d[1],b0=d[2];
+  for(var i=0;i<d.length;i+=4){var dist=Math.abs(d[i]-r0)+Math.abs(d[i+1]-g0)+Math.abs(d[i+2]-b0);
+   if(dist<90)d[i+3]=0}
+  ctx.putImageData(im,0,0);toast("Background polos dihapus ✂️ Unduh sebagai PNG")};
+ $("#cs26Download").onclick=function(){var a=document.createElement("a");
+  a.href=cv.toDataURL("image/png");a.download="chainlysocial-foto.png";a.click();
+  toast("Foto diunduh ⬇️")}}
+
+/* ---------- 6. Panggilan Video Grup ---------- */
+var call={stream:null,screen:null,rec:null,chunks:[],pc1:null,pc2:null};
+function stopCall(){[call.stream,call.screen].forEach(function(s){
+  if(s)s.getTracks().forEach(function(t){t.stop()})});
+ call.stream=null;call.screen=null;
+ [call.pc1,call.pc2].forEach(function(p){if(p)try{p.close()}catch(e){}});
+ call.pc1=call.pc2=null}
+function vidCallSheet(){openSheet("<h2>📹 Panggilan Video Grup</h2>"+
+ '<p class="small muted">Kamera/mic asli perangkatmu (WebRTC). Sinyal antar-perangkat memakai '+
+ 'jalur panggilan ChainlySocial yang ada; tile grup di bawah untuk undangan & pratinjau. '+
+ 'Rekaman tersimpan lokal sebagai WebM.</p>'+
+ '<div class="cs26tiles"><div class="cs26tile" id="cs26TileMe"><span>👤 Kamera belum aktif</span>'+
+ '<span class="tag2">Kamu</span></div>'+
+ '<div class="cs26tile" id="cs26TilePeer"><span>⏳ Menunggu peserta</span>'+
+ '<span class="tag2">Peserta</span></div></div>'+
+ '<div class="btnrow" style="margin-top:12px"><button class="btn" id="cs26CamOn">📹 Nyalakan Kamera</button>'+
+ '<button class="btn soft" id="cs26Mute">🎙️ Matikan Mic</button></div>'+
+ '<div class="btnrow" style="margin-top:8px"><button class="btn soft" id="cs26Share">🖥️ Berbagi Layar</button>'+
+ '<button class="btn soft" id="cs26BgFx">🌫️ Efek Latar Blur</button></div>'+
+ '<div class="btnrow" style="margin-top:8px"><button class="btn soft" id="cs26Rec">⏺️ Rekam Panggilan</button>'+
+ '<button class="btn ghost" id="cs26Hang">📞 Akhiri</button></div>'+
+ '<h3>Undang ke grup</h3><div id="cs26CallInvite">'+
+ ((FB.profiles||[]).filter(function(x){return x.uid!==FB.uid}).slice(0,8).map(function(x){
+   return '<div class="menuitem"><span><b>'+E((x.d||{}).nickname||"Pengguna")+'</b></span>'+
+   '<button class="chip" style="margin-left:auto" data-cs26callinv="'+E(x.uid)+'">Undang</button></div>'}).join("")||
+  '<p class="small muted">Belum ada akun asli lain untuk diundang.</p>')+"</div>"+
+ '<p class="small muted" id="cs26CallStatus">Status: belum terhubung.</p>');
+ function status(t){var e=$("#cs26CallStatus");if(e)e.textContent="Status: "+t}
+ $("#cs26CamOn").onclick=function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+   return status("kamera tidak tersedia di browser ini");
+  navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s){
+   call.stream=s;var tile=$("#cs26TileMe");
+   tile.innerHTML='<video id="cs26MeVideo" autoplay muted playsinline></video><span class="tag2">Kamu</span>';
+   $("#cs26MeVideo").srcObject=s;status("kamera & mic aktif ✓ (pratinjau lokal WebRTC)");
+   /* loopback WebRTC lokal untuk membuktikan jalur peer */
+   try{call.pc1=new RTCPeerConnection();call.pc2=new RTCPeerConnection();
+    call.pc1.onicecandidate=function(e){if(e.candidate)call.pc2.addIceCandidate(e.candidate).catch(function(){})};
+    call.pc2.onicecandidate=function(e){if(e.candidate)call.pc1.addIceCandidate(e.candidate).catch(function(){})};
+    call.pc2.ontrack=function(e){var t=$("#cs26TilePeer");
+     t.innerHTML='<video id="cs26PeerVideo" autoplay playsinline></video><span class="tag2">Peer (loopback lokal)</span>';
+     $("#cs26PeerVideo").srcObject=e.streams[0]};
+    s.getTracks().forEach(function(tr){call.pc1.addTrack(tr,s)});
+    call.pc1.createOffer().then(function(o){return call.pc1.setLocalDescription(o)})
+     .then(function(){return call.pc2.setRemoteDescription(call.pc1.localDescription)})
+     .then(function(){return call.pc2.createAnswer()})
+     .then(function(a){return call.pc2.setLocalDescription(a)})
+     .then(function(){return call.pc1.setRemoteDescription(call.pc2.localDescription)})
+     .then(function(){status("WebRTC terhubung (loopback lokal) ✓ Antar-perangkat via undangan chat")})
+     .catch(function(){});
+   }catch(e){}
+  }).catch(function(){status("izin kamera/mic ditolak atau tidak ada perangkat")})};
+ $("#cs26Mute").onclick=function(){if(!call.stream)return toast("Nyalakan kamera dulu");
+  var tr=call.stream.getAudioTracks()[0];if(tr){tr.enabled=!tr.enabled;
+   this.textContent=tr.enabled?"🎙️ Matikan Mic":"🔇 Nyalakan Mic"}};
+ $("#cs26Share").onclick=function(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia)
+   return toast("Berbagi layar tidak didukung browser ini");
+  navigator.mediaDevices.getDisplayMedia({video:true}).then(function(s){
+   call.screen=s;var tile=$("#cs26TilePeer");
+   tile.innerHTML='<video id="cs26ScreenVideo" autoplay playsinline></video><span class="tag2">Layar kamu</span>';
+   $("#cs26ScreenVideo").srcObject=s;status("berbagi layar aktif 🖥️");
+  }).catch(function(){toast("Berbagi layar dibatalkan")})};
+ $("#cs26BgFx").onclick=function(){var v=$("#cs26MeVideo");
+  if(!v)return toast("Nyalakan kamera dulu");
+  v.style.filter=v.style.filter?"":"blur(3px) saturate(1.2)";
+  toast(v.style.filter?"Efek latar blur aktif 🌫️":"Efek latar mati")};
+ $("#cs26Rec").onclick=function(){
+  if(call.rec&&call.rec.state==="recording"){call.rec.stop();this.textContent="⏺️ Rekam Panggilan";return}
+  if(!call.stream)return toast("Nyalakan kamera dulu");
+  if(!window.MediaRecorder)return toast("Rekaman tidak didukung browser ini");
+  call.chunks=[];call.rec=new MediaRecorder(call.stream);
+  call.rec.ondataavailable=function(e){call.chunks.push(e.data)};
+  call.rec.onstop=function(){var blob=new Blob(call.chunks,{type:"video/webm"});
+   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+   a.download="chainlysocial-panggilan.webm";a.click();toast("Rekaman diunduh ⏺️")};
+  call.rec.start();this.textContent="⏹️ Berhenti & Unduh";toast("Merekam…")};
+ $("#cs26Hang").onclick=function(){stopCall();closeSheet();toast("Panggilan diakhiri 📞")};
+ $$("[data-cs26callinv]").forEach(function(b){b.onclick=function(){
+  if(dbok())firebase.firestore().collection("chainlychat_notifications").add(
+   {toUid:b.dataset.cs26callinv,fromUid:FB.uid,fromName:myName2(),type:"video-call",
+    text:"mengundang kamu panggilan video grup",at:Date.now()}).catch(function(){});
+  b.textContent="Terundang ✓";b.disabled=true;toast("Undangan panggilan terkirim 📹")}})}
+
+/* ---------- 7. Halaman Bisnis & Iklan ---------- */
+function bizSheet(){var biz=C.biz;
+ openSheet("<h2>🏢 Halaman Bisnis & Iklan</h2>"+
+ (biz?'<article class="cs26card"><div style="font-size:42px">'+E(biz.emoji||"🏢")+'</div>'+
+  '<b style="font-size:19px">'+E(biz.name)+'</b><div class="small muted">'+E(biz.category)+"</div>"+
+  "<p>"+E(biz.desc)+"</p>"+
+  '<div class="btnrow">'+(biz.wa?'<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+
+   E(biz.wa.replace(/\D/g,""))+'">💬 WhatsApp</a>':"")+
+  '<a class="btn soft" style="text-decoration:none" href="/chainlymarketplace/">🛍️ Beli</a></div></article>'
+  :'<p class="small muted">Belum ada halaman bisnis. Buat untuk brand/tokomu.</p>')+
+ '<h3>'+(biz?"Edit":"Buat")+' Halaman</h3>'+
+ field("Nama bisnis",inp("cs26BizName","Chainly Teknologi",biz&&biz.name))+
+ field("Kategori",inp("cs26BizCat","Teknologi / Kuliner / Fashion",biz&&biz.category))+
+ field("Deskripsi",'<textarea id="cs26BizDesc" rows="2" maxlength="300">'+E(biz?biz.desc:"")+"</textarea>")+
+ field("Nomor WhatsApp (628…)",inp("cs26BizWa","6281234567890",biz&&biz.wa))+
+ field("Emoji logo",inp("cs26BizEmoji","🏢",biz&&biz.emoji))+
+ '<button class="btn" id="cs26BizSave" style="width:100%">Simpan Halaman Bisnis</button>'+
+ '<h3>🚀 Boost Postingan (pakai poin)</h3>'+
+ '<p class="small muted">Poin kamu: <b>'+ptsBal()+'</b>. Boost demo 50 poin menaikkan jangkauan estimasi postinganmu di insight.</p>'+
+ '<div id="cs26BoostList">'+
+ (D().posts.filter(function(p){return p.uid===myUid()}).slice(0,5).map(function(p){
+   return '<div class="menuitem"><span>'+E((p.text||"Postingan").slice(0,60))+'</span>'+
+   '<button class="chip" style="margin-left:auto" data-cs26boost="'+p.id+'">🚀 Boost 50 poin</button></div>'}).join("")||
+  '<p class="small muted">Belum ada postinganmu. Buat postingan dulu dari tombol ＋.</p>')+"</div>"+
+ '<h3>📈 Insight Iklan (grafik garis)</h3><div id="cs26AdChart"></div>');
+ function chart(){var days=[],i;for(i=13;i>=0;i--){var d=new Date(Date.now()-i*864e5);
+   var boost=C.boosts.filter(function(b){return new Date(b.at).toDateString()===d.toDateString()}).length;
+   var posts=D().posts.filter(function(p){return p.uid===myUid()&&
+    new Date(p.createdAt).toDateString()===d.toDateString()}).length;
+   days.push({label:d.getDate()+"/"+(d.getMonth()+1),reach:posts*41+boost*260,clicks:posts*6+boost*38})}
+  var max=Math.max(10,Math.max.apply(null,days.map(function(d){return d.reach})));
+  function pts(k){return days.map(function(d,i){return (20+i*43)+","+(150-(d[k]/max)*125)}).join(" ")}
+  $("#cs26AdChart").innerHTML=
+   '<svg viewBox="0 0 600 180" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px" role="img" aria-label="Grafik garis insight iklan">'+
+   '<polyline fill="none" stroke="#0b5ed7" stroke-width="3.5" points="'+pts("reach")+'"/>'+
+   '<polyline fill="none" stroke="#128c4a" stroke-width="3" points="'+pts("clicks")+'"/>'+
+   days.map(function(d,i){return i%3===0?'<text x="'+(20+i*43)+'" y="172" font-size="11" fill="currentColor">'+d.label+"</text>":""}).join("")+
+   '</svg><p class="small muted"><span style="color:#0b5ed7">━</span> Jangkauan (estimasi demo) '+
+   '<span style="color:#128c4a">━</span> Klik tombol</p>'}
+ chart();
+ $("#cs26BizSave").onclick=function(){var name=$("#cs26BizName").value.trim();
+  if(!name)return toast("Isi nama bisnis dulu");
+  C.biz={name:name,category:$("#cs26BizCat").value.trim()||"Bisnis",
+   desc:$("#cs26BizDesc").value.trim(),wa:$("#cs26BizWa").value.trim(),
+   emoji:$("#cs26BizEmoji").value||"🏢"};saveC();toast("Halaman bisnis tersimpan 🏢");bizSheet()};
+ $$("[data-cs26boost]").forEach(function(b){b.onclick=function(){
+  if(!ptsSpend(50,"Boost postingan ChainlySocial"))
+   return toast("Poin tidak cukup ("+ptsBal()+"). Kumpulkan di Chainly Super App.");
+  C.boosts.unshift({postId:b.dataset.cs26boost,at:Date.now(),points:50});saveC();
+  notify("🚀","Postinganmu di-boost 50 poin");
+  toast("Postingan di-boost 🚀");bizSheet()}})}
+
+/* ---------- 8. Game Bareng & Tantangan ---------- */
+var GAMES=[["🏍️","NYELIP LISTRIK","/nyelip-listrik/"],["🚗","Keliling Jakarta 3D","/keliling-jakarta/"],
+ ["🎮","Chainly Games","/nyelip-listrik/"],["♟️","Catur & Suit di Chat","chat"]];
+var CHALLENGES=["Foto langit hari ini ☁️","Foto makanan favoritmu 🍜","Foto sudut kota Bekasi 🏙️",
+ "Foto hewan lucu 🐱","Foto kopi/teh pagi ini ☕","Foto sunset 🌇","Foto workspace-mu 💻"];
+function gamesSheet(){var today=new Date().toDateString();
+ var chal=CHALLENGES[new Date().getDate()%CHALLENGES.length];
+ var done=C.challenge.date===today;
+ var week=C.scores.filter(function(s){return Date.now()-s.at<7*864e5})
+  .sort(function(a,b){return b.score-a.score}).slice(0,10);
+ openSheet("<h2>🎮 Game Bareng & Tantangan</h2>"+
+ '<p class="small muted">Main game Chainly bareng teman, papan peringkat mingguan (perangkat ini), '+
+ 'dan tantangan foto harian berhadiah poin demo.</p>'+
+ '<div class="cs26grid">'+GAMES.map(function(g){
+  return '<button data-cs26game="'+g[2]+'">'+g[0]+" "+g[1]+"</button>"}).join("")+"</div>"+
+ '<div id="cs26GameFrame"></div>'+
+ '<h3>🏆 Papan Peringkat Mingguan</h3>'+
+ (week.length?week.map(function(s,i){return '<div class="menuitem"><span><b>#'+(i+1)+" "+E(s.name)+
+   '</b> <span class="small muted">'+E(s.game)+'</span></span><span style="margin-left:auto"><b>'+
+   s.score+"</b></span></div>"}).join("")
+  :'<p class="small muted">Belum ada skor minggu ini. Main lalu catat skormu.</p>')+
+ field("Skor game terakhirku",inp("cs26Score","contoh: 1250"))+
+ '<button class="btn soft" id="cs26ScoreSave" style="width:100%">Catat Skor ke Peringkat</button>'+
+ '<h3>📸 Tantangan Foto Harian</h3><article class="cs26card"><b>'+E(chal)+'</b>'+
+ '<p class="small muted">Unggah foto sesuai tema, dapat <b>25 poin</b> demo. Sekali per hari. '+
+ 'Streak: <b>'+(C.challenge.streak||0)+' hari</b></p>'+
+ (done?'<p>✅ Tantangan hari ini selesai. Sampai besok!</p>'
+  :'<label class="btn" style="text-align:center">📷 Unggah Foto Tantangan'+
+   '<input type="file" accept="image/*" hidden id="cs26ChalPhoto"></label>')+"</article>");
+ $$("[data-cs26game]").forEach(function(b){b.onclick=function(){var u=b.dataset.cs26game;
+  if(u==="chat"){closeSheet();view="chats";render();
+   toast("Buka chat teman, lalu lampiran 🎮 Game Bareng");return}
+  $("#cs26GameFrame").innerHTML=
+   '<iframe title="Game Chainly" src="'+u+'" style="width:100%;height:52dvh;border:1px solid var(--line);border-radius:16px"></iframe>'+
+   '<a class="chip" style="text-decoration:none" href="'+u+'" target="_blank" rel="noopener">Buka layar penuh ↗</a>'}});
+ $("#cs26ScoreSave").onclick=function(){var v=parseInt($("#cs26Score").value,10);
+  if(!v)return toast("Isi skor dulu");
+  C.scores.unshift({name:myName2(),game:"Game Chainly",score:v,at:Date.now()});
+  C.scores=C.scores.slice(0,50);saveC();toast("Skor tercatat 🏆");gamesSheet()};
+ var cp=$("#cs26ChalPhoto");
+ if(cp)cp.onchange=function(){if(!this.files[0])return;
+  var yest=new Date(Date.now()-864e5).toDateString();
+  C.challenge={date:today,streak:(C.challenge.date===yest?(C.challenge.streak||0)+1:1)};
+  saveC();ptsAdd(25,"Tantangan foto harian ChainlySocial");
+  notify("📸","Tantangan foto selesai, +25 poin");
+  toast("Tantangan selesai! +25 poin 📸");gamesSheet()}}
+
+/* ---------- sidebar kiri semua fitur (hide/unhide) ---------- */
+C.side=C.side||"full";
+var SIDE=[
+ ["Utama",[["🏠","Beranda","view:home"],["🧭","Jelajahi","view:explore"],
+  ["🎬","Reels","view:reels"],["💬","Chat","view:chats","chats"],
+  ["⭕","Status 24 Jam","view:status"],["👤","Profil","view:profile"],
+  ["🔔","Notifikasi","act:notifs","notifs"]]],
+ ["Buat",[["✏️","Postingan","act:post"],["🎬","Reels Editor","feat:reels"],
+  ["🔴","Live Streaming","act:live"],["📅","Event & RSVP","feat:events"],
+  ["🎭","Stiker Stories","act:stickers"]]],
+ ["Komunitas & Sosial",[["👥","Grup","act:groups"],["🧭","Cari Teman Asli","view:discover"],
+  ["💘","Teman Baru","feat:dating"],["📞","Panggilan","view:calls"],
+  ["📹","Panggilan Video Grup","feat:vidcall"],["🎮","Game & Tantangan","feat:games"]]],
+ ["Belanja",[["🛍️","Marketplace","act:market"],["🛒","Live Shopping","feat:liveshop"]]],
+ ["Kreator",[["⭐","Kreator & Insight","act:creator"],["🏢","Halaman Bisnis & Iklan","feat:biz"],
+  ["✨","AI Caption & Filter","feat:aiphoto"],["🔖","Tersimpan & Koleksi","act:saved"]]],
+ ["Keamanan & Pengaturan",[["🔒","Privasi & Tampilan","act:privacy"],
+  ["🛡️","Keamanan & Moderasi","act:safety"],["☰","Semua Fitur v2.6","act:hub"]]]];
+function sideAction(a){
+ closeDrawer();
+ if(a.indexOf("view:")===0){view=a.slice(5);render();window.scrollTo(0,0);return}
+ if(a.indexOf("feat:")===0){open26(a.slice(5));return}
+ var k=a.slice(4);
+ if(k==="hub")hub26();
+ else if(k==="post"&&window.ChainlySocial19)window.ChainlySocial19.createPostSheet();
+ else if(k==="live"&&window.ChainlySocial19)window.ChainlySocial19.livesSheet();
+ else if(window.ChainlySocial23&&window.ChainlySocial23[k])window.ChainlySocial23[k]();
+}
+function badgeFor(kind){try{
+ if(kind==="chats")return totalUnread();
+ if(kind==="notifs")return ((S.cs23&&S.cs23.notifs)||[]).filter(function(n){return !n.read}).length;
+}catch(e){}return 0}
+function sideHTML(){var p=profile();
+ return '<div class="shead">'+avatarHTML({name:p.name,color:"#0b5ed7",photo:p.photo})+
+ '<div class="who" style="flex:1;min-width:0"><b>'+E(p.name)+'</b>'+
+ (p.username?'<div class="uname">@'+E(p.username)+'</div>':'')+'</div>'+
+ '<button class="hbtn" id="cs26SideToggle" aria-label="Sembunyikan menu" title="Sembunyikan menu (M)">⇤</button></div>'+
+ '<div class="cs26search">🔍<input id="cs26MenuSearch" placeholder="Cari menu…" aria-label="Cari menu"></div>'+
+ SIDE.map(function(g){return '<h4>'+E(g[0])+'</h4>'+g[1].map(function(it){
+  var on=it[2]==="view:"+view,b=badgeFor(it[3]);
+  return '<button class="sbtn '+(on?"on":"")+'" data-cs26side="'+it[2]+
+   '" data-label="'+E(it[1].toLowerCase())+'" title="'+E(it[1])+'"><span>'+it[0]+
+   '</span><span class="lbl">'+E(it[1])+'</span>'+
+   (b?'<span class="bdg">'+b+'</span>':'')+'</button>'}).join("")}).join("")+
+ '<p class="small muted lbl" style="padding:12px 8px">ChainlySocial v2.6.0 • tombol M untuk hide/unhide menu</p>'}
+function isDesktop(){return document.body.classList.contains("cs-desktop")}
+function applySide(){document.body.classList.toggle("cs26-rail",C.side==="rail");
+ document.body.classList.toggle("cs26-hidden",C.side==="hidden")}
+function cycleSide(){if(!isDesktop()){document.body.classList.toggle("cs26-open");return}
+ C.side=C.side==="full"?"rail":C.side==="rail"?"hidden":"full";
+ saveC();applySide();
+ toast(C.side==="full"?"Menu kiri tampil penuh":C.side==="rail"?"Menu kiri jadi ikon":"Menu kiri disembunyikan — tombol ☰ untuk tampilkan")}
+function closeDrawer(){if(!isDesktop())document.body.classList.remove("cs26-open")}
+function buildSidebar(){if($("#cs26Side"))return;
+ var app=$("#app");if(!app)return;
+ var side=document.createElement("aside");side.id="cs26Side";side.className="cs26side";
+ side.setAttribute("aria-label","Menu semua fitur ChainlySocial");
+ app.insertBefore(side,app.children[1]||null);
+ var scrim=document.createElement("div");scrim.className="cs26scrim";scrim.id="cs26Scrim";
+ document.body.appendChild(scrim);
+ scrim.onclick=closeDrawer;
+ var restore=document.createElement("button");restore.id="cs26Restore";
+ restore.textContent="☰";restore.setAttribute("aria-label","Tampilkan menu");
+ restore.onclick=cycleSide;document.body.appendChild(restore);
+ var hrow=document.querySelector("header .hrow");
+ if(hrow&&!$("#cs26Burger")){var burger=document.createElement("button");
+  burger.id="cs26Burger";burger.className="hbtn";burger.textContent="☰";
+  burger.setAttribute("aria-label","Buka menu semua fitur");
+  burger.onclick=function(){document.body.classList.add("cs26-open");refreshSide()};
+  hrow.insertBefore(burger,hrow.firstChild)}
+ refreshSide();applySide();
+ var tx=0;
+ document.addEventListener("touchstart",function(e){
+  tx=e.touches[0].clientX},{passive:true});
+ document.addEventListener("touchend",function(e){
+  var dx=e.changedTouches[0].clientX-tx;
+  if(!isDesktop()&&tx<28&&dx>60){document.body.classList.add("cs26-open");refreshSide()}
+  if(!isDesktop()&&document.body.classList.contains("cs26-open")&&dx<-60)closeDrawer()},{passive:true});
+ document.addEventListener("keydown",function(e){
+  var ae=document.activeElement;
+  if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+  if(e.key==="m"||e.key==="M")cycleSide();
+  if(e.key==="Escape")closeDrawer()})}
+function refreshSide(){var side=$("#cs26Side");if(!side)return;
+ var sig=[view,profile().name,badgeFor("chats"),badgeFor("notifs")].join("|");
+ if(side._sig===sig&&side.innerHTML)return;side._sig=sig;
+ side.innerHTML=sideHTML();
+ $$("#cs26Side [data-cs26side]").forEach(function(b){
+  b.onclick=function(){sideAction(b.dataset.cs26side)}});
+ var tg=$("#cs26SideToggle");if(tg)tg.onclick=cycleSide;
+ var ms=$("#cs26MenuSearch");
+ if(ms)ms.oninput=function(){var q=ms.value.toLowerCase();
+  $$("#cs26Side .sbtn").forEach(function(b){
+   b.style.display=b.dataset.label.indexOf(q)>=0?"":"none"});
+  $$("#cs26Side h4").forEach(function(h){h.style.display=q?"none":""})}}
+function inject(){buildSidebar();refreshSide();
+ var viewEl=$("#view");if(!viewEl)return;
+ if(!$("#cs26Card")&&viewEl.textContent.indexOf("Menu Lainnya")>=0){
+  var card=document.createElement("section");card.className="fbcard";card.id="cs26Card";
+  card.innerHTML='<div class="fbpad" style="padding-bottom:2px"><b>✨ Fitur Baru v2.6.0</b>'+
+   '<div class="small muted">Semua fitur juga ada di menu kiri ☰</div></div>'+
+   FEATS.map(function(f){return '<button class="menuitem" data-cs26feat="'+f[2]+
+    '" style="padding-left:14px;padding-right:14px"><span>'+f[0]+" "+f[1]+
+    '</span><span style="margin-left:auto" class="muted">›</span></button>'}).join("");
+  viewEl.appendChild(card);bindFeat($$("#cs26Card [data-cs26feat]"))}
+ var sheet=$("#sheet");
+ if(sheet&&sheet.textContent.indexOf("Buat di ChainlySocial")>=0&&!$("#cs26CreateExtra")){
+  var extra=document.createElement("div");extra.id="cs26CreateExtra";
+  extra.innerHTML=[["🎬","Reels Editor","reels"],["📅","Event & RSVP","events"],
+   ["🛍️","Live Shopping","liveshop"],["✨","AI Caption & Filter","aiphoto"],
+   ["🏢","Halaman Bisnis","biz"]].map(function(m){
+   return '<button class="menuitem" data-cs26feat="'+m[2]+'"><span>'+m[0]+" "+m[1]+
+    '</span><span style="margin-left:auto" class="muted">›</span></button>'}).join("");
+  sheet.appendChild(extra);bindFeat($$("#cs26CreateExtra [data-cs26feat]"))}}
+var obs=new MutationObserver(function(){inject()});
+obs.observe(document.body,{childList:true,subtree:true});
+inject();
+window.ChainlySocial26={version:"2.6.0",hub:hub26,open:open26,
+ reels:reelsEditor,events:eventsSheet,dating:datingSheet,liveshop:liveShopSheet,
+ aiphoto:aiPhotoSheet,vidcall:vidCallSheet,biz:bizSheet,games:gamesSheet,
+ stopCall:stopCall,data:function(){return C},side:cycleSide,refreshSide:refreshSide};
 })();
 </script>
 
