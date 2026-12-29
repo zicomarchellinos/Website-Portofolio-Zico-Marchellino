@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank v3.0.0: demo fiktif mobile banking iOS putih-biru, sederhana dan responsif. Login ChainlySSO, KYC, Face ID, kartu debit/kredit, transfer review PIN, QRIS, kurs valas, poin. Bukan bank sungguhan.">
+<meta name="description" content="ChainlyBank v3.1.0: demo fiktif mobile banking ala Livin pattern, biru-putih, sederhana dan responsif. Akun baru bonus Rp100.000. Login ChainlySSO, KYC, Face ID, kartu debit/kredit, transfer review PIN, QRIS, kurs valas, poin. Bukan bank sungguhan.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -1795,14 +1795,14 @@ function demoLogin(){
     S.kyc={fullName:"Pengguna Demo",branchCode:"101",purpose:t("purpose2"),nikMasked:"••••••••••••1234",job:"Karyawan Swasta",incomeRange:"Rp5–10 juta",address:{street:"Jl. Demo No. 1",city:"Jakarta",prov:"DKI Jakarta"}};
     S.account=makeAccount(num,"101","Pengguna Demo",e,"123456");
     S.txs=seedTxs(S.account);
-    S.account.balance=4993500;
+    S.account.balance=100000;
   }
   save();registerOwnAccount();claimInbox();render();
 }
 function makeAccount(num,branchCode,holder,owner,pin,acctType,cardType){
   var exp=new Date();exp.setFullYear(exp.getFullYear()+4);
   var ct=cardTypeById(cardType);
-  return {number:num,branchCode:branchCode,holder:holder,owner:owner,balance:5000000,type:acctTypeById(acctType).id,
+  return {number:num,branchCode:branchCode,holder:holder,owner:owner,balance:100000,openingBonus100k:true,type:acctTypeById(acctType).id,
     pinHash:djb2("pin:"+pin),openedAt:new Date().toISOString(),
     vcard:{number:genCardNumber(),type:ct.id,design:ct.design,expiry:String(exp.getMonth()+1).padStart(2,"0")+"/"+String(exp.getFullYear()).slice(2),
       cvv:String(Math.floor(100+Math.random()*900)),frozen:false,dailyLimit:ct.dailyLimit,onlineLimit:ct.onlineLimit},
@@ -1811,13 +1811,11 @@ function makeAccount(num,branchCode,holder,owner,pin,acctType,cardType){
 function seedTxs(acct){
   var now=Date.now(),me=acct?acct.holder:"Pengguna Demo",myAcct=acct?acct.number:"1010000000";
   var br=acct?branchByCode(acct.branchCode):BRANCHES[0];
-  function base(o){o.status=o.status||"success";o.fee=o.fee||0;o.channel=o.channel||"ChainlyBank Mobile";o.branch="ChainlyBank "+br.name+" ("+br.code+")";o.note=o.note||"-";return o}
-  return [
-    base({id:"CB"+now+"4",ref:"CB"+now+"4",at:new Date(now-36e5).toISOString(),icon:"➕",title:"Top Up via Minimarket",type:"in",kind:"topup",amount:200000,nominal:200000,balance:4993500,status:"pending",senderName:"Minimarket (Virtual Account)",senderBank:"Virtual Account",senderAcct:"8808"+myAcct,recipientName:me,recipientBank:"ChainlyBank",recipientAcct:myAcct,channel:"Minimarket",note:"Menunggu konfirmasi pembayaran"}),
-    base({id:"CB"+now+"3",ref:"CB"+now+"3",at:new Date(now-36e5*5).toISOString(),icon:"🔁",title:"Transfer ke BCA ••••5678",type:"out",kind:"transfer",amount:-256500,nominal:250000,fee:6500,balance:4993500,senderName:me,senderBank:"ChainlyBank",senderAcct:myAcct,recipientName:"Anna Danielle",recipientBank:"BCA",recipientAcct:"081223564444",note:"Transfer ChainlyBank"}),
-    base({id:"CB"+now+"2",at:new Date(now-864e5).toISOString(),icon:"📱",title:"Pulsa 0812••••7890",type:"out",kind:"payment",amount:-50000,nominal:50000,balance:5250000,senderName:me,senderBank:"ChainlyBank",senderAcct:myAcct,recipientName:"Pulsa 0812••••7890",recipientBank:"Provider Seluler",recipientAcct:"081200007890",note:"Pembelian pulsa"}),
-    base({id:"CB"+now+"1",at:new Date(now-864e5*2).toISOString(),icon:"💼",title:"Gaji — PT Chainly Teknologi",type:"in",kind:"income",amount:5300000,nominal:5300000,balance:5300000,senderName:"PT Chainly Teknologi",senderBank:"BCA",senderAcct:"1234567890",recipientName:me,recipientBank:"ChainlyBank",recipientAcct:myAcct,channel:"Transfer Antarbank",note:"Gaji bulanan"})
-  ];
+  return [{id:"CB-BONUS100K-"+myAcct,ref:"CB-BONUS100K-"+myAcct,at:new Date(now).toISOString(),icon:"🎁",
+    title:"Bonus selamat datang Rp100.000 (demo)",type:"in",kind:"opening-bonus",amount:100000,nominal:100000,fee:0,
+    balance:100000,status:"success",senderName:"ChainlyBank",senderBank:"ChainlyBank",senderAcct:"-",
+    recipientName:me,recipientBank:"ChainlyBank",recipientAcct:myAcct,channel:"ChainlyBank Mobile",
+    branch:"ChainlyBank "+br.name+" ("+br.code+")",note:"Bonus pembukaan rekening demo Rp100.000 — saldo awal akun baru, bukan uang sungguhan"}];
 }
 function logout(){
   S.session=null;save();
@@ -2265,7 +2263,7 @@ function submitKyc(){
       nikMasked:"••••••••••••"+d.nik.slice(-4),nikHash:djb2("nik:"+d.nik),ktpName:d.ktpName,
       job:d.job,incomeSrc:d.incomeSrc,incomeRange:d.incomeRange,purpose:d.purpose,branchCode:d.branchCode,acctType:d.acctType,cardType:d.cardType};
     S.account=makeAccount(num,d.branchCode,d.fullName,id?id.email:"",d.pin,d.acctType,d.cardType);
-    S.txs=[{id:"CB"+Date.now(),ref:"CB"+Date.now(),at:new Date().toISOString(),icon:"🎉",title:"Saldo awal demo — pembukaan rekening",type:"in",kind:"opening",amount:5000000,nominal:5000000,fee:0,balance:5000000,status:"success",senderName:"ChainlyBank",senderBank:"ChainlyBank",senderAcct:"-",recipientName:d.fullName,recipientBank:"ChainlyBank",recipientAcct:num,channel:"ChainlyBank Mobile",branch:"ChainlyBank "+branchByCode(d.branchCode).name+" ("+d.branchCode+")",note:"Saldo awal demo pembukaan rekening"}];
+    S.txs=[{id:"CB"+Date.now(),ref:"CB"+Date.now(),at:new Date().toISOString(),icon:"🎉",title:"Bonus selamat datang Rp100.000 (demo)",type:"in",kind:"opening-bonus",amount:100000,nominal:100000,fee:0,balance:100000,status:"success",senderName:"ChainlyBank",senderBank:"ChainlyBank",senderAcct:"-",recipientName:d.fullName,recipientBank:"ChainlyBank",recipientAcct:num,channel:"ChainlyBank Mobile",branch:"ChainlyBank "+branchByCode(d.branchCode).name+" ("+d.branchCode+")",note:"Bonus pembukaan rekening demo Rp100.000 — saldo awal akun baru, bukan uang sungguhan"}];
     S.tab="home";save();registerOwnAccount();renderSuccess();
   },2200);
 }
@@ -2294,8 +2292,8 @@ function copyAcct(){
 <script>
 "use strict";
 /* ---------- Banking app (mobile) ---------- */
-var TABS=[["home","🏠"],["transfer","🔁"],["qris","▦"],["card","💳"],["profile","👤"]];
-function tabLabel(k){return t(k==="home"?"home":k==="transfer"?"transfer":k==="qris"?"qris":k==="card"?"card":"profile")}
+var TABS=[["home","🏠"],["transfer","🔁"],["qris","▦"],["history","🕘"],["profile","👤"]];
+function tabLabel(k){if(k==="profile")return LT("Akun","Account");if(k==="history")return LT("Riwayat","History");return t(k==="home"?"home":k==="transfer"?"transfer":"qris")}
 function go(tab){if(tab!=="transfer")SEND=null;if(tab!=="qris"&&typeof stopQrScan==="function")stopQrScan();if(tab!=="crypto"&&typeof stopCryptoTicker==="function")stopCryptoTicker();S.tab=tab;save();render()}
 function maskAcct(a){
   a=String(a==null?"":a);if(!a||a==="-")return "-";
@@ -6263,12 +6261,12 @@ function render(){
       S.kyc=S.kyc||{fullName:id.name,branchCode:"101",purpose:"Tabungan",
         nikMasked:"••••••••••••0000",job:"-",incomeRange:"-",
         address:{street:"-",city:"Jakarta",prov:"DKI Jakarta"}};
-      var keepBal=(S.account&&S.account.owner===id.email)?S.account.balance:5000000;
+      var keepBal=(S.account&&S.account.owner===id.email)?S.account.balance:100000;
       S.account=makeAccount(prov.accountNumber,"101",id.name,id.email,"123456");
       S.account.balance=keepBal;
       if(!S.txs||!S.txs.length)S.txs=[{id:"CB"+Date.now(),ref:"CB"+Date.now(),
-        at:new Date().toISOString(),icon:"🎉",title:"Rekening ChainlyBank terdaftar via ChainlySSO (demo)",
-        type:"in",kind:"opening",amount:keepBal,nominal:keepBal,fee:0,balance:keepBal,status:"success",
+        at:new Date().toISOString(),icon:"🎉",title:"Bonus selamat datang Rp100.000 (demo)",
+        type:"in",kind:"opening-bonus",amount:keepBal,nominal:keepBal,fee:0,balance:keepBal,status:"success",
         senderName:"ChainlyBank",senderBank:"ChainlyBank",senderAcct:"-",recipientName:id.name,
         recipientBank:"ChainlyBank",recipientAcct:prov.accountNumber,channel:"ChainlySSO",
         note:"Nomor rekening terdaftar di direktori Firebase"}];
@@ -6807,10 +6805,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
      st.kyc=st.kyc||{fullName:name,branchCode:"101",purpose:"Tabungan",nikMasked:"••••••••••••0000",job:"-",incomeRange:"-",address:{street:"-",city:"Jakarta",prov:"DKI Jakarta"}};
      st.account=(typeof makeAccount==="function")
        ?makeAccount(res.accountNumber,"101",name,email,"123456")
-       :{number:res.accountNumber,branchCode:"101",holder:name,owner:email,balance:5000000};
+       :{number:res.accountNumber,branchCode:"101",holder:name,owner:email,balance:100000,openingBonus100k:true};
      if(typeof res.balance==="number")st.account.balance=res.balance;
      st.txs=st.txs||[{id:"CB"+Date.now(),ref:"CB"+Date.now(),at:new Date().toISOString(),icon:"🎉",
-       title:"Rekening ChainlyBank terdaftar via ChainlySSO (demo)",type:"in",kind:"opening",
+       title:"Bonus selamat datang Rp100.000 (demo)",type:"in",kind:"opening-bonus",
        amount:st.account.balance,nominal:st.account.balance,fee:0,balance:st.account.balance,
        status:"success",senderName:"ChainlyBank",senderBank:"ChainlyBank",senderAcct:"-",
        recipientName:name,recipientBank:"ChainlyBank",recipientAcct:res.accountNumber,
@@ -7209,6 +7207,351 @@ body.cb-dark .desk-acct{background:#1C1C1E!important;color:#F5F5F7!important}
   }).observe(document.documentElement,{childList:true,subtree:true});
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);
   else enhance();
+})();
+</script>
+<!-- cb-livin v3.1.0 (2026-12-29): Livin-pattern mobile banking UI, original Chainly branding.
+     Blue gradient header, white overlapping balance card, quick menu, promo carousel,
+     bottom nav Beranda/Transfer/QRIS/Riwayat/Akun. New accounts: Rp100.000 welcome bonus only.
+     Loans (pinjaman online) demo menu. Existing accounts/features/data unchanged. -->
+<style id="cb-livin-style">
+:root{--blue:#005BAC;--blue2:#003E7E;--blue3:#0A7BD6;--sky:#EAF3FE;--bg:#F4F7FB;--ink:#10233B;--muted:#5B718C;--line:#E1EAF4}
+body{background:#F4F7FB!important}
+.phone{background:#F4F7FB!important}
+/* blue header like Livin */
+.topbar{background:linear-gradient(120deg,#003E7E,#005BAC 55%,#0A7BD6)!important;border-bottom:0!important;color:#fff}
+.topbar .logo{color:#fff!important}.topbar .logo em{color:#FFD23F!important}
+.topbar .logo-mark{background:#fff!important;color:#005BAC!important}
+.topbar .lang-toggle{background:rgba(255,255,255,.2)}
+.topbar .lang-toggle button{color:#DCEBFD}
+.topbar .lang-toggle button.on{background:#fff;color:#005BAC}
+.topbar .cb-theme-btn{background:rgba(255,255,255,.2);color:#fff}
+.topbar #topChip .chip{color:#fff}
+.demo-bar{background:#FFF7E0!important}
+/* home blue hero + white overlapping balance card */
+.app-shell{padding-top:0!important}
+.cb-large-title{display:none!important}
+body .app-shell .hero-card{
+  background:linear-gradient(150deg,#003E7E 0%,#005BAC 55%,#0A7BD6 100%)!important;
+  border-radius:0 0 30px 30px!important;margin:0 -20px 18px!important;padding:20px 20px 0!important;color:#fff!important;
+  box-shadow:none!important;overflow:visible!important;
+}
+.hero-card .greet-small{color:#CFE6FF!important}
+.hero-card .greet-name{color:#fff!important;font-size:1.08rem}
+.hero-card .bell{background:rgba(255,255,255,.18)!important;color:#fff}
+.livin-bal{
+  background:#fff;color:var(--ink);border-radius:20px;padding:18px 18px 16px;margin:18px 0 0;
+  transform:translateY(26px);box-shadow:0 14px 34px rgba(0,62,126,.20);position:relative;z-index:2;
+}
+.livin-bal .hero-bal-label{margin-top:0;color:var(--muted)!important;font-weight:700;font-size:.84rem}
+.livin-bal .hero-bal{color:var(--ink)!important;font-size:1.95rem;margin:3px 0 6px}
+.livin-bal .hero-bal button{color:#005BAC!important}
+.livin-bal .hero-acct{color:var(--muted)!important;font-size:.86rem;line-height:1.6}
+.livin-bal .hero-acct b{color:var(--ink)}
+.livin-bal .cb-copy-acct{background:var(--sky)!important;color:#005BAC!important}
+.hero-card .livin-spacer{height:26px}
+body .app-shell .hero-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px;background:transparent!important}
+body .app-shell .hero-actions .pill{
+  background:var(--sky)!important;color:#005BAC!important;border-radius:16px;padding:12px 2px;
+  font-weight:700;font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:66px;
+}
+.hero-actions .pill span{font-size:1.3rem}
+/* bonus card */
+.cb-bonus-card{
+  display:flex;gap:14px;align-items:center;background:linear-gradient(120deg,#FFF6D6,#FFEDB3);
+  border:1.5px solid #F2D67C;border-radius:20px;padding:16px 18px;margin:0 0 20px;color:#5C4400;
+}
+.cb-bonus-card .ic{font-size:2rem;flex:none}
+.cb-bonus-card{display:grid!important;grid-template-columns:auto 1fr;align-items:center}
+.cb-bonus-card>div{min-width:0}
+.cb-bonus-card .done,.cb-bonus-card .btn{grid-column:2;justify-self:start;margin-left:0!important;margin-top:10px}
+.cb-bonus-card .done{white-space:nowrap}
+.btn.ghost{background:var(--sky)!important;color:#005BAC!important}
+.cb-bonus-card b{display:block;font-size:1rem}
+.cb-bonus-card small{display:block;line-height:1.45;margin-top:2px}
+.cb-bonus-card .btn{margin-left:auto;flex:none;background:#005BAC;min-height:46px;padding:11px 18px}
+.cb-bonus-card .done{margin-left:auto;flex:none;font-weight:800;color:#06714C;background:#E2F5EA;border-radius:99px;padding:8px 14px;font-size:.85rem}
+/* services + promo carousel */
+.svc-tiles{border-radius:20px!important;box-shadow:0 6px 20px rgba(0,62,126,.07)}
+.svc-tile .ic{background:var(--sky)!important;color:#005BAC}
+.wpay-promo-sec{display:block!important}
+.wpay-promo{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
+.wpay-promo::-webkit-scrollbar{display:none}
+.wpay-banner{
+  flex:0 0 84%;scroll-snap-align:start;text-align:left;color:#fff;border-radius:20px;padding:20px;min-height:128px;
+  display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 24px rgba(0,62,126,.18);
+}
+.wpay-banner.b1{background:linear-gradient(125deg,#005BAC,#0A7BD6)}
+.wpay-banner.b2{background:linear-gradient(125deg,#003E7E,#005BAC 60%,#35B6FF)}
+.wpay-banner small{opacity:.85;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.72rem}
+.wpay-banner b{font-size:1.12rem;line-height:1.35}
+.wpay-banner span{margin-top:auto;font-weight:800;color:#FFD23F}
+/* bottom nav Livin */
+.bottom-nav{background:#fff!important;border-top:1px solid var(--line)!important;box-shadow:0 -6px 20px rgba(0,62,126,.08)}
+.bottom-nav button{color:#8AA0B8!important;font-weight:700}
+.bottom-nav button.on{color:#005BAC!important}
+.bottom-nav button.on span{background:var(--sky);border-radius:99px;padding:2px 14px}
+/* login blue wave */
+.login-hero{background:linear-gradient(160deg,#003E7E,#005BAC 55%,#0A7BD6)!important;border-radius:0 0 34px 34px;padding-bottom:54px}
+.cb-hero-copy{padding-top:34px}
+.cb-hero-copy h1{color:#fff!important}
+.cb-hero-copy p{color:#DCEBFD!important}
+.login-grid{margin-top:-38px!important;position:relative;z-index:2}
+.auth-card{border-radius:24px!important;box-shadow:0 16px 38px rgba(0,62,126,.20)!important}
+.btn{background:#005BAC!important}
+.btn:active{background:#003E7E!important}
+/* loans */
+.cb-loan-hero{background:linear-gradient(140deg,#003E7E,#005BAC 60%,#0A7BD6);color:#fff;border-radius:0 0 30px 30px;margin:0 -20px 20px;padding:22px 20px 26px}
+.cb-loan-hero h1{color:#fff!important;font-size:1.55rem}
+.cb-loan-hero p{color:#DCEBFD;line-height:1.55;margin-top:6px;font-size:.92rem}
+.cb-loan-sim{background:var(--sky);border-radius:16px;padding:16px;margin-top:14px;line-height:1.7}
+.cb-loan-sim b{color:#003E7E}
+.cb-loan-item{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 6px 20px rgba(0,62,126,.07)}
+.cb-loan-item .st{display:inline-block;border-radius:99px;padding:4px 12px;font-size:.78rem;font-weight:800}
+.cb-loan-item .st.ok{background:#E2F5EA;color:#06714C}.cb-loan-item .st.wait{background:#FFF3CD;color:#7A5A00}.cb-loan-item .st.done{background:var(--sky);color:#005BAC}
+.cb-tenor{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.cb-tenor button{border:1.5px solid var(--line);border-radius:13px;padding:13px 2px;font-weight:700;background:#fff;min-height:50px}
+.cb-tenor button.on{border-color:#005BAC;background:var(--sky);color:#005BAC}
+input[type=range]{padding:0;border:0;min-height:44px;accent-color:#005BAC}
+@media(min-width:1024px){
+  body .app-shell .hero-card{border-radius:26px!important;margin:14px 0 18px!important}
+  .cb-loan-hero{border-radius:26px;margin:14px 0 20px}
+  .login-hero{border-radius:0 0 40px 40px}
+}
+body.cb-dark .livin-bal,body.cb-dark .cb-loan-item{background:#1C1C1E;color:#F5F5F7}
+body.cb-dark .livin-bal .hero-bal,body.cb-dark .livin-bal .hero-acct b{color:#F5F5F7!important}
+body.cb-dark .cb-loan-sim{background:#0B2A52}body.cb-dark .cb-loan-sim b{color:#7DB8FF}
+</style>
+<script id="cb-livin-script">
+/* cb-livin v3.1.0: restructure home (white balance card overlap), bonus Rp100k status/claim,
+   Pinjaman Online demo. No existing balance/data changed. */
+(function(){
+"use strict";
+var VERSION="v3.1.0";
+function en(){return document.documentElement.lang==="en"||(window.S&&S.lang==="en")}
+function L(id,e){return en()?e:id}
+function fmt(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+function bonusClaimed(){
+  if(!window.S||!S.account)return true;
+  try{if(localStorage.getItem("chainlybank_bonus100k_"+S.account.number))return true}catch(e){}
+  if(S.account.openingBonus100k)return true;
+  return (S.txs||[]).some(function(x){return x.kind==="opening"||x.kind==="opening-bonus"||/bonus selamat datang/i.test(x.title||"")});
+}
+window.cbClaimBonus100k=function(){
+  if(!window.S||!S.account)return;
+  if(bonusClaimed()){if(window.toast)toast(L("Bonus Rp100.000 sudah diterima, tidak bisa klaim dua kali.","The Rp100,000 bonus was already received; it cannot be claimed twice."));return}
+  S.account.balance=(S.account.balance||0)+100000;
+  S.account.openingBonus100k=true;
+  S.txs=S.txs||[];
+  S.txs.unshift({id:"CB-BONUS100K-"+S.account.number,ref:"CB-BONUS100K-"+S.account.number,at:new Date().toISOString(),icon:"🎁",
+    title:"Bonus selamat datang Rp100.000 (demo)",type:"in",kind:"opening-bonus",amount:100000,nominal:100000,fee:0,
+    balance:S.account.balance,status:"success",senderName:"ChainlyBank",senderBank:"ChainlyBank",senderAcct:"-",
+    recipientName:S.account.holder,recipientBank:"ChainlyBank",recipientAcct:S.account.number,
+    channel:"ChainlyBank Mobile",note:"Bonus pembukaan rekening demo Rp100.000 — bukan uang sungguhan"});
+  try{localStorage.setItem("chainlybank_bonus100k_"+S.account.number,"1")}catch(e){}
+  if(window.save)save();
+  if(window.toast)toast(L("Bonus Rp100.000 masuk ke saldo (demo) 🎁","Rp100,000 bonus added to your balance (demo) 🎁"));
+  if(window.render)render();
+};
+/* ---------- Pinjaman Online (demo) ---------- */
+var RATE=0.015; /* bunga flat demo 1,5%/bulan */
+function loans(){if(!window.S)return[];S.loans=S.loans||[];return S.loans}
+function loanCalc(principal,tenor){
+  var interest=Math.round(principal*RATE*tenor);
+  var total=principal+interest;
+  return{interest:interest,total:total,monthly:Math.round(total/tenor)};
+}
+var loanForm={amount:2000000,tenor:6,purpose:"Modal usaha"};
+window.cbLoanAmount=function(v){loanForm.amount=Math.max(500000,Math.min(50000000,Number(v)||500000));cbLoanSim()};
+window.cbLoanTenor=function(t){loanForm.tenor=t;document.querySelectorAll(".cb-tenor button").forEach(function(b){b.classList.toggle("on",+b.dataset.t===t)});cbLoanSim()};
+window.cbLoanSim=function(){
+  var el=document.getElementById("cbLoanSim");if(!el)return;
+  var c=loanCalc(loanForm.amount,loanForm.tenor);
+  var amt=document.getElementById("cbLoanAmt");if(amt&&+amt.value!==loanForm.amount)amt.value=loanForm.amount;
+  var rng=document.getElementById("cbLoanRange");if(rng)rng.value=loanForm.amount;
+  el.innerHTML=L("Pinjaman","Loan")+" <b>"+fmt(loanForm.amount)+"</b> • "+loanForm.tenor+" "+L("bulan","months")+
+    "<br>"+L("Bunga demo 1,5%/bulan (flat)","Demo interest 1.5%/month (flat)")+": <b>"+fmt(c.interest)+"</b>"+
+    "<br>"+L("Total bayar","Total repayment")+": <b>"+fmt(c.total)+"</b>"+
+    "<br>"+L("Cicilan per bulan","Monthly installment")+": <b>"+fmt(c.monthly)+"</b>";
+};
+window.cbLoanApply=function(){
+  if(!window.S||!S.account)return;
+  var pur=document.getElementById("cbLoanPurpose");if(pur)loanForm.purpose=pur.value;
+  var c=loanCalc(loanForm.amount,loanForm.tenor);
+  var now=new Date(),schedule=[];
+  for(var i=1;i<=loanForm.tenor;i++){
+    var d=new Date(now);d.setMonth(d.getMonth()+i);
+    schedule.push({n:i,due:d.toISOString(),amount:c.monthly,paid:false,paidAt:null});
+  }
+  var loan={id:"LN"+Date.now(),at:now.toISOString(),principal:loanForm.amount,tenor:loanForm.tenor,
+    rate:RATE,interest:c.interest,total:c.total,monthly:c.monthly,purpose:loanForm.purpose,
+    status:"approved",disbursed:false,schedule:schedule,account:S.account.number};
+  loans().unshift(loan);
+  if(window.save)save();
+  if(window.toast)toast(L("Pengajuan disetujui (demo). Cairkan ke saldo.","Application approved (demo). Disburse to your balance."));
+  window.cbLoans();
+};
+window.cbLoanDisburse=function(id){
+  var loan=loans().filter(function(x){return x.id===id})[0];
+  if(!loan||loan.disbursed||loan.status!=="approved")return;
+  loan.disbursed=true;loan.status="active";loan.disbursedAt=new Date().toISOString();
+  S.account.balance=(S.account.balance||0)+loan.principal;
+  S.txs=S.txs||[];
+  S.txs.unshift({id:"CB-"+loan.id,ref:loan.id,at:new Date().toISOString(),icon:"💸",
+    title:L("Pencairan pinjaman online (demo)","Online loan disbursement (demo)"),type:"in",kind:"loan",
+    amount:loan.principal,nominal:loan.principal,fee:0,balance:S.account.balance,status:"success",
+    senderName:"ChainlyBank Pinjaman",senderBank:"ChainlyBank",senderAcct:"-",
+    recipientName:S.account.holder,recipientBank:"ChainlyBank",recipientAcct:S.account.number,
+    channel:"ChainlyBank Mobile",note:L("Pinjaman demo cair — bukan pinjaman sungguhan/berizin","Demo loan disbursed — not a real/licensed loan")});
+  if(window.save)save();
+  if(window.toast)toast(L("Pinjaman ","Loan ")+fmt(loan.principal)+L(" cair ke saldo (demo)"," disbursed to balance (demo)"));
+  window.cbLoans();
+};
+window.cbLoanPay=function(id){
+  var loan=loans().filter(function(x){return x.id===id})[0];
+  if(!loan)return;
+  var next=loan.schedule.filter(function(x){return !x.paid})[0];
+  if(!next){if(window.toast)toast(L("Pinjaman sudah lunas 🎉","Loan fully repaid 🎉"));return}
+  var ov=document.getElementById("overlay");
+  ov.innerHTML='<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'+
+    '<h2>'+L("Bayar Cicilan","Pay Installment")+'</h2>'+
+    '<p class="muted" style="margin:8px 0">'+L("Cicilan ke-","Installment ")+next.n+"/"+loan.tenor+" • <b>"+fmt(next.amount)+"</b><br>"+
+    L("Saldo","Balance")+": "+fmt(S.account.balance)+"</p>"+
+    '<label>PIN ChainlyBank</label><input id="cbLoanPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">'+
+    '<div style="height:16px"></div><button class="btn block" onclick="cbLoanPayConfirm(\''+id+'\')">'+L("Bayar Sekarang","Pay Now")+'</button>'+
+    '<div style="height:10px"></div><button class="btn ghost block" onclick="closeModal()">'+L("Batal","Cancel")+'</button></div></div>';
+  setTimeout(function(){var i=document.getElementById("cbLoanPin");if(i)i.focus()},60);
+};
+window.cbLoanPayConfirm=function(id){
+  var loan=loans().filter(function(x){return x.id===id})[0];
+  if(!loan)return;
+  var pin=(document.getElementById("cbLoanPin")||{}).value||"";
+  if(typeof window.djb2==="function"&&S.account.pinHash&&S.account.pinHash!==djb2("pin:"+pin)){
+    if(window.toast)toast(L("PIN salah.","Wrong PIN."));return;
+  }
+  var next=loan.schedule.filter(function(x){return !x.paid})[0];
+  if(!next)return;
+  if((S.account.balance||0)<next.amount){
+    if(window.toast)toast(L("Saldo tidak cukup untuk cicilan ini.","Insufficient balance for this installment."));return;
+  }
+  S.account.balance-=next.amount;
+  next.paid=true;next.paidAt=new Date().toISOString();
+  if(loan.schedule.every(function(x){return x.paid}))loan.status="paid";
+  S.txs=S.txs||[];
+  S.txs.unshift({id:"CB-"+loan.id+"-"+next.n,ref:loan.id+"-"+next.n,at:new Date().toISOString(),icon:"🧾",
+    title:L("Bayar cicilan pinjaman ke-","Loan installment payment ")+next.n+"/"+loan.tenor+" (demo)",type:"out",kind:"loan-payment",
+    amount:-next.amount,nominal:next.amount,fee:0,balance:S.account.balance,status:"success",
+    senderName:S.account.holder,senderBank:"ChainlyBank",senderAcct:S.account.number,
+    recipientName:"ChainlyBank Pinjaman",recipientBank:"ChainlyBank",recipientAcct:"-",
+    channel:"ChainlyBank Mobile",note:L("Cicilan pinjaman demo","Demo loan installment")});
+  if(window.save)save();
+  if(window.closeModal)closeModal();
+  if(window.toast)toast(loan.status==="paid"?L("Pinjaman lunas 🎉","Loan fully repaid 🎉"):L("Cicilan terbayar ✅","Installment paid ✅"));
+  window.cbLoans();
+};
+window.cbLoans=function(){
+  var shell=document.querySelector(".app-shell");if(!shell||!window.S||!S.account)return;
+  var list=loans().filter(function(x){return x.account===S.account.number});
+  var html='<div class="cb-loan-hero"><button onclick="render()" style="color:#fff;font-weight:800;min-height:44px">← '+L("Beranda","Home")+'</button>'+
+    '<h1>💸 '+L("Pinjaman Online","Online Loans")+'</h1>'+
+    '<p>'+L("Ajukan pinjaman demo, simulasi cicilan, cair ke saldo ChainlyBank. Saldo akun baru tetap bonus Rp100.000 — pinjaman hanya cair setelah pengajuan disetujui.",
+             "Apply for a demo loan, simulate installments, disburse to your ChainlyBank balance. New accounts still start with the Rp100,000 bonus — loans only disburse after approval.")+'</p></div>'+
+    '<div class="secure-note">⚠️ <span>'+L("Demo portofolio fiktif — bukan pinjaman sungguhan, bukan layanan berizin OJK, tidak ada uang asli, bunga, atau penagihan.",
+      "Fictional portfolio demo — not a real loan, not an OJK-licensed service, no real money, interest, or collection.")+'</span></div>'+
+    '<div class="card"><h3>'+L("Ajukan Pinjaman","Apply for a Loan")+'</h3>'+
+    '<label>'+L("Nominal pinjaman (Rp500 ribu – Rp50 juta)","Loan amount (Rp500k – Rp50M)")+'</label>'+
+    '<input id="cbLoanAmt" type="number" inputmode="numeric" min="500000" max="50000000" step="100000" value="'+loanForm.amount+'" oninput="cbLoanAmount(this.value)">'+
+    '<input id="cbLoanRange" type="range" min="500000" max="50000000" step="500000" value="'+loanForm.amount+'" oninput="cbLoanAmount(this.value)" aria-label="Nominal pinjaman">'+
+    '<label>'+L("Tenor","Tenor")+'</label><div class="cb-tenor">'+
+    [3,6,12,24].map(function(t){return '<button data-t="'+t+'" class="'+(loanForm.tenor===t?"on":"")+'" onclick="cbLoanTenor('+t+')">'+t+" "+L("bln","mo")+"</button>"}).join("")+"</div>"+
+    '<label>'+L("Tujuan pinjaman","Loan purpose")+'</label><select id="cbLoanPurpose">'+
+    ["Modal usaha","Pendidikan","Renovasi rumah","Kebutuhan mendesak","Lainnya"].map(function(p){return '<option'+(loanForm.purpose===p?" selected":"")+">"+p+"</option>"}).join("")+"</select>"+
+    '<div class="cb-loan-sim" id="cbLoanSim"></div>'+
+    '<div style="height:16px"></div><button class="btn block" onclick="cbLoanApply()">'+L("Ajukan Pinjaman","Submit Application")+'</button></div>'+
+    '<div class="section" style="margin-top:24px"><div class="section-head"><h3>'+L("Pinjaman Saya","My Loans")+'</h3></div>'+
+    (list.length?list.map(function(loan){
+      var paid=loan.schedule.filter(function(x){return x.paid}).length;
+      var next=loan.schedule.filter(function(x){return !x.paid})[0];
+      var st=loan.status==="paid"?'<span class="st done">'+L("Lunas","Paid off")+"</span>"
+        :loan.status==="active"?'<span class="st ok">'+L("Aktif","Active")+"</span>"
+        :'<span class="st wait">'+L("Disetujui — belum cair","Approved — not disbursed")+"</span>";
+      return '<div class="cb-loan-item"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>'+fmt(loan.principal)+"</b>"+st+"</div>"+
+        '<p class="muted small" style="margin:8px 0;line-height:1.6">'+loan.purpose+" • "+loan.tenor+" "+L("bulan","months")+" • "+
+        L("cicilan","installment")+" "+fmt(loan.monthly)+"/"+L("bln","mo")+"<br>"+
+        L("Terbayar","Paid")+": "+paid+"/"+loan.tenor+
+        (next&&loan.disbursed?"<br>"+L("Tagihan berikutnya","Next bill")+": <b>"+fmt(next.amount)+"</b> • "+
+          new Date(next.due).toLocaleDateString(en()?"en-GB":"id-ID",{day:"numeric",month:"long",year:"numeric"}):"")+"</p>"+
+        (!loan.disbursed?'<button class="btn block" onclick="cbLoanDisburse(\''+loan.id+'\')">'+L("Cairkan ke Saldo","Disburse to Balance")+"</button>"
+        :next?'<button class="btn block" onclick="cbLoanPay(\''+loan.id+'\')">'+L("Bayar Cicilan ke-","Pay Installment ")+next.n+" • "+fmt(next.amount)+"</button>"
+        :'<p style="font-weight:800;color:#06714C">✅ '+L("Semua cicilan lunas","All installments paid")+"</p>")+
+        '<details style="margin-top:12px"><summary style="font-weight:700;color:#005BAC;cursor:pointer;min-height:36px">'+L("Riwayat & jadwal cicilan","Installment schedule & history")+"</summary>"+
+        loan.schedule.map(function(x){
+          return '<div class="tx"><span class="ic">'+(x.paid?"✅":"🕘")+'</span><div><b>'+L("Cicilan ke-","Installment ")+x.n+"</b><small>"+
+            new Date(x.due).toLocaleDateString(en()?"en-GB":"id-ID",{day:"numeric",month:"short",year:"numeric"})+
+            (x.paidAt?" • "+L("dibayar","paid")+" "+new Date(x.paidAt).toLocaleDateString(en()?"en-GB":"id-ID",{day:"numeric",month:"short"}):"")+
+            '</small></div><span class="val">'+fmt(x.amount)+"</span></div>";
+        }).join("")+"</details></div>";
+    }).join(""):'<div class="card"><p class="muted">'+L("Belum ada pinjaman. Ajukan di atas untuk simulasi demo.","No loans yet. Apply above for the demo simulation.")+"</p></div>")+
+    "</div>";
+  shell.innerHTML=html;
+  shell.setAttribute("data-view","loans");
+  var phone=document.getElementById("phone");if(phone)phone.scrollTop=0;
+  cbLoanSim();
+};
+/* ---------- home enhancement ---------- */
+function enhance(){
+  var foot=document.getElementById("foot");
+  if(foot&&foot.textContent.indexOf("v3.0.0")>=0)
+    foot.textContent=foot.textContent.replace("ChainlyBank v3.0.0 (iOS UI)","ChainlyBank "+VERSION+" (Livin UI)");
+  var hero=document.querySelector(".app-shell .hero-card");
+  if(hero&&!hero.querySelector(".livin-bal")){
+    var greet=hero.querySelector(".greet-row");
+    var bal=document.createElement("div");bal.className="livin-bal";
+    Array.prototype.slice.call(hero.children).forEach(function(ch){
+      if(ch!==greet)bal.appendChild(ch);
+    });
+    hero.appendChild(bal);
+    var sp=document.createElement("div");sp.className="livin-spacer";hero.appendChild(sp);
+    /* quick menu Livin: Transfer / Top Up / Pembayaran / QRIS */
+    var pills=bal.querySelectorAll(".hero-actions .pill");
+    if(pills.length>=4){
+      pills[2].innerHTML="<span>🧾</span>"+L("Pembayaran","Payments");
+      pills[2].setAttribute("onclick","go('pay')");
+      pills[3].innerHTML="<span>▦</span>QRIS";
+      pills[3].setAttribute("onclick","go('qris')");
+      pills[3].classList.remove("dots");
+    }
+    /* bonus card after hero */
+    if(window.S&&S.account&&!document.querySelector(".cb-bonus-card")){
+      var claimed=bonusClaimed();
+      var card=document.createElement("div");card.className="cb-bonus-card";
+      card.innerHTML='<span class="ic">🎁</span><div><b>'+L("Bonus Selamat Datang Rp100.000","Rp100,000 Welcome Bonus")+"</b>"+
+        "<small>"+(claimed
+          ?L("Sudah masuk sebagai saldo awal akun baru (demo, bukan uang sungguhan). Akun lama tidak diubah.",
+             "Already credited as the new-account opening balance (demo, not real money). Existing accounts are unchanged.")
+          :L("Klaim sekali bonus demo Rp100.000 langsung ke saldo.","Claim the one-time Rp100,000 demo bonus straight to your balance."))+
+        "</small></div>"+
+        (claimed?'<span class="done">✅ '+L("Sudah diterima","Received")+"</span>"
+                :'<button class="btn" onclick="cbClaimBonus100k()">'+L("Klaim","Claim")+"</button>");
+      hero.parentNode.insertBefore(card,hero.nextSibling);
+    }
+  }
+  /* add Pinjaman tile to services grid */
+  var tiles=document.querySelector(".svc-tiles");
+  if(tiles&&!tiles.querySelector(".cb-loan-tile")){
+    var b=document.createElement("button");
+    b.className="svc-tile cb-loan-tile";
+    b.setAttribute("onclick","cbLoans()");
+    b.innerHTML='<span class="ic">💸</span>'+L("Pinjaman","Loans");
+    tiles.appendChild(b);
+  }
+}
+var pending=false;
+new MutationObserver(function(){
+  if(pending)return;pending=true;
+  requestAnimationFrame(function(){pending=false;enhance()});
+}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);
+else enhance();
 })();
 </script>
 </body>
