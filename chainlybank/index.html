@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank: demo fiktif aplikasi bank digital bergaya perbankan korporat bersih (putih, navy, merah) (tumpukan kartu ala Apple Wallet, branding Chainly) dengan login ChainlySSO, KYC, Face ID, PIN transaksi, transfer, top up e-wallet (DANA/OVO/GoPay/ShopeePay/LinkAja), pulsa & paket data, QRIS scan kamera + terima QR, investasi crypto simulasi, dashboard grafik keuangan, tabungan tujuan autodebet, bayar tagihan lengkap, split bill & minta uang, dan mode desktop responsif dengan sidebar.">
+<meta name="description" content="ChainlyBank: demo fiktif aplikasi bank digital modern (hijau gelap, lime, kartu saldo besar) (tumpukan kartu ala Apple Wallet, branding Chainly) dengan login ChainlySSO, KYC, Face ID, PIN transaksi, transfer, top up e-wallet (DANA/OVO/GoPay/ShopeePay/LinkAja), pulsa & paket data, QRIS scan kamera + terima QR, investasi crypto simulasi, dashboard grafik keuangan, tabungan tujuan autodebet, bayar tagihan lengkap, split bill & minta uang, dan mode desktop responsif dengan sidebar.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -814,6 +814,114 @@ body.cb-dark .secure-note{background:#222;color:#fff}
 body.cb-dark .cb-util{background:#1C1C1E}body.cb-dark .cb-util span{color:#BBB}
 @media(max-width:520px){.auth-body{padding:20px 18px 22px}.cb-util .wrap{gap:10px}.login-hero .cb-hero-copy{padding-top:24px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* ===== dribbble digital-bank style (2026-12-29) =====
+   Reference shot page could not be fetched; patterns are generic modern
+   digital-bank/neobank: dark ink-green balance card, lime pill actions,
+   big tabular balance, circular quick actions, soft rounded cards,
+   floating pill bottom nav. No Dribbble assets copied. ChainlyBank demo. */
+:root{--blue:#0B3D2E;--blue2:#07271E;--blue3:#14795C;--sky:#EAF3EC;--sky2:#D3E7D8;
+ --ink:#101613;--muted:#5C6B62;--line:#E3EAE4;--bg:#F3F6F2;--red:#C41230;--lime:#C8F169;--radius:24px;
+ --shadow:0 12px 32px rgba(7,39,30,.10)}
+body{background:#DCE8DC}
+.phone{background:var(--bg)}
+@media(min-width:521px){.phone{border-color:#101613;border-radius:44px}}
+.demo-bar{background:#07271E;color:#EAF3EC;border:0;border-radius:0}
+.demo-bar b{color:var(--lime)}
+.topbar{background:rgba(243,246,242,.92);backdrop-filter:blur(12px);border-bottom:0;box-shadow:none}
+.logo{color:#07271E}.logo em{color:#14795C!important}.logo small{color:var(--muted)}
+.logo-mark{background:#07271E;color:var(--lime);border:0;border-radius:14px}
+.logo-mark::after{background:transparent;color:var(--lime);width:auto;height:auto}
+.lang-toggle{background:#E7EFE7;border:0;border-radius:999px}
+.lang-toggle button{color:var(--muted);border-radius:999px;min-height:38px}
+.lang-toggle button.on{background:#07271E;color:var(--lime)}
+.chip{background:#E7EFE7;color:#07271E;border-radius:999px}
+.chip .ava{background:#07271E;color:var(--lime)}
+.cb-theme-btn{color:#07271E!important}
+.btn{background:var(--lime);color:#07271E;border-radius:999px;min-height:52px;font-weight:800;box-shadow:none}
+.btn:hover{background:#B6E653}
+.btn.ghost{background:#fff;color:#07271E;border:1.5px solid var(--line)}
+.btn.ghost:hover{background:var(--sky);border-color:var(--sky2)}
+.card,.feature,.fin-card,.fin-kpi{border:0;border-radius:24px;box-shadow:var(--shadow)}
+input,select,textarea{border:1.5px solid var(--line);border-radius:16px;min-height:52px;background:#F8FAF7}
+input:focus,select:focus,textarea:focus{border-color:#14795C;box-shadow:0 0 0 3px rgba(20,121,92,.22)}
+label{color:var(--ink)}
+a{color:#0E6B4F}
+:focus-visible{outline:3px solid #14795C;outline-offset:2px}
+.err,.okbox{border-radius:16px}
+/* Login / register: dark hero panel + floating auth card */
+.cb-util{background:transparent;border:0}
+.cb-util b{color:#07271E}
+.cb-prodnav{background:transparent;color:#07271E}
+.cb-prodnav .wrap{gap:8px;padding-top:6px;padding-bottom:6px}
+.cb-prodnav button{color:#33463B;background:#E7EFE7;border-radius:999px;padding:10px 16px;min-height:44px;border:0}
+.cb-prodnav button:hover,.cb-prodnav button.on{background:#07271E;color:var(--lime);border:0}
+.login-hero{background:#07271E;color:#F3F6F2;border-radius:0 0 36px 36px;border:0;padding-bottom:96px;overflow:hidden;position:relative}
+.login-hero::after{display:block;content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:rgba(200,241,105,.16)}
+.login-hero::before{display:block;content:"";position:absolute;right:70px;bottom:-150px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.06)}
+.login-hero h1{color:#fff;letter-spacing:-.03em}
+.login-hero p{color:#CFE0D2}
+.login-grid{margin-top:-64px}
+.auth-card{border-top:0!important;border-radius:28px!important;box-shadow:0 24px 50px rgba(7,39,30,.22)}
+.auth-tabs{background:#EFF4EE;border:0;margin:14px;border-radius:999px;padding:4px}
+.auth-tabs button{border-radius:999px;color:var(--muted);border:0;min-height:48px}
+.auth-tabs button.on{background:#07271E;color:var(--lime);border:0}
+.auth-body h2{color:#07271E;letter-spacing:-.02em}
+.secure-note{background:var(--sky);border:0;border-radius:16px;color:#24402F}
+.pw-toggle{color:#0E6B4F}
+.auth-links button{color:#0E6B4F}
+.remember input{accent-color:#0B3D2E}
+.sso-btn{background:#101613;color:#fff;border-radius:999px;min-height:54px}
+.sso-btn:hover{background:#07271E}
+.feature{border-top:0}
+.feature h3{color:#07271E}
+.feature .ic{width:48px;height:48px;border-radius:16px;background:var(--sky);display:grid;place-items:center}
+/* Dashboard: dark balance card, lime actions, circular quick actions */
+.balance-card,.hero-card{background:linear-gradient(150deg,#0B3D2E,#07271E 70%)!important;color:#F3F6F2;border-radius:28px;box-shadow:0 20px 44px rgba(7,39,30,.28)}
+.balance-card .amt{font-size:clamp(2rem,6vw,2.9rem);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hero-card .greet-name{color:#fff}.hero-card .greet-small{color:#B9CDBD}
+.quick button{background:#fff;border:0;border-radius:22px;box-shadow:var(--shadow);color:#07271E;min-height:88px}
+.quick button span{width:48px;height:48px;margin:0 auto 7px;border-radius:50%;background:var(--sky);display:grid;place-items:center;font-size:1.35rem}
+.svc-tile .ic{border:0;border-radius:18px;background:var(--sky)}
+.tx .ic{border-radius:50%;background:var(--sky)}
+.bottom-nav{background:rgba(16,22,19,.96);border:0;border-radius:999px;margin:0 14px 12px;padding:6px;box-shadow:0 16px 36px rgba(7,39,30,.35)}
+.bottom-nav button{color:#A9BCAE;border-radius:999px;min-height:52px}
+.bottom-nav button.on{color:#07271E;background:var(--lime);box-shadow:none}
+.modal{border-radius:28px 28px 0 0}
+@media(min-width:700px){.modal{border-radius:28px}}
+.toast{background:#101613;color:var(--lime);border-radius:999px}
+.steps i{border-radius:99px}.steps i.done{background:#14795C}
+.choice,.type-card,.branch{border-radius:20px;border-color:var(--line)}
+.choice.on,.type-card.on,.branch.on{border-color:#14795C;background:var(--sky);box-shadow:0 0 0 3px rgba(20,121,92,.18)}
+.branch .code{background:#07271E;color:var(--lime);border-radius:12px}
+body.cb-desktop{background:#E9F0E8}
+body.cb-desktop .phone{background:var(--bg)}
+body.cb-desktop .desk-nav{background:#07271E;color:#EAF3EC;border:0}
+body.cb-desktop .desk-brand{border-bottom:1px solid rgba(255,255,255,.12);color:#fff}
+body.cb-desktop .desk-nav button{color:#B9CDBD;border-radius:999px;border:0}
+body.cb-desktop .desk-nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+body.cb-desktop .desk-nav button.on{background:var(--lime);color:#07271E;box-shadow:none;border:0;font-weight:800}
+body.cb-desktop .desk-acct{background:rgba(255,255,255,.08);color:#fff;border-radius:20px}
+body.cb-desktop .desk-nav .desk-foot{border-top-color:rgba(255,255,255,.12)}
+body.cb-desktop .desk-nav .desk-foot button{color:#B9CDBD}
+body.cb-desktop .section{border:0;border-radius:24px;box-shadow:var(--shadow)}
+body.cb-desktop .login-hero{border-radius:0 0 36px 36px}
+body.cb-desktop .wiz{border:0;border-top:0;border-radius:28px;box-shadow:var(--shadow)}
+body.cb-desktop .desk-search{background:#fff;border:1.5px solid var(--line);border-radius:999px}
+body.cb-dark .topbar{background:rgba(16,22,19,.94);border:0}
+body.cb-dark .logo{color:#fff}
+body.cb-dark .login-hero{background:#0B3D2E}
+body.cb-dark .auth-tabs{background:#222B25}
+body.cb-dark .auth-tabs button.on{background:var(--lime);color:#07271E}
+body.cb-dark .secure-note{background:#1E2B23;color:#EAF3EC}
+body.cb-dark .cb-util{background:transparent}
+@media(max-width:860px){.bottom-nav{left:0;right:0}}
+
+.cb-util,.cb-util span{color:#B9CDBD}.cb-util b{color:#fff}
+.cb-prodnav button.on{border-bottom:0}
+@media(max-width:640px){.desk-search{display:none!important}.logo small{display:none}}
+.app-shell{padding-bottom:120px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -6096,10 +6204,10 @@ function draw(now){
   poly([f[3],f[2],b[2],b[3]],"#06295E");
   poly(b,"#0A2E66");
   var g=ctx.createLinearGradient(f[0][0],f[0][1],f[2][0],f[2][1]);
-  g.addColorStop(0,"#0B3D91");g.addColorStop(.55,"#012169");g.addColorStop(1,"#0057B8");
+  g.addColorStop(0,"#14795C");g.addColorStop(.55,"#0B3D2E");g.addColorStop(1,"#07271E");
   poly(f,g);
   /* red stripe + chip + lines on front face (projected) */
-  poly([P(-W,-H*0.55,D+1),P(W,-H*0.55,D+1),P(W,-H*0.30,D+1),P(-W,-H*0.30,D+1)],"#C41230");
+  poly([P(-W,-H*0.55,D+1),P(W,-H*0.55,D+1),P(W,-H*0.30,D+1),P(-W,-H*0.30,D+1)],"#C8F169");
   poly([P(-W*0.78,-H*0.08,D+1),P(-W*0.42,-H*0.08,D+1),P(-W*0.42,H*0.28,D+1),P(-W*0.78,H*0.28,D+1)],"#E8C766");
   poly([P(-W*0.78,H*0.52,D+1),P(W*0.25,H*0.52,D+1),P(W*0.25,H*0.64,D+1),P(-W*0.78,H*0.64,D+1)],"rgba(255,255,255,.75)");
   poly([P(-W*0.78,H*0.74,D+1),P(-W*0.05,H*0.74,D+1),P(-W*0.05,H*0.84,D+1),P(-W*0.78,H*0.84,D+1)],"rgba(255,255,255,.45)");
