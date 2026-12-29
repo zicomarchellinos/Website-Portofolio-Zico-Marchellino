@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank v3.1.1: demo fiktif mobile banking ala Livin pattern, biru-putih, sederhana dan responsif. Akun baru bonus Rp100.000. Login ChainlySSO, KYC, Face ID, kartu debit/kredit, transfer review PIN, QRIS, kurs valas, poin. Bukan bank sungguhan.">
+<meta name="description" content="ChainlyBank v3.1.2: demo fiktif mobile banking ala Livin pattern, biru-putih, sederhana dan responsif. Akun baru bonus Rp100.000. Login ChainlySSO, KYC, Face ID, kartu debit/kredit, transfer review PIN, QRIS, kurs valas, poin. Bukan bank sungguhan.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -7196,7 +7196,7 @@ body.cb-dark .desk-acct{background:#1C1C1E!important;color:#F5F5F7!important}
       acct.parentNode.appendChild(b);
     }
     var foot=document.getElementById("foot");
-    if(foot&&foot.textContent&&foot.textContent.indexOf(VERSION)<0){
+    if(foot&&foot.textContent&&foot.textContent.indexOf("ChainlyBank v")<0){
       foot.textContent=foot.textContent.replace(/\s+$/,"")+" • ChainlyBank "+VERSION+" (iOS UI)";
     }
   }
@@ -7326,7 +7326,7 @@ body.cb-dark .cb-loan-sim{background:#0B2A52}body.cb-dark .cb-loan-sim b{color:#
    Pinjaman Online demo. No existing balance/data changed. */
 (function(){
 "use strict";
-var VERSION="v3.1.1";
+var VERSION="v3.1.2";
 function en(){return document.documentElement.lang==="en"||(window.S&&S.lang==="en")}
 function L(id,e){return en()?e:id}
 function fmt(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
@@ -7500,8 +7500,11 @@ window.cbLoans=function(){
 /* ---------- home enhancement ---------- */
 function enhance(){
   var foot=document.getElementById("foot");
-  if(foot&&foot.textContent.indexOf("v3.0.0")>=0)
-    foot.textContent=foot.textContent.replace("ChainlyBank v3.0.0 (iOS UI)","ChainlyBank "+VERSION+" (Livin UI)");
+  if(foot&&foot.textContent){
+    var clean=foot.textContent.replace(/(\s*•\s*ChainlyBank v[0-9.]+ \([^)]*\))+/g,"").replace(/\s+$/,"");
+    var want=clean+" • ChainlyBank "+VERSION+" (Livin UI)";
+    if(foot.textContent!==want)foot.textContent=want;
+  }
   var hero=document.querySelector(".app-shell .hero-card");
   if(hero&&!hero.querySelector(".livin-bal")){
     var greet=hero.querySelector(".greet-row");
@@ -7584,7 +7587,7 @@ body.cb-dark .bottom-nav{background:#121214!important;border-top-color:#2C2C2E!i
 body.cb-dark .bottom-nav button.on span{background:#0B2A52!important}
 /* content + footer clear of the fixed bar */
 .app-shell{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
-#foot{padding:18px 20px calc(92px + env(safe-area-inset-bottom))!important}
+#foot{padding:18px 20px calc(140px + env(safe-area-inset-bottom))!important}
 body:not(.cb-authed) #foot{padding-bottom:calc(36px + env(safe-area-inset-bottom))!important}
 #cvBadge{bottom:calc(76px + env(safe-area-inset-bottom))!important}
 @media(max-height:500px) and (orientation:landscape){
