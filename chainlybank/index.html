@@ -6023,5 +6023,148 @@ function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverif
  a.style.cssText="position:fixed;right:12px;bottom:76px;z-index:9998;background:#0b1f4a;color:#fff;font:700 12px system-ui;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)";
  document.body.appendChild(a)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render()})();</script>
+<!-- cb-3d-ui v1: 3D UI/UX layer (2026-12-29) skills: 3d-web-experiences, threejs-for-the-web principles, frontend-design, accessibility, antislop. Lightweight canvas 3D + CSS 3D transforms, no CDN. -->
+<style id="cb3d-style">
+/* ===== ChainlyBank 3D UI/UX layer ===== */
+.login-hero{position:relative;overflow:hidden}
+.cb3d-stage{position:absolute;right:2%;top:86px;width:min(430px,44vw);height:300px;pointer-events:none;z-index:1}
+.cb3d-stage canvas{width:100%;height:100%;display:block}
+.login-hero .cb-hero-copy{position:relative;z-index:2;max-width:640px}
+@media(max-width:900px){.cb3d-stage{position:relative;right:auto;top:auto;width:100%;height:215px;margin-top:6px}}
+/* depth + tilt */
+.cb3d-tilt{transform-style:preserve-3d;will-change:transform;transition:transform .35s cubic-bezier(.2,.8,.25,1),box-shadow .35s}
+.cb3d-tilt.cb3d-live{transition:box-shadow .35s}
+.hero-card.cb3d-tilt{box-shadow:0 26px 50px rgba(1,33,105,.35),0 6px 14px rgba(1,33,105,.25)}
+.hero-card .hero-bal,.hero-card .hero-bal-label,.hero-card .hero-acct{transform:translateZ(34px)}
+.hero-card .hero-actions{transform:translateZ(24px)}
+.vcard.cb3d-tilt,.cb-stack-card.cb3d-tilt{box-shadow:0 24px 44px rgba(1,33,105,.32),0 5px 12px rgba(1,33,105,.22)}
+.fin-kpi.cb3d-tilt,.fin-card.cb3d-tilt{box-shadow:0 14px 28px rgba(1,33,105,.16),0 3px 8px rgba(1,33,105,.10)}
+.auth-card{box-shadow:0 30px 60px rgba(1,33,105,.22),0 8px 18px rgba(1,33,105,.14)!important;transform:translateY(-4px)}
+.cb3d-glare{position:relative;overflow:hidden}
+.cb3d-glare::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),transparent 45%);opacity:0;transition:opacity .3s}
+.cb3d-glare:hover::after{opacity:1}
+.btn{transition:transform .15s,box-shadow .2s,background .2s;box-shadow:0 6px 14px rgba(196,18,48,.28)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(196,18,48,.32)}
+.btn:active{transform:translateY(1px);box-shadow:0 3px 8px rgba(196,18,48,.3)}
+.btn.ghost{box-shadow:0 6px 14px rgba(1,33,105,.14)}
+.feature{transition:transform .25s,box-shadow .25s}
+.feature:hover{transform:translateY(-4px);box-shadow:0 16px 30px rgba(1,33,105,.18)}
+/* view entrance */
+@keyframes cb3dIn{from{opacity:0;transform:perspective(900px) translateY(14px) rotateX(2.5deg)}to{opacity:1;transform:none}}
+.cb3d-in{animation:cb3dIn .45s cubic-bezier(.2,.8,.25,1)}
+body.cb-dark .auth-card{box-shadow:0 30px 60px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.4)!important}
+@media(prefers-reduced-motion:reduce){.cb3d-in{animation:none}.cb3d-tilt,.btn,.feature{transition:none}.btn:hover,.feature:hover{transform:none}}
+</style>
+<script id="cb3d-script">
+(function(){
+"use strict";
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var fine=window.matchMedia&&matchMedia("(pointer: fine)").matches;
+/* ---------- Canvas 3D rotating ChainlyBank card (login hero) ---------- */
+var stage=null,ctx=null,raf=0,visible=true,tx=0,ty=0,cx=0,cy=0,t0=performance.now();
+function project(x,y,z,w,h,ry,rx){
+  var cosY=Math.cos(ry),sinY=Math.sin(ry),cosX=Math.cos(rx),sinX=Math.sin(rx);
+  var X=x*cosY+z*sinY, Z=-x*sinY+z*cosY;
+  var Y=y*cosX-Z*sinX; Z=y*sinX+Z*cosX;
+  var s=620/(620+Z);
+  return [w/2+X*s,h/2+Y*s,s,Z];
+}
+function poly(pts,fill){ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function draw(now){
+  if(!ctx||!stage||!document.body.contains(stage)){raf=0;return}
+  var cvs=stage.firstChild,w=cvs.width,h=cvs.height;
+  ctx.clearRect(0,0,w,h);
+  var t=reduced?0.6:(now-t0)/1000;
+  cx+=(tx-cx)*0.06; cy+=(ty-cy)*0.06;
+  var ry=Math.sin(t*0.55)*0.55+cx*0.7, rx=-0.16+Math.cos(t*0.4)*0.07+cy*0.45;
+  var bob=reduced?0:Math.sin(t*1.3)*7;
+  var W=Math.min(w*0.315,200),H=W*0.63,D=9;
+  /* ground shadow */
+  ctx.beginPath();ctx.ellipse(w/2,h*0.86,W*0.95,15,0,0,Math.PI*2);
+  ctx.fillStyle="rgba(1,33,105,.20)";ctx.fill();
+  /* floating shapes behind */
+  for(var i=0;i<7;i++){
+    var a=t*0.35+i*0.9, fx=w/2+Math.cos(a)*(W*1.25), fy=h/2+Math.sin(a*1.4+i)*H*0.95+bob*0.4;
+    ctx.beginPath();ctx.arc(fx,fy,i%3?5:8,0,Math.PI*2);
+    ctx.fillStyle=i%2?"rgba(196,18,48,.55)":"rgba(0,87,184,.45)";ctx.fill();
+  }
+  function P(x,y,z){var p=project(x,y+bob,z,w,h,ry,rx);return p}
+  /* card body: back, edges, front */
+  var f=[P(-W,-H,D),P(W,-H,D),P(W,H,D),P(-W,H,D)];
+  var b=[P(-W,-H,-D),P(W,-H,-D),P(W,H,-D),P(-W,H,-D)];
+  poly([f[1],b[1],b[2],f[2]],"#8F0C22");
+  poly([f[3],f[2],b[2],b[3]],"#06295E");
+  poly(b,"#0A2E66");
+  var g=ctx.createLinearGradient(f[0][0],f[0][1],f[2][0],f[2][1]);
+  g.addColorStop(0,"#0B3D91");g.addColorStop(.55,"#012169");g.addColorStop(1,"#0057B8");
+  poly(f,g);
+  /* red stripe + chip + lines on front face (projected) */
+  poly([P(-W,-H*0.55,D+1),P(W,-H*0.55,D+1),P(W,-H*0.30,D+1),P(-W,-H*0.30,D+1)],"#C41230");
+  poly([P(-W*0.78,-H*0.08,D+1),P(-W*0.42,-H*0.08,D+1),P(-W*0.42,H*0.28,D+1),P(-W*0.78,H*0.28,D+1)],"#E8C766");
+  poly([P(-W*0.78,H*0.52,D+1),P(W*0.25,H*0.52,D+1),P(W*0.25,H*0.64,D+1),P(-W*0.78,H*0.64,D+1)],"rgba(255,255,255,.75)");
+  poly([P(-W*0.78,H*0.74,D+1),P(-W*0.05,H*0.74,D+1),P(-W*0.05,H*0.84,D+1),P(-W*0.78,H*0.84,D+1)],"rgba(255,255,255,.45)");
+  /* label */
+  var lp=P(-W*0.78,-H*0.82,D+2);
+  ctx.save();ctx.translate(lp[0],lp[1]);ctx.transform(Math.cos(ry),Math.sin(ry)*0.35,0,1,0,0);
+  ctx.fillStyle="#fff";ctx.font="800 "+Math.max(13,W*0.13)+"px system-ui,sans-serif";
+  ctx.fillText("ChainlyBank",0,0);ctx.restore();
+  /* shine sweep */
+  var sx=((t*0.25)%1.6)-0.3;
+  poly([P(W*(sx*2-1),-H,D+2),P(W*(sx*2-0.55),-H,D+2),P(W*(sx*2-1.15),H,D+2),P(W*(sx*2-1.6),H,D+2)],"rgba(255,255,255,.13)");
+  if(!reduced&&visible&&!document.hidden)raf=requestAnimationFrame(draw);else raf=0;
+}
+function startLoop(){if(!raf&&ctx&&!reduced&&visible&&!document.hidden)raf=requestAnimationFrame(draw)}
+function mountStage(){
+  var hero=document.querySelector(".login-hero .cb-hero-copy");
+  if(!hero){stage=null;ctx=null;return}
+  if(stage&&document.body.contains(stage))return;
+  stage=document.createElement("div");stage.className="cb3d-stage";stage.setAttribute("aria-hidden","true");
+  var cvs=document.createElement("canvas");
+  stage.appendChild(cvs);hero.parentNode.appendChild(stage);
+  try{ctx=cvs.getContext("2d")}catch(e){ctx=null}
+  if(!ctx){stage.style.display="none";return} /* fallback: static hero, no 3D */
+  function size(){
+    var r=stage.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,1.5);
+    cvs.width=Math.max(280,r.width*dpr);cvs.height=Math.max(180,r.height*dpr);
+    draw(performance.now());
+  }
+  size();window.addEventListener("resize",size);
+  if("IntersectionObserver" in window)new IntersectionObserver(function(en){visible=en[0].isIntersecting;startLoop()}).observe(stage);
+  startLoop();
+}
+document.addEventListener("pointermove",function(e){
+  tx=(e.clientX/window.innerWidth-0.5)*2;ty=(e.clientY/window.innerHeight-0.5)*2;
+},{passive:true});
+document.addEventListener("visibilitychange",startLoop);
+/* ---------- CSS 3D tilt cards ---------- */
+function tilt(el,max){
+  if(el.dataset.cb3d||!fine||reduced)return;el.dataset.cb3d="1";
+  el.classList.add("cb3d-tilt","cb3d-glare");
+  el.addEventListener("pointermove",function(e){
+    var r=el.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    el.classList.add("cb3d-live");
+    el.style.transform="perspective(900px) rotateX("+((0.5-py)*max).toFixed(2)+"deg) rotateY("+((px-0.5)*max).toFixed(2)+"deg) translateY(-3px)";
+    el.style.setProperty("--mx",(px*100)+"%");el.style.setProperty("--my",(py*100)+"%");
+  });
+  el.addEventListener("pointerleave",function(){el.classList.remove("cb3d-live");el.style.transform=""});
+}
+function enhance(){
+  mountStage();
+  document.querySelectorAll(".hero-card,.vcard,.cb-stack-card").forEach(function(el){tilt(el,9)});
+  document.querySelectorAll(".fin-kpi,.fin-card").forEach(function(el){tilt(el,5)});
+  var app=document.getElementById("app");
+  if(app&&!reduced&&app.dataset.cb3dView!==location.hash+app.children.length){
+    app.dataset.cb3dView=location.hash+app.children.length;
+    app.classList.remove("cb3d-in");void app.offsetWidth;app.classList.add("cb3d-in");
+  }
+}
+var pending=false;
+new MutationObserver(function(){
+  if(pending)return;pending=true;
+  requestAnimationFrame(function(){pending=false;enhance()});
+}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);else enhance();
+})();
+</script>
 </body>
 </html>
