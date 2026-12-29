@@ -159,8 +159,10 @@
     // sembunyikan chip lama agar tidak dobel
     var old = document.getElementById("cidWrap"); if (old) old.style.display = "none";
     var u = currentUser();
-    var btn = "display:inline-flex;align-items:center;gap:8px;background:#0B4FD6;color:#fff;border:1px solid #0B6BFF;" +
-      "border-radius:999px;padding:6px 14px 6px 6px;font:700 13px system-ui;cursor:pointer;min-height:36px;max-width:min(72vw,320px)";
+    /* Logo/pill profil simple: putih flat, border tipis, tanpa gradasi/shadow. */
+    var btn = "display:inline-flex;align-items:center;gap:7px;background:#fff;color:#0B2A52;" +
+      "border:1px solid #D6E4F5;border-radius:999px;padding:4px 12px 4px 4px;" +
+      "font:600 13px system-ui;cursor:pointer;min-height:34px;max-width:min(72vw,300px);box-shadow:none";
     if (!u) {
       chipEl.innerHTML = '<button type="button" id="csso-login" style="' + btn + 'padding:6px 16px">' +
         '<span style="width:8px;height:8px;border-radius:50%;background:#0B6BFF;display:inline-block"></span>' +
@@ -169,13 +171,13 @@
       return;
     }
     var ava = u.photo
-      ? '<img src="' + esc(u.photo) + '" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover">'
-      : '<span style="width:26px;height:26px;border-radius:50%;background:#0B6BFF;color:#fff;display:inline-flex;' +
+      ? '<img src="' + esc(u.photo) + '" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover">'
+      : '<span style="width:24px;height:24px;border-radius:50%;background:#E8F0FE;color:#0B5ED7;font-size:12px;color:#fff;display:inline-flex;' +
         'align-items:center;justify-content:center;font-weight:800">' + esc((u.name || "C").trim().charAt(0).toUpperCase()) + "</span>";
     chipEl.innerHTML =
       '<span style="position:relative;display:inline-block"><button type="button" id="csso-chip" aria-haspopup="true" style="' + btn + '">' +
       ava + '<span data-sso-name style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">' + esc(u.name) + '</span>' +
-      '<span style="background:#0B6BFF;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px">ChainlySSO</span></button>' +
+      '<span style="color:#0B5ED7;font-size:11px;font-weight:600">ChainlySSO</span></button>' +
       '<span id="csso-menu" style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:#0B4FD6;' +
       'border:1px solid #DCE9E0;border-radius:14px;box-shadow:0 18px 44px rgba(0,60,30,.25);padding:14px;min-width:230px;z-index:10001;text-align:left">' +
       '<span style="display:block;font-weight:800" data-sso-name>' + esc(u.name) + "</span>" +

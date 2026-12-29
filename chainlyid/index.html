@@ -542,7 +542,6 @@ main [id]{scroll-margin-top:80px}
   </div>
 </header>
 
-<div class="banner"><div class="wrap" id="demoBanner"></div></div>
 
 <main class="wrap">
   <div class="hero">
@@ -2329,7 +2328,7 @@ function render(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"),function(el){
     el.textContent=t(el.getAttribute("data-i18n"));
   });
-  $("demoBanner").innerHTML=t("banner");
+  var _db=$("demoBanner");if(_db)_db.innerHTML="";
   var hp=getProfile(),hs=getSession();
   $("headerAvatar").innerHTML=(hs&&hs.email&&hp.photoDataUrl)
     ?'<img class="cid-photo" src="'+esc(hp.photoDataUrl)+'" alt="">':"";
@@ -2925,7 +2924,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
-<script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainlyid" data-app-name="Portal ChainlySSO" data-chip="off" data-db="on" defer></script>
+<script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlyid" data-app-name="Portal ChainlySSO" data-chip="off" data-db="on" defer></script>
 <script>
 /* ChainlySSO sync panel: akses terakhir per app + logout semua */
 (function(){

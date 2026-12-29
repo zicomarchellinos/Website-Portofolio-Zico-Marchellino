@@ -54,7 +54,7 @@ nav.bottom button.on{color:#FFC400}nav.bottom svg{display:block;margin:0 auto 3p
 .seg button{flex:1;border:0;background:none;color:#9AA4B2;font-weight:800;padding:10px;border-radius:9px;min-height:44px}
 .seg button.on{background:#FFC400;color:#14181F}
 video.scan{width:100%;border-radius:16px;background:#000}
-</style></head><body>
+</style><style>html,body{overflow-x:clip}canvas,img,video{max-width:100%}</style></head><body>
 <header class="top"><div class="logo">Chainly<span>Parkir</span></div><span style="flex:1"></span>
 <button class="pill" id="langId" onclick="setLang('id')">ID</button><button class="pill" id="langEn" onclick="setLang('en')">EN</button><span id="ssoSlot"></span></header>
 <main class="wrap" id="app"></main><nav class="bottom" id="bnav"></nav><div id="overlay"></div>
@@ -277,4 +277,4 @@ function render(){document.getElementById("langId").className="pill"+(S.lang==="
 window.addEventListener("storage",function(e){if(["chainlybank_state","chainlypay_state_v1","chainlysso.session.v1","chainlyid_session","chainlyid_profile","chainlysso.profile.v1","chainlyverify_status_v1","chainly_wallet","chainly_points","chainlybank_qris_settlements","chainlyid_revoked"].includes(e.key))render()});
 render();
 window.__CP={calcFee:calcFee,LOCS:LOCS,debitBank:debitBank,debitPay:debitPay,state:function(){return S}};
-</script><script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainlyparkir" data-app-name="ChainlyParkir" data-chip="off" defer data-db="on"></script></body></html>
+</script><script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlyparkir" data-app-name="ChainlyParkir" data-chip="off" defer data-db="on"></script></body></html>

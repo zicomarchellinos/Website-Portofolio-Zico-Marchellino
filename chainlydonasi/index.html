@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse}td{padding:9px 4px;border-bottom:1px s
 .amts button{padding:13px 4px;border-radius:12px;border:1px solid #D9C9A3;background:#FFFDF7;font-weight:800}
 .amts button.on{background:#0B6B57;color:#fff;border-color:#0B6B57}
 @media(max-width:520px){.amts{grid-template-columns:repeat(2,1fr)}}
-</style></head><body>
+</style><style>html,body{overflow-x:clip}.chips{max-width:100%;min-width:0}*{min-width:0}</style></head><body>
 <header class="top"><div class="logo">Chainly<span>Donasi</span></div><span style="flex:1"></span>
 <button class="pill" id="langId" onclick="setLang('id')">ID</button><button class="pill" id="langEn" onclick="setLang('en')">EN</button><span id="ssoSlot"></span></header>
 <main class="wrap" id="app"></main><nav class="bottom" id="bnav"></nav><div id="overlay"></div>
@@ -271,4 +271,4 @@ window.addEventListener("storage",function(e){if(["chainlybank_state","chainlypa
 render();
 var deep=new URLSearchParams(location.search).get("c");if(deep&&camp(deep))openDetail(deep);
 window.__CD={progress:progress,pctText:pctText,debitBank:debitBank,debitPay:debitPay,state:function(){return S},camp:camp};
-</script><script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainlydonasi" data-app-name="ChainlyDonasi" data-chip="off" defer data-db="on"></script></body></html>
+</script><script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlydonasi" data-app-name="ChainlyDonasi" data-chip="off" defer data-db="on"></script></body></html>

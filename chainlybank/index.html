@@ -1075,7 +1075,6 @@ body.cb-dark .bottom-nav button:nth-child(3) span{border-color:#0B2A52}
 <body>
 <div class="phone" id="phone">
 <div class="statusbar"><span id="clock">09.41</span><span>▂▄▆ 📶 🔋</span></div>
-<div class="demo-bar" id="demoBar"></div>
 <header class="topbar"><div class="topbar-in">
   <a class="logo" href="./"><span class="logo-mark">C</span><span>Chainly<em style="font-style:normal;color:#9FD3FF">Bank</em><small>Bank Digital Chainly</small></span></a>
   <div class="top-actions"><input class="desk-search" id="deskSearch" type="search" autocomplete="off">
@@ -6221,7 +6220,7 @@ function render(){
   applyLayout();cbApplyTheme();
   enrichAllTxs();
   document.documentElement.lang=S.lang;
-  document.getElementById("demoBar").innerHTML=t("demoBar");
+  var _db=document.getElementById("demoBar");if(_db)_db.innerHTML="";
   document.getElementById("foot").textContent=t("foot");
   document.getElementById("langId").className=S.lang==="id"?"on":"";
   document.getElementById("langEn").className=S.lang==="en"?"on":"";
@@ -6537,7 +6536,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
