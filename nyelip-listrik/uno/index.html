@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a33">
+<title>🃏 Chainly UNO — Kartu Warna vs Bot | Chainly Games</title>
+<meta name="description" content="Chainly UNO: game kartu warna lawan 3 bot di Chainly Games. Skip, Reverse, +2, Wild, +4, tombol UNO, skor dan reward demo.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🃏</text></svg>">
+<style>
+:root{--navy:#071a33;--navy2:#0b2a52;--red:#e02b3c;--green:#1aa876;--gold:#ffc94d;--muted:#b9d4ea;--blue:#1e6fd9;--yellow:#f5b301}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;color:#fff;background:radial-gradient(1100px 620px at 50% -10%,#1c5d99 0%,var(--navy2) 45%,var(--navy) 100%);overflow-x:hidden}
+.wrap{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.btn:hover{background:rgba(255,255,255,.24)}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#f04452,var(--red));border-color:#ffb3ba}
+.spacer{flex:1}
+.pill{font-size:12.5px;font-weight:700;background:rgba(4,20,40,.55);border:1px solid rgba(255,255,255,.3);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.pill b{color:var(--gold)}
+.hero{text-align:center;padding:10px 6px 0}
+.hero h1{margin:4px 0;font-size:clamp(30px,6.5vw,46px);text-shadow:0 4px 24px rgba(0,0,0,.4)}
+.hero p{margin:0 auto;max-width:640px;color:var(--muted);font-size:14.5px;line-height:1.55}
+.table{margin-top:14px;background:radial-gradient(ellipse at 50% 42%,#177a52 0%,#0d5c3d 55%,#083d29 100%);border:3px solid rgba(255,255,255,.3);border-radius:28px;padding:14px 12px 16px;box-shadow:0 22px 50px rgba(0,0,0,.45),inset 0 0 60px rgba(0,0,0,.35)}
+.bots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bot{background:rgba(4,20,40,.55);border:2px solid rgba(255,255,255,.22);border-radius:18px;padding:9px 8px;text-align:center;transition:.25s}
+.bot.turn{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,77,.45);transform:translateY(-2px)}
+.bot .ava{font-size:28px;line-height:1}
+.bot .nm{font-weight:800;font-size:13.5px;margin-top:3px}
+.bot .cnt{color:var(--muted);font-size:12.5px;font-weight:700}
+.bot .mini{display:flex;justify-content:center;margin-top:6px;min-height:26px}
+.mini i{width:18px;height:26px;border-radius:4px;background:linear-gradient(145deg,#22335c,#101d38);border:1.5px solid #fff;margin-left:-8px;display:block}
+.mini i:first-child{margin-left:0}
+.bot .uno-tag{display:inline-block;background:var(--red);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:900;margin-top:5px}
+.center{display:flex;align-items:center;justify-content:center;gap:18px;margin:18px 0 6px;flex-wrap:wrap}
+.pile{text-align:center}
+.pile .lbl{font-size:12px;font-weight:800;color:#d8f3e4;margin-top:6px;letter-spacing:.04em}
+.card{position:relative;width:76px;height:110px;border-radius:12px;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;flex:0 0 auto;user-select:none}
+.card .oval{position:absolute;inset:9px 6px;border:3px solid rgba(255,255,255,.85);border-radius:50%;transform:rotate(-18deg)}
+.card .val{position:relative;font-size:34px;text-shadow:0 2px 6px rgba(0,0,0,.45);z-index:1}
+.card .corner{position:absolute;font-size:14px;font-weight:900;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.card .tl{top:4px;left:7px}.card .br{bottom:4px;right:7px;transform:rotate(180deg)}
+.c-red{background:linear-gradient(150deg,#f04452,#c81e2b)}.c-green{background:linear-gradient(150deg,#22b573,#12805c)}
+.c-blue{background:linear-gradient(150deg,#2f8bff,#1557b0)}.c-yellow{background:linear-gradient(150deg,#ffc94d,#e89b00)}
+.c-wild{background:conic-gradient(from 45deg,#e02b3c 0 25%,#f5b301 0 50%,#1aa876 0 75%,#1e6fd9 0)}
+.card.back{background:linear-gradient(150deg,#22335c,#0d1830);cursor:pointer;font-size:15px;letter-spacing:.06em}
+.card.back:hover{transform:translateY(-3px)}
+.card.back[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+.dir{font-size:30px;transition:.3s}
+.info{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.chip{background:rgba(4,20,40,.6);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 13px;font-size:13px;font-weight:800}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid #fff;vertical-align:-2px;margin-right:5px}
+#status{text-align:center;font-weight:800;font-size:15.5px;min-height:24px;margin:12px 4px 2px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.me-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+.me-head .nm{font-weight:900;font-size:16px}
+.me-head.turn .nm{color:var(--gold)}
+.hand{display:flex;gap:0;overflow-x:auto;padding:16px 6px 12px;scrollbar-width:thin;min-height:132px}
+.hand .card{width:70px;height:102px;margin-left:-22px;transition:transform .18s,box-shadow .18s;padding:0;font:inherit}
+.hand .card:first-child{margin-left:0}
+.hand .card .val{font-size:29px}
+.hand .card.playable{cursor:pointer;box-shadow:0 0 0 3px var(--gold),0 12px 24px rgba(0,0,0,.45)}
+.hand .card.playable:hover,.hand .card.playable:focus-visible{transform:translateY(-14px)}
+.hand .card.dim{filter:brightness(.62) saturate(.7)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+#unoBtn{background:linear-gradient(180deg,#f04452,var(--red));border:2px solid #ffb3ba;font-size:17px;font-weight:900;padding:12px 30px;border-radius:999px;color:#fff;cursor:pointer;min-height:50px;box-shadow:0 10px 26px rgba(224,43,60,.45)}
+#unoBtn.pulse{animation:pulse .55s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+#unoBtn[disabled]{opacity:.45;cursor:not-allowed;animation:none}
+.scorebar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.scorebar div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:9px 6px;text-align:center;font-size:12.5px;font-weight:700;color:var(--muted)}
+.scorebar b{display:block;color:#fff;font-size:18px}
+.modal{position:fixed;inset:0;background:rgba(3,10,24,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:18px}
+.modal[hidden]{display:none}
+.sheet{background:linear-gradient(180deg,#12325e,#0b2a52);border:2px solid rgba(255,255,255,.3);border-radius:26px;padding:24px 20px;text-align:center;max-width:430px;width:100%;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.sheet h2{margin:0 0 8px;font-size:25px}
+.sheet p{color:var(--muted);line-height:1.6;margin:6px 0}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.colors button{min-height:58px;border-radius:18px;border:3px solid #fff;color:#fff;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
+.colors button:active{transform:scale(.96)}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:22px;line-height:1.7}
+.foot a{color:#9fd8ff}
+@media(max-width:480px){.card{width:66px;height:96px}.card .val{font-size:29px}.hand .card{width:62px;height:92px;margin-left:-20px}.center{gap:12px}.bot .ava{font-size:23px}}
+</style></head><body>
+<div class="wrap">
+<header>
+  <a class="btn" href="../">← Chainly Games</a>
+  <span class="pill">🃏 Chainly UNO · v1.0.0</span>
+  <span class="spacer"></span>
+  <span class="pill">💰 <b id="walletBal">Rp0</b></span>
+  <button class="btn" id="langBtn" type="button">EN</button>
+  <button class="btn" id="soundBtn" type="button" aria-label="Suara">🔊</button>
+</header>
+<section class="hero">
+  <h1>🃏 Chainly UNO</h1>
+  <p id="heroText">Game kartu warna lawan 3 bot. Samakan warna atau angka, pakai Skip, Reverse, +2, Wild dan +4. Habiskan kartumu duluan — jangan lupa teriak UNO!</p>
+</section>
+
+<main class="table" aria-label="Meja Chainly UNO">
+  <div class="bots" id="bots"></div>
+  <div class="center">
+    <div class="pile">
+      <button class="card back" id="drawPile" type="button" aria-label="Ambil kartu"><span>CHAINLY<br>UNO</span></button>
+      <div class="lbl" id="drawLbl">AMBIL KARTU</div>
+    </div>
+    <div class="dir" id="dirIcon" title="Arah main">➡️</div>
+    <div class="pile">
+      <div class="card c-red" id="discard"></div>
+      <div class="lbl" id="discardLbl">KARTU ATAS</div>
+    </div>
+  </div>
+  <div class="info">
+    <span class="chip" id="colorChip"></span>
+    <span class="chip" id="deckChip"></span>
+    <span class="chip" id="roundChip"></span>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div class="me-head" id="meHead"><span class="nm" id="meName">⭐ Kamu</span><span class="chip" id="myCount"></span><span class="spacer"></span>
+    <button class="btn" id="newBtn" type="button">🔄 Ronde Baru</button></div>
+  <div class="hand" id="hand" aria-label="Kartu kamu"></div>
+  <div class="actions">
+    <button id="unoBtn" type="button" disabled>UNO!</button>
+    <button class="btn" id="passBtn" type="button" hidden>⏭️ Lewati Giliran</button>
+  </div>
+  <div class="scorebar" id="scorebar"></div>
+</main>
+<p class="foot">🃏 Chainly UNO bagian dari <a href="../">Chainly Games</a> · lawan bot (bukan pemain asli) · reward saldo demo Play-to-Earn, bukan uang asli</p>
+</div>
+
+<div class="modal" id="colorModal" hidden role="dialog" aria-modal="true" aria-label="Pilih warna">
+  <div class="sheet"><h2 id="colorTitle">🎨 Pilih Warna</h2><p id="colorText">Kartu Wild dimainkan. Warna berikutnya:</p>
+    <div class="colors">
+      <button type="button" data-color="red" style="background:#e02b3c">🔴 Merah</button>
+      <button type="button" data-color="yellow" style="background:#e89b00">🟡 Kuning</button>
+      <button type="button" data-color="green" style="background:#12805c">🟢 Hijau</button>
+      <button type="button" data-color="blue" style="background:#1e6fd9">🔵 Biru</button>
+    </div></div>
+</div>
+<div class="modal" id="endModal" hidden role="dialog" aria-modal="true" aria-label="Hasil ronde">
+  <div class="sheet"><h2 id="endTitle"></h2><p id="endText"></p>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn primary" id="againBtn" type="button">▶️ Main Lagi</button>
+      <a class="btn" href="../">← Chainly Games</a>
+    </div></div>
+</div>
+
+<script src="../src/wallet.js"></script>
+<script>
+(function(){'use strict';
+var $=function(id){return document.getElementById(id)};
+var W=window.ChainlyWallet;
+var COLORS=['red','yellow','green','blue'];
+var COLOR_ID={red:'Merah',yellow:'Kuning',green:'Hijau',blue:'Biru'};
+var COLOR_EN={red:'Red',yellow:'Yellow',green:'Green',blue:'Blue'};
+var COLOR_HEX={red:'#e02b3c',yellow:'#f5b301',green:'#1aa876',blue:'#1e6fd9'};
+var BOTS=[{name:'Raka',ava:'🦊'},{name:'Sinta',ava:'🐼'},{name:'Bimo',ava:'🦉'}];
+var lang='id', sound=true, AC=null;
+var S=null, totals=[0,0,0,0], round=1, busy=false, unoWindow=0, startedAt=Date.now(), rewarded=false;
+
+function t(id,en){return lang==='id'?id:en}
+function colorName(c){return lang==='id'?COLOR_ID[c]:COLOR_EN[c]}
+function beep(f,d,type){if(!sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(.14,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.12));
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.12));}catch(e){}}
+function snd(name){if(name==='play'){beep(520,.09);setTimeout(function(){beep(780,.1)},60)}
+  else if(name==='draw')beep(330,.1,'triangle');else if(name==='uno'){beep(880,.14);setTimeout(function(){beep(1174,.18)},110)}
+  else if(name==='bad')beep(160,.2,'sawtooth');else if(name==='win')[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.22)},i*130)});
+  else if(name==='lose')[392,330,262].forEach(function(f,i){setTimeout(function(){beep(f,.22)},i*150)});}
+
+function buildDeck(){var d=[],id=0;
+  COLORS.forEach(function(c){d.push({id:id++,color:c,kind:'num',value:0});
+    for(var n=1;n<=9;n++){d.push({id:id++,color:c,kind:'num',value:n});d.push({id:id++,color:c,kind:'num',value:n});}
+    ['skip','reverse','draw2'].forEach(function(k){d.push({id:id++,color:c,kind:k});d.push({id:id++,color:c,kind:k});});});
+  for(var i=0;i<4;i++){d.push({id:id++,color:'wild',kind:'wild'});d.push({id:id++,color:'wild',kind:'wild4'});}
+  return shuffle(d);}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function cardLabel(c){if(c.kind==='num')return String(c.value);if(c.kind==='skip')return '⊘';
+  if(c.kind==='reverse')return '⇄';if(c.kind==='draw2')return '+2';if(c.kind==='wild')return '★';return '+4';}
+function cardPoints(c){if(c.kind==='num')return c.value;if(c.kind==='wild'||c.kind==='wild4')return 50;return 20;}
+function top(){return S.discard[S.discard.length-1]}
+function playable(c){var tp=top();return c.color==='wild'||c.color===S.color||c.kind===tp.kind&&(c.kind!=='num'||c.value===tp.value)||(c.kind==='num'&&tp.kind==='num'&&c.value===tp.value);}
+function sortHand(h){var order={red:0,yellow:1,green:2,blue:3,wild:4};
+  h.sort(function(a,b){return order[a.color]-order[b.color]||cardPoints(a)-cardPoints(b)||String(a.kind).localeCompare(b.kind);});}
+function playerName(i){return i===0?t('Kamu','You'):BOTS[i-1].name+' (bot)';}
+
+function newRound(){
+  S={deck:buildDeck(),discard:[],hands:[[],[],[],[]],turn:0,dir:1,color:null,over:false,drew:false};
+  for(var r=0;r<7;r++)for(var p=0;p<4;p++)S.hands[p].push(S.deck.pop());
+  var first;do{first=S.deck.pop();if(first.color==='wild')S.deck.unshift(first);}while(first.color==='wild');
+  S.discard.push(first);S.color=first.color;sortHand(S.hands[0]);
+  busy=false;unoWindow=0;rewarded=false;startedAt=Date.now();
+  $('endModal').hidden=true;$('colorModal').hidden=true;
+  setStatus(t('Giliranmu! Mainkan kartu yang menyala, atau ambil kartu.','Your turn! Play a glowing card, or draw.'));
+  render();
+}
+function drawCards(p,n){var got=[];
+  for(var i=0;i<n;i++){if(!S.deck.length){var keep=S.discard.pop();S.deck=shuffle(S.discard);S.discard=[keep];}
+    if(!S.deck.length)break;var c=S.deck.pop();S.hands[p].push(c);got.push(c);}
+  if(p===0)sortHand(S.hands[0]);return got;}
+function nextIdx(from,steps){return ((from+S.dir*steps)%4+4)%4;}
+
+function playCard(p,card,chosenColor){
+  var hand=S.hands[p];hand.splice(hand.indexOf(card),1);
+  S.discard.push(card);S.color=card.color==='wild'?chosenColor:card.color;S.drew=false;
+  snd('play');
+  var msg=playerName(p)+' '+t('main','played')+' '+(card.color==='wild'?cardLabel(card)+' → '+colorName(S.color):colorName(card.color)+' '+cardLabel(card))+'.';
+  if(hand.length===1&&p>0){msg+=' UNO!';snd('uno');}
+  if(hand.length===0){render();return endRound(p);}
+  if(p===0&&hand.length===1){unoWindow=Date.now()+3500;$('unoBtn').disabled=false;$('unoBtn').classList.add('pulse');
+    msg+=' '+t('Tekan UNO! sekarang!','Press UNO! now!');
+    setTimeout(function(){if(unoWindow&&Date.now()>=unoWindow&&S&&!S.over&&S.hands[0].length===1){
+      unoWindow=0;$('unoBtn').disabled=true;$('unoBtn').classList.remove('pulse');
+      drawCards(0,2);snd('bad');setStatus(t('Lupa teriak UNO! Kamu ambil 2 kartu penalti.','You forgot UNO! Draw 2 penalty cards.'));render();}},3600);}
+  var advance=1;
+  if(card.kind==='skip'){advance=2;msg+=' '+playerName(nextIdx(p,1))+' '+t('dilewati!','is skipped!');}
+  else if(card.kind==='reverse'){S.dir*=-1;msg+=' '+t('Arah berbalik!','Direction reversed!');}
+  else if(card.kind==='draw2'||card.kind==='wild4'){var victim=nextIdx(p,1),n=card.kind==='draw2'?2:4;
+    drawCards(victim,n);advance=2;msg+=' '+playerName(victim)+' '+t('ambil','draws')+' '+n+' '+t('kartu & dilewati!','cards & is skipped!');}
+  S.turn=nextIdx(p,advance);
+  setStatus(msg);render();
+  if(S.turn!==0)scheduleBot();else if(S.hands[0].length>1)setStatus(msg+' '+t('Giliranmu.','Your turn.'));
+}
+function botChoose(p){var hand=S.hands[p],opts=hand.filter(playable);
+  if(!opts.length)return null;
+  var next=nextIdx(p,1),threat=S.hands[next].length<=2;
+  opts.sort(function(a,b){function score(c){var s=cardPoints(c);
+      if(threat&&(c.kind==='draw2'||c.kind==='wild4'||c.kind==='skip'))s+=60;
+      if(c.color==='wild')s-=25;if(hand.length>3&&c.kind!=='num')s+=8;return s;}
+    return score(b)-score(a);});
+  return opts[0];}
+function botColor(p){var count={red:0,yellow:0,green:0,blue:0};
+  S.hands[p].forEach(function(c){if(count[c.color]!=null)count[c.color]++});
+  return COLORS.slice().sort(function(a,b){return count[b]-count[a]})[0];}
+function scheduleBot(){if(!S||S.over||S.turn===0)return;busy=true;render();
+  setTimeout(function(){if(!S||S.over||S.turn===0){busy=false;return;}
+    var p=S.turn,card=botChoose(p);
+    if(!card){drawCards(p,1);snd('draw');
+      setStatus(playerName(p)+' '+t('tidak punya kartu cocok, ambil 1 kartu.','has no match and draws 1 card.'));render();
+      setTimeout(function(){if(!S||S.over)return;var c2=botChoose(p);
+        if(c2){busy=false;playCard(p,c2,c2.color==='wild'?botColor(p):null);}
+        else{S.turn=nextIdx(p,1);busy=false;render();
+          if(S.turn!==0)scheduleBot();else setStatus(t('Giliranmu!','Your turn!'));}
+      },650);return;}
+    busy=false;playCard(p,card,card.color==='wild'?botColor(p):null);
+  },850);}
+
+function endRound(winner){S.over=true;busy=false;
+  var pts=0;S.hands.forEach(function(h,i){if(i!==winner)h.forEach(function(c){pts+=cardPoints(c)})});
+  totals[winner]+=pts;
+  var reward=null;
+  if(winner===0){snd('win');
+    try{var sc=JSON.parse(localStorage.getItem('santaMiniScores')||'{}');sc.uno=Math.max(sc.uno||0,pts);
+      localStorage.setItem('santaMiniScores',JSON.stringify(sc));}catch(e){}
+    if(W&&!rewarded){rewarded=true;reward=W.earn('uno',pts,{durationSec:Math.max(11,(Date.now()-startedAt)/1000),
+      sessionId:'uno-'+Date.now()});}
+  }else snd('lose');
+  $('endTitle').textContent=winner===0?t('🏆 Kamu Menang!','🏆 You Win!'):'🤖 '+playerName(winner)+' '+t('Menang','Wins');
+  $('endText').innerHTML=(winner===0?t('Kartumu habis duluan!','You emptied your hand first!'):t('Kartunya habis duluan.','They emptied their hand first.'))
+    +'<br>'+t('Poin ronde','Round points')+': <b>+'+pts+'</b> · '+t('Total kamu','Your total')+': <b>'+totals[0]+'</b>'
+    +(reward&&reward.ok&&reward.amount>0?'<br>💰 Reward Play-to-Earn demo +'+W.rp(reward.amount)+' +'+reward.points+' poin.':'');
+  $('againBtn').textContent=t('▶️ Ronde Berikutnya','▶️ Next Round');
+  setTimeout(function(){$('endModal').hidden=false;renderWallet();},650);
+  setStatus($('endTitle').textContent);render();
+}
+
+function cardHtml(c,cls){return '<span class="oval"></span><span class="corner tl">'+cardLabel(c)+'</span><span class="val">'+cardLabel(c)+'</span><span class="corner br">'+cardLabel(c)+'</span>';}
+function render(){
+  if(!S)return;
+  $('bots').innerHTML=BOTS.map(function(b,i){var p=i+1,n=S.hands[p].length;
+    return '<div class="bot'+(S.turn===p&&!S.over?' turn':'')+'"><div class="ava">'+b.ava+'</div>'
+      +'<div class="nm">'+b.name+' <small>(bot)</small></div><div class="cnt">🃏 '+n+' '+t('kartu','cards')+'</div>'
+      +'<div class="mini">'+Array.from({length:Math.min(n,10)},function(){return '<i></i>'}).join('')+'</div>'
+      +(n===1?'<span class="uno-tag">UNO!</span>':'')+'</div>';}).join('');
+  var tp=top(),d=$('discard');
+  d.className='card '+(tp.color==='wild'?'c-wild':'c-'+tp.color);d.innerHTML=cardHtml(tp);
+  $('dirIcon').textContent=S.dir===1?'➡️':'⬅️';
+  $('colorChip').innerHTML='<span class="dot" style="background:'+COLOR_HEX[S.color]+'"></span>'+t('Warna','Color')+': '+colorName(S.color);
+  $('deckChip').textContent='🂠 '+t('Sisa dek','Deck')+': '+S.deck.length;
+  $('roundChip').textContent='🏁 '+t('Ronde','Round')+' '+round;
+  $('meHead').className='me-head'+(S.turn===0&&!S.over?' turn':'');
+  $('myCount').textContent='🃏 '+S.hands[0].length+' '+t('kartu','cards');
+  var myTurn=S.turn===0&&!S.over&&!busy;
+  $('hand').innerHTML=S.hands[0].map(function(c,i){var ok=myTurn&&playable(c);
+    return '<button type="button" class="card '+(c.color==='wild'?'c-wild':'c-'+c.color)+(ok?' playable':' dim')+'" data-i="'+i+'" '
+      +(ok?'':'disabled')+' aria-label="'+(c.color==='wild'?'Wild':colorName(c.color))+' '+cardLabel(c)+'">'+cardHtml(c)+'</button>';}).join('');
+  Array.prototype.forEach.call($('hand').querySelectorAll('.card.playable'),function(el){
+    el.addEventListener('click',function(){var c=S.hands[0][Number(el.dataset.i)];
+      if(c.color==='wild'){pendingWild=c;$('colorModal').hidden=false;}
+      else playCard(0,c,null);});});
+  $('drawPile').disabled=!myTurn||S.drew;
+  $('passBtn').hidden=!(myTurn&&S.drew);
+  $('scorebar').innerHTML=[0,1,2,3].map(function(p){
+    return '<div>'+(p===0?'⭐ '+t('Kamu','You'):BOTS[p-1].ava+' '+BOTS[p-1].name)+'<b>'+totals[p]+'</b>'+t('poin','pts')+'</div>';}).join('');
+  renderWallet();
+}
+var pendingWild=null;
+function setStatus(s){$('status').textContent=s}
+function renderWallet(){$('walletBal').textContent=W?W.rp(W.balance()):'Rp0'}
+
+$('drawPile').addEventListener('click',function(){
+  if(!S||S.turn!==0||S.over||busy||S.drew)return;
+  var got=drawCards(0,1);S.drew=true;snd('draw');
+  setStatus(got.length&&playable(got[0])?t('Kamu ambil kartu — bisa langsung dimainkan kalau menyala, atau lewati.','You drew a card — play it if it glows, or pass.')
+    :t('Kamu ambil 1 kartu. Lewati giliran.','You drew 1 card. Pass your turn.'));
+  render();});
+$('passBtn').addEventListener('click',function(){
+  if(!S||S.turn!==0||S.over)return;S.drew=false;S.turn=nextIdx(0,1);
+  setStatus(t('Kamu lewati giliran.','You pass.'));render();scheduleBot();});
+$('unoBtn').addEventListener('click',function(){
+  if(unoWindow&&S&&S.hands[0].length===1){unoWindow=0;$('unoBtn').disabled=true;$('unoBtn').classList.remove('pulse');
+    snd('uno');setStatus(t('🗣️ UNO! Mantap, satu kartu lagi!','🗣️ UNO! One card left!'));}});
+Array.prototype.forEach.call(document.querySelectorAll('[data-color]'),function(b){
+  b.addEventListener('click',function(){$('colorModal').hidden=true;
+    if(pendingWild){var c=pendingWild;pendingWild=null;playCard(0,c,b.dataset.color);}});});
+$('newBtn').addEventListener('click',function(){round++;newRound();});
+$('againBtn').addEventListener('click',function(){round++;newRound();});
+$('soundBtn').addEventListener('click',function(){sound=!sound;$('soundBtn').textContent=sound?'🔊':'🔇';});
+$('langBtn').addEventListener('click',function(){lang=lang==='id'?'en':'id';
+  $('langBtn').textContent=lang==='id'?'EN':'ID';
+  $('heroText').textContent=t('Game kartu warna lawan 3 bot. Samakan warna atau angka, pakai Skip, Reverse, +2, Wild dan +4. Habiskan kartumu duluan — jangan lupa teriak UNO!',
+    'Color card game vs 3 bots. Match color or number, use Skip, Reverse, +2, Wild and +4. Empty your hand first — and shout UNO!');
+  $('drawLbl').textContent=t('AMBIL KARTU','DRAW');
+  $('discardLbl').textContent=t('KARTU ATAS','TOP CARD');
+  $('meName').textContent='⭐ '+t('Kamu','You');
+  $('newBtn').textContent=t('🔄 Ronde Baru','🔄 New Round');
+  $('passBtn').textContent=t('⏭️ Lewati Giliran','⏭️ Pass');
+  $('colorTitle').textContent=t('🎨 Pilih Warna','🎨 Pick a Color');
+  render();});
+newRound();
+window.__chainlyUno={state:function(){return S},totals:function(){return totals},
+  playFirst:function(){var c=S.hands[0].filter(playable)[0];if(c)playCard(0,c,c.color==='wild'?'red':null);return !!c},
+  forceWin:function(){S.hands[0]=[S.hands[0].find(playable)||{id:999,color:S.color,kind:'num',value:1}];S.turn=0;busy=false;render();
+    playCard(0,S.hands[0][0],S.hands[0][0].color==='wild'?'red':null);}};
+})();
+</script></body></html>

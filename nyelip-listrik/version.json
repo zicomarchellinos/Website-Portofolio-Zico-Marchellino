@@ -1,6 +1,6 @@
 {
-  "version": "6.5.0",
-  "buildId": "chainlygames-6.5.0-20261226",
-  "releasedAt": "2026-12-26",
-  "notes": "Chainly Games v6.5: 4 game baru ChainlyDraw (menggambar), ChainlyColor (mewarnai), ChainlyHorror (rumah berhantu), ChainlyFPS (FPS mini 3D) — total 19 game. Termasuk v6.4 ChainlySpin roda hadiah + slots Natal (demo, bukan uang asli)."
+  "version": "6.6.0",
+  "buildId": "chainlygames-6.6.0-20261229",
+  "releasedAt": "2026-12-29",
+  "notes": "Chainly Games v6.6: game baru Chainly UNO (kartu warna vs 3 bot, Skip/Reverse/+2/Wild/+4, tombol UNO) — total 20 game."
 }

@@ -38,6 +38,7 @@
     color:   { title: 'ChainlyColor',         base: 1000, perScore: 3,    cap: 10000,  minSec: 8,  range: 'Rp1.000–Rp10.000 (100% berwarna)' },
     horror:  { title: 'ChainlyHorror',        base: 1500, perScore: 3,    cap: 15000,  minSec: 10, range: 'Rp1.500–Rp15.000 (kabur dari rumah berhantu)' },
     fps:     { title: 'ChainlyFPS',           base: 1000, perScore: 5,    cap: 15000,  minSec: 10, range: 'Rp1.000–Rp15.000' },
+    uno:     { title: 'Chainly UNO',          base: 1000, perScore: 10,   cap: 15000,  minSec: 10, range: 'Rp1.000–Rp15.000 (menang ronde)' },
   };
 
   function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
