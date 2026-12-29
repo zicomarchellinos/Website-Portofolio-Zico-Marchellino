@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank v3.1.0: demo fiktif mobile banking ala Livin pattern, biru-putih, sederhana dan responsif. Akun baru bonus Rp100.000. Login ChainlySSO, KYC, Face ID, kartu debit/kredit, transfer review PIN, QRIS, kurs valas, poin. Bukan bank sungguhan.">
+<meta name="description" content="ChainlyBank v3.1.1: demo fiktif mobile banking ala Livin pattern, biru-putih, sederhana dan responsif. Akun baru bonus Rp100.000. Login ChainlySSO, KYC, Face ID, kartu debit/kredit, transfer review PIN, QRIS, kurs valas, poin. Bukan bank sungguhan.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -7326,7 +7326,7 @@ body.cb-dark .cb-loan-sim{background:#0B2A52}body.cb-dark .cb-loan-sim b{color:#
    Pinjaman Online demo. No existing balance/data changed. */
 (function(){
 "use strict";
-var VERSION="v3.1.0";
+var VERSION="v3.1.1";
 function en(){return document.documentElement.lang==="en"||(window.S&&S.lang==="en")}
 function L(id,e){return en()?e:id}
 function fmt(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
@@ -7554,5 +7554,53 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else enhance();
 })();
 </script>
+<!-- cb-footer-fix v3.1.1 (2026-12-29): bottom nav labels were clipped/uneven (QRIS pushed down),
+     nav overlapped content/footer. Flat Livin-style bar, fixed height + safe-area,
+     content and footer padded clear of it. -->
+<style id="cb-footer-fix">
+.bottom-nav{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  margin:0!important;border-radius:0!important;z-index:65!important;
+  display:flex!important;align-items:stretch!important;
+  height:calc(64px + env(safe-area-inset-bottom))!important;
+  padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important;
+  background:#fff!important;border-top:1px solid var(--line)!important;
+  box-shadow:0 -6px 20px rgba(0,62,126,.10)!important;
+}
+.bottom-nav button{
+  flex:1 1 0!important;min-width:0!important;min-height:0!important;height:56px!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:2px!important;padding:4px 2px!important;margin:0!important;border-radius:12px!important;
+  font-size:.7rem!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;
+}
+.bottom-nav button span{
+  display:grid!important;place-items:center!important;width:auto!important;height:26px!important;
+  min-height:26px!important;margin:0!important;padding:0 10px!important;
+  font-size:1.25rem!important;line-height:1!important;border-radius:99px!important;
+  background:none!important;box-shadow:none!important;color:inherit!important;
+}
+.bottom-nav button.on span{background:var(--sky)!important}
+body.cb-dark .bottom-nav{background:#121214!important;border-top-color:#2C2C2E!important}
+body.cb-dark .bottom-nav button.on span{background:#0B2A52!important}
+/* content + footer clear of the fixed bar */
+.app-shell{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+#foot{padding:18px 20px calc(92px + env(safe-area-inset-bottom))!important}
+body:not(.cb-authed) #foot{padding-bottom:calc(36px + env(safe-area-inset-bottom))!important}
+#cvBadge{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+@media(max-height:500px) and (orientation:landscape){
+  .bottom-nav{height:calc(54px + env(safe-area-inset-bottom))!important}
+  .bottom-nav button{height:46px!important;font-size:.66rem!important}
+  .bottom-nav button span{height:20px!important;min-height:20px!important;font-size:1.05rem!important}
+  .app-shell{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+  #foot{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+  #cvBadge{bottom:calc(64px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:1024px){
+  .bottom-nav{display:none!important}
+  .app-shell{padding-bottom:60px!important}
+  #foot{padding-bottom:36px!important}
+  #cvBadge{bottom:18px!important}
+}
+</style>
 </body>
 </html>
