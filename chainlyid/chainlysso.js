@@ -8,7 +8,7 @@
    dikenali di mana-mana; perubahan profil & logout menyebar via event "storage". */
 (function () {
   "use strict";
-  var VERSION = "1.2.0";
+  var VERSION = "1.4.0";
   var K_SESS = "chainlysso.session.v1", K_PROF = "chainlysso.profile.v1",
       K_ACCESS = "chainlysso.access.v1", K_LOGOUT = "chainlysso.logout.v1";
   var L_SESS = "chainlyid_session", L_PROF = "chainlyid_profile",
@@ -284,19 +284,30 @@
     var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;
     document.head.appendChild(s);}),8000,"muat-sdk-firebase");}
   var fbPromise=null;
+  /* PENTING (akar norek tidak terdaftar): portal memuat SDK 10.12.2 dan login
+     Google di instance itu. Versi lama ChainlyDB memuat ulang SDK 10.14.1,
+     menimpa global firebase -> app baru yang sesi auth-nya belum ter-restore,
+     sehingga tulis Firestore berjalan TANPA auth -> permission-denied yang
+     ditelan fallback pending-sync. Sekarang: pakai ulang instance firebase
+     yang sudah ada, muat komponen yang kurang dengan versi SDK yang sama. */
   function ensureFirebase(){
     if(fb)return Promise.resolve(fb);
     if(fbPromise)return fbPromise;
     var cfg=config();if(!cfg)return Promise.reject(new Error("config-pending"));
-    var base="https://www.gstatic.com/firebasejs/10.14.1/";
-    fbPromise=load(base+"firebase-app-compat.js")
-      .then(function(){return load(base+"firebase-auth-compat.js")})
-      .then(function(){return load(base+"firebase-firestore-compat.js")})
-      .then(function(){
-        var app;
-        try{app=firebase.app("chainlysso")}catch(e){app=firebase.initializeApp(cfg,"chainlysso")}
-        auth=app.auth();db=app.firestore();fb={app:app,auth:auth,db:db};return fb;
-      }).catch(function(e){fbPromise=null;throw e});
+    function base(){var v=(window.firebase&&firebase.SDK_VERSION)||"10.12.2";
+      return "https://www.gstatic.com/firebasejs/"+v+"/"}
+    var chain=Promise.resolve();
+    if(!window.firebase)chain=chain.then(function(){return load(base()+"firebase-app-compat.js")});
+    chain=chain.then(function(){
+      var app;try{app=firebase.app("chainlysso")}catch(e){app=firebase.initializeApp(cfg,"chainlysso")}
+      var need=Promise.resolve();
+      if(typeof app.auth!=="function")need=need.then(function(){return load(base()+"firebase-auth-compat.js")});
+      if(typeof app.firestore!=="function")need=need.then(function(){return load(base()+"firebase-firestore-compat.js")});
+      return need.then(function(){return app});
+    }).then(function(app){
+      auth=app.auth();db=app.firestore();fb={app:app,auth:auth,db:db};return fb;
+    });
+    fbPromise=chain.catch(function(e){fbPromise=null;throw e});
     return fbPromise;
   }
   function collect(keys){var d={};keys.forEach(function(k){var v=read(k);if(v!=null)d[k]=v});return d}
@@ -365,11 +376,16 @@
     try{window.dispatchEvent(new CustomEvent("chainlydb:provision-progress",
       {detail:{step:step,detail:detail||""}}))}catch(e){}
   }
-  function waitAuthUser(ms){
-    if(auth&&auth.currentUser)return Promise.resolve(auth.currentUser);
+  /* Tunggu sampai ada user Firebase (opsional uid tertentu). Callback pertama
+     onAuthStateChanged bisa null saat sesi Google masih di-restore dari
+     IndexedDB; versi lama langsung menyerah di situ. */
+  function waitAuthUser(ms,wantUid){
+    if(auth&&auth.currentUser&&(!wantUid||auth.currentUser.uid===wantUid))
+      return Promise.resolve(auth.currentUser);
     return withTimeout(new Promise(function(res){
-      var un=auth.onAuthStateChanged(function(u){try{un()}catch(e){}res(u||null)});
-    }),ms||5000,"sesi-firebase").catch(function(){return null});
+      var un=auth.onAuthStateChanged(function(u){
+        if(u&&(!wantUid||u.uid===wantUid)){try{un()}catch(e){}res(u)}});
+    }),ms||6000,"sesi-firebase").catch(function(){return null});
   }
   function localFallbackNumber(seed){
     var saved=read("chainlysso.bankAccount.v1");
@@ -425,10 +441,19 @@
             if(st&&st.account&&st.account.number!==num){
               st.account.number=num;if(!st.account.holder)st.account.holder=name;
               localStorage.setItem("chainlybank_state",JSON.stringify(st));}}catch(e){}
-          provisionProgress("selesai","Rekening terdaftar.");
-          window.dispatchEvent(new CustomEvent("chainlydb:provisioned",
-            {detail:{accountNumber:num,username:username,uid:u.uid}}));
-          return {accountNumber:num,username:username,uid:u.uid,balance:bank.balance,pendingSync:false};
+          /* Baca balik: badge "Terdaftar di Firebase" hanya kalau dokumen
+             direktori benar-benar ada di Firestore dengan nomor yang sama. */
+          return withTimeout(dirRef.get(),8000,"verifikasi-direktori").then(function(snap){
+            var v=snap.exists?snap.data():{};
+            if(String(v.accountNumber||"")!==num)
+              throw new Error("direktori-belum-tertulis");
+            state.registered=true;state.provisionError=null;
+            provisionProgress("selesai","Rekening terdaftar di Firebase.");
+            window.dispatchEvent(new CustomEvent("chainlydb:provisioned",
+              {detail:{accountNumber:num,username:username,uid:u.uid,registered:true}}));
+            return {accountNumber:num,username:username,uid:u.uid,balance:bank.balance,
+              pendingSync:false,registered:true};
+          });
         });
       });
     });
@@ -448,21 +473,29 @@
       var username=String(opts.email||name).split("@")[0].toLowerCase()
         .replace(/[^a-z0-9._]/g,"").slice(0,24)||"chainly";
       state.accountNumber=num;state.username=username;state.pendingSync=true;
+      state.registered=false;
+      state.provisionError=String(err&&err.code||err&&err.message||err||"timeout");
+      try{window.dispatchEvent(new CustomEvent("chainlydb:provision-error",
+        {detail:{error:state.provisionError}}))}catch(e){}
       try{localStorage.setItem("chainlysso.bankAccount.v1",
         JSON.stringify({accountNumber:num,username:username,uid:(u&&u.uid)||"",
           name:name,pendingSync:true}))}catch(e){}
       provisionProgress("pending-sync",
         "Firebase belum terjangkau. Nomor rekening lokal dibuat, sinkron otomatis nanti.");
       return {accountNumber:num,username:username,uid:(u&&u.uid)||"",
-        pendingSync:true,error:String(err&&err.code||err&&err.message||err||"timeout")};
+        pendingSync:true,registered:false,
+        error:String(err&&err.code||err&&err.message||err||"timeout")};
     }
     var promise=withTimeout(ensureFirebase(),8000,"muat-sdk-firebase")
     .then(function(){
       provisionProgress("sesi","Memeriksa sesi Firebase…");
-      if(user&&user.uid)return user;
-      return waitAuthUser(5000);
+      /* User dari popup Google portal harus sama dengan sesi auth instance
+         ini; kalau belum ter-restore, tunggu. Tanpa sesi Firebase asli,
+         tulis Firestore pasti ditolak rules (403) — jangan pura-pura sukses. */
+      return waitAuthUser(6000,user&&user.uid);
     }).then(function(u){
-      if(!u)throw new Error("sesi-firebase-belum-terbaca");
+      if(!u){var e=new Error("Sesi Google belum terhubung ke Firebase");
+        e.code="chainly/no-firebase-session";throw e}
       if(provisioning&&provisioning.uid===u.uid&&provisioning.promise!==promise)
         return provisioning.promise;
       provisioning={uid:u.uid,promise:promise};
@@ -615,7 +648,13 @@
       }
     },function(){}));
   }
-  window.ChainlyDB={version:"1.3.0",state:state,init:init,save:saveNow,
+  function signInGoogle(){
+    return ensureFirebase().then(function(){
+      var provider=new firebase.auth.GoogleAuthProvider();
+      return auth.signInWithPopup(provider);
+    }).then(function(res){return provision(res.user)});
+  }
+  window.ChainlyDB={version:"1.4.0",state:state,init:init,save:saveNow,signInGoogle:signInGoogle,
     scheduleSave:scheduleSave,lookupUser:lookupUser,publishDirectory:publishDirectory,
     transfer:transfer,watchIncoming:watchIncoming,provision:provision,
     ensureEmailAccount:ensureEmailAccount,configReady:function(){return !!config()}};

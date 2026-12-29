@@ -434,5 +434,5 @@ applyLang();renderAvatar();
 var act=ls('chainlyid_activity',[]);act.unshift({app:'ChainlyVideo',action:'visit',at:new Date().toISOString()});save('chainlyid_activity',act.slice(0,100));
 var _vp=new URLSearchParams(location.search).get('view');if(_vp==='shorts')loadCategory('Shorts');else if(_vp==='trending')loadCategory('Trending');else if(_vp==='later')go('library');else if(apiKey())loadCategory('Trending');else renderHome(allVideos());
 window.__chainlyVideo={version:VERSION,seed:SEED,extractId:extractId,parseSearch:parseSearch,parseVideos:parseVideos,search:doSearch,go:go,playVideo:playVideo,openDetail:openDetail,minimizePlayer:minimizePlayer,isStandalone:isStandalone,promptInstall:promptInstall};
-</script><script src="/chainlyid/chainlysso.js?v=1.2.0" data-app="chainlyvideo" data-db="on" data-chip="off" defer></script>
+</script><script src="/chainlyid/chainlysso.js?v=1.4.0" data-app="chainlyvideo" data-db="on" data-chip="off" defer></script>
 </body></html>

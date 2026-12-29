@@ -2473,10 +2473,41 @@ function balanceCard(id){
   '<div class="small" style="opacity:.85;margin-top:8px">'+t("balance")+'</div>'+
   '<div class="amt">'+(S.showBal?rp(a.balance):"Rp ••••••••")+'</div></div>'+
   '<button onclick="toggleBal()" aria-label="toggle balance" style="font-size:1.4rem;color:#fff">'+(S.showBal?"👁️":"🙈")+'</button></div>'+
-  '<div class="row" style="margin-top:14px"><div><div class="small" style="opacity:.85">'+t("acctNo")+'</div><div class="mono" style="font-weight:800;font-size:1.12rem">'+a.number+'</div></div>'+
+  '<div class="row" style="margin-top:14px"><div><div class="small" style="opacity:.85">'+t("acctNo")+'</div><div class="mono" style="font-weight:800;font-size:1.12rem">'+a.number+'</div>'+cbFirebaseBadge(a.number)+'</div>'+
   '<div style="text-align:right"><div class="small" style="opacity:.85">'+t("branchLbl")+'</div><div style="font-weight:700">'+esc(b.name)+" ("+b.code+")</div></div></div></div>";
 }
 function toggleBal(){S.showBal=!S.showBal;save();render()}
+/* Badge status pendaftaran norek di Firestore + aksi perbaikan.
+   "Terdaftar" hanya dari hasil provisioning yang terbaca balik dari Firebase. */
+function cbFirebaseBadge(num){
+  var prov=lsGet("chainlysso.bankAccount.v1",null);
+  var ok=prov&&!prov.pendingSync&&String(prov.accountNumber)===String(num);
+  if(ok)return '<div style="margin-top:6px;display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800">✓ Terdaftar di Firebase</div>';
+  var err=(window.ChainlyDB&&ChainlyDB.state&&ChainlyDB.state.provisionError)||"";
+  return '<div style="margin-top:6px"><span style="display:inline-block;background:#b3261e;color:#fff;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800">⚠ Belum terdaftar di Firebase</span>'
+    +(err?'<div class="small" style="opacity:.9;margin-top:4px">Penyebab: '+esc(err)+'</div>':"")
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'
+    +'<button class="btn small" onclick="cbRegisterNorek()">Daftarkan sekarang</button>'
+    +'<button class="btn ghost small" onclick="cbGoogleRelogin()">Masuk ulang dengan Google</button></div></div>';
+}
+function cbRegisterNorek(){
+  toast("Mendaftarkan nomor rekening ke Firebase…");
+  if(!window.ChainlyDB){toast("Modul Firebase belum termuat, muat ulang halaman.");return}
+  var id=identity();
+  ChainlyDB.provision(null,{email:id&&id.email,name:id&&id.name}).then(function(res){
+    if(res&&res.registered){toast("✓ Nomor rekening terdaftar di Firebase: "+res.accountNumber);render()}
+    else toast("Belum terdaftar: "+((res&&res.error)||"sesi Firebase belum terhubung")+". Coba Masuk ulang dengan Google.");
+  });
+}
+function cbGoogleRelogin(){
+  if(!window.ChainlyDB||!ChainlyDB.signInGoogle){toast("Modul Firebase belum termuat, muat ulang halaman.");return}
+  toast("Membuka Google…");
+  ChainlyDB.signInGoogle().then(function(res){
+    if(res&&res.registered){toast("✓ Terhubung Google & nomor rekening terdaftar di Firebase: "+res.accountNumber);render()}
+    else toast("Google terhubung, pendaftaran belum selesai: "+((res&&res.error)||"coba Daftarkan sekarang"));
+  }).catch(function(e){toast("Masuk Google belum berhasil"+(e&&e.code?" ("+e.code+")":""))});
+}
+
 function cbContacts(){
   var dir=cbDirectory();
   return CB_FRIENDS.filter(function(f){return !S.account||f.number!==S.account.number})
@@ -2530,7 +2561,8 @@ function viewHome(id){
     '<div class="hero-bal">'+(S.showBal?rp(a.balance):"Rp ••••••••")+
       ' <button onclick="toggleBal()" style="font-size:1.1rem;vertical-align:middle" aria-label="toggle balance">'+(S.showBal?"👁️":"🙈")+'</button></div>'+
     '<div class="hero-acct">'+t("acctNo")+' <b class="mono">'+a.number+'</b> • '+esc(b.name)+' • '+esc(typeName(acctTypeOf()))+' • '+esc(typeName(cardTypeOf()))+'</div>'+
-    '<div class="hero-acct">⭐ <b>'+cbPoints().toLocaleString("id-ID")+' poin Chainly</b> • '+LT("sinkron Super App & semua aplikasi","synced with Super App & all apps")+'</div>'+
+    '<div class="hero-acct">⭐ <b>'+cbPoints().toLocaleString("id-ID")+' poin Chainly</b> • '+LT("sinkron Super App & semua aplikasi","synced with Super App & all apps")+'</div>'
+    +cbFirebaseBadge(a.number)+
     '<div class="hero-actions wpay-actions">'+
       '<button class="pill" onclick="go(\'transfer\')"><span>🔁</span>'+t("transfer")+'</button>'+
       '<button class="pill" onclick="go(\'topup\')"><span>➕</span>'+t("topup")+'</button>'+
@@ -6052,11 +6084,11 @@ function cbProvisionStart(id){
   function runProvision(){
     ChainlyDB.provision(null,{email:id.email,name:id.name}).then(function(res){
       clearInterval(__cbProvTimer);
-      if(res&&res.accountNumber){
-        if(res.pendingSync)setTimeout(function(){toast(LT(
-          "Nomor rekening lokal dibuat, sinkron Firebase menyusul otomatis.",
-          "Local account number created; Firebase sync will follow automatically."))},400);
-        render();return;
+      if(res&&res.accountNumber&&res.registered){render();return}
+      if(res&&res.pendingSync){
+        var ee=document.getElementById("cbProvisionError");
+        if(ee)ee.textContent="Belum terdaftar di Firebase ("+(res.error||"sesi belum terhubung")+"). Sesi Google belum terhubung ke Firebase — tekan Masuk ulang dengan Google, atau lanjut dashboard dan daftarkan dari kartu saldo.";
+        cbProvisionShowActions();return;
       }
       cbProvisionShowActions(LT(
         "Sesi Firebase belum terbaca. Coba lagi, atau lanjut ke dashboard dengan nomor lokal.",
@@ -6151,7 +6183,9 @@ function render(){
              ". Your ChainlyBank account number is being registered automatically, no need to register again.")+'</p>'
         +'<p class="muted small" id="cbProvisionStatus">'+LT("Menghubungi Firebase…","Contacting Firebase…")+'</p>'
         +'<p class="muted small" id="cbProvisionTimer"></p>'
+        +'<p class="muted small" id="cbProvisionError" style="color:#b3261e"></p>'
         +'<div id="cbProvisionActions" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap">'
+        +'<button class="btn small" onclick="cbGoogleRelogin()">Masuk ulang dengan Google</button>'
         +'<button class="btn small" onclick="cbProvisionRetry()">'+LT("Coba Lagi","Retry")+'</button>'
         +'<button class="btn ghost small" onclick="cbProvisionContinue()">'+LT("Lanjut ke Dashboard","Continue to Dashboard")+'</button>'
         +'</div>'
@@ -6162,6 +6196,16 @@ function render(){
     }
   }
   claimInbox();cbSyncSuperAppTx();registerOwnAccount();startQrisSync();ccMigrateLegacy();
+  (function(){var prov=lsGet("chainlysso.bankAccount.v1",null);
+    if(prov&&prov.pendingSync&&!window.__cbAutoProvision){
+      window.__cbAutoProvision=true;
+      var iv2=setInterval(function(){if(window.ChainlyDB&&ChainlyDB.provision){
+        clearInterval(iv2);
+        ChainlyDB.provision(null,{email:id.email,name:id.name}).then(function(res){
+          if(res&&res.registered)render();
+        });
+      }},800);setTimeout(function(){clearInterval(iv2)},20000);
+    }})();
   try{var dl=sessionStorage.getItem("chainlybank_qris_deeplink");
     if(dl){sessionStorage.removeItem("chainlybank_qris_deeplink");S.tab="qris";
       setTimeout(function(){handleQrPayload(dl,"deeplink")},350)}}catch(e){}
@@ -6397,7 +6441,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.3.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.4.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
