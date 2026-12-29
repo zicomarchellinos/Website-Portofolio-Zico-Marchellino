@@ -5225,4 +5225,9 @@ window.CHAINLYSSO_FIREBASE_CONFIG={"apiKey": "AIzaSyDxJ8oAAUghAzkqWeIPWq1eLz5vav
 })();
 </script>
 <script src="/chainlyid/chainlysso.js" data-app="chainly-superapp" data-app-name="Chainly Super App" data-db="on" data-chip="off" defer></script>
+<script>/* Sinkron realtime Firebase: data berubah di aplikasi lain -> tampilan ikut tanpa refresh */
+window.addEventListener("chainlydb:synced",function(){try{
+ if(typeof renderAll==="function")renderAll();
+ else if(typeof render==="function")render();
+}catch(e){}});</script>
 </body></html>

@@ -258,9 +258,9 @@
   }
   var APP_KEYS={
     "chainly-superapp":["chainlyid_profile","chainly_wallet","chainly_points","chainlysuperapp_txs_v1","chainlysuperapp_settings_v1","chainlysuperapp_prefs_v1","chainlysuperapp_favs_v1","chainlysuperapp_hidden_v1","chainlysuperapp_missions_v1","chainlysuperapp_notif_v1"],
-    "chainlybank":["chainlybank_state","chainlybank_notifications","chainly_points"],
+    "chainlybank":["chainlybank_state","chainlybank_notifications","chainly_points","chainly_wallet","chainlycard_state_v1","chainlymarketplace_state_v1","chainly_va_registry_v1"],
     "chainlypay":["chainlypay_state_v1","chainly_points"],
-    "chainlymarketplace":["chainlymarketplace_state_v1"],
+    "chainlymarketplace":["chainlymarketplace_state_v1","chainly_va_registry_v1","chainlymarketplace_qris_v1","chainly_wallet","chainly_points","chainlybank_state"],
     "chainlyfinance":["chainlyfinance_state_v1"],
     "chainlyjobs":["chainlyjobs_state_v1"],
     "chainlydocs":["chainlydocs_state_v1"],
@@ -270,7 +270,7 @@
     "chainlyedu":["chainlyedu_state_v1"],
     "chainlygo":["chainlygo_state_v1"],
     "chainlyglobal":["chainlyglobal_state_v1"],
-    "chainlycard":["chainlycard_state_v1"],
+    "chainlycard":["chainlycard_state_v1","chainlycard_summary_v1","chainly_wallet","chainly_points","chainlybank_state"],
     "chainlysocial":["chainlychat_v1"]
   };
   var state={status:config()?"menghubungkan":"menunggu-config",uid:null,app:null,ready:false};
@@ -298,8 +298,15 @@
     .collection("apps").doc(state.app)}
   function saveNow(){
     if(!state.ready||!state.uid)return Promise.resolve(false);
-    var now=Date.now();
+    var now=Date.now();lastWritten=now;
     try{localStorage.setItem("chainlydb."+state.app+".updatedAt",String(now))}catch(e){}
+    try{var w=read("chainly_wallet"),pts=read("chainly_points"),prof=read("chainlyid_profile");
+      var shared={updatedAt:now};
+      if(w&&typeof w.balance==="number")shared.bank={balance:w.balance};
+      if(pts!=null)shared.points=pts;
+      if(prof)shared.profile=prof;
+      db.collection("chainlysso_users").doc(state.uid).set(shared,{merge:true}).catch(function(){});
+    }catch(e){}
     return appRef().set({data:collect(currentKeys),updatedAt:now},{merge:true})
       .then(function(){state.status="tersinkron";return true})
       .catch(function(){state.status="gagal-sinkron-lokal-aman";return false});
@@ -313,7 +320,7 @@
       return new Promise(function(resolve){
         auth.onAuthStateChanged(function(user){
           if(!user){state.uid=null;state.ready=false;state.status="belum-login-firebase";resolve(state);return}
-          state.uid=user.uid;state.ready=true;
+          state.uid=user.uid;state.ready=true;startRealtime();
           appRef().get().then(function(snap){
             var remote=snap.exists?snap.data():null;
             var localAt=+(localStorage.getItem("chainlydb."+state.app+".updatedAt")||0);
@@ -409,7 +416,39 @@
       },function(){});
     return unsub;
   }
-  window.ChainlyDB={version:"1.0.0",state:state,init:init,save:saveNow,
+
+  /* Realtime: perubahan di satu aplikasi tercermin di aplikasi lain tanpa refresh.
+     User doc = sumber tunggal profil/saldo Bank/poin; app doc = state per aplikasi. */
+  var lastWritten=0,unsubs=[];
+  function mirrorShared(d){
+    if(!d)return;var changed=false;
+    function mergeKey(k,patch){var cur=read(k)||{};var nxt=Object.assign({},cur,patch);
+      if(JSON.stringify(cur)!==JSON.stringify(nxt)){
+        try{localStorage.setItem(k,JSON.stringify(nxt))}catch(e){}changed=true}}
+    if(d.profile)mergeKey("chainlyid_profile",d.profile);
+    if(d.bank&&typeof d.bank.balance==="number")
+      mergeKey("chainly_wallet",{balance:d.bank.balance,bankBalance:d.bank.balance,source:"firebase-chainlysso"});
+    if(d.points!=null)mergeKey("chainly_points",typeof d.points==="object"?d.points:{balance:d.points});
+    if(changed)window.dispatchEvent(new CustomEvent("chainlydb:synced",{detail:{app:state.app,source:"user"}}));
+  }
+  function startRealtime(){
+    unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[];
+    var userRef=db.collection("chainlysso_users").doc(state.uid);
+    unsubs.push(userRef.onSnapshot(function(snap){
+      if(snap.exists)mirrorShared(snap.data());
+    },function(){}));
+    unsubs.push(appRef().onSnapshot(function(snap){
+      if(!snap.exists)return;var remote=snap.data();
+      var localAt=+(localStorage.getItem("chainlydb."+state.app+".updatedAt")||0);
+      if(remote.data&&(+remote.updatedAt||0)>localAt&&(+remote.updatedAt||0)!==lastWritten){
+        applyData(remote.data);
+        try{localStorage.setItem("chainlydb."+state.app+".updatedAt",String(remote.updatedAt))}catch(e){}
+        state.status="tersinkron-realtime";
+        window.dispatchEvent(new CustomEvent("chainlydb:synced",{detail:{app:state.app,source:"app"}}));
+      }
+    },function(){}));
+  }
+  window.ChainlyDB={version:"1.1.0",state:state,init:init,save:saveNow,
     scheduleSave:scheduleSave,lookupUser:lookupUser,publishDirectory:publishDirectory,
     transfer:transfer,watchIncoming:watchIncoming,configReady:function(){return !!config()}};
   /* Auto-init untuk aplikasi yang memasang chainlysso.js dengan data-db="on" */
@@ -420,6 +459,8 @@
       document.addEventListener("DOMContentLoaded",function(){init(appId)});
     else init(appId);
     window.addEventListener("storage",function(e){
-      if(currentKeys.indexOf(e.key)>=0)scheduleSave();});
+      if(currentKeys.indexOf(e.key)>=0)scheduleSave();
+      if(["chainly_wallet","chainly_points","chainlyid_profile"].indexOf(e.key)>=0)
+        window.dispatchEvent(new CustomEvent("chainlydb:synced",{detail:{app:state.app,source:"tab"}}));});
   }
 })();

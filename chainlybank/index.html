@@ -6508,5 +6508,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  window.__chainlyBankFbTransfer={ready:ready,publish:publish};
 })();
 </script>
+<script>/* Sinkron realtime Firebase: data berubah di aplikasi lain -> tampilan ikut tanpa refresh */
+window.addEventListener("chainlydb:synced",function(){try{
+ if(typeof renderAll==="function")renderAll();
+ else if(typeof render==="function")render();
+}catch(e){}});</script>
 </body>
 </html>

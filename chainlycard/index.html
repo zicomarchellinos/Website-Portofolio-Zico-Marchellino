@@ -1786,5 +1786,10 @@ function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverif
  document.body.appendChild(a)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render()})();</script>
 <script src="/chainlyid/chainlysso.js" data-app="chainlycard" data-db="on" data-chip="off" defer></script>
+<script>/* Sinkron realtime Firebase: data berubah di aplikasi lain -> tampilan ikut tanpa refresh */
+window.addEventListener("chainlydb:synced",function(){try{
+ if(typeof renderAll==="function")renderAll();
+ else if(typeof render==="function")render();
+}catch(e){}});</script>
 </body>
 </html>
