@@ -11,6 +11,10 @@
 <meta property="og:image" content="https://zmsg.my.id/assets/og-zico.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://zmsg.my.id/">
+<meta property="og:locale" content="id_ID">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Zico Marchellino Sinaga","url":"https://zmsg.my.id/","jobTitle":"Junior Developer Intern","worksFor":{"@type":"Organization","name":"Komisi Pemberantasan Korupsi (KPK RI)"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Universitas Gunadarma"},"address":{"@type":"PostalAddress","addressLocality":"Bekasi","addressCountry":"ID"},"sameAs":["https://github.com/zicomarchellinos","https://www.linkedin.com/in/zms1"]}
+</script>
 <meta name="theme-color" content="#EEF2F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230B1F4A'/%3E%3Ctext x='30' y='45' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='40' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3EZ%3C/text%3E%3Ccircle cx='50' cy='44' r='5' fill='%230A84FF'/%3E%3C/svg%3E">
@@ -445,6 +449,129 @@ footer a{color:var(--accent);font-weight:600}
   .contact-list .where{flex:1 1 100%}
   .contact-list .arr{margin-left:0}
 }
+
+/* ===== UI/UX 2026-12-29: evolusi iOS navy, bukan template baru =====
+   Arah: portofolio developer untuk rekruter dan kolaborator, bahasa visual
+   iOS navy dari blazer foto, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+   Navy hanya untuk momen penting (hero CTA, 2 proyek unggulan), sisanya
+   kartu putih supaya 44 proyek bisa dipindai, bukan dinding navy. */
+body{overflow-x:clip}
+::selection{background:#0B1F4A;color:#fff}
+html[data-theme="dark"] ::selection{background:#0A84FF;color:#fff}
+/* Nav tidak boleh overflow: menu pindah ke drawer lebih awal, target 44px */
+nav.links a{min-height:44px}
+.theme-btn{min-height:44px}
+.lang-toggle button{min-height:40px;min-width:44px}
+.nav-toggle{width:44px;height:44px}
+@media(max-width:1280px){
+  .nav-toggle{display:grid}
+  .nav-in{gap:8px}
+  .brand{font-size:17px}
+  .lang-toggle{margin-left:auto}
+  .theme-btn{padding:8px 12px;font-size:13.5px}
+  nav.links{
+    display:none;position:absolute;top:calc(100% + 10px);left:16px;right:16px;margin:0;
+    background:var(--card);border:1px solid var(--hairline);border-radius:22px;
+    box-shadow:var(--shadow-lg);flex-direction:column;padding:8px;gap:0;
+  }
+  header.nav.menu-open nav.links{display:flex}
+  nav.links a{padding:13px 16px;font-size:17px;min-height:52px;border-radius:14px}
+  nav.links a + a{border-top:1px solid var(--line-soft)}
+  nav.links a.eco-nav{margin:8px 0 0;justify-content:center;border-top:none;border-radius:999px}
+  nav.links a.cti-nav{margin:8px 0 0;justify-content:center;border-top:1.5px solid rgba(201,162,39,.8);border-radius:999px}
+  nav.links a:hover{background:var(--tint)}
+}
+nav.links a.active{background:var(--tint);color:var(--accent)}
+/* Kicker jadi teks biasa, bukan pill dekoratif */
+.kicker{background:none;border:none;box-shadow:none;padding:0;border-radius:0;letter-spacing:.04em;text-transform:none;font-size:15px}
+.kicker::before{content:"";width:26px;height:3px;border-radius:2px;background:var(--accent-bright);margin-right:10px}
+.hero{padding-top:64px}
+h1{font-size:clamp(44px,7.2vw,76px)}
+.role{max-width:34ch}
+.cta-row{max-width:560px}
+.cta-row .btn{min-height:50px;padding:12px 24px}
+.portrait{transition:transform .35s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .portrait:hover{transform:translateY(-4px) rotate(-.4deg)}
+}
+/* Kepala seksi: nomor jadi indeks teks, bukan pill */
+.sec-num{background:none;color:var(--accent);padding:0;margin-top:16px;font-size:16px}
+html[data-theme="dark"] .sec-num{background:none;color:var(--accent)}
+/* Toolbar proyek: cari + filter, semua kontrol benar-benar bekerja */
+.proj-tools{margin:6px 0 22px}
+.proj-search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--hairline);border-radius:16px;padding:6px 8px 6px 18px;box-shadow:var(--shadow)}
+.proj-search:focus-within{border-color:var(--accent-bright);outline:3px solid rgba(10,132,255,.35);outline-offset:2px}
+.proj-search svg{flex:none;color:var(--muted)}
+.proj-search input{flex:1;min-width:0;border:none;background:none;color:var(--ink);font:inherit;font-size:16px;min-height:44px;outline:none}
+.proj-search input::placeholder{color:var(--muted)}
+.proj-clear{flex:none;min-height:44px;padding:8px 16px;border:none;border-radius:12px;background:var(--tint);color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.proj-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.proj-filter{min-height:44px;padding:9px 18px;border-radius:999px;border:1.5px solid var(--hairline);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:650;cursor:pointer;transition:background .15s ease,color .15s ease}
+.proj-filter:hover{background:var(--tint)}
+.proj-filter[aria-pressed="true"]{background:#0B1F4A;color:#fff;border-color:#0B1F4A}
+html[data-theme="dark"] .proj-filter[aria-pressed="true"]{background:#0A84FF;border-color:#0A84FF}
+.proj-count{margin:14px 2px 0;font-size:14px;color:var(--muted)}
+.proj-empty{display:none;background:var(--card);border:1.5px dashed var(--hairline);border-radius:var(--radius);padding:40px 28px;text-align:center;color:var(--ink2)}
+.proj-empty.show{display:block}
+.proj-empty strong{display:block;font-size:19px;color:var(--ink);margin-bottom:6px}
+/* Grid proyek 2 kolom, kartu putih; dua pertama tetap navy unggulan */
+.proj-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+@media(max-width:820px){.proj-wrap{grid-template-columns:1fr}}
+.proj-wrap > article{margin:0!important;height:100%}
+.proj-wrap .proj-feature{
+  background:var(--card);color:var(--ink);border:1px solid var(--hairline);
+  border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:30px;grid-template-columns:1fr;gap:6px;
+}
+.proj-wrap .proj-feature .proj-num{font-size:34px;color:var(--accent-bright)}
+.proj-wrap .proj-feature .proj-cat{color:var(--accent)}
+.proj-wrap .proj-feature .proj-date{color:var(--muted)}
+.proj-wrap .proj-feature h3{font-size:27px;line-height:1.14;color:var(--ink)}
+.proj-wrap .proj-feature p{color:var(--ink2);font-size:15.5px;max-width:52ch}
+.proj-wrap .proj-feature .tag{background:var(--tint);color:var(--accent)}
+.proj-wrap .proj-feature .proj-links a.primary{background:#0B1F4A;color:#fff}
+.proj-wrap .proj-feature .proj-links a.ghost{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hairline)}
+html[data-theme="dark"] .proj-wrap .proj-feature .proj-links a.primary{background:#fff;color:#0B1F4A}
+.proj-wrap > article:nth-child(-n+2){
+  background:linear-gradient(145deg,#12306E 0%,#0B1F4A 62%,#081736 100%);
+  color:#fff;border:none;box-shadow:var(--shadow-lg);
+}
+.proj-wrap > article:nth-child(-n+2) .proj-num{color:#8FC2FF}
+.proj-wrap > article:nth-child(-n+2) .proj-cat{color:#8FC2FF}
+.proj-wrap > article:nth-child(-n+2) h3{color:#fff}
+.proj-wrap > article:nth-child(-n+2) p{color:#CBD8EE}
+.proj-wrap > article:nth-child(-n+2) .tag{background:rgba(255,255,255,.14);color:#fff}
+.proj-wrap > article:nth-child(-n+2) .proj-links a.primary{background:#fff;color:#0B1F4A}
+.proj-wrap > article:nth-child(-n+2) .proj-links a.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.proj-wrap > article{display:flex;flex-direction:column}
+.proj-wrap > article > div:last-child{display:flex;flex-direction:column;flex:1}
+.proj-wrap .proj-links{margin-top:auto;padding-top:22px}
+.proj-wrap > article[hidden]{display:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .proj-wrap > article{transition:transform .2s ease,box-shadow .2s ease}
+  .proj-wrap > article:hover{transform:translateY(-3px)}
+}
+/* Progres scroll + kembali ke atas, muncul hanya saat berguna */
+.scroll-progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent-bright);z-index:60}
+.to-top{
+  position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:55;
+  min-width:52px;min-height:52px;padding:12px 18px;border-radius:999px;border:1px solid var(--hairline);
+  background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:750;cursor:pointer;
+  box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transform:translateY(8px);
+  transition:opacity .2s ease,transform .2s ease;
+}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}
+@media (prefers-reduced-motion: reduce){.to-top{transition:none}}
+section{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.proj-wrap > article{min-width:0;overflow-wrap:break-word}
+.proj-wrap .tags,.proj-wrap .proj-links{min-width:0}
+@media(max-width:420px){
+  .nav-in{gap:6px}
+  .brand{font-size:15.5px}
+  .lang-toggle button{min-width:40px;padding:6px 8px}
+  .theme-btn{padding:8px 10px;font-size:13px}
+  .proj-wrap .proj-feature,.proj{padding:24px 20px}
+}
 </style>
 </head>
 <body>
@@ -610,7 +737,30 @@ footer a{color:var(--accent);font-weight:600}
         <span class="sec-num" aria-hidden="true">03</span>
         <div>
           <h2 data-i18n="projH">Proyek</h2>
-          <p data-i18n="projIntro">Semua repository GitHub saya dengan demo live: LacakAduan, Chainly SuperApp, ChainlyVerify, KampusKu, LayananPublik, BelajarKu, ChainlyBank, ChainlySSO, Chainly Ecosystem, Tokoku, FPS Shooter, Match Friends, Social Feed, SolPump, ChainlyMusic, ChainlyJobs, dan ChainlyDocs — plus situs portofolio ini dan README profil GitHub saya.</p>
+          <p data-i18n="projIntro">44 proyek dengan demo live yang bisa langsung dicoba: ekosistem Chainly (Super App, Bank, Pay, Marketplace, Social, Music, Video, dan lainnya), aplikasi publik, LMS, portal kerja, alat dokumen, dan game browser. Cari atau saring berdasarkan kategori di bawah.</p>
+        </div>
+      </div>
+
+      <div class="proj-tools">
+        <div class="proj-search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <label class="skip" for="projSearch" data-i18n="projSearchLabel">Cari proyek</label>
+          <input id="projSearch" type="search" data-i18n-ph="projSearchPh" placeholder="Cari proyek, contoh: ChainlySocial, game, QRIS" autocomplete="off">
+          <button class="proj-clear" id="projClear" type="button" data-i18n="projClear" hidden>Hapus</button>
+        </div>
+        <div class="proj-filters" role="group" data-i18n-aria="projFilterAria" aria-label="Saring proyek berdasarkan kategori">
+          <button class="proj-filter" type="button" data-filter="all" aria-pressed="true" data-i18n="filterAll">Semua</button>
+          <button class="proj-filter" type="button" data-filter="chainly" aria-pressed="false">Chainly</button>
+          <button class="proj-filter" type="button" data-filter="keuangan" aria-pressed="false" data-i18n="filterFinance">Keuangan</button>
+          <button class="proj-filter" type="button" data-filter="sosial" aria-pressed="false" data-i18n="filterSocial">Sosial &amp; Media</button>
+          <button class="proj-filter" type="button" data-filter="game" aria-pressed="false">Game</button>
+          <button class="proj-filter" type="button" data-filter="publik" aria-pressed="false" data-i18n="filterPublic">Publik &amp; Edukasi</button>
+          <button class="proj-filter" type="button" data-filter="alat" aria-pressed="false" data-i18n="filterTools">Alat &amp; Produktivitas</button>
+        </div>
+        <p class="proj-count" id="projCount" role="status" aria-live="polite"></p>
+        <div class="proj-empty" id="projEmpty">
+          <strong data-i18n="projEmptyTitle">Tidak ada proyek yang cocok</strong>
+          <span data-i18n="projEmptyText">Coba kata kunci lain, atau hapus pencarian dan filter.</span>
         </div>
       </div>
 
@@ -813,10 +963,10 @@ footer a{color:var(--accent);font-weight:600}
       <article class="proj-feature reveal" style="margin-top:16px">
         <div class="proj-num" aria-hidden="true">CC</div>
         <div>
-          <span class="proj-cat">Chat PWA</span>
+          <span class="proj-cat">Media Sosial PWA</span>
           <h3>ChainlySocial</h3>
-          <p>Aplikasi chat orang asli dengan login mandiri ChainlySocial (email, Google, atau tamu; data akun di Firebase): chat, grup, panggilan WebRTC, foto & voice, polling, cari teman asli sekitar via Firebase, ganti password, 2FA authenticator, foto profil, dan badge Manusia Terverifikasi (Face ID/liveness). ID|EN, mode gelap, PWA bisa dipasang.</p>
-          <div class="tags"><span class="tag">Chat</span><span class="tag">Teman Virtual AI</span><span class="tag">Firebase</span><span class="tag">Kirim Saldo</span><span class="tag">PWA</span><span class="tag">Super App</span></div>
+          <p>Media sosial orang asli, tanpa teman virtual: feed, stories, Reels, live, dan Explore gaya Facebook dan Instagram, login mandiri Google, email, atau tamu di Firebase, cari user dan langsung chat, grup, event, marketplace mini, mode kreator, dan badge Manusia Terverifikasi dari liveness. Mode desktop 3 kolom dan mobile, mode gelap, bisa dipasang sebagai PWA.</p>
+          <div class="tags"><span class="tag">Feed &amp; Reels</span><span class="tag">Chat Orang Asli</span><span class="tag">Firebase</span><span class="tag">Verified Liveness</span><span class="tag">PWA</span></div>
           <div class="proj-links">
             <a class="primary" href="/chainlysocial/">Demo Live ↗</a>
             <a class="ghost" href="https://github.com/zicomarchellinos/chainlychat-platform" target="_blank" rel="noopener">Repo GitHub ↗</a>
@@ -1387,7 +1537,12 @@ footer a{color:var(--accent);font-weight:600}
       exp4Desc:'Community Assistant sekaligus admin kanal Telegram REPUBLIK: memoderasi konten, menyambut anggota baru, memfasilitasi diskusi, menyampaikan pengumuman, dan menjawab pertanyaan anggota.',
       exp5When:'Jan 2020 – sekarang', exp5Title:'Anggota, Pengalaman Sukarela',
       exp5Desc:'Aktif lebih dari enam tahun dalam pengembangan pemuda dan kegiatan sosial kemasyarakatan melalui Karang Taruna.',
-      projH:'Proyek', projIntro:'Semua repository GitHub saya dengan demo live: LacakAduan, Chainly SuperApp, ChainlyVerify, KampusKu, LayananPublik, BelajarKu, ChainlyBank, ChainlySSO, Chainly Ecosystem, Tokoku, FPS Shooter, Match Friends, Social Feed, SolPump, ChainlyMusic, ChainlyJobs, dan ChainlyDocs — plus situs portofolio ini dan README profil GitHub saya.',
+      projH:'Proyek', projIntro:'44 proyek dengan demo live yang bisa langsung dicoba: ekosistem Chainly (Super App, Bank, Pay, Marketplace, Social, Music, Video, dan lainnya), aplikasi publik, LMS, portal kerja, alat dokumen, dan game browser. Cari atau saring berdasarkan kategori di bawah.',
+      projSearchLabel:'Cari proyek', projSearchPh:'Cari proyek, contoh: ChainlySocial, game, QRIS', projClear:'Hapus',
+      projFilterAria:'Saring proyek berdasarkan kategori', filterAll:'Semua', filterFinance:'Keuangan',
+      filterSocial:'Sosial & Media', filterPublic:'Publik & Edukasi', filterTools:'Alat & Produktivitas',
+      projEmptyTitle:'Tidak ada proyek yang cocok', projEmptyText:'Coba kata kunci lain, atau hapus pencarian dan filter.',
+      projCountAll:'Menampilkan semua {n} proyek', projCountSome:'Menampilkan {n} dari {total} proyek', toTop:'Ke atas',
       proj0Cat:'Platform Pengaduan Publik',
       proj0Desc:'Platform pengaduan publik transparan: warga mengirim laporan dan melacak statusnya dengan kode tiket, statistik terbuka untuk publik, dan admin memverifikasi serta memperbarui status laporan. Versi full-stack dibangun dengan Express dan SQLite, lengkap dengan demo live yang bisa langsung dicoba.',
       tagTicket:'Lacak Tiket', projDemo:'Demo Live ↗', projGithub:'Repo GitHub ↗',
@@ -1503,7 +1658,12 @@ footer a{color:var(--accent);font-weight:600}
       exp4Desc:'Community Assistant and admin of the REPUBLIK Telegram channel: moderating content, welcoming new members, facilitating discussions, posting announcements, and answering member questions.',
       exp5When:'Jan 2020 – present', exp5Title:'Member, Volunteer Experience',
       exp5Desc:'Active for more than six years in youth development and community social activities through Karang Taruna.',
-      projH:'Projects', projIntro:'Every GitHub repository of mine with a live demo: LacakAduan, Chainly SuperApp, ChainlyVerify, KampusKu, LayananPublik, BelajarKu, ChainlyBank, ChainlySSO, Chainly Ecosystem, Tokoku, FPS Shooter, Match Friends, Social Feed, SolPump, ChainlyMusic, ChainlyJobs, and ChainlyDocs — plus this portfolio site and my GitHub profile README.',
+      projH:'Projects', projIntro:'44 projects with live demos you can try right away: the Chainly ecosystem (Super App, Bank, Pay, Marketplace, Social, Music, Video, and more), public-service apps, an LMS, a job portal, document tools, and browser games. Search or filter by category below.',
+      projSearchLabel:'Search projects', projSearchPh:'Search projects, e.g. ChainlySocial, game, QRIS', projClear:'Clear',
+      projFilterAria:'Filter projects by category', filterAll:'All', filterFinance:'Finance',
+      filterSocial:'Social & Media', filterPublic:'Public & Education', filterTools:'Tools & Productivity',
+      projEmptyTitle:'No matching projects', projEmptyText:'Try another keyword, or clear the search and filters.',
+      projCountAll:'Showing all {n} projects', projCountSome:'Showing {n} of {total} projects', toTop:'Top',
       proj0Cat:'Public Reporting Platform',
       proj0Desc:'A transparent public reporting platform: citizens submit reports and track their status with a ticket code, statistics are open to the public, and admins verify and update report statuses. The full-stack version is built with Express and SQLite, with a live demo you can try right away.',
       tagTicket:'Ticket Tracking', projDemo:'Live Demo ↗', projGithub:'GitHub Repo ↗',
@@ -1590,6 +1750,8 @@ footer a{color:var(--accent);font-weight:600}
     document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     document.querySelectorAll('[data-i18n-alt]').forEach(function(el){ el.setAttribute('alt', t(el.getAttribute('data-i18n-alt'))); });
     document.querySelectorAll('[data-i18n-content]').forEach(function(el){ el.setAttribute('content', t(el.getAttribute('data-i18n-content'))); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+    if (typeof window.__projRefresh === 'function') window.__projRefresh();
     var bId = document.getElementById('langId'), bEn = document.getElementById('langEn');
     if (bId) bId.setAttribute('aria-pressed', currentLang === 'id' ? 'true' : 'false');
     if (bEn) bEn.setAttribute('aria-pressed', currentLang === 'en' ? 'true' : 'false');
@@ -1653,6 +1815,124 @@ footer a{color:var(--accent);font-weight:600}
     revealEls.forEach(function(el){ io.observe(el); });
   } else {
     revealEls.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // ===== UI/UX 2026-12-29 =====
+  // Grid proyek: ratakan semua kartu ke satu grid 2 kolom (urutan tetap),
+  // lalu pencarian dan filter kategori bekerja di atasnya.
+  var projSection = document.getElementById('proyek');
+  var searchInput = document.getElementById('projSearch');
+  if (projSection && searchInput) {
+    var cards = Array.prototype.slice.call(projSection.querySelectorAll('article'));
+    var wrap = document.createElement('div');
+    wrap.className = 'proj-wrap';
+    var tools = projSection.querySelector('.proj-tools');
+    tools.parentNode.insertBefore(wrap, tools.nextSibling);
+    cards.forEach(function(card){ wrap.appendChild(card); });
+    projSection.querySelectorAll('.proj-grid').forEach(function(g){ g.remove(); });
+
+    var GROUPS = {
+      chainly: /chainly|ecosystem|ekosistem|satu data/i,
+      keuangan: /bank|pay|wallet|dompet|finance|card|kartu|secure|qris|merchant|pos|split|donasi|parkir|tiket|invoice|marketplace|tokoku|global|solpump|solana|web3|kripto|crypto/i,
+      sosial: /social|sosial|chat|match|feed|music|musik|video|booth|photo|live|reels/i,
+      game: /game|fps|jump|ojek|simulator|keliling|nyelip|stumble|racing|platformer/i,
+      publik: /lacakaduan|pengaduan|kampus|universitas|layanan|pemerintah|government|belajar|lms|kursus|edu|sekolah/i,
+      alat: /docs|dokumen|jobs|kerja|verify|verifikasi|sso|identity|identitas|portofolio|portfolio|readme|github/i
+    };
+    cards.forEach(function(card){
+      var text = card.textContent;
+      card.dataset.groups = Object.keys(GROUPS).filter(function(k){ return GROUPS[k].test(text); }).join(' ');
+      card.dataset.search = text.toLowerCase();
+    });
+
+    var activeFilter = 'all';
+    var countEl = document.getElementById('projCount');
+    var emptyEl = document.getElementById('projEmpty');
+    var clearBtn = document.getElementById('projClear');
+    function refreshProjects(){
+      var q = searchInput.value.trim().toLowerCase();
+      var shown = 0;
+      cards.forEach(function(card){
+        var okFilter = activeFilter === 'all' || card.dataset.groups.split(' ').indexOf(activeFilter) !== -1;
+        var okSearch = !q || card.dataset.search.indexOf(q) !== -1;
+        var show = okFilter && okSearch;
+        card.hidden = !show;
+        if (show) { shown++; card.classList.add('in'); }
+      });
+      clearBtn.hidden = !q && activeFilter === 'all';
+      emptyEl.classList.toggle('show', shown === 0);
+      var lang = document.documentElement.getAttribute('data-lang') || 'id';
+      var tpl = shown === cards.length
+        ? (lang === 'en' ? 'Showing all {n} projects' : 'Menampilkan semua {n} proyek')
+        : (lang === 'en' ? 'Showing {n} of {total} projects' : 'Menampilkan {n} dari {total} proyek');
+      countEl.textContent = tpl.replace('{n}', shown).replace('{total}', cards.length);
+    }
+    window.__projRefresh = refreshProjects;
+    searchInput.addEventListener('input', refreshProjects);
+    clearBtn.addEventListener('click', function(){
+      searchInput.value = '';
+      activeFilter = 'all';
+      projSection.querySelectorAll('.proj-filter').forEach(function(b){
+        b.setAttribute('aria-pressed', b.dataset.filter === 'all' ? 'true' : 'false');
+      });
+      refreshProjects();
+      searchInput.focus();
+    });
+    projSection.querySelectorAll('.proj-filter').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        activeFilter = btn.dataset.filter;
+        projSection.querySelectorAll('.proj-filter').forEach(function(b){
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+        refreshProjects();
+      });
+    });
+    refreshProjects();
+  }
+
+  // Progres scroll dan tombol kembali ke atas (hide/unhide saat berguna)
+  var progress = document.createElement('div');
+  progress.className = 'scroll-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(progress);
+  var toTop = document.createElement('button');
+  toTop.className = 'to-top';
+  toTop.type = 'button';
+  toTop.textContent = document.documentElement.getAttribute('data-lang') === 'en' ? 'Top ↑' : 'Ke atas ↑';
+  toTop.setAttribute('data-i18n', 'toTop');
+  toTop.setAttribute('aria-label', 'Kembali ke atas');
+  toTop.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  document.body.appendChild(toTop);
+  var ticking = false;
+  function onScroll(){
+    var max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+    toTop.classList.toggle('show', scrollY > 900);
+    ticking = false;
+  }
+  addEventListener('scroll', function(){
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  onScroll();
+
+  // Tandai menu aktif mengikuti seksi yang sedang dibaca
+  if ('IntersectionObserver' in window) {
+    var navMap = {};
+    document.querySelectorAll('nav.links a[href^="#"]').forEach(function(a){
+      navMap[a.getAttribute('href').slice(1)] = a;
+    });
+    var secIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting && navMap[en.target.id]) {
+          Object.values(navMap).forEach(function(a){ a.classList.remove('active'); });
+          navMap[en.target.id].classList.add('active');
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    Object.keys(navMap).forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) secIO.observe(el);
+    });
   }
 })();
 </script>
