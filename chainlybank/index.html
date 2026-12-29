@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank: demo aplikasi bank digital bergaya dompet digital iOS (tumpukan kartu ala Apple Wallet, branding Chainly) dengan login ChainlySSO, KYC, Face ID, PIN transaksi, transfer, top up e-wallet (DANA/OVO/GoPay/ShopeePay/LinkAja), pulsa & paket data, QRIS scan kamera + terima QR, investasi crypto simulasi, dashboard grafik keuangan, tabungan tujuan autodebet, bayar tagihan lengkap, split bill & minta uang, dan mode desktop responsif dengan sidebar.">
+<meta name="description" content="ChainlyBank: demo fiktif aplikasi bank digital bergaya perbankan korporat bersih (putih, navy, merah) (tumpukan kartu ala Apple Wallet, branding Chainly) dengan login ChainlySSO, KYC, Face ID, PIN transaksi, transfer, top up e-wallet (DANA/OVO/GoPay/ShopeePay/LinkAja), pulsa & paket data, QRIS scan kamera + terima QR, investasi crypto simulasi, dashboard grafik keuangan, tabungan tujuan autodebet, bayar tagihan lengkap, split bill & minta uang, dan mode desktop responsif dengan sidebar.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -709,6 +709,111 @@ body.cb-dark .pin-dots i.fill{background:#2C2C2E;border-color:#fff}
 .keypad button{height:74px;min-height:74px;border-radius:20px;font-size:1.9rem;touch-action:manipulation}
 #pinErr{font-size:1rem;font-weight:700;text-align:center;margin-top:16px}
 @media(max-width:380px){.pin-dots{gap:6px}.pin-dots i{height:62px}.keypad{gap:10px}.keypad button{height:68px}}
+
+/* ===== bofa-style: ChainlyBank corporate banking redesign (2026-12-29) =====
+   Reference layout only: clean white, navy #012169, red #C41230 accents.
+   No Bank of America logo/trademark assets; ChainlyBank demo, not a real bank. */
+:root{--blue:#012169;--blue2:#012169;--blue3:#0057B8;--sky:#EEF3F9;--sky2:#D7E3F2;
+ --ink:#1B1B1B;--muted:#595959;--line:#D9D9D9;--bg:#F2F2F2;--red:#C41230;--radius:6px;
+ --shadow:0 1px 4px rgba(1,33,105,.14)}
+body{background:#E9E9E9}
+.phone{background:var(--bg)}
+@media(min-width:521px){.phone{border-color:#222;border-radius:38px}}
+.demo-bar{background:#012169;color:#fff;text-align:left;padding:8px 16px;font-size:.8rem;border:0}
+.demo-bar b{color:#fff}
+.topbar{background:#fff;color:var(--ink);border-bottom:3px solid var(--red);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.logo{color:#012169;font-size:1.35rem}
+.logo em{color:#C41230!important}
+.logo small{color:#595959;letter-spacing:.08em}
+.logo-mark{background:linear-gradient(90deg,#C41230 0 34%,#fff 34% 67%,#012169 67%);color:#012169;border:1px solid #D9D9D9;border-radius:3px;box-shadow:none;font-size:0}
+.logo-mark::after{content:"C";font-size:1.25rem;background:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.lang-toggle{background:#F2F2F2;border:1px solid #D9D9D9}
+.lang-toggle button{color:#012169;min-height:36px}
+.lang-toggle button.on{background:#012169;color:#fff}
+.chip{background:#EEF3F9;color:#012169}
+.chip .ava{background:#012169;color:#fff}
+.cb-theme-btn{color:#012169!important}
+.btn{background:#C41230;border-radius:4px;min-height:48px;letter-spacing:.01em}
+.btn:hover{background:#A30E28}
+.btn.ghost{background:#fff;color:#012169;border:1.5px solid #012169}
+.btn.ghost:hover{background:#EEF3F9;border-color:#012169}
+.card,.feature,.fin-card,.fin-kpi{border:1px solid #D9D9D9;border-radius:6px;box-shadow:var(--shadow)}
+input,select,textarea{border:1px solid #767676;border-radius:4px;min-height:48px;padding:12px}
+input:focus,select:focus,textarea:focus{border-color:#0057B8;box-shadow:0 0 0 3px rgba(0,87,184,.35);outline:2px solid transparent}
+label{color:#1B1B1B;font-weight:700}
+a{color:#0057B8}
+:focus-visible{outline:3px solid #0057B8;outline-offset:2px}
+.err{border-radius:4px}.okbox{border-radius:4px}
+/* Login / Register */
+.login-hero{background:#fff;color:#1B1B1B;border-radius:0;padding:0 0 74px;border-bottom:1px solid #D9D9D9}
+.login-hero::before,.login-hero::after{display:none}
+.cb-util{background:#F2F2F2;border-bottom:1px solid #D9D9D9;font-size:.82rem}
+.cb-util .wrap{display:flex;gap:18px;align-items:center;padding-top:9px;padding-bottom:9px;flex-wrap:wrap}
+.cb-util b{color:#012169}.cb-util span{color:#595959}
+.cb-prodnav{background:#012169;color:#fff}
+.cb-prodnav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.cb-prodnav button{color:#fff;font-weight:600;padding:13px 14px;white-space:nowrap;min-height:48px;border-bottom:3px solid transparent}
+.cb-prodnav button:hover,.cb-prodnav button.on{border-bottom-color:#C41230;background:rgba(255,255,255,.08)}
+.login-hero .cb-hero-copy{padding-top:34px}
+.login-hero h1{color:#012169;font-weight:800}
+.login-hero h1::before{content:"";display:block;width:56px;height:5px;background:#C41230;margin-bottom:16px}
+.login-hero p{color:#333}
+.login-grid{margin-top:-46px}
+.auth-card{border-top:5px solid #C41230!important;padding:0!important;overflow:hidden}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#F2F2F2;border-bottom:1px solid #D9D9D9}
+.auth-tabs button{padding:16px 8px;font-weight:800;color:#595959;min-height:52px;border-bottom:3px solid transparent}
+.auth-tabs button.on{background:#fff;color:#012169;border-bottom-color:#C41230}
+.auth-body{padding:24px 24px 26px}
+.auth-body h2{color:#012169;font-size:1.4rem}
+.secure-note{display:flex;gap:9px;background:#EEF3F9;border-left:4px solid #012169;padding:11px 12px;font-size:.83rem;line-height:1.45;margin:14px 0;color:#1B1B1B}
+.pw-wrap{position:relative}.pw-wrap input{padding-right:78px}
+.pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:44px;padding:0 12px;color:#0057B8;font-weight:700}
+.auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:.88rem}
+.auth-links button{color:#0057B8;font-weight:600;min-height:44px;text-decoration:underline}
+.remember{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:.92rem}
+.remember input{width:22px;height:22px;min-height:22px;accent-color:#012169;flex:none}
+.field-err{color:#B00020;font-size:.85rem;margin-top:5px;font-weight:600}
+.sso-btn{background:#012169;border-radius:4px;min-height:52px}
+.sso-btn:hover{background:#001A52;filter:none}
+.feature{border-top:4px solid #012169}
+.feature .ic{font-size:1.35rem}
+.feature h3{color:#012169}
+/* App / dashboard corporate */
+.balance-card,.hero-card{background:#012169!important;border-radius:6px;box-shadow:var(--shadow)}
+.balance-card::after{display:none}
+.quick button,.svc-tile .ic{border:1px solid #D9D9D9;border-radius:6px;box-shadow:none}
+.bottom-nav{background:#fff;border-top:1px solid #D9D9D9}
+.bottom-nav button{min-height:52px;border-radius:0}
+.bottom-nav button.on{color:#C41230;box-shadow:inset 0 3px 0 #C41230}
+.modal{border-radius:6px 6px 0 0}
+@media(min-width:700px){.modal{border-radius:6px}}
+.toast{background:#012169;border-radius:4px}
+.steps i{border-radius:0}.steps i.done{background:#C41230}
+.choice,.type-card,.branch{border-radius:6px}
+.choice.on,.type-card.on,.branch.on{border-color:#012169;background:#EEF3F9;box-shadow:inset 4px 0 0 #C41230}
+.branch .code{background:#012169;border-radius:3px}
+body.cb-desktop{background:#F2F2F2}
+body.cb-desktop .phone{background:#F2F2F2}
+body.cb-desktop .desk-nav{background:#fff;color:#1B1B1B;border-right:1px solid #D9D9D9}
+body.cb-desktop .desk-brand{border-bottom:3px solid #C41230;color:#012169}
+body.cb-desktop .desk-nav button{color:#333;border-radius:0;border-left:4px solid transparent}
+body.cb-desktop .desk-nav button:hover{background:#EEF3F9;color:#012169}
+body.cb-desktop .desk-nav button.on{background:#EEF3F9;color:#012169;box-shadow:none;border-left-color:#C41230;font-weight:800}
+body.cb-desktop .desk-acct{background:#012169;color:#fff;border-radius:6px}
+body.cb-desktop .desk-nav .desk-foot{border-top-color:#D9D9D9}
+body.cb-desktop .desk-nav .desk-foot button{color:#333}
+body.cb-desktop .section{border:1px solid #D9D9D9;border-radius:6px;box-shadow:var(--shadow)}
+body.cb-desktop .login-hero{border-radius:0;padding-bottom:84px}
+body.cb-desktop .wiz{border:1px solid #D9D9D9;border-top:5px solid #C41230;border-radius:6px}
+body.cb-desktop .desk-search{background:#fff;border:1px solid #767676;border-radius:4px}
+body.cb-dark .topbar{background:#111;border-bottom-color:#C41230}
+body.cb-dark .logo{color:#fff}body.cb-dark .login-hero{background:#111;color:#fff}
+body.cb-dark .login-hero h1{color:#fff}body.cb-dark .login-hero p{color:#DDD}
+body.cb-dark .auth-tabs{background:#222}body.cb-dark .auth-tabs button.on{background:#1C1C1E;color:#fff}
+body.cb-dark .secure-note{background:#222;color:#fff}
+body.cb-dark .cb-util{background:#1C1C1E}body.cb-dark .cb-util span{color:#BBB}
+@media(max-width:520px){.auth-body{padding:20px 18px 22px}.cb-util .wrap{gap:10px}.login-hero .cb-hero-copy{padding-top:24px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -1334,18 +1439,71 @@ function avatarHtml(id,size){
 <script>
 "use strict";
 /* ---------- Login ---------- */
+var CB_AUTH_TAB="login";
+function cbAuthTab(tab){CB_AUTH_TAB=tab;renderLogin()}
+function cbTogglePw(id,btn){var i=document.getElementById(id);if(!i)return;
+  var show=i.type==="password";i.type=show?"text":"password";
+  btn.textContent=show?LT("Sembunyi","Hide"):LT("Tampil","Show");
+  btn.setAttribute("aria-label",show?LT("Sembunyikan kata sandi","Hide password"):LT("Tampilkan kata sandi","Show password"))}
+function cbForgot(){toast(LT("Demo: gunakan akun demo di bawah, atau masuk dengan ChainlySSO.","Demo: use the demo account below, or sign in with ChainlySSO."))}
+function cbRegister(){
+  var name=document.getElementById("rgName").value.trim();
+  var email=document.getElementById("rgEmail").value.trim().toLowerCase();
+  var pass=document.getElementById("rgPass").value;
+  var pass2=document.getElementById("rgPass2").value;
+  var agree=document.getElementById("rgAgree").checked;
+  function bad(id,msg){var e=document.getElementById(id);if(e)e.textContent=msg}
+  ["eRgName","eRgEmail","eRgPass","eRgPass2","eRgAgree"].forEach(function(id){bad(id,"")});
+  var ok=true;
+  if(name.length<3){bad("eRgName",LT("Nama minimal 3 karakter.","Name must be at least 3 characters."));ok=false}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){bad("eRgEmail",LT("Format email belum benar.","Enter a valid email address."));ok=false}
+  if(pass.length<8){bad("eRgPass",LT("Kata sandi minimal 8 karakter.","Password must be at least 8 characters."));ok=false}
+  if(pass!==pass2){bad("eRgPass2",LT("Konfirmasi kata sandi tidak sama.","Passwords do not match."));ok=false}
+  if(!agree){bad("eRgAgree",LT("Centang persetujuan untuk melanjutkan.","Please accept to continue."));ok=false}
+  if(!ok)return;
+  lsSet("chainlybank_registered",{name:name,email:email,passHash:djb2("cbreg:"+pass),at:new Date().toISOString()});
+  S.session={name:name,email:email,via:"register-demo"};save();
+  toast(LT("Akun demo dibuat. Lanjut buka rekening.","Demo account created. Continue to open your account."));
+  render();
+}
 function renderLogin(err){
+  var reg=CB_AUTH_TAB==="register";
+  var remembered="";try{remembered=localStorage.getItem("chainlybank_remember_id")||""}catch(e){}
+  var prod=[LT("Rekening","Checking"),LT("Tabungan","Savings"),LT("Kartu Kredit","Credit Cards"),LT("Pinjaman","Loans"),LT("Investasi","Investing"),LT("Bisnis","Business")];
   document.getElementById("app").innerHTML=
-  '<section class="login-hero"><div class="wrap"><h1>'+t("heroT")+'</h1><p>'+t("heroS")+'</p></div></section>'+
+  '<section class="login-hero">'+
+    '<div class="cb-util"><div class="wrap"><b>ChainlyBank</b><span>'+LT("Personal","Personal")+'</span><span>'+LT("Bisnis","Business")+'</span><span>'+LT("Bantuan & Keamanan","Help & Security")+'</span><span style="margin-left:auto">🔒 '+LT("Demo aman — bukan bank sungguhan","Secure demo — not a real bank")+'</span></div></div>'+
+    '<nav class="cb-prodnav" aria-label="'+LT("Produk","Products")+'"><div class="wrap">'+prod.map(function(x,i){return '<button class="'+(i===0?"on":"")+'" onclick="toast(\''+LT("Masuk dulu untuk membuka layanan ini (demo).","Sign in first to open this service (demo).")+'\')">'+x+'</button>'}).join("")+'</div></nav>'+
+    '<div class="wrap cb-hero-copy"><h1>'+t("heroT")+'</h1><p>'+t("heroS")+'</p></div></section>'+
   '<div class="wrap login-grid">'+
-    '<div class="card"><h2 style="font-size:1.35rem">'+t("loginT")+'</h2><p class="muted small" style="margin:6px 0 18px">'+t("loginS")+'</p>'+
-    '<button class="sso-btn" onclick="ssoLogin()">🔗 '+t("sso")+'</button>'+
-    '<div class="divider">'+t("orDemo")+'</div>'+
-    (err?'<div class="err">'+esc(err)+'</div>':'')+
-    '<label>'+t("email")+'</label><input id="liEmail" type="email" value="demo@chainlybank.id" autocomplete="email">'+
-    '<label>'+t("password")+'</label><input id="liPass" type="password" value="chainlybank-demo" autocomplete="current-password">'+
-    '<div style="height:16px"></div><button class="btn block" onclick="demoLogin()">'+t("loginBtn")+'</button>'+
-    '<p class="muted small" style="margin-top:14px;text-align:center">'+t("demoHint")+'</p></div>'+
+    '<div class="card auth-card" data-bofa-style="1">'+
+      '<div class="auth-tabs" role="tablist"><button role="tab" aria-selected="'+(!reg)+'" class="'+(!reg?"on":"")+'" onclick="cbAuthTab(\'login\')">'+LT("Masuk","Sign In")+'</button>'+
+      '<button role="tab" aria-selected="'+reg+'" class="'+(reg?"on":"")+'" onclick="cbAuthTab(\'register\')">'+LT("Buka Rekening","Open an Account")+'</button></div>'+
+      '<div class="auth-body">'+
+      (reg?
+        '<h2>'+LT("Buka rekening ChainlyBank","Open a ChainlyBank account")+'</h2><p class="muted small" style="margin:6px 0 4px">'+LT("Buat akun demo, lalu lanjut verifikasi dan buka rekening. Jangan pakai data asli.","Create a demo account, then continue verification to open your account. Do not use real data.")+'</p>'+
+        '<div class="secure-note">🔒 <span>'+LT("Ini demo portofolio fiktif, bukan bank sungguhan dan tidak terafiliasi dengan bank mana pun. Data hanya tersimpan di browser ini.","This is a fictional portfolio demo, not a real bank and not affiliated with any bank. Data stays in this browser only.")+'</span></div>'+
+        '<label for="rgName">'+LT("Nama lengkap","Full name")+'</label><input id="rgName" autocomplete="name" placeholder="'+LT("Nama sesuai identitas demo","Demo full name")+'"><div class="field-err" id="eRgName"></div>'+
+        '<label for="rgEmail">'+t("email")+'</label><input id="rgEmail" type="email" autocomplete="email" placeholder="nama@email.id"><div class="field-err" id="eRgEmail"></div>'+
+        '<label for="rgPass">'+LT("Buat kata sandi","Create password")+'</label><div class="pw-wrap"><input id="rgPass" type="password" autocomplete="new-password" placeholder="'+LT("Minimal 8 karakter","At least 8 characters")+'"><button type="button" class="pw-toggle" onclick="cbTogglePw(\'rgPass\',this)">'+LT("Tampil","Show")+'</button></div><div class="field-err" id="eRgPass"></div>'+
+        '<label for="rgPass2">'+LT("Ulangi kata sandi","Confirm password")+'</label><div class="pw-wrap"><input id="rgPass2" type="password" autocomplete="new-password"><button type="button" class="pw-toggle" onclick="cbTogglePw(\'rgPass2\',this)">'+LT("Tampil","Show")+'</button></div><div class="field-err" id="eRgPass2"></div>'+
+        '<label class="remember"><input id="rgAgree" type="checkbox"><span>'+LT("Saya setuju syarat demo dan paham ini bukan bank sungguhan.","I agree to the demo terms and understand this is not a real bank.")+'</span></label><div class="field-err" id="eRgAgree"></div>'+
+        '<div style="height:14px"></div><button class="btn block" onclick="cbRegister()">'+LT("Lanjut Buka Rekening","Continue to Open Account")+'</button>'+
+        '<div class="divider">'+LT("atau","or")+'</div><button class="sso-btn" onclick="ssoLogin()">🔗 '+t("sso")+'</button>'
+      :
+        '<h2>'+LT("Masuk ke ChainlyBank","Sign in to ChainlyBank")+'</h2><p class="muted small" style="margin:6px 0 4px">'+t("loginS")+'</p>'+
+        '<div class="secure-note">🔒 <span>'+LT("Periksa alamat situs sebelum masuk. ChainlyBank demo tidak pernah meminta PIN atau OTP lewat chat/email.","Check the site address before signing in. This ChainlyBank demo never asks for your PIN or OTP by chat/email.")+'</span></div>'+
+        (err?'<div class="err" role="alert">'+esc(err)+'</div>':'')+
+        '<label for="liEmail">'+LT("ID Pengguna / Email","User ID / Email")+'</label><input id="liEmail" type="email" value="'+esc(remembered||"demo@chainlybank.id")+'" autocomplete="username">'+
+        '<label for="liPass">'+t("password")+'</label><div class="pw-wrap"><input id="liPass" type="password" value="chainlybank-demo" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')demoLogin()"><button type="button" class="pw-toggle" onclick="cbTogglePw(\'liPass\',this)">'+LT("Tampil","Show")+'</button></div>'+
+        '<label class="remember"><input id="liRemember" type="checkbox" '+(remembered?"checked":"")+'><span>'+LT("Ingat ID saya di perangkat ini","Remember my ID on this device")+'</span></label>'+
+        '<div style="height:14px"></div><button class="btn block" onclick="demoLogin()">'+t("loginBtn")+'</button>'+
+        '<div class="auth-links"><button onclick="cbForgot()">'+LT("Lupa ID / kata sandi?","Forgot ID / password?")+'</button><button onclick="cbAuthTab(\'register\')">'+LT("Belum punya rekening? Buka sekarang","No account yet? Open one")+'</button></div>'+
+        '<div class="divider">'+LT("atau masuk aman dengan","or sign in securely with")+'</div>'+
+        '<button class="sso-btn" onclick="ssoLogin()">🔗 '+t("sso")+'</button>'+
+        '<p class="muted small" style="margin-top:14px;text-align:center">'+t("demoHint")+'</p>'
+      )+
+      '</div></div>'+
     '<div class="feature-grid">'+
       [["🪪","f1t","f1s"],["🏦","f2t","f2s"],["🙂","f3t","f3s"],["💳","f4t","f4s"]].map(function(f){
         return '<div class="feature"><div class="ic">'+f[0]+'</div><h3>'+t(f[1])+'</h3><p>'+t(f[2])+'</p></div>';
@@ -1358,6 +1516,12 @@ function ssoLogin(){
 function demoLogin(){
   var e=document.getElementById("liEmail").value.trim().toLowerCase();
   var p=document.getElementById("liPass").value;
+  try{var rem=document.getElementById("liRemember");
+    if(rem&&rem.checked)localStorage.setItem("chainlybank_remember_id",e);
+    else localStorage.removeItem("chainlybank_remember_id")}catch(x){}
+  var regAcct=lsGet("chainlybank_registered",null);
+  if(regAcct&&e===regAcct.email&&djb2("cbreg:"+p)===regAcct.passHash){
+    S.session={name:regAcct.name,email:e,via:"register-demo"};save();render();return}
   if(e!=="demo@chainlybank.id"||p!=="chainlybank-demo"){renderLogin(t("loginErr"));return}
   S.session={name:"Pengguna Demo",email:e,via:"demo"};
   if(!S.account||S.account.owner!==e){
