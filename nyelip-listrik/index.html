@@ -202,7 +202,7 @@
       <p id="hubEmpty" class="hub-empty" hidden data-i18n="empty">Game tidak ditemukan. Coba kata kunci atau kategori lain.</p>
       <div class="hub-actions">
         <button id="hubLeaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
-        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.7.0</button>
+        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.8.0</button>
         <button id="hubFsBtn" type="button" class="ghost-btn">⛶ <span data-i18n="fullscreen">Layar Penuh</span></button>
         <button id="hubBgBtn" type="button" class="ghost-btn">🎅 Background Santa: Nyala</button>
         <button id="hubProfileBtn" type="button" class="ghost-btn">👤 <span data-i18n="profile">Profil ChainlySSO</span></button>
@@ -237,7 +237,7 @@
         <p id="raceProfileLine" class="controls-hint"></p>
         <div class="menu-row">
           <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
-          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.7.0</button>
+          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.8.0</button>
         </div>
         <h2>⚙️ Kualitas &amp; Controller</h2>
         <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>
@@ -309,51 +309,11 @@
       <button id="lbCloseBtn" type="button">Tutup</button>
     </div>
   </section>
-  <section id="walletOverlay" class="overlay" hidden aria-label="Dompet Chainly Games">
-    <div class="panel lb-panel wallet-panel">
-      <h2>💰 Dompet Chainly Games</h2>
-      <p class="wallet-demo-note">🎮 <b>Play-to-Earn DEMO</b> — saldo demo di browser ini saja, bukan uang asli/crypto, tidak antar-perangkat. Bisa ditarik ke saldo demo <b>ChainlyBank</b>.</p>
-      <div class="wallet-balances">
-        <div class="wallet-bal"><small>Saldo game</small><b id="walletGameBal">Rp0</b></div>
-        <div class="wallet-bal"><small>Poin</small><b id="walletPointsBal">⭐ 0</b></div>
-        <div class="wallet-bal"><small>Saldo ChainlyBank</small><b id="walletBankBal">—</b></div>
-      </div>
-      <div id="walletDest" class="wallet-dest"></div>
-      <div class="wallet-tabs" role="tablist" aria-label="Arah transaksi">
-        <button type="button" id="walletTabWithdraw" class="wallet-tab on">🏦 Tarik ke ChainlyBank</button>
-        <button type="button" id="walletTabTopup" class="wallet-tab">🎮 Isi dari ChainlyBank</button>
-      </div>
-      <div id="walletForm">
-        <label class="wallet-label" for="walletAmount">Nominal (min Rp1.000)</label>
-        <input id="walletAmount" type="number" inputmode="numeric" min="1000" step="1000" placeholder="cth. 25000">
-        <div class="wallet-chips">
-          <button type="button" data-wamt="10000">Rp10rb</button>
-          <button type="button" data-wamt="25000">Rp25rb</button>
-          <button type="button" data-wamt="50000">Rp50rb</button>
-          <button type="button" data-wamt="all">Semua</button>
-        </div>
-        <div id="walletPinWrap">
-          <label class="wallet-label" for="walletPin">PIN ChainlyBank (6 digit)</label>
-          <input id="walletPin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••">
-        </div>
-        <p id="walletError" class="wallet-error" role="alert" hidden></p>
-        <button id="walletSubmit" type="button">🏦 Tarik ke ChainlyBank</button>
-      </div>
-      <div id="walletReceipt" class="wallet-receipt" hidden></div>
-      <button id="walletConvert" type="button" class="ghost">⭐ Tukar poin → saldo (100 poin = Rp1.000)</button>
-      <h3>🎮 Cara dapat saldo (Play-to-Earn demo)</h3>
-      <div id="walletRewardTable" class="wallet-rewards"></div>
-      <p class="lb-note">Reward masuk tiap selesai main: saldo Rp demo + poin. Syarat: skor &gt; 0 dan durasi main minimum per game. Anti-farming: reward Rp penuh maks 6x/jam per game, setelahnya poin saja sampai jam berikutnya.</p>
-      <h3>🧾 Riwayat transaksi dompet</h3>
-      <div id="walletLedger" class="wallet-ledger"></div>
-      <button id="walletCloseBtn" type="button" class="ghost">Tutup dompet</button>
-    </div>
-  </section>
   <section id="aboutOverlay" class="overlay" hidden aria-label="Tentang Chainly Games dan riwayat versi">
     <div class="panel lb-panel wallet-panel">
       <div class="about-head"><div class="about-logo" aria-hidden="true">🎮🎅</div>
         <h2>Chainly Games</h2>
-        <p class="about-ver">Versi <b id="aboutVersion">6.7.0</b> · Super App putih-biru</p>
+        <p class="about-ver">Versi <b id="aboutVersion">6.8.0</b> · Super App putih-biru</p>
       </div>
       <div class="wallet-tabs" role="tablist" aria-label="Tentang atau riwayat versi">
         <button type="button" id="aboutTabInfo" class="wallet-tab on">ℹ️ Tentang Aplikasi</button>

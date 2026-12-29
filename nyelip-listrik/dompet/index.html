@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Dompet Chainly Games: saldo Play-to-Earn demo, poin, tarik ke ChainlyBank, isi saldo, dan riwayat transaksi.">
+<title>Dompet — Chainly Games</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💳</text></svg>">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#f2f6fd;color:#0b1f4a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+a{color:#0b6bff}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #e2eaf6}
+.topbar-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px;min-height:60px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;background:#eaf2ff;color:#0b4fc0;font-weight:900;text-decoration:none;font-size:15px}
+.topbar h1{font-size:19px;margin:0;flex:1}
+.lang-btn{margin-left:auto;min-height:44px;min-width:64px;border:1px solid #c9dcf8;background:#fff;border-radius:999px;font:inherit;font-weight:900;color:#64748b;cursor:pointer;padding:0 12px}
+.lang-btn b{color:#0b6bff}
+main{max-width:560px;margin:0 auto;padding:16px}
+.balance-card{border-radius:26px;padding:20px;color:#fff;background:linear-gradient(135deg,#0b6bff,#073d8f);box-shadow:0 16px 34px rgba(11,107,255,.25)}
+.balance-label{margin:0;font-size:13px;font-weight:800;color:#d7e8ff}
+.balance-value{margin:4px 0 2px;font-size:clamp(30px,8vw,40px);line-height:1.05;font-weight:1000;display:flex;align-items:center;gap:10px}
+.eye-btn{border:0;background:rgba(255,255,255,.18);border-radius:999px;min-width:44px;min-height:44px;font-size:18px;cursor:pointer;color:#fff}
+.balance-points{margin:0;font-weight:900;color:#d7e8ff}
+.balance-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.balance-actions a,.balance-actions button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:48px;border-radius:16px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font:inherit;font-weight:900;font-size:13.5px;border:0;cursor:pointer;padding:6px 4px;text-align:center}
+.demo-note{margin:14px 0 0;background:#fff7d6;border:1px solid #f5c542;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:#5b4300}
+.card{background:#fff;border:1px solid #e2eaf6;border-radius:24px;padding:18px;margin-top:16px;box-shadow:0 8px 24px rgba(11,31,74,.05)}
+.card h2{margin:0 0 12px;font-size:18px}
+.card h3{margin:20px 0 8px;font-size:16px}
+.balances{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bal{background:#eef4ff;border-radius:16px;padding:12px 8px;text-align:center}
+.bal small{display:block;color:#456;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.bal b{font-size:16px;word-break:break-word}
+.dest{background:#f1f8f3;border:1px solid #bfe6cc;border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.55;margin:14px 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.tab{font:inherit;font-weight:900;cursor:pointer;border-radius:14px;padding:12px 8px;min-height:52px;border:2px solid #dbe6f5;background:#fff;color:#334155}
+.tab.on{border-color:#0b6bff;background:#eaf2ff;color:#0b4fc0}
+label{display:block;font-weight:900;margin:14px 0 6px;font-size:14px}
+input[type=number],input[type=password]{width:100%;min-height:54px;font-size:17px;font:inherit;padding:12px 14px;border:2px solid #dbe6f5;border-radius:16px;background:#fbfdff;color:#0b1f4a}
+input:focus{outline:3px solid rgba(11,107,255,.25);border-color:#0b6bff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips button{font:inherit;font-weight:900;cursor:pointer;border-radius:999px;padding:10px 16px;min-height:44px;border:1px solid #b9cfee;background:#fff;color:#0b4fc0}
+.error{color:#b91c1c;font-weight:800;background:#fee2e2;border-radius:12px;padding:11px 13px;line-height:1.5}
+.submit{width:100%;min-height:56px;margin-top:16px;border:0;border-radius:18px;background:linear-gradient(135deg,#0b6bff,#073d8f);color:#fff;font:inherit;font-size:16px;font-weight:1000;cursor:pointer}
+.submit:disabled{opacity:.45;cursor:not-allowed}
+.ghost{width:100%;min-height:52px;margin-top:12px;border:2px solid #dbe6f5;border-radius:16px;background:#fff;color:#0b4fc0;font:inherit;font-weight:900;cursor:pointer;padding:10px}
+.receipt{background:#dcfce7;border:1px solid #86efac;border-radius:16px;padding:14px;margin-top:16px;line-height:1.65;font-size:14.5px}
+.rows{display:grid;gap:7px;font-size:13.5px}
+.rows>div{display:flex;justify-content:space-between;gap:12px;background:#f8fafc;border:1px solid #e6edf7;border-radius:12px;padding:10px 12px;line-height:1.45}
+.rows small{color:#64748b;display:block}
+.plus{color:#15803d;font-weight:900;white-space:nowrap}
+.minus{color:#b91c1c;font-weight:900;white-space:nowrap}
+.note{color:#52627d;font-size:13px;line-height:1.6}
+.tabbar{position:fixed;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:30;background:rgba(255,255,255,.97);border:1px solid #dbe6f5;border-radius:26px;padding:6px;display:flex;gap:4px;box-shadow:0 16px 36px rgba(11,31,74,.16);max-width:560px;margin:0 auto}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;border-radius:20px;color:#52627d;text-decoration:none;font-size:11.5px;font-weight:900}
+.tabbar a span:first-child{font-size:19px;line-height:1.1}
+.tabbar a.active{background:#eaf2ff;color:#0b4fc0}
+@media (max-width:420px){.balances{grid-template-columns:1fr 1fr}.bal:last-child{grid-column:1/-1}.balance-actions{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <a class="back-btn" href="../" aria-label="Kembali ke Chainly Games">← <span data-i18n="back">Kembali</span></a>
+  <h1>💳 <span data-i18n="title">Dompet</span></h1>
+  <button type="button" id="langBtn" class="lang-btn" aria-label="Ganti bahasa Indonesia atau English"><b data-lang-id>ID</b>|<span data-lang-en>EN</span></button>
+</div></header>
+
+<main>
+  <section class="balance-card" aria-label="Saldo dompet Chainly Games">
+    <p class="balance-label" data-i18n="demoBalance">Saldo demo</p>
+    <p class="balance-value"><span id="gameBalBig">Rp0</span>
+      <button type="button" id="balanceToggle" class="eye-btn" aria-label="Sembunyikan saldo" aria-pressed="false">👁️</button></p>
+    <p class="balance-points" id="pointsBig">⭐ 0 poin</p>
+    <div class="balance-actions">
+      <a href="?aksi=tarik" id="actWithdraw">🏦 <span data-i18n="withdrawShort">Tarik</span></a>
+      <a href="?aksi=isi" id="actTopup">➕ <span data-i18n="topupShort">Isi saldo</span></a>
+      <a href="#riwayat" id="actHistory">🧾 <span data-i18n="history">Riwayat</span></a>
+    </div>
+  </section>
+
+  <p class="demo-note" data-i18n-html="demoNote">🎮 <b>Play-to-Earn DEMO</b> — saldo demo di browser ini saja, bukan uang asli/crypto, tidak antar-perangkat. Bisa ditarik ke saldo demo <b>ChainlyBank</b>.</p>
+
+  <section class="card" id="transaksi" aria-label="Tarik dan isi saldo">
+    <h2 data-i18n="txTitle">Tarik &amp; Isi Saldo</h2>
+    <div class="balances">
+      <div class="bal"><small data-i18n="gameBalance">Saldo game</small><b id="gameBal">Rp0</b></div>
+      <div class="bal"><small data-i18n="points">Poin</small><b id="pointsBal">⭐ 0</b></div>
+      <div class="bal"><small>ChainlyBank</small><b id="bankBal">—</b></div>
+    </div>
+    <div id="dest" class="dest"></div>
+    <div class="tabs" role="tablist" aria-label="Arah transaksi">
+      <button type="button" id="tabWithdraw" class="tab on">🏦 <span data-i18n="withdraw">Tarik ke ChainlyBank</span></button>
+      <button type="button" id="tabTopup" class="tab">🎮 <span data-i18n="topup">Isi dari ChainlyBank</span></button>
+    </div>
+    <label for="amount" data-i18n="amount">Nominal (min Rp1.000)</label>
+    <input id="amount" type="number" inputmode="numeric" min="1000" step="1000" placeholder="cth. 25000">
+    <div class="chips">
+      <button type="button" data-amt="10000">Rp10rb</button>
+      <button type="button" data-amt="25000">Rp25rb</button>
+      <button type="button" data-amt="50000">Rp50rb</button>
+      <button type="button" data-amt="all" data-i18n="all">Semua</button>
+    </div>
+    <div id="pinWrap">
+      <label for="pin">PIN ChainlyBank (6 digit)</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••">
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+    <button id="submit" type="button" class="submit">🏦 Tarik ke ChainlyBank</button>
+    <div id="receipt" class="receipt" hidden></div>
+    <button id="convert" type="button" class="ghost">⭐ <span data-i18n="convert">Tukar poin → saldo (100 poin = Rp1.000)</span></button>
+  </section>
+
+  <section class="card" aria-label="Cara dapat saldo">
+    <h2>🎮 <span data-i18n="earnTitle">Cara dapat saldo (Play-to-Earn demo)</span></h2>
+    <div id="rewardTable" class="rows"></div>
+    <p class="note" data-i18n="earnNote">Reward masuk tiap selesai main: saldo Rp demo + poin. Syarat: skor &gt; 0 dan durasi main minimum per game. Anti-farming: reward Rp penuh maks 6x/jam per game, setelahnya poin saja sampai jam berikutnya.</p>
+  </section>
+
+  <section class="card" id="riwayat" aria-label="Riwayat transaksi dompet">
+    <h2>🧾 <span data-i18n="historyTitle">Riwayat transaksi dompet</span></h2>
+    <div id="ledger" class="rows"></div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Navigasi Chainly Games">
+  <a href="../"><span aria-hidden="true">🏠</span><span data-i18n="navHome">Beranda</span></a>
+  <a href="../"><span aria-hidden="true">🎮</span><span data-i18n="navGames">Game</span></a>
+  <a href="./" class="active" aria-current="page"><span aria-hidden="true">💳</span><span data-i18n="title">Dompet</span></a>
+  <a href="../"><span aria-hidden="true">🏆</span><span>Leaderboard</span></a>
+  <a href="../"><span aria-hidden="true">👤</span><span data-i18n="navAccount">Akun</span></a>
+</nav>
+
+<script src="../src/wallet.js"></script>
+<script>
+(function () {
+  'use strict';
+  var W = window.ChainlyWallet;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var I18N = {
+    id: { back: 'Kembali', title: 'Dompet', demoBalance: 'Saldo demo', withdrawShort: 'Tarik', topupShort: 'Isi saldo', history: 'Riwayat',
+      demoNote: '🎮 <b>Play-to-Earn DEMO</b> — saldo demo di browser ini saja, bukan uang asli/crypto, tidak antar-perangkat. Bisa ditarik ke saldo demo <b>ChainlyBank</b>.',
+      txTitle: 'Tarik & Isi Saldo', gameBalance: 'Saldo game', points: 'Poin', withdraw: 'Tarik ke ChainlyBank', topup: 'Isi dari ChainlyBank',
+      amount: 'Nominal (min Rp1.000)', all: 'Semua', convert: 'Tukar poin → saldo (100 poin = Rp1.000)',
+      earnTitle: 'Cara dapat saldo (Play-to-Earn demo)',
+      earnNote: 'Reward masuk tiap selesai main: saldo Rp demo + poin. Syarat: skor > 0 dan durasi main minimum per game. Anti-farming: reward Rp penuh maks 6x/jam per game, setelahnya poin saja sampai jam berikutnya.',
+      historyTitle: 'Riwayat transaksi dompet', navHome: 'Beranda', navGames: 'Game', navAccount: 'Akun',
+      pointsSuffix: 'poin', none: 'Belum ada', processing: '⏳ Memproses…',
+      dest: function (a) { return '🏦 Tujuan: <b>ChainlyBank</b> · ' + esc(a.holder) + ' · No. rek <b>••••' + esc(a.number.slice(-4)) + '</b> · saldo bank demo <b>' + W.rp(a.balance) + '</b>'; },
+      noBank: '🏦 Kamu belum punya rekening ChainlyBank di browser ini. Saldo game tetap aman — buat/masuk dulu di <a href="../../chainlybank/">ChainlyBank</a>, lalu kembali ke sini buat tarik saldo.',
+      emptyLedger: 'Belum ada transaksi. Main game apa saja buat dapat saldo Play-to-Earn demo 🎮',
+      balanceWord: 'saldo', errMin: 'Nominal minimal Rp1.000.',
+      errGame: function (b) { return 'Saldo game tidak cukup (saldo ' + W.rp(b) + ').'; },
+      errBank: 'Saldo ChainlyBank tidak cukup.', errPin: 'PIN ChainlyBank salah. Coba lagi ya.',
+      errNoBank: 'Belum ada rekening ChainlyBank di browser ini.', errFail: 'Transaksi gagal, saldo tidak berubah. Coba lagi.',
+      errConvertMin: 'Poin belum cukup: tukar minimal 100 poin = Rp1.000.', errConvert: 'Poin tidak cukup.',
+      okWithdraw: 'Penarikan berhasil!', okTopup: 'Isi saldo berhasil!',
+      okWithdrawTo: function (n) { return 'masuk ke ChainlyBank ••••' + n; }, okTopupTo: 'masuk ke dompet Chainly Games',
+      okBalances: function (g, b) { return 'Saldo game: <b>' + W.rp(g) + '</b> · Saldo ChainlyBank: <b>' + W.rp(b) + '</b>'; },
+      okNote: 'mutasi tercatat di ChainlyBank & riwayat dompet.', showBal: 'Tampilkan saldo', hideBal: 'Sembunyikan saldo' },
+    en: { back: 'Back', title: 'Wallet', demoBalance: 'Demo balance', withdrawShort: 'Withdraw', topupShort: 'Top up', history: 'History',
+      demoNote: '🎮 <b>Play-to-Earn DEMO</b> — demo balance in this browser only, not real money/crypto, not across devices. Withdrawable to your demo <b>ChainlyBank</b> balance.',
+      txTitle: 'Withdraw & Top Up', gameBalance: 'Game balance', points: 'Points', withdraw: 'Withdraw to ChainlyBank', topup: 'Top up from ChainlyBank',
+      amount: 'Amount (min Rp1,000)', all: 'All', convert: 'Convert points → balance (100 points = Rp1,000)',
+      earnTitle: 'How to earn (Play-to-Earn demo)',
+      earnNote: 'Rewards land after every game: demo Rp balance + points. Requires score > 0 and a minimum play duration per game. Anti-farming: full Rp reward max 6x/hour per game, then points only until the next hour.',
+      historyTitle: 'Wallet transaction history', navHome: 'Home', navGames: 'Games', navAccount: 'Account',
+      pointsSuffix: 'points', none: 'None yet', processing: '⏳ Processing…',
+      dest: function (a) { return '🏦 Destination: <b>ChainlyBank</b> · ' + esc(a.holder) + ' · Account <b>••••' + esc(a.number.slice(-4)) + '</b> · demo bank balance <b>' + W.rp(a.balance) + '</b>'; },
+      noBank: '🏦 No ChainlyBank account in this browser yet. Your game balance is safe — create/sign in at <a href="../../chainlybank/">ChainlyBank</a> first, then come back to withdraw.',
+      emptyLedger: 'No transactions yet. Play any game to earn Play-to-Earn demo balance 🎮',
+      balanceWord: 'balance', errMin: 'Minimum amount is Rp1,000.',
+      errGame: function (b) { return 'Not enough game balance (balance ' + W.rp(b) + ').'; },
+      errBank: 'Not enough ChainlyBank balance.', errPin: 'Wrong ChainlyBank PIN. Try again.',
+      errNoBank: 'No ChainlyBank account in this browser yet.', errFail: 'Transaction failed, balance unchanged. Try again.',
+      errConvertMin: 'Not enough points: convert at least 100 points = Rp1,000.', errConvert: 'Not enough points.',
+      okWithdraw: 'Withdrawal successful!', okTopup: 'Top up successful!',
+      okWithdrawTo: function (n) { return 'sent to ChainlyBank ••••' + n; }, okTopupTo: 'added to your Chainly Games wallet',
+      okBalances: function (g, b) { return 'Game balance: <b>' + W.rp(g) + '</b> · ChainlyBank balance: <b>' + W.rp(b) + '</b>'; },
+      okNote: 'recorded in ChainlyBank & wallet history.', showBal: 'Show balance', hideBal: 'Hide balance' }
+  };
+  var lang = localStorage.getItem('chainlyGamesLang') === 'en' ? 'en' : 'id';
+  var t = function () { return I18N[lang]; };
+  var params = new URLSearchParams(location.search);
+  var aksi = params.get('aksi');
+  var dir = aksi === 'isi' ? 'topup' : 'withdraw';
+  var busy = false;
+  function showError(msg) { var e = $('error'); e.hidden = !msg; e.textContent = msg || ''; }
+  function balanceHidden() { return localStorage.getItem('chainlyGamesBalanceHidden') === '1'; }
+  function render() {
+    if (!W) return;
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { var v = t()[el.getAttribute('data-i18n')]; if (typeof v === 'string') el.textContent = v; });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) { var v = t()[el.getAttribute('data-i18n-html')]; if (typeof v === 'string') el.innerHTML = v; });
+    document.querySelector('[data-lang-id]').outerHTML = lang === 'id' ? '<b data-lang-id>ID</b>' : '<span data-lang-id>ID</span>';
+    document.querySelector('[data-lang-en]').outerHTML = lang === 'en' ? '<b data-lang-en>EN</b>' : '<span data-lang-en>EN</span>';
+    var hidden = balanceHidden();
+    $('gameBalBig').textContent = hidden ? 'Rp••••••' : W.rp(W.balance());
+    $('balanceToggle').textContent = hidden ? '🙈' : '👁️';
+    $('balanceToggle').setAttribute('aria-pressed', String(hidden));
+    $('balanceToggle').setAttribute('aria-label', hidden ? t().showBal : t().hideBal);
+    $('pointsBig').textContent = '⭐ ' + W.points().toLocaleString('id-ID') + ' ' + t().pointsSuffix;
+    $('gameBal').textContent = hidden ? 'Rp••••••' : W.rp(W.balance());
+    $('pointsBal').textContent = '⭐ ' + W.points().toLocaleString('id-ID');
+    var acct = W.bankAccount();
+    $('bankBal').textContent = acct ? (hidden ? 'Rp••••••' : W.rp(acct.balance)) : t().none;
+    $('dest').innerHTML = acct ? t().dest(acct) : t().noBank;
+    $('pinWrap').style.display = acct && acct.hasPin ? '' : 'none';
+    $('tabWithdraw').classList.toggle('on', dir === 'withdraw');
+    $('tabTopup').classList.toggle('on', dir === 'topup');
+    $('submit').textContent = dir === 'withdraw' ? '🏦 ' + t().withdraw : '🎮 ' + t().topup;
+    $('submit').disabled = !acct || busy;
+    $('rewardTable').innerHTML = Object.values(W.REWARDS).map(function (r) {
+      return '<div><span>' + esc(r.title) + '</span><b>' + esc(r.range) + '</b></div>';
+    }).join('');
+    var led = W.ledger();
+    $('ledger').innerHTML = led.length ? led.slice(0, 30).map(function (e) {
+      var d = new Date(e.at);
+      var when = d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'short' }) + ' ' +
+        d.toLocaleTimeString(lang === 'en' ? 'en-GB' : 'id-ID', { hour: '2-digit', minute: '2-digit' });
+      var amt = e.amount ? '<span class="' + (e.amount > 0 ? 'plus' : 'minus') + '">' + (e.amount > 0 ? '+' : '−') + W.rp(Math.abs(e.amount)) + '</span>' : '';
+      var pts = e.points ? '<span class="' + (e.points > 0 ? 'plus' : 'minus') + '">' + (e.points > 0 ? '+' : '−') + Math.abs(e.points) + ' ' + t().pointsSuffix + '</span>' : '';
+      return '<div><span>' + esc(e.label) + '<small>' + when + ' · ' + t().balanceWord + ' ' + W.rp(e.balanceAfter || 0) + (e.ref ? ' · Ref ' + esc(e.ref) : '') + '</small></span><span>' + amt + ' ' + pts + '</span></div>';
+    }).join('') : '<div><span>' + t().emptyLedger + '</span></div>';
+  }
+  function setDir(d) { dir = d; showError(''); $('receipt').hidden = true; render(); }
+  $('tabWithdraw').addEventListener('click', function () { setDir('withdraw'); });
+  $('tabTopup').addEventListener('click', function () { setDir('topup'); });
+  $('actWithdraw').addEventListener('click', function (e) { e.preventDefault(); setDir('withdraw'); $('transaksi').scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', '?aksi=tarik'); });
+  $('actTopup').addEventListener('click', function (e) { e.preventDefault(); setDir('topup'); $('transaksi').scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', '?aksi=isi'); });
+  document.querySelectorAll('[data-amt]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      $('amount').value = b.getAttribute('data-amt') === 'all'
+        ? (dir === 'withdraw' ? W.balance() : ((W.bankAccount() || {}).balance || 0))
+        : b.getAttribute('data-amt');
+    });
+  });
+  $('balanceToggle').addEventListener('click', function () {
+    localStorage.setItem('chainlyGamesBalanceHidden', balanceHidden() ? '0' : '1');
+    render();
+  });
+  $('langBtn').addEventListener('click', function () {
+    lang = lang === 'id' ? 'en' : 'id';
+    localStorage.setItem('chainlyGamesLang', lang);
+    render();
+  });
+  $('convert').addEventListener('click', function () {
+    var res = W.convertPoints(W.points());
+    if (!res.ok) { showError(res.reason === 'below-minimum' ? t().errConvertMin : t().errConvert); return; }
+    showError(''); render();
+    W.toast('⭐ ' + res.points.toLocaleString('id-ID') + ' ' + t().pointsSuffix + ' → ' + W.rp(res.amount));
+  });
+  $('submit').addEventListener('click', function () {
+    if (busy) return;
+    var amount = Math.round(Number($('amount').value) || 0);
+    var pin = $('pin').value.trim();
+    showError('');
+    if (amount < W.MIN_WITHDRAW) { showError(t().errMin); return; }
+    if (dir === 'withdraw' && amount > W.balance()) { showError(t().errGame(W.balance())); return; }
+    if (dir === 'topup' && amount > ((W.bankAccount() || {}).balance || 0)) { showError(t().errBank); return; }
+    busy = true; $('submit').disabled = true; $('submit').textContent = t().processing;
+    var ref = W.genRef(dir === 'withdraw' ? 'CGWD' : 'CGTP');
+    setTimeout(function () {
+      var res = dir === 'withdraw' ? W.withdraw(amount, pin, ref) : W.topup(amount, pin, ref);
+      busy = false; $('pin').value = '';
+      if (!res.ok) {
+        render();
+        showError(res.reason === 'wrong-pin' ? t().errPin
+          : res.reason === 'no-bank-account' ? t().errNoBank
+          : (res.reason === 'insufficient' || res.reason === 'insufficient-bank') ? t().errBank
+          : t().errFail);
+        return;
+      }
+      var rc = $('receipt');
+      rc.hidden = false;
+      rc.innerHTML = '✅ <b>' + (dir === 'withdraw' ? t().okWithdraw : t().okTopup) + '</b><br>' +
+        W.rp(res.amount) + ' ' + (dir === 'withdraw' ? t().okWithdrawTo(esc(res.account.number.slice(-4))) : t().okTopupTo) + '<br>' +
+        t().okBalances(res.gamesBalance, res.bankBalance) + '<br>' +
+        'Ref: <b>' + esc(res.ref) + '</b> · ' + t().okNote;
+      render();
+      rc.hidden = false;
+    }, 650);
+  });
+  window.addEventListener('storage', function (e) {
+    if (['nyelipRaceProfile', 'chainly_points', 'chainlyGamesWalletLedger', 'chainlybank_state', 'chainlyGamesBalanceHidden'].includes(e.key)) render();
+  });
+  render();
+  if (aksi === 'riwayat') setTimeout(function () { $('riwayat').scrollIntoView(); }, 60);
+  else if (aksi === 'tarik' || aksi === 'isi') setTimeout(function () { $('transaksi').scrollIntoView(); }, 60);
+  window.__chainlyWalletPage = { render: render };
+})();
+</script>
+</body>
+</html>

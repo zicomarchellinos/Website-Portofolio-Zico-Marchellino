@@ -1565,7 +1565,6 @@ window.addEventListener('storage', (e) => {
   if (['nyelipRaceProfile', 'chainly_points', 'chainlyGamesWalletLedger', 'chainlybank_state'].includes(e.key)) {
     if (window.ChainlyWallet) state.wallet = window.ChainlyWallet.balance();
     renderHub();
-    if (!$('walletOverlay')?.hidden) renderWallet();
   }
 });
 
@@ -1592,8 +1591,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.7.0';
-const APP_BUILD = 'chainlygames-6.7.0-20261229';
+const APP_VERSION = '6.8.0';
+const APP_BUILD = 'chainlygames-6.8.0-20261229';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1751,8 +1750,6 @@ loadEl.addEventListener('click', (e) => { if (e.target === loadEl) dismissLoadin
 setTimeout(dismissLoading, 750); // tidak memperlambat start; klik GAS buat langsung masuk + suara
 
 // ---------- 💰 Dompet Play-to-Earn demo + tarik/isi ChainlyBank (v6.2.0) ----------
-let walletDir = 'withdraw'; // withdraw | topup
-let walletBusy = false;
 function renderP2E() {
   const el = $('hubP2E'); if (!el || !window.ChainlyWallet) return;
   const acct = window.ChainlyWallet.bankAccount();
@@ -1765,98 +1762,12 @@ function renderP2E() {
   $('p2eWithdrawBtn').addEventListener('click', () => openWallet('withdraw'));
   $('p2eWalletBtn').addEventListener('click', () => openWallet());
 }
-function walletError(msg) {
-  const e = $('walletError'); if (!e) return;
-  e.hidden = !msg; e.textContent = msg || '';
-}
-function renderWallet() {
-  const W = window.ChainlyWallet; if (!W) return;
-  state.wallet = W.balance();
-  $('walletGameBal').textContent = rp(W.balance());
-  $('walletPointsBal').textContent = '⭐ ' + W.points().toLocaleString('id-ID');
-  const acct = W.bankAccount();
-  $('walletBankBal').textContent = acct ? rp(acct.balance) : 'Belum ada';
-  $('walletDest').innerHTML = acct
-    ? `🏦 Tujuan: <b>ChainlyBank</b> · ${esc(acct.holder)} · No. rek <b>••••${acct.number.slice(-4)}</b> · saldo bank demo <b>${rp(acct.balance)}</b>`
-    : `🏦 Kamu belum punya rekening ChainlyBank di browser ini. Saldo game tetap aman — buat/masuk dulu di <a href="../chainlybank/" target="_blank" rel="noopener">ChainlyBank</a>, lalu kembali ke sini buat tarik saldo.`;
-  $('walletPinWrap').style.display = acct && acct.hasPin ? '' : 'none';
-  $('walletTabWithdraw').classList.toggle('on', walletDir === 'withdraw');
-  $('walletTabTopup').classList.toggle('on', walletDir === 'topup');
-  $('walletSubmit').textContent = walletDir === 'withdraw' ? '🏦 Tarik ke ChainlyBank' : '🎮 Isi dari ChainlyBank';
-  $('walletSubmit').disabled = !acct || walletBusy;
-  $('walletRewardTable').innerHTML = Object.values(W.REWARDS).map((r) =>
-    `<div><span>${esc(r.title)}</span><b>${esc(r.range)}</b></div>`).join('');
-  const led = W.ledger();
-  $('walletLedger').innerHTML = led.length ? led.slice(0, 20).map((e) => {
-    const d = new Date(e.at);
-    const when = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' +
-      d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    const amt = e.amount ? `<span class="${e.amount > 0 ? 'plus' : 'minus'}">${e.amount > 0 ? '+' : '−'}${rp(Math.abs(e.amount))}</span>` : '';
-    const pts = e.points ? `<span class="${e.points > 0 ? 'plus' : 'minus'}">${e.points > 0 ? '+' : '−'}${Math.abs(e.points)} poin</span>` : '';
-    return `<div><span>${esc(e.label)}<small>${when} · saldo ${rp(e.balanceAfter ?? 0)}${e.ref ? ' · Ref ' + esc(e.ref) : ''}</small></span><span>${amt} ${pts}</span></div>`;
-  }).join('') : '<div><span>Belum ada transaksi. Main game apa saja buat dapat saldo Play-to-Earn demo 🎮</span></div>';
-  const wv = $('hubWalletVal'); if (wv) wv.textContent = rp(W.balance());
-  const pv = $('hubPointsVal'); if (pv) pv.textContent = `⭐ ${W.points().toLocaleString('id-ID')} poin`;
-}
+// Dompet sekarang halaman tersendiri (bukan popup): semua tombol dompet redirect ke dompet/
 function openWallet(dir) {
-  if (dir) walletDir = dir;
-  walletError(''); $('walletReceipt').hidden = true;
-  renderWallet();
-  $('walletOverlay').hidden = false;
+  const aksi = dir === 'withdraw' ? '?aksi=tarik' : dir === 'topup' ? '?aksi=isi' : '?aksi=riwayat';
+  location.href = 'dompet/' + aksi;
 }
-function closeWallet() { $('walletOverlay').hidden = true; renderHub(); }
-window.__chainlyWalletUI = { open: openWallet, render: renderWallet };
-$('walletCloseBtn')?.addEventListener('click', closeWallet);
-$('walletOverlay')?.addEventListener('click', (e) => { if (e.target === e.currentTarget) closeWallet(); });
-$('walletTabWithdraw')?.addEventListener('click', () => { walletDir = 'withdraw'; walletError(''); renderWallet(); });
-$('walletTabTopup')?.addEventListener('click', () => { walletDir = 'topup'; walletError(''); renderWallet(); });
-document.querySelectorAll('[data-wamt]').forEach((b) => b.addEventListener('click', () => {
-  const W = window.ChainlyWallet;
-  $('walletAmount').value = b.dataset.wamt === 'all'
-    ? (walletDir === 'withdraw' ? W.balance() : (W.bankAccount()?.balance || 0))
-    : b.dataset.wamt;
-}));
-$('walletConvert')?.addEventListener('click', () => {
-  const W = window.ChainlyWallet;
-  const res = W.convertPoints(W.points());
-  if (!res.ok) { walletError(res.reason === 'below-minimum' ? 'Poin belum cukup: tukar minimal 100 poin = Rp1.000.' : 'Poin tidak cukup.'); return; }
-  walletError(''); state.wallet = res.gamesBalance; renderWallet(); renderHub();
-  toast(`⭐ ${res.points.toLocaleString('id-ID')} poin ditukar jadi ${rp(res.amount)} saldo game demo.`);
-});
-$('walletSubmit')?.addEventListener('click', () => {
-  if (walletBusy) return; // anti dobel-klik
-  const W = window.ChainlyWallet;
-  const amount = Math.round(Number($('walletAmount').value) || 0);
-  const pin = $('walletPin').value.trim();
-  walletError('');
-  if (amount < W.MIN_WITHDRAW) { walletError('Nominal minimal Rp1.000.'); return; }
-  if (walletDir === 'withdraw' && amount > W.balance()) { walletError(`Saldo game tidak cukup (saldo ${rp(W.balance())}).`); return; }
-  if (walletDir === 'topup' && amount > (W.bankAccount()?.balance || 0)) { walletError('Saldo ChainlyBank tidak cukup.'); return; }
-  walletBusy = true; $('walletSubmit').disabled = true;
-  $('walletSubmit').textContent = '⏳ Memproses…';
-  const ref = W.genRef(walletDir === 'withdraw' ? 'CGWD' : 'CGTP');
-  setTimeout(() => {
-    const res = walletDir === 'withdraw' ? W.withdraw(amount, pin, ref) : W.topup(amount, pin, ref);
-    walletBusy = false; $('walletPin').value = '';
-    if (!res.ok) {
-      renderWallet();
-      walletError(res.reason === 'wrong-pin' ? 'PIN ChainlyBank salah. Coba lagi ya.'
-        : res.reason === 'no-bank-account' ? 'Belum ada rekening ChainlyBank di browser ini.'
-        : res.reason === 'insufficient' || res.reason === 'insufficient-bank' ? 'Saldo tidak cukup.'
-        : 'Transaksi gagal, saldo tidak berubah. Coba lagi.');
-      return;
-    }
-    state.wallet = res.gamesBalance;
-    const rc = $('walletReceipt');
-    rc.hidden = false;
-    rc.innerHTML = `✅ <b>${walletDir === 'withdraw' ? 'Penarikan berhasil!' : 'Isi saldo berhasil!'}</b><br>` +
-      `${rp(res.amount)} ${walletDir === 'withdraw' ? 'masuk ke ChainlyBank ••••' + res.account.number.slice(-4) : 'masuk ke dompet Chainly Games'}<br>` +
-      `Saldo game: <b>${rp(res.gamesBalance)}</b> · Saldo ChainlyBank: <b>${rp(res.bankBalance)}</b><br>` +
-      `Ref: <b>${esc(res.ref)}</b> · mutasi tercatat di ChainlyBank &amp; riwayat dompet.`;
-    renderWallet(); renderHub();
-    toast(walletDir === 'withdraw' ? `🏦 ${rp(res.amount)} masuk ke ChainlyBank (demo)` : `🎮 ${rp(res.amount)} masuk dompet game (demo)`);
-  }, 650);
-});
+window.__chainlyWalletUI = { open: openWallet };
 
 // ---------- 🙈 Hide/unhide pilihan kategori Semua Game ----------
 const CATS_HIDDEN_KEY = 'chainlyGamesCatsHidden';
@@ -1884,6 +1795,10 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '6.8.0', date: '29 Des 2026', title: 'Dompet jadi halaman tersendiri', items: [
+    '💳 Fitur dompet tidak lagi popup: tombol Dompet, Tarik, Isi saldo, dan Riwayat redirect ke halaman dompet/ tersendiri',
+    '📱 Halaman dompet putih-biru: saldo demo bisa disembunyikan, poin, tarik ke ChainlyBank pakai PIN, isi saldo, tukar poin, cara dapat saldo, riwayat transaksi',
+    '🧭 Tombol kembali dan navigasi bawah 5 menu di halaman dompet; data saldo/poin/riwayat tetap sama (localStorage yang sama)'] },
   { v: '6.7.0', date: '29 Des 2026', title: 'UI/UX super app mobile modern putih-biru', items: [
     '📱 Hub dirombak ala super app mobile modern: permukaan putih, aksen biru Chainly, kartu game thumbnail warna, target sentuh 44px',
     '💳 Kartu dompet di beranda: saldo demo bisa disembunyikan, poin, Tarik ke ChainlyBank, Isi saldo, Riwayat',
