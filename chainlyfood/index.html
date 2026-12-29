@@ -240,5 +240,5 @@ var APP={name:"ChainlyFood",slug:"chainlyfood",walletKey:"chainlyfood_wallet_v1"
 window.addEventListener("storage",function(e){
  if(["chainlyid_session","chainlyid_profile","chainlyverify_status_v1","chainlybank_state","chainly_wallet","chainly_points"].indexOf(e.key)>=0)badges()});
 try{if(!sessionStorage.getItem(APP.slug+"_activity_logged")){sessionStorage.setItem(APP.slug+"_activity_logged","1");logActivity("open",APP.name)}}catch(e){}
-badges();handleReturn();if(APP.init)APP.init();</script><script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlyfood" data-db="on" data-chip="off" defer></script>
+badges();handleReturn();if(APP.init)APP.init();</script><script src="/chainlyid/chainlysso.js?v=1.7.0" data-app="chainlyfood" data-db="on" data-chip="off" defer></script>
 </body></html>

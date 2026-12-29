@@ -595,16 +595,29 @@
       var txRef=opts.ref?db.collection("chainlysso_transfers")
         .doc(String(opts.ref).replace(/[^A-Za-z0-9_-]/g,"").slice(0,80))
         :db.collection("chainlysso_transfers").doc();
-      return db.runTransaction(function(tx){
-        return tx.get(txRef).then(function(existing){
-          if(existing.exists)return {id:txRef.id,duplicate:true};
+      /* AKAR BUG "gagal transfer, firebase error" (29 Des 2026, terbukti REST):
+         versi lama tx.get(txRef) DI DALAM transaksi untuk cek duplikat.
+         Dokumen transfer baru belum ada -> rules baca (pengirim/penerima saja,
+         resource null) menolak dengan permission-denied 403, transaksi batal
+         SEBELUM dokumen dibuat, jadi SEMUA transfer baru gagal. Pembuatan
+         dokumen dengan payload persis sama terbukti 200. Perbaikan: cek
+         duplikat di luar transaksi dan anggap permission-denied = belum ada;
+         transaksi hanya membaca dokumen pengirim (milik sendiri) lalu menulis.
+         Balapan dua kiriman ref sama: tulis kedua jadi update yang ditolak
+         rules -> dicek ulang, dilaporkan sebagai duplikat, bukan error. */
+      function coded(msg,code){var e=new Error(msg);e.code=code;return e}
+      return txRef.get().then(function(s){return s.exists})
+      .catch(function(){return false})
+      .then(function(exists){
+        if(exists)return {id:txRef.id,duplicate:true};
+        return db.runTransaction(function(tx){
           return tx.get(senderRef).then(function(snap){
             var d=snap.exists?snap.data():{};
             var bal=d.bank&&typeof d.bank.balance==="number"?d.bank.balance:0;
             /* alreadyDebited: aplikasi sudah mendebit saldo lokal yang
                tersinkron ke Firestore; debit lagi di sini = debit dobel. */
             if(!opts.alreadyDebited){
-              if(bal<opts.amount)throw new Error("saldo-tidak-cukup");
+              if(bal<opts.amount)throw coded("saldo-tidak-cukup","chainly/saldo-tidak-cukup");
               tx.set(senderRef,{bank:Object.assign({},d.bank,{balance:bal-opts.amount}),
                 updatedAt:Date.now()},{merge:true});
             }
@@ -615,6 +628,11 @@
               status:"pending",demo:true,createdAt:Date.now()});
             return {id:txRef.id,duplicate:false};
           });
+        }).catch(function(err){
+          return txRef.get().then(function(s){
+            if(s.exists)return {id:txRef.id,duplicate:true};
+            throw err;
+          }).catch(function(){throw err});
         });
       });
     });
@@ -739,7 +757,7 @@
          updatedAt:Date.now()},{merge:true});
     }).then(function(){return true}).catch(function(){return false});
   }
-  window.ChainlyDB={version:"1.6.0",state:state,init:init,save:saveNow,signInGoogle:signInGoogle,
+  window.ChainlyDB={version:"1.7.0",state:state,init:init,save:saveNow,signInGoogle:signInGoogle,
     setBankPin:setBankPin,
     scheduleSave:scheduleSave,lookupUser:lookupUser,publishDirectory:publishDirectory,
     transfer:transfer,watchIncoming:watchIncoming,provision:provision,

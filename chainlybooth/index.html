@@ -2604,6 +2604,6 @@ try{var qr=qrcode(0,"M");qr.addData("https://zmsg.my.id/chainlybooth/");qr.make(
 if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").then(function(reg){reg.addEventListener("updatefound",function(){var nw=reg.installing;if(nw)nw.addEventListener("statechange",function(){if(nw.state==="installed"&&navigator.serviceWorker.controller)toast(lang==="en"?"New version available, reload":"Versi baru tersedia, muat ulang")})})}).catch(function(){})}
 initStickers();renderSlots();applyLang();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlybooth" data-db="on" data-chip="off" defer></script>
+<script src="/chainlyid/chainlysso.js?v=1.7.0" data-app="chainlybooth" data-db="on" data-chip="off" defer></script>
 </body>
 </html>

@@ -4959,7 +4959,7 @@ function qrPayExecute(){
         if(r)toast(r.duplicate?"QRIS sudah tercatat di Firebase (tidak dobel).":
           "✅ QRIS terkirim ke "+p.merchant+" via Firebase — saldo penerima masuk otomatis.");
       }).catch(function(e){
-        toast("⚠️ Catatan QRIS Firebase gagal: "+(e&&e.message||e)+
+        toast("⚠️ Catatan QRIS Firebase gagal ["+(e&&e.code||"tanpa-kode")+"]: "+(e&&e.message||e)+
           " — dana tercatat lokal, coba lagi dari riwayat.");
       });
     }
@@ -6536,7 +6536,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.7.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
@@ -6749,7 +6749,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
        fromName:before&&before.account?before.account.holder:"",
        fromAccount:before&&before.account?before.account.number:""})
       .then(function(){if(window.toast)toast("Transfer tercatat di Firebase chainlysso (demo).")})
-      .catch(function(e){if(window.toast)toast("Catatan Firebase gagal: "+(e&&e.message||e))});
+      .catch(function(e){if(window.toast)toast("Catatan Firebase gagal ["+(e&&e.code||"tanpa-kode")+"]: "+(e&&e.message||e))});
     }
    }
    return r;

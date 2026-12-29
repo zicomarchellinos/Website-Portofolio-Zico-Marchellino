@@ -1210,7 +1210,7 @@ $$("[data-act]").forEach(function(b){b.onclick=function(){
             fromName:bb2.account.holder,fromAccount:bb2.account.number})
            .then(function(r){fbNote=r&&r.duplicate?"<br>Sudah tercatat di Firebase (tidak dobel)."
              :"<br>\u2705 Tercatat di Firebase \u2014 saldo penerima masuk otomatis.";finish()})
-           .catch(function(e){fbNote="<br>\u26a0\ufe0f Catatan Firebase gagal: "+esc(e&&e.message||e);finish()});
+           .catch(function(e){fbNote="<br>\u26a0\ufe0f Catatan Firebase gagal ["+esc(e&&e.code||"tanpa-kode")+"]: "+esc(e&&e.message||e);finish()});
         }else finish();
       };
       if(window.askBankPin)askBankPin({title:"PIN ChainlyBank",
@@ -1527,7 +1527,7 @@ function qrPayExecute(p,amt){
     note:"QRIS dari "+payerName,fromName:payerName,fromAccount:payerAcct});
   }).then(function(r){if(r)toast(r.duplicate?"QRIS sudah tercatat di Firebase (tidak dobel).":
     "✅ QRIS terkirim via Firebase — saldo penerima masuk otomatis.")})
-  .catch(function(e){toast("⚠️ Catatan QRIS Firebase gagal: "+(e&&e.message||e))});
+  .catch(function(e){toast("⚠️ Catatan QRIS Firebase gagal ["+(e&&e.code||"tanpa-kode")+"]: "+(e&&e.message||e))});
  }
  var earn=Math.max(1,Math.floor(amt/10000));earnPoints(earn,"Poin QRIS "+p.merchant);
  QR_PAY=null;
@@ -5328,7 +5328,7 @@ window.CHAINLYSSO_FIREBASE_CONFIG={"apiKey": "AIzaSyDxJ8oAAUghAzkqWeIPWq1eLz5vav
  }).catch(function(){status("Firebase tidak terjangkau — data demo tersimpan lokal di browser ini.")});
 })();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainly-superapp" data-app-name="Chainly Super App" data-db="on" data-chip="off" defer></script>
+<script src="/chainlyid/chainlysso.js?v=1.7.0" data-app="chainly-superapp" data-app-name="Chainly Super App" data-db="on" data-chip="off" defer></script>
 <script>/* Sinkron realtime Firebase: data berubah di aplikasi lain -> tampilan ikut tanpa refresh */
 window.addEventListener("chainlydb:synced",function(){try{
  if(typeof renderAll==="function")renderAll();
