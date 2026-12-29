@@ -2257,7 +2257,9 @@ function onAuthSubmit(ev){
       return hashPw(pw).then(function(r){
         var na={name:name,email:email,passwordHash:r.hash,hashAlgo:r.algo,
           createdAt:new Date().toISOString()};
-        lsSet("chainlyid_account",na);startSession(na);
+        lsSet("chainlyid_account",na);
+        var ep=(window.ChainlyDB&&ChainlyDB.ensureEmailAccount)?ChainlyDB.ensureEmailAccount(email,pw,name,"register"):Promise.resolve(null);
+        Promise.race([ep,new Promise(function(r){setTimeout(r,5000)})]).then(function(){startSession(na)});
       });
     }
     if(!acc||acc.email!==email){
@@ -2276,7 +2278,8 @@ function onAuthSubmit(ev){
       resetLockout();
       var sec=getSecurity();
       if(sec.totpEnabled&&sec.totpSecret){pendingTotp=acc;render();return}
-      startSession(acc);
+      var ep2=(window.ChainlyDB&&ChainlyDB.ensureEmailAccount)?ChainlyDB.ensureEmailAccount(email,pw,acc.name,"login"):Promise.resolve(null);
+      Promise.race([ep2,new Promise(function(r){setTimeout(r,5000)})]).then(function(){startSession(acc)});
     });
   });
 }
@@ -2517,14 +2520,16 @@ function fbAuthA(){
   return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
     .then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js")})
     .then(function(){if(!window.firebase)throw new Error("sdk");
-      var a;try{a=firebase.app("chainlyid")}catch(e){a=firebase.initializeApp(FIREBASE_CONFIG,"chainlyid")}
+      var a;try{a=firebase.app("chainlysso")}catch(e){a=firebase.initializeApp(FIREBASE_CONFIG,"chainlysso")}
       return a.auth()});
 }
 function externalConsent(user,via){
   var email=(user.email||"").toLowerCase(),name=user.displayName||email.split("@")[0];
   var acc=lsGet("chainlyid_account",null);
   if(!acc||acc.email!==email){acc={name:name,email:email,passwordHash:"",hashAlgo:"external",provider:via,createdAt:new Date().toISOString()};lsSet("chainlyid_account",acc)}
-  writeSession(acc);showConsent();
+  writeSession(acc);
+  var prov=(window.ChainlyDB&&ChainlyDB.provision)?ChainlyDB.provision(user):Promise.resolve(null);
+  Promise.race([prov,new Promise(function(r){setTimeout(r,5000)})]).then(showConsent,showConsent);
 }
 function totpVerifyA(secret,code){
   var alphabet="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",bits=0,val=0,bytes=[];
@@ -2669,7 +2674,8 @@ function showLogin(){
           var na={name:name,email:email,passwordHash:r.hash,hashAlgo:r.algo,createdAt:new Date().toISOString()};
           lsSet("chainlyid_account",na);
           writeSession(na);
-          showConsent();
+          var ep3=(window.ChainlyDB&&ChainlyDB.ensureEmailAccount)?ChainlyDB.ensureEmailAccount(email,pw,name,"register"):Promise.resolve(null);
+          Promise.race([ep3,new Promise(function(r){setTimeout(r,5000)})]).then(showConsent,showConsent);
         });
       }
       if(!acc||acc.email!==email){done();return fail("Akun ChainlySSO tidak ditemukan. Daftar dulu, atau pakai akun demo.")}
@@ -2678,7 +2684,8 @@ function showLogin(){
         var sec=lsGet("chainlyid_security",null)||{};
         if(sec.totpEnabled&&sec.totpSecret){showTotpLogin(acc);return}
         writeSession(acc);
-        showConsent();
+        var ep4=(window.ChainlyDB&&ChainlyDB.ensureEmailAccount)?ChainlyDB.ensureEmailAccount(email,pw,acc.name,"login"):Promise.resolve(null);
+        Promise.race([ep4,new Promise(function(r){setTimeout(r,5000)})]).then(showConsent,showConsent);
       });
     }).catch(function(){done()});
   });
@@ -2811,7 +2818,7 @@ function attemptFirebaseEmail(email){
     .then(function(){
       if(!window.firebase)throw new Error("sdk");
       var fbApp;
-      try{fbApp=firebase.app("chainlyid")}catch(e){fbApp=firebase.initializeApp(FIREBASE_CONFIG,"chainlyid")}
+      try{fbApp=firebase.app("chainlysso")}catch(e){fbApp=firebase.initializeApp(FIREBASE_CONFIG,"chainlysso")}
       return fbApp.auth().sendSignInLinkToEmail(email,{url:continueUrl,handleCodeInApp:true});
     });
 }
@@ -2918,7 +2925,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
-<script src="/chainlyid/chainlysso.js" data-app="chainlyid" data-app-name="Portal ChainlySSO" data-chip="off" defer></script>
+<script src="/chainlyid/chainlysso.js?v=1.2.0" data-app="chainlyid" data-app-name="Portal ChainlySSO" data-chip="off" data-db="on" defer></script>
 <script>
 /* ChainlySSO sync panel: akses terakhir per app + logout semua */
 (function(){
@@ -3990,7 +3997,7 @@ html[data-theme="dark"] #cidAuthCard .note,html[data-theme="dark"] #cidAuthCard 
 </style>
 <script>
 (function(){"use strict";
-var VERSION="2.4.0";
+var VERSION="2.4.1";
 function $(id){return document.getElementById(id)}
 function lang(){try{return localStorage.getItem("chainlyid_lang")==="en"?"en":"id"}catch(e){return"id"}}
 function L(id,en){return lang()==="en"?en:id}
@@ -4022,7 +4029,7 @@ function fbAuth(){
  if(!cfg)return Promise.reject(new Error("config"));
  fbPromise=loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
   .then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js")})
-  .then(function(){var app;try{app=firebase.app("chainlyid-login")}catch(e){app=firebase.initializeApp(cfg,"chainlyid-login")}
+  .then(function(){var app;try{app=firebase.app("chainlysso")}catch(e){app=firebase.initializeApp(cfg,"chainlysso")}
    return app.auth()});
  return fbPromise;
 }
@@ -4040,7 +4047,9 @@ function startExternalSession(user,via){
   expiresAt:now+7*24*3600*1000,lastActivity:now};
  lsSet("chainlysso.session.v1",sess);
  lsSet("chainlyid_session",{email:email,name:name,loginAt:sess.loginAt,via:via,sid:sid,epoch:epoch,expiresAt:sess.expiresAt});
- location.href="/chainlyid/#akun";location.reload();
+ var prov=(window.ChainlyDB&&ChainlyDB.provision)?ChainlyDB.provision(user):Promise.resolve(null);
+ Promise.race([prov,new Promise(function(r){setTimeout(r,5000)})]).then(function(){
+   location.href="/chainlyid/#akun";location.reload();});
 }
 function authMsg(text,ok){var el=$("authMsg");if(el){el.textContent=text;el.className="msg "+(ok?"okm":"err")}}
 function setLoading(btn,on,label){

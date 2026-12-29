@@ -320,7 +320,7 @@
       return new Promise(function(resolve){
         auth.onAuthStateChanged(function(user){
           if(!user){state.uid=null;state.ready=false;state.status="belum-login-firebase";resolve(state);return}
-          state.uid=user.uid;state.ready=true;startRealtime();
+          state.uid=user.uid;state.ready=true;provision(user);startRealtime();
           appRef().get().then(function(snap){
             var remote=snap.exists?snap.data():null;
             var localAt=+(localStorage.getItem("chainlydb."+state.app+".updatedAt")||0);
@@ -336,6 +336,102 @@
       });
     }).catch(function(){state.status="firebase-tidak-terjangkau";return state});
   }
+
+  /* Provisioning rekening ChainlyBank: SETIAP login Firebase (Google/email/link/register)
+     dan setiap app dibuka dengan sesi Firebase -> pastikan users/{uid} punya accountNumber
+     dan chainlysso_directory/{uid} terdaftar, supaya nomor rekening bisa dicari penerima.
+     Backfill otomatis untuk user lama yang datanya sudah masuk tapi belum punya nomor. */
+  function luhnDigit(prefix){var sum=0,alt=true;
+    for(var i=prefix.length-1;i>=0;i--){var d=+prefix[i];if(alt){d*=2;if(d>9)d-=9}sum+=d;alt=!alt}
+    return String((10-(sum%10))%10)}
+  function hashNum(str,seed){var h=2166136261^seed;
+    for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+    return (h>>>0)}
+  function candidateNumber(uid,attempt){
+    var mid=String(hashNum(uid,attempt*7919)%1000000).padStart(6,"0");
+    var base="101"+mid;return base+luhnDigit(base);
+  }
+  var provisioning=null;
+  function provision(user){
+    if(!config())return Promise.resolve(null);
+    return ensureFirebase().then(function(){
+      var u=user||auth.currentUser;
+      if(!u)return null;
+      if(provisioning&&provisioning.uid===u.uid)return provisioning.promise;
+      var promise=(function(){
+        var userRef=db.collection("chainlysso_users").doc(u.uid);
+        var dirRef=db.collection("chainlysso_directory").doc(u.uid);
+        return Promise.all([userRef.get(),dirRef.get()]).then(function(snaps){
+          var d=snaps[0].exists?snaps[0].data():{};
+          var dir=snaps[1].exists?snaps[1].data():{};
+          var prof=d.profile||{},localProf=read("chainlyid_profile")||{};
+          var name=u.displayName||prof.name||localProf.name||(u.email||"").split("@")[0]||"Pengguna Chainly";
+          var photo=u.photoURL||prof.photo||localProf.photoDataUrl||"";
+          if(photo&&photo.length>2000)photo="";
+          var username=(dir.username||prof.username||localProf.username||
+            String(u.email||name).split("@")[0]).toLowerCase().replace(/[^a-z0-9._]/g,"").slice(0,24)||"chainly";
+          var existing=(d.bank&&d.bank.accountNumber)||d.accountNumber||dir.accountNumber||"";
+          function pickNumber(attempt){
+            if(existing&&/^\d{10}$/.test(String(existing)))return Promise.resolve(String(existing));
+            var num=candidateNumber(u.uid,attempt);
+            return db.collection("chainlysso_directory")
+              .where("accountNumber","==",num).limit(1).get()
+              .then(function(snap){
+                if(snap.empty||snap.docs[0].id===u.uid)return num;
+                return pickNumber(attempt+1);
+              }).catch(function(){return num});
+          }
+          return pickNumber(0).then(function(num){
+            var bank=Object.assign({},d.bank||{},{accountNumber:num});
+            if(typeof bank.balance!=="number")bank.balance=5000000;
+            var userDoc={uid:u.uid,email:u.email||d.email||"",
+              profile:Object.assign({},prof,{name:name,username:username,photo:photo}),
+              bank:bank,accountNumber:num,updatedAt:Date.now()};
+            var dirDoc={name:name,username:username,accountNumber:num,photo:photo,
+              uid:u.uid,updatedAt:Date.now()};
+            return Promise.all([
+              userRef.set(userDoc,{merge:true}),
+              dirRef.set(dirDoc,{merge:true})
+            ]).then(function(){
+              state.accountNumber=num;state.username=username;
+              try{localStorage.setItem("chainlysso.bankAccount.v1",
+                JSON.stringify({accountNumber:num,username:username,uid:u.uid,name:name}))}catch(e){}
+              try{var st=read("chainlybank_state");
+                if(st&&st.account&&st.account.number!==num){
+                  st.account.number=num;if(!st.account.holder)st.account.holder=name;
+                  localStorage.setItem("chainlybank_state",JSON.stringify(st));}}catch(e){}
+              window.dispatchEvent(new CustomEvent("chainlydb:provisioned",
+                {detail:{accountNumber:num,username:username,uid:u.uid}}));
+              return {accountNumber:num,username:username,uid:u.uid,balance:bank.balance};
+            });
+          });
+        });
+      })();
+      provisioning={uid:u.uid,promise:promise};
+      promise.catch(function(){provisioning=null});
+      return promise;
+    }).catch(function(){return null});
+  }
+  function ensureEmailAccount(email,pw,name,mode){
+    if(!config()||!email||!pw||email==="chainly@chainly.id")return Promise.resolve(null);
+    return ensureFirebase().then(function(){
+      var attempt=mode==="register"
+        ?auth.createUserWithEmailAndPassword(email,pw)
+        :auth.signInWithEmailAndPassword(email,pw);
+      return attempt.catch(function(e){
+        if(mode==="register"&&e&&e.code==="auth/email-already-in-use")
+          return auth.signInWithEmailAndPassword(email,pw);
+        if(mode!=="register"&&e&&(e.code==="auth/user-not-found"||e.code==="auth/invalid-credential"))
+          return auth.createUserWithEmailAndPassword(email,pw);
+        throw e;
+      });
+    }).then(function(res){
+      var u=res.user;
+      var upd=name&&u&&!u.displayName?u.updateProfile({displayName:name}):Promise.resolve();
+      return upd.then(function(){return provision(u)});
+    }).catch(function(){return null});
+  }
+
   /* Direktori sesama user: cari no rekening / @username / nama */
   function lookupUser(query){
     if(!config())return Promise.resolve(null);
@@ -448,9 +544,10 @@
       }
     },function(){}));
   }
-  window.ChainlyDB={version:"1.1.0",state:state,init:init,save:saveNow,
+  window.ChainlyDB={version:"1.2.0",state:state,init:init,save:saveNow,
     scheduleSave:scheduleSave,lookupUser:lookupUser,publishDirectory:publishDirectory,
-    transfer:transfer,watchIncoming:watchIncoming,configReady:function(){return !!config()}};
+    transfer:transfer,watchIncoming:watchIncoming,provision:provision,
+    ensureEmailAccount:ensureEmailAccount,configReady:function(){return !!config()}};
   /* Auto-init untuk aplikasi yang memasang chainlysso.js dengan data-db="on" */
   var sc=document.currentScript;
   if(sc&&sc.getAttribute("data-db")==="on"){

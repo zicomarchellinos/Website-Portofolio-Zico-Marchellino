@@ -6271,7 +6271,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.2.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
@@ -6441,7 +6441,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   try{var st=JSON.parse(localStorage.getItem("chainlybank_state")||"null");
    var prof=JSON.parse(localStorage.getItem("chainlyid_profile")||"{}");
    if(st&&st.account)return{name:st.account.holder,username:prof.username||"",
-    photo:prof.photoDataUrl||"",accountNumber:st.account.number,bank:"ChainlyBank"};
+    photo:prof.photoDataUrl||"",accountNumber:st.account.number};
+   var prov=JSON.parse(localStorage.getItem("chainlysso.bankAccount.v1")||"null");
+   if(prov&&prov.accountNumber)return{name:prov.name||prof.name||"",username:prov.username||prof.username||"",
+    photo:prof.photoDataUrl||"",accountNumber:prov.accountNumber};
   }catch(e){}return null}
  function publish(){if(ready()&&window.ChainlyDB.state.uid){var e=myEntry();if(e)ChainlyDB.publishDirectory(e)}}
  /* lookup penerima Firebase bila tidak ketemu lokal */
@@ -6503,7 +6506,51 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    }catch(e){}
   });
  }
- var iv=setInterval(function(){if(window.ChainlyDB&&ChainlyDB.state.uid){clearInterval(iv);watch()}},1500);
+ /* Backfill: sesi Firebase ada tapi rekening/direktori belum -> provision sekarang,
+    lalu buat rekening lokal dengan nomor resmi dari Firebase agar tampil di home. */
+ function adoptProvisioned(res){
+  if(!res||!res.accountNumber)return;
+  try{
+   var st=JSON.parse(localStorage.getItem("chainlybank_state")||"null")||{};
+   var sess=JSON.parse(localStorage.getItem("chainlysso.session.v1")||"null")||{};
+   var prof=JSON.parse(localStorage.getItem("chainlyid_profile")||"{}");
+   var name=res.name||prof.name||sess.name||"Pengguna Chainly";
+   var email=sess.email||"";
+   if(!st.account){
+     st.session=st.session||{name:name,email:email,via:"ChainlySSO"};
+     st.kyc=st.kyc||{fullName:name,branchCode:"101",purpose:"Tabungan",nikMasked:"••••••••••••0000",job:"-",incomeRange:"-",address:{street:"-",city:"Jakarta",prov:"DKI Jakarta"}};
+     st.account=(typeof makeAccount==="function")
+       ?makeAccount(res.accountNumber,"101",name,email,"123456")
+       :{number:res.accountNumber,branchCode:"101",holder:name,owner:email,balance:5000000};
+     if(typeof res.balance==="number")st.account.balance=res.balance;
+     st.txs=st.txs||[{id:"CB"+Date.now(),ref:"CB"+Date.now(),at:new Date().toISOString(),icon:"🎉",
+       title:"Rekening ChainlyBank terdaftar via ChainlySSO (demo)",type:"in",kind:"opening",
+       amount:st.account.balance,nominal:st.account.balance,fee:0,balance:st.account.balance,
+       status:"success",senderName:"ChainlyBank",senderBank:"ChainlyBank",senderAcct:"-",
+       recipientName:name,recipientBank:"ChainlyBank",recipientAcct:res.accountNumber,
+       channel:"ChainlySSO",note:"Nomor rekening terdaftar di direktori Firebase"}];
+     st.tab="home";
+     localStorage.setItem("chainlybank_state",JSON.stringify(st));
+     if(window.S){window.S=st}
+     if(window.toast)toast("Nomor rekening ChainlyBank kamu terdaftar: "+res.accountNumber+" (PIN demo 123456, ganti di menu Keamanan)");
+     if(window.render)render();
+   }else if(st.account.number!==res.accountNumber){
+     st.account.number=res.accountNumber;
+     localStorage.setItem("chainlybank_state",JSON.stringify(st));
+     if(window.S)window.S=st;
+     if(window.render)render();
+   }
+   publish();
+  }catch(e){}
+ }
+ window.addEventListener("chainlydb:provisioned",function(ev){
+   adoptProvisioned({accountNumber:ev.detail.accountNumber,username:ev.detail.username,
+     name:(JSON.parse(localStorage.getItem("chainlysso.bankAccount.v1")||"{}").name||"")});
+ });
+ var iv=setInterval(function(){if(window.ChainlyDB&&ChainlyDB.state.uid){
+   clearInterval(iv);
+   ChainlyDB.provision().then(function(res){adoptProvisioned(res);watch()});
+ }},1200);
  setTimeout(function(){clearInterval(iv)},60000);
  window.__chainlyBankFbTransfer={ready:ready,publish:publish};
 })();
