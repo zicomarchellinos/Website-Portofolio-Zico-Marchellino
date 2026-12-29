@@ -1674,6 +1674,11 @@ function t(k){return (I18N[S.lang]&&I18N[S.lang][k])||I18N.id[k]||k}
 function setLang(l){S.lang=l;save();render()}
 function identity(){
   var sess=lsGet("chainlyid_session",null),rev=lsGet("chainlyid_revoked",[]);
+  if(!sess||!sess.email){var s2=lsGet("chainlysso.session.v1",null);
+    if(s2&&s2.email&&(!s2.expiresAt||Date.now()<s2.expiresAt)){
+      sess={email:s2.email,name:s2.name,loginAt:s2.issuedAt||s2.loginAt,via:s2.provider||"ChainlySSO",
+        sid:s2.sid||null,epoch:s2.epoch||null,expiresAt:s2.expiresAt||null};
+      lsSet("chainlyid_session",sess);}}
   if(sess&&sess.email&&rev.indexOf("chainlybank")<0&&rev.indexOf("/chainlybank/")<0){
     var prof=lsGet("chainlyid_profile",null),photo=null;
     if(prof&&prof.photoDataUrl&&Array.isArray(prof.appliedApps)&&prof.appliedApps.some(function(a){return a==="/chainlybank/"||a==="chainlybank"}))photo=prof.photoDataUrl;
@@ -6030,10 +6035,46 @@ function render(){
     history.replaceState(null,"",location.pathname);}
   if(!id){document.body.classList.remove("cb-authed");renderLogin();return}
   if(!S.account||S.account.owner!==id.email){
-    if(S.account&&S.account.owner&&S.account.owner!==id.email){
-      /* akun milik identitas lain: mulai onboarding untuk identitas ini */
+    /* Sudah login (Google/ChainlySSO): JANGAN minta register/KYC lagi.
+       Rekening dibuat otomatis dari nomor resmi Firebase (provisioning). */
+    var prov=lsGet("chainlysso.bankAccount.v1",null);
+    if(prov&&prov.accountNumber){
+      S.session={name:id.name,email:id.email,via:id.via||"ChainlySSO"};
+      S.kyc=S.kyc||{fullName:id.name,branchCode:"101",purpose:"Tabungan",
+        nikMasked:"••••••••••••0000",job:"-",incomeRange:"-",
+        address:{street:"-",city:"Jakarta",prov:"DKI Jakarta"}};
+      var keepBal=(S.account&&S.account.owner===id.email)?S.account.balance:5000000;
+      S.account=makeAccount(prov.accountNumber,"101",id.name,id.email,"123456");
+      S.account.balance=keepBal;
+      if(!S.txs||!S.txs.length)S.txs=[{id:"CB"+Date.now(),ref:"CB"+Date.now(),
+        at:new Date().toISOString(),icon:"🎉",title:"Rekening ChainlyBank terdaftar via ChainlySSO (demo)",
+        type:"in",kind:"opening",amount:keepBal,nominal:keepBal,fee:0,balance:keepBal,status:"success",
+        senderName:"ChainlyBank",senderBank:"ChainlyBank",senderAcct:"-",recipientName:id.name,
+        recipientBank:"ChainlyBank",recipientAcct:prov.accountNumber,channel:"ChainlySSO",
+        note:"Nomor rekening terdaftar di direktori Firebase"}];
+      S.tab="home";save();registerOwnAccount();
+    }else{
+      document.body.classList.remove("cb-authed");
+      document.getElementById("app").innerHTML=
+        '<div class="wiz"><div class="card" style="text-align:center;padding:44px 24px">'
+        +'<div style="font-size:2.6rem">🏦</div>'
+        +'<h2>'+LT("Menyiapkan rekening kamu…","Setting up your account…")+'</h2>'
+        +'<p class="muted">'+LT("Kamu sudah masuk sebagai ","You are signed in as ")+esc(id.email)
+        +LT(". Nomor rekening ChainlyBank sedang didaftarkan otomatis, tidak perlu register lagi.",
+             ". Your ChainlyBank account number is being registered automatically, no need to register again.")+'</p>'
+        +'<p class="muted small" id="cbProvisionStatus">'+LT("Menghubungi Firebase…","Contacting Firebase…")+'</p>'
+        +'<button class="btn ghost small" onclick="location.reload()">'+LT("Muat ulang","Reload")+'</button>'
+        +'</div></div>';
+      if(window.ChainlyDB&&ChainlyDB.provision){
+        ChainlyDB.provision().then(function(res){
+          if(res&&res.accountNumber){render();return}
+          var el=document.getElementById("cbProvisionStatus");
+          if(el)el.textContent=LT("Sesi Firebase belum terbaca. Keluar lalu masuk lagi dengan Google, rekening langsung dibuat otomatis.",
+            "Firebase session not detected yet. Sign out and sign in with Google again; your account is created automatically.");
+        });
+      }
+      return;
     }
-    document.body.classList.remove("cb-authed");startWizard(id);return;
   }
   claimInbox();cbSyncSuperAppTx();registerOwnAccount();startQrisSync();ccMigrateLegacy();
   try{var dl=sessionStorage.getItem("chainlybank_qris_deeplink");
