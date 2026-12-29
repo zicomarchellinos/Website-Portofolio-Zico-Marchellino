@@ -3677,5 +3677,400 @@ if(card&&!reduce){
 window.__chainlySSO3D={version:VERSION,refresh:render};
 })();
 </script>
+<!-- ChainlySSO login overhaul v2.1.0 (29 Des 2026): split-screen putih-biru, metode masuk jelas, dark mode. Logika SSO/sesi/authorize tidak diubah. -->
+<style>
+:root{--auth-blue:#0B6BFF;--auth-deep:#0A2A6B;--auth-sky:#38B6FF;--auth-soft:#E8F1FF;--auth-line:#C9DEFF}
+#themeToggle{border:1.5px solid var(--auth-line);background:#fff;color:var(--auth-deep);width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:18px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#themeToggle:hover{border-color:var(--auth-blue)}
+body.auth-out main{display:flex;flex-direction:column}
+body.auth-out #akun{order:-1;margin-top:18px}
+#accountCard.auth-v21{padding:0;overflow:hidden;border-radius:28px;box-shadow:0 30px 70px rgba(10,42,107,.16);border:1px solid var(--auth-line)}
+.auth-split{display:grid;grid-template-columns:1.02fr .98fr;min-height:580px}
+.auth-brand{position:relative;overflow:hidden;color:#fff;padding:38px 36px;display:flex;flex-direction:column;gap:18px;
+ background:radial-gradient(460px 300px at 0 0,rgba(56,182,255,.55),transparent 62%),radial-gradient(420px 320px at 110% 110%,rgba(56,182,255,.35),transparent 60%),linear-gradient(155deg,#061a3d,#0A2A6B 52%,#0B4FD6)}
+.auth-brand::before,.auth-brand::after{content:"";position:absolute;border:1.5px solid rgba(255,255,255,.16);border-radius:50%;pointer-events:none}
+.auth-brand::before{width:340px;height:340px;right:-130px;top:-130px}
+.auth-brand::after{width:240px;height:240px;left:-110px;bottom:-90px}
+.auth-brand>*{position:relative;z-index:1}
+.auth-brand .ab-logo{display:flex;align-items:center;gap:11px;font-size:25px;font-weight:900;letter-spacing:-.02em}
+.auth-brand .ab-logo span{color:var(--auth-sky)}
+.auth-brand .ab-ver{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800}
+.auth-brand h2{font-size:clamp(27px,3.4vw,38px);line-height:1.14;margin:6px 0 0;letter-spacing:-.025em;color:#fff}
+.auth-brand .ab-sub{color:#CFE6FF;font-size:15px;margin:0;max-width:420px}
+.ab-idcard{margin-top:4px;border-radius:20px;padding:18px;background:linear-gradient(140deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.42);
+ box-shadow:0 24px 44px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5);transform:perspective(900px) rotateX(var(--arx,0deg)) rotateY(var(--ary,0deg));transition:transform .3s;transform-style:preserve-3d}
+.ab-idcard .row{display:flex;align-items:center;gap:12px}
+.ab-idcard .key{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--auth-blue);display:grid;place-items:center;flex:none;box-shadow:0 12px 22px rgba(0,0,0,.28)}
+.ab-idcard b{font-size:17px}.ab-idcard small{display:block;color:#CFE6FF;font-size:12.5px}
+.ab-idcard .st{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.ab-idcard .st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7EE2A8;margin-right:6px}
+.ab-feats{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ab-feats li{display:flex;gap:11px;align-items:flex-start;font-size:14px;color:#EAF4FF}
+.ab-feats .tick{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;font-size:13px;font-weight:900}
+.ab-apps{display:flex;flex-wrap:wrap;gap:8px}
+.ab-apps span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700}
+.auth-brand .ab-foot{margin-top:auto;color:#A9C8F2;font-size:12.5px;line-height:1.6}
+.auth-main{padding:36px 36px 30px;background:var(--card);display:flex;flex-direction:column;justify-content:center}
+.auth-main>h2{font-size:27px;letter-spacing:-.02em;margin:0 0 4px}
+.auth-main>.desc{margin-bottom:18px}
+.auth-main .tabs{display:flex;background:var(--auth-soft);border:1px solid var(--auth-line);border-radius:999px;padding:4px;margin-bottom:20px}
+.auth-main .tabs button{flex:1;border:0;background:transparent;border-radius:999px;min-height:48px;font-weight:800;font-size:15px;color:var(--muted);cursor:pointer;font-family:inherit}
+.auth-main .tabs button.on{background:var(--auth-blue);color:#fff;box-shadow:0 8px 18px rgba(11,107,255,.35)}
+.auth-main label{display:block;font-size:13px;font-weight:800;margin:14px 0 6px;color:var(--ink)}
+.auth-main input{width:100%;box-sizing:border-box;min-height:54px;border:1.5px solid var(--auth-line);border-radius:16px;padding:13px 16px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+.auth-main input:focus{outline:3px solid rgba(56,182,255,.35);border-color:var(--auth-blue)}
+.auth-main input[aria-invalid="true"]{border-color:#B3261E;outline-color:rgba(179,38,30,.18)}
+.field-err{display:none;color:#B3261E;font-size:12.5px;font-weight:700;margin-top:5px}
+.field-err.on{display:block}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:86px}
+.pw-wrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:44px;border:0;background:var(--auth-soft);color:var(--auth-deep);border-radius:12px;padding:0 14px;font-weight:800;cursor:pointer;font-family:inherit}
+.pw-meter{height:7px;background:#E3ECFA;border-radius:999px;overflow:hidden;margin-top:9px;display:none}
+.pw-meter.on{display:block}.pw-meter i{display:block;height:100%;width:0;border-radius:999px;background:#B3261E;transition:width .25s,background .25s}
+.pw-hint{display:none;font-size:12.5px;color:var(--muted);margin-top:6px}.pw-hint.on{display:block}
+.auth-main #authSubmit,.auth-main #loginTotpBtn{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--auth-blue);color:#fff;font-size:16.5px;font-weight:900;cursor:pointer;margin-top:20px;font-family:inherit;box-shadow:0 14px 28px rgba(11,107,255,.32)}
+.auth-main #authSubmit:hover,.auth-main #loginTotpBtn:hover{background:#0B4FD6}
+.auth-main #authSubmit:disabled,.auth-main #loginTotpBtn:disabled{opacity:.75;cursor:wait}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;vertical-align:-4px;margin-right:9px;animation:authspin .7s linear infinite}
+@keyframes authspin{to{transform:rotate(360deg)}}
+.login-reset-row{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.login-reset-row button{border:0;background:none;color:var(--auth-blue);font-weight:800;font-size:13.5px;cursor:pointer;min-height:44px;padding:0 2px;font-family:inherit}
+.auth-divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12.5px;font-weight:700;margin:22px 0 14px}
+.auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-methods button{min-height:54px;border:1.5px solid var(--auth-line);background:#fff;color:var(--ink);border-radius:16px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 10px}
+.auth-methods button:hover{border-color:var(--auth-blue);background:var(--auth-soft)}
+.auth-methods button:disabled{opacity:.55;cursor:not-allowed}
+.auth-methods .g-badge{width:22px;height:22px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:900;color:#4285F4;flex:none}
+.auth-main .demo-box{margin-top:18px;border-radius:14px;text-align:center}
+.auth-trust{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.auth-trust span{font-size:11.5px;font-weight:800;color:var(--auth-deep);background:var(--auth-soft);border:1px solid var(--auth-line);border-radius:999px;padding:5px 11px}
+.auth-main #loginTotpCode{text-align:center;font-size:26px;letter-spacing:.35em;font-weight:900}
+.auth-main #totpStepCancel{width:100%;min-height:52px;margin-top:10px;border-radius:16px}
+@media(max-width:900px){
+ .auth-split{grid-template-columns:1fr;min-height:0}
+ .auth-brand{padding:26px 22px 22px;gap:13px}
+ .auth-brand h2{font-size:25px}.ab-feats{display:none}.ab-idcard{padding:14px}
+ .auth-main{padding:26px 22px 24px}
+}
+@media(max-width:600px){.auth-brand{padding:20px 20px 16px;gap:10px}.auth-brand h2{font-size:22px}.auth-brand .ab-sub,.ab-idcard,.ab-apps,.auth-brand .ab-foot{display:none}.auth-main{padding:22px 20px}}
+@media(max-width:480px){.auth-methods{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ab-idcard{transform:none;transition:none}.spin{animation-duration:1.6s}}
+/* Authorize overlay: putih-biru selaras login baru */
+#cidAuthOverlay{background:radial-gradient(700px 420px at 15% 0,rgba(56,182,255,.35),transparent 60%),linear-gradient(160deg,#EAF2FF,#F7FAFF 55%,#E8F1FF)}
+#cidAuthCard{border:1px solid var(--auth-line);box-shadow:0 34px 90px rgba(10,42,107,.28)}
+#cidAuthCard .ah{background:linear-gradient(150deg,#061a3d,#0A2A6B 55%,#0B4FD6)}
+#cidAuthCard .alogo span{color:var(--auth-sky)}
+#cidAuthCard .appreq{background:var(--auth-soft)}
+#cidAuthCard .appicon{background:var(--auth-blue);color:#fff}
+#cidAuthCard input{min-height:54px;border-radius:16px;border-color:var(--auth-line);font-size:16px}
+#cidAuthCard input:focus{outline:3px solid rgba(56,182,255,.35);border-color:var(--auth-blue)}
+#cidAuthCard .tabs{background:var(--auth-soft);border:1px solid var(--auth-line)}
+#cidAuthCard .tabs button{min-height:48px}
+#cidAuthCard .tabs button.on{background:var(--auth-blue)}
+#cidApprove,#cidAuthSubmit{background:var(--auth-blue);min-height:56px;border-radius:16px}
+#cidApprove:hover,#cidAuthSubmit:hover{background:#0B4FD6}
+#cidReject{min-height:56px;border-radius:16px}
+#cidAuthCard .pw-wrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:44px;border:0;background:var(--auth-soft);color:var(--auth-deep);border-radius:12px;padding:0 14px;font-weight:800;cursor:pointer}
+#cidAuthCard .pw-wrap input{padding-right:86px}
+/* Dark mode */
+html[data-theme="dark"]{--bg:#0A1220;--card:#121E33;--ink:#EAF2FF;--muted:#A9BCD9;--line:#24365A;--blue-soft:#16294D;--blue-line:#2A4A82;--auth-soft:#16294D;--auth-line:#2A4A82;--shadow:0 10px 30px rgba(0,0,0,.45)}
+html[data-theme="dark"] body{background:linear-gradient(180deg,#0D1B36 0,#0A1220 420px);color:var(--ink)}
+html[data-theme="dark"] header.top{background:rgba(13,25,48,.94);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+html[data-theme="dark"] .logo{color:var(--ink)}
+html[data-theme="dark"] .top nav a{color:#C6D6F2}
+html[data-theme="dark"] #themeToggle{background:#16294D;color:#FFD166;border-color:var(--auth-line)}
+html[data-theme="dark"] .banner{background:#16294D;color:#CFE6FF;border-bottom-color:var(--line)}
+html[data-theme="dark"] .card,html[data-theme="dark"] .chart-card,html[data-theme="dark"] .stat,html[data-theme="dark"] .greet,html[data-theme="dark"] .app{background:var(--card);color:var(--ink)}
+html[data-theme="dark"] .card h2,html[data-theme="dark"] .card h3,html[data-theme="dark"] .sec-head h2,html[data-theme="dark"] .chart-card h3,html[data-theme="dark"] .hero h1,html[data-theme="dark"] .account .nm,html[data-theme="dark"] .app .nm{color:var(--ink)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] .grab-search input{background:#0D1B36;color:var(--ink);border-color:var(--auth-line)}
+html[data-theme="dark"] .auth-main input,html[data-theme="dark"] .auth-methods button{background:#0D1B36;color:var(--ink)}
+html[data-theme="dark"] .auth-methods button:hover{background:#16294D}
+html[data-theme="dark"] .btn.ghost{background:#16294D;color:#CFE6FF;border-color:var(--auth-line)}
+html[data-theme="dark"] .demo-box,html[data-theme="dark"] .alert-banner{background:#16294D;color:#CFE6FF;border-color:var(--auth-line)}
+html[data-theme="dark"] .auth-trust span{color:#CFE6FF}
+html[data-theme="dark"] .bottomnav{background:rgba(13,25,48,.94);border-top-color:var(--line)}
+html[data-theme="dark"] .bottomnav a{color:#A9BCD9}
+html[data-theme="dark"] footer{color:var(--muted)}
+html[data-theme="dark"] .kpi{background:linear-gradient(150deg,#16294D,#121E33);border-color:var(--line)}
+html[data-theme="dark"] .kpi .v{color:var(--ink)}
+html[data-theme="dark"] .range-toggle{background:#16294D}
+html[data-theme="dark"] .recent a{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] #cidAuthCard{background:#121E33;color:var(--ink)}
+html[data-theme="dark"] #cidAuthCard .appreq{background:#16294D}
+html[data-theme="dark"] #cidAuthCard .who{border-color:var(--auth-line)}
+html[data-theme="dark"] #cidAuthCard input{background:#0D1B36;color:var(--ink)}
+html[data-theme="dark"] #cidAuthCard .note,html[data-theme="dark"] #cidAuthCard .appurl,html[data-theme="dark"] #cidAuthCard .whoemail{color:var(--muted)}
+</style>
+<script>
+(function(){"use strict";
+var VERSION="2.1.0";
+function $(id){return document.getElementById(id)}
+function lang(){try{return localStorage.getItem("chainlyid_lang")==="en"?"en":"id"}catch(e){return"id"}}
+function L(id,en){return lang()==="en"?en:id}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+/* ---- tema gelap/terang ---- */
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);
+ var b=$("themeToggle");if(b){b.textContent=t==="dark"?"☀️":"🌙";b.setAttribute("aria-label",t==="dark"?L("Mode terang","Light mode"):L("Mode gelap","Dark mode"))}}
+var savedTheme=null;try{savedTheme=localStorage.getItem("chainlysso.theme")}catch(e){}
+applyTheme(savedTheme==="dark"||savedTheme==="light"?savedTheme:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+var nav=document.querySelector("header.top nav");
+if(nav&&!$("themeToggle")){
+ var tb=document.createElement("button");tb.type="button";tb.id="themeToggle";
+ tb.onclick=function(){var t=document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark";
+  try{localStorage.setItem("chainlysso.theme",t)}catch(e){}applyTheme(t)};
+ var langEl=nav.querySelector(".lang");nav.insertBefore(tb,langEl||null);applyTheme(document.documentElement.getAttribute("data-theme"));
+}
+/* ---- versi di footer ---- */
+Array.prototype.forEach.call(document.querySelectorAll("footer .wrap span"),function(s){
+ if(/Portal v2\.0\.0/.test(s.textContent))s.textContent="Portal v"+VERSION+" · login baru";});
+/* ---- Firebase (Google + link email) ---- */
+var fbPromise=null;
+function loadScript(src){return new Promise(function(res,rej){
+ var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function fbAuth(){
+ if(fbPromise)return fbPromise;
+ var cfg=null;try{cfg=JSON.parse(document.documentElement.getAttribute("data-fb")||"null")}catch(e){}
+ if(!cfg)return Promise.reject(new Error("config"));
+ fbPromise=loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+  .then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js")})
+  .then(function(){var app;try{app=firebase.app("chainlyid-login")}catch(e){app=firebase.initializeApp(cfg,"chainlyid-login")}
+   return app.auth()});
+ return fbPromise;
+}
+function startExternalSession(user,via){
+ var email=(user.email||"").toLowerCase(),name=user.displayName||email.split("@")[0]||"Pengguna Chainly";
+ var acc=lsGet("chainlyid_account",null);
+ if(!acc||acc.email!==email){
+  acc={name:name,email:email,passwordHash:"",hashAlgo:"external",provider:via,createdAt:new Date().toISOString()};
+  lsSet("chainlyid_account",acc);
+ }
+ var now=Date.now(),sid="ses_"+now.toString(36)+Math.random().toString(36).slice(2,10);
+ var epoch=lsGet("chainlysso.epoch.v1",null);
+ var sess={id:email,sid:sid,epoch:epoch,email:email,name:name,photo:user.photoURL||null,
+  provider:via,issuedAt:new Date(now).toISOString(),loginAt:new Date(now).toISOString(),
+  expiresAt:now+7*24*3600*1000,lastActivity:now};
+ lsSet("chainlysso.session.v1",sess);
+ lsSet("chainlyid_session",{email:email,name:name,loginAt:sess.loginAt,via:via,sid:sid,epoch:epoch,expiresAt:sess.expiresAt});
+ location.href="/chainlyid/#akun";location.reload();
+}
+function authMsg(text,ok){var el=$("authMsg");if(el){el.textContent=text;el.className="msg "+(ok?"okm":"err")}}
+function setLoading(btn,on,label){
+ if(!btn)return;
+ if(on){btn.dataset.orig=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin" aria-hidden="true"></span>'+esc(label||L("Memproses…","Processing…"))}
+ else{btn.disabled=false;if(btn.dataset.orig)btn.innerHTML=btn.dataset.orig}
+}
+function googleLogin(btn){
+ setLoading(btn,true,L("Membuka Google…","Opening Google…"));
+ fbAuth().then(function(auth){
+  var provider=new firebase.auth.GoogleAuthProvider();
+  return auth.signInWithPopup(provider);
+ }).then(function(res){startExternalSession(res.user,"Google")})
+ .catch(function(e){setLoading(btn,false);
+  authMsg(L("Masuk dengan Google belum berhasil","Google sign-in did not succeed")+(e&&e.code?" ("+e.code+")":"")+
+   L(". Coba email/kata sandi atau link email.",". Try email/password or the email link."))});
+}
+function emailLinkLogin(btn){
+ var input=$("loginEmail"),email=input?input.value.trim().toLowerCase():"";
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  if(input){input.setAttribute("aria-invalid","true");input.focus()}
+  showFieldErr("loginEmail",L("Isi email yang valid dulu untuk menerima link masuk.","Enter a valid email first to receive the sign-in link."));
+  return;
+ }
+ setLoading(btn,true,L("Mengirim link…","Sending link…"));
+ fbAuth().then(function(auth){
+  return auth.sendSignInLinkToEmail(email,{url:location.origin+"/chainlyid/?emailLink=1",handleCodeInApp:true});
+ }).then(function(){
+  try{localStorage.setItem("chainlysso.emailForSignIn",email)}catch(e){}
+  setLoading(btn,false);
+  authMsg(L("Link masuk terkirim ke ","Sign-in link sent to ")+email+L(". Buka email itu di browser ini untuk masuk.",". Open that email in this browser to sign in."),true);
+ }).catch(function(e){setLoading(btn,false);
+  authMsg(L("Link email gagal terkirim","Email link failed to send")+(e&&e.code?" ("+e.code+")":"")+".")});
+}
+/* selesaikan link email saat kembali dari inbox */
+if(/[?&]emailLink=1/.test(location.search)||/[?&]oobCode=/.test(location.search)){
+ fbAuth().then(function(auth){
+  if(!auth.isSignInWithEmailLink(location.href))return;
+  var email=null;try{email=localStorage.getItem("chainlysso.emailForSignIn")}catch(e){}
+  if(!email)email=window.prompt(L("Konfirmasi email untuk menyelesaikan masuk:","Confirm your email to finish signing in:"));
+  if(!email)return;
+  return auth.signInWithEmailLink(email,location.href).then(function(res){
+   try{localStorage.removeItem("chainlysso.emailForSignIn")}catch(e){}
+   startExternalSession(res.user,"Email Link");
+  });
+ }).catch(function(){});
+}
+/* ---- validasi inline ---- */
+function showFieldErr(id,text){
+ var input=$(id);if(!input)return;
+ var err=document.querySelector('[data-err-for="'+id+'"]');
+ if(!err){err=document.createElement("div");err.className="field-err";err.setAttribute("data-err-for",id);
+  err.setAttribute("role","alert");
+  var anchor=input.closest&&input.closest(".pw-wrap")?input.closest(".pw-wrap"):input;
+  anchor.parentNode.insertBefore(err,anchor.nextSibling)}
+ err.textContent=text||"";err.classList.toggle("on",!!text);
+ if(text)input.setAttribute("aria-invalid","true");else input.removeAttribute("aria-invalid");
+}
+function validateAuth(){
+ var reg=!!$("regName"),ok=true,first=null;
+ function check(id,valid,text){showFieldErr(id,valid?"":text);if(!valid){ok=false;if(!first)first=$(id)}}
+ if(reg){var n=$("regName");check("regName",n.value.trim().length>=2,L("Nama minimal 2 karakter.","Name needs at least 2 characters."))}
+ var em=$("loginEmail");
+ check("loginEmail",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim()),
+  L("Format email belum benar, contoh nama@email.com.","Email format looks wrong, e.g. name@email.com."));
+ var pw=$("loginPw");
+ if(reg)check("loginPw",pw.value.length>=8,L("Kata sandi minimal 8 karakter, campur huruf dan angka biar kuat.","Password needs at least 8 characters; mix letters and numbers."));
+ else check("loginPw",pw.value.length>0,L("Kata sandi wajib diisi.","Password is required."));
+ var cap=$("captchaInput");
+ if(cap)check("captchaInput",cap.value.trim()!=="",L("Jawaban verifikasi manusia wajib diisi.","Human check answer is required."));
+ if(first)first.focus();
+ return ok;
+}
+document.addEventListener("submit",function(ev){
+ var f=ev.target;
+ if(f.id==="authForm"){
+  if(!validateAuth()){ev.preventDefault();ev.stopPropagation();return}
+  var btn=$("authSubmit");setLoading(btn,true,$("regName")?L("Membuat akun…","Creating account…"):L("Masuk…","Signing in…"));
+  setTimeout(function(){setLoading(btn,false)},6000);
+ }
+ if(f.id==="totpStepForm"){
+  var code=$("loginTotpCode");
+  if(!code.value.trim()){ev.preventDefault();ev.stopPropagation();
+   showFieldErr("loginTotpCode",L("Kode 6 digit atau kode pemulihan wajib diisi.","Enter the 6-digit code or a recovery code."));code.focus();return}
+  showFieldErr("loginTotpCode","");
+  var b2=$("loginTotpBtn");setLoading(b2,true,L("Memverifikasi…","Verifying…"));
+  setTimeout(function(){setLoading(b2,false)},6000);
+ }
+ if(f.id==="cidAuthForm"){
+  var em=$("cidAEmail"),pw=$("cidAPw"),bad=null;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim()))bad=em;
+  else if(!pw.value)bad=pw;
+  if(bad){ev.preventDefault();ev.stopPropagation();bad.setAttribute("aria-invalid","true");bad.focus();return}
+  var b3=$("cidAuthSubmit");setLoading(b3,true,L("Memproses…","Processing…"));
+  setTimeout(function(){setLoading(b3,false)},6000);
+ }
+},true);
+document.addEventListener("input",function(ev){
+ var id=ev.target&&ev.target.id;
+ if(["loginEmail","loginPw","regName","captchaInput","loginTotpCode","cidAEmail","cidAPw"].indexOf(id)>=0){
+  showFieldErr(id,"");ev.target.removeAttribute("aria-invalid");
+ }
+ if(id==="loginPw"&&$("regName")){
+  var v=ev.target.value,score=0;
+  if(v.length>=8)score++;if(v.length>=12)score++;
+  if(/[a-z]/.test(v)&&/[A-Z]/.test(v))score++;
+  if(/\d/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;
+  var meter=document.querySelector(".pw-meter"),hint=document.querySelector(".pw-hint");
+  if(meter){meter.classList.add("on");var bar=meter.querySelector("i");
+   bar.style.width=(score*20)+"%";
+   bar.style.background=score<=2?"#B3261E":score===3?"#E8710A":"#137333"}
+  if(hint){hint.classList.add("on");
+   hint.textContent=L("Kekuatan kata sandi: ","Password strength: ")+
+    (score<=2?L("lemah","weak"):score===3?L("sedang","medium"):L("kuat","strong"))+
+    L(" — minimal 8 karakter, hindari nama/email sendiri."," — at least 8 characters, avoid your name/email.")}
+ }
+},true);
+/* ---- split-screen login/register/TOTP ---- */
+function brandHTML(){
+ return '<div class="ab-logo"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff"/><circle cx="32" cy="26" r="11" fill="none" stroke="#0B6BFF" stroke-width="5"/><path d="M32 37v14M32 44h9" stroke="#0B6BFF" stroke-width="5" stroke-linecap="round"/></svg>'
+  +'<span style="color:#fff">Chainly<span>SSO</span></span><span class="ab-ver">v'+VERSION+'</span></div>'
+  +'<h2>'+esc(L("Satu akun untuk semua aplikasi Chainly.","One account for every Chainly app."))+'</h2>'
+  +'<p class="ab-sub">'+esc(L("Masuk sekali di sini, ChainlyBank, ChainlyPay, Marketplace, Music, dan Super App langsung terbuka tanpa login ulang.","Sign in once here and ChainlyBank, ChainlyPay, Marketplace, Music and the Super App open without signing in again."))+'</p>'
+  +'<div class="ab-idcard" id="abIdCard"><div class="row"><span class="key" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16.5 6.5l3 3M13.8 9.2l2.2 2.2"/></svg></span>'
+  +'<span><b>ChainlySSO ID</b><small>'+esc(L("Identitas tunggal ekosistem Chainly","Single identity for the Chainly ecosystem"))+'</small></span>'
+  +'<span class="st"><i></i>'+esc(L("Siap masuk","Ready"))+'</span></div></div>'
+  +'<ul class="ab-feats">'
+  +'<li><span class="tick">✓</span><span>'+esc(L("Passkey / Face ID dan 2FA TOTP asli (Google Authenticator)","Passkey / Face ID and real TOTP 2FA (Google Authenticator)"))+'</span></li>'
+  +'<li><span class="tick">✓</span><span>'+esc(L("Link masuk via email, kode pemulihan sekali pakai","Email sign-in link, single-use recovery codes"))+'</span></li>'
+  +'<li><span class="tick">✓</span><span>'+esc(L("Sesi 7 hari dikenali semua aplikasi, keluar di satu tempat keluar di semua","7-day session recognized by every app; sign out once, out everywhere"))+'</span></li>'
+  +'</ul>'
+  +'<div class="ab-apps" aria-label="'+esc(L("Aplikasi Chainly","Chainly apps"))+'"><span>ChainlyBank</span><span>ChainlyPay</span><span>Marketplace</span><span>ChainlyMusic</span><span>Super App</span><span>ChainlyVerify</span><span>+14 lainnya</span></div>'
+  +'<p class="ab-foot">'+esc(L("Demo SSO di browser ini (localStorage + link email Firebase). Bukan layanan produksi, jangan pakai kata sandi asli yang sama dengan akun pentingmu.","SSO demo in this browser (localStorage + Firebase email link). Not a production service; do not reuse a real password from important accounts."))+'</p>';
+}
+function enhance(){
+ var card=$("accountCard");if(!card)return;
+ var sess=lsGet("chainlyid_session",null)||lsGet("chainlysso.session.v1",null);
+ document.body.classList.toggle("auth-out",!(sess&&sess.email));
+ var form=$("authForm"),totp=$("totpStepForm");
+ if(form)form.setAttribute("novalidate","");
+ if(totp)totp.setAttribute("novalidate","");
+ if(!form&&!totp){card.classList.remove("auth-v21");return}
+ if(card.querySelector(".auth-split"))return;
+ card.classList.add("auth-v21");
+ var split=document.createElement("div");split.className="auth-split";
+ var brand=document.createElement("div");brand.className="auth-brand";brand.innerHTML=brandHTML();
+ var main=document.createElement("div");main.className="auth-main";
+ while(card.firstChild)main.appendChild(card.firstChild);
+ split.appendChild(brand);split.appendChild(main);card.appendChild(split);
+ /* meter kekuatan kata sandi (register) */
+ var pw=$("loginPw");
+ if(pw&&$("regName")){
+  var meter=document.createElement("div");meter.className="pw-meter";meter.innerHTML="<i></i>";
+  var hint=document.createElement("div");hint.className="pw-hint";
+  var wrap=pw.closest(".pw-wrap")||pw;
+  wrap.parentNode.insertBefore(meter,wrap.nextSibling);
+  meter.parentNode.insertBefore(hint,meter.nextSibling);
+ }
+ /* metode masuk lain */
+ if(form){
+  var divider=document.createElement("div");divider.className="auth-divider";
+  divider.textContent=L("atau masuk dengan","or sign in with");
+  var methods=document.createElement("div");methods.className="auth-methods";
+  var gBtn=document.createElement("button");gBtn.type="button";gBtn.id="googleLoginBtn";
+  gBtn.innerHTML='<span class="g-badge" aria-hidden="true">G</span>'+esc(L("Google","Google"));
+  gBtn.onclick=function(){googleLogin(gBtn)};
+  var eBtn=document.createElement("button");eBtn.type="button";eBtn.id="emailLinkBtn";
+  eBtn.innerHTML='<span aria-hidden="true">✉️</span>'+esc(L("Link email","Email link"));
+  eBtn.onclick=function(){emailLinkLogin(eBtn)};
+  methods.appendChild(gBtn);methods.appendChild(eBtn);
+  var pk=$("passkeyLoginBtn"),rec=$("recoveryLoginBtn");
+  if(pk){pk.className="";methods.appendChild(pk)}
+  if(rec){rec.className="";methods.appendChild(rec)}
+  var demo=main.querySelector(".demo-box");
+  if(demo){main.insertBefore(divider,demo);main.insertBefore(methods,demo)}
+  else{main.appendChild(divider);main.appendChild(methods)}
+  var trust=document.createElement("div");trust.className="auth-trust";
+  trust.innerHTML="<span>🔐 Passkey</span><span>🛡️ 2FA TOTP</span><span>✉️ "+esc(L("Link email","Email link"))+"</span><span>🗝️ "+esc(L("Kode pemulihan","Recovery codes"))+"</span>";
+  main.appendChild(trust);
+ }
+ /* tilt kartu identitas */
+ var idc=$("abIdCard"),reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(idc&&!reduce){
+  brand.addEventListener("pointermove",function(e){
+   var r=brand.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+   idc.style.setProperty("--ary",(px*10).toFixed(2)+"deg");
+   idc.style.setProperty("--arx",(-py*8).toFixed(2)+"deg")});
+  brand.addEventListener("pointerleave",function(){
+   idc.style.setProperty("--arx","0deg");idc.style.setProperty("--ary","0deg")});
+ }
+}
+var cardEl=$("accountCard");
+if(cardEl&&window.MutationObserver){
+ new MutationObserver(function(){setTimeout(enhance,0)}).observe(cardEl,{childList:true});
+}
+enhance();
+/* ---- authorize: tombol lihat kata sandi ---- */
+function enhanceAuthorize(){
+ var pw=$("cidAPw");if(!pw||pw.dataset.enh)return;pw.dataset.enh="1";
+ var af=$("cidAuthForm");if(af)af.setAttribute("novalidate","");
+ var wrap=document.createElement("div");wrap.className="pw-wrap";
+ pw.parentNode.insertBefore(wrap,pw);wrap.appendChild(pw);
+ var btn=document.createElement("button");btn.type="button";
+ btn.textContent=L("Lihat","Show");
+ btn.setAttribute("aria-label",L("Tampilkan kata sandi","Show password"));
+ btn.onclick=function(){var show=pw.type==="password";pw.type=show?"text":"password";
+  btn.textContent=show?L("Sembunyi","Hide"):L("Lihat","Show")};
+ wrap.appendChild(btn);
+}
+if(window.MutationObserver){
+ new MutationObserver(function(){enhanceAuthorize()}).observe(document.body,{childList:true,subtree:true});
+}
+enhanceAuthorize();
+window.__chainlySSOLogin={version:VERSION};
+})();
+</script>
+
 </body>
 </html>
