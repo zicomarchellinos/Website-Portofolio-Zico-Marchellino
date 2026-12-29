@@ -275,21 +275,29 @@
   };
   var state={status:config()?"menghubungkan":"menunggu-config",uid:null,app:null,ready:false};
   var fb=null,auth=null,db=null,saveTimer=null,currentKeys=[];
-  function load(src){return new Promise(function(res,rej){
+  function withTimeout(promise,ms,label){return new Promise(function(res,rej){
+    var done=false,t=setTimeout(function(){if(!done){done=true;
+      var e=new Error("timeout:"+(label||"firebase"));e.code="chainly/timeout";rej(e)}},ms||8000);
+    Promise.resolve(promise).then(function(v){if(!done){done=true;clearTimeout(t);res(v)}},
+      function(e){if(!done){done=true;clearTimeout(t);rej(e)}});});}
+  function load(src){return withTimeout(new Promise(function(res,rej){
     var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;
-    document.head.appendChild(s);});}
+    document.head.appendChild(s);}),8000,"muat-sdk-firebase");}
+  var fbPromise=null;
   function ensureFirebase(){
     if(fb)return Promise.resolve(fb);
+    if(fbPromise)return fbPromise;
     var cfg=config();if(!cfg)return Promise.reject(new Error("config-pending"));
     var base="https://www.gstatic.com/firebasejs/10.14.1/";
-    return load(base+"firebase-app-compat.js")
+    fbPromise=load(base+"firebase-app-compat.js")
       .then(function(){return load(base+"firebase-auth-compat.js")})
       .then(function(){return load(base+"firebase-firestore-compat.js")})
       .then(function(){
         var app;
         try{app=firebase.app("chainlysso")}catch(e){app=firebase.initializeApp(cfg,"chainlysso")}
         auth=app.auth();db=app.firestore();fb={app:app,auth:auth,db:db};return fb;
-      });
+      }).catch(function(e){fbPromise=null;throw e});
+    return fbPromise;
   }
   function collect(keys){var d={};keys.forEach(function(k){var v=read(k);if(v!=null)d[k]=v});return d}
   function applyData(d){Object.keys(d||{}).forEach(function(k){
@@ -317,11 +325,11 @@
     currentKeys=keys||APP_KEYS[state.app]||[];
     if(!config()){state.status="menunggu-config";return Promise.resolve(state)}
     return ensureFirebase().then(function(){
-      return new Promise(function(resolve){
+      return withTimeout(new Promise(function(resolve){
         auth.onAuthStateChanged(function(user){
           if(!user){state.uid=null;state.ready=false;state.status="belum-login-firebase";resolve(state);return}
           state.uid=user.uid;state.ready=true;provision(user);startRealtime();
-          appRef().get().then(function(snap){
+          withTimeout(appRef().get(),8000,"baca-state-aplikasi").then(function(snap){
             var remote=snap.exists?snap.data():null;
             var localAt=+(localStorage.getItem("chainlydb."+state.app+".updatedAt")||0);
             if(remote&&remote.data&&(+remote.updatedAt||0)>localAt){
@@ -333,7 +341,7 @@
             resolve(state);
           }).catch(function(){state.status="gagal-sinkron-lokal-aman";resolve(state)});
         });
-      });
+      }),8000,"sesi-firebase").catch(function(){state.status="firebase-lambat";return state});
     }).catch(function(){state.status="firebase-tidak-terjangkau";return state});
   }
 
@@ -352,65 +360,128 @@
     var base="101"+mid;return base+luhnDigit(base);
   }
   var provisioning=null;
-  function provision(user){
-    if(!config())return Promise.resolve(null);
-    return ensureFirebase().then(function(){
-      var u=user||auth.currentUser;
-      if(!u)return null;
-      if(provisioning&&provisioning.uid===u.uid)return provisioning.promise;
-      var promise=(function(){
-        var userRef=db.collection("chainlysso_users").doc(u.uid);
-        var dirRef=db.collection("chainlysso_directory").doc(u.uid);
-        return Promise.all([userRef.get(),dirRef.get()]).then(function(snaps){
-          var d=snaps[0].exists?snaps[0].data():{};
-          var dir=snaps[1].exists?snaps[1].data():{};
-          var prof=d.profile||{},localProf=read("chainlyid_profile")||{};
-          var name=u.displayName||prof.name||localProf.name||(u.email||"").split("@")[0]||"Pengguna Chainly";
-          var photo=u.photoURL||prof.photo||localProf.photoDataUrl||"";
-          if(photo&&photo.length>2000)photo="";
-          var username=(dir.username||prof.username||localProf.username||
-            String(u.email||name).split("@")[0]).toLowerCase().replace(/[^a-z0-9._]/g,"").slice(0,24)||"chainly";
-          var existing=(d.bank&&d.bank.accountNumber)||d.accountNumber||dir.accountNumber||"";
-          function pickNumber(attempt){
-            if(existing&&/^\d{10}$/.test(String(existing)))return Promise.resolve(String(existing));
-            var num=candidateNumber(u.uid,attempt);
-            return db.collection("chainlysso_directory")
-              .where("accountNumber","==",num).limit(1).get()
-              .then(function(snap){
-                if(snap.empty||snap.docs[0].id===u.uid)return num;
-                return pickNumber(attempt+1);
-              }).catch(function(){return num});
-          }
-          return pickNumber(0).then(function(num){
-            var bank=Object.assign({},d.bank||{},{accountNumber:num});
-            if(typeof bank.balance!=="number")bank.balance=5000000;
-            var userDoc={uid:u.uid,email:u.email||d.email||"",
-              profile:Object.assign({},prof,{name:name,username:username,photo:photo}),
-              bank:bank,accountNumber:num,updatedAt:Date.now()};
-            var dirDoc={name:name,username:username,accountNumber:num,photo:photo,
-              uid:u.uid,updatedAt:Date.now()};
-            return Promise.all([
-              userRef.set(userDoc,{merge:true}),
-              dirRef.set(dirDoc,{merge:true})
-            ]).then(function(){
-              state.accountNumber=num;state.username=username;
-              try{localStorage.setItem("chainlysso.bankAccount.v1",
-                JSON.stringify({accountNumber:num,username:username,uid:u.uid,name:name}))}catch(e){}
-              try{var st=read("chainlybank_state");
-                if(st&&st.account&&st.account.number!==num){
-                  st.account.number=num;if(!st.account.holder)st.account.holder=name;
-                  localStorage.setItem("chainlybank_state",JSON.stringify(st));}}catch(e){}
-              window.dispatchEvent(new CustomEvent("chainlydb:provisioned",
-                {detail:{accountNumber:num,username:username,uid:u.uid}}));
-              return {accountNumber:num,username:username,uid:u.uid,balance:bank.balance};
-            });
-          });
+  function provisionProgress(step,detail){
+    state.provisionStep=step;
+    try{window.dispatchEvent(new CustomEvent("chainlydb:provision-progress",
+      {detail:{step:step,detail:detail||""}}))}catch(e){}
+  }
+  function waitAuthUser(ms){
+    if(auth&&auth.currentUser)return Promise.resolve(auth.currentUser);
+    return withTimeout(new Promise(function(res){
+      var un=auth.onAuthStateChanged(function(u){try{un()}catch(e){}res(u||null)});
+    }),ms||5000,"sesi-firebase").catch(function(){return null});
+  }
+  function localFallbackNumber(seed){
+    var saved=read("chainlysso.bankAccount.v1");
+    if(saved&&/^\d{10}$/.test(String(saved.accountNumber||"")))return String(saved.accountNumber);
+    return candidateNumber(String(seed||"chainly"),0);
+  }
+  function provisionOnce(u){
+    provisionProgress("membaca-data","Membaca data akun di Firebase…");
+    var userRef=db.collection("chainlysso_users").doc(u.uid);
+    var dirRef=db.collection("chainlysso_directory").doc(u.uid);
+    return withTimeout(Promise.all([userRef.get(),dirRef.get()]),8000,"baca-firestore")
+    .then(function(snaps){
+      var d=snaps[0].exists?snaps[0].data():{};
+      var dir=snaps[1].exists?snaps[1].data():{};
+      var prof=d.profile||{},localProf=read("chainlyid_profile")||{};
+      var name=u.displayName||prof.name||localProf.name||(u.email||"").split("@")[0]||"Pengguna Chainly";
+      var photo=u.photoURL||prof.photo||localProf.photoDataUrl||"";
+      if(photo&&photo.length>500)photo="";
+      var username=(dir.username||prof.username||localProf.username||
+        String(u.email||name).split("@")[0]).toLowerCase().replace(/[^a-z0-9._]/g,"").slice(0,24)||"chainly";
+      var existing=(d.bank&&d.bank.accountNumber)||d.accountNumber||dir.accountNumber||"";
+      function pickNumber(attempt){
+        if(existing&&/^\d{10}$/.test(String(existing)))return Promise.resolve(String(existing));
+        if(attempt>5)return Promise.resolve(candidateNumber(u.uid,attempt));
+        var num=candidateNumber(u.uid,attempt);
+        return withTimeout(db.collection("chainlysso_directory")
+          .where("accountNumber","==",num).limit(1).get(),8000,"cek-nomor-rekening")
+          .then(function(snap){
+            if(snap.empty||snap.docs[0].id===u.uid)return num;
+            return pickNumber(attempt+1);
+          }).catch(function(){return num});
+      }
+      provisionProgress("membuat-nomor","Membuat nomor rekening ChainlyBank…");
+      return pickNumber(0).then(function(num){
+        var bank=Object.assign({},d.bank||{},{accountNumber:num});
+        if(typeof bank.balance!=="number")bank.balance=5000000;
+        var userDoc={uid:u.uid,email:u.email||d.email||"",
+          profile:Object.assign({},prof,{name:name,username:username,photo:photo}),
+          bank:bank,accountNumber:num,updatedAt:Date.now()};
+        /* Payload direktori persis whitelist rules: name, username,
+           accountNumber, photo, uid, updatedAt. Tanpa email/saldo. */
+        var dirDoc={name:name,username:username,accountNumber:num,photo:photo,
+          uid:u.uid,updatedAt:Date.now()};
+        provisionProgress("mendaftar-direktori","Mendaftarkan nomor rekening ke direktori…");
+        return withTimeout(Promise.all([
+          userRef.set(userDoc,{merge:true}),
+          dirRef.set(dirDoc,{merge:true})
+        ]),8000,"tulis-firestore").then(function(){
+          state.accountNumber=num;state.username=username;state.pendingSync=false;
+          try{localStorage.setItem("chainlysso.bankAccount.v1",
+            JSON.stringify({accountNumber:num,username:username,uid:u.uid,name:name,pendingSync:false}))}catch(e){}
+          try{var st=read("chainlybank_state");
+            if(st&&st.account&&st.account.number!==num){
+              st.account.number=num;if(!st.account.holder)st.account.holder=name;
+              localStorage.setItem("chainlybank_state",JSON.stringify(st));}}catch(e){}
+          provisionProgress("selesai","Rekening terdaftar.");
+          window.dispatchEvent(new CustomEvent("chainlydb:provisioned",
+            {detail:{accountNumber:num,username:username,uid:u.uid}}));
+          return {accountNumber:num,username:username,uid:u.uid,balance:bank.balance,pendingSync:false};
         });
-      })();
+      });
+    });
+  }
+  /* Tidak pernah menggantung: tiap langkah maks 8 detik, total dibatasi,
+     2 percobaan dengan jeda, lalu fallback nomor lokal pending-sync
+     supaya pengguna tetap masuk dashboard. Sinkron dicoba lagi saat
+     aplikasi dibuka berikutnya (init -> provision). */
+  function provision(user,opts){
+    opts=opts||{};
+    if(!config())return Promise.resolve(null);
+    var deadline=Date.now()+10000;
+    function fallback(u,err){
+      var seed=(u&&u.uid)||opts.email||"chainly";
+      var num=localFallbackNumber(seed);
+      var name=(u&&u.displayName)||opts.name||String(opts.email||"Pengguna Chainly").split("@")[0];
+      var username=String(opts.email||name).split("@")[0].toLowerCase()
+        .replace(/[^a-z0-9._]/g,"").slice(0,24)||"chainly";
+      state.accountNumber=num;state.username=username;state.pendingSync=true;
+      try{localStorage.setItem("chainlysso.bankAccount.v1",
+        JSON.stringify({accountNumber:num,username:username,uid:(u&&u.uid)||"",
+          name:name,pendingSync:true}))}catch(e){}
+      provisionProgress("pending-sync",
+        "Firebase belum terjangkau. Nomor rekening lokal dibuat, sinkron otomatis nanti.");
+      return {accountNumber:num,username:username,uid:(u&&u.uid)||"",
+        pendingSync:true,error:String(err&&err.code||err&&err.message||err||"timeout")};
+    }
+    var promise=withTimeout(ensureFirebase(),8000,"muat-sdk-firebase")
+    .then(function(){
+      provisionProgress("sesi","Memeriksa sesi Firebase…");
+      if(user&&user.uid)return user;
+      return waitAuthUser(5000);
+    }).then(function(u){
+      if(!u)throw new Error("sesi-firebase-belum-terbaca");
+      if(provisioning&&provisioning.uid===u.uid&&provisioning.promise!==promise)
+        return provisioning.promise;
       provisioning={uid:u.uid,promise:promise};
-      promise.catch(function(){provisioning=null});
-      return promise;
-    }).catch(function(){return null});
+      var attempt=0;
+      function tryOnce(){
+        attempt++;
+        return provisionOnce(u).catch(function(err){
+          if(attempt<2&&Date.now()<deadline-1500){
+            provisionProgress("coba-lagi","Koneksi lambat, mencoba lagi…");
+            return new Promise(function(r){setTimeout(r,800)}).then(tryOnce);
+          }
+          throw err;
+        });
+      }
+      return withTimeout(tryOnce(),Math.max(1000,deadline-Date.now()),"provisioning-total")
+        .catch(function(err){return fallback(u,err)});
+    }).catch(function(err){return fallback(user&&user.uid?user:null,err)});
+    promise.catch(function(){provisioning=null});
+    return promise;
   }
   function ensureEmailAccount(email,pw,name,mode){
     if(!config()||!email||!pw||email==="chainly@chainly.id")return Promise.resolve(null);
@@ -544,7 +615,7 @@
       }
     },function(){}));
   }
-  window.ChainlyDB={version:"1.2.0",state:state,init:init,save:saveNow,
+  window.ChainlyDB={version:"1.3.0",state:state,init:init,save:saveNow,
     scheduleSave:scheduleSave,lookupUser:lookupUser,publishDirectory:publishDirectory,
     transfer:transfer,watchIncoming:watchIncoming,provision:provision,
     ensureEmailAccount:ensureEmailAccount,configReady:function(){return !!config()}};

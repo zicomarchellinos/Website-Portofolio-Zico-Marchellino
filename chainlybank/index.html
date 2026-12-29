@@ -6003,6 +6003,91 @@ function requestReject(id){
   r.status="rejected";save();render();toast(LT("Permintaan ditolak","Request rejected"));
 }
 
+
+/* Provisioning tidak boleh menggantung: progres per langkah, watchdog 12 detik,
+   lalu tombol Coba Lagi / Lanjut ke Dashboard (nomor lokal pending-sync). */
+var __cbProvTimer=null,__cbProvStart=0;
+function cbProvisionSetStatus(txt){
+  var el=document.getElementById("cbProvisionStatus");if(el)el.textContent=txt;
+}
+function cbProvisionShowActions(msg){
+  if(msg)cbProvisionSetStatus(msg);
+  var a=document.getElementById("cbProvisionActions");
+  if(a)a.style.display="flex";
+}
+function cbProvisionStart(id){
+  __cbProvStart=Date.now();
+  clearInterval(__cbProvTimer);
+  __cbProvTimer=setInterval(function(){
+    var sec=Math.round((Date.now()-__cbProvStart)/1000);
+    var t=document.getElementById("cbProvisionTimer");
+    if(t)t.textContent=LT("Berjalan ","Elapsed ")+sec+LT(" detik (maksimal sekitar 10 detik)…","s (about 10s max)…");
+    if(sec>=12){
+      clearInterval(__cbProvTimer);
+      cbProvisionShowActions(LT(
+        "Firebase lambat atau tidak terjangkau. Kamu tetap bisa lanjut ke dashboard, nomor rekening lokal dibuat dan sinkron otomatis nanti.",
+        "Firebase is slow or unreachable. You can continue to the dashboard; a local account number is created and syncs later."));
+    }
+  },500);
+  if(!window.__cbProvListener){
+    window.__cbProvListener=true;
+    window.addEventListener("chainlydb:provision-progress",function(e){
+      if(e.detail&&e.detail.detail)cbProvisionSetStatus(e.detail.detail);
+    });
+  }
+  /* chainlysso.js dimuat defer: saat render pertama ChainlyDB bisa belum ada.
+     Tunggu modulnya (maks 8 detik) — ini akar layar "Menghubungi Firebase…"
+     yang menggantung: provisioning tidak pernah dipanggil. */
+  var waited=0;
+  (function waitModule(){
+    if(window.ChainlyDB&&ChainlyDB.provision){runProvision();return}
+    if(waited>=8000){
+      clearInterval(__cbProvTimer);
+      cbProvisionShowActions(LT("Modul Firebase belum termuat. Coba lagi atau lanjut ke dashboard.",
+        "Firebase module not loaded yet. Retry or continue to the dashboard."));
+      return;
+    }
+    waited+=200;setTimeout(waitModule,200);
+  })();
+  function runProvision(){
+    ChainlyDB.provision(null,{email:id.email,name:id.name}).then(function(res){
+      clearInterval(__cbProvTimer);
+      if(res&&res.accountNumber){
+        if(res.pendingSync)setTimeout(function(){toast(LT(
+          "Nomor rekening lokal dibuat, sinkron Firebase menyusul otomatis.",
+          "Local account number created; Firebase sync will follow automatically."))},400);
+        render();return;
+      }
+      cbProvisionShowActions(LT(
+        "Sesi Firebase belum terbaca. Coba lagi, atau lanjut ke dashboard dengan nomor lokal.",
+        "Firebase session not detected yet. Retry, or continue to the dashboard with a local number."));
+    }).catch(function(){
+      clearInterval(__cbProvTimer);
+      cbProvisionShowActions(LT("Gagal menghubungi Firebase. Coba lagi atau lanjut ke dashboard.",
+        "Could not reach Firebase. Retry or continue to the dashboard."));
+    });
+  }
+  if(!window.__cbProvisionedListener){
+    window.__cbProvisionedListener=true;
+    window.addEventListener("chainlydb:provisioned",function(){
+      if(document.getElementById("cbProvisionStatus"))render();
+    });
+  }
+}
+function cbProvisionRetry(){render()}
+function cbProvisionContinue(){
+  var id=identity();if(!id){render();return}
+  var seed=id.email||"chainly",h=2166136261;
+  for(var i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)}
+  var base="101"+String((h>>>0)%1000000).padStart(6,"0"),sum=0,alt=true;
+  for(var j=base.length-1;j>=0;j--){var d=+base[j];if(alt){d*=2;if(d>9)d-=9}sum+=d;alt=!alt}
+  var num=base+String((10-(sum%10))%10);
+  lsSet("chainlysso.bankAccount.v1",{accountNumber:num,
+    username:String(id.email||"").split("@")[0].toLowerCase(),uid:"",
+    name:id.name,pendingSync:true});
+  render();
+}
+
 /* ---------- Render ---------- */
 function render(){
   applyLayout();cbApplyTheme();
@@ -6065,16 +6150,14 @@ function render(){
         +LT(". Nomor rekening ChainlyBank sedang didaftarkan otomatis, tidak perlu register lagi.",
              ". Your ChainlyBank account number is being registered automatically, no need to register again.")+'</p>'
         +'<p class="muted small" id="cbProvisionStatus">'+LT("Menghubungi Firebase…","Contacting Firebase…")+'</p>'
+        +'<p class="muted small" id="cbProvisionTimer"></p>'
+        +'<div id="cbProvisionActions" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap">'
+        +'<button class="btn small" onclick="cbProvisionRetry()">'+LT("Coba Lagi","Retry")+'</button>'
+        +'<button class="btn ghost small" onclick="cbProvisionContinue()">'+LT("Lanjut ke Dashboard","Continue to Dashboard")+'</button>'
+        +'</div>'
         +'<button class="btn ghost small" onclick="location.reload()">'+LT("Muat ulang","Reload")+'</button>'
         +'</div></div>';
-      if(window.ChainlyDB&&ChainlyDB.provision){
-        ChainlyDB.provision().then(function(res){
-          if(res&&res.accountNumber){render();return}
-          var el=document.getElementById("cbProvisionStatus");
-          if(el)el.textContent=LT("Sesi Firebase belum terbaca. Keluar lalu masuk lagi dengan Google, rekening langsung dibuat otomatis.",
-            "Firebase session not detected yet. Sign out and sign in with Google again; your account is created automatically.");
-        });
-      }
+      cbProvisionStart(id);
       return;
     }
   }
@@ -6314,7 +6397,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.2.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.3.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
