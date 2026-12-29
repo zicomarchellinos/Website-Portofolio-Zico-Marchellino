@@ -1533,6 +1533,12 @@ function cbNotifications(){var v=lsGet("chainlybank_notifications",{});return v&
 function creditChainlyAccount(destNumber,amount,senderName,senderAcct,note,ref,fx,opts){
   var dir=cbDirectory(),entry=dir[destNumber];
   if(!entry)return null;
+  /* Idempoten: kredit yang sama bisa datang dari lokal, MQTT, dan klaim
+     Firebase — hanya yang pertama yang mengkredit saldo. */
+  var inbox0=cbInbox()[destNumber]||[];
+  if(inbox0.some(function(x){return x.id===ref+"-IN"}))return {entry:entry,tx:null,duplicate:true};
+  if(S.account&&S.account.number===destNumber&&(S.txs||[]).some(function(x){return x.id===ref+"-IN"}))
+    return {entry:entry,tx:null,duplicate:true};
   entry.balance=(entry.balance||0)+amount;
   dir[destNumber]=entry;lsSet("chainlybank_directory",dir);
   opts=opts||{};
@@ -4868,6 +4874,25 @@ function qrPayExecute(){
     /* Lintas perangkat: kirim kredit ke perangkat tujuan lewat sinkron
        QRIS (retained, jadi tetap masuk walau aplikasi tujuan baru dibuka
        belakangan). QR lama tanpa token hanya kredit lokal. */
+    /* Firebase: QRIS ke rekening Chainly user lain WAJIB jadi dokumen
+       transfer chainlysso_transfers supaya saldo penerima benar-benar
+       masuk di Firestore (sebelumnya hanya lokal/MQTT, saldo penerima
+       tidak berubah). Idempoten per ref, debit lokal sudah terjadi. */
+    if(destAcct&&!own&&window.ChainlyDB&&ChainlyDB.state&&ChainlyDB.state.uid&&ChainlyDB.lookupUser){
+      ChainlyDB.lookupUser(destAcct).then(function(u){
+        if(!u||!u.uid||u.uid===ChainlyDB.state.uid)return null;
+        return ChainlyDB.transfer({ref:tx.ref,kind:"qris",alreadyDebited:true,
+          toUid:u.uid,toName:u.name||p.merchant,toAccount:destAcct,amount:amt,
+          note:"QRIS dari "+S.account.holder,fromName:S.account.holder,
+          fromAccount:S.account.number});
+      }).then(function(r){
+        if(r)toast(r.duplicate?"QRIS sudah tercatat di Firebase (tidak dobel).":
+          "✅ QRIS terkirim ke "+p.merchant+" via Firebase — saldo penerima masuk otomatis.");
+      }).catch(function(e){
+        toast("⚠️ Catatan QRIS Firebase gagal: "+(e&&e.message||e)+
+          " — dana tercatat lokal, coba lagi dari riwayat.");
+      });
+    }
     var cloudSent=false;
     if(destAcct&&p.destinationToken&&!own){
       cloudSent=true;
@@ -6441,7 +6466,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.4.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.5.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
@@ -6649,7 +6674,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var rec=dir[send.dest];
     if(rec&&rec.uid){
      var amt=+(String(send.amt||send.amount||send.nominal||0).replace(/\D/g,""))||0;
-     if(amt>0)ChainlyDB.transfer({toUid:rec.uid,toName:rec.name,toAccount:send.dest,
+     if(amt>0)ChainlyDB.transfer({alreadyDebited:true,toUid:rec.uid,toName:rec.name,toAccount:send.dest,
        amount:amt,note:send.note||"Transfer sesama ChainlyBank (demo)",
        fromName:before&&before.account?before.account.holder:"",
        fromAccount:before&&before.account?before.account.number:""})
@@ -6669,7 +6694,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     var st=JSON.parse(localStorage.getItem("chainlybank_state")||"null");
     if(st&&st.account&&typeof window.creditChainlyAccount==="function"){
      window.creditChainlyAccount(st.account.number,t.amount,t.fromName||"Pengguna Chainly",
-       t.fromAccount||"",t.note||"Transfer masuk sesama ChainlyBank","FB-"+Date.now().toString(36),null);
+       t.fromAccount||"",t.note||"Transfer masuk sesama ChainlyBank",t.ref||t.id||("FB-"+Date.now().toString(36)),null,
+       {kind:t.kind||"transfer",icon:t.kind==="qris"?"▦":"💸",
+        title:(t.kind==="qris"?"QRIS masuk dari ":"Transfer masuk dari ")+(t.fromName||"Pengguna Chainly"),
+        channel:t.kind==="qris"?"QRIS":"ChainlyBank Mobile",
+        notifTitle:t.kind==="qris"?"QRIS masuk ":"Transfer masuk "});
     }
     if(window.toast)toast("Transfer masuk "+(t.amount||0).toLocaleString("id-ID")+" dari "+(t.fromName||"pengguna Chainly")+" (demo).");
     if(window.render)render();

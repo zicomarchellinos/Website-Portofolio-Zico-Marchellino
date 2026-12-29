@@ -321,10 +321,20 @@
     try{localStorage.setItem("chainlydb."+state.app+".updatedAt",String(now))}catch(e){}
     try{var w=read("chainly_wallet"),pts=read("chainly_points"),prof=read("chainlyid_profile");
       var shared={updatedAt:now};
-      if(w&&typeof w.balance==="number")shared.bank={balance:w.balance};
       if(pts!=null)shared.points=pts;
       if(prof)shared.profile=prof;
-      db.collection("chainlysso_users").doc(state.uid).set(shared,{merge:true}).catch(function(){});
+      var userRef=db.collection("chainlysso_users").doc(state.uid);
+      var walletAt=w&&w.updatedAt?Date.parse(w.updatedAt)||0:0;
+      userRef.get().then(function(snap){
+        var d=snap.exists?snap.data():{};
+        /* Kredit masuk (QRIS/transfer) menulis saldo+updatedAt di Firestore.
+           Mirror wallet lokal yang lebih tua TIDAK boleh menimpanya kembali,
+           itu penyebab "saldo tidak masuk" walau klaim berhasil. */
+        if(w&&typeof w.balance==="number"&&
+           !((+d.updatedAt||0)>walletAt&&d.bank&&typeof d.bank.balance==="number"&&d.bank.balance!==w.balance))
+          shared.bank=Object.assign({},d.bank||{},{balance:w.balance});
+        return userRef.set(shared,{merge:true});
+      }).catch(function(){});
     }catch(e){}
     return appRef().set({data:collect(currentKeys),updatedAt:now},{merge:true})
       .then(function(){state.status="tersinkron";return true})
@@ -339,7 +349,7 @@
       return withTimeout(new Promise(function(resolve){
         auth.onAuthStateChanged(function(user){
           if(!user){state.uid=null;state.ready=false;state.status="belum-login-firebase";resolve(state);return}
-          state.uid=user.uid;state.ready=true;provision(user);startRealtime();
+          state.uid=user.uid;state.ready=true;provision(user);startRealtime();watchIncoming();
           withTimeout(appRef().get(),8000,"baca-state-aplikasi").then(function(snap){
             var remote=snap.exists?snap.data():null;
             var localAt=+(localStorage.getItem("chainlydb."+state.app+".updatedAt")||0);
@@ -577,24 +587,83 @@
     if(!(opts.amount>0))return Promise.reject(new Error("nominal-tidak-valid"));
     return ensureFirebase().then(function(){
       var senderRef=db.collection("chainlysso_users").doc(state.uid);
-      var txRef=db.collection("chainlysso_transfers").doc();
+      /* Idempoten: ref pembayaran (mis. QRIS) jadi ID dokumen, scan/klik
+         ulang tidak membuat transfer kedua. */
+      var txRef=opts.ref?db.collection("chainlysso_transfers")
+        .doc(String(opts.ref).replace(/[^A-Za-z0-9_-]/g,"").slice(0,80))
+        :db.collection("chainlysso_transfers").doc();
       return db.runTransaction(function(tx){
-        return tx.get(senderRef).then(function(snap){
-          var d=snap.exists?snap.data():{};
-          var bal=d.bank&&typeof d.bank.balance==="number"?d.bank.balance:0;
-          if(bal<opts.amount)throw new Error("saldo-tidak-cukup");
-          tx.set(senderRef,{bank:Object.assign({},d.bank,{balance:bal-opts.amount})},{merge:true});
-          tx.set(txRef,{fromUid:state.uid,toUid:opts.toUid,amount:opts.amount,
-            note:opts.note||"",fromName:opts.fromName||"",fromAccount:opts.fromAccount||"",
-            toName:opts.toName||"",toAccount:opts.toAccount||"",
-            status:"pending",demo:true,createdAt:Date.now()});
-          return txRef.id;
+        return tx.get(txRef).then(function(existing){
+          if(existing.exists)return {id:txRef.id,duplicate:true};
+          return tx.get(senderRef).then(function(snap){
+            var d=snap.exists?snap.data():{};
+            var bal=d.bank&&typeof d.bank.balance==="number"?d.bank.balance:0;
+            /* alreadyDebited: aplikasi sudah mendebit saldo lokal yang
+               tersinkron ke Firestore; debit lagi di sini = debit dobel. */
+            if(!opts.alreadyDebited){
+              if(bal<opts.amount)throw new Error("saldo-tidak-cukup");
+              tx.set(senderRef,{bank:Object.assign({},d.bank,{balance:bal-opts.amount}),
+                updatedAt:Date.now()},{merge:true});
+            }
+            tx.set(txRef,{fromUid:state.uid,toUid:opts.toUid,amount:opts.amount,
+              kind:opts.kind||"transfer",ref:opts.ref||txRef.id,
+              note:opts.note||"",fromName:opts.fromName||"",fromAccount:opts.fromAccount||"",
+              toName:opts.toName||"",toAccount:opts.toAccount||"",
+              status:"pending",demo:true,createdAt:Date.now()});
+            return {id:txRef.id,duplicate:false};
+          });
         });
       });
     });
   }
+  var watchingIncoming=false;
+  /* Kredit lokal generik (Bank/Super App/aplikasi apa pun yang membuka
+     ChainlyDB): saldo+mutasi+notifikasi, idempoten per ref. Tanpa ini
+     klaim Firestore berhasil tapi tampilan saldo tidak berubah. */
+  function creditLocalIncoming(t){
+    try{
+      var ref=t.ref||t.id,txId=ref+"-IN";
+      var st=read("chainlybank_state");
+      if(st&&st.account&&(!t.toAccount||st.account.number===t.toAccount)){
+        st.txs=st.txs||[];
+        if(!st.txs.some(function(x){return x.id===txId})){
+          st.account.balance=(st.account.balance||0)+t.amount;
+          var isQris=t.kind==="qris";
+          st.txs.unshift({id:txId,ref:ref,at:new Date(t.createdAt||Date.now()).toISOString(),
+            icon:isQris?"▦":"💸",
+            title:(isQris?"QRIS masuk dari ":"Transfer masuk dari ")+(t.fromName||"Pengguna Chainly"),
+            type:"in",kind:isQris?"qris":"transfer",amount:t.amount,nominal:t.amount,fee:0,
+            balance:st.account.balance,status:"success",
+            senderName:t.fromName||"-",senderBank:"ChainlyBank",senderAcct:t.fromAccount||"-",
+            recipientName:st.account.holder,recipientBank:"ChainlyBank",
+            recipientAcct:st.account.number,channel:isQris?"QRIS":"ChainlyBank Mobile",
+            note:t.note||""});
+          localStorage.setItem("chainlybank_state",JSON.stringify(st));
+          var notifs=read("chainlybank_notifications")||{};
+          notifs[st.account.number]=notifs[st.account.number]||[];
+          if(!notifs[st.account.number].some(function(n){return n.txId===txId})){
+            notifs[st.account.number].unshift({id:ref+"-N",at:new Date().toISOString(),
+              read:false,icon:isQris?"▦":"💸",
+              title:(isQris?"QRIS masuk ":"Transfer masuk ")+
+                "Rp"+Number(t.amount).toLocaleString("id-ID"),
+              body:"Dari "+(t.fromName||"-"),txId:txId});
+            localStorage.setItem("chainlybank_notifications",JSON.stringify(notifs));
+          }
+          var w=read("chainly_wallet")||{};
+          w.balance=st.account.balance;w.bankBalance=st.account.balance;
+          w.source="firebase-chainlysso";w.updatedAt=new Date().toISOString();
+          localStorage.setItem("chainly_wallet",JSON.stringify(w));
+        }
+      }
+      window.dispatchEvent(new CustomEvent("chainlydb:incoming",{detail:t}));
+      window.dispatchEvent(new CustomEvent("chainlydb:synced",
+        {detail:{app:state.app,source:"incoming"}}));
+    }catch(e){}
+  }
   function watchIncoming(onClaimed){
     if(!config()||!state.uid)return function(){};
+    if(watchingIncoming&&!onClaimed)return function(){};
+    watchingIncoming=true;
     var unsub=db.collection("chainlysso_transfers")
       .where("toUid","==",state.uid).where("status","==","pending")
       .onSnapshot(function(snap){
@@ -606,12 +675,16 @@
               return tx.get(userRef).then(function(u){
                 var d=u.exists?u.data():{};
                 var bal=d.bank&&typeof d.bank.balance==="number"?d.bank.balance:0;
-                tx.set(userRef,{bank:Object.assign({},d.bank,{balance:bal+t.amount})},{merge:true});
+                tx.set(userRef,{bank:Object.assign({},d.bank,{balance:bal+t.amount}),
+                  updatedAt:Date.now()},{merge:true});
                 tx.update(doc.ref,{status:"claimed",claimedAt:Date.now()});
-                return t;
+                return Object.assign({id:doc.id},t);
               });
             });
-          }).then(function(claimed){if(claimed&&onClaimed)onClaimed(claimed)}).catch(function(){});
+          }).then(function(claimed){
+            if(claimed){creditLocalIncoming(claimed);
+              if(onClaimed)onClaimed(claimed)}
+          }).catch(function(){});
         });
       },function(){});
     return unsub;
@@ -654,7 +727,7 @@
       return auth.signInWithPopup(provider);
     }).then(function(res){return provision(res.user)});
   }
-  window.ChainlyDB={version:"1.4.0",state:state,init:init,save:saveNow,signInGoogle:signInGoogle,
+  window.ChainlyDB={version:"1.5.0",state:state,init:init,save:saveNow,signInGoogle:signInGoogle,
     scheduleSave:scheduleSave,lookupUser:lookupUser,publishDirectory:publishDirectory,
     transfer:transfer,watchIncoming:watchIncoming,provision:provision,
     ensureEmailAccount:ensureEmailAccount,configReady:function(){return !!config()}};

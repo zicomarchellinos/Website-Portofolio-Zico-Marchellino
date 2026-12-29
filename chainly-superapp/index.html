@@ -1377,6 +1377,8 @@ function qrPayConfirm(){
 function creditDest(destAcct,amount,ref,payerName,payerAcct,source){
  var dir=ls("chainlybank_directory",{}),entry=dir[destAcct];
  if(!entry)return null;
+ var inbox0=(ls("chainlybank_inbox",{})[destAcct])||[];
+ if(inbox0.some(function(x){return x.id===ref+"-IN"}))return{entry:entry,tx:null,duplicate:true};
  entry.balance=(entry.balance||0)+amount;dir[destAcct]=entry;save("chainlybank_directory",dir);
  var tx={id:ref+"-IN",ref:ref,at:new Date().toISOString(),icon:"▦",
   title:"QRIS masuk dari "+payerName,type:"in",kind:"qris",amount:amount,nominal:amount,fee:0,
@@ -1448,6 +1450,18 @@ function qrPayExecute(p,amt){
   if(gs2[p.qrisRef]){gs2[p.qrisRef].status="paid";gs2[p.qrisRef].paidAt=Date.now();
    gs2[p.qrisRef].payerName=payerName;gs2[p.qrisRef].payerAcct=payerAcct;
    gs2[p.qrisRef].bankRef=ref;save(p.qrisStoreKey,gs2)}
+ }
+ /* Firebase: QRIS ke user Chainly lain jadi transfer Firestore idempoten
+    supaya saldo penerima masuk (bukan hanya lokal). */
+ if(destAcct&&!own&&window.ChainlyDB&&ChainlyDB.state&&ChainlyDB.state.uid&&ChainlyDB.lookupUser){
+  ChainlyDB.lookupUser(destAcct).then(function(u){
+   if(!u||!u.uid||u.uid===ChainlyDB.state.uid)return null;
+   return ChainlyDB.transfer({ref:ref,kind:"qris",alreadyDebited:true,
+    toUid:u.uid,toName:u.name||p.merchant,toAccount:destAcct,amount:amt,
+    note:"QRIS dari "+payerName,fromName:payerName,fromAccount:payerAcct});
+  }).then(function(r){if(r)toast(r.duplicate?"QRIS sudah tercatat di Firebase (tidak dobel).":
+    "✅ QRIS terkirim via Firebase — saldo penerima masuk otomatis.")})
+  .catch(function(e){toast("⚠️ Catatan QRIS Firebase gagal: "+(e&&e.message||e))});
  }
  var earn=Math.max(1,Math.floor(amt/10000));earnPoints(earn,"Poin QRIS "+p.merchant);
  QR_PAY=null;
@@ -5224,7 +5238,7 @@ window.CHAINLYSSO_FIREBASE_CONFIG={"apiKey": "AIzaSyDxJ8oAAUghAzkqWeIPWq1eLz5vav
  }).catch(function(){status("Firebase tidak terjangkau — data demo tersimpan lokal di browser ini.")});
 })();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.4.0" data-app="chainly-superapp" data-app-name="Chainly Super App" data-db="on" data-chip="off" defer></script>
+<script src="/chainlyid/chainlysso.js?v=1.5.0" data-app="chainly-superapp" data-app-name="Chainly Super App" data-db="on" data-chip="off" defer></script>
 <script>/* Sinkron realtime Firebase: data berubah di aplikasi lain -> tampilan ikut tanpa refresh */
 window.addEventListener("chainlydb:synced",function(){try{
  if(typeof renderAll==="function")renderAll();
