@@ -37,15 +37,29 @@
    <div class="panel">
     <p class="eyebrow">🎆 Selamat Tahun Baru 2027 🎆</p>
     <h1>Jump Cat</h1>
-    <p class="lead">Mochi merayakan Tahun Baru di atap kota! Lompat dua kali di bawah kembang api, ambil koin dan ikan, jangan kena duri.</p>
+    <p class="lead">Mochi merayakan Tahun Baru! Ambil 🚀 roket & 🧲 magnet, injak anjing penjaga 🐶, selesaikan misi harian.</p>
     <div class="level-row" role="group" aria-label="Pilih level">
      <button class="level-btn" data-level="0" type="button">1<span>Atap Pasar</span></button>
      <button class="level-btn" data-level="1" type="button">2<span>Gang Lampion</span></button>
      <button class="level-btn" data-level="2" type="button">3<span>Menara Bulan</span></button>
+     <button class="level-btn" data-level="3" type="button">4<span>Kembang Api</span></button>
+    </div>
+    <div class="skin-row" role="group" aria-label="Pilih skin kucing"></div>
+    <div class="mode-row">
+     <button id="endlessBtn" class="mode-btn" type="button">♾️ Mode Endless</button>
+     <button id="raceBtn" class="mode-btn" type="button">🏁 Balapan 2 Pemain</button>
     </div>
     <button id="startBtn" class="primary" type="button">Mulai Lompat</button>
     <p class="controls-note">Keyboard: ← → / A/D bergerak, Spasi lompat, <b>X = JUMP 2x</b>. HP: tombol ◀ ▶, LOMPAT, dan JUMP 2x.</p>
     <p id="bestLine" class="best"></p>
+    <div class="menu-box">
+     <h3>🎯 Misi Harian <span id="fishBank"></span></h3>
+     <ul id="missionList" class="mission-list"></ul>
+    </div>
+    <div class="menu-box">
+     <h3>🏆 Leaderboard <small>(di perangkat ini)</small></h3>
+     <ol id="scoreList" class="score-list"></ol>
+    </div>
    </div>
   </div>
 
@@ -66,6 +80,14 @@
    </div>
   </div>
 
+  <div id="raceTouch" class="race-touch hidden" aria-label="Kontrol balapan 2 pemain">
+   <div class="race-cluster"><span>P1</span>
+    <button id="p1Left" type="button">◀</button><button id="p1Right" type="button">▶</button>
+    <button id="p1Jump" class="race-jump" type="button">LOMPAT</button></div>
+   <div class="race-cluster"><span>P2</span>
+    <button id="p2Jump" class="race-jump" type="button">LOMPAT</button>
+    <button id="p2Left" type="button">◀</button><button id="p2Right" type="button">▶</button></div>
+  </div>
   <div class="touch" aria-label="Kontrol sentuh">
    <div class="touch-left">
     <button id="leftBtn" type="button" aria-label="Gerak kiri">◀</button>

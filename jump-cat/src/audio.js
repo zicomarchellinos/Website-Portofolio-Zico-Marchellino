@@ -18,5 +18,7 @@ export const sfx={
  spring(){tone(300,1200,0.24,'sine',0.13);},
  win(){[523,659,784,1046].forEach((f,i)=>tone(f,f,0.22,'triangle',0.11,i*0.13));},
  lose(){[392,330,262].forEach((f,i)=>tone(f,f*0.92,0.26,'triangle',0.1,i*0.16));},
+ power(){[440,660,880,1320].forEach((f,i)=>tone(f,f*1.2,0.14,'triangle',0.1,i*0.07));},
+ bark(){tone(300,140,0.12,'square',0.09);tone(300,140,0.12,'square',0.09,0.16);},
  meow(){tone(740,520,0.18,'sawtooth',0.035);tone(520,680,0.16,'sawtooth',0.03,0.14);}
 };
