@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank: demo fiktif aplikasi bank digital modern (putih biru, kartu saldo besar) (tumpukan kartu ala Apple Wallet, branding Chainly) dengan login ChainlySSO, KYC, Face ID, PIN transaksi, transfer, top up e-wallet (DANA/OVO/GoPay/ShopeePay/LinkAja), pulsa & paket data, QRIS scan kamera + terima QR, investasi crypto simulasi, dashboard grafik keuangan, tabungan tujuan autodebet, bayar tagihan lengkap, split bill & minta uang, dan mode desktop responsif dengan sidebar.">
+<meta name="description" content="ChainlyBank v3.0.0: demo fiktif mobile banking iOS putih-biru, sederhana dan responsif. Login ChainlySSO, KYC, Face ID, kartu debit/kredit, transfer review PIN, QRIS, kurs valas, poin. Bukan bank sungguhan.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -4158,6 +4158,10 @@ function doTransfer(){
 function showTransferReview(){
   if(!SEND)return;
   var bank="ChainlyBank",dest=SEND.dest,name=SEND.name,c=fxCalc();
+  /* Kunci kurs saat review: debit saat eksekusi = yang ditampilkan,
+     walau kurs live berubah di tengah PIN. */
+  SEND.fxLock={ccy:c.ccy,amt:SEND.amt,foreign:c.foreign,mid:c.mid,bank:c.bank,
+    idrNominal:c.idrNominal,fee:c.fee,total:c.total};
   var cbRecipient=SEND.cbRecipient||cbLookup(dest);
   if(cbRecipient)name=cbRecipient.name;
   var now=new Date();
@@ -4200,7 +4204,8 @@ function executeTransfer(){
   var cbRecipient=cbLookup(dest);
   if(!cbRecipient){toast(t("acctNotFound"));return}
   if(cbRecipient)name=cbRecipient.name;
-  var c=fxCalc();
+  var c=(SEND.fxLock&&SEND.fxLock.ccy===(SEND.ccy||"IDR")&&SEND.fxLock.amt===SEND.amt)
+    ?SEND.fxLock:fxCalc();
   if(c.total>S.account.balance){toast(t("insufficient"));showTransferReview();return}
   var fx=c.ccy!=="IDR"?{ccy:c.ccy,foreignAmt:c.foreign,midRate:c.mid,bankRate:c.bank,spreadPct:0.5,
     idrNominal:c.idrNominal,rateSource:FX.live?"open.er-api.com (live)":t("rateOffline"),rateUpdatedAt:FX.updatedAt}:null;
@@ -6537,7 +6542,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.8.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.9.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
@@ -6743,10 +6748,21 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    if(send&&ready()&&window.ChainlyDB.state.uid){
     var dir={};try{dir=JSON.parse(localStorage.getItem("chainlybank_directory")||"{}")}catch(e){}
     var rec=dir[send.dest];
-    if(rec&&rec.uid){
-     var amt=+(String(send.amt||send.amount||send.nominal||0).replace(/\D/g,""))||0;
+    /* FIX KURS (29 Des 2026): nominal Firebase WAJIB setara IDR hasil
+       konversi (tx.nominal), bukan nominal valas mentah send.amt —
+       dulu transfer 10 USD terkredit Rp10 ke penerima. Ambil dari tx
+       yang benar-benar tercipta; bila eksekusi gagal (tidak ada tx
+       baru) jangan catat ke Firebase sama sekali. */
+    var after=null;try{after=JSON.parse(localStorage.getItem("chainlybank_state")||"null")}catch(e){}
+    var beforeRefs={};((before&&before.txs)||[]).forEach(function(x){beforeRefs[x.ref||x.id]=1});
+    var tx=((after&&after.txs)||[]).filter(function(x){
+      return x&&!beforeRefs[x.ref||x.id]&&x.kind==="transfer"&&x.recipientAcct===send.dest})[0];
+    if(rec&&rec.uid&&tx){
+     var amt=Math.round(tx.nominal||0);
      if(amt>0)ChainlyDB.transfer({alreadyDebited:true,toUid:rec.uid,toName:rec.name,toAccount:send.dest,
-       amount:amt,note:send.note||"Transfer sesama ChainlyBank (demo)",
+       amount:amt,ref:tx.ref,fx:tx.fx?{ccy:tx.fx.ccy,amount:tx.fx.foreignAmt,
+         rate:tx.fx.bankRate,midRate:tx.fx.midRate,fee:tx.fee||0}:null,
+       note:send.note||"Transfer sesama ChainlyBank (demo)",
        fromName:before&&before.account?before.account.holder:"",
        fromAccount:before&&before.account?before.account.number:""})
       .then(function(){if(window.toast)toast("Transfer tercatat di Firebase chainlysso (demo).")})
@@ -6830,5 +6846,370 @@ window.addEventListener("chainlydb:synced",function(){try{
  if(typeof renderAll==="function")renderAll();
  else if(typeof render==="function")render();
 }catch(e){}});</script>
+<!-- cb-ios v3.0.0 (2026-12-29): iOS mobile banking UI/UX, simple + responsive.
+     White-blue, grouped background, large title, grouped lists, bottom tab bar.
+     Original Chainly branding. All features/data keys unchanged. -->
+<style id="cb-ios-style">
+:root{
+  --blue:#0071E3; --blue2:#0B2A52; --blue3:#0071E3; --sky:#EAF2FE; --sky2:#DCEBFD;
+  --ink:#1C1C1E; --muted:#6E6E73; --line:#E3E3E8; --bg:#F2F2F7; --card:#fff;
+  --green:#248A3D; --red:#D70015; --amber:#B25000; --radius:16px;
+  --shadow:none;
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:#F2F2F7!important;color:var(--ink);display:block;min-height:100dvh;
+  letter-spacing:-.01em;
+}
+.phone{
+  width:100%!important;height:100dvh!important;max-width:none;margin:0 auto;
+  background:#F2F2F7;border:0!important;border-radius:0!important;box-shadow:none!important;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+}
+.phone::before{display:none!important}
+.statusbar{display:none!important}
+.wrap{max-width:640px;padding:0 20px}
+/* ---- top bar: plain white, hairline ---- */
+.topbar{
+  position:sticky;top:0;z-index:60;background:rgba(255,255,255,.92);
+  border-bottom:1px solid var(--line);box-shadow:none!important;backdrop-filter:none;
+}
+.topbar-in{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px}
+.logo{color:var(--ink)!important;font-weight:700;font-size:1.05rem;text-decoration:none;display:flex;align-items:center;gap:9px}
+.logo em{color:var(--blue)!important}
+.logo small{display:none}
+.logo-mark{
+  width:34px;height:34px;border-radius:9px;background:var(--blue);color:#fff;
+  display:grid;place-items:center;font-weight:800;font-size:1rem;flex:none;
+}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.desk-search{display:none!important}
+.cb-theme-btn{
+  width:40px;height:40px;border-radius:50%;background:#E9E9EE;font-size:1rem;
+  display:grid;place-items:center;flex:none;
+}
+.lang-toggle{display:flex;background:#E9E9EE;border-radius:99px;padding:3px;flex:none}
+.lang-toggle button{padding:6px 13px;border-radius:99px;font-weight:600;font-size:.85rem;color:var(--muted);min-height:32px}
+.lang-toggle button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+#topChip .chip{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.9rem}
+@media(max-width:560px){#topChip .chip span:last-child{display:none}}
+/* ---- app column ---- */
+#app{max-width:1080px;margin:0 auto;width:100%}
+.app-shell{max-width:640px;margin:0 auto;padding:6px 20px 110px;width:100%}
+.cb-large-title{padding:14px 2px 4px}
+.cb-large-title h1{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.cb-large-title small{color:var(--muted);font-weight:600}
+h1,h2,h3{letter-spacing:-.02em;color:var(--ink)}
+.muted{color:var(--muted)}
+/* ---- balance card: one solid blue card, no glow ---- */
+.hero-card{
+  background:linear-gradient(150deg,#0A84FF,#0057B8 70%,#0B2A52)!important;
+  border-radius:22px;padding:22px;color:#fff;margin:12px 0 18px;
+  box-shadow:0 12px 28px rgba(0,87,184,.28)!important;transform:none!important;
+}
+.hero-card .greet-row{display:flex;align-items:center;gap:12px}
+.hero-card .greet-small{color:#CFE6FF;font-size:.85rem}
+.hero-card .greet-name{font-weight:700;font-size:1.05rem}
+.hero-card .bell{
+  margin-left:auto;width:42px;height:42px;border-radius:50%;
+  background:rgba(255,255,255,.18);font-size:1.05rem;position:relative;flex:none;
+}
+.hero-card .nbadge{
+  position:absolute;top:-4px;right:-4px;background:#FF3B30;color:#fff;border-radius:99px;
+  font-size:.68rem;font-weight:700;padding:2px 6px;
+}
+.hero-bal-label{margin-top:20px;color:#CFE6FF;font-size:.85rem;font-weight:600}
+.hero-bal{font-size:2.15rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:2px 0 8px}
+.hero-bal button{color:#fff;font-size:1.05rem;padding:6px;vertical-align:middle}
+.hero-acct{color:#E3F0FF;font-size:.88rem;line-height:1.55}
+.hero-acct .mono{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.cb-copy-acct{
+  background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:5px 12px;
+  font-size:.78rem;font-weight:700;margin-left:8px;min-height:30px;vertical-align:middle;
+}
+.hero-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.hero-actions .pill{
+  background:rgba(255,255,255,.16);color:#fff;border-radius:14px;padding:12px 4px;
+  font-weight:600;font-size:.85rem;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:64px;
+}
+.hero-actions .pill span{font-size:1.2rem}
+.hero-actions .pill:active{background:rgba(255,255,255,.3)}
+/* ---- sections as iOS grouped cards ---- */
+.section{margin:0 0 22px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 2px 8px}
+.section-head h3{font-size:1.12rem;font-weight:700}
+.section-head button{color:var(--blue);font-weight:600;font-size:.92rem;padding:6px 2px;min-height:36px}
+.svc-tiles{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:6px 2px;background:#fff;
+  border-radius:18px;padding:16px 8px;
+}
+.svc-tile{
+  display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 2px;
+  font-size:.8rem;font-weight:600;color:var(--ink);border-radius:14px;min-height:76px;text-align:center;
+}
+.svc-tile:active{background:var(--sky)}
+.svc-tile .ic{
+  width:50px;height:50px;border-radius:50%;background:var(--sky);
+  display:grid;place-items:center;font-size:1.35rem;
+}
+.tx-flat,.card{
+  background:#fff;border-radius:18px;padding:6px 16px;box-shadow:none!important;border:0;
+}
+.card{padding:18px}
+.tx{
+  display:flex;align-items:center;gap:12px;padding:13px 0;width:100%;text-align:left;
+  border-bottom:1px solid var(--line);min-height:60px;background:none;
+}
+.tx:last-child{border-bottom:0}
+.tx .ic,.tx .ava{
+  width:42px;height:42px;border-radius:50%;background:var(--sky);flex:none;
+  display:grid;place-items:center;font-size:1.1rem;
+}
+.row-item,.svc-row{
+  display:flex;align-items:center;gap:12px;padding:14px 0;width:100%;text-align:left;
+  border-bottom:1px solid var(--line);min-height:56px;background:none;font-weight:600;
+}
+.row-item:last-child,.svc-row:last-child{border-bottom:0}
+/* home: keep it simple — promo/income/quick-send live in their own pages */
+.wpay-promo-sec{display:none!important}
+
+.quick-send{display:flex;gap:14px;overflow-x:auto;background:#fff;border-radius:18px;padding:16px;scrollbar-width:none}
+.quick-send::-webkit-scrollbar{display:none}
+.qs{display:flex;flex-direction:column;align-items:center;gap:7px;flex:none;min-width:60px;font-weight:600}
+.qs .ava{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:var(--blue)}
+.qs.plus .ava{background:var(--sky);color:var(--blue);font-size:1.4rem}
+.income-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.income-card{background:#fff;border-radius:18px;padding:16px}
+.income-card .ic{font-size:1.3rem;margin-bottom:8px}
+.income-card small{color:var(--muted);font-weight:600;display:block}
+.income-card b{font-size:1rem}
+body.cb-dark .quick-send,body.cb-dark .income-card{background:#1C1C1E}
+@media(max-width:560px){.income-row{grid-template-columns:1fr}.income-card{display:flex;align-items:center;gap:12px}.income-card .ic{margin:0}.income-card b{margin-left:auto}}
+/* ---- wallet card stack ---- */
+.cb-stack-card,.vcard{border-radius:20px;box-shadow:0 10px 24px rgba(11,42,82,.22)!important;transform:none!important}
+/* ---- buttons & forms: 52px, 16px text (no iOS zoom) ---- */
+.btn{
+  background:var(--blue);color:#fff;border-radius:14px;min-height:52px;
+  padding:14px 22px;font-weight:700;font-size:1rem;box-shadow:none!important;transform:none!important;
+}
+.btn:active{background:#0057B8}
+.btn.block{display:block;width:100%}
+.btn.ghost{background:var(--sky);color:var(--blue)}
+.btn.ghost:active{background:var(--sky2)}
+.btn.small{min-height:44px;padding:10px 16px;font-size:.92rem}
+.sso-btn{
+  display:block;width:100%;min-height:52px;border-radius:14px;background:#fff;
+  border:1.5px solid var(--line);font-weight:700;font-size:1rem;color:var(--ink);
+}
+input,select,textarea{
+  min-height:52px;font-size:16px;padding:13px 15px;border:1.5px solid var(--line);
+  border-radius:13px;background:#fff;color:var(--ink);width:100%;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.16);outline:none}
+label{font-size:.88rem;font-weight:600;color:var(--muted);display:block;margin:16px 0 7px}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:84px}
+.pw-toggle{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);color:var(--blue);
+  font-weight:700;padding:10px 12px;min-height:44px;font-size:.9rem;
+}
+.remember{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:500}
+.remember input{width:22px;height:22px;min-height:22px;accent-color:var(--blue);flex:none}
+.err{background:#FDECEA;color:#8F1D12;border-radius:13px;padding:13px 15px;margin:12px 0;font-weight:600}
+.field-err{color:var(--red);font-size:.85rem;margin-top:5px;min-height:0}
+.secure-note{
+  display:flex;gap:9px;background:var(--sky);color:var(--blue2);border-radius:13px;
+  padding:13px 15px;font-size:.88rem;line-height:1.5;margin:14px 0;
+}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);margin:20px 0 14px;font-size:.88rem}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+/* ---- login: simple, like a banking app sign-in ---- */
+.login-hero{background:#F2F2F7!important;color:var(--ink);padding:0}
+.cb-util,.cb-prodnav,.feature-grid,.cb3d-stage{display:none!important}
+.cb-hero-copy{padding:26px 20px 2px;max-width:640px}
+.cb-hero-copy h1{font-size:1.9rem;font-weight:800;letter-spacing:-.03em;color:var(--ink);max-width:22ch}
+.cb-hero-copy p{color:var(--muted);margin-top:8px;line-height:1.55;max-width:52ch}
+.login-grid{max-width:640px;padding:16px 20px 60px}
+.auth-card{
+  background:#fff;border-radius:20px;padding:8px 20px 24px;box-shadow:none!important;transform:none!important;
+}
+.auth-tabs{display:flex;background:#E9E9EE;border-radius:12px;padding:3px;margin:14px 0 6px}
+.auth-tabs button{flex:1;padding:11px;border-radius:10px;font-weight:700;color:var(--muted);min-height:46px}
+.auth-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.15)}
+.auth-body h2{font-size:1.35rem;font-weight:800;margin-top:12px}
+.auth-links{display:flex;flex-direction:column;gap:2px;margin-top:12px}
+.auth-links button{color:var(--blue);font-weight:600;text-align:left;padding:11px 2px;min-height:44px}
+/* ---- bottom tab bar: the one glass element ---- */
+.bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:65;display:flex;
+  background:rgba(255,255,255,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+.bottom-nav button{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:#8E8E93;font-size:.72rem;font-weight:600;padding:6px 2px;border-radius:12px;min-height:52px;
+}
+.bottom-nav button span{font-size:1.35rem;line-height:1.15}
+.bottom-nav button.on{color:var(--blue)}
+#cvBadge{bottom:calc(84px + env(safe-area-inset-bottom))!important;right:14px!important;background:#0B2A52!important}
+#foot{
+  max-width:640px;margin:0 auto;padding:6px 20px 120px;color:var(--muted);
+  font-size:.8rem;line-height:1.55;text-align:center;
+}
+body:not(.cb-authed) #foot{padding-bottom:40px}
+/* ---- sheets / modals ---- */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:80;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.modal{
+  background:#fff;width:min(560px,100%);max-height:92dvh;overflow-y:auto;
+  border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:none!important;
+}
+@media(min-width:700px){
+  .modal-bg{align-items:center;padding:24px}
+  .modal{border-radius:24px}
+}
+.back-row{display:flex;align-items:center;gap:10px;padding:12px 0 4px}
+.back-row button{color:var(--blue);font-weight:700;padding:10px 4px;min-height:44px;font-size:1rem}
+.review-table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+.review-table td{padding:13px 15px;border-bottom:1px solid var(--line);vertical-align:top}
+.review-table tr:last-child td{border-bottom:0}
+.review-table td:first-child{color:var(--muted);font-weight:600;width:42%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice-grid,.type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.fin-card,.fin-kpi{background:#fff;border-radius:18px;padding:16px;box-shadow:none!important;transform:none!important}
+.feature{box-shadow:none!important;transform:none!important}
+.cb3d-glare::after{display:none!important}
+.cb3d-in{animation:none!important}
+/* ---- desktop: sidebar + wider column, still simple ---- */
+.desk-nav{display:none}
+@media(min-width:1024px){
+  #app{display:grid;grid-template-columns:260px 1fr;align-items:start;gap:8px}
+  body:not(.cb-authed) #app{display:block}
+  .desk-nav{
+    display:block;position:sticky;top:65px;padding:22px 8px 22px 20px;
+  }
+  .desk-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+  .desk-brand small{display:block;color:var(--muted);font-size:.78rem}
+  .desk-acct{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:16px}
+  .desk-acct small{color:var(--muted);font-weight:600;display:block}
+  .desk-acct b{font-variant-numeric:tabular-nums}
+  .desk-nav nav{display:flex;flex-direction:column;gap:2px}
+  .desk-nav nav button,.desk-foot button{
+    display:flex;align-items:center;gap:11px;text-align:left;padding:11px 13px;
+    border-radius:12px;font-weight:600;color:var(--ink);min-height:46px;width:100%;
+  }
+  .desk-nav nav button .ic,.desk-foot button .ic{width:26px;text-align:center;font-size:1.05rem}
+  .desk-nav nav button:hover,.desk-foot button:hover{background:#E9E9EE}
+  .desk-nav nav button.on{background:var(--sky);color:var(--blue)}
+  .desk-foot{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  .app-shell{max-width:760px;margin:0;padding:10px 28px 60px}
+  .bottom-nav{display:none}
+  #cvBadge{bottom:18px!important}
+  #foot{padding-bottom:36px}
+  .svc-tiles{grid-template-columns:repeat(5,1fr)}
+}
+/* ---- landscape phones: compact tab bar ---- */
+@media(max-height:500px) and (orientation:landscape){
+  .bottom-nav button{min-height:44px;padding:3px 2px}
+  .bottom-nav button span{font-size:1.1rem}
+  .app-shell{padding-bottom:76px}
+  .cb-hero-copy{padding-top:14px}
+  .cb-hero-copy h1{font-size:1.5rem}
+}
+/* ---- dark mode (existing toggle) ---- */
+body.cb-dark{background:#000!important;color:#F5F5F7}
+body.cb-dark .phone,body.cb-dark .login-hero{background:#000!important}
+body.cb-dark .topbar{background:rgba(18,18,20,.94);border-bottom-color:#2C2C2E}
+body.cb-dark .logo,body.cb-dark h1,body.cb-dark h2,body.cb-dark h3,
+body.cb-dark .cb-large-title h1,body.cb-dark .cb-hero-copy h1{color:#F5F5F7}
+body.cb-dark .card,body.cb-dark .tx-flat,body.cb-dark .svc-tiles,body.cb-dark .auth-card,
+body.cb-dark .modal,body.cb-dark .fin-card,body.cb-dark .fin-kpi,body.cb-dark .desk-acct,
+body.cb-dark .review-table{background:#1C1C1E;color:#F5F5F7}
+body.cb-dark .svc-tile,body.cb-dark .row-item,body.cb-dark .svc-row{color:#F5F5F7}
+body.cb-dark .svc-tile .ic,body.cb-dark .tx .ic,body.cb-dark .tx .ava{background:#0B2A52}
+body.cb-dark input,body.cb-dark select,body.cb-dark textarea{
+  background:#1C1C1E;border-color:#38383A;color:#F5F5F7;
+}
+body.cb-dark .sso-btn{background:#1C1C1E;border-color:#38383A;color:#F5F5F7}
+body.cb-dark .lang-toggle,body.cb-dark .auth-tabs,body.cb-dark .cb-theme-btn{background:#2C2C2E}
+body.cb-dark .lang-toggle button.on,body.cb-dark .auth-tabs button.on{background:#48484A;color:#fff}
+body.cb-dark .bottom-nav{background:rgba(18,18,20,.9);border-top-color:#2C2C2E}
+body.cb-dark .tx,body.cb-dark .row-item,body.cb-dark .svc-row,
+body.cb-dark .review-table td{border-bottom-color:#2C2C2E}
+body.cb-dark .secure-note{background:#0B2A52;color:#CFE6FF}
+body.cb-dark .btn.ghost{background:#0B2A52;color:#7DB8FF}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* cb-ios fixes over legacy layers */
+.logo-mark::after{content:none!important}
+.logo-mark{overflow:hidden;line-height:1}
+#csso-chip{display:none!important}
+.login-hero::before,.login-hero::after,.cb-hero-copy::before,.cb-hero-copy::after{content:none!important;display:none!important}
+.login-hero{background:#F2F2F7!important}
+.login-grid{margin-top:0!important}
+.auth-card{margin-top:0!important}
+.hero-card,.hero-card h1,.hero-card h2,.hero-card h3,.hero-card .greet-name,.hero-card .hero-bal{color:#fff!important}
+.hero-actions{background:transparent!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+.hero-actions .pill{border:0!important;box-shadow:none!important}
+.bottom-nav button span{
+  width:auto!important;height:auto!important;border-radius:0!important;background:none!important;
+  box-shadow:none!important;margin:0!important;color:inherit!important;
+  display:block!important;line-height:1.15!important;
+}
+.bottom-nav button{overflow:visible}
+body:not(.cb-authed) #cvBadge{display:none!important}
+body.cb-dark .login-hero{background:#000!important}
+
+body .app-shell .hero-card{
+  background:linear-gradient(150deg,#0A84FF,#0057B8 70%,#0B2A52)!important;
+  color:#fff!important;border-radius:22px!important;margin:12px 0 18px!important;padding:22px!important;
+}
+body .app-shell .hero-actions .pill{background:rgba(255,255,255,.16)!important;color:#fff!important}
+[id^="csso-"]{display:none!important}
+.desk-brand .logo-mark{background:var(--blue)!important;color:#fff!important;width:38px;height:38px;border-radius:10px}
+.desk-acct{background:#fff!important;color:var(--ink)!important;box-shadow:none!important}
+.desk-acct small{color:var(--muted)!important}
+.desk-nav{background:transparent!important;box-shadow:none!important;border:0!important}
+body.cb-dark .desk-acct{background:#1C1C1E!important;color:#F5F5F7!important}
+
+.login-hero h1::before,.cb-hero-copy h1::before{display:none!important;content:none!important}
+.desk-brand{display:none!important}
+</style>
+<script id="cb-ios-script">
+/* cb-ios v3.0.0 helpers: copy account number from home, version marker.
+   No data keys changed; copyAcct() already exists in the app. */
+(function(){
+  "use strict";
+  var VERSION="v3.0.0";
+  function enhance(){
+    var acct=document.querySelector(".hero-acct .mono");
+    if(acct&&!document.querySelector(".cb-copy-acct")&&typeof window.copyAcct==="function"){
+      var b=document.createElement("button");
+      b.type="button";b.className="cb-copy-acct";
+      b.textContent=(document.documentElement.lang==="en")?"Copy":"Salin";
+      b.setAttribute("aria-label","Copy account number");
+      b.onclick=function(){window.copyAcct()};
+      acct.parentNode.appendChild(b);
+    }
+    var foot=document.getElementById("foot");
+    if(foot&&foot.textContent&&foot.textContent.indexOf(VERSION)<0){
+      foot.textContent=foot.textContent.replace(/\s+$/,"")+" • ChainlyBank "+VERSION+" (iOS UI)";
+    }
+  }
+  var pending=false;
+  new MutationObserver(function(){
+    if(pending)return;pending=true;
+    requestAnimationFrame(function(){pending=false;enhance()});
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);
+  else enhance();
+})();
+</script>
 </body>
 </html>
