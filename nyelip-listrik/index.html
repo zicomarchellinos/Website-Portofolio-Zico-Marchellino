@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1f4a">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Chainly Games">
-<title>Chainly Games 🎄🎮 Super App Game Chainly — ChainlyRacing & Mini Games Santa</title>
+<title>Chainly Games | Super App Game Chainly</title>
 <meta name="description" content="Chainly Games, super app game Chainly dalam satu link: 20 game — Chainly UNO, ChainlyRacing, Santa Stumble Party (online), ChainlySpin (roda + slots), ChainlyDraw, ChainlyColor, ChainlyHorror, ChainlyFPS, Santa Maze, Santa Terbang, Santa Pinball, Lawan Kata Natal, Santa Puzzle Match, Rusa Snake, Santa Breaker, Tangkap Hadiah, Memory Card Natal, Santa Space Shooter, Santa Runner, dan Catur Santa vs Elf. Satu akun ChainlySSO untuk semua.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="stylesheet" href="styles.css">
@@ -79,7 +79,7 @@
 </script>
 
 <header id="topbar">
-  <button type="button" class="brand brand-btn" id="brandBtn" aria-label="Ke halaman utama Chainly Games"><span class="bolt">🎄</span> Chainly<em>Games</em> <span class="brand-xmas">Edisi Natal</span></button>
+  <button type="button" class="brand brand-btn" id="brandBtn" aria-label="Ke halaman utama Chainly Games"><span class="bolt" aria-hidden="true">🎮</span> Chainly<em>Games</em> <span class="brand-xmas">Super App</span></button>
   <div class="top-actions">
     <span id="highScore" title="Skor tertinggi">🏆 0</span>
     <span id="perfHud" title="FPS, koneksi internet & status sinkron ChainlySSO"><span id="fpsVal">— FPS</span><span id="netVal">🌐 …</span><span id="ssoVal" data-sso-sync data-sso-short>● …</span></span>
@@ -141,19 +141,40 @@
   <section id="hub" class="overlay" aria-label="Halaman utama Chainly Games">
     <div class="hub-inner app-home">
       <div class="app-head">
-        <button type="button" id="hubAvatar" class="app-avatar" aria-label="Buka profil ChainlySSO">🎅<span class="sync-dot" data-sync-dot></span></button>
+        <button type="button" id="hubAvatar" class="app-avatar" aria-label="Buka profil ChainlySSO">🎮<span class="sync-dot" data-sync-dot></span></button>
         <div class="app-greet">
           <p class="app-hello" id="hubGreet">Halo, Pemain! 👋</p>
-          <p class="app-subline"><span data-sso-sync>● ChainlySSO</span> · 20 game · Edisi Natal 🎄</p>
+          <p class="app-subline"><span data-sso-sync>● ChainlySSO</span> · <span data-i18n="gamesCount">20 game</span></p>
         </div>
-        <button type="button" id="hubWalletChip" class="wallet-chip" aria-label="Dompet dan poin Chainly">💰 <b id="hubWalletVal">Rp0</b><small id="hubPointsVal">⭐ 0 poin</small></button>
+        <button type="button" id="hubLangBtn" class="lang-btn" aria-label="Ganti bahasa Indonesia atau English"><b data-lang-id>ID</b><span aria-hidden="true">|</span><span data-lang-en>EN</span></button>
         <button type="button" id="hubNotifBtn" class="app-icon-btn" aria-label="Notifikasi dan hadiah harian">🔔<span id="hubNotifBadge" class="notif-badge" hidden>1</span></button>
       </div>
       <div id="hubAccountBar" aria-live="polite"></div>
       <div class="hub-tools">
-        <label class="hub-search">🔎 <input id="hubSearch" type="search" placeholder="Cari game, kategori, atau kata kunci…" aria-label="Cari game" autocomplete="off"></label>
+        <label class="hub-search"><span aria-hidden="true">🔎</span> <input id="hubSearch" type="search" placeholder="Cari game, kategori, atau kata kunci…" aria-label="Cari game" autocomplete="off"></label>
       </div>
-      <div class="hub-home-only">
+      <section class="wallet-card" aria-label="Dompet dan poin Chainly Games">
+        <div class="wallet-card-top">
+          <div>
+            <p class="wallet-card-label" data-i18n="demoBalance">Saldo demo</p>
+            <p class="wallet-card-value"><span id="hubWalletVal">Rp0</span>
+              <button type="button" id="hubBalanceToggle" class="eye-btn" aria-label="Sembunyikan saldo" aria-pressed="false">👁️</button></p>
+            <p class="wallet-card-points" id="hubPointsVal">⭐ 0 poin</p>
+          </div>
+          <span class="wallet-card-mark" aria-hidden="true">💳</span>
+        </div>
+        <div class="wallet-card-actions">
+          <button type="button" id="hubWithdrawBtn">🏦 <span data-i18n="withdraw">Tarik ke ChainlyBank</span></button>
+          <button type="button" id="hubTopupBtn">➕ <span data-i18n="topup">Isi saldo</span></button>
+          <button type="button" id="hubWalletBtn">🧾 <span data-i18n="history">Riwayat</span></button>
+        </div>
+        <p class="wallet-card-note" data-i18n="demoNote">Play-to-Earn demo di browser ini. Bukan uang asli.</p>
+      </section>
+      <div class="section-tools">
+        <h2 data-i18n="featured">Unggulan untukmu</h2>
+        <button type="button" id="hubSectionsToggle" class="hide-btn" aria-expanded="true" aria-controls="hubHomeSections">🙈 <span data-i18n="hideSections">Sembunyikan menu</span></button>
+      </div>
+      <div class="hub-home-only" id="hubHomeSections">
         <div id="hubCarousel" class="app-carousel" aria-label="Game unggulan"></div>
         <div id="hubDots" class="carousel-dots" aria-hidden="true"></div>
         <nav id="hubQuick" class="quick-menu" aria-label="Menu cepat kategori game"></nav>
@@ -163,32 +184,32 @@
       </div>
       <div id="hubLastPlayed" class="hub-last" hidden></div>
       <div class="all-games-head">
-        <h2 class="hub-list-title" id="hubAllTitle">🎮 Semua Game <span id="hubCount"></span>
+        <h2 class="hub-list-title" id="hubAllTitle">🎮 <span data-i18n="allGames">Semua Game</span> <span id="hubCount"></span>
           <button type="button" id="hubCatsToggle" class="cats-toggle" aria-expanded="true" aria-controls="hubCats" aria-label="Sembunyikan pilihan kategori">⌄</button>
           <span id="hubCatsHiddenInfo" class="cats-hidden-info" hidden></span>
         </h2>
-        <label class="sort-wrap">Urutkan
+        <label class="sort-wrap"><span data-i18n="sort">Urutkan</span>
           <select id="hubSort" aria-label="Urutkan game">
-            <option value="populer">🔥 Terpopuler</option>
+            <option value="populer" data-i18n-opt="sortPopular">🔥 Terpopuler</option>
             <option value="rating">⭐ Rating</option>
-            <option value="skor">🏆 Skor saya</option>
-            <option value="nama">🔤 Nama A–Z</option>
+            <option value="skor" data-i18n-opt="sortScore">🏆 Skor saya</option>
+            <option value="nama" data-i18n-opt="sortName">🔤 Nama A-Z</option>
           </select>
         </label>
       </div>
       <div id="hubCats" class="chip-row app-filter" role="listbox" aria-label="Kategori game"></div>
       <div id="hubGames" class="hub-games"></div>
-      <p id="hubEmpty" class="hub-empty" hidden>Game tidak ditemukan. Coba kata kunci atau kategori lain ya 🎄</p>
+      <p id="hubEmpty" class="hub-empty" hidden data-i18n="empty">Game tidak ditemukan. Coba kata kunci atau kategori lain.</p>
       <div class="hub-actions">
         <button id="hubLeaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
-        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.6.0</button>
-        <button id="hubFsBtn" type="button" class="ghost-btn">⛶ Layar Penuh</button>
+        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.7.0</button>
+        <button id="hubFsBtn" type="button" class="ghost-btn">⛶ <span data-i18n="fullscreen">Layar Penuh</span></button>
         <button id="hubBgBtn" type="button" class="ghost-btn">🎅 Background Santa: Nyala</button>
-        <button id="hubProfileBtn" type="button" class="ghost-btn">👤 Profil ChainlySSO</button>
-        <button id="hubAboutBtn" type="button" class="ghost-btn">ℹ️ Tentang Aplikasi</button>
-        <button id="hubChangelogBtn" type="button" class="ghost-btn">🕘 Riwayat Versi</button>
+        <button id="hubProfileBtn" type="button" class="ghost-btn">👤 <span data-i18n="profile">Profil ChainlySSO</span></button>
+        <button id="hubAboutBtn" type="button" class="ghost-btn">ℹ️ <span data-i18n="about">Tentang Aplikasi</span></button>
+        <button id="hubChangelogBtn" type="button" class="ghost-btn">🕘 <span data-i18n="changelog">Riwayat Versi</span></button>
       </div>
-      <p class="hub-foot">🎵 Musik Natal public domain · 📊 FPS &amp; koneksi di bar atas · saldo, poin &amp; skor demo tersimpan di perangkat ini · Selamat Natal! 🎁❄️</p>
+      <p class="hub-foot" data-i18n="foot">Saldo, poin, dan skor demo tersimpan di perangkat ini. Satu akun ChainlySSO untuk semua aplikasi Chainly.</p>
     </div>
   </section>
 
@@ -216,7 +237,7 @@
         <p id="raceProfileLine" class="controls-hint"></p>
         <div class="menu-row">
           <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
-          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.6.0</button>
+          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.7.0</button>
         </div>
         <h2>⚙️ Kualitas &amp; Controller</h2>
         <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>
@@ -332,7 +353,7 @@
     <div class="panel lb-panel wallet-panel">
       <div class="about-head"><div class="about-logo" aria-hidden="true">🎮🎅</div>
         <h2>Chainly Games</h2>
-        <p class="about-ver">Versi <b id="aboutVersion">6.6.0</b> · Edisi Natal 🎄</p>
+        <p class="about-ver">Versi <b id="aboutVersion">6.7.0</b> · Super App putih-biru</p>
       </div>
       <div class="wallet-tabs" role="tablist" aria-label="Tentang atau riwayat versi">
         <button type="button" id="aboutTabInfo" class="wallet-tab on">ℹ️ Tentang Aplikasi</button>
@@ -393,12 +414,13 @@
 
 
 <nav id="tabbar" aria-label="Navigasi Chainly Games">
-  <button type="button" data-tab="home" class="tab-btn active"><span>🏠</span>Beranda</button>
-  <button type="button" data-tab="games" class="tab-btn"><span>🎮</span>Game</button>
-  <button type="button" data-tab="leaderboard" class="tab-btn"><span>🏆</span>Leaderboard</button>
-  <button type="button" data-tab="profile" class="tab-btn"><span>👤</span>Profil</button>
+  <button type="button" data-tab="home" class="tab-btn active"><span aria-hidden="true">🏠</span><span data-i18n="navHome">Beranda</span></button>
+  <button type="button" data-tab="games" class="tab-btn"><span aria-hidden="true">🎮</span><span data-i18n="navGames">Game</span></button>
+  <button type="button" data-tab="wallet" class="tab-btn"><span aria-hidden="true">💳</span><span data-i18n="navWallet">Dompet</span></button>
+  <button type="button" data-tab="leaderboard" class="tab-btn"><span aria-hidden="true">🏆</span><span>Leaderboard</span></button>
+  <button type="button" data-tab="profile" class="tab-btn"><span aria-hidden="true">👤</span><span data-i18n="navAccount">Akun</span></button>
 </nav>
-<footer id="footbar">🎮 Chainly Games · 20 game: 🃏 UNO · 🏁 Racing · 🎡 Spin · 🎨 Draw/Color · 👻 Horror · 🔫 FPS + 🎅 12 Mini Games Santa · 🎵 musik Natal public domain · login ChainlySSO</footer>
+<footer id="footbar">🎮 Chainly Games · 20 game · Play-to-Earn demo · login ChainlySSO</footer>
 <script src="src/wallet.js"></script>
 <script type="module" src="src/game.js"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
@@ -410,7 +432,7 @@ function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverif
  a.href="/chainlyverify/?app="+app+"&level=verified&return="+encodeURIComponent(location.pathname);
  a.textContent=ok?("✓ ChainlyVerify "+lvl):"Verifikasi di ChainlyVerify";
  a.title="1 verifikasi untuk semua aplikasi Chainly";
- a.style.cssText="position:fixed;right:12px;bottom:76px;z-index:9998;background:#0b1f4a;color:#fff;font:700 12px system-ui;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)";
+ a.style.cssText="position:fixed;right:12px;bottom:92px;z-index:25;background:#0b6bff;color:#fff;font:700 12px system-ui;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;box-shadow:0 6px 18px rgba(11,107,255,.28)";
  document.body.appendChild(a)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",render);else render()})();</script>
 </body>

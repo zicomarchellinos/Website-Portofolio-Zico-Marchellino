@@ -871,3 +871,171 @@ body.q-ringan #startBtn{box-shadow:0 6px 0 #7f1220}
 .changelog-body{padding:4px 16px 14px;line-height:1.6;font-size:14px}
 .changelog-body ul{margin:6px 0;padding-left:19px}.changelog-body li{margin:3px 0}
 #aboutCloseBtn{width:100%;margin-top:16px}
+
+/* ===== v6.7.0 Hub super app mobile modern putih-biru =====
+   Arah: putih untuk permukaan baca, biru Chainly untuk aksi utama,
+   warna thumbnail hanya identitas tiap game. Energi 2, ritme 2, gerak 1. */
+:root{--blue:#0b6bff;--blue-dark:#084aab;--navy:#0b2545;--ink:#10233f;--muted:#52657d;--line:#d7e6fb;--tint:#eef5ff;--bar-h:56px}
+body{background:#f4f8ff}
+button,a,select,input{cursor:pointer}
+input{cursor:text}
+:focus-visible{outline:3px solid rgba(11,107,255,.45);outline-offset:2px}
+.garland{display:none}
+#loading{background:#fff;color:var(--navy)}
+#loading button{background:var(--blue);color:#fff;min-height:48px;padding:12px 22px;font-weight:900}
+.load-logo span{color:var(--blue)}
+#topbar{background:#fff;color:var(--navy);box-shadow:0 1px 0 var(--line);padding:0 14px}
+.brand{color:var(--navy)}
+.brand em{color:var(--blue)}
+.brand .bolt{filter:none}
+.brand-xmas{background:var(--tint);color:var(--blue-dark);border:1px solid var(--line)}
+.top-actions{color:var(--navy)}
+.top-actions button{width:44px;height:44px;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:14px}
+.top-actions button:hover{background:var(--tint)}
+#perfHud{color:var(--muted)}
+#footbar{background:#fff;color:var(--muted);border-top:1px solid var(--line)}
+#hub{background:#f4f8ff;z-index:14}
+.hub-inner.app-home{max-width:1080px;color:var(--ink);padding:16px 16px calc(122px + env(safe-area-inset-bottom))}
+.app-head{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 26px rgba(11,107,255,.09)}
+.app-avatar{border-color:var(--line);background:var(--tint);color:var(--blue-dark)}
+.app-hello{color:var(--navy)}
+.app-subline{color:var(--muted)}
+.lang-btn{flex:0 0 auto;min-width:64px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--blue-dark);font:inherit;font-weight:1000;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 12px}
+.lang-btn:hover{background:var(--tint)}
+.app-icon-btn{border-color:var(--line);color:var(--navy)}
+.notif-badge{background:var(--blue)}
+#hubAccountBar .account-chip{border-color:var(--line);box-shadow:0 6px 18px rgba(11,107,255,.08)}
+.acct-btn{border-color:var(--blue);background:var(--blue);box-shadow:none;min-height:44px}
+.acct-btn.register{background:#fff;color:var(--blue-dark)}
+.hub-search{background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(11,107,255,.08);padding:4px 16px;min-height:56px}
+.hub-search:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(11,107,255,.14)}
+.hub-search input{color:var(--ink);font-size:16px;min-height:44px}
+.hub-search input::placeholder{color:#71839c}
+.wallet-card{margin-top:14px;border-radius:24px;padding:18px;color:#fff;background:linear-gradient(135deg,#0b6bff,#073d8f);box-shadow:0 16px 34px rgba(11,107,255,.24)}
+.wallet-card-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.wallet-card-label{margin:0;font-size:13px;font-weight:800;color:#d7e8ff}
+.wallet-card-value{margin:4px 0 2px;font-size:clamp(27px,7vw,38px);line-height:1.05;font-weight:1000;display:flex;align-items:center;gap:10px}
+.eye-btn{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:19px}
+.wallet-card-points{margin:0;font-weight:900;color:#d7e8ff}
+.wallet-card-mark{font-size:42px;line-height:1;background:rgba(255,255,255,.14);border-radius:18px;padding:10px}
+.wallet-card-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:9px;margin-top:16px}
+.wallet-card-actions button{font:inherit;font-weight:1000;min-height:48px;border:0;border-radius:15px;background:#fff;color:var(--blue-dark);padding:10px 8px}
+.wallet-card-actions button:nth-child(n+2){background:rgba(255,255,255,.16);color:#fff}
+.wallet-card-note{margin:12px 0 0;font-size:12.5px;font-weight:700;color:#d7e8ff}
+.section-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.section-tools h2{margin:0;font-size:20px;color:var(--navy)}
+.hide-btn{font:inherit;font-weight:900;min-height:44px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--blue-dark);padding:9px 14px;white-space:nowrap}
+#hubHomeSections[hidden]{display:none}
+.app-carousel{margin-top:12px}
+.carousel-slide{border:0;border-radius:26px;background:linear-gradient(125deg,#0b6bff,#073d8f);box-shadow:0 16px 34px rgba(11,107,255,.22)}
+.slide-kicker{background:rgba(255,255,255,.18);color:#fff}
+.slide-cta{background:#fff;color:var(--blue-dark);box-shadow:none}
+.carousel-dots{margin-top:2px}
+.carousel-dots .dot{width:30px;height:44px;background:transparent;position:relative}
+.carousel-dots .dot::after{content:"";position:absolute;left:4px;right:4px;top:18px;height:8px;border-radius:999px;background:#c3d9f8}
+.carousel-dots .dot.active{background:transparent;width:42px}
+.carousel-dots .dot.active::after{background:var(--blue)}
+.quick-menu{gap:10px;margin-top:10px}
+.quick-item{color:var(--navy);text-shadow:none;min-height:82px}
+.quick-ico{background:#fff;border:1px solid var(--line);box-shadow:0 8px 20px rgba(11,107,255,.09);border-radius:20px}
+.quick-item.active{color:var(--blue-dark)}
+.quick-item.active .quick-ico{border-color:var(--blue);background:var(--tint);box-shadow:0 0 0 3px rgba(11,107,255,.14)}
+.daily-card{background:#fff;border:1px solid var(--line);box-shadow:0 10px 28px rgba(11,107,255,.09)}
+.daily-head h2{color:var(--navy)}
+.daily-claim{background:var(--blue);box-shadow:none}
+.daily-claim:disabled{background:#e7f6ee;color:#166534;box-shadow:none}
+.daily-progress>div{background:var(--blue)}
+.mission-list li{background:#f8fbff;border-color:var(--line)}
+.p2e-card{background:linear-gradient(125deg,#0b2545,#0b6bff);box-shadow:0 14px 30px rgba(11,107,255,.20)}
+.p2e-card button{background:#fff;color:var(--blue-dark)}
+.row-head h2{color:var(--navy);text-shadow:none}
+.hub-last button{background:#fff;color:var(--blue-dark);border:1.5px solid var(--blue);box-shadow:0 10px 24px rgba(11,107,255,.12);min-height:52px}
+.all-games-head{margin-top:26px}
+.hub-list-title{color:var(--navy);text-shadow:none}
+.sort-wrap{color:var(--muted);text-shadow:none}
+.sort-wrap select{border:1.5px solid var(--line);border-radius:14px;color:var(--navy);background:#fff}
+.app-filter{background:rgba(244,248,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;flex-wrap:nowrap;overflow-x:auto}
+.panel h2{color:var(--navy)}
+.hub-list-title{white-space:nowrap}
+.pick-chip{background:#fff;color:var(--navy);border:1.5px solid var(--line);min-height:44px;padding:10px 16px}
+.pick-chip.selected{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cats-toggle{background:#fff;color:var(--blue-dark);border-color:var(--line)}
+.cats-hidden-info{background:var(--tint);color:var(--blue-dark)}
+.hub-card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 26px rgba(11,107,255,.09)}
+.hub-card.featured{background:#fff;border-color:#9fc6ff}
+.hub-card h3{color:var(--navy)}
+.hub-card p{color:var(--muted)}
+.hub-tag{background:#e3efff;color:#0756c9}
+.cover-badge{background:rgba(255,255,255,.94);color:var(--blue-dark)}
+.game-cover .hub-fav{border-color:rgba(255,255,255,.8);box-shadow:0 6px 16px rgba(11,37,69,.18)}
+.hub-fav.on{border-color:var(--blue);background:var(--tint)}
+.hub-meta{color:var(--muted)}
+.hub-best{background:var(--tint);color:var(--navy)}
+.hub-earn{background:#e9f8ef;color:#166534}
+.hub-play{background:var(--blue);box-shadow:none;border-radius:15px}
+.hub-play:active{transform:scale(.98);box-shadow:none}
+.hub-empty{background:#fff;border:1px dashed #9fc6ff;border-radius:18px;padding:22px;color:var(--muted);text-shadow:none;text-align:center}
+.hub-actions .ghost-btn{background:#fff;color:var(--blue-dark);border:1.5px solid var(--line);min-height:48px;padding:11px 18px}
+.hub-actions .ghost-btn:hover{background:var(--tint)}
+.hub-foot{color:var(--muted);text-shadow:none}
+#tabbar{display:flex;position:fixed;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 20px));bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:24px;padding:6px;gap:2px;box-shadow:0 16px 38px rgba(11,37,69,.16)}
+#tabbar[hidden]{display:none}
+.tab-btn{flex:1;font:inherit;font-weight:900;font-size:11px;color:var(--muted);background:none;border:0;border-radius:18px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px}
+.tab-btn span:first-child{font-size:21px;line-height:1}
+.tab-btn span:last-child{font-size:11px;line-height:1.1;white-space:nowrap}
+#tabbar .tab-btn.active{background:var(--tint);color:var(--blue-dark)}
+.brand{white-space:nowrap}
+@media (max-width:900px){#perfHud{display:none}.brand-xmas{display:none}}
+#walletOverlay,#aboutOverlay,#leaderboardOverlay,#garageOverlay{z-index:45;background:rgba(11,37,69,.42)}
+.panel{border-top:6px solid var(--blue);outline:none;box-shadow:0 24px 60px rgba(11,37,69,.22);margin-bottom:28px}
+.wallet-tab.on{border-color:var(--blue);background:var(--tint);color:var(--blue-dark)}
+#walletSubmit,#lbCloseBtn{background:var(--blue);color:#fff;border:0;border-radius:15px;padding:14px;font:inherit;font-weight:1000;min-height:52px;box-shadow:none}
+.changelog-badge{background:var(--tint);color:var(--blue-dark)}
+.changelog-badge.latest{background:var(--blue);color:#fff}
+#toast{background:var(--navy);border-color:var(--blue);bottom:96px}
+@media (max-width:640px){
+  #topbar{padding:0 8px}
+  #perfHud{display:none}
+  .brand{font-size:15px;white-space:nowrap}
+  .brand-xmas{display:none}
+  .top-actions{gap:4px}
+  .top-actions button{width:44px;height:44px}
+  .hub-inner.app-home{padding:12px 12px calc(118px + env(safe-area-inset-bottom))}
+  .app-head{padding:11px;gap:8px}
+  .app-avatar{width:48px;height:48px}
+  .app-hello{font-size:15.5px}
+  .app-subline{display:none}
+  .slide-kicker{white-space:nowrap;font-size:10px}
+  .section-tools h2{font-size:17px;white-space:nowrap}
+  .hub-list-title{font-size:18px}
+  .sort-wrap select{max-width:132px}
+  .hide-btn{font-size:13px;padding:9px 11px}
+  .slide-cta{white-space:nowrap}
+  .slide-ico{font-size:54px}
+  .lang-btn{min-width:58px;padding:0 8px}
+  .wallet-card{padding:16px;border-radius:22px}
+  .wallet-card-actions{grid-template-columns:1fr 1fr}
+  .wallet-card-actions button:first-child{grid-column:1/-1}
+  .wallet-card-mark{font-size:32px}
+  .section-tools h2{font-size:18px}
+  .quick-menu{grid-template-columns:repeat(4,1fr)}
+  .hub-games{grid-template-columns:1fr 1fr;gap:11px}
+  .tab-btn{font-size:10.5px;min-height:54px}
+}
+@media (max-width:380px){
+  .app-subline{display:none}
+  .hub-games{grid-template-columns:1fr 1fr}
+  .wallet-card-value{font-size:26px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .hub-inner.app-home{padding-top:10px}
+  .carousel-slide{min-height:138px}
+  .quick-menu{grid-template-columns:repeat(8,1fr)}
+  .wallet-card{padding:14px 18px}
+  #tabbar{width:min(680px,calc(100% - 20px))}
+  .tab-btn{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  .carousel-slide.active,.slide-ico{animation:none}
+  .hub-card,.quick-ico,.daily-progress>div{transition:none}
+}

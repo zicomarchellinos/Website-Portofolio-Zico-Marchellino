@@ -455,6 +455,39 @@ window.__nyelipAuthUrl = authUrl; // buat smoke test
 
 
 // ---------- 🎮 Chainly Games super-app hub ----------
+// Bahasa hub ID|EN: label utama diterjemahkan, deskripsi game tetap Bahasa Indonesia.
+const HUB_LANG_KEY = 'chainlyGamesLang';
+const hubLang = () => (localStorage.getItem(HUB_LANG_KEY) === 'en' ? 'en' : 'id');
+const HUB_I18N = {
+  id: { gamesCount:'20 game', demoBalance:'Saldo demo', withdraw:'Tarik ke ChainlyBank', topup:'Isi saldo', history:'Riwayat',
+    demoNote:'Play-to-Earn demo di browser ini. Bukan uang asli.', featured:'Unggulan untukmu', hideSections:'Sembunyikan menu',
+    showSections:'Tampilkan menu', allGames:'Semua Game', sort:'Urutkan', sortPopular:'🔥 Terpopuler', sortScore:'🏆 Skor saya',
+    sortName:'🔤 Nama A-Z', empty:'Game tidak ditemukan. Coba kata kunci atau kategori lain.', fullscreen:'Layar Penuh',
+    profile:'Profil ChainlySSO', about:'Tentang Aplikasi', changelog:'Riwayat Versi',
+    foot:'Saldo, poin, dan skor demo tersimpan di perangkat ini. Satu akun ChainlySSO untuk semua aplikasi Chainly.',
+    navHome:'Beranda', navGames:'Game', navWallet:'Dompet', navAccount:'Akun', search:'Cari game, kategori, atau kata kunci…',
+    hello:'Halo', player:'Pemain', points:'poin', play:'Main', best:'Skor terbaik', demo:'demo' },
+  en: { gamesCount:'20 games', demoBalance:'Demo balance', withdraw:'Withdraw to ChainlyBank', topup:'Top up', history:'History',
+    demoNote:'Play-to-Earn demo in this browser. Not real money.', featured:'Featured for you', hideSections:'Hide menu',
+    showSections:'Show menu', allGames:'All Games', sort:'Sort', sortPopular:'🔥 Most popular', sortScore:'🏆 My score',
+    sortName:'🔤 Name A-Z', empty:'No games found. Try another keyword or category.', fullscreen:'Full Screen',
+    profile:'ChainlySSO Profile', about:'About', changelog:'Version History',
+    foot:'Demo balance, points, and scores stay on this device. One ChainlySSO account for every Chainly app.',
+    navHome:'Home', navGames:'Games', navWallet:'Wallet', navAccount:'Account', search:'Search games, categories, or keywords…',
+    hello:'Hello', player:'Player', points:'points', play:'Play', best:'Best score', demo:'demo' },
+};
+const ht = (key) => HUB_I18N[hubLang()][key] || key;
+function applyHubLang() {
+  const lang = hubLang();
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = ht(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-opt]').forEach((el) => { el.textContent = ht(el.dataset.i18nOpt); });
+  const search = $('hubSearch'); if (search) search.placeholder = ht('search');
+  const idEl = document.querySelector('[data-lang-id]'), enEl = document.querySelector('[data-lang-en]');
+  if (idEl) idEl.style.opacity = lang === 'id' ? '1' : '.45';
+  if (enEl) enEl.style.opacity = lang === 'en' ? '1' : '.45';
+  applyHubSectionsHidden();
+}
 const HUB_GAMES = [
   { id: 'racing', ico: '🏁🎄', title: 'ChainlyRacing', cat: 'balap', tag: '🏁 Balap · Unggulan', featured: true,
     desc: 'Balapan motor listrik di tengah salju Natal: turnamen lawan 7 rival AI, 6 rute, turbo slipstream, cuaca, upgrade & kustomisasi, razia polisi. Kategori Motor, Mobil, Sepeda, Kendaraan Santa & Rusa!' },
@@ -574,10 +607,10 @@ function hubCardHtml(g,favs,row=false){
     <div class="hub-card-body">
       <span class="hub-tag">${g.tag}</span><h3>${esc(g.title)}</h3>
       ${row?'':`<p>${esc(g.desc)}</p>`}
-      <div class="hub-meta"><span>⭐ ${String(m.rating).replace('.',',')}</span><span>👥 ${m.players} demo</span></div>
-      <div class="hub-best">🏆 Skor terbaik: ${best.toLocaleString('id-ID')}</div>
-      <div class="hub-earn">💰 Play-to-Earn demo: ${esc(window.ChainlyWallet?.REWARDS[g.id]?.range || '')}</div>
-      <button type="button" class="hub-play" ${playAttr}>▶ Main</button>
+      <div class="hub-meta"><span>⭐ ${String(m.rating).replace('.',',')}</span><span>👥 ${m.players} ${ht('demo')}</span></div>
+      <div class="hub-best">🏆 ${ht('best')}: ${best.toLocaleString('id-ID')}</div>
+      <div class="hub-earn">💰 Play-to-Earn ${ht('demo')}: ${esc(window.ChainlyWallet?.REWARDS[g.id]?.range || '')}</div>
+      <button type="button" class="hub-play" ${playAttr}>▶ ${ht('play')}</button>
     </div></article>`;
 }
 function bindHubCards(root){
@@ -661,20 +694,25 @@ function renderHub() {
   if (!catsEl) return;
   // Sapaan + dompet super-app
   const sess=getSession();
-  const firstName=sess?String(sess.name||sess.email).split(/[\s@]/)[0]:'Pemain';
-  const greet=$('hubGreet');if(greet)greet.textContent=`Halo, ${firstName}! 👋`;
+  const firstName=sess?String(sess.name||sess.email).split(/[\s@]/)[0]:ht('player');
+  const greet=$('hubGreet');if(greet)greet.textContent=`${ht('hello')}, ${firstName}! 👋`;
   const av=$('hubAvatar');
   if(av){const photo=getProfilePhoto();
-    av.innerHTML=`${photo?`<img src="${esc(photo)}" alt="">`:(sess?esc(firstName.charAt(0).toUpperCase()):'🎅')}<span class="sync-dot" data-sync-dot></span>`;}
+    av.innerHTML=`${photo?`<img src="${esc(photo)}" alt="">`:(sess?esc(firstName.charAt(0).toUpperCase()):'🎮')}<span class="sync-dot" data-sync-dot></span>`;}
   if(window.ChainlyWallet)state.wallet=window.ChainlyWallet.balance();
-  const wv=$('hubWalletVal');if(wv)wv.textContent=rp(state.wallet);
-  renderP2E();applyCatsHidden();
-  const pv=$('hubPointsVal');if(pv)pv.textContent=`⭐ ${hubPoints().toLocaleString('id-ID')} poin`;
+  const balanceHidden=localStorage.getItem('chainlyGamesBalanceHidden')==='1';
+  const wv=$('hubWalletVal');if(wv)wv.textContent=balanceHidden?'Rp ••••••':rp(state.wallet);
+  const eye=$('hubBalanceToggle');
+  if(eye){eye.textContent=balanceHidden?'🙈':'👁️';eye.setAttribute('aria-pressed',String(balanceHidden));
+    eye.setAttribute('aria-label',balanceHidden?'Tampilkan saldo':'Sembunyikan saldo');}
+  renderP2E();applyCatsHidden();applyHubLang();
+  const pv=$('hubPointsVal');if(pv)pv.textContent=`⭐ ${hubPoints().toLocaleString('id-ID')} ${ht('points')}`;
   // Quick menu
   const quick=$('hubQuick');
   if(quick){
-    const items=[['balap','🏁','Balap'],['online','🌐','Party Online'],['keberuntungan','🎡','Spin'],['kreatif','🎨','Kreatif'],['puzzle','🧩','Puzzle'],['arcade','🕹️','Arcade'],
-      ['aksi','🔫','Aksi/FPS'],['kartu','🃏','Kartu'],['horror','👻','Horror'],['strategi','♟️','Strategi'],['favorit','⭐','Favorit'],['leaderboard','🏆','Peringkat'],['semua','🎮','Semua']];
+    const en=hubLang()==='en';
+    const items=[['balap','🏁',en?'Racing':'Balap'],['online','🌐','Party Online'],['keberuntungan','🎡','Spin'],['kreatif','🎨',en?'Creative':'Kreatif'],['puzzle','🧩','Puzzle'],['arcade','🕹️','Arcade'],
+      ['aksi','🔫',en?'Action/FPS':'Aksi/FPS'],['kartu','🃏',en?'Cards':'Kartu'],['horror','👻','Horror'],['strategi','♟️',en?'Strategy':'Strategi'],['favorit','⭐',en?'Favorites':'Favorit'],['leaderboard','🏆',en?'Ranking':'Peringkat'],['semua','🎮',en?'All':'Semua']];
     quick.innerHTML=items.map(([id,ico,label])=>`<button type="button" class="quick-item${state.hubCat===id?' active':''}" data-quick="${id}">
       <span class="quick-ico">${ico}</span><span>${label}</span></button>`).join('');
     quick.querySelectorAll('[data-quick]').forEach((b)=>b.addEventListener('click',()=>{
@@ -684,8 +722,9 @@ function renderHub() {
     }));
   }
   renderCarousel();renderDaily();
+  const catEn={semua:'🎮 All',balap:'🏁 Racing',aksi:'🚀 Action',strategi:'♟️ Strategy',kata:'🔤 Words',keberuntungan:'🎡 Luck',kreatif:'🎨 Creative',kartu:'🃏 Cards',favorit:'⭐ Favorites'};
   catsEl.innerHTML = HUB_CATS.map((c) =>
-    `<button type="button" class="pick-chip${state.hubCat === c.id ? ' selected' : ''}" data-hub-cat="${c.id}" role="option" aria-selected="${state.hubCat === c.id}">${c.label}</button>`).join('');
+    `<button type="button" class="pick-chip${state.hubCat === c.id ? ' selected' : ''}" data-hub-cat="${c.id}" role="option" aria-selected="${state.hubCat === c.id}">${hubLang()==='en'?(catEn[c.id]||c.label):c.label}</button>`).join('');
   catsEl.querySelectorAll('[data-hub-cat]').forEach((b) => b.addEventListener('click', () => {
     state.hubCat = b.dataset.hubCat; renderHub();
   }));
@@ -697,13 +736,14 @@ function renderHub() {
   const byId=(id)=>HUB_GAMES.find((g)=>g.id===id);
   let last=null;try{last=JSON.parse(localStorage.getItem('chainlyGamesLast')||'null')}catch{}
   const lastGame=last&&byId(last.id);
+  const enRows=hubLang()==='en';
   const rows=[
-    {title:'🔥 Sedang Populer',games:[...HUB_GAMES].sort((a,b)=>hubMeta(b).rating-hubMeta(a).rating).slice(0,8)},
-    ...(lastGame?[{title:'▶️ Lanjut Main',games:[lastGame,...HUB_GAMES.filter((g)=>g.id!==lastGame.id).slice(0,5)]}]:[]),
-    ...(favs.length?[{title:'⭐ Favorit Saya',games:favs.map(byId).filter(Boolean)}]:[]),
-    {title:'🎄 Edisi Natal',games:HUB_GAMES.slice(0,10)},
-    {title:'🆕 Terbaru',games:[byId('uno'),byId('spin'),byId('fps'),byId('horror'),byId('draw'),byId('color'),byId('stumble'),byId('runner')].filter(Boolean)},
-    {title:'🏆 Turnamen & Online',games:[byId('stumble'),byId('racing'),byId('catur'),byId('word')].filter(Boolean)},
+    {title:enRows?'🔥 Trending Now':'🔥 Sedang Populer',games:[...HUB_GAMES].sort((a,b)=>hubMeta(b).rating-hubMeta(a).rating).slice(0,8)},
+    ...(lastGame?[{title:enRows?'▶️ Continue Playing':'▶️ Lanjut Main',games:[lastGame,...HUB_GAMES.filter((g)=>g.id!==lastGame.id).slice(0,5)]}]:[]),
+    ...(favs.length?[{title:enRows?'⭐ My Favorites':'⭐ Favorit Saya',games:favs.map(byId).filter(Boolean)}]:[]),
+    {title:enRows?'🎄 Santa Collection':'🎄 Koleksi Santa',games:HUB_GAMES.slice(0,10)},
+    {title:enRows?'🆕 Newest':'🆕 Terbaru',games:[byId('uno'),byId('spin'),byId('fps'),byId('horror'),byId('draw'),byId('color'),byId('stumble'),byId('runner')].filter(Boolean)},
+    {title:enRows?'🏆 Tournaments & Online':'🏆 Turnamen & Online',games:[byId('stumble'),byId('racing'),byId('catur'),byId('word')].filter(Boolean)},
   ];
   const sec=$('hubSections');
   if(sec){
@@ -726,7 +766,7 @@ function renderHub() {
   const lastEl = $('hubLastPlayed');
   if (lastGame) {
     lastEl.hidden = false;
-    lastEl.innerHTML = `<button type="button" id="hubLastBtn">▶️ Lanjut main terakhir: ${lastGame.ico} ${esc(lastGame.title)}</button>`;
+    lastEl.innerHTML = `<button type="button" id="hubLastBtn">▶️ ${hubLang()==='en'?'Continue last game':'Lanjut main terakhir'}: ${lastGame.ico} ${esc(lastGame.title)}</button>`;
     $('hubLastBtn').addEventListener('click', () => openHubGame(lastGame.id));
   } else lastEl.hidden = true;
 }
@@ -764,7 +804,32 @@ $('hubSearch').addEventListener('input', (e) => { state.hubQuery = e.target.valu
   renderHub(); });
 $('hubSort')?.addEventListener('change', renderHub);
 $('hubAvatar')?.addEventListener('click', () => window.__chainlyProfile?.open());
-$('hubWalletChip')?.addEventListener('click', () => openWallet());
+$('hubWalletBtn')?.addEventListener('click', () => openWallet());
+$('hubWithdrawBtn')?.addEventListener('click', () => openWallet('withdraw'));
+$('hubTopupBtn')?.addEventListener('click', () => openWallet('topup'));
+$('hubBalanceToggle')?.addEventListener('click', () => {
+  const hidden = localStorage.getItem('chainlyGamesBalanceHidden') === '1';
+  localStorage.setItem('chainlyGamesBalanceHidden', hidden ? '0' : '1');
+  renderHub();
+});
+$('hubLangBtn')?.addEventListener('click', () => {
+  localStorage.setItem(HUB_LANG_KEY, hubLang() === 'id' ? 'en' : 'id');
+  renderHub();
+});
+function applyHubSectionsHidden() {
+  const hidden = localStorage.getItem('chainlyGamesSectionsHidden') === '1';
+  const box = $('hubHomeSections'), btn = $('hubSectionsToggle');
+  if (box) box.hidden = hidden;
+  if (btn) {
+    btn.setAttribute('aria-expanded', String(!hidden));
+    btn.innerHTML = hidden ? `👁️ <span>${ht('showSections')}</span>` : `🙈 <span>${ht('hideSections')}</span>`;
+  }
+}
+$('hubSectionsToggle')?.addEventListener('click', () => {
+  const hidden = localStorage.getItem('chainlyGamesSectionsHidden') === '1';
+  localStorage.setItem('chainlyGamesSectionsHidden', hidden ? '0' : '1');
+  applyHubSectionsHidden();
+});
 $('hubNotifBtn')?.addEventListener('click', () => {
   const d=hubDaily();
   toast(d.claimed?'🔔 Hadiah harian sudah terklaim. Selesaikan misi buat poin tambahan!':'🎁 Hadiah harian Rp25.000 + 50 poin belum diklaim!');
@@ -783,7 +848,8 @@ document.querySelectorAll('#tabbar .tab-btn').forEach((b) => b.addEventListener(
   else if (tab === 'games') {
     if (state.screen !== 'hub') showHub(false);
     document.getElementById('hubAllTitle')?.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth' });
-  } else if (tab === 'leaderboard') { openLeaderboard(); }
+  } else if (tab === 'wallet') { openWallet(); }
+  else if (tab === 'leaderboard') { openLeaderboard(); }
   else if (tab === 'profile') {
     window.__chainlyProfile?.open();
   }
@@ -1526,8 +1592,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.6.0';
-const APP_BUILD = 'chainlygames-6.6.0-20261229';
+const APP_VERSION = '6.7.0';
+const APP_BUILD = 'chainlygames-6.7.0-20261229';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1818,6 +1884,13 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '6.7.0', date: '29 Des 2026', title: 'UI/UX super app mobile modern putih-biru', items: [
+    '📱 Hub dirombak ala super app mobile modern: permukaan putih, aksen biru Chainly, kartu game thumbnail warna, target sentuh 44px',
+    '💳 Kartu dompet di beranda: saldo demo bisa disembunyikan, poin, Tarik ke ChainlyBank, Isi saldo, Riwayat',
+    '🧭 Navigasi bawah 5 menu: Beranda, Game, Dompet, Leaderboard, Akun, semuanya berfungsi',
+    '🌐 Toggle ID|EN untuk label utama hub, menu, kategori, dan kartu game',
+    '🙈 Menu unggulan dan pilihan kategori bisa di-hide/unhide, tersimpan di perangkat',
+    '🎮 Semua 20 game tetap ada termasuk Chainly UNO, Play-to-Earn demo tidak berubah'] },
   { v: '6.6.0', date: '29 Des 2026', title: 'Chainly UNO: kartu warna vs 3 bot (20 game)', items: [
     '🃏 Chainly UNO: samakan warna/angka, Skip, Reverse, +2, Wild pilih warna, +4, lawan 3 bot berlabel',
     '🗣️ Tombol UNO dengan penalti ambil 2 kartu kalau lupa, skor ronde dari sisa kartu lawan, ID|EN, suara',
