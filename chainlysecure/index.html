@@ -155,6 +155,7 @@ input:focus{outline:2px solid #1a1f71;outline-offset:1px;border-color:#1a1f71}
   <a href="/chainlysecure/?view=gateway" id="tabGateway">Payment Gateway</a>
   <a href="/chainlysecure/" id="tabVerify">Verifikasi</a>
   <a href="/chainlysecure/?view=history" id="tabHistory">Riwayat transaksi</a>
+  <a href="/chainlysecure/?view=seclog" id="tabSecLog">Log Keamanan</a>
  </nav>
  <div id="ssoBar"></div>
  <p class="foot">Powered by ChainlySecure Payment Gateway • International Bank Security, 3D Secure.<br>
@@ -1560,4 +1561,90 @@ window.__chainlySecureTest={ref:function(){return ref},external:function(){retur
  ackAlert:ackAlert,alerts:alertsState,verified:function(){return verifiedMethods},
  setMethod:function(m){method=m;render("")}};
 </script>
+<!-- ChainlySecure Log Keamanan (29 Des 2026): hasil scan keamanan login ChainlySSO, tersimpan hanya di localStorage browser ini. -->
+<style>
+.seclog-row{border:1px solid #d8dce2;padding:14px;margin:0 0 10px;background:#fff;text-align:left}
+.seclog-row .top{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.seclog-row .grow{flex:1;min-width:180px}
+.seclog-ok{background:#e6f4ea;color:#137333;border:1px solid #7a9e7e;border-radius:3px;padding:4px 10px;font-weight:700;font-size:.82rem;white-space:nowrap}
+.seclog-bad{background:#fdecec;color:#b3261e;border:1px solid #c0392b;border-radius:3px;padding:4px 10px;font-weight:700;font-size:.82rem;white-space:nowrap}
+.seclog-meta{color:#555;font-size:.88rem;line-height:1.65;margin-top:6px;word-break:break-word}
+.seclog-ipbtn{background:none;border:0;color:#1a1f71;text-decoration:underline;cursor:pointer;font:inherit;font-size:.88rem;padding:2px;min-height:32px}
+</style>
+<script>
+(function(){"use strict";
+var LOG_KEY="chainlysecure_security_log_v1";
+var params=new URLSearchParams(location.search);
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function readLog(){try{var v=JSON.parse(localStorage.getItem(LOG_KEY)||"[]");
+ return Array.isArray(v)?v:[]}catch(e){return[]}}
+function fmtTime(iso){
+ try{return new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date(iso))}catch(e){return iso||"-"}
+}
+var showFullIp=false;
+function renderSecLog(){
+ var box=document.getElementById("box");if(!box)return;
+ ["tabGateway","tabVerify","tabHistory","tabSecLog"].forEach(function(id){
+  var el=document.getElementById(id);if(el)el.className=id==="tabSecLog"?"on":""});
+ var log=readLog();
+ var okCount=log.filter(function(e){return e.result==="success"}).length;
+ var html='<div class="head"><h1>🛡️ Log Keamanan ChainlySecure</h1>'
+  +'<span class="badge">'+log.length+' entri</span></div>'
+  +'<p class="muted">Hasil pemeriksaan keamanan saat login ChainlySSO (scan IP, lokasi perkiraan, dan perangkat). '
+  +'Log ini hanya tersimpan di <b>browser ini</b> (localStorage, demo satu perangkat) dan tidak dikirim ke server mana pun.</p>'
+  +'<div class="chips"><span>✅ Berhasil: '+okCount+'</span><span>❌ Gagal: '+(log.length-okCount)+'</span></div>'
+  +'<div class="btnrow" style="margin:12px 0">'
+  +'<button type="button" class="btn sm" id="secLogExport"'+(log.length?"":" disabled")+'>⬇️ Ekspor JSON</button>'
+  +'<button type="button" class="btn ghost sm" id="secLogClear"'+(log.length?"":" disabled")+'>🗑️ Hapus log</button>'
+  +'<a class="btn ghost sm" style="text-decoration:none;text-align:center" href="/chainlyid/">Login ChainlySSO</a></div>';
+ if(!log.length){
+  html+='<div class="panel" style="text-align:center;padding:26px 16px">'
+   +'<div style="font-size:2rem" aria-hidden="true">🛡️</div>'
+   +'<p><b>Belum ada log keamanan.</b></p>'
+   +'<p class="muted">Login lewat ChainlySSO dari browser ini, lalu hasil scan IP, lokasi, dan perangkatnya muncul di sini.</p></div>';
+ }else{
+  html+=log.map(function(e){
+   var ok=e.result==="success";
+   var ipText=e.ip?(showFullIp?e.ip:(e.ipMasked||e.ip)):"tidak terdeteksi (mode lokal)";
+   return '<article class="seclog-row"><div class="top"><div class="grow">'
+    +'<b>'+esc(e.app||"ChainlySSO")+'</b> <span class="muted">'+esc(e.appPath||"")+'</span>'
+    +'<div class="muted small">'+esc(fmtTime(e.at))+(e.email?" · "+esc(e.email):"")+'</div></div>'
+    +'<span class="'+(ok?"seclog-ok":"seclog-bad")+'">'+(ok?"✅ Berhasil":"❌ Gagal")+'</span></div>'
+    +'<div class="seclog-meta">'
+    +'🌐 IP: <b>'+esc(ipText)+'</b>'
+    +(e.ip?' <button type="button" class="seclog-ipbtn" data-ip-toggle>'+(showFullIp?"Sembunyikan":"Lihat penuh")+'</button>':"")+'<br>'
+    +'📍 Lokasi: '+esc(e.location?e.location+" (perkiraan)":"tidak terdeteksi")
+    +(e.timezone?" · "+esc(e.timezone):"")+'<br>'
+    +'📱 Perangkat: '+esc(e.device||"-")+(e.screen?" · "+esc(e.screen):"")
+    +(e.language?" · "+esc(e.language):"")+'<br>'
+    +'🔑 Metode: '+esc(e.method||"-")+(e.note?" · "+esc(e.note):"")
+    +(e.captcha?'<br>🧩 CAPTCHA: '+esc(e.captcha)+(e.captchaMethod?" ("+esc(e.captchaMethod)+")":"")
+      +(e.captchaAttempts?" · "+e.captchaAttempts+"x gagal dulu":""):"")
+    +'</div></article>';
+  }).join("");
+ }
+ box.innerHTML=html;
+ var exp=document.getElementById("secLogExport");
+ if(exp)exp.onclick=function(){
+  var blob=new Blob([JSON.stringify(readLog(),null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="chainlysecure-log-keamanan.json";document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},400);
+ };
+ var clr=document.getElementById("secLogClear");
+ if(clr)clr.onclick=function(){
+  if(!confirm("Hapus semua log keamanan di browser ini?"))return;
+  try{localStorage.removeItem(LOG_KEY)}catch(e){}
+  renderSecLog();
+ };
+ Array.prototype.forEach.call(box.querySelectorAll("[data-ip-toggle]"),function(b){
+  b.onclick=function(){showFullIp=!showFullIp;renderSecLog()};
+ });
+}
+window.__chainlySecureLog={key:LOG_KEY,render:renderSecLog,read:readLog};
+if(params.get("view")==="seclog")renderSecLog();
+})();
+</script>
+
 </body></html>

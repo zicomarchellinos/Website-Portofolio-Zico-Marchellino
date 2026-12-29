@@ -3989,7 +3989,7 @@ html[data-theme="dark"] #cidAuthCard .note,html[data-theme="dark"] #cidAuthCard 
 </style>
 <script>
 (function(){"use strict";
-var VERSION="2.2.0";
+var VERSION="2.3.0";
 function $(id){return document.getElementById(id)}
 function lang(){try{return localStorage.getItem("chainlyid_lang")==="en"?"en":"id"}catch(e){return"id"}}
 function L(id,en){return lang()==="en"?en:id}
@@ -4256,6 +4256,475 @@ if(window.MutationObserver){
 }
 enhanceAuthorize();
 window.__chainlySSOLogin={version:VERSION};
+})();
+</script>
+
+<!-- ChainlySSO security scan v2.3.0 (29 Des 2026): animasi scan IP/lokasi/perangkat saat login, hasil tersimpan di log ChainlySecure (localStorage browser ini). -->
+<style>
+#secScanOverlay{position:fixed;inset:0;z-index:40000;display:flex;align-items:center;justify-content:center;padding:18px;
+ background:radial-gradient(700px 420px at 15% 0,rgba(56,182,255,.4),transparent 60%),linear-gradient(160deg,rgba(6,26,61,.88),rgba(10,42,107,.92));
+ backdrop-filter:blur(6px);opacity:0;transition:opacity .25s}
+#secScanOverlay.on{opacity:1}
+.secscan-card{width:100%;max-width:460px;background:#fff;color:#0A2A6B;border-radius:26px;padding:30px 28px 24px;
+ box-shadow:0 34px 90px rgba(0,0,0,.45);border:1px solid #C9DEFF;text-align:center;
+ transform:translateY(14px) scale(.98);transition:transform .3s}
+#secScanOverlay.on .secscan-card{transform:none}
+.secscan-shield{position:relative;width:118px;height:118px;margin:2px auto 14px}
+.secscan-shield .ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(11,107,255,.25)}
+.secscan-shield .ring.r2{inset:14px;border-color:rgba(56,182,255,.4)}
+.secscan-shield .radar{position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 0deg,rgba(56,182,255,.55),transparent 28%);
+ animation:secscan-radar 1.5s linear infinite}
+.secscan-shield .core{position:absolute;inset:30px;border-radius:50%;display:grid;place-items:center;color:#fff;
+ background:linear-gradient(150deg,#0B6BFF,#0A2A6B);box-shadow:0 16px 34px rgba(11,107,255,.45)}
+.secscan-shield .scanline{position:absolute;left:10%;right:10%;height:3px;border-radius:99px;background:#38B6FF;
+ box-shadow:0 0 16px #38B6FF;animation:secscan-line 1.4s ease-in-out infinite alternate}
+@keyframes secscan-radar{to{transform:rotate(360deg)}}
+@keyframes secscan-line{from{top:16%}to{top:82%}}
+.secscan-card h2{margin:0 0 4px;font-size:22px;letter-spacing:-.02em}
+.secscan-sub{margin:0 0 18px;color:#5A6A8A;font-size:13.5px;line-height:1.55}
+.secscan-bar{height:9px;background:#E8F1FF;border-radius:999px;overflow:hidden;margin:0 0 18px}
+.secscan-bar i{display:block;height:100%;width:0;border-radius:999px;
+ background:linear-gradient(90deg,#38B6FF,#0B6BFF);transition:width .45s ease}
+.secscan-steps{list-style:none;margin:0;padding:0;text-align:left;display:grid;gap:4px}
+.secscan-steps li{display:flex;gap:12px;align-items:flex-start;padding:9px 10px;border-radius:14px;opacity:.45;transition:opacity .3s,background .3s}
+.secscan-steps li.active{opacity:1;background:#E8F1FF}
+.secscan-steps li.done{opacity:1}
+.secscan-ico{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;
+ background:#E8F1FF;border:1.5px solid #C9DEFF}
+.secscan-steps li.active .secscan-ico{border-color:#0B6BFF;animation:secscan-pulse 1s ease-in-out infinite}
+.secscan-steps li.done .secscan-ico{background:#0B6BFF;color:#fff;border-color:#0B6BFF;font-weight:900}
+.secscan-steps li.warn .secscan-ico{background:#FFF4E0;color:#9A6200;border-color:#F0C36D;font-weight:900}
+@keyframes secscan-pulse{50%{box-shadow:0 0 0 7px rgba(11,107,255,.18)}}
+.secscan-steps b{display:block;font-size:14.5px}
+.secscan-steps small{display:block;color:#5A6A8A;font-size:12.5px;line-height:1.5;word-break:break-word}
+.secscan-note{margin:16px 0 0;font-size:11.5px;color:#5A6A8A;line-height:1.6}
+html[data-theme="dark"] .secscan-card{background:#121E33;color:#EAF2FF;border-color:#2A4A82}
+html[data-theme="dark"] .secscan-sub,html[data-theme="dark"] .secscan-steps small,html[data-theme="dark"] .secscan-note{color:#A9BCD9}
+html[data-theme="dark"] .secscan-bar{background:#16294D}
+html[data-theme="dark"] .secscan-steps li.active{background:#16294D}
+html[data-theme="dark"] .secscan-ico{background:#16294D;border-color:#2A4A82}
+@media(max-width:480px){.secscan-card{padding:24px 20px 20px;border-radius:22px}.secscan-shield{width:100px;height:100px}}
+@media(prefers-reduced-motion:reduce){
+ .secscan-shield .radar,.secscan-shield .scanline,.secscan-steps li.active .secscan-ico{animation:none}
+ #secScanOverlay,.secscan-card,.secscan-bar i{transition:none}}
+</style>
+<script>
+(function(){"use strict";
+var LOG_KEY="chainlysecure_security_log_v1";
+function lang(){try{return localStorage.getItem("chainlyid_lang")==="en"?"en":"id"}catch(e){return"id"}}
+function L(id,en){return lang()==="en"?en:id}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function maskIp(ip){
+ if(!ip)return"";
+ if(ip.indexOf(":")>=0){var p=ip.split(":");return p.slice(0,3).join(":")+":••••"}
+ var o=ip.split(".");return o.length===4?o[0]+"."+o[1]+"."+o[2]+".•••":ip;
+}
+function deviceInfo(){
+ var ua=navigator.userAgent||"";
+ var browser=/Edg\//.test(ua)?"Edge":/OPR\//.test(ua)?"Opera":/Firefox\//.test(ua)?"Firefox":
+  /Chrome\//.test(ua)?"Chrome":/Safari\//.test(ua)?"Safari":L("Browser","Browser");
+ var os=/Android/.test(ua)?"Android":/iPhone|iPad|iPod/.test(ua)?"iOS":/Windows/.test(ua)?"Windows":
+  /Mac OS/.test(ua)?"macOS":/Linux/.test(ua)?"Linux":L("Perangkat","Device");
+ return{label:os+" · "+browser,browser:browser,os:os,
+  screen:(window.screen?screen.width+"×"+screen.height:""),
+  language:navigator.language||"",
+  timezone:(window.Intl&&Intl.DateTimeFormat().resolvedOptions().timeZone)||""};
+}
+function fetchJson(url,ms){
+ return new Promise(function(res,rej){
+  var done=false,t=setTimeout(function(){if(!done){done=true;rej(new Error("timeout"))}},ms);
+  fetch(url,{headers:{"Accept":"application/json"}}).then(function(r){
+   if(!r.ok)throw new Error("http "+r.status);return r.json();
+  }).then(function(j){if(!done){done=true;clearTimeout(t);res(j)}})
+   .catch(function(e){if(!done){done=true;clearTimeout(t);rej(e)}});
+ });
+}
+function lookupIp(){
+ return fetchJson("https://ipwho.is/",2200).then(function(j){
+  if(!j||!j.ip||j.success===false)throw new Error("no ip");
+  var loc=[j.city,j.region,j.country].filter(Boolean).join(", ");
+  return{ip:j.ip,location:loc,timezone:(j.timezone&&j.timezone.id)||"",source:"ipwho.is"};
+ }).catch(function(){
+  return fetchJson("https://api.ipify.org?format=json",1800).then(function(j){
+   if(!j||!j.ip)throw new Error("no ip");
+   return{ip:j.ip,location:"",timezone:"",source:"ipify"};
+  });
+ }).catch(function(){return null});
+}
+function writeLog(entry){
+ try{
+  var log=[];try{log=JSON.parse(localStorage.getItem(LOG_KEY)||"[]")}catch(e){}
+  if(!Array.isArray(log))log=[];
+  log.unshift(entry);
+  localStorage.setItem(LOG_KEY,JSON.stringify(log.slice(0,100)));
+ }catch(e){}
+}
+var scanning=false;
+function runScan(appName){
+ if(scanning)return Promise.resolve(null);
+ scanning=true;
+ var dev=deviceInfo();
+ var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ var stepMs=reduce?140:470;
+ var ipPromise=lookupIp();
+ var steps=[
+  {ico:"🔒",t:L("Memeriksa koneksi aman","Checking secure connection")},
+  {ico:"🌐",t:L("Scan IP","Scanning IP")},
+  {ico:"📍",t:L("Scan lokasi","Scanning location")},
+  {ico:"📱",t:L("Verifikasi perangkat","Verifying device")},
+  {ico:"🛡️",t:L("Membuat sesi aman","Creating secure session")}
+ ];
+ var ov=document.createElement("div");ov.id="secScanOverlay";
+ ov.setAttribute("role","alertdialog");ov.setAttribute("aria-label",L("Pemeriksaan keamanan","Security check"));
+ ov.innerHTML='<div class="secscan-card">'
+  +'<div class="secscan-shield" aria-hidden="true"><span class="ring"></span><span class="ring r2"></span>'
+  +'<span class="radar"></span><span class="scanline"></span>'
+  +'<span class="core"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.1-7 10-4-1.9-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span></div>'
+  +'<h2>'+esc(L("Pemeriksaan keamanan","Security check"))+'</h2>'
+  +'<p class="secscan-sub">'+esc(L("Memverifikasi masuk ke ","Verifying sign-in to ")+appName+"…")+'</p>'
+  +'<div class="secscan-bar"><i id="secScanBar"></i></div>'
+  +'<ul class="secscan-steps">'+steps.map(function(s,i){
+     return '<li data-step="'+i+'"><span class="secscan-ico" aria-hidden="true">'+s.ico+'</span>'
+      +'<span><b>'+esc(s.t)+'</b><small data-detail="'+i+'"></small></span></li>'}).join("")+'</ul>'
+  +'<p class="secscan-note">🔐 '+esc(L("IP dan lokasi perkiraan hanya ditampilkan di layar ini dan tersimpan di log ChainlySecure di browser kamu. Tidak dikirim ke server Chainly.",
+     "Your IP and approximate location are only shown here and saved to the ChainlySecure log in your browser. They are not sent to a Chainly server."))+'</p>'
+  +'</div>';
+ document.body.appendChild(ov);
+ requestAnimationFrame(function(){ov.classList.add("on")});
+ var info={ip:"",ipMasked:"",location:"",timezone:dev.timezone,device:dev.label,
+  browser:dev.browser,os:dev.os,screen:dev.screen,language:dev.language,ipSource:""};
+ function detail(i,text){var el=ov.querySelector('[data-detail="'+i+'"]');if(el)el.textContent=text||""}
+ function mark(i,cls){var li=ov.querySelector('[data-step="'+i+'"]');if(!li)return;
+  li.classList.remove("active");li.classList.add(cls||"done");
+  if((cls||"done")==="done")li.querySelector(".secscan-ico").textContent="✓";
+  if(cls==="warn")li.querySelector(".secscan-ico").textContent="!";
+  var bar=document.getElementById("secScanBar");if(bar)bar.style.width=((i+1)/steps.length*100)+"%";}
+ function activate(i){var li=ov.querySelector('[data-step="'+i+'"]');if(li)li.classList.add("active")}
+ function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+ var chain=Promise.resolve();
+ steps.forEach(function(s,i){
+  chain=chain.then(function(){
+   activate(i);
+   var work=wait(stepMs);
+   if(i===0){
+    detail(i,(location.protocol==="https:"?L("HTTPS terenkripsi","Encrypted HTTPS"):L("Koneksi lokal","Local connection"))
+     +(navigator.onLine?" · online":" · offline"));
+   }
+   if(i===1||i===2){
+    work=Promise.all([wait(stepMs),Promise.race([ipPromise,wait(1500).then(function(){return null})])]).then(function(r){
+     var got=r[1];
+     if(got){info.ip=got.ip;info.ipMasked=maskIp(got.ip);info.ipSource=got.source;
+      if(got.location)info.location=got.location;
+      if(got.timezone)info.timezone=got.timezone;}
+     if(i===1)detail(i,got?("IP "+info.ipMasked):L("IP tidak terdeteksi (mode lokal)","IP not detected (local mode)"));
+     if(i===2)detail(i,(info.location?info.location+" ("+L("perkiraan","approximate")+") · ":"")
+      +(info.timezone||L("zona waktu tidak diketahui","unknown timezone")));
+    });
+   }
+   if(i===3)detail(i,dev.label+(dev.screen?" · "+dev.screen:""));
+   if(i===4)detail(i,L("Sesi browser terenkripsi siap","Encrypted browser session ready"));
+   return work.then(function(){
+    var warn=(i===1&&!info.ip)||(i===2&&!info.location);
+    mark(i,warn?"warn":"done");
+   });
+  });
+ });
+ return chain.then(function(){return wait(reduce?60:260)}).then(function(){
+  ov.classList.remove("on");
+  return wait(reduce?0:220).then(function(){
+   if(ov.parentNode)ov.parentNode.removeChild(ov);
+   scanning=false;
+   return info;
+  });
+ });
+}
+function appContext(formId){
+ var q=new URLSearchParams(location.search),slug=q.get("authorize")||"";
+ if(formId.indexOf("cid")===0||slug){
+  var name="";
+  var side=document.querySelector(".cid-side-app b");
+  if(side)name=side.textContent.trim();
+  if(!name){var h=document.querySelector("#cidAuthCard .ab h2");
+   var m=h&&h.textContent.match(/ke (.+)$/);if(m)name=m[1].trim()}
+  return{app:name||slug||"Chainly",path:q.get("redirect")||""};
+ }
+ return{app:"ChainlySSO Portal",path:"/chainlyid/"};
+}
+function formEmail(form){
+ var el=form.querySelector('input[type="email"]');
+ return el?el.value.trim().toLowerCase():"";
+}
+function basicValid(form){
+ var em=form.querySelector('input[type="email"]');
+ if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim()))return false;
+ var pw=form.querySelector('input[type="password"]');
+ if(pw&&pw.value.length<6)return false;
+ var code=form.querySelector("#loginTotpCode,#cidTotpCode");
+ if(code&&!code.value.trim())return false;
+ return true;
+}
+function sessionEmail(){
+ try{var s=JSON.parse(localStorage.getItem("chainlyid_session")||"null");
+  return s&&s.email?s.email:""}catch(e){return""}
+}
+function watchOutcome(form,info,ctx,method,email,beforeErr){
+ var started=Date.now(),logged=false;
+ function finish(result,note){
+  if(logged)return;logged=true;
+  writeLog({id:"sec_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+   at:new Date().toISOString(),app:ctx.app,appPath:ctx.path,email:email||sessionEmail(),
+   method:method,result:result,note:note||"",
+   ip:info?info.ip:"",ipMasked:info?info.ipMasked:"",
+   location:info?info.location:"",timezone:info?info.timezone:"",
+   device:info?info.device:"",browser:info?info.browser:"",os:info?info.os:"",
+   screen:info?info.screen:"",language:info?info.language:"",
+   captcha:form._captcha?(form._captcha.ok?"lulus":"belum lulus"):"",
+   captchaMethod:form._captcha?form._captcha.method:"",
+   captchaAttempts:form._captcha?form._captcha.attempts:0});
+  if(result==="failed"&&window.__captchaReset)window.__captchaReset(form);
+ }
+ var iv=setInterval(function(){
+  var consent=document.getElementById("cidApprove");
+  var totp=document.getElementById("loginTotpCode")||document.getElementById("cidTotpCode");
+  var logout=document.getElementById("logoutBtn");
+  if(consent){clearInterval(iv);finish("success",L("Login berhasil, menunggu izin akses","Signed in, awaiting consent"));return}
+  if(totp&&form.id!=="totpStepForm"&&form.id!=="cidTotpForm"){
+   clearInterval(iv);finish("success",L("Kata sandi benar, lanjut verifikasi 2FA","Password accepted, continuing to 2FA"));return}
+  if(logout&&sessionEmail()){clearInterval(iv);finish("success",L("Login berhasil","Signed in"));return}
+  var errEl=document.getElementById("authMsg")||document.getElementById("cidAuthErr")||
+   document.getElementById("totpStepMsg");
+  var errText=errEl?errEl.textContent.trim():"";
+  if(errText&&(errText!==beforeErr||Date.now()-started>1400)&&Date.now()-started>500){
+   clearInterval(iv);finish("failed",errText.slice(0,140));return}
+  if(Date.now()-started>7000){clearInterval(iv);
+   finish(sessionEmail()?"success":"failed",
+    sessionEmail()?L("Login berhasil","Signed in"):L("Login belum selesai","Sign-in did not complete"))}
+ },160);
+}
+var METHODS={authForm:"Email/kata sandi",cidAuthForm:"Email/kata sandi",
+ totpStepForm:"Kode TOTP 2FA",cidTotpForm:"Kode TOTP 2FA"};
+document.addEventListener("submit",function(ev){
+ var form=ev.target;
+ if(!form||!METHODS[form.id])return;
+ if(form.dataset.secScanDone){delete form.dataset.secScanDone;return}
+ if(scanning){ev.preventDefault();ev.stopPropagation();return}
+ if(!basicValid(form))return;
+ if(window.__captchaCheck&&!window.__captchaCheck(form)){
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+  var sb=form.querySelector('button[type="submit"]');
+  if(sb){sb.disabled=false;if(sb.dataset.orig)sb.innerHTML=sb.dataset.orig}
+  return}
+ ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+ var ctx=appContext(form.id),email=formEmail(form)||sessionEmail();
+ var errEl=document.getElementById("authMsg")||document.getElementById("cidAuthErr")||
+  document.getElementById("totpStepMsg");
+ var beforeErr=errEl?errEl.textContent.trim():"";
+ runScan(ctx.app).then(function(info){
+  form.dataset.secScanDone="1";
+  if(form.requestSubmit)form.requestSubmit();
+  else form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+  watchOutcome(form,info,ctx,METHODS[form.id],email,beforeErr);
+ });
+},true);
+window.__chainlySSOSecScan={version:"2.3.0",logKey:LOG_KEY,run:runScan};
+})();
+</script>
+
+<!-- ChainlySSO CAPTCHA puzzle (29 Des 2026): puzzle geser + alternatif soal matematika, demo sisi klien. -->
+<style>
+.captcha-box{margin:16px 0 4px;border:1.5px solid #C9DEFF;border-radius:18px;padding:14px;background:#F7FAFF}
+.captcha-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.captcha-head b{font-size:13.5px;color:#0A2A6B}
+.captcha-head .sp{flex:1}
+.captcha-head button{border:0;background:#E8F1FF;color:#0A2A6B;border-radius:10px;min-height:38px;
+ padding:0 12px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}
+.captcha-stage{position:relative;height:112px;border-radius:14px;overflow:hidden;
+ background:radial-gradient(180px 90px at 18% 20%,rgba(255,255,255,.85),transparent 60%),
+ radial-gradient(220px 120px at 85% 90%,rgba(56,182,255,.75),transparent 62%),
+ linear-gradient(140deg,#0B6BFF,#0A2A6B)}
+.captcha-stage::before,.captcha-stage::after{content:"";position:absolute;border:2px solid rgba(255,255,255,.35);border-radius:50%}
+.captcha-stage::before{width:130px;height:130px;right:-40px;top:-60px}
+.captcha-stage::after{width:90px;height:90px;left:32%;bottom:-55px}
+.captcha-target{position:absolute;top:34px;width:44px;height:44px;border:2.5px dashed #fff;border-radius:10px;
+ background:rgba(6,26,61,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.captcha-piece{position:absolute;top:34px;left:0;width:44px;height:44px;border-radius:10px;
+ background:linear-gradient(140deg,#38B6FF,#0B6BFF);border:2.5px solid #fff;
+ box-shadow:0 10px 22px rgba(0,0,0,.4);display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px}
+.captcha-track{position:relative;height:52px;margin-top:12px;background:#E8F1FF;border:1.5px solid #C9DEFF;border-radius:999px}
+.captcha-track .fill{position:absolute;left:0;top:0;bottom:0;width:52px;border-radius:999px;background:rgba(11,107,255,.22)}
+.captcha-handle{position:absolute;top:3px;left:3px;width:46px;height:46px;border-radius:50%;border:0;cursor:grab;
+ background:#0B6BFF;color:#fff;font-size:19px;font-weight:900;box-shadow:0 10px 22px rgba(11,107,255,.45);
+ touch-action:none;font-family:inherit}
+.captcha-handle:active{cursor:grabbing}
+.captcha-handle:focus-visible{outline:3px solid rgba(56,182,255,.55);outline-offset:2px}
+.captcha-hint{text-align:center;color:#5A6A8A;font-size:12.5px;margin:9px 0 0;line-height:1.5}
+.captcha-msg{display:none;text-align:center;font-weight:800;font-size:13px;margin:9px 0 0;color:#B3261E}
+.captcha-msg.on{display:block}
+.captcha-box.ok{border-color:#7BC98F;background:#EFF8F1}
+.captcha-box.ok .captcha-msg{display:block;color:#137333}
+.captcha-math{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.captcha-math b{font-size:20px;color:#0A2A6B}
+.captcha-math input{width:110px!important;min-height:50px;text-align:center;font-size:19px!important;font-weight:900}
+.captcha-math button{min-height:50px;border:0;border-radius:14px;background:#0B6BFF;color:#fff;
+ font-weight:900;padding:0 20px;cursor:pointer;font-family:inherit}
+@keyframes captcha-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
+ 30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.captcha-box.shake{animation:captcha-shake .45s}
+html[data-theme="dark"] .captcha-box{background:#0D1B36;border-color:#2A4A82}
+html[data-theme="dark"] .captcha-head b,html[data-theme="dark"] .captcha-math b{color:#EAF2FF}
+html[data-theme="dark"] .captcha-head button{background:#16294D;color:#CFE6FF}
+html[data-theme="dark"] .captcha-track{background:#16294D;border-color:#2A4A82}
+html[data-theme="dark"] .captcha-hint{color:#A9BCD9}
+html[data-theme="dark"] .captcha-box.ok{background:#10251A}
+@media(prefers-reduced-motion:reduce){.captcha-box.shake{animation:none}}
+</style>
+<script>
+(function(){"use strict";
+function lang(){try{return localStorage.getItem("chainlyid_lang")==="en"?"en":"id"}catch(e){return"id"}}
+function L(id,en){return lang()==="en"?en:id}
+function randTarget(w){return Math.round(w*(0.45+Math.random()*0.4))}
+function enhance(form){
+ if(!form||form.dataset.captcha)return;
+ var submit=form.querySelector('button[type="submit"],#authSubmit,#cidAuthSubmit');
+ if(!submit)return;
+ form.dataset.captcha="1";
+ var state={ok:false,attempts:0,method:"puzzle",target:0,x:0,a:0,b:0};
+ form._captcha=state;
+ var box=document.createElement("div");box.className="captcha-box";
+ box.innerHTML='<div class="captcha-head"><span aria-hidden="true">🧩</span><b>'
+  +L("Verifikasi manusia","Human verification")+'</b><span class="sp"></span>'
+  +'<button type="button" data-cap-refresh aria-label="'+L("Puzzle baru","New puzzle")+'">↻ '+L("Baru","New")+'</button>'
+  +'<button type="button" data-cap-alt>'+L("Soal matematika","Math question")+'</button></div>'
+  +'<div data-cap-body></div>'
+  +'<p class="captcha-msg" role="alert"></p>'
+  +'<p class="captcha-hint">'+L("CAPTCHA demo sisi klien (bukan reCAPTCHA server).",
+     "Client-side demo CAPTCHA (not server reCAPTCHA).")+'</p>';
+ submit.parentNode.insertBefore(box,submit);
+ var body=box.querySelector("[data-cap-body]"),msg=box.querySelector(".captcha-msg");
+ function say(text,ok){msg.textContent=text||"";msg.classList.toggle("on",!!text);
+  msg.style.color=ok?"#137333":"#B3261E"}
+ function shake(){box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake")}
+ function pass(method){
+  state.ok=true;state.method=method;box.classList.add("ok");
+  say("✓ "+L("Verifikasi berhasil. Silakan masuk.","Verified. You can sign in now."),true);
+  var h=box.querySelector(".captcha-handle");if(h){h.textContent="✓";h.disabled=true}
+ }
+ function fail(text){
+  state.attempts++;shake();say(text||L("Belum tepat, coba lagi.","Not quite, try again."));
+ }
+ function renderPuzzle(){
+  state.ok=false;state.method="puzzle";state.x=0;box.classList.remove("ok");say("");
+  box.querySelector("[data-cap-alt]").textContent=L("Soal matematika","Math question");
+  body.innerHTML='<div class="captcha-stage"><div class="captcha-target"></div>'
+   +'<div class="captcha-piece" aria-hidden="true">🧩</div></div>'
+   +'<div class="captcha-track"><div class="fill"></div>'
+   +'<button type="button" class="captcha-handle" role="slider" aria-label="'
+   +L("Geser potongan puzzle ke target","Slide the puzzle piece to the target")
+   +'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">⇥</button></div>'
+   +'<p class="captcha-hint">'+L("Geser tombol sampai potongan puzzle menutup kotak target, lalu lepas. Bisa juga pakai tombol panah lalu Enter.",
+      "Drag until the piece covers the target box, then release. Arrow keys + Enter work too.")+'</p>';
+  var stage=body.querySelector(".captcha-stage"),target=body.querySelector(".captcha-target"),
+   piece=body.querySelector(".captcha-piece"),track=body.querySelector(".captcha-track"),
+   fill=body.querySelector(".fill"),handle=body.querySelector(".captcha-handle");
+  function maxX(){return Math.max(60,stage.clientWidth-44)}
+  function place(){
+   if(!state.target)state.target=randTarget(maxX());
+   target.style.left=state.target+"px";
+   piece.style.transform="translateX("+state.x+"px)";
+   var trackMax=track.clientWidth-52;
+   handle.style.left=(3+trackMax*(state.x/maxX()))+"px";
+   fill.style.width=(52+trackMax*(state.x/maxX()))+"px";
+   handle.setAttribute("aria-valuenow",Math.round(state.x/maxX()*100));
+  }
+  state.target=0;requestAnimationFrame(place);
+  window.addEventListener("resize",place);
+  function check(){
+   if(state.ok)return;
+   if(Math.abs(state.x-state.target)<=7){state.x=state.target;place();pass("puzzle")}
+   else{fail(L("Posisi belum tepat ("+state.attempts+"x gagal). Geser lagi ke kotak target.",
+     "Position is off ("+state.attempts+" failed). Slide to the target box."));
+    state.x=0;place()}
+  }
+  var dragging=false,startClient=0,startX=0;
+  handle.addEventListener("pointerdown",function(e){
+   if(state.ok)return;dragging=true;startClient=e.clientX;startX=state.x;
+   handle.setPointerCapture&&e.pointerId!=null&&handle.setPointerCapture(e.pointerId);
+   e.preventDefault();
+  });
+  handle.addEventListener("pointermove",function(e){
+   if(!dragging)return;
+   var scale=maxX()/Math.max(1,track.clientWidth-52);
+   state.x=Math.max(0,Math.min(maxX(),startX+(e.clientX-startClient)*scale));
+   place();
+  });
+  function endDrag(){if(!dragging)return;dragging=false;check()}
+  handle.addEventListener("pointerup",endDrag);
+  handle.addEventListener("pointercancel",endDrag);
+  handle.addEventListener("keydown",function(e){
+   if(state.ok)return;
+   if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+    state.x=Math.max(0,Math.min(maxX(),state.x+(e.key==="ArrowRight"?5:-5)));
+    place();e.preventDefault();
+   }else if(e.key==="Enter"||e.key===" "){check();e.preventDefault()}
+  });
+  box._capCheck=check;box._capPlace=place;
+ }
+ function renderMath(){
+  state.ok=false;state.method="matematika";box.classList.remove("ok");say("");
+  state.a=3+Math.floor(Math.random()*12);state.b=2+Math.floor(Math.random()*11);
+  box.querySelector("[data-cap-alt]").textContent=L("Puzzle geser","Slider puzzle");
+  body.innerHTML='<div class="captcha-math"><b>'+state.a+" + "+state.b+' =</b>'
+   +'<input inputmode="numeric" autocomplete="off" aria-label="'+L("Jawaban","Answer")+'" placeholder="?">'
+   +'<button type="button">'+L("Verifikasi","Verify")+'</button></div>'
+   +'<p class="captcha-hint">'+L("Alternatif aksesibel: jawab soal penjumlahan ini.",
+      "Accessible alternative: answer this addition question.")+'</p>';
+  var input=body.querySelector("input"),btn=body.querySelector("button");
+  function check(){
+   if(state.ok)return;
+   if(parseInt(input.value,10)===state.a+state.b)pass("matematika");
+   else{fail(L("Jawaban salah ("+state.attempts+"x gagal). Coba lagi.",
+     "Wrong answer ("+state.attempts+" failed). Try again."));input.value="";input.focus()}
+  }
+  btn.onclick=check;
+  input.addEventListener("keydown",function(e){if(e.key==="Enter"){check();e.preventDefault()}});
+ }
+ box.querySelector("[data-cap-refresh]").onclick=function(){
+  if(state.method==="matematika")renderMath();else renderPuzzle();
+ };
+ box.querySelector("[data-cap-alt]").onclick=function(){
+  if(state.method==="matematika")renderPuzzle();else renderMath();
+ };
+ form._captchaBox=box;
+ form._captchaRender=function(){if(state.method==="matematika")renderMath();else renderPuzzle()};
+ renderPuzzle();
+}
+function scanForms(){
+ ["authForm","cidAuthForm"].forEach(function(id){enhance(document.getElementById(id))});
+}
+if(window.MutationObserver){
+ new MutationObserver(function(){scanForms()}).observe(document.body,{childList:true,subtree:true});
+}
+scanForms();
+window.__captchaCheck=function(form){
+ if(!form||!form._captcha)return true;
+ if(form._captcha.ok)return true;
+ var box=form._captchaBox;
+ if(box){box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");
+  var msg=box.querySelector(".captcha-msg");
+  if(msg){msg.textContent=L("Selesaikan CAPTCHA puzzle dulu sebelum masuk.",
+   "Complete the CAPTCHA puzzle before signing in.");msg.classList.add("on");msg.style.color="#B3261E"}
+  box.scrollIntoView({block:"center",behavior:"smooth"});
+  var h=box.querySelector(".captcha-handle");if(h)h.focus();
+ }
+ return false;
+};
+window.__captchaReset=function(form){
+ if(form&&form._captcha&&form._captchaRender){
+  form._captcha.ok=false;form._captchaRender();
+ }
+};
+window.__chainlySSOCaptcha={version:"1.0.0"};
 })();
 </script>
 
