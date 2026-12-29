@@ -3989,7 +3989,7 @@ html[data-theme="dark"] #cidAuthCard .note,html[data-theme="dark"] #cidAuthCard 
 </style>
 <script>
 (function(){"use strict";
-var VERSION="2.3.0";
+var VERSION="2.4.0";
 function $(id){return document.getElementById(id)}
 function lang(){try{return localStorage.getItem("chainlyid_lang")==="en"?"en":"id"}catch(e){return"id"}}
 function L(id,en){return lang()==="en"?en:id}
@@ -4259,7 +4259,7 @@ window.__chainlySSOLogin={version:VERSION};
 })();
 </script>
 
-<!-- ChainlySSO security scan v2.3.0 (29 Des 2026): animasi scan IP/lokasi/perangkat saat login, hasil tersimpan di log ChainlySecure (localStorage browser ini). -->
+<!-- ChainlySSO security scan v2.4.0 (29 Des 2026): animasi scan IP/lokasi/perangkat saat login, hasil tersimpan di log ChainlySecure (localStorage browser ini). -->
 <style>
 #secScanOverlay{position:fixed;inset:0;z-index:40000;display:flex;align-items:center;justify-content:center;padding:18px;
  background:radial-gradient(700px 420px at 15% 0,rgba(56,182,255,.4),transparent 60%),linear-gradient(160deg,rgba(6,26,61,.88),rgba(10,42,107,.92));
@@ -4527,18 +4527,20 @@ document.addEventListener("submit",function(ev){
   watchOutcome(form,info,ctx,METHODS[form.id],email,beforeErr);
  });
 },true);
-window.__chainlySSOSecScan={version:"2.3.0",logKey:LOG_KEY,run:runScan};
+window.__chainlySSOSecScan={version:"2.4.0",logKey:LOG_KEY,run:runScan};
 })();
 </script>
 
-<!-- ChainlySSO CAPTCHA puzzle (29 Des 2026): puzzle geser + alternatif soal matematika, demo sisi klien. -->
+<!-- ChainlySSO CAPTCHA puzzle ACAK v2.4.0 (29 Des 2026): tipe puzzle random tiap muat/refresh — geser, putar, pilih bentuk, urutan angka + alternatif soal matematika, demo sisi klien. -->
 <style>
 .captcha-box{margin:16px 0 4px;border:1.5px solid #C9DEFF;border-radius:18px;padding:14px;background:#F7FAFF}
-.captcha-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.captcha-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .captcha-head b{font-size:13.5px;color:#0A2A6B}
 .captcha-head .sp{flex:1}
 .captcha-head button{border:0;background:#E8F1FF;color:#0A2A6B;border-radius:10px;min-height:38px;
  padding:0 12px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit}
+.captcha-type{font-size:11px;font-weight:900;letter-spacing:.04em;color:#0B6BFF;background:#E8F1FF;
+ border-radius:999px;padding:4px 10px;text-transform:uppercase}
 .captcha-stage{position:relative;height:112px;border-radius:14px;overflow:hidden;
  background:radial-gradient(180px 90px at 18% 20%,rgba(255,255,255,.85),transparent 60%),
  radial-gradient(220px 120px at 85% 90%,rgba(56,182,255,.75),transparent 62%),
@@ -4547,18 +4549,20 @@ window.__chainlySSOSecScan={version:"2.3.0",logKey:LOG_KEY,run:runScan};
 .captcha-stage::before{width:130px;height:130px;right:-40px;top:-60px}
 .captcha-stage::after{width:90px;height:90px;left:32%;bottom:-55px}
 .captcha-target{position:absolute;top:34px;width:44px;height:44px;border:2.5px dashed #fff;border-radius:10px;
- background:rgba(6,26,61,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+ background:rgba(6,26,61,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);display:grid;place-items:center;
+ color:rgba(255,255,255,.75);font-size:19px}
 .captcha-piece{position:absolute;top:34px;left:0;width:44px;height:44px;border-radius:10px;
- background:linear-gradient(140deg,#38B6FF,#0B6BFF);border:2.5px solid #fff;
- box-shadow:0 10px 22px rgba(0,0,0,.4);display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px}
+ border:2.5px solid #fff;box-shadow:0 10px 22px rgba(0,0,0,.4);display:grid;place-items:center;
+ color:#fff;font-weight:900;font-size:19px}
 .captcha-track{position:relative;height:52px;margin-top:12px;background:#E8F1FF;border:1.5px solid #C9DEFF;border-radius:999px}
 .captcha-track .fill{position:absolute;left:0;top:0;bottom:0;width:52px;border-radius:999px;background:rgba(11,107,255,.22)}
 .captcha-handle{position:absolute;top:3px;left:3px;width:46px;height:46px;border-radius:50%;border:0;cursor:grab;
  background:#0B6BFF;color:#fff;font-size:19px;font-weight:900;box-shadow:0 10px 22px rgba(11,107,255,.45);
  touch-action:none;font-family:inherit}
 .captcha-handle:active{cursor:grabbing}
-.captcha-handle:focus-visible{outline:3px solid rgba(56,182,255,.55);outline-offset:2px}
+.captcha-handle:focus-visible,.captcha-tile:focus-visible,.captcha-verify:focus-visible{outline:3px solid rgba(56,182,255,.55);outline-offset:2px}
 .captcha-hint{text-align:center;color:#5A6A8A;font-size:12.5px;margin:9px 0 0;line-height:1.5}
+.captcha-prompt{text-align:center;color:#0A2A6B;font-weight:800;font-size:14px;margin:2px 0 10px;line-height:1.5}
 .captcha-msg{display:none;text-align:center;font-weight:800;font-size:13px;margin:9px 0 0;color:#B3261E}
 .captcha-msg.on{display:block}
 .captcha-box.ok{border-color:#7BC98F;background:#EFF8F1}
@@ -4566,70 +4570,111 @@ window.__chainlySSOSecScan={version:"2.3.0",logKey:LOG_KEY,run:runScan};
 .captcha-math{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .captcha-math b{font-size:20px;color:#0A2A6B}
 .captcha-math input{width:110px!important;min-height:50px;text-align:center;font-size:19px!important;font-weight:900}
-.captcha-math button{min-height:50px;border:0;border-radius:14px;background:#0B6BFF;color:#fff;
- font-weight:900;padding:0 20px;cursor:pointer;font-family:inherit}
+.captcha-math button,.captcha-verify{min-height:50px;border:0;border-radius:14px;background:#0B6BFF;color:#fff;
+ font-weight:900;padding:0 20px;cursor:pointer;font-family:inherit;font-size:14px}
+.captcha-verify{display:block;margin:12px auto 0;min-width:170px}
+.captcha-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:300px;margin:0 auto}
+.captcha-tile{min-height:62px;border:2px solid #C9DEFF;border-radius:14px;background:#fff;cursor:pointer;
+ font-size:27px;display:grid;place-items:center;font-family:inherit;color:#0A2A6B;position:relative;
+ transition:transform .12s,border-color .12s,background .12s}
+.captcha-tile:hover{transform:translateY(-2px)}
+.captcha-tile.sel{border-color:#0B6BFF;background:#E8F1FF;box-shadow:0 0 0 3px rgba(11,107,255,.25)}
+.captcha-tile.sel::after{content:"✓";position:absolute;top:2px;right:7px;font-size:14px;font-weight:900;color:#0B6BFF}
+.captcha-tile.done{border-color:#7BC98F;background:#EFF8F1;color:#137333}
+.captcha-tile.num{font-size:21px;font-weight:900}
+.captcha-dial-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.captcha-dial{position:relative;width:128px;height:128px;border-radius:50%;cursor:grab;touch-action:none;
+ background:radial-gradient(circle at 35% 30%,#38B6FF,#0B6BFF 55%,#0A2A6B);
+ border:4px solid #fff;box-shadow:0 14px 30px rgba(11,107,255,.4),inset 0 0 0 2px rgba(255,255,255,.35)}
+.captcha-dial:active{cursor:grabbing}
+.captcha-dial .needle{position:absolute;inset:0;display:grid;place-items:center;font-size:52px;
+ filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));pointer-events:none}
+.captcha-dial-mark{color:#0B6BFF;font-size:18px;line-height:1;font-weight:900}
+.captcha-range{width:min(300px,100%);accent-color:#0B6BFF;height:44px;cursor:pointer}
 @keyframes captcha-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}
  30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
 .captcha-box.shake{animation:captcha-shake .45s}
 html[data-theme="dark"] .captcha-box{background:#0D1B36;border-color:#2A4A82}
-html[data-theme="dark"] .captcha-head b,html[data-theme="dark"] .captcha-math b{color:#EAF2FF}
-html[data-theme="dark"] .captcha-head button{background:#16294D;color:#CFE6FF}
+html[data-theme="dark"] .captcha-head b,html[data-theme="dark"] .captcha-math b,
+html[data-theme="dark"] .captcha-prompt{color:#EAF2FF}
+html[data-theme="dark"] .captcha-head button,html[data-theme="dark"] .captcha-type{background:#16294D;color:#CFE6FF}
 html[data-theme="dark"] .captcha-track{background:#16294D;border-color:#2A4A82}
 html[data-theme="dark"] .captcha-hint{color:#A9BCD9}
 html[data-theme="dark"] .captcha-box.ok{background:#10251A}
-@media(prefers-reduced-motion:reduce){.captcha-box.shake{animation:none}}
+html[data-theme="dark"] .captcha-tile{background:#12264A;border-color:#2A4A82;color:#EAF2FF}
+html[data-theme="dark"] .captcha-tile.sel{background:#1B3A6E}
+html[data-theme="dark"] .captcha-tile.done{background:#10251A;color:#7BC98F}
+@media(prefers-reduced-motion:reduce){.captcha-box.shake{animation:none}.captcha-tile{transition:none}}
 </style>
 <script>
 (function(){"use strict";
 function lang(){try{return localStorage.getItem("chainlyid_lang")==="en"?"en":"id"}catch(e){return"id"}}
 function L(id,en){return lang()==="en"?en:id}
-function randTarget(w){return Math.round(w*(0.45+Math.random()*0.4))}
+function ri(min,max){return min+Math.floor(Math.random()*(max-min+1))}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var TYPES=["geser","putar","bentuk","urutan"];
+var TYPE_LABEL={geser:["Puzzle Geser","Slider Puzzle"],putar:["Puzzle Putar","Rotate Puzzle"],
+ bentuk:["Pilih Bentuk","Pick Shapes"],urutan:["Urutan Angka","Number Order"],
+ matematika:["Soal Matematika","Math Question"]};
 function enhance(form){
  if(!form||form.dataset.captcha)return;
  var submit=form.querySelector('button[type="submit"],#authSubmit,#cidAuthSubmit');
  if(!submit)return;
  form.dataset.captcha="1";
- var state={ok:false,attempts:0,method:"puzzle",target:0,x:0,a:0,b:0};
+ var state={ok:false,attempts:0,method:"",type:"",target:0,x:0,a:0,b:0,angle:0,need:[],picked:[],order:[],progress:0};
  form._captcha=state;
  var box=document.createElement("div");box.className="captcha-box";
  box.innerHTML='<div class="captcha-head"><span aria-hidden="true">🧩</span><b>'
-  +L("Verifikasi manusia","Human verification")+'</b><span class="sp"></span>'
-  +'<button type="button" data-cap-refresh aria-label="'+L("Puzzle baru","New puzzle")+'">↻ '+L("Baru","New")+'</button>'
+  +L("Verifikasi manusia","Human verification")+'</b><span class="captcha-type" data-cap-type></span><span class="sp"></span>'
+  +'<button type="button" data-cap-refresh aria-label="'+L("Puzzle acak baru","New random puzzle")+'">↻ '+L("Acak Baru","New Random")+'</button>'
   +'<button type="button" data-cap-alt>'+L("Soal matematika","Math question")+'</button></div>'
   +'<div data-cap-body></div>'
   +'<p class="captcha-msg" role="alert"></p>'
-  +'<p class="captcha-hint">'+L("CAPTCHA demo sisi klien (bukan reCAPTCHA server).",
-     "Client-side demo CAPTCHA (not server reCAPTCHA).")+'</p>';
+  +'<p class="captcha-hint">'+L("Puzzle acak tiap kali dimuat. CAPTCHA demo sisi klien (bukan reCAPTCHA server).",
+     "A random puzzle on every load. Client-side demo CAPTCHA (not server reCAPTCHA).")+'</p>';
  submit.parentNode.insertBefore(box,submit);
- var body=box.querySelector("[data-cap-body]"),msg=box.querySelector(".captcha-msg");
+ var body=box.querySelector("[data-cap-body]"),msg=box.querySelector(".captcha-msg"),
+  typeEl=box.querySelector("[data-cap-type]"),altBtn=box.querySelector("[data-cap-alt]");
  function say(text,ok){msg.textContent=text||"";msg.classList.toggle("on",!!text);
   msg.style.color=ok?"#137333":"#B3261E"}
  function shake(){box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake")}
- function pass(method){
-  state.ok=true;state.method=method;box.classList.add("ok");
+ function setType(t){state.type=t;state.method="puzzle-acak:"+t;box.dataset.captchaType=t;
+  var lb=TYPE_LABEL[t]||[t,t];typeEl.textContent=L(lb[0],lb[1]);
+  altBtn.textContent=t==="matematika"?L("Puzzle acak","Random puzzle"):L("Soal matematika","Math question")}
+ function pass(){
+  state.ok=true;box.classList.add("ok");
   say("✓ "+L("Verifikasi berhasil. Silakan masuk.","Verified. You can sign in now."),true);
   var h=box.querySelector(".captcha-handle");if(h){h.textContent="✓";h.disabled=true}
+  box.querySelectorAll(".captcha-tile,.captcha-verify,.captcha-range").forEach(function(el){el.disabled=true});
  }
  function fail(text){
-  state.attempts++;shake();say(text||L("Belum tepat, coba lagi.","Not quite, try again."));
+  state.attempts++;shake();
+  say((text||L("Belum tepat, coba lagi.","Not quite, try again."))
+   +" ("+state.attempts+"x "+L("gagal","failed")+")");
  }
- function renderPuzzle(){
-  state.ok=false;state.method="puzzle";state.x=0;box.classList.remove("ok");say("");
-  box.querySelector("[data-cap-alt]").textContent=L("Soal matematika","Math question");
-  body.innerHTML='<div class="captcha-stage"><div class="captcha-target"></div>'
-   +'<div class="captcha-piece" aria-hidden="true">🧩</div></div>'
+ function resetCommon(){state.ok=false;state.picked=[];state.progress=0;box.classList.remove("ok");say("")}
+
+ /* ---- 1) Geser potongan puzzle (target, ikon, warna acak) ---- */
+ function renderSlider(){
+  resetCommon();setType("geser");state.x=0;state.target=0;
+  var icons=["🧩","⭐","🔷","🟦","💎","🚀","🎯","🔑"],icon=pick(icons);
+  var hues=[[56,182,255],[11,107,255],[124,58,237],[8,145,178],[37,99,235]];
+  var c1=pick(hues),c2=pick(hues);
+  body.innerHTML='<div class="captcha-stage"><div class="captcha-target" aria-hidden="true">'+icon+'</div>'
+   +'<div class="captcha-piece" aria-hidden="true" style="background:linear-gradient(140deg,rgb('+c1.join(",")+'),rgb('+c2.join(",")+'))">'+icon+'</div></div>'
    +'<div class="captcha-track"><div class="fill"></div>'
    +'<button type="button" class="captcha-handle" role="slider" aria-label="'
    +L("Geser potongan puzzle ke target","Slide the puzzle piece to the target")
    +'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">⇥</button></div>'
-   +'<p class="captcha-hint">'+L("Geser tombol sampai potongan puzzle menutup kotak target, lalu lepas. Bisa juga pakai tombol panah lalu Enter.",
+   +'<p class="captcha-hint">'+L("Geser sampai potongan menutup kotak target, lalu lepas. Panah + Enter juga bisa.",
       "Drag until the piece covers the target box, then release. Arrow keys + Enter work too.")+'</p>';
   var stage=body.querySelector(".captcha-stage"),target=body.querySelector(".captcha-target"),
    piece=body.querySelector(".captcha-piece"),track=body.querySelector(".captcha-track"),
    fill=body.querySelector(".fill"),handle=body.querySelector(".captcha-handle");
   function maxX(){return Math.max(60,stage.clientWidth-44)}
   function place(){
-   if(!state.target)state.target=randTarget(maxX());
+   if(!state.target)state.target=Math.round(maxX()*(0.4+Math.random()*0.45));
    target.style.left=state.target+"px";
    piece.style.transform="translateX("+state.x+"px)";
    var trackMax=track.clientWidth-52;
@@ -4637,13 +4682,12 @@ function enhance(form){
    fill.style.width=(52+trackMax*(state.x/maxX()))+"px";
    handle.setAttribute("aria-valuenow",Math.round(state.x/maxX()*100));
   }
-  state.target=0;requestAnimationFrame(place);
+  requestAnimationFrame(place);
   window.addEventListener("resize",place);
   function check(){
    if(state.ok)return;
-   if(Math.abs(state.x-state.target)<=7){state.x=state.target;place();pass("puzzle")}
-   else{fail(L("Posisi belum tepat ("+state.attempts+"x gagal). Geser lagi ke kotak target.",
-     "Position is off ("+state.attempts+" failed). Slide to the target box."));
+   if(Math.abs(state.x-state.target)<=7){state.x=state.target;place();pass()}
+   else{fail(L("Posisi belum tepat. Geser lagi ke kotak target.","Position is off. Slide to the target box."));
     state.x=0;place()}
   }
   var dragging=false,startClient=0,startX=0;
@@ -4668,36 +4712,166 @@ function enhance(form){
     place();e.preventDefault();
    }else if(e.key==="Enter"||e.key===" "){check();e.preventDefault()}
   });
-  box._capCheck=check;box._capPlace=place;
  }
+
+ /* ---- 2) Putar dial sampai tegak (sudut awal + ikon acak) ---- */
+ function renderRotate(){
+  resetCommon();setType("putar");
+  var icons=["⬆️","🚀","✈️","🧭","🔺","🏠"],icon=pick(icons);
+  state.angle=pick([ri(50,150),ri(210,310)]); /* jauh dari tegak */
+  body.innerHTML='<p class="captcha-prompt">'+L("Putar sampai ikon tegak menghadap tanda ▲ di atas.",
+     "Rotate until the icon is upright, facing the ▲ mark on top.")+'</p>'
+   +'<div class="captcha-dial-wrap"><div class="captcha-dial-mark" aria-hidden="true">▲</div>'
+   +'<div class="captcha-dial" role="slider" tabindex="0" aria-label="'
+   +L("Putar dial, pakai panah kiri kanan lalu Enter","Rotate the dial, arrow keys then Enter")
+   +'" aria-valuemin="0" aria-valuemax="360"><div class="needle" aria-hidden="true">'+icon+'</div></div>'
+   +'<input type="range" class="captcha-range" min="0" max="360" step="1" aria-label="'
+   +L("Sudut putaran","Rotation angle")+'"></div>'
+   +'<button type="button" class="captcha-verify">'+L("Verifikasi","Verify")+'</button>'
+   +'<p class="captcha-hint">'+L("Geser dial, pakai slider, atau tombol panah. Toleransi ±12°.",
+      "Drag the dial, use the slider, or arrow keys. Tolerance ±12°.")+'</p>';
+  var dial=body.querySelector(".captcha-dial"),needle=body.querySelector(".needle"),
+   range=body.querySelector(".captcha-range"),btn=body.querySelector(".captcha-verify");
+  function norm(a){return ((a%360)+360)%360}
+  function place(){state.angle=norm(state.angle);
+   needle.style.transform="rotate("+state.angle+"deg)";
+   range.value=state.angle;dial.setAttribute("aria-valuenow",Math.round(state.angle))}
+  place();
+  range.addEventListener("input",function(){if(!state.ok){state.angle=+range.value;place()}});
+  var dragging=false;
+  function angleFromEvent(e){var r=dial.getBoundingClientRect();
+   var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+   return norm(Math.atan2(dx,-dy)*180/Math.PI)}
+  dial.addEventListener("pointerdown",function(e){if(state.ok)return;dragging=true;
+   dial.setPointerCapture&&e.pointerId!=null&&dial.setPointerCapture(e.pointerId);
+   state.angle=angleFromEvent(e);place();e.preventDefault()});
+  dial.addEventListener("pointermove",function(e){if(dragging){state.angle=angleFromEvent(e);place()}});
+  dial.addEventListener("pointerup",function(){dragging=false});
+  dial.addEventListener("pointercancel",function(){dragging=false});
+  dial.addEventListener("keydown",function(e){
+   if(state.ok)return;
+   if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+    state.angle=norm(state.angle+(e.key==="ArrowRight"?5:-5));place();e.preventDefault();
+   }else if(e.key==="Enter"||e.key===" "){check();e.preventDefault()}
+  });
+  function check(){
+   if(state.ok)return;
+   var d=Math.min(norm(state.angle),360-norm(state.angle));
+   if(d<=12){state.angle=0;place();pass()}
+   else fail(L("Belum tegak, masih miring "+Math.round(d)+"°. Putar lagi.",
+     "Not upright yet, off by "+Math.round(d)+"°. Rotate more."));
+  }
+  btn.onclick=check;
+ }
+
+ /* ---- 3) Pilih semua bentuk yang sama (bentuk + warna acak) ---- */
+ function renderShapes(){
+  resetCommon();setType("bentuk");
+  var shapes=[["⭐",L("bintang","stars")],["🔵",L("lingkaran biru","blue circles")],
+   ["🔷",L("belah ketupat","diamonds")],["💎",L("permata","gems")],
+   ["🔺",L("segitiga","triangles")],["🟦",L("kotak biru","blue squares")],
+   ["❤️",L("hati","hearts")],["🍀",L("daun","clovers")]];
+  var targetShape=pick(shapes);
+  var others=shuffle(shapes.filter(function(s){return s[0]!==targetShape[0]})).slice(0,4);
+  var needCount=ri(3,4),tiles=[];
+  for(var i=0;i<needCount;i++)tiles.push({icon:targetShape[0],need:true});
+  while(tiles.length<9)tiles.push({icon:pick(others)[0],need:false});
+  shuffle(tiles);state.need=[];
+  tiles.forEach(function(t,idx){if(t.need)state.need.push(idx)});
+  body.innerHTML='<p class="captcha-prompt">'+L("Ketuk semua ","Tap all ")+targetShape[1]
+   +" "+targetShape[0]+L(", lalu Verifikasi."," then Verify.")+'</p>'
+   +'<div class="captcha-grid" role="group" aria-label="'+L("Pilih bentuk","Pick shapes")+'">'
+   +tiles.map(function(t,idx){return '<button type="button" class="captcha-tile" data-idx="'+idx
+     +'" aria-pressed="false" aria-label="'+L("Ubin ","Tile ")+(idx+1)+'">'+t.icon+'</button>'}).join("")
+   +'</div><button type="button" class="captcha-verify">'+L("Verifikasi","Verify")+'</button>';
+  body.querySelectorAll(".captcha-tile").forEach(function(tile){
+   tile.onclick=function(){
+    if(state.ok)return;
+    var idx=+tile.dataset.idx,pos=state.picked.indexOf(idx);
+    if(pos>=0){state.picked.splice(pos,1);tile.classList.remove("sel");tile.setAttribute("aria-pressed","false")}
+    else{state.picked.push(idx);tile.classList.add("sel");tile.setAttribute("aria-pressed","true")}
+   };
+  });
+  body.querySelector(".captcha-verify").onclick=function(){
+   if(state.ok)return;
+   var ok=state.picked.length===state.need.length
+    &&state.need.every(function(i){return state.picked.indexOf(i)>=0});
+   if(ok)pass();
+   else fail(L("Pilihan belum tepat. Harus semua "+targetShape[1]+" dan hanya itu.",
+     "Selection is off. Pick all "+targetShape[1]+" and only those."));
+  };
+ }
+
+ /* ---- 4) Ketuk angka berurutan (nilai + arah acak) ---- */
+ function renderSequence(){
+  resetCommon();setType("urutan");
+  var base=ri(1,40),count=5,vals=[],i;
+  for(i=0;i<count;i++)vals.push(base+i*ri(1,3)+i);
+  vals=Array.from(new Set(vals));
+  while(vals.length<count)vals.push(vals[vals.length-1]+ri(2,5));
+  var descending=Math.random()<0.4;
+  state.order=vals.slice().sort(function(a,b){return descending?b-a:a-b});
+  var tiles=shuffle(vals.slice());
+  body.innerHTML='<p class="captcha-prompt">'+(descending
+     ?L("Ketuk angka dari yang TERBESAR ke terkecil.","Tap the numbers from LARGEST to smallest.")
+     :L("Ketuk angka dari yang TERKECIL ke terbesar.","Tap the numbers from SMALLEST to largest."))
+   +'</p><div class="captcha-grid" role="group" aria-label="'+L("Urutan angka","Number order")+'" style="grid-template-columns:repeat(5,1fr);max-width:340px">'
+   +tiles.map(function(v){return '<button type="button" class="captcha-tile num" data-val="'+v
+     +'" aria-label="'+L("Angka ","Number ")+v+'">'+v+'</button>'}).join("")
+   +'</div><p class="captcha-hint" data-cap-progress>'+L("Kemajuan: 0 dari ","Progress: 0 of ")+count+'</p>';
+  var prog=body.querySelector("[data-cap-progress]");
+  body.querySelectorAll(".captcha-tile").forEach(function(tile){
+   tile.onclick=function(){
+    if(state.ok||tile.classList.contains("done"))return;
+    if(+tile.dataset.val===state.order[state.progress]){
+     tile.classList.add("done");state.progress++;
+     prog.textContent=L("Kemajuan: ","Progress: ")+state.progress+L(" dari "," of ")+count;
+     if(state.progress>=count)pass();
+    }else{
+     fail(L("Urutan salah, mulai lagi dari awal.","Wrong order, start again."));
+     state.progress=0;prog.textContent=L("Kemajuan: 0 dari ","Progress: 0 of ")+count;
+     body.querySelectorAll(".captcha-tile.done").forEach(function(t){t.classList.remove("done")});
+    }
+   };
+  });
+ }
+
+ /* ---- Alternatif aksesibel: soal matematika (nilai acak) ---- */
  function renderMath(){
-  state.ok=false;state.method="matematika";box.classList.remove("ok");say("");
-  state.a=3+Math.floor(Math.random()*12);state.b=2+Math.floor(Math.random()*11);
-  box.querySelector("[data-cap-alt]").textContent=L("Puzzle geser","Slider puzzle");
-  body.innerHTML='<div class="captcha-math"><b>'+state.a+" + "+state.b+' =</b>'
+  resetCommon();setType("matematika");
+  var ops=["+","-","×"],op=pick(ops);
+  if(op==="+"){state.a=ri(3,29);state.b=ri(2,27);state.target=state.a+state.b}
+  else if(op==="-"){state.a=ri(11,40);state.b=ri(2,state.a-1);state.target=state.a-state.b}
+  else{state.a=ri(3,9);state.b=ri(3,9);state.target=state.a*state.b}
+  body.innerHTML='<div class="captcha-math"><b>'+state.a+" "+op+" "+state.b+' =</b>'
    +'<input inputmode="numeric" autocomplete="off" aria-label="'+L("Jawaban","Answer")+'" placeholder="?">'
    +'<button type="button">'+L("Verifikasi","Verify")+'</button></div>'
-   +'<p class="captcha-hint">'+L("Alternatif aksesibel: jawab soal penjumlahan ini.",
-      "Accessible alternative: answer this addition question.")+'</p>';
+   +'<p class="captcha-hint">'+L("Alternatif aksesibel: jawab soal hitung ini.",
+      "Accessible alternative: answer this arithmetic question.")+'</p>';
   var input=body.querySelector("input"),btn=body.querySelector("button");
   function check(){
    if(state.ok)return;
-   if(parseInt(input.value,10)===state.a+state.b)pass("matematika");
-   else{fail(L("Jawaban salah ("+state.attempts+"x gagal). Coba lagi.",
-     "Wrong answer ("+state.attempts+" failed). Try again."));input.value="";input.focus()}
+   if(parseInt(input.value,10)===state.target)pass();
+   else{fail(L("Jawaban salah. Coba lagi.","Wrong answer. Try again."));input.value="";input.focus()}
   }
   btn.onclick=check;
   input.addEventListener("keydown",function(e){if(e.key==="Enter"){check();e.preventDefault()}});
  }
+
+ var RENDER={geser:renderSlider,putar:renderRotate,bentuk:renderShapes,urutan:renderSequence};
+ function renderRandom(exclude){
+  var pool=TYPES.filter(function(t){return t!==exclude});
+  RENDER[pick(pool.length?pool:TYPES)]();
+ }
  box.querySelector("[data-cap-refresh]").onclick=function(){
-  if(state.method==="matematika")renderMath();else renderPuzzle();
+  if(state.type==="matematika")renderMath();else renderRandom(state.type);
  };
- box.querySelector("[data-cap-alt]").onclick=function(){
-  if(state.method==="matematika")renderPuzzle();else renderMath();
+ altBtn.onclick=function(){
+  if(state.type==="matematika")renderRandom();else renderMath();
  };
  form._captchaBox=box;
- form._captchaRender=function(){if(state.method==="matematika")renderMath();else renderPuzzle()};
- renderPuzzle();
+ form._captchaRender=function(){renderRandom(state.type)};
+ renderRandom(); /* tipe acak tiap form dimuat */
 }
 function scanForms(){
  ["authForm","cidAuthForm"].forEach(function(id){enhance(document.getElementById(id))});
@@ -4712,10 +4886,11 @@ window.__captchaCheck=function(form){
  var box=form._captchaBox;
  if(box){box.classList.remove("shake");void box.offsetWidth;box.classList.add("shake");
   var msg=box.querySelector(".captcha-msg");
-  if(msg){msg.textContent=L("Selesaikan CAPTCHA puzzle dulu sebelum masuk.",
-   "Complete the CAPTCHA puzzle before signing in.");msg.classList.add("on");msg.style.color="#B3261E"}
+  if(msg){msg.textContent=L("Selesaikan CAPTCHA puzzle acak dulu sebelum masuk.",
+   "Complete the random CAPTCHA puzzle before signing in.");msg.classList.add("on");msg.style.color="#B3261E"}
   box.scrollIntoView({block:"center",behavior:"smooth"});
-  var h=box.querySelector(".captcha-handle");if(h)h.focus();
+  var f=box.querySelector(".captcha-handle,.captcha-dial,.captcha-tile,input");
+  if(f)f.focus();
  }
  return false;
 };
@@ -4724,7 +4899,7 @@ window.__captchaReset=function(form){
   form._captcha.ok=false;form._captchaRender();
  }
 };
-window.__chainlySSOCaptcha={version:"1.0.0"};
+window.__chainlySSOCaptcha={version:"2.0.0",types:TYPES.slice()};
 })();
 </script>
 
