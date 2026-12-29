@@ -50,3 +50,16 @@ footer{display:flex;justify-content:space-between;gap:12px;padding:10px 2px 0;fo
 footer a{color:var(--teal);font-weight:800}
 @media(max-height:760px){.shell{padding-top:6px}.topbar{padding-bottom:6px}footer{display:none}.panel{padding:15px}.lead{font-size:14px;margin-bottom:10px}.controls-note{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.touch-right{display:flex;flex-direction:column;gap:10px;align-items:end}
+.touch .jump2{width:96px;height:56px;border-radius:20px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:15px;letter-spacing:.02em}
+.touch .jump2.spent{opacity:.45;filter:grayscale(.6)}
+body.newyear{min-height:100dvh;background:radial-gradient(circle at 80% 8%,#3b2d6b 0 160px,transparent 161px),linear-gradient(165deg,#0b1026,#1b1440 55%,#2a1450)}
+body.newyear .brand{color:#fff7e8}body.newyear .brand-cat{background:#1b1440}
+body.newyear .icon-btn{background:#241a52;color:#fff;border-color:#f2b544;box-shadow:3px 3px 0 rgba(242,181,68,.7)}
+body.newyear .stage{border-color:#f2b544;background:#0b1026;box-shadow:8px 10px 0 rgba(124,58,237,.35)}
+body.newyear .panel{background:linear-gradient(170deg,#fffaf0,#ffe9f4);border-color:#7c3aed}
+body.newyear .eyebrow{color:#db2777}
+body.newyear footer{color:#d9d2ff}body.newyear footer a{color:#f2b544}
+body.newyear .hud span,body.newyear .hud strong{background:rgba(27,20,64,.88);color:#fff7e8;border-color:rgba(242,181,68,.85)}
+body.newyear #hudLives{color:#ff8fab}

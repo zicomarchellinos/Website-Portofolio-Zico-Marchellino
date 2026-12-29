@@ -1,5 +1,5 @@
 // Kucing original digambar canvas: badan oranye, telinga, ekor melengkung, kaki animasi.
-export function drawCat(c,x,y,dir,vx,vy,time,grounded,hurt){
+export function drawCat(c,x,y,dir,vx,vy,time,grounded,hurt,party=false){
  c.save();c.translate(x,y);c.scale(dir,1);
  if(hurt&&Math.floor(time*14)%2===0)c.globalAlpha=0.45;
  const stretch=grounded?1:Math.max(0.86,Math.min(1.16,1-Math.abs(vy)/2600));
@@ -38,6 +38,11 @@ export function drawCat(c,x,y,dir,vx,vy,time,grounded,hurt){
  // kumis
  c.strokeStyle='rgba(38,50,56,.55)';c.lineWidth=1.2;
  c.beginPath();c.moveTo(30,-8);c.lineTo(40,-10);c.moveTo(30,-5);c.lineTo(40,-3);c.stroke();
+ if(party){ // topi pesta Tahun Baru
+  c.fillStyle='#7c3aed';c.beginPath();c.moveTo(8,-27);c.lineTo(19,-52);c.lineTo(30,-27);c.closePath();c.fill();
+  c.strokeStyle='#f2b544';c.lineWidth=3;c.beginPath();c.moveTo(12,-36);c.lineTo(27,-36);c.moveTo(15,-44);c.lineTo(24,-44);c.stroke();
+  c.fillStyle='#f2b544';c.beginPath();c.arc(19,-54,4.5,0,6.29);c.fill();
+ }
  // kalung lonceng
  c.strokeStyle='#0e7c86';c.lineWidth=4;c.beginPath();c.arc(14,-3,11,0.5,2.5);c.stroke();
  c.fillStyle='#f2b544';c.beginPath();c.arc(20,7,4,0,6.29);c.fill();

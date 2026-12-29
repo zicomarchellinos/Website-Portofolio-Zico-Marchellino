@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jump Cat: Lompat ke Warung Ikan</title>
+<title>Jump Cat: Tahun Baru 2027</title>
 <meta name="description" content="Jump Cat, game kucing lompat platform vertikal. Kumpulkan koin dan ikan, hindari duri, capai warung ikan di atap.">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="newyear">
 <main class="shell">
  <header class="topbar">
   <a class="brand" href="./" aria-label="Jump Cat beranda"><span class="brand-cat" aria-hidden="true">🐱</span><span>Jump Cat</span></a>
   <div class="top-actions">
+   <button id="themeBtn" class="icon-btn" type="button" aria-label="Tema Tahun Baru" title="Tema Tahun Baru / Klasik">🎆</button>
    <button id="soundBtn" class="icon-btn" type="button" aria-label="Suara">♪</button>
    <button id="pauseBtn" class="icon-btn" type="button" aria-label="Jeda">Ⅱ</button>
   </div>
@@ -34,16 +35,16 @@
 
   <div id="overlay" class="overlay">
    <div class="panel">
-    <p class="eyebrow">Atap pasar · Gang lampion · Menara bulan</p>
+    <p class="eyebrow">🎆 Selamat Tahun Baru 2027 🎆</p>
     <h1>Jump Cat</h1>
-    <p class="lead">Bantu Mochi si kucing oranye naik ke warung ikan. Lompat dua kali, ambil koin dan ikan, jangan kena duri.</p>
+    <p class="lead">Mochi merayakan Tahun Baru di atap kota! Lompat dua kali di bawah kembang api, ambil koin dan ikan, jangan kena duri.</p>
     <div class="level-row" role="group" aria-label="Pilih level">
      <button class="level-btn" data-level="0" type="button">1<span>Atap Pasar</span></button>
      <button class="level-btn" data-level="1" type="button">2<span>Gang Lampion</span></button>
      <button class="level-btn" data-level="2" type="button">3<span>Menara Bulan</span></button>
     </div>
     <button id="startBtn" class="primary" type="button">Mulai Lompat</button>
-    <p class="controls-note">Keyboard: ← → atau A/D bergerak, Spasi lompat dua kali. HP: tombol kiri, kanan, dan LOMPAT.</p>
+    <p class="controls-note">Keyboard: ← → / A/D bergerak, Spasi lompat, <b>X = JUMP 2x</b>. HP: tombol ◀ ▶, LOMPAT, dan JUMP 2x.</p>
     <p id="bestLine" class="best"></p>
    </div>
   </div>
@@ -70,12 +71,15 @@
     <button id="leftBtn" type="button" aria-label="Gerak kiri">◀</button>
     <button id="rightBtn" type="button" aria-label="Gerak kanan">▶</button>
    </div>
-   <button id="jumpBtn" class="jump" type="button">LOMPAT</button>
+   <div class="touch-right">
+    <button id="jump2Btn" class="jump2" type="button" aria-label="Lompat dua kali">JUMP 2x</button>
+    <button id="jumpBtn" class="jump" type="button">LOMPAT</button>
+   </div>
   </div>
  </section>
 
  <footer>
-  <span>Platform bertanda ◀ ▶ bergerak · cokelat rapuh · duri mengurangi nyawa</span>
+  <span>🎆 Tema Tahun Baru 2027 · JUMP 2x = lompat dua kali · platform cokelat rapuh</span>
   <a href="https://github.com/zicomarchellinos/jump-cat-game" target="_blank" rel="noopener">Repo GitHub</a>
  </footer>
 </main>

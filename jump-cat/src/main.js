@@ -12,6 +12,7 @@ const game=new Game(canvas,h=>{
  $('#hudLives').textContent='♥'.repeat(Math.max(0,h.lives))+'♡'.repeat(Math.max(0,3-h.lives));
  $('#progressBar').style.width=`${Math.round(h.progress*100)}%`;
  $('#bestLine').textContent=h.best?`Skor terbaik: ${h.best}`:'';
+ $('#jump2Btn').classList.toggle('spent',h.jumps>=2);
  if(h.state==='win'||h.state==='over')showEnd(h);
 });
 window.__jumpCat=game;
@@ -43,6 +44,9 @@ $('#startBtn').addEventListener('click',()=>start());
 $('#retryBtn').addEventListener('click',()=>start(game.levelIndex));
 $('#nextBtn').addEventListener('click',()=>start(Math.min(2,game.levelIndex+1)));
 $('#menuBtn').addEventListener('click',()=>{endOverlay.classList.add('hidden');overlay.classList.remove('hidden');game.state='menu';refreshLevels();});
+function applyTheme(){document.body.classList.toggle('newyear',game.theme==='newyear');$('#themeBtn').textContent=game.theme==='newyear'?'🎆':'☀️';}
+applyTheme();
+$('#themeBtn').addEventListener('click',()=>{game.setTheme(game.theme==='newyear'?'classic':'newyear');applyTheme();sfx.coin();});
 $('#soundBtn').textContent=isMuted()?'✕':'♪';
 $('#soundBtn').addEventListener('click',e=>{e.currentTarget.textContent=toggleMute()?'✕':'♪';});
 $('#pauseBtn').addEventListener('click',e=>{
@@ -63,9 +67,10 @@ addEventListener('keydown',e=>{
   else game.pressJump();
  }
  if(e.code==='Enter'&&game.state!=='playing')start(game.state==='win'?Math.min(2,game.levelIndex+1):selected);
+ if(e.code==='KeyX'){if(game.state==='menu')start();else game.pressDoubleJump();}
  if(e.code==='KeyP'||e.code==='Escape')$('#pauseBtn').click();
 });
-addEventListener('keyup',e=>{game.keys[e.code]=false;if(jumpKeys.has(e.code))game.releaseJump();});
+addEventListener('keyup',e=>{game.keys[e.code]=false;if(jumpKeys.has(e.code)||e.code==='KeyX')game.releaseJump();});
 
 function bindHold(el,on,off){
  const startEv=e=>{e.preventDefault();el.classList.add('active');on();};
@@ -79,6 +84,7 @@ function bindHold(el,on,off){
 bindHold($('#leftBtn'),()=>game.touch.left=true,()=>game.touch.left=false);
 bindHold($('#rightBtn'),()=>game.touch.right=true,()=>game.touch.right=false);
 bindHold($('#jumpBtn'),()=>{if(game.state==='menu')start();else game.pressJump();},()=>game.releaseJump());
+bindHold($('#jump2Btn'),()=>{if(game.state==='menu')start();else game.pressDoubleJump();},()=>game.releaseJump());
 // geser di canvas untuk arah, ketuk untuk lompat
 let swipeX=null;
 canvas.addEventListener('pointerdown',e=>{swipeX=e.clientX;});
