@@ -487,14 +487,6 @@ body.header-hidden #headerToggle{transform:rotate(-90deg)}
 </style>
 </head>
 <body>
-<div class="banner"><div class="wrap">
-  <span class="dot" aria-hidden="true"></span>
-  <span id="bannerText"></span>
-  <span class="spacer"></span>
-  <a href="https://github.com/zicomarchellinos/belajarku-lms-platform" target="_blank" rel="noopener">GitHub Repo ↗</a>
-  <a href="https://zmsg.my.id/" target="_blank" rel="noopener">zmsg.my.id ↗</a>
-  <button class="btn btn-ghost btn-sm" id="resetBtn" type="button"></button>
-</div></div>
 
 <header class="nav">
   <div class="wrap nav-in">
@@ -1096,8 +1088,8 @@ function go(name, courseId, mod, lesson){
 }
 function renderChrome(){
   document.documentElement.lang = S.lang;
-  document.getElementById("bannerText").innerHTML = t("banner");
-  document.getElementById("resetBtn").textContent = "↺ " + t("reset");
+  
+  
   document.getElementById("demoBadge").textContent = t("demo");
   document.getElementById("searchInput").placeholder = t("searchPh");
   document.getElementById("footerText").textContent = t("footer");
@@ -1209,7 +1201,7 @@ document.getElementById("wishBtn").onclick=function(){ closeSidebarMobile(); go(
 document.getElementById("bellBtn").onclick=function(){ closeSidebarMobile(); go("notif"); };
 document.getElementById("msgBtn").onclick=function(){ closeSidebarMobile(); toast(t("msgToast")); go("notif"); };
 document.getElementById("avatarEl").onclick=function(){ go(S.role==="mentor"?"mentor":S.role==="admin"?"admin":"profile"); };
-document.getElementById("resetBtn").onclick=function(){
+var _rb=document.getElementById("resetBtn");if(_rb)_rb.onclick=function(){
   var lang=S.lang; S=seedState(); S.lang=lang; save();
   filter={cat:"all",price:"all",level:"all",sort:"pop",q:""};
   document.getElementById("searchInput").value="";
@@ -2615,7 +2607,7 @@ document.addEventListener("click",function(e){
 },true);
 })();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="belajarku" data-app-name="BelajarKu" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="belajarku" data-app-name="BelajarKu" defer data-db="on"></script>
 
 <!-- Menu hide/unhide 3 tahap + UI/UX tidy (2026-12-20) -->
 <style>

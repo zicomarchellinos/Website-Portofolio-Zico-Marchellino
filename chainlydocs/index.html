@@ -33,7 +33,6 @@ textarea{width:100%;border:1px solid #c9c9d1;border-radius:12px;padding:12px 14p
 .seg button{border:0;background:none;border-radius:10px;min-height:44px;font-weight:700;color:var(--mut)}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 </style></head><body><div class="shell">
-<div class="demo">Demo ChainlyDocs — dokumen hanya tersimpan di browser ini (localStorage), bukan server.</div>
 <header><a class="back" href="/chainly-superapp/">‹ Chainly Super App</a>
 <h1>Dokumen</h1><p class="sub" id="hello">Halo, Pengguna Chainly.</p><p style="margin:8px 0 0"><span class="badge" id="verifyBadge">Belum terverifikasi</span> <span class="badge" id="poinBadge" style="background:#eef4ff;color:var(--navy)">0 poin</span></p></header>
 <main>
@@ -144,5 +143,5 @@ window.addEventListener("storage",function(e){
  if(["chainlyid_session","chainlyid_profile","chainlyverify_status_v1","chainly_points","chainlydocs_docs_v1"].indexOf(e.key)>=0)render();
 });
 logActivity();render();
-</script><script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainlydocs" data-db="on" data-chip="off" defer></script>
+</script><script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlydocs" data-db="on" data-chip="off" defer></script>
 </body></html>

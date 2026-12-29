@@ -39,7 +39,6 @@ label{font-size:12.5px;font-weight:700;color:#C7D5F5;display:block;margin:12px 0
 </style></head><body><div class="wrap">
 <header><div class="hrow"><div class="logo">P</div><div style="flex:1"><h1>ChainlyPOS</h1><p class="sub">Toko Serba Chainly · Bekasi · Shift kasir demo</p></div></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><a class="badge" href="/chainlyid/" id="ssoBadge">ChainlySSO</a><a class="badge" href="/chainlyverify/" id="verifyBadge">ChainlyVerify</a><span class="badge">QRIS dinamis · ChainlySecure</span></div></header>
-<div class="demo"><b>Demo fiktif.</b> Katalog, pembayaran QRIS, dan struk hanya simulasi di browser ini. Bukan kasir/uang asli.</div>
 <div id="notice"></div>
 <div id="receiptBox"></div>
 <div class="kpis"><div class="kpi"><small>Penjualan shift ini</small><b id="kSales">Rp0</b></div>
@@ -214,4 +213,4 @@ function badges(){var sess=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid
  document.getElementById("verifyBadge").textContent=(vs&&vs.level&&vs.level!=="none")?("✓ ChainlyVerify "+vs.level):"Verifikasi ChainlyVerify"}
 window.addEventListener("storage",function(e){if(["chainlyid_session","chainlysso.session.v1","chainlyid_profile","chainlyverify_status_v1","chainlybank_state","chainly_wallet"].indexOf(e.key)>=0){badges();render()}});
 badges();handleReturn();render();
-</script><script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainlypos" data-app-name="ChainlyPOS" data-chip="off" defer data-db="on"></script></body></html>
+</script><script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlypos" data-app-name="ChainlyPOS" data-chip="off" defer data-db="on"></script></body></html>

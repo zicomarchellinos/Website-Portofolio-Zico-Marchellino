@@ -30,7 +30,6 @@ main{padding:10px 16px}.search{width:100%;min-height:50px;border:0;border-radius
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:128px;background:#1c1c1e;color:#fff;border-radius:12px;padding:13px 18px;z-index:80;display:none;max-width:92vw;text-align:center}
 .toast.on{display:block}.empty{color:var(--mut);text-align:center;padding:26px}
 </style></head><body><div class="shell">
-<div class="demo">Demo ChainlyMusic — katalog &amp; pemutaran simulasi di browser ini, bukan layanan streaming sungguhan.</div>
 <header><a class="back" href="/chainly-superapp/">‹ Chainly Super App</a>
 <h1>Musik</h1><p class="sub" id="hello">Halo, Pengguna Chainly.</p><p style="margin:8px 0 0"><span class="badge" id="verifyBadge">Belum terverifikasi</span> <span class="badge" id="poinBadge" style="background:#eef4ff;color:var(--navy)">0 poin</span></p></header>
 <main>
@@ -164,5 +163,5 @@ window.addEventListener("storage",function(e){
  if(["chainlyid_session","chainlyid_profile","chainlyverify_status_v1","chainly_points","chainlymusic_favs_v1"].indexOf(e.key)>=0)render();
 });
 logActivity();render();
-</script><script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainlymusic" data-db="on" data-chip="off" defer></script>
+</script><script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="chainlymusic" data-db="on" data-chip="off" defer></script>
 </body></html>

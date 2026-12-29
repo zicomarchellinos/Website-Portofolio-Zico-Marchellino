@@ -545,14 +545,6 @@ body.dark .composer textarea::placeholder{color:#8a8a8a}
   </div>
 </header>
 
-<div class="banner">
-  <div class="wrap">
-    <span class="dot" aria-hidden="true"></span>
-    <p><strong data-i18n="bannerTitle">Ini demo langsung, bukan layanan asli.</strong>
-    <span data-i18n="bannerText">Semua pengguna dan postingan di sini fiktif. Suka, komentar, postingan, dan pesanmu tersimpan hanya di browser ini (localStorage).</span></p>
-    <button type="button" class="btn light small-btn" id="reset-btn" data-i18n="reset">Atur ulang demo</button>
-  </div>
-</div>
 
 <div class="shell">
   <aside class="card side" aria-label="Menu">
@@ -2103,7 +2095,7 @@ function renderAll(scroll=true){
 $("#lang-id").addEventListener("click",()=>{ lang="id"; localStorage.setItem("social-feed-lang",lang); renderAll(); });
 $("#lang-en").addEventListener("click",()=>{ lang="en"; localStorage.setItem("social-feed-lang",lang); renderAll(); });
 $("#brand-home").addEventListener("click",e=>{ e.preventDefault(); showView("home"); });
-$("#reset-btn").addEventListener("click",()=>{
+var _rs=$("#reset-btn");if(_rs)_rs.addEventListener("click",()=>{
   state=seedState(); save(); profileTab="mine"; activeConvo="nadia";
   $("#msg-layout").classList.remove("in-thread");
   renderAll(); showView("home"); toast(t("resetDone"));
@@ -2593,7 +2585,7 @@ document.addEventListener("click",function(e){
 })();
 </script>
 
-<script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="social-feed" data-app-name="Social Feed" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.6.1" data-app="social-feed" data-app-name="Social Feed" defer data-db="on"></script>
 
 <!-- Menu hide/unhide + UI/UX tidy (2026-12-20) -->
 <style>
