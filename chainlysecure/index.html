@@ -194,6 +194,24 @@ var network=(pending&&pending.network)||"Mastercard";
 var external=!!(pending&&pending.external);
 var cardVerify=!!(pending&&pending.purpose==="card-verify");
 var qrisPay=!!(pending&&pending.purpose==="qris");
+/* Pulihkan sesi QRIS dari localStorage bila sessionStorage hilang (refresh/tab baru):
+   record QRIS merchant tetap ada, jadi pembayaran tidak mentok "sesi tidak ditemukan". */
+if((!pending||pending.ref!==ref)&&params.get("method")==="qris"&&ref){
+  var qStores={"ChainlyMarketplace":["chainlymarketplace_qris_v1","/chainlymarketplace/"],
+    "ChainlyGo":["chainlygo_qris_v1","/chainlygo/"],
+    "ChainlyGlobal":["chainlyglobal_qris_v1","/chainlyglobal/"],
+    "ChainlyMerchant":["chainlymerchant_qris_v1","/chainlymerchant/"],
+    "ChainlyPOS":["chainlypos_qris_v1","/chainlypos/"]};
+  var qm=qStores[merchant];
+  if(qm){try{var qst=JSON.parse(localStorage.getItem(qm[0])||"{}");var qr=qst[ref];
+    if(qr){pending={purpose:"qris",merchant:merchant,returnUrl:qm[1],total:qr.amount,
+      createdAt:qr.createdAt,expiresAt:qr.expiresAt,ref:ref,qrisRef:ref,
+      qrisPayload:qr.payload,qrisTitle:qr.title,orderDetail:qr.detail,storeKey:qm[0],
+      last4:"",network:"QRIS",qrisSuccessNote:"untuk menyelesaikan pesanan"};
+      amount=qr.amount;qrisPay=true;
+      try{sessionStorage.setItem("chainlysecure_pending_v1",JSON.stringify(pending))}catch(e){}}
+  }catch(e){}}
+}
 var returnUrl=(pending&&pending.returnUrl)||params.get("return")||"/chainlymarketplace/";
 if(!/^\/[a-z0-9\-\/]*$/i.test(returnUrl))returnUrl="/chainlymarketplace/";
 var attempts=3,expiresAt=(pending&&pending.expiresAt)||Date.now()+5*60*1000,done=false,timer=null,resendAt=Date.now()+30000;

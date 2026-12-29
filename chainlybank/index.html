@@ -3952,7 +3952,9 @@ function askPin(onOk,onCancel){
   var cancel=onCancel?"cancelPin()":"closeModal()";
   PIN_CANCEL=onCancel||null;
   o.innerHTML='<div class="modal-bg" onclick="if(event.target===this)'+cancel+'"><div class="modal">'+
-  pinPadHtml("txPin")+'<p class="err" id="pinErr" style="display:none"></p>'+
+  pinPadHtml("txPin")+(S.account&&S.account.pinHash===djb2("pin:123456")
+    ?'<p class="muted small" style="text-align:center">PIN awal demo rekening otomatis: <b>123456</b> — ganti di menu Keamanan.</p>':"")
+  +'<p class="err" id="pinErr" style="display:none"></p>'+
   '<div style="height:14px"></div><button class="btn ghost block" onclick="'+cancel+'">'+t("back")+'</button></div></div>';
   initPinPad("txPin",function(pin){
     if(djb2("pin:"+pin)===S.account.pinHash){PIN_CANCEL=null;closeModal();onOk()}
