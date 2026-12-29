@@ -236,3 +236,183 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+/* ===== ChainlyDB: database Firebase chainlysso untuk SEMUA aplikasi Chainly =====
+   Zico 29 Des 2026: "semua aplikasi pake database di firebase" + ChainlySocial juga sama.
+   Config project baru "chainlysso" diisi saat browser task selesai:
+   window.CHAINLYSSO_FIREBASE_CONFIG atau localStorage "chainlysso.firebase.config.v1".
+   Selama config kosong: tidak ada config karangan, data lokal (localStorage) berlabel.
+   Model: chainlysso_users/{uid} (profil+bank), .../apps/{appId} (state per aplikasi),
+   chainlysso_directory/{uid} (nama/@username/no rekening/foto, tanpa email),
+   chainlysso_transfers/{id} (transfer sesama user, status pending->claimed).
+   Migrasi lokal naik saat login Firebase pertama; konflik updatedAt terbaru menang. */
+(function () {
+  "use strict";
+  function read(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+  function config(){
+    if(window.CHAINLYSSO_FIREBASE_CONFIG&&window.CHAINLYSSO_FIREBASE_CONFIG.apiKey)
+      return window.CHAINLYSSO_FIREBASE_CONFIG;
+    var c=read("chainlysso.firebase.config.v1");
+    return c&&c.apiKey&&c.projectId?c:null;
+  }
+  var APP_KEYS={
+    "chainly-superapp":["chainlyid_profile","chainly_wallet","chainly_points","chainlysuperapp_txs_v1","chainlysuperapp_settings_v1","chainlysuperapp_prefs_v1","chainlysuperapp_favs_v1","chainlysuperapp_hidden_v1","chainlysuperapp_missions_v1","chainlysuperapp_notif_v1"],
+    "chainlybank":["chainlybank_state","chainlybank_notifications","chainly_points"],
+    "chainlypay":["chainlypay_state_v1","chainly_points"],
+    "chainlymarketplace":["chainlymarketplace_state_v1"],
+    "chainlyfinance":["chainlyfinance_state_v1"],
+    "chainlyjobs":["chainlyjobs_state_v1"],
+    "chainlydocs":["chainlydocs_state_v1"],
+    "chainlyverify":["chainlyverify_status_v1"],
+    "chainlymusic":["chainlymusic_state_v1"],
+    "chainlyvideo":["chainlyvideo_state_v1"],
+    "chainlyedu":["chainlyedu_state_v1"],
+    "chainlygo":["chainlygo_state_v1"],
+    "chainlyglobal":["chainlyglobal_state_v1"],
+    "chainlycard":["chainlycard_state_v1"],
+    "chainlysocial":["chainlychat_v1"]
+  };
+  var state={status:config()?"menghubungkan":"menunggu-config",uid:null,app:null,ready:false};
+  var fb=null,auth=null,db=null,saveTimer=null,currentKeys=[];
+  function load(src){return new Promise(function(res,rej){
+    var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;
+    document.head.appendChild(s);});}
+  function ensureFirebase(){
+    if(fb)return Promise.resolve(fb);
+    var cfg=config();if(!cfg)return Promise.reject(new Error("config-pending"));
+    var base="https://www.gstatic.com/firebasejs/10.14.1/";
+    return load(base+"firebase-app-compat.js")
+      .then(function(){return load(base+"firebase-auth-compat.js")})
+      .then(function(){return load(base+"firebase-firestore-compat.js")})
+      .then(function(){
+        var app;
+        try{app=firebase.app("chainlysso")}catch(e){app=firebase.initializeApp(cfg,"chainlysso")}
+        auth=app.auth();db=app.firestore();fb={app:app,auth:auth,db:db};return fb;
+      });
+  }
+  function collect(keys){var d={};keys.forEach(function(k){var v=read(k);if(v!=null)d[k]=v});return d}
+  function applyData(d){Object.keys(d||{}).forEach(function(k){
+    try{localStorage.setItem(k,JSON.stringify(d[k]))}catch(e){}})}
+  function appRef(){return db.collection("chainlysso_users").doc(state.uid)
+    .collection("apps").doc(state.app)}
+  function saveNow(){
+    if(!state.ready||!state.uid)return Promise.resolve(false);
+    var now=Date.now();
+    try{localStorage.setItem("chainlydb."+state.app+".updatedAt",String(now))}catch(e){}
+    return appRef().set({data:collect(currentKeys),updatedAt:now},{merge:true})
+      .then(function(){state.status="tersinkron";return true})
+      .catch(function(){state.status="gagal-sinkron-lokal-aman";return false});
+  }
+  function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,1200)}
+  function init(appId,keys){
+    state.app=appId||state.app||"app";
+    currentKeys=keys||APP_KEYS[state.app]||[];
+    if(!config()){state.status="menunggu-config";return Promise.resolve(state)}
+    return ensureFirebase().then(function(){
+      return new Promise(function(resolve){
+        auth.onAuthStateChanged(function(user){
+          if(!user){state.uid=null;state.ready=false;state.status="belum-login-firebase";resolve(state);return}
+          state.uid=user.uid;state.ready=true;
+          appRef().get().then(function(snap){
+            var remote=snap.exists?snap.data():null;
+            var localAt=+(localStorage.getItem("chainlydb."+state.app+".updatedAt")||0);
+            if(remote&&remote.data&&(+remote.updatedAt||0)>localAt){
+              applyData(remote.data);state.status="tersinkron-dari-firebase";
+              window.dispatchEvent(new CustomEvent("chainlydb:synced",{detail:{app:state.app}}));
+            }else{
+              saveNow();state.status="migrasi-lokal-ke-firebase";
+            }
+            resolve(state);
+          }).catch(function(){state.status="gagal-sinkron-lokal-aman";resolve(state)});
+        });
+      });
+    }).catch(function(){state.status="firebase-tidak-terjangkau";return state});
+  }
+  /* Direktori sesama user: cari no rekening / @username / nama */
+  function lookupUser(query){
+    if(!config())return Promise.resolve(null);
+    return ensureFirebase().then(function(){
+      var q=String(query||"").trim(),digits=q.replace(/\D/g,"");
+      var col=db.collection("chainlysso_directory");
+      var tries=[];
+      if(digits.length>=8)tries.push(col.where("accountNumber","==",digits).limit(1).get());
+      tries.push(col.where("username","==",q.replace(/^@/,"").toLowerCase()).limit(1).get());
+      tries.push(col.where("nameLower","==",q.toLowerCase()).limit(1).get());
+      return tries.reduce(function(p,t){return p.then(function(found){
+        if(found)return found;
+        return t.then(function(s){return s.empty?null:Object.assign({uid:s.docs[0].id},s.docs[0].data())})
+                .catch(function(){return null});
+      })},Promise.resolve(null));
+    });
+  }
+  function publishDirectory(entry){
+    if(!state.uid||!db)return Promise.resolve(false);
+    var e=Object.assign({},entry,{uid:state.uid,updatedAt:Date.now()});
+    if(e.name)e.nameLower=String(e.name).toLowerCase();
+    if(e.username)e.username=String(e.username).replace(/^@/,"").toLowerCase();
+    delete e.email;
+    return db.collection("chainlysso_directory").doc(state.uid).set(e,{merge:true})
+      .then(function(){return true}).catch(function(){return false});
+  }
+  /* Transfer sesama user (uang demo): debit pengirim + dokumen transfer pending;
+     penerima mengklaim (kredit saldo sendiri) saat online -> mutasi dua sisi. */
+  function transfer(opts){
+    if(!config())return Promise.reject(new Error("config-pending"));
+    if(!state.uid)return Promise.reject(new Error("belum-login-firebase"));
+    if(opts.toUid===state.uid)return Promise.reject(new Error("tidak-bisa-ke-sendiri"));
+    if(!(opts.amount>0))return Promise.reject(new Error("nominal-tidak-valid"));
+    return ensureFirebase().then(function(){
+      var senderRef=db.collection("chainlysso_users").doc(state.uid);
+      var txRef=db.collection("chainlysso_transfers").doc();
+      return db.runTransaction(function(tx){
+        return tx.get(senderRef).then(function(snap){
+          var d=snap.exists?snap.data():{};
+          var bal=d.bank&&typeof d.bank.balance==="number"?d.bank.balance:0;
+          if(bal<opts.amount)throw new Error("saldo-tidak-cukup");
+          tx.set(senderRef,{bank:Object.assign({},d.bank,{balance:bal-opts.amount})},{merge:true});
+          tx.set(txRef,{fromUid:state.uid,toUid:opts.toUid,amount:opts.amount,
+            note:opts.note||"",fromName:opts.fromName||"",fromAccount:opts.fromAccount||"",
+            toName:opts.toName||"",toAccount:opts.toAccount||"",
+            status:"pending",demo:true,createdAt:Date.now()});
+          return txRef.id;
+        });
+      });
+    });
+  }
+  function watchIncoming(onClaimed){
+    if(!config()||!state.uid)return function(){};
+    var unsub=db.collection("chainlysso_transfers")
+      .where("toUid","==",state.uid).where("status","==","pending")
+      .onSnapshot(function(snap){
+        snap.forEach(function(doc){
+          var t=doc.data(),userRef=db.collection("chainlysso_users").doc(state.uid);
+          db.runTransaction(function(tx){
+            return tx.get(doc.ref).then(function(cur){
+              if(!cur.exists||cur.data().status!=="pending")return null;
+              return tx.get(userRef).then(function(u){
+                var d=u.exists?u.data():{};
+                var bal=d.bank&&typeof d.bank.balance==="number"?d.bank.balance:0;
+                tx.set(userRef,{bank:Object.assign({},d.bank,{balance:bal+t.amount})},{merge:true});
+                tx.update(doc.ref,{status:"claimed",claimedAt:Date.now()});
+                return t;
+              });
+            });
+          }).then(function(claimed){if(claimed&&onClaimed)onClaimed(claimed)}).catch(function(){});
+        });
+      },function(){});
+    return unsub;
+  }
+  window.ChainlyDB={version:"1.0.0",state:state,init:init,save:saveNow,
+    scheduleSave:scheduleSave,lookupUser:lookupUser,publishDirectory:publishDirectory,
+    transfer:transfer,watchIncoming:watchIncoming,configReady:function(){return !!config()}};
+  /* Auto-init untuk aplikasi yang memasang chainlysso.js dengan data-db="on" */
+  var sc=document.currentScript;
+  if(sc&&sc.getAttribute("data-db")==="on"){
+    var appId=sc.getAttribute("data-app")||location.pathname.split("/").filter(Boolean)[0];
+    if(document.readyState==="loading")
+      document.addEventListener("DOMContentLoaded",function(){init(appId)});
+    else init(appId);
+    window.addEventListener("storage",function(e){
+      if(currentKeys.indexOf(e.key)>=0)scheduleSave();});
+  }
+})();

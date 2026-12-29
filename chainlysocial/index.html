@@ -747,7 +747,7 @@ function reportSheet(id){openSheet("<h2>🚩 "+T("Laporkan / Blokir","Report / B
 
 /* ---------- Teman Asli via Firebase ---------- */
 var FB={state:"idle",uid:null,profiles:[],err:""};
-var FIREBASE_CONFIG={"apiKey": "AIzaSyD1pmbryPD2JVU_XJdDxLqlKyVy4sOBrqk", "authDomain": "chainlychat.firebaseapp.com", "projectId": "chainlychat", "storageBucket": "chainlychat.firebasestorage.app", "messagingSenderId": "14278573856", "appId": "1:14278573856:web:be9ede5c90ce775ab06145"};/* config publik web app ChainlySocial (project chainlychat) */
+var FIREBASE_CONFIG=(function(){try{var c=window.CHAINLYSSO_FIREBASE_CONFIG||JSON.parse(localStorage.getItem("chainlysso.firebase.config.v1")||"null");if(c&&c.apiKey&&c.projectId)return c}catch(e){}return {"apiKey": "AIzaSyD1pmbryPD2JVU_XJdDxLqlKyVy4sOBrqk", "authDomain": "chainlychat.firebaseapp.com", "projectId": "chainlychat", "storageBucket": "chainlychat.firebasestorage.app", "messagingSenderId": "14278573856", "appId": "1:14278573856:web:be9ede5c90ce775ab06145"}})();/* Merge Firebase chainlysso (Zico 29 Des 2026): config chainlysso dipakai bila sudah diisi, sebelum itu project chainlychat tetap jalan; data lama tidak dihapus, user login/daftar ulang di project baru. Login mandiri ChainlySocial dipertahankan (tanpa redirect authorize ChainlySSO). */
 function fbLoad(cb){if(window.firebase&&window.firebase.auth)return cb(true);
  var base="https://www.gstatic.com/firebasejs/10.14.1/";
  var files=["firebase-app-compat.js","firebase-auth-compat.js","firebase-firestore-compat.js"],i=0;

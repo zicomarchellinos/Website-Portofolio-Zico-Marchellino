@@ -6271,7 +6271,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js" data-app="chainlybank" data-app-name="ChainlyBank" defer></script>
+<script src="/chainlyid/chainlysso.js" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
@@ -6426,6 +6426,86 @@ new MutationObserver(function(){
   requestAnimationFrame(function(){pending=false;enhance()});
 }).observe(document.documentElement,{childList:true,subtree:true});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",enhance);else enhance();
+})();
+</script>
+<script>
+/* ===== Transfer sesama user via Firebase chainlysso (uang DEMO) =====
+   Direktori chainlysso_directory: cari no rekening/@username/nama -> nama+foto penerima.
+   Kirim: PIN ChainlyBank (alur review+PIN yang ada) -> debit Firestore pengirim +
+   dokumen chainlysso_transfers pending -> penerima klaim realtime, saldo terkredit,
+   mutasi+notifikasi dua sisi. Saldo tidak cukup & transfer ke sendiri diblokir.
+   Config chainlysso belum aktif: alur lokal/MQTT yang ada tetap jalan, label demo. */
+(function(){
+ function ready(){return window.ChainlyDB&&ChainlyDB.configReady()}
+ function myEntry(){
+  try{var st=JSON.parse(localStorage.getItem("chainlybank_state")||"null");
+   var prof=JSON.parse(localStorage.getItem("chainlyid_profile")||"{}");
+   if(st&&st.account)return{name:st.account.holder,username:prof.username||"",
+    photo:prof.photoDataUrl||"",accountNumber:st.account.number,bank:"ChainlyBank"};
+  }catch(e){}return null}
+ function publish(){if(ready()&&window.ChainlyDB.state.uid){var e=myEntry();if(e)ChainlyDB.publishDirectory(e)}}
+ /* lookup penerima Firebase bila tidak ketemu lokal */
+ var origLookup=window.lookupDest;
+ if(typeof origLookup==="function"){
+  window.lookupDest=function(){
+   var r=origLookup.apply(this,arguments);
+   var el=document.getElementById("f_tfAcct");
+   if(!r&&el&&ready()){
+    var q=el.value.replace(/\D/g,"");
+    if(q.length===10)ChainlyDB.lookupUser(q).then(function(u){
+     if(!u)return;
+     var dir={};try{dir=JSON.parse(localStorage.getItem("chainlybank_directory")||"{}")}catch(e){}
+     dir[q]={number:q,name:u.name,branch:"ChainlyBank",uid:u.uid,photo:u.photo||"",
+       username:u.username||"",balance:0,color:"#0b5ed7",firebase:true};
+     try{localStorage.setItem("chainlybank_directory",JSON.stringify(dir))}catch(e){}
+     origLookup();
+    }).catch(function(){});
+   }
+   return r;
+  };
+ }
+ /* setelah transfer lokal berhasil (PIN lolos): catat juga ke Firebase bila penerima user Firebase */
+ var origExec=window.executeTransfer;
+ if(typeof origExec==="function"){
+  window.executeTransfer=function(){
+   var send=window.SEND?JSON.parse(JSON.stringify(window.SEND)):null;
+   var before=null;try{before=JSON.parse(localStorage.getItem("chainlybank_state")||"null")}catch(e){}
+   var r=origExec.apply(this,arguments);
+   if(send&&ready()&&window.ChainlyDB.state.uid){
+    var dir={};try{dir=JSON.parse(localStorage.getItem("chainlybank_directory")||"{}")}catch(e){}
+    var rec=dir[send.dest];
+    if(rec&&rec.uid){
+     var amt=+(String(send.amt||send.amount||send.nominal||0).replace(/\D/g,""))||0;
+     if(amt>0)ChainlyDB.transfer({toUid:rec.uid,toName:rec.name,toAccount:send.dest,
+       amount:amt,note:send.note||"Transfer sesama ChainlyBank (demo)",
+       fromName:before&&before.account?before.account.holder:"",
+       fromAccount:before&&before.account?before.account.number:""})
+      .then(function(){if(window.toast)toast("Transfer tercatat di Firebase chainlysso (demo).")})
+      .catch(function(e){if(window.toast)toast("Catatan Firebase gagal: "+(e&&e.message||e))});
+    }
+   }
+   return r;
+  };
+ }
+ /* transfer masuk realtime: klaim -> kredit lokal + mutasi + notifikasi */
+ function watch(){
+  if(!ready()||!window.ChainlyDB.state.uid)return;
+  publish();
+  ChainlyDB.watchIncoming(function(t){
+   try{
+    var st=JSON.parse(localStorage.getItem("chainlybank_state")||"null");
+    if(st&&st.account&&typeof window.creditChainlyAccount==="function"){
+     window.creditChainlyAccount(st.account.number,t.amount,t.fromName||"Pengguna Chainly",
+       t.fromAccount||"",t.note||"Transfer masuk sesama ChainlyBank","FB-"+Date.now().toString(36),null);
+    }
+    if(window.toast)toast("Transfer masuk "+(t.amount||0).toLocaleString("id-ID")+" dari "+(t.fromName||"pengguna Chainly")+" (demo).");
+    if(window.render)render();
+   }catch(e){}
+  });
+ }
+ var iv=setInterval(function(){if(window.ChainlyDB&&ChainlyDB.state.uid){clearInterval(iv);watch()}},1500);
+ setTimeout(function(){clearInterval(iv)},60000);
+ window.__chainlyBankFbTransfer={ready:ready,publish:publish};
 })();
 </script>
 </body>
