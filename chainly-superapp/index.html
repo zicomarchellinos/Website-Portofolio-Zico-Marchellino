@@ -5238,10 +5238,79 @@ window.CHAINLYSSO_FIREBASE_CONFIG={"apiKey": "AIzaSyDxJ8oAAUghAzkqWeIPWq1eLz5vav
  }).catch(function(){status("Firebase tidak terjangkau — data demo tersimpan lokal di browser ini.")});
 })();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.5.0" data-app="chainly-superapp" data-app-name="Chainly Super App" data-db="on" data-chip="off" defer></script>
+<script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainly-superapp" data-app-name="Chainly Super App" data-db="on" data-chip="off" defer></script>
 <script>/* Sinkron realtime Firebase: data berubah di aplikasi lain -> tampilan ikut tanpa refresh */
 window.addEventListener("chainlydb:synced",function(){try{
  if(typeof renderAll==="function")renderAll();
  else if(typeof render==="function")render();
 }catch(e){}});</script>
+<script>
+/* Alert PIN default ChainlyBank di Super App (register Google -> PIN 123456). */
+(function(){
+ function djb2(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return "djb2-"+h.toString(16)}
+ function bank(){try{return JSON.parse(localStorage.getItem("chainlybank_state")||"null")}catch(e){return null}}
+ function isDefault(){var b=bank();return !!(b&&b.account&&b.account.pinDefault!==false&&
+   b.account.pinHash===djb2("pin:123456"))}
+ function dismissed(){try{return sessionStorage.getItem("cb_pin_alert_dismissed")==="1"}catch(e){return false}}
+ function renderBanner(){
+   var old=document.getElementById("pinDefaultAlert");
+   if(!isDefault()||dismissed()){if(old)old.remove();return}
+   if(old)return;
+   var home=document.getElementById("view-home");if(!home)return;
+   var d=document.createElement("div");d.id="pinDefaultAlert";d.setAttribute("role","alert");
+   d.style.cssText="background:#fff4e5;border:1.5px solid #f59e0b;border-radius:16px;padding:14px 16px;margin:12px 0";
+   d.innerHTML='<b style="color:#92400e">⚠️ Mohon ganti PIN Anda</b>'
+     +'<p style="margin:6px 0 10px;color:#555">PIN ChainlyBank Anda masih default (123456) '
+     +'dari pendaftaran Google. Ganti sekarang agar rekening aman.</p>'
+     +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+     +'<button id="pinAlertChange" style="background:#0b5ed7;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700">🔐 Ganti PIN Sekarang</button>'
+     +'<button id="pinAlertLater" style="background:#fff;border:1px solid #ccc;border-radius:999px;padding:10px 16px">Nanti saja</button></div>';
+   home.insertBefore(d,home.firstChild);
+   document.getElementById("pinAlertLater").onclick=function(){
+     try{sessionStorage.setItem("cb_pin_alert_dismissed","1")}catch(e){}renderBanner()};
+   document.getElementById("pinAlertChange").onclick=openChange;
+ }
+ function weak(pin){
+   if(!/^\d{6}$/.test(pin))return "PIN harus 6 angka.";
+   if(/^(\d)\1{5}$/.test(pin))return "PIN tidak boleh sama semua.";
+   if("0123456789".indexOf(pin)>=0||"9876543210".indexOf(pin)>=0)return "PIN tidak boleh berurutan.";
+   if(pin==="123456")return "PIN baru tidak boleh sama dengan PIN default.";
+   return "";
+ }
+ function openChange(){
+   var o=document.createElement("div");o.id="pinChangeModal";
+   o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:grid;place-items:center;padding:16px";
+   o.innerHTML='<div style="background:#fff;border-radius:20px;padding:20px;max-width:420px;width:100%">'
+     +'<h2 style="margin:0 0 8px">🔐 Ganti PIN ChainlyBank</h2>'
+     +'<p style="color:#555;margin:0 0 12px">PIN Anda masih default. Buat PIN baru 6 angka yang tidak berurutan dan tidak sama semua.</p>'
+     +'<label>PIN saat ini<input id="saPinOld" type="password" inputmode="numeric" maxlength="6" placeholder="PIN default 123456" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:12px"></label>'
+     +'<label>PIN baru<input id="saPinNew" type="password" inputmode="numeric" maxlength="6" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:12px"></label>'
+     +'<label>Ulangi PIN baru<input id="saPinNew2" type="password" inputmode="numeric" maxlength="6" style="width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:12px"></label>'
+     +'<div id="saPinErr" style="color:#b3261e;min-height:20px"></div>'
+     +'<button id="saPinSave" style="width:100%;background:#0b5ed7;color:#fff;border:0;border-radius:999px;padding:13px;font-weight:800">Simpan PIN Baru</button>'
+     +'<button id="saPinCancel" style="width:100%;background:#fff;border:1px solid #ccc;border-radius:999px;padding:12px;margin-top:8px">Batal</button></div>';
+   document.body.appendChild(o);
+   document.getElementById("saPinCancel").onclick=function(){o.remove()};
+   document.getElementById("saPinSave").onclick=function(){
+     var b=bank(),err=document.getElementById("saPinErr");
+     var old=document.getElementById("saPinOld").value,
+         nw=document.getElementById("saPinNew").value,
+         nw2=document.getElementById("saPinNew2").value;
+     if(!b||!b.account){err.textContent="Rekening belum ada.";return}
+     if(djb2("pin:"+old)!==b.account.pinHash){err.textContent="PIN saat ini salah.";return}
+     var w=weak(nw);if(w){err.textContent=w;return}
+     if(nw!==nw2){err.textContent="Ulangi PIN baru tidak sama.";return}
+     b.account.pinHash=djb2("pin:"+nw);b.account.pinDefault=false;
+     b.account.pinChangedAt=new Date().toISOString();
+     localStorage.setItem("chainlybank_state",JSON.stringify(b));
+     try{localStorage.setItem("chainlybank_pin_hash_v1",JSON.stringify(b.account.pinHash));
+       sessionStorage.removeItem("cb_pin_alert_dismissed")}catch(e){}
+     o.remove();renderBanner();
+     if(window.toast)toast("✅ PIN berhasil diganti.");
+     if(window.ChainlyDB&&ChainlyDB.setBankPin)ChainlyDB.setBankPin(b.account.pinHash);
+   };
+ }
+ setInterval(renderBanner,1500);renderBanner();
+})();
+</script>
 </body></html>

@@ -432,6 +432,7 @@
       return pickNumber(0).then(function(num){
         var bank=Object.assign({},d.bank||{},{accountNumber:num});
         if(typeof bank.balance!=="number")bank.balance=5000000;
+        if(bank.pinDefault===undefined)bank.pinDefault=!bank.pinHash;
         var userDoc={uid:u.uid,email:u.email||d.email||"",
           profile:Object.assign({},prof,{name:name,username:username,photo:photo}),
           bank:bank,accountNumber:num,updatedAt:Date.now()};
@@ -727,7 +728,17 @@
       return auth.signInWithPopup(provider);
     }).then(function(res){return provision(res.user)});
   }
-  window.ChainlyDB={version:"1.5.0",state:state,init:init,save:saveNow,signInGoogle:signInGoogle,
+  /* Ganti PIN ChainlyBank: hash saja yang disimpan di Firestore. */
+  function setBankPin(pinHash){
+    if(!state.uid)return Promise.resolve(false);
+    return ensureFirebase().then(function(){
+      return db.collection("chainlysso_users").doc(state.uid).set(
+        {bank:{pinHash:pinHash,pinDefault:false,pinChangedAt:Date.now()},
+         updatedAt:Date.now()},{merge:true});
+    }).then(function(){return true}).catch(function(){return false});
+  }
+  window.ChainlyDB={version:"1.6.0",state:state,init:init,save:saveNow,signInGoogle:signInGoogle,
+    setBankPin:setBankPin,
     scheduleSave:scheduleSave,lookupUser:lookupUser,publishDirectory:publishDirectory,
     transfer:transfer,watchIncoming:watchIncoming,provision:provision,
     ensureEmailAccount:ensureEmailAccount,configReady:function(){return !!config()}};

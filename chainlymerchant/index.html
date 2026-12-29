@@ -231,4 +231,4 @@ function badges(){var sess=lsGet("chainlysso.session.v1",null)||lsGet("chainlyid
  document.getElementById("verifyBadge").textContent=(vs&&vs.level&&vs.level!=="none")?("✓ ChainlyVerify "+vs.level):"Verifikasi ChainlyVerify"}
 window.addEventListener("storage",function(e){if(["chainlyid_session","chainlysso.session.v1","chainlyid_profile","chainlyverify_status_v1","chainlybank_state","chainly_wallet","chainlybank_qris_settlements"].indexOf(e.key)>=0){badges();render()}});
 badges();handleReturn();render();
-</script><script src="/chainlyid/chainlysso.js?v=1.5.0" data-app="chainlymerchant" data-app-name="ChainlyMerchant" data-chip="off" defer data-db="on"></script></body></html>
+</script><script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainlymerchant" data-app-name="ChainlyMerchant" data-chip="off" defer data-db="on"></script></body></html>

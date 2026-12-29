@@ -2496,6 +2496,77 @@ function cbFirebaseBadge(num){
     +'<button class="btn small" onclick="cbRegisterNorek()">Daftarkan sekarang</button>'
     +'<button class="btn ghost small" onclick="cbGoogleRelogin()">Masuk ulang dengan Google</button></div></div>';
 }
+/* Alert PIN default setelah register/login Google: PIN awal 123456 wajib
+   diganti. Banner persisten sampai diganti, bisa ditutup per sesi. */
+function cbPinIsDefault(){
+  return !!(S.account&&S.account.pinDefault!==false&&
+    S.account.pinHash===djb2("pin:123456"));
+}
+function cbPinAlert(){
+  if(!cbPinIsDefault())return "";
+  var dismissed=false;
+  try{dismissed=sessionStorage.getItem("cb_pin_alert_dismissed")==="1"}catch(e){}
+  if(dismissed)return "";
+  return '<div class="section" role="alert" style="background:#fff4e5;border:1.5px solid #f59e0b;'
+    +'border-radius:16px;padding:14px 16px;margin:12px 0">'
+    +'<b style="color:#92400e">⚠️ Mohon ganti PIN Anda</b>'
+    +'<p class="muted small" style="margin:6px 0 10px">PIN Anda masih default (123456) '
+    +'dari pendaftaran Google. Ganti sekarang agar rekening aman.</p>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+    +'<button class="btn" onclick="cbOpenChangePin()">🔐 Ganti PIN Sekarang</button>'
+    +'<button class="btn ghost" onclick="cbDismissPinAlert()">Nanti saja</button>'
+    +'</div></div>';
+}
+function cbDismissPinAlert(){
+  try{sessionStorage.setItem("cb_pin_alert_dismissed","1")}catch(e){}
+  render();
+}
+function cbOpenChangePin(){
+  document.getElementById("overlay").innerHTML=
+  '<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">'
+  +'<h2>🔐 Ganti PIN ChainlyBank</h2>'
+  +'<p class="muted small" style="margin:8px 0">PIN Anda masih default. '
+  +'Buat PIN baru 6 angka yang tidak berurutan dan tidak sama semua.</p>'
+  +'<label>PIN saat ini</label><input id="pinOld" type="password" inputmode="numeric" '
+  +'maxlength="6" autocomplete="current-password" placeholder="PIN default 123456">'
+  +'<label>PIN baru</label><input id="pinNew" type="password" inputmode="numeric" '
+  +'maxlength="6" autocomplete="new-password" placeholder="6 angka baru">'
+  +'<label>Ulangi PIN baru</label><input id="pinNew2" type="password" inputmode="numeric" '
+  +'maxlength="6" autocomplete="new-password" placeholder="Ulangi PIN baru">'
+  +'<div id="pinChangeErr"></div>'
+  +'<div style="height:14px"></div>'
+  +'<button class="btn block" onclick="cbSubmitChangePin()">Simpan PIN Baru</button>'
+  +'<div style="height:10px"></div>'
+  +'<button class="btn ghost block" onclick="closeModal()">Batal</button>'
+  +'</div></div>';
+}
+function cbPinWeak(pin){
+  if(!/^\d{6}$/.test(pin))return "PIN harus 6 angka.";
+  if(/^(\d)\1{5}$/.test(pin))return "PIN tidak boleh sama semua.";
+  if("0123456789".indexOf(pin)>=0||"9876543210".indexOf(pin)>=0)
+    return "PIN tidak boleh berurutan.";
+  if(pin==="123456")return "PIN baru tidak boleh sama dengan PIN default.";
+  return "";
+}
+function cbSubmitChangePin(){
+  var old=(document.getElementById("pinOld")||{}).value||"";
+  var nw=(document.getElementById("pinNew")||{}).value||"";
+  var nw2=(document.getElementById("pinNew2")||{}).value||"";
+  var err=document.getElementById("pinChangeErr");
+  function bad(m){if(err)err.innerHTML='<div class="err">⚠️ '+esc(m)+'</div>'}
+  if(djb2("pin:"+old)!==S.account.pinHash){bad("PIN saat ini salah.");return}
+  var weak=cbPinWeak(nw);if(weak){bad(weak);return}
+  if(nw!==nw2){bad("Ulangi PIN baru tidak sama.");return}
+  S.account.pinHash=djb2("pin:"+nw);S.account.pinDefault=false;
+  S.account.pinChangedAt=new Date().toISOString();save();
+  try{sessionStorage.removeItem("cb_pin_alert_dismissed")}catch(e){}
+  closeModal();render();
+  toast("✅ PIN berhasil diganti. Gunakan PIN baru untuk transaksi.");
+  if(window.ChainlyDB&&ChainlyDB.setBankPin)
+    ChainlyDB.setBankPin(S.account.pinHash).then(function(ok){
+      toast(ok?"PIN baru tersimpan di Firebase.":"PIN diganti di perangkat ini; sinkron Firebase menyusul.");
+    });
+}
 function cbRegisterNorek(){
   toast("Mendaftarkan nomor rekening ke Firebase…");
   if(!window.ChainlyDB){toast("Modul Firebase belum termuat, muat ulang halaman.");return}
@@ -2574,7 +2645,7 @@ function viewHome(id){
       '<button class="pill" onclick="go(\'topup\')"><span>➕</span>'+t("topup")+'</button>'+
       '<button class="pill" onclick="go(\'history\')"><span>🕘</span>'+t("history")+'</button>'+
       '<button class="pill dots" onclick="moreMenu()" aria-label="more">•••</button>'+
-    '</div></div>'+cbWalletStack()
+    '</div></div>'+cbPinAlert()+cbWalletStack()
   +'<div class="section svc-sec"><div class="section-head"><h3>'+LT("Daftar Pembayaran","Payment List")+'</h3><button onclick="moreMenu()">'+t("viewAll")+'</button></div>'+
     '<div class="svc-tiles">'+
     [["transfer","🔁",t("transfer")],["ewallet","👛","E-Wallet"],["pulsa","📱",t("pulsaData")],["qris","▦","QRIS"],
@@ -6466,7 +6537,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.5.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.6.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}
