@@ -4948,9 +4948,10 @@ function qrPayExecute(){
        transfer chainlysso_transfers supaya saldo penerima benar-benar
        masuk di Firestore (sebelumnya hanya lokal/MQTT, saldo penerima
        tidak berubah). Idempoten per ref, debit lokal sudah terjadi. */
-    if(destAcct&&!own&&window.ChainlyDB&&ChainlyDB.state&&ChainlyDB.state.uid&&ChainlyDB.lookupUser){
+    if(destAcct&&!own&&window.ChainlyDB&&ChainlyDB.lookupUser){
       ChainlyDB.lookupUser(destAcct).then(function(u){
-        if(!u||!u.uid||u.uid===ChainlyDB.state.uid)return null;
+        if(!u||!u.uid){toast("⚠️ Penerima QRIS belum terdaftar di Firebase (nomor "+destAcct+"), dana tercatat lokal saja.");return null}
+        if(u.uid===ChainlyDB.state.uid)return null;
         return ChainlyDB.transfer({ref:tx.ref,kind:"qris",alreadyDebited:true,
           toUid:u.uid,toName:u.name||p.merchant,toAccount:destAcct,amount:amt,
           note:"QRIS dari "+S.account.holder,fromName:S.account.holder,
@@ -6536,7 +6537,7 @@ if(log.length>100)log=log.slice(log.length-100);
 localStorage.setItem("chainlyid_activity",JSON.stringify(log));
 }catch(e){}})();
 </script>
-<script src="/chainlyid/chainlysso.js?v=1.7.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
+<script src="/chainlyid/chainlysso.js?v=1.8.0" data-app="chainlybank" data-app-name="ChainlyBank" defer data-db="on"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->
 <script>(function(){var app="chainlybank";
 function render(){var v=null;try{v=JSON.parse(localStorage.getItem("chainlyverify_status_v1"))}catch(e){}

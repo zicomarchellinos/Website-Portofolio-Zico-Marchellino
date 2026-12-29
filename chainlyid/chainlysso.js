@@ -585,54 +585,65 @@
      penerima mengklaim (kredit saldo sendiri) saat online -> mutasi dua sisi. */
   function transfer(opts){
     if(!config())return Promise.reject(new Error("config-pending"));
-    if(!state.uid)return Promise.reject(new Error("belum-login-firebase"));
-    if(opts.toUid===state.uid)return Promise.reject(new Error("tidak-bisa-ke-sendiri"));
+    opts=opts||{};
     if(!(opts.amount>0))return Promise.reject(new Error("nominal-tidak-valid"));
+    /* QRIS penerima (29 Des 2026): jalur scan QR penerima gagal "firebase
+       error" seperti transfer kemarin. Dua penyebab tersisa setelah fix
+       1.7.0: (1) state.uid bisa basi/belum ter-restore saat QR dibayar
+       cepat setelah buka aplikasi -> fromUid tidak sama dengan auth.uid
+       -> rules menolak permission-denied; (2) pemanggil Super App lama
+       mengirim toAccount tanpa toUid -> toUid undefined ditolak SDK.
+       Perbaikan: tunggu sesi Firebase asli dan pakai uid-nya, selesaikan
+       penerima dari nomor rekening bila toUid kosong, semua field string. */
     return ensureFirebase().then(function(){
-      var senderRef=db.collection("chainlysso_users").doc(state.uid);
-      /* Idempoten: ref pembayaran (mis. QRIS) jadi ID dokumen, scan/klik
-         ulang tidak membuat transfer kedua. */
-      var txRef=opts.ref?db.collection("chainlysso_transfers")
-        .doc(String(opts.ref).replace(/[^A-Za-z0-9_-]/g,"").slice(0,80))
-        :db.collection("chainlysso_transfers").doc();
-      /* AKAR BUG "gagal transfer, firebase error" (29 Des 2026, terbukti REST):
-         versi lama tx.get(txRef) DI DALAM transaksi untuk cek duplikat.
-         Dokumen transfer baru belum ada -> rules baca (pengirim/penerima saja,
-         resource null) menolak dengan permission-denied 403, transaksi batal
-         SEBELUM dokumen dibuat, jadi SEMUA transfer baru gagal. Pembuatan
-         dokumen dengan payload persis sama terbukti 200. Perbaikan: cek
-         duplikat di luar transaksi dan anggap permission-denied = belum ada;
-         transaksi hanya membaca dokumen pengirim (milik sendiri) lalu menulis.
-         Balapan dua kiriman ref sama: tulis kedua jadi update yang ditolak
-         rules -> dicek ulang, dilaporkan sebagai duplikat, bukan error. */
-      function coded(msg,code){var e=new Error(msg);e.code=code;return e}
-      return txRef.get().then(function(s){return s.exists})
-      .catch(function(){return false})
-      .then(function(exists){
-        if(exists)return {id:txRef.id,duplicate:true};
-        return db.runTransaction(function(tx){
-          return tx.get(senderRef).then(function(snap){
-            var d=snap.exists?snap.data():{};
-            var bal=d.bank&&typeof d.bank.balance==="number"?d.bank.balance:0;
-            /* alreadyDebited: aplikasi sudah mendebit saldo lokal yang
-               tersinkron ke Firestore; debit lagi di sini = debit dobel. */
-            if(!opts.alreadyDebited){
-              if(bal<opts.amount)throw coded("saldo-tidak-cukup","chainly/saldo-tidak-cukup");
-              tx.set(senderRef,{bank:Object.assign({},d.bank,{balance:bal-opts.amount}),
-                updatedAt:Date.now()},{merge:true});
-            }
-            tx.set(txRef,{fromUid:state.uid,toUid:opts.toUid,amount:opts.amount,
-              kind:opts.kind||"transfer",ref:opts.ref||txRef.id,
-              note:opts.note||"",fromName:opts.fromName||"",fromAccount:opts.fromAccount||"",
-              toName:opts.toName||"",toAccount:opts.toAccount||"",
-              status:"pending",demo:true,createdAt:Date.now()});
-            return {id:txRef.id,duplicate:false};
+      return waitAuthUser(6000,state.uid||null);
+    }).then(function(user){
+      if(!user){var e=new Error("Sesi Firebase belum terhubung, masuk ulang dengan Google");
+        e.code="chainly/no-firebase-session";throw e}
+      state.uid=user.uid;state.ready=true;
+      var resolveTo=opts.toUid?Promise.resolve({uid:opts.toUid,name:opts.toName||""})
+        :lookupUser(opts.toAccount||opts.toUsername||"");
+      return resolveTo.then(function(rec){
+        if(!rec||!rec.uid){var e=new Error("Penerima belum terdaftar di Firebase");
+          e.code="chainly/penerima-belum-terdaftar";throw e}
+        if(rec.uid===state.uid){var e2=new Error("tidak-bisa-ke-sendiri");
+          e2.code="chainly/ke-sendiri";throw e2}
+        opts.toUid=rec.uid;if(!opts.toName)opts.toName=rec.name||"";
+        var senderRef=db.collection("chainlysso_users").doc(state.uid);
+        var txRef=opts.ref?db.collection("chainlysso_transfers")
+          .doc(String(opts.ref).replace(/[^A-Za-z0-9_-]/g,"").slice(0,80))
+          :db.collection("chainlysso_transfers").doc();
+        function coded(msg,code){var e=new Error(msg);e.code=code;return e}
+        /* Cek duplikat di luar transaksi; permission-denied pada dokumen
+           yang belum ada = belum ada, lanjut buat (fix 1.7.0 dipertahankan). */
+        return txRef.get().then(function(snap){return snap.exists})
+        .catch(function(){return false})
+        .then(function(exists){
+          if(exists)return {id:txRef.id,duplicate:true,ok:true};
+          return db.runTransaction(function(tx){
+            return tx.get(senderRef).then(function(snap){
+              var d=snap.exists?snap.data():{};
+              var bal=d.bank&&typeof d.bank.balance==="number"?d.bank.balance:0;
+              if(!opts.alreadyDebited){
+                if(bal<opts.amount)throw coded("saldo-tidak-cukup","chainly/saldo-tidak-cukup");
+                tx.set(senderRef,{bank:Object.assign({},d.bank,{balance:bal-opts.amount}),
+                  updatedAt:Date.now()},{merge:true});
+              }
+              tx.set(txRef,{fromUid:String(state.uid),toUid:String(opts.toUid),
+                amount:Math.round(opts.amount),
+                kind:String(opts.kind||"transfer"),ref:String(opts.ref||txRef.id),
+                note:String(opts.note||""),fromName:String(opts.fromName||""),
+                fromAccount:String(opts.fromAccount||""),
+                toName:String(opts.toName||""),toAccount:String(opts.toAccount||""),
+                status:"pending",demo:true,createdAt:Date.now()});
+              return {id:txRef.id,duplicate:false,ok:true};
+            });
+          }).catch(function(err){
+            return txRef.get().then(function(snap){
+              if(snap.exists)return {id:txRef.id,duplicate:true,ok:true};
+              throw err;
+            }).catch(function(){throw err});
           });
-        }).catch(function(err){
-          return txRef.get().then(function(s){
-            if(s.exists)return {id:txRef.id,duplicate:true};
-            throw err;
-          }).catch(function(){throw err});
         });
       });
     });
@@ -757,7 +768,7 @@
          updatedAt:Date.now()},{merge:true});
     }).then(function(){return true}).catch(function(){return false});
   }
-  window.ChainlyDB={version:"1.7.0",state:state,init:init,save:saveNow,signInGoogle:signInGoogle,
+  window.ChainlyDB={version:"1.8.0",state:state,init:init,save:saveNow,signInGoogle:signInGoogle,
     setBankPin:setBankPin,
     scheduleSave:scheduleSave,lookupUser:lookupUser,publishDirectory:publishDirectory,
     transfer:transfer,watchIncoming:watchIncoming,provision:provision,
