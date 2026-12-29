@@ -2403,6 +2403,7 @@ if(!slug)return;
 var APPS={
  "lacakaduan":{name:"LacakAduan",path:"/lacakaduan/",icon:"LA"},
  "chainly-superapp":{name:"Chainly SuperApp",path:"/chainly-superapp/",icon:"CS"},
+ "chainlysuperapp":{name:"Chainly Super App",path:"/chainly-superapp/",icon:"CS"},
  "chainlyverify":{name:"ChainlyVerify",path:"/chainlyverify/",icon:"CV"},
  "kampusku":{name:"KampusKu",path:"/kampusku/",icon:"KK"},
  "layananpublik":{name:"LayananPublik",path:"/layananpublik/",icon:"LP"},
@@ -2713,7 +2714,7 @@ function recordActivity(type){
 }
 
 /* ---- Verification gate before approve: passkey or email code (Firebase) ---- */
-var FIREBASE_CONFIG={"apiKey": "AIzaSyBSKhIU_FVrtNdJDKW8EoMSiaAtZE7p0tc", "authDomain": "match-friends-516902.firebaseapp.com", "projectId": "match-friends-516902"};
+var FIREBASE_CONFIG={"apiKey": "AIzaSyDxJ8oAAUghAzkqWeIPWq1eLz5vav7MClo", "authDomain": "chainlysso.firebaseapp.com", "projectId": "chainlysso", "storageBucket": "chainlysso.firebasestorage.app", "messagingSenderId": "595629141768", "appId": "1:595629141768:web:e7f8bb9e77601a360e46bd"};
 function trustedDevice(email){
   var t=lsGet("chainlyid_trusted_device",null);
   return !!(t&&t.email===email&&Date.parse(t.until)>Date.now());
@@ -3345,7 +3346,7 @@ setInterval(function(){
 renderDashboard();
 })();
 </script>
-<script>document.documentElement.setAttribute("data-fb",JSON.stringify({"apiKey": "AIzaSyBSKhIU_FVrtNdJDKW8EoMSiaAtZE7p0tc", "authDomain": "match-friends-516902.firebaseapp.com", "projectId": "match-friends-516902"}));</script>
+<script>document.documentElement.setAttribute("data-fb",JSON.stringify({"apiKey": "AIzaSyDxJ8oAAUghAzkqWeIPWq1eLz5vav7MClo", "authDomain": "chainlysso.firebaseapp.com", "projectId": "chainlysso", "storageBucket": "chainlysso.firebasestorage.app", "messagingSenderId": "595629141768", "appId": "1:595629141768:web:e7f8bb9e77601a360e46bd"}));</script>
 <!-- ChainlySSO reset password / reset 2FA / Face ID passkey -->
 <style>
 #resetModal{position:fixed;inset:0;background:rgba(8,23,54,.62);z-index:21000;display:flex;align-items:flex-end;justify-content:center;padding:0}

@@ -253,7 +253,8 @@
     if(window.CHAINLYSSO_FIREBASE_CONFIG&&window.CHAINLYSSO_FIREBASE_CONFIG.apiKey)
       return window.CHAINLYSSO_FIREBASE_CONFIG;
     var c=read("chainlysso.firebase.config.v1");
-    return c&&c.apiKey&&c.projectId?c:null;
+    if(c&&c.apiKey&&c.projectId==="chainlysso")return c;
+    return {"apiKey": "AIzaSyDxJ8oAAUghAzkqWeIPWq1eLz5vav7MClo", "authDomain": "chainlysso.firebaseapp.com", "projectId": "chainlysso", "storageBucket": "chainlysso.firebasestorage.app", "messagingSenderId": "595629141768", "appId": "1:595629141768:web:e7f8bb9e77601a360e46bd"};
   }
   var APP_KEYS={
     "chainly-superapp":["chainlyid_profile","chainly_wallet","chainly_points","chainlysuperapp_txs_v1","chainlysuperapp_settings_v1","chainlysuperapp_prefs_v1","chainlysuperapp_favs_v1","chainlysuperapp_hidden_v1","chainlysuperapp_missions_v1","chainlysuperapp_notif_v1"],
@@ -337,20 +338,26 @@
       var tries=[];
       if(digits.length>=8)tries.push(col.where("accountNumber","==",digits).limit(1).get());
       tries.push(col.where("username","==",q.replace(/^@/,"").toLowerCase()).limit(1).get());
-      tries.push(col.where("nameLower","==",q.toLowerCase()).limit(1).get());
+      tries.push(col.limit(100).get().then(function(snap){var hit=null;
+        snap.forEach(function(d){var v=d.data();
+          if(!hit&&v.name&&v.name.toLowerCase().indexOf(q.toLowerCase())>=0)
+            hit=Object.assign({uid:d.id},v)});return hit}));
       return tries.reduce(function(p,t){return p.then(function(found){
         if(found)return found;
-        return t.then(function(s){return s.empty?null:Object.assign({uid:s.docs[0].id},s.docs[0].data())})
+        return t.then(function(s){if(!s)return null;
+          if(s.uid)return s;
+          return s.empty?null:Object.assign({uid:s.docs[0].id},s.docs[0].data())})
                 .catch(function(){return null});
       })},Promise.resolve(null));
     });
   }
   function publishDirectory(entry){
     if(!state.uid||!db)return Promise.resolve(false);
-    var e=Object.assign({},entry,{uid:state.uid,updatedAt:Date.now()});
-    if(e.name)e.nameLower=String(e.name).toLowerCase();
-    if(e.username)e.username=String(e.username).replace(/^@/,"").toLowerCase();
-    delete e.email;
+    var e={};
+    if(entry.name)e.name=String(entry.name);
+    if(entry.username)e.username=String(entry.username).replace(/^@/,"").toLowerCase();
+    if(entry.accountNumber)e.accountNumber=String(entry.accountNumber).replace(/\D/g,"");
+    if(entry.photo)e.photo=String(entry.photo);
     return db.collection("chainlysso_directory").doc(state.uid).set(e,{merge:true})
       .then(function(){return true}).catch(function(){return false});
   }

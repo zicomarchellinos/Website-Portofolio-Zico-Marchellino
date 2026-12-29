@@ -5184,7 +5184,7 @@ window.__superPWA={version:"1.14.0",standalone:standalone,promptInstall:promptIn
    Saat config aktif + login Firebase (Google/email di portal): profil, saldo, poin,
    transaksi, pengaturan Super App <-> Firestore chainlysso_users/{uid},
    migrasi data lokal naik saat login pertama, konflik = updatedAt terbaru menang. */
-window.CHAINLYSSO_FIREBASE_CONFIG=window.CHAINLYSSO_FIREBASE_CONFIG||null;
+window.CHAINLYSSO_FIREBASE_CONFIG={"apiKey": "AIzaSyDxJ8oAAUghAzkqWeIPWq1eLz5vav7MClo", "authDomain": "chainlysso.firebaseapp.com", "projectId": "chainlysso", "storageBucket": "chainlysso.firebasestorage.app", "messagingSenderId": "595629141768", "appId": "1:595629141768:web:e7f8bb9e77601a360e46bd"};
 (function(){
  var KEYS=["chainlyid_profile","chainly_wallet","chainly_points","chainlysuperapp_txs_v1","chainlysuperapp_settings_v1","chainlysuperapp_prefs_v1","chainlysuperapp_favs_v1","chainlysuperapp_hidden_v1","chainlysuperapp_missions_v1","chainlysuperapp_notif_v1"];
  function status(t){var e=document.getElementById("fbSyncStatus");if(e)e.textContent=t;window.__superFbSync={status:t,ready:!!window.CHAINLYSSO_FIREBASE_CONFIG}}
