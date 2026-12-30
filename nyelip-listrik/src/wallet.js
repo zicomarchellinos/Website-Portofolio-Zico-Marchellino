@@ -39,6 +39,14 @@
     horror:  { title: 'ChainlyHorror',        base: 1500, perScore: 3,    cap: 15000,  minSec: 10, range: 'Rp1.500–Rp15.000 (kabur dari rumah berhantu)' },
     fps:     { title: 'ChainlyFPS',           base: 1000, perScore: 5,    cap: 15000,  minSec: 10, range: 'Rp1.000–Rp15.000' },
     uno:     { title: 'Chainly UNO',          base: 1000, perScore: 10,   cap: 15000,  minSec: 10, range: 'Rp1.000–Rp15.000 (menang ronde)' },
+    rpgmini: { title: 'RPG Mini',             base: 800,  perScore: 4,    cap: 12000,  minSec: 3,  range: 'Rp800–Rp12.000' },
+    towerdef:{ title: 'Tower Defense',        base: 1000, perScore: 4,    cap: 15000,  minSec: 3,  range: 'Rp1.000–Rp15.000' },
+    balapmotor:{ title: 'Balap Motor',        base: 500,  perScore: 2,    cap: 10000,  minSec: 3,  range: 'Rp500–Rp10.000' },
+    mazemuncher:{ title: 'Maze Muncher',      base: 800,  perScore: 4,    cap: 12000,  minSec: 3,  range: 'Rp800–Rp12.000' },
+    flappycat:{ title: 'Flappy Cat',          base: 500,  perScore: 6,    cap: 10000,  minSec: 3,  range: 'Rp500–Rp10.000' },
+    platformhutan:{ title: 'Platform Hutan',  base: 800,  perScore: 5,    cap: 12000,  minSec: 3,  range: 'Rp800–Rp12.000' },
+    zombietop:{ title: 'Zombie Top-Down',     base: 800,  perScore: 4,    cap: 15000,  minSec: 3,  range: 'Rp800–Rp15.000' },
+    kampungojol:{ title: 'Kampung Ojol 3D',   base: 1000, perScore: 3,    cap: 15000,  minSec: 3,  range: 'Rp1.000–Rp15.000 (misi ojol)' },
   };
 
   function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }

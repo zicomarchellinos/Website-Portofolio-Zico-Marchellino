@@ -459,7 +459,7 @@ window.__nyelipAuthUrl = authUrl; // buat smoke test
 const HUB_LANG_KEY = 'chainlyGamesLang';
 const hubLang = () => (localStorage.getItem(HUB_LANG_KEY) === 'en' ? 'en' : 'id');
 const HUB_I18N = {
-  id: { gamesCount:'20 game', demoBalance:'Saldo demo', withdraw:'Tarik ke ChainlyBank', topup:'Isi saldo', history:'Riwayat',
+  id: { gamesCount:'28 game', demoBalance:'Saldo demo', withdraw:'Tarik ke ChainlyBank', topup:'Isi saldo', history:'Riwayat',
     demoNote:'Play-to-Earn demo di browser ini. Bukan uang asli.', featured:'Unggulan untukmu', hideSections:'Sembunyikan menu',
     showSections:'Tampilkan menu', allGames:'Semua Game', sort:'Urutkan', sortPopular:'🔥 Terpopuler', sortScore:'🏆 Skor saya',
     sortName:'🔤 Nama A-Z', empty:'Game tidak ditemukan. Coba kata kunci atau kategori lain.', fullscreen:'Layar Penuh',
@@ -467,7 +467,7 @@ const HUB_I18N = {
     foot:'Saldo, poin, dan skor demo tersimpan di perangkat ini. Satu akun ChainlySSO untuk semua aplikasi Chainly.',
     navHome:'Beranda', navGames:'Game', navWallet:'Dompet', navAccount:'Akun', search:'Cari game, kategori, atau kata kunci…',
     hello:'Halo', player:'Pemain', points:'poin', play:'Main', best:'Skor terbaik', demo:'demo' },
-  en: { gamesCount:'20 games', demoBalance:'Demo balance', withdraw:'Withdraw to ChainlyBank', topup:'Top up', history:'History',
+  en: { gamesCount:'28 games', demoBalance:'Demo balance', withdraw:'Withdraw to ChainlyBank', topup:'Top up', history:'History',
     demoNote:'Play-to-Earn demo in this browser. Not real money.', featured:'Featured for you', hideSections:'Hide menu',
     showSections:'Show menu', allGames:'All Games', sort:'Sort', sortPopular:'🔥 Most popular', sortScore:'🏆 My score',
     sortName:'🔤 Name A-Z', empty:'No games found. Try another keyword or category.', fullscreen:'Full Screen',
@@ -529,6 +529,22 @@ const HUB_GAMES = [
     desc: 'FPS mini 3D: jaga markas Natal dari gelombang robot salju. WASD + aim mouse, joystick + tombol tembak di HP, 2 senjata, boss tiap 3 gelombang!' },
   { id: 'uno', ico: '🃏', title: 'Chainly UNO', cat: 'kartu', tag: '🃏 Kartu · vs 3 Bot', href: 'uno/',
     desc: 'Game kartu warna lawan 3 bot: samakan warna/angka, Skip, Reverse, +2, Wild, +4, tombol UNO, skor ronde & reward demo!' },
+  { id: 'rpgmini', ico: '🗡️', title: 'RPG Mini', cat: 'rpg', tag: '🗡️ RPG · Sprite', href: 'arcade8/#rpgmini',
+    desc: 'Petualangan mini: kumpulkan 8 permata, tebas slime dengan pedang. Sprite orisinal CC0!' },
+  { id: 'towerdef', ico: '🏰', title: 'Tower Defense', cat: 'strategi', tag: '🏰 Strategi · Menara', href: 'arcade8/#towerdef',
+    desc: 'Pasang menara di rumput, tahan 5 gelombang musuh di jalan berliku. Kelola emasmu!' },
+  { id: 'balapmotor', ico: '🏍️', title: 'Balap Motor', cat: 'balap', tag: '🏍️ Balap · Hindari Mobil', href: 'arcade8/#balapmotor',
+    desc: 'Nyelip di antara mobil, nyaris nabrak dapat bonus combo. Sejauh apa kamu bertahan?' },
+  { id: 'mazemuncher', ico: '🟡', title: 'Maze Muncher', cat: 'arcade', tag: '🟡 Arcade · Labirin', href: 'arcade8/#mazemuncher',
+    desc: 'Makan semua titik di labirin, hindari hantu, titik besar bikin kamu bisa makan hantu!' },
+  { id: 'flappycat', ico: '🐱', title: 'Flappy Cat', cat: 'arcade', tag: '🐱 Arcade · Kucing', href: 'arcade8/#flappycat',
+    desc: 'Kucing mengepak melewati celah pipa. Satu ketukan, satu nyawa!' },
+  { id: 'platformhutan', ico: '🌲', title: 'Platform Hutan', cat: 'arcade', tag: '🌲 Platform · Tileset', href: 'arcade8/#platformhutan',
+    desc: 'Lari dan lompat antar platform hutan, ambil buah, capai bendera finish!' },
+  { id: 'zombietop', ico: '🧟', title: 'Zombie Top-Down', cat: 'aksi', tag: '🧟 Aksi · Tembak Zombie', href: 'arcade8/#zombietop',
+    desc: 'Tembak zombie yang mengepung dari segala arah. Capai skor 1200 buat menang!' },
+  { id: 'kampungojol', ico: '🛵', title: 'Kampung Ojol 3D', cat: 'online', tag: '🛵 3D · Open World', href: '../kampung-ojol/',
+    desc: 'Open world 3D kampung Indonesia: jalan kaki / naik motor, misi antar paket ojol, minimap. Asset GLB CC-BY Pandhu Wibowo.' },
 ];
 
 // Terjemahan EN kartu game (tag + deskripsi) untuk toggle ID|EN.
@@ -553,6 +569,14 @@ const HUB_EN = {
   horror:{tag:'👻 Horror · Haunted House',desc:'Dark haunted house: find the key with your flashlight, collect batteries, escape before the ghost catches you. Mild jumpscares can be turned off.'},
   fps:{tag:'🚀 Action · 3D FPS',desc:'Mini 3D FPS: defend the Christmas base from waves of snow robots. WASD + mouse aim, joystick + fire button on phones, 2 weapons, boss every 3 waves!'},
   uno:{tag:'🃏 Cards · vs 3 Bots',desc:'Color card game vs 3 bots: match color/number, Skip, Reverse, +2, Wild, +4, UNO button, round scores & demo rewards!'},
+  rpgmini:{tag:'🗡️ RPG · Sprites',desc:'Mini adventure: collect 8 gems, slash slimes. Original CC0 sprites!'},
+  towerdef:{tag:'🏰 Strategy · Towers',desc:'Place towers, hold 5 enemy waves on the winding road!'},
+  balapmotor:{tag:'🏍️ Racing · Dodge Cars',desc:'Weave between cars, near misses earn combo bonuses!'},
+  mazemuncher:{tag:'🟡 Arcade · Maze',desc:'Eat every dot, dodge ghosts, big dots let you eat ghosts!'},
+  flappycat:{tag:'🐱 Arcade · Cat',desc:'Flap the cat through pipe gaps. One tap, one life!'},
+  platformhutan:{tag:'🌲 Platform · Tileset',desc:'Run and jump forest platforms, grab fruit, reach the flag!'},
+  zombietop:{tag:'🧟 Action · Zombie Shooter',desc:'Shoot zombies closing in from all sides. Reach 1200 to win!'},
+  kampungojol:{tag:'🛵 3D · Open World',desc:'3D Indonesian village open world: walk/ride, ojol delivery missions, minimap.'},
 };
 const HUB_CATS = [
   { id: 'semua', label: '🎮 Semua' }, { id: 'balap', label: '🏁 Balap' },
@@ -561,7 +585,7 @@ const HUB_CATS = [
   { id: 'pinball', label: '🎱 Pinball' },
   { id: 'kata', label: '🔤 Kata' }, { id: 'online', label: '🌐 Online' },
   { id: 'keberuntungan', label: '🎡 Keberuntungan' }, { id: 'kreatif', label: '🎨 Kreatif' },
-  { id: 'horror', label: '👻 Horror' }, { id: 'kartu', label: '🃏 Kartu' }, { id: 'favorit', label: '⭐ Favorit' },
+  { id: 'horror', label: '👻 Horror' }, { id: 'kartu', label: '🃏 Kartu' }, { id: 'rpg', label: '🗡️ RPG' }, { id: 'favorit', label: '⭐ Favorit' },
 ];
 state.hubCat = 'semua'; state.hubQuery = '';
 function hubFavs() { try { return JSON.parse(localStorage.getItem('chainlyGamesFavs') || '[]'); } catch { return []; } }
@@ -595,7 +619,11 @@ const HUB_META = {
   spin:{rating:4.9,players:'8,7 rb',hue:45,badge:'🆕 Baru'}, draw:{rating:4.8,players:'3,9 rb',hue:320,badge:'🎨 Kreatif'},
   color:{rating:4.8,players:'3,3 rb',hue:280}, horror:{rating:4.7,players:'4,6 rb',hue:260,badge:'👻 Seram'},
   fps:{rating:4.9,players:'7,1 rb',hue:0,badge:'🆕 Baru'},
-  uno:{rating:4.9,players:'6,4 rb',hue:350,badge:'🆕 Baru'},
+  uno:{rating:4.9,players:'6,4 rb',hue:350,badge:'🃏 Kartu'},
+  rpgmini:{rating:4.9,players:'2,1 rb',hue:140,badge:'🆕 2027'}, towerdef:{rating:4.8,players:'1,8 rb',hue:210,badge:'🆕 2027'},
+  balapmotor:{rating:4.8,players:'3,2 rb',hue:0,badge:'🆕 2027'}, mazemuncher:{rating:4.9,players:'2,6 rb',hue:45,badge:'🆕 2027'},
+  flappycat:{rating:4.8,players:'3,8 rb',hue:30,badge:'🆕 2027'}, platformhutan:{rating:4.7,players:'1,6 rb',hue:130,badge:'🆕 2027'},
+  zombietop:{rating:4.8,players:'2,4 rb',hue:90,badge:'🆕 2027'}, kampungojol:{rating:5.0,players:'5,1 rb',hue:160,badge:'🛵 3D'},
 };
 const hubMeta=(g)=>HUB_META[g.id]||{rating:4.5,players:'1 rb',hue:210};
 const DAILY_KEY='chainlyGamesDailyV6';
@@ -656,6 +684,9 @@ function renderCarousel(){
   const d=hubDaily();
   const en=hubLang()==='en';
   const slides=en?[
+    {id:'../jump-cat/',kicker:'🎆 NEW YEAR 2027',title:'Jump Cat',desc:'New Year theme, JUMP 2x button, skins, endless mode & 2-player race!',cta:'🐱 Play Jump Cat',hue:275,ico:'🐱🎆'},
+    {id:'rpgmini',kicker:'🆕 8 NEW GAMES',title:'Chainly Arcade 8',desc:'RPG Mini, Tower Defense, Flappy Cat, Zombie and more with free-license sprites!',cta:'🎮 Play the New Games',hue:160,ico:'🗡️🏰'},
+    {id:'../kampung-ojol/',kicker:'🛵 3D OPEN WORLD',title:'Kampung Ojol 3D',desc:'Walk and ride through a 3D Indonesian village, ojol delivery missions!',cta:'🛵 Enter the Village',hue:140,ico:'🛵🏘️'},
     {id:'spin',kicker:'🎡 NEW · WHEEL & SLOTS',title:'ChainlySpin',desc:'3 free spins every day, Rp50,000 demo jackpot + Christmas slots. Spin now!',cta:'🎡 Spin the Wheel',hue:45,ico:'🎡🎰'},
     {id:'uno',kicker:'🃏 NEW · COLOR CARDS',title:'Chainly UNO',desc:'Vs 3 bots: Skip, Reverse, +2, Wild, +4. Empty your hand first and shout UNO!',cta:'🃏 Play UNO',hue:350,ico:'🃏🎨'},
     {id:'fps',kicker:'🔫 3D FPS',title:'ChainlyFPS',desc:'Defend the Christmas base from waves of snow robots. Aim, shoot, survive!',cta:'🔫 Play FPS',hue:0,ico:'🔫⛄'},
@@ -663,6 +694,9 @@ function renderCarousel(){
     {id:'racing',kicker:'🏁 FEATURED',title:'ChainlyRacing',desc:'8-racer tournament, 6 Christmas routes, slipstream turbo & police checkpoints.',cta:'▶ Start Racing',hue:210,ico:'🏁🎄'},
     {id:'daily',kicker:'🎁 CHRISTMAS EVENT',title:d.claimed?'Today\'s reward claimed ✓':'Daily login reward',desc:d.claimed?`Streak ${d.streak} days. Finish daily missions for extra points!`:'Claim Rp25,000 + 50 demo points today, keep your streak!',cta:d.claimed?'View Missions':'🎁 Claim Reward',hue:140,ico:'🎁🎄'},
   ]:[
+    {id:'../jump-cat/',kicker:'🎆 TAHUN BARU 2027',title:'Jump Cat',desc:'Tema Tahun Baru, tombol JUMP 2x, skin, mode endless & balapan 2 pemain!',cta:'🐱 Main Jump Cat',hue:275,ico:'🐱🎆'},
+    {id:'rpgmini',kicker:'🆕 8 GAME BARU',title:'Chainly Arcade 8',desc:'RPG Mini, Tower Defense, Flappy Cat, Zombie dan lainnya pakai sprite lisensi bebas!',cta:'🎮 Main Game Baru',hue:160,ico:'🗡️🏰'},
+    {id:'../kampung-ojol/',kicker:'🛵 OPEN WORLD 3D',title:'Kampung Ojol 3D',desc:'Jalan dan naik motor di kampung 3D, misi antar paket ojol!',cta:'🛵 Masuk Kampung',hue:140,ico:'🛵🏘️'},
     {id:'spin',kicker:'🎡 BARU · RODA & SLOTS',title:'ChainlySpin',desc:'3 spin gratis tiap hari, jackpot Rp50.000 demo + mesin slots Natal. Putar sekarang!',cta:'🎡 Putar Roda',hue:45,ico:'🎡🎰'},
     {id:'uno',kicker:'🃏 BARU · KARTU WARNA',title:'Chainly UNO',desc:'Lawan 3 bot: Skip, Reverse, +2, Wild, +4. Habiskan kartu duluan dan teriak UNO!',cta:'🃏 Main UNO',hue:350,ico:'🃏🎨'},
     {id:'fps',kicker:'🔫 FPS 3D',title:'ChainlyFPS',desc:'Jaga markas Natal dari gelombang robot salju. Aim, tembak, bertahan!',cta:'🔫 Main FPS',hue:0,ico:'🔫⛄'},
@@ -677,6 +711,7 @@ function renderCarousel(){
   $('hubDots').innerHTML=slides.map((_,i)=>`<button type="button" class="dot${i===carouselIdx?' active':''}" data-dot="${i}" aria-label="Banner ${i+1}"></button>`).join('');
   el.querySelectorAll('[data-slide-cta]').forEach((b)=>b.addEventListener('click',()=>{
     if(b.dataset.slideCta==='daily'){$('hubDaily').scrollIntoView({behavior:state.reducedMotion?'auto':'smooth',block:'center'});}
+    else if(b.dataset.slideCta.startsWith('http')||b.dataset.slideCta.startsWith('../'))location.href=b.dataset.slideCta;
     else openHubGame(b.dataset.slideCta);
   }));
   $('hubDots').querySelectorAll('[data-dot]').forEach((b)=>b.addEventListener('click',()=>{carouselIdx=Number(b.dataset.dot);renderCarousel();restartCarousel();}));
@@ -780,6 +815,7 @@ function renderHub() {
     ...(lastGame?[{title:enRows?'▶️ Continue Playing':'▶️ Lanjut Main',games:[lastGame,...HUB_GAMES.filter((g)=>g.id!==lastGame.id).slice(0,5)]}]:[]),
     ...(favs.length?[{title:enRows?'⭐ My Favorites':'⭐ Favorit Saya',games:favs.map(byId).filter(Boolean)}]:[]),
     {title:enRows?'🎄 Santa Collection':'🎄 Koleksi Santa',games:HUB_GAMES.slice(0,10)},
+    {title:enRows?'🎆 New Year 2027 · 8 New Games':'🎆 Tahun Baru 2027 · 8 Game Baru',games:['rpgmini','towerdef','balapmotor','mazemuncher','flappycat','platformhutan','zombietop','kampungojol'].map(byId).filter(Boolean)},
     {title:enRows?'🆕 Newest':'🆕 Terbaru',games:[byId('uno'),byId('spin'),byId('fps'),byId('horror'),byId('draw'),byId('color'),byId('stumble'),byId('runner')].filter(Boolean)},
     {title:enRows?'🏆 Tournaments & Online':'🏆 Turnamen & Online',games:[byId('stumble'),byId('racing'),byId('catur'),byId('word')].filter(Boolean)},
   ];
@@ -1629,8 +1665,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.8.1';
-const APP_BUILD = 'chainlygames-6.8.1-20261230';
+const APP_VERSION = '6.9.0';
+const APP_BUILD = 'chainlygames-6.9.0-20261230';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1800,8 +1836,8 @@ function renderP2E() {
   const balTxt = localStorage.getItem('chainlyGamesBalanceHidden') === '1' ? 'Rp ••••••' : rp(window.ChainlyWallet.balance());
   el.innerHTML = `<h2>💰 Play-to-Earn <small>DEMO</small></h2>
     <p>${en
-      ? `All 20 games earn <b>demo Rp balance + points</b> after every game. Your game balance <b>${balTxt}</b> can be <b>withdrawn to your demo ChainlyBank balance</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Not real money/crypto — demo in this browser only.`
-      : `Semua 20 game sekarang menghasilkan <b>saldo Rp demo + poin</b> tiap selesai main. Saldo game <b>${balTxt}</b> bisa <b>ditarik ke saldo demo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto — demo satu browser ini saja.`}</p>
+      ? `All 28 games earn <b>demo Rp balance + points</b> after every game. Your game balance <b>${balTxt}</b> can be <b>withdrawn to your demo ChainlyBank balance</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Not real money/crypto — demo in this browser only.`
+      : `Semua 28 game sekarang menghasilkan <b>saldo Rp demo + poin</b> tiap selesai main. Saldo game <b>${balTxt}</b> bisa <b>ditarik ke saldo demo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto — demo satu browser ini saja.`}</p>
     <div class="p2e-actions">
       <button type="button" id="p2eWithdrawBtn">🏦 ${en ? 'Withdraw to ChainlyBank' : 'Tarik ke ChainlyBank'}</button>
       <button type="button" id="p2eWalletBtn" class="ghost">💰 ${en ? 'Wallet &amp; How to Earn' : 'Dompet &amp; Cara Dapat Saldo'}</button>
@@ -1843,6 +1879,11 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '6.9.0', date: '30 Des 2026', title: 'Tahun Baru 2027: 8 game baru (28 game)', items: [
+    '🎆 Banner Tahun Baru 2027: Jump Cat, Chainly Arcade 8, Kampung Ojol 3D',
+    '🗡️ 7 game baru pakai sprite SVG orisinal CC0: RPG Mini, Tower Defense, Balap Motor, Maze Muncher, Flappy Cat, Platform Hutan, Zombie Top-Down',
+    '🛵 Kampung Ojol 3D masuk hub (asset GLB CC-BY Pandhu Wibowo, atribusi di halaman game)',
+    '🎮 Total 28 game, kategori baru RPG, reward Play-to-Earn demo di semua game baru'] },
   { v: '6.8.1', date: '30 Des 2026', title: 'Perbaikan bug audit', items: [
     '🛠️ Perbaikan bug hasil audit 30 Des 2026 di hub, halaman dompet, Chainly UNO, minigames, stumble, dan profil',
     '📱 Penyempurnaan tampilan dan stabilitas di HP; tetap 20 game termasuk Chainly UNO'] },

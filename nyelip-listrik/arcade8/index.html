@@ -1,0 +1,39 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chainly Arcade 8 — 7 Game Baru + Kampung Ojol</title>
+<meta name="description" content="RPG Mini, Tower Defense, Balap Motor, Maze Muncher, Flappy Cat, Platform Hutan, Zombie Top-Down. Play-to-Earn demo.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#eaf4ff,#fff);color:#0b1f4a}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #dbeafe;padding:10px 14px;display:flex;gap:10px;align-items:center}
+header a{color:#0b6bff;font-weight:800;text-decoration:none}header h1{font-size:18px;margin:0;flex:1}
+main{max-width:520px;margin:0 auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.tabs button{flex:0 0 auto;min-height:44px;border:1px solid #bfdbfe;background:#fff;border-radius:999px;padding:0 14px;font-weight:800;color:#0b1f4a}.tabs button.on{background:#0b6bff;color:#fff}
+.hud{display:flex;gap:8px;margin:6px 0}.hud div{flex:1;background:#fff;border:1px solid #dbeafe;border-radius:14px;padding:8px;text-align:center;font-weight:800}
+canvas{width:100%;aspect-ratio:3/4;background:#0f2a5c;border-radius:20px;box-shadow:0 16px 36px rgba(11,107,255,.22);touch-action:none;display:block}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:12px}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px}
+.dpad button,.ab button{min-height:56px;border:0;border-radius:16px;background:#fff;box-shadow:0 6px 16px rgba(11,31,74,.14);font-size:20px;font-weight:900;color:#0b1f4a;touch-action:none}
+.dpad .u{grid-column:2}.dpad .l{grid-column:1;grid-row:2}.dpad .r{grid-column:3;grid-row:2}.dpad .d{grid-column:2;grid-row:3}
+.ab{display:flex;gap:10px}.ab button{width:72px;height:72px;border-radius:50%;background:#0b6bff;color:#fff}.ab button:last-child{background:#f59e0b}
+.actions{display:flex;gap:10px;margin-top:12px}.actions button,.actions a{flex:1;min-height:52px;border-radius:16px;border:0;background:#0b6bff;color:#fff;font-weight:900;font-size:16px;display:grid;place-items:center;text-decoration:none}
+.actions button:last-child{background:#e2e8f0;color:#0b1f4a}
+#msg{background:#fff;border:1px solid #dbeafe;border-radius:16px;padding:12px;margin-top:12px;line-height:1.5}
+footer{font-size:12px;color:#64748b;line-height:1.6;margin-top:14px}
+@media(orientation:landscape) and (max-height:500px){main{max-width:760px}canvas{aspect-ratio:16/10}.controls{margin-top:6px}.dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}}
+</style></head><body>
+<header><a href="../">← Chainly Games</a><h1 id="title">🎮 Chainly Arcade 8</h1><button id="mute" aria-label="Suara" style="min-width:44px;min-height:44px;border:0;border-radius:12px;background:#eaf4ff">🔊</button></header>
+<main>
+<nav class="tabs" id="tabs" aria-label="Pilih game"></nav>
+<div class="hud"><div>🏆 Skor<br><span id="score">0</span></div><div>❤️ Nyawa<br><span id="lives">3</span></div><div>⭐ Terbaik<br><span id="best">0</span></div></div>
+<canvas id="cv" width="420" height="560" aria-label="Area permainan"></canvas>
+<div class="controls">
+ <div class="dpad"><button class="u" data-k="up" aria-label="Atas">▲</button><button class="l" data-k="left" aria-label="Kiri">◀</button><button class="r" data-k="right" aria-label="Kanan">▶</button><button class="d" data-k="down" aria-label="Bawah">▼</button></div>
+ <div class="ab"><button data-k="a" aria-label="Aksi A">A</button><button data-k="b" aria-label="Aksi B">B</button></div>
+</div>
+<div class="actions"><button id="start">▶ Mulai / Ulang</button><a href="../../kampung-ojol/">🛵 Kampung Ojol 3D</a></div>
+<p id="msg"></p>
+<footer>🎆 Edisi Tahun Baru 2027 · Sprite SVG orisinal Chainly Games (CC0, bebas dipakai) di folder <code>assets/</code> — lihat README-ASSETS.md. Kampung Ojol 3D memakai asset GLB Pandhu Wibowo (CC-BY, atribusi di halaman game). Reward Play-to-Earn demo, bukan uang asli.</footer>
+</main>
+<script src="../src/wallet.js"></script>
+<script src="game.js"></script>
+</body></html>
