@@ -10,6 +10,8 @@ const GAME_TITLES = {
   snake: '🦌 Rusa Snake', breaker: '🧱 Santa Breaker', tangkap: '🎯 Tangkap Hadiah',
   memory: '🃏 Memory Card Natal', shooter: '🚀 Santa Space Shooter',
   runner: '🏃 Santa Runner', catur: '♟️ Catur Santa vs Elf',
+  stumble: '🎅 Santa Stumble Party', spin: '🎡 ChainlySpin', draw: '🎨 ChainlyDraw',
+  color: '🖍️ ChainlyColor', horror: '👻 ChainlyHorror', fps: '🔫 ChainlyFPS', uno: '🃏 Chainly UNO',
 };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function lsGet(key, fallback) {
@@ -214,7 +216,7 @@ export function initProfile(opts = {}) {
     backdrop.hidden = false; panel.hidden = false;
     panel.querySelector('#profileClose')?.focus({ preventScroll: true });
   }
-  function close() { backdrop.hidden = true; panel.hidden = true; }
+  function close() { backdrop.hidden = true; panel.hidden = true; if (opts.onClose) opts.onClose(); }
   backdrop.addEventListener('click', close);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) close(); });
 

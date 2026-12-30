@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ChainlyBank — Bank Digital Chainly</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23005BAC%22/><text x=%2250%22 y=%2272%22 font-size=%2264%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>C</text></svg>">
-<meta name="description" content="ChainlyBank v3.1.2: demo fiktif mobile banking ala Livin pattern, biru-putih, sederhana dan responsif. Akun baru bonus Rp100.000. Login ChainlySSO, KYC, Face ID, kartu debit/kredit, transfer review PIN, QRIS, kurs valas, poin. Bukan bank sungguhan.">
+<meta name="description" content="ChainlyBank v3.1.3: demo fiktif mobile banking ala Livin pattern, biru-putih, sederhana dan responsif. Akun baru bonus Rp100.000. Login ChainlySSO, KYC, Face ID, kartu debit/kredit, transfer review PIN, QRIS, kurs valas, poin. Bukan bank sungguhan.">
 <style>
 :root{
   --blue:#005BAC; --blue2:#003E7E; --blue3:#0A7BD6; --sky:#E8F2FC; --sky2:#D6E9FA;
@@ -2294,7 +2294,7 @@ function copyAcct(){
 /* ---------- Banking app (mobile) ---------- */
 var TABS=[["home","🏠"],["transfer","🔁"],["qris","▦"],["history","🕘"],["profile","👤"]];
 function tabLabel(k){if(k==="profile")return LT("Akun","Account");if(k==="history")return LT("Riwayat","History");return t(k==="home"?"home":k==="transfer"?"transfer":"qris")}
-function go(tab){if(tab!=="transfer")SEND=null;if(tab!=="qris"&&typeof stopQrScan==="function")stopQrScan();if(tab!=="crypto"&&typeof stopCryptoTicker==="function")stopCryptoTicker();S.tab=tab;save();render()}
+function go(tab){var _ov=document.getElementById("overlay");if(_ov&&_ov.querySelector(".modal-bg")&&typeof closeModal==="function")closeModal();if(tab!=="transfer")SEND=null;if(tab!=="qris"&&typeof stopQrScan==="function")stopQrScan();if(tab!=="crypto"&&typeof stopCryptoTicker==="function")stopCryptoTicker();S.tab=tab;save();render()}
 function maskAcct(a){
   a=String(a==null?"":a);if(!a||a==="-")return "-";
   if(a.indexOf("•")>=0)return a;
@@ -2485,13 +2485,13 @@ function toggleBal(){S.showBal=!S.showBal;save();render()}
 function cbFirebaseBadge(num){
   var prov=lsGet("chainlysso.bankAccount.v1",null);
   var ok=prov&&!prov.pendingSync&&String(prov.accountNumber)===String(num);
-  if(ok)return '<div style="margin-top:6px;display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800">✓ Terdaftar di Firebase</div>';
+  if(ok)return '<div style="margin-top:6px;display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800">'+LT("✓ Terdaftar di Firebase","✓ Registered in Firebase")+'</div>';
   var err=(window.ChainlyDB&&ChainlyDB.state&&ChainlyDB.state.provisionError)||"";
-  return '<div style="margin-top:6px"><span style="display:inline-block;background:#b3261e;color:#fff;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800">⚠ Belum terdaftar di Firebase</span>'
-    +(err?'<div class="small" style="opacity:.9;margin-top:4px">Penyebab: '+esc(err)+'</div>':"")
+  return '<div style="margin-top:6px"><span style="display:inline-block;background:#b3261e;color:#fff;border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:800">'+LT("⚠ Belum terdaftar di Firebase","⚠ Not registered in Firebase")+'</span>'
+    +(err?'<div class="small" style="opacity:.9;margin-top:4px">'+LT("Penyebab: ","Cause: ")+esc(err)+'</div>':"")
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'
-    +'<button class="btn small" onclick="cbRegisterNorek()">Daftarkan sekarang</button>'
-    +'<button class="btn ghost small" onclick="cbGoogleRelogin()">Masuk ulang dengan Google</button></div></div>';
+    +'<button class="btn small" onclick="cbRegisterNorek()">'+LT("Daftarkan sekarang","Register now")+'</button>'
+    +'<button class="btn ghost small" onclick="cbGoogleRelogin()">'+LT("Masuk ulang dengan Google","Sign in again with Google")+'</button></div></div>';
 }
 /* Alert PIN default setelah register/login Google: PIN awal 123456 wajib
    diganti. Banner persisten sampai diganti, bisa ditutup per sesi. */
@@ -2506,12 +2506,13 @@ function cbPinAlert(){
   if(dismissed)return "";
   return '<div class="section" role="alert" style="background:#fff4e5;border:1.5px solid #f59e0b;'
     +'border-radius:16px;padding:14px 16px;margin:12px 0">'
-    +'<b style="color:#92400e">⚠️ Mohon ganti PIN Anda</b>'
-    +'<p class="muted small" style="margin:6px 0 10px">PIN Anda masih default (123456) '
-    +'dari pendaftaran Google. Ganti sekarang agar rekening aman.</p>'
+    +'<b style="color:#92400e">⚠️ '+LT("Mohon ganti PIN Anda","Please change your PIN")+'</b>'
+    +'<p class="muted small" style="margin:6px 0 10px">'
+    +LT("PIN Anda masih default (123456) dari pendaftaran otomatis. Ganti sekarang agar rekening aman.",
+        "Your PIN is still the default (123456) from automatic registration. Change it now to keep your account safe.")+'</p>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
-    +'<button class="btn" onclick="cbOpenChangePin()">🔐 Ganti PIN Sekarang</button>'
-    +'<button class="btn ghost" onclick="cbDismissPinAlert()">Nanti saja</button>'
+    +'<button class="btn" onclick="cbOpenChangePin()">🔐 '+LT("Ganti PIN Sekarang","Change PIN Now")+'</button>'
+    +'<button class="btn ghost" onclick="cbDismissPinAlert()">'+LT("Nanti saja","Later")+'</button>'
     +'</div></div>';
 }
 function cbDismissPinAlert(){
@@ -3987,7 +3988,7 @@ function viewAbout(id){
   '<button class="btn ghost small" onclick="go(\'profile\')">← '+t("aboutBack")+'</button>'+
   '<div class="card about-hero" style="margin-top:14px"><div class="step-meta" style="margin-bottom:14px">ℹ️ '+t("about")+'</div><div class="about-logo">C</div>'+
   '<h2 style="font-size:1.6rem;letter-spacing:-.02em">Chainly<em style="font-style:normal;color:var(--blue)">Bank</em></h2>'+
-  '<p class="muted small" style="margin-top:4px">'+t("aboutVersion")+' 1.0.0 (Demo)</p>'+
+  '<p class="muted small" style="margin-top:4px">'+t("aboutVersion")+' 3.1.3 (Demo)</p>'+
   '<p style="margin-top:14px;line-height:1.6">'+(en?
     "ChainlyBank is a mobile digital-banking app in the Chainly ecosystem: open an account from your phone with ChainlySSO SSO, KYC verification, Face ID liveness, foreign-currency transfers at live rates, QRIS, and virtual & physical cards — in a blue-white mobile-app template.":
     "ChainlyBank adalah aplikasi bank digital mobile di ekosistem Chainly: buka rekening dari HP dengan ChainlySSO SSO, verifikasi KYC, Face ID liveness, transfer valas kurs live, QRIS, serta kartu virtual & fisik — dalam template mobile app biru-putih.")+'</p></div>'+
@@ -4587,8 +4588,12 @@ function connectQrisSync(){
 function scheduleQrisReconnect(){
   if(QR_SYNC.reconnect)return;
   QR_SYNC.brokerIdx++;
+  /* cb-audit v3.1.3: exponential backoff (4s to 60s cap) instead of fixed 4s
+     retry forever, which spammed console/battery when brokers unreachable. */
+  QR_SYNC.tries=(QR_SYNC.tries||0)+1;
+  var delay=Math.min(60000,4000*Math.pow(2,Math.min(QR_SYNC.tries-1,4)));
   QR_SYNC.reconnect=setTimeout(function(){QR_SYNC.reconnect=0;
-    if(QR_SYNC.acct)connectQrisSync()},4000);
+    if(QR_SYNC.acct)connectQrisSync()},delay);
 }
 function updateSyncStatusEl(){
   var el=document.getElementById("qrisSyncStatus");
@@ -4601,7 +4606,7 @@ function mqttOnData(buf){
     do{b=buf[j++];len+=(b&127)*mult;mult*=128}while(b&128);
     var body=buf.slice(j,j+len);i=j+len;
     if(type===2){ /* CONNACK */
-      QR_SYNC.state="on";updateSyncStatusEl();
+      QR_SYNC.state="on";QR_SYNC.tries=0;updateSyncStatusEl();
       if(QR_SYNC.acct&&QR_SYNC.token){
         mqttSubscribe(qrisTopicBase(QR_SYNC.acct,QR_SYNC.token)+"/+");
         mqttSubscribe(acctTopicBase(QR_SYNC.acct)+"/credit/+");
@@ -4963,7 +4968,7 @@ function qrPayExecute(){
         if(r)toast(r.duplicate?"QRIS sudah tercatat di Firebase (tidak dobel).":
           "✅ QRIS terkirim ke "+p.merchant+" via Firebase — saldo penerima masuk otomatis.");
       }).catch(function(e){
-        toast("⚠️ Catatan QRIS Firebase gagal ["+(e&&e.code||"tanpa-kode")+"]: "+(e&&e.message||e)+
+        toast("⚠️ Catatan QRIS Firebase gagal ["+(e&&e.code||"tanpa-kode")+"]: "+((e&&e.message)||"koneksi Firebase tidak tersedia")+
           " — dana tercatat lokal, coba lagi dari riwayat.");
       });
     }
@@ -7326,7 +7331,7 @@ body.cb-dark .cb-loan-sim{background:#0B2A52}body.cb-dark .cb-loan-sim b{color:#
    Pinjaman Online demo. No existing balance/data changed. */
 (function(){
 "use strict";
-var VERSION="v3.1.2";
+var VERSION="v3.1.3";
 function en(){return document.documentElement.lang==="en"||(window.S&&S.lang==="en")}
 function L(id,e){return en()?e:id}
 function fmt(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
@@ -7603,6 +7608,28 @@ body:not(.cb-authed) #foot{padding-bottom:calc(36px + env(safe-area-inset-bottom
   .app-shell{padding-bottom:60px!important}
   #foot{padding-bottom:36px!important}
   #cvBadge{bottom:18px!important}
+}
+</style>
+<!-- cb-audit-fix v3.1.3 (2026-12-30): landscape/desktop clipping, double nav,
+     toast overflow, badge over modal, 44px targets. No features/data keys removed. -->
+<style id="cb-audit-fix">
+body.cb-desktop.cb-authed .topbar,
+body.cb-desktop.cb-authed #app,
+body.cb-desktop.cb-authed footer{width:auto!important;max-width:calc(100% - 248px)!important;box-sizing:border-box}
+@media(max-width:1023px){
+  body.cb-desktop.cb-authed .topbar,
+  body.cb-desktop.cb-authed #app,
+  body.cb-desktop.cb-authed footer{max-width:calc(100% - 208px)!important}
+}
+body.cb-desktop .bottom-nav{display:none!important}
+.toast{white-space:normal!important;max-width:min(92vw,480px)!important;width:max-content;box-sizing:border-box;line-height:1.4;border-radius:18px!important}
+body:has(#overlay .modal-bg) #cvBadge{display:none!important}
+.lang-toggle button{min-height:44px;min-width:44px}
+.cb-theme-btn{min-height:44px;min-width:44px}
+.cb-copy-acct{min-height:44px;padding:8px 14px}
+@media(max-height:500px) and (orientation:landscape){
+  body.cb-desktop .app-shell{padding-bottom:40px!important}
+  body.cb-desktop #foot{padding-bottom:36px!important}
 }
 </style>
 </body>

@@ -772,6 +772,7 @@ body.q-ringan #startBtn{box-shadow:0 6px 0 #7f1220}
 .hub-meta{display:flex;gap:12px;font-size:12.5px;font-weight:1000;color:#475569}
 .hub-play{min-height:48px}
 .app-home.searching .hub-home-only{display:none}
+.app-home.searching .section-tools{display:none} /* toggle hide-menu tidak relevan saat mencari/filter */
 .hub-actions{justify-content:flex-start}
 .hub-foot{text-align:left}
 #tabbar .tab-btn{border-radius:999px}
@@ -854,7 +855,7 @@ body.q-ringan #startBtn{box-shadow:0 6px 0 #7f1220}
 .cats-toggle[aria-expanded="false"]{transform:rotate(-90deg)}
 .cats-hidden-info{font-size:12.5px;font-weight:800;color:#ffd32a;background:rgba(0,0,0,.35);border-radius:999px;padding:5px 10px;vertical-align:middle}
 #hubCats{transition:opacity .25s,max-height .3s;max-height:140px}
-#hubCats.cats-hidden{opacity:0;max-height:0;padding-top:0;padding-bottom:0;overflow:hidden;pointer-events:none}
+#hubCats.cats-hidden{opacity:0;visibility:hidden;max-height:0;padding-top:0;padding-bottom:0;overflow:hidden;pointer-events:none}
 
 /* ===== Tentang Aplikasi + Riwayat Versi (v6.3.0) ===== */
 .about-head{text-align:center}.about-logo{font-size:54px;line-height:1.1}

@@ -530,6 +530,30 @@ const HUB_GAMES = [
   { id: 'uno', ico: '🃏', title: 'Chainly UNO', cat: 'kartu', tag: '🃏 Kartu · vs 3 Bot', href: 'uno/',
     desc: 'Game kartu warna lawan 3 bot: samakan warna/angka, Skip, Reverse, +2, Wild, +4, tombol UNO, skor ronde & reward demo!' },
 ];
+
+// Terjemahan EN kartu game (tag + deskripsi) untuk toggle ID|EN.
+const HUB_EN = {
+  racing:{tag:'🏁 Racing · Featured',desc:'Electric motorbike racing in Christmas snow: tournament vs 7 AI rivals, 6 routes, slipstream turbo, weather, upgrades & customization, police checkpoints. Motorbike, Car, Bicycle, Santa Vehicle & Reindeer categories!'},
+  stumble:{tag:'🌐 Online · Party Race',desc:'Christmas party obstacle racing: 16 racers, 3 qualifying rounds (8 → 4 → 👑), gift hammers, candy bars, fake doors, snowballs. Play vs bots or online with a room code!'},
+  maze:{tag:'🕹️ Arcade',desc:'Santa collects gifts & cookies in a snow maze, chased by 4 guards. Grab the Christmas Star to hunt them back!'},
+  flap:{tag:'🕹️ Arcade',desc:'Tap to fly Santa\'s reindeer sleigh through gaps in Christmas trees & chimneys. How far can you go?'},
+  pinball:{tag:'🎱 Pinball',desc:'Christmas ornament pinball: bumpers, gift targets, multiball, and score multipliers up to ×5.'},
+  word:{tag:'🔤 Words',desc:'Fast antonym duel, 80 Indonesian word pairs. Combo streaks, timer, and 3 lives.'},
+  match:{tag:'🧩 Puzzle',desc:'Christmas ornament match-3: swap, blast lines of 3+, chain combos, hit the target before moves run out!'},
+  snake:{tag:'🕹️ Arcade',desc:'A reindeer pulls an ever-growing gift sleigh. Eat cookies, catch golden stars, do not crash!'},
+  breaker:{tag:'🕹️ Arcade',desc:'Snowball brick breaker: smash gift bricks, catch wide-paddle, multiball & star-laser power-ups.'},
+  tangkap:{tag:'🕹️ Arcade',desc:'Catch falling gifts, cookies & stars with Santa\'s sack. Avoid coal and bombs!'},
+  memory:{tag:'🧩 Puzzle',desc:'Flip matching pairs of Christmas picture cards. The board grows every level!'},
+  shooter:{tag:'🚀 Action',desc:'Blast meteors & storm clouds in space, defeat the Storm Cloud Boss every 5 waves!'},
+  runner:{tag:'🚀 Action',desc:'Endless runner on snowy rooftops: jump, double jump, slide, collect coins as far as you can!'},
+  catur:{tag:'♟️ Strategy',desc:'Full-rules chess against the Elf AI: castling, en passant, promotion, checkmate. Three difficulty levels!'},
+  spin:{tag:'🎡 Luck · Wheel & Slots',desc:'Daily prize wheel (3 free spins, Rp50,000 demo jackpot, streak bonus) + Christmas slots with demo-balance bets. Not real money!'},
+  draw:{tag:'🎨 Creative · Drawing',desc:'Free drawing game: color brushes, eraser, fill, Christmas stickers, background templates, undo/redo, save PNG + gallery. Daily drawing challenge!'},
+  color:{tag:'🎨 Creative · Coloring',desc:'Tap-to-fill coloring: Santa, reindeer, Christmas tree, electric motorbike, Christmas house. Reach 100% for a demo reward!'},
+  horror:{tag:'👻 Horror · Haunted House',desc:'Dark haunted house: find the key with your flashlight, collect batteries, escape before the ghost catches you. Mild jumpscares can be turned off.'},
+  fps:{tag:'🚀 Action · 3D FPS',desc:'Mini 3D FPS: defend the Christmas base from waves of snow robots. WASD + mouse aim, joystick + fire button on phones, 2 weapons, boss every 3 waves!'},
+  uno:{tag:'🃏 Cards · vs 3 Bots',desc:'Color card game vs 3 bots: match color/number, Skip, Reverse, +2, Wild, +4, UNO button, round scores & demo rewards!'},
+};
 const HUB_CATS = [
   { id: 'semua', label: '🎮 Semua' }, { id: 'balap', label: '🏁 Balap' },
   { id: 'arcade', label: '🕹️ Arcade' }, { id: 'puzzle', label: '🧩 Puzzle' },
@@ -605,8 +629,8 @@ function hubCardHtml(g,favs,row=false){
       <button type="button" class="hub-fav${fav?' on':''}" ${favAttr} aria-label="${fav?'Hapus dari':'Tambah ke'} favorit ${esc(g.title)}" aria-pressed="${fav}">${fav?'⭐':'☆'}</button>
     </div>
     <div class="hub-card-body">
-      <span class="hub-tag">${g.tag}</span><h3>${esc(g.title)}</h3>
-      ${row?'':`<p>${esc(g.desc)}</p>`}
+      <span class="hub-tag">${hubLang()==='en'?(HUB_EN[g.id]?.tag||g.tag):g.tag}</span><h3>${esc(g.title)}</h3>
+      ${row?'':`<p>${esc(hubLang()==='en'?(HUB_EN[g.id]?.desc||g.desc):g.desc)}</p>`}
       <div class="hub-meta"><span>⭐ ${String(m.rating).replace('.',',')}</span><span>👥 ${m.players} ${ht('demo')}</span></div>
       <div class="hub-best">🏆 ${ht('best')}: ${best.toLocaleString('id-ID')}</div>
       <div class="hub-earn">💰 Play-to-Earn ${ht('demo')}: ${esc(window.ChainlyWallet?.REWARDS[g.id]?.range || '')}</div>
@@ -630,7 +654,15 @@ let carouselIdx=0,carouselTimer=0;
 function renderCarousel(){
   const el=$('hubCarousel');if(!el)return;
   const d=hubDaily();
-  const slides=[
+  const en=hubLang()==='en';
+  const slides=en?[
+    {id:'spin',kicker:'🎡 NEW · WHEEL & SLOTS',title:'ChainlySpin',desc:'3 free spins every day, Rp50,000 demo jackpot + Christmas slots. Spin now!',cta:'🎡 Spin the Wheel',hue:45,ico:'🎡🎰'},
+    {id:'uno',kicker:'🃏 NEW · COLOR CARDS',title:'Chainly UNO',desc:'Vs 3 bots: Skip, Reverse, +2, Wild, +4. Empty your hand first and shout UNO!',cta:'🃏 Play UNO',hue:350,ico:'🃏🎨'},
+    {id:'fps',kicker:'🔫 3D FPS',title:'ChainlyFPS',desc:'Defend the Christmas base from waves of snow robots. Aim, shoot, survive!',cta:'🔫 Play FPS',hue:0,ico:'🔫⛄'},
+    {id:'stumble',kicker:'🌐 ONLINE PARTY',title:'Santa Stumble Party',desc:'16 racers, 3 elimination rounds, grab the crown with friends using a room code!',cta:'▶ Play Now',hue:350,ico:'🎅🏃'},
+    {id:'racing',kicker:'🏁 FEATURED',title:'ChainlyRacing',desc:'8-racer tournament, 6 Christmas routes, slipstream turbo & police checkpoints.',cta:'▶ Start Racing',hue:210,ico:'🏁🎄'},
+    {id:'daily',kicker:'🎁 CHRISTMAS EVENT',title:d.claimed?'Today\'s reward claimed ✓':'Daily login reward',desc:d.claimed?`Streak ${d.streak} days. Finish daily missions for extra points!`:'Claim Rp25,000 + 50 demo points today, keep your streak!',cta:d.claimed?'View Missions':'🎁 Claim Reward',hue:140,ico:'🎁🎄'},
+  ]:[
     {id:'spin',kicker:'🎡 BARU · RODA & SLOTS',title:'ChainlySpin',desc:'3 spin gratis tiap hari, jackpot Rp50.000 demo + mesin slots Natal. Putar sekarang!',cta:'🎡 Putar Roda',hue:45,ico:'🎡🎰'},
     {id:'uno',kicker:'🃏 BARU · KARTU WARNA',title:'Chainly UNO',desc:'Lawan 3 bot: Skip, Reverse, +2, Wild, +4. Habiskan kartu duluan dan teriak UNO!',cta:'🃏 Main UNO',hue:350,ico:'🃏🎨'},
     {id:'fps',kicker:'🔫 FPS 3D',title:'ChainlyFPS',desc:'Jaga markas Natal dari gelombang robot salju. Aim, tembak, bertahan!',cta:'🔫 Main FPS',hue:0,ico:'🔫⛄'},
@@ -666,16 +698,22 @@ function restartCarousel(n=5){
 function renderDaily(){
   const el=$('hubDaily');if(!el)return;
   const d=hubDaily(),favs=hubFavs();
-  const missions=[
+  const en=hubLang()==='en';
+  const missions=en?[
+    {done:d.claimed,label:'Claim the daily login reward',reward:'Rp25k + 50 points'},
+    {done:d.played.length>=1,label:'Play any 1 game',reward:'+20 mission points'},
+    {done:d.fav||favs.length>0,label:'Favorite 1 game ⭐',reward:'+10 mission points'},
+    {done:d.search,label:'Search for a game',reward:'+10 mission points'},
+  ]:[
     {done:d.claimed,label:'Klaim hadiah login harian',reward:'Rp25rb + 50 poin'},
     {done:d.played.length>=1,label:'Main 1 game apa saja',reward:'+20 poin misi'},
     {done:d.fav||favs.length>0,label:'Favoritkan 1 game ⭐',reward:'+10 poin misi'},
     {done:d.search,label:'Cari game lewat pencarian',reward:'+10 poin misi'},
   ];
   const doneCount=missions.filter((m)=>m.done).length;
-  el.innerHTML=`<div class="daily-head"><div><h2>🎁 Hadiah &amp; Misi Harian</h2>
-    <p>Streak login <b>${d.streak} hari</b> · misi selesai <b>${doneCount}/${missions.length}</b> · saldo demo perangkat ini</p></div>
-    <button type="button" id="dailyClaimBtn" class="daily-claim" ${d.claimed?'disabled':''}>${d.claimed?'✓ Terklaim':'🎁 Klaim Rp25.000'}</button></div>
+  el.innerHTML=`<div class="daily-head"><div><h2>🎁 ${en?'Daily Rewards &amp; Missions':'Hadiah &amp; Misi Harian'}</h2>
+    <p>${en?`Login streak <b>${d.streak} days</b> · missions done <b>${doneCount}/${missions.length}</b> · demo balance on this device`:`Streak login <b>${d.streak} hari</b> · misi selesai <b>${doneCount}/${missions.length}</b> · saldo demo perangkat ini`}</p></div>
+    <button type="button" id="dailyClaimBtn" class="daily-claim" ${d.claimed?'disabled':''}>${d.claimed?(en?'✓ Claimed':'✓ Terklaim'):(en?'🎁 Claim Rp25,000':'🎁 Klaim Rp25.000')}</button></div>
     <div class="daily-progress"><div style="width:${doneCount/missions.length*100}%"></div></div>
     <ul class="mission-list">${missions.map((m)=>`<li class="${m.done?'done':''}"><span>${m.done?'✅':'⬜'}</span>${m.label}<small>${m.reward}</small></li>`).join('')}</ul>`;
   const btn=$('dailyClaimBtn');
@@ -1591,8 +1629,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.8.0';
-const APP_BUILD = 'chainlygames-6.8.0-20261229';
+const APP_VERSION = '6.8.1';
+const APP_BUILD = 'chainlygames-6.8.1-20261230';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1713,6 +1751,7 @@ $('bgBtn').addEventListener('click', toggleSantaBg);
 $('hubBgBtn').addEventListener('click', toggleSantaBg);
 syncBgButtons();
 const profile = initProfile({
+  onClose: () => { if (document.querySelector('#tabbar .active')?.dataset.tab === 'profile') setActiveTab('home'); },
   onToggleBackground: () => { const on = santaBg.toggle(); syncBgButtons(); return on; },
   onToast: toast,
   onChange: () => { renderAccount(); renderHub(); },
@@ -1730,7 +1769,11 @@ buildMenu();
 buildRaceSetup();
 renderAccount();
 renderHub();
-if (location.hash === '#racing') showRacing(false); else showHub(false);
+const bootHash = location.hash;
+if (bootHash === '#racing') showRacing(false); else showHub(false);
+if (bootHash === '#games') { setActiveTab('games'); setTimeout(() => $('hubAllTitle')?.scrollIntoView(), 60); }
+else if (bootHash === '#leaderboard') { setActiveTab('leaderboard'); openLeaderboard(); }
+else if (bootHash === '#profile') { setActiveTab('profile'); profile.open(); }
 handleAuthReturn();
 renderAccount();
 renderHub();
@@ -1753,11 +1796,15 @@ setTimeout(dismissLoading, 750); // tidak memperlambat start; klik GAS buat lang
 function renderP2E() {
   const el = $('hubP2E'); if (!el || !window.ChainlyWallet) return;
   const acct = window.ChainlyWallet.bankAccount();
+  const en = hubLang() === 'en';
+  const balTxt = localStorage.getItem('chainlyGamesBalanceHidden') === '1' ? 'Rp ••••••' : rp(window.ChainlyWallet.balance());
   el.innerHTML = `<h2>💰 Play-to-Earn <small>DEMO</small></h2>
-    <p>Semua 20 game sekarang menghasilkan <b>saldo Rp demo + poin</b> tiap selesai main. Saldo game <b>${rp(window.ChainlyWallet.balance())}</b> bisa <b>ditarik ke saldo demo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto — demo satu browser ini saja.</p>
+    <p>${en
+      ? `All 20 games earn <b>demo Rp balance + points</b> after every game. Your game balance <b>${balTxt}</b> can be <b>withdrawn to your demo ChainlyBank balance</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Not real money/crypto — demo in this browser only.`
+      : `Semua 20 game sekarang menghasilkan <b>saldo Rp demo + poin</b> tiap selesai main. Saldo game <b>${balTxt}</b> bisa <b>ditarik ke saldo demo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto — demo satu browser ini saja.`}</p>
     <div class="p2e-actions">
-      <button type="button" id="p2eWithdrawBtn">🏦 Tarik ke ChainlyBank</button>
-      <button type="button" id="p2eWalletBtn" class="ghost">💰 Dompet &amp; Cara Dapat Saldo</button>
+      <button type="button" id="p2eWithdrawBtn">🏦 ${en ? 'Withdraw to ChainlyBank' : 'Tarik ke ChainlyBank'}</button>
+      <button type="button" id="p2eWalletBtn" class="ghost">💰 ${en ? 'Wallet &amp; How to Earn' : 'Dompet &amp; Cara Dapat Saldo'}</button>
     </div>`;
   $('p2eWithdrawBtn').addEventListener('click', () => openWallet('withdraw'));
   $('p2eWalletBtn').addEventListener('click', () => openWallet());
@@ -1778,6 +1825,7 @@ function applyCatsHidden() {
   const hidden = catsHidden();
   row.classList.toggle('cats-hidden', hidden);
   row.setAttribute('aria-hidden', String(hidden));
+  if ('inert' in row) row.inert = hidden; // chip tersembunyi tidak bisa difokus keyboard
   btn.setAttribute('aria-expanded', String(!hidden));
   btn.setAttribute('aria-label', hidden ? 'Tampilkan pilihan kategori' : 'Sembunyikan pilihan kategori');
   btn.textContent = hidden ? '👁️' : '⌄';
@@ -1795,6 +1843,9 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '6.8.1', date: '30 Des 2026', title: 'Perbaikan bug audit', items: [
+    '🛠️ Perbaikan bug hasil audit 30 Des 2026 di hub, halaman dompet, Chainly UNO, minigames, stumble, dan profil',
+    '📱 Penyempurnaan tampilan dan stabilitas di HP; tetap 20 game termasuk Chainly UNO'] },
   { v: '6.8.0', date: '29 Des 2026', title: 'Dompet jadi halaman tersendiri', items: [
     '💳 Fitur dompet tidak lagi popup: tombol Dompet, Tarik, Isi saldo, dan Riwayat redirect ke halaman dompet/ tersendiri',
     '📱 Halaman dompet putih-biru: saldo demo bisa disembunyikan, poin, tarik ke ChainlyBank pakai PIN, isi saldo, tukar poin, cara dapat saldo, riwayat transaksi',

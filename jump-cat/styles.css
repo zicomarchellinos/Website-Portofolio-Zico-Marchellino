@@ -95,4 +95,37 @@ body.newyear #hudLives{color:#ff8fab}
 .race-cluster{gap:4px}
 .race-cluster span{display:none}
 .race-cluster button{width:42px;height:56px}
-.race-cluster .race-jump{width:56px}
+.race-cluster .race-jump{width:64px;font-size:11px;letter-spacing:0;padding:0}
+
+/* Landscape HP (mis. 844x390): stage harus muat tinggi layar, kontrol tetap terlihat */
+@media (orientation:landscape) and (max-height:520px){
+ .shell{padding:6px 12px;width:min(100%,560px)}
+ .topbar{position:fixed;left:10px;top:10px;z-index:5;flex-direction:column;gap:10px;padding:0}
+ .brand span:last-child{display:none}
+ .top-actions{flex-direction:column}
+ .icon-btn{width:40px;height:40px}
+ .stage{width:min(100%,calc((100dvh - 14px)*0.5833));min-width:0}
+ footer{display:none}
+ .hud{padding:7px;gap:5px}
+ .hud-left,.hud-right{gap:4px}
+ .hud span,.hud strong{font-size:10px;padding:3px 5px;letter-spacing:0}
+ .progress{top:40px}
+ .panel{padding:14px}
+ h1{font-size:34px}h2{font-size:30px}
+ .lead{font-size:13.5px;margin:8px 0 10px}
+ .level-btn{min-height:46px;min-width:0;padding:2px;font-size:15px}
+ .level-btn span{font-size:7.5px;line-height:1.15;overflow-wrap:anywhere}
+ .skin-btn{min-height:38px;min-width:0;padding:2px;font-size:10px}
+ .mode-btn{min-height:42px;min-width:0;padding:4px;font-size:11px}
+ .eyebrow{font-size:10px}
+ .primary,.secondary{min-height:46px}
+ .touch{padding:10px}
+ .touch-left{gap:6px}.touch-left button{width:46px;height:46px;font-size:19px}
+ .touch-right{gap:6px}
+ .touch .jump{width:72px;height:54px;font-size:14px}
+ .touch .jump2{width:72px;height:42px;font-size:13px}
+ .race-touch{padding:10px;align-items:end}
+ .race-cluster{flex-direction:column;gap:6px}
+ .race-cluster button{width:48px;height:46px}
+ .race-cluster .race-jump{width:62px}
+}

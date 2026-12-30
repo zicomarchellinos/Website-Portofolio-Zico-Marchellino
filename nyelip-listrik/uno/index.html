@@ -44,7 +44,7 @@ header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .c-red{background:linear-gradient(150deg,#f04452,#c81e2b)}.c-green{background:linear-gradient(150deg,#22b573,#12805c)}
 .c-blue{background:linear-gradient(150deg,#2f8bff,#1557b0)}.c-yellow{background:linear-gradient(150deg,#ffc94d,#e89b00)}
 .c-wild{background:conic-gradient(from 45deg,#e02b3c 0 25%,#f5b301 0 50%,#1aa876 0 75%,#1e6fd9 0)}
-.card.back{background:linear-gradient(150deg,#22335c,#0d1830);cursor:pointer;font-size:15px;letter-spacing:.06em}
+.card.back{background:linear-gradient(150deg,#22335c,#0d1830);cursor:pointer;font-size:12.5px;letter-spacing:.03em;padding:4px;text-align:center;line-height:1.25}
 .card.back:hover{transform:translateY(-3px)}
 .card.back[disabled]{opacity:.55;cursor:not-allowed;transform:none}
 .dir{font-size:30px;transition:.3s}
@@ -124,7 +124,7 @@ header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   </div>
   <div class="scorebar" id="scorebar"></div>
 </main>
-<p class="foot">🃏 Chainly UNO bagian dari <a href="../">Chainly Games</a> · lawan bot (bukan pemain asli) · reward saldo demo Play-to-Earn, bukan uang asli</p>
+<p class="foot" id="footText">🃏 Chainly UNO bagian dari <a href="../">Chainly Games</a> · lawan bot (bukan pemain asli) · reward saldo demo Play-to-Earn, bukan uang asli</p>
 </div>
 
 <div class="modal" id="colorModal" hidden role="dialog" aria-modal="true" aria-label="Pilih warna">
@@ -154,7 +154,7 @@ var COLOR_ID={red:'Merah',yellow:'Kuning',green:'Hijau',blue:'Biru'};
 var COLOR_EN={red:'Red',yellow:'Yellow',green:'Green',blue:'Blue'};
 var COLOR_HEX={red:'#e02b3c',yellow:'#f5b301',green:'#1aa876',blue:'#1e6fd9'};
 var BOTS=[{name:'Raka',ava:'🦊'},{name:'Sinta',ava:'🐼'},{name:'Bimo',ava:'🦉'}];
-var lang='id', sound=true, AC=null;
+var lang=localStorage.getItem('chainlyGamesLang')==='en'?'en':'id', sound=true, AC=null, roundToken=0;
 var S=null, totals=[0,0,0,0], round=1, busy=false, unoWindow=0, startedAt=Date.now(), rewarded=false;
 
 function t(id,en){return lang==='id'?id:en}
@@ -185,6 +185,7 @@ function sortHand(h){var order={red:0,yellow:1,green:2,blue:3,wild:4};
 function playerName(i){return i===0?t('Kamu','You'):BOTS[i-1].name+' (bot)';}
 
 function newRound(){
+  roundToken++;
   S={deck:buildDeck(),discard:[],hands:[[],[],[],[]],turn:0,dir:1,color:null,over:false,drew:false};
   for(var r=0;r<7;r++)for(var p=0;p<4;p++)S.hands[p].push(S.deck.pop());
   var first;do{first=S.deck.pop();if(first.color==='wild')S.deck.unshift(first);}while(first.color==='wild');
@@ -209,7 +210,7 @@ function playCard(p,card,chosenColor){
   if(hand.length===0){render();return endRound(p);}
   if(p===0&&hand.length===1){unoWindow=Date.now()+3500;$('unoBtn').disabled=false;$('unoBtn').classList.add('pulse');
     msg+=' '+t('Tekan UNO! sekarang!','Press UNO! now!');
-    setTimeout(function(){if(unoWindow&&Date.now()>=unoWindow&&S&&!S.over&&S.hands[0].length===1){
+    var tk=roundToken;setTimeout(function(){if(tk!==roundToken)return;if(unoWindow&&Date.now()>=unoWindow&&S&&!S.over&&S.hands[0].length===1){
       unoWindow=0;$('unoBtn').disabled=true;$('unoBtn').classList.remove('pulse');
       drawCards(0,2);snd('bad');setStatus(t('Lupa teriak UNO! Kamu ambil 2 kartu penalti.','You forgot UNO! Draw 2 penalty cards.'));render();}},3600);}
   var advance=1;
@@ -233,11 +234,12 @@ function botColor(p){var count={red:0,yellow:0,green:0,blue:0};
   S.hands[p].forEach(function(c){if(count[c.color]!=null)count[c.color]++});
   return COLORS.slice().sort(function(a,b){return count[b]-count[a]})[0];}
 function scheduleBot(){if(!S||S.over||S.turn===0)return;busy=true;render();
-  setTimeout(function(){if(!S||S.over||S.turn===0){busy=false;return;}
+  var tk=roundToken;
+  setTimeout(function(){if(tk!==roundToken)return;if(!S||S.over||S.turn===0){busy=false;return;}
     var p=S.turn,card=botChoose(p);
     if(!card){drawCards(p,1);snd('draw');
       setStatus(playerName(p)+' '+t('tidak punya kartu cocok, ambil 1 kartu.','has no match and draws 1 card.'));render();
-      setTimeout(function(){if(!S||S.over)return;var c2=botChoose(p);
+      setTimeout(function(){if(tk!==roundToken||!S||S.over||S.turn!==p)return;var c2=botChoose(p);
         if(c2){busy=false;playCard(p,c2,c2.color==='wild'?botColor(p):null);}
         else{S.turn=nextIdx(p,1);busy=false;render();
           if(S.turn!==0)scheduleBot();else setStatus(t('Giliranmu!','Your turn!'));}
@@ -260,7 +262,7 @@ function endRound(winner){S.over=true;busy=false;
     +'<br>'+t('Poin ronde','Round points')+': <b>+'+pts+'</b> · '+t('Total kamu','Your total')+': <b>'+totals[0]+'</b>'
     +(reward&&reward.ok&&reward.amount>0?'<br>💰 Reward Play-to-Earn demo +'+W.rp(reward.amount)+' +'+reward.points+' poin.':'');
   $('againBtn').textContent=t('▶️ Ronde Berikutnya','▶️ Next Round');
-  setTimeout(function(){$('endModal').hidden=false;renderWallet();},650);
+  var tk=roundToken;setTimeout(function(){if(tk!==roundToken)return;$('endModal').hidden=false;renderWallet();},650);
   setStatus($('endTitle').textContent);render();
 }
 
@@ -316,7 +318,8 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-color]'),function(
 $('newBtn').addEventListener('click',function(){round++;newRound();});
 $('againBtn').addEventListener('click',function(){round++;newRound();});
 $('soundBtn').addEventListener('click',function(){sound=!sound;$('soundBtn').textContent=sound?'🔊':'🔇';});
-$('langBtn').addEventListener('click',function(){lang=lang==='id'?'en':'id';
+function applyLang(){
+  document.documentElement.lang=lang;
   $('langBtn').textContent=lang==='id'?'EN':'ID';
   $('heroText').textContent=t('Game kartu warna lawan 3 bot. Samakan warna atau angka, pakai Skip, Reverse, +2, Wild dan +4. Habiskan kartumu duluan — jangan lupa teriak UNO!',
     'Color card game vs 3 bots. Match color or number, use Skip, Reverse, +2, Wild and +4. Empty your hand first — and shout UNO!');
@@ -326,8 +329,18 @@ $('langBtn').addEventListener('click',function(){lang=lang==='id'?'en':'id';
   $('newBtn').textContent=t('🔄 Ronde Baru','🔄 New Round');
   $('passBtn').textContent=t('⏭️ Lewati Giliran','⏭️ Pass');
   $('colorTitle').textContent=t('🎨 Pilih Warna','🎨 Pick a Color');
-  render();});
-newRound();
+  $('colorText').textContent=t('Kartu Wild dimainkan. Warna berikutnya:','Wild card played. Next color:');
+  var dots={red:'🔴',yellow:'🟡',green:'🟢',blue:'🔵'};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-color]'),function(b){
+    b.textContent=dots[b.dataset.color]+' '+colorName(b.dataset.color);});
+  $('footText').innerHTML=t('🃏 Chainly UNO bagian dari <a href="../">Chainly Games</a> · lawan bot (bukan pemain asli) · reward saldo demo Play-to-Earn, bukan uang asli',
+    '🃏 Chainly UNO is part of <a href="../">Chainly Games</a> · vs bots (not real players) · Play-to-Earn demo balance rewards, not real money');
+  if(S)render();
+}
+$('langBtn').addEventListener('click',function(){lang=lang==='id'?'en':'id';
+  try{localStorage.setItem('chainlyGamesLang',lang)}catch(e){}
+  applyLang();});
+newRound();applyLang();
 window.__chainlyUno={state:function(){return S},totals:function(){return totals},
   playFirst:function(){var c=S.hands[0].filter(playable)[0];if(c)playCard(0,c,c.color==='wild'?'red':null);return !!c},
   forceWin:function(){S.hands[0]=[S.hands[0].find(playable)||{id:999,color:S.color,kind:'num',value:1}];S.turn=0;busy=false;render();

@@ -17,12 +17,15 @@ export class Game{
   this.c=canvas;this.ctx=canvas.getContext('2d');this.onHud=onHud;
   this.keys={};this.touch={left:false,right:false,jump:false};this.touch2={left:false,right:false,jump:false};
   this.state='menu';this.levelIndex=0;this.mode='level';this.time=0;this.last=0;this.fps=60;
-  this.best=Number(localStorage.getItem('jumpcat_best')||0);
-  this.unlocked=Number(localStorage.getItem('jumpcat_unlocked')||0);
-  this.theme=localStorage.getItem('jumpcat_theme')||'newyear';
-  this.skinId=localStorage.getItem('jumpcat_skin')||'pesta';
-  this.fishBank=Number(localStorage.getItem('jumpcat_fishbank')||0);
-  try{this.scores=JSON.parse(localStorage.getItem('jumpcat_scores')||'[]');}catch{this.scores=[];}
+  const num=(k,d=0)=>{const v=Number(localStorage.getItem(k));return Number.isFinite(v)?v:d;};
+  this.best=Math.max(0,num('jumpcat_best'));
+  this.unlocked=clamp(Math.floor(num('jumpcat_unlocked')),0,3);
+  this.theme=localStorage.getItem('jumpcat_theme')==='classic'?'classic':'newyear';
+  const savedSkin=localStorage.getItem('jumpcat_skin');
+  this.skinId=SKINS.some(s=>s.id===savedSkin)?savedSkin:'pesta';
+  this.fishBank=Math.max(0,Math.floor(num('jumpcat_fishbank')));
+  try{const sc=JSON.parse(localStorage.getItem('jumpcat_scores')||'[]');
+   this.scores=Array.isArray(sc)?sc.filter(s=>s&&Number.isFinite(s.score)):[];}catch{this.scores=[];}
   this.fireworks=[];this.confetti=[];this.fwTimer=0.4;
   this.loadMissions();this.loadLevel(0);this.resetRun();
  }
@@ -31,7 +34,8 @@ export class Game{
  loadMissions(){
   const key=todayKey();let saved=null;
   try{saved=JSON.parse(localStorage.getItem('jumpcat_missions')||'null');}catch{}
-  if(saved&&saved.date===key){this.missions=saved;return;}
+  if(saved&&saved.date===key&&Array.isArray(saved.list)&&saved.list.length&&saved.stats
+   &&saved.list.every(m=>m&&typeof m.id==='string'&&Number.isFinite(m.n))){this.missions=saved;return;}
   let seed=0;for(const ch of key)seed=seed*31+ch.charCodeAt(0);
   const pool=[...MISSION_POOL],picked=[];
   for(let i=0;i<3;i++){seed=(seed*1664525+1013904223)>>>0;picked.push(pool.splice(seed%pool.length,1)[0]);}
@@ -69,7 +73,8 @@ export class Game{
    const w=88+rand()*56;
    this.genX=Math.max(8,Math.min(420-w-8,this.genX+(rand()-0.5)*230));
    const r=rand(),type=r<0.24?'moving':r<0.42?'crumble':'normal';
-   L.platforms.push({x:this.genX,y:this.genY,w,h:16,type,baseX:this.genX,phase:rand()*6.28,range:34+rand()*42,state:0,timer:0});
+   const range=Math.max(0,Math.min(34+rand()*42,this.genX-4,420-w-4-this.genX));
+   L.platforms.push({x:this.genX,y:this.genY,w,h:16,type,baseX:this.genX,phase:rand()*6.28,range,state:0,timer:0});
    if(rand()<0.62){const q=rand();L.items.push({x:this.genX+w/2,y:this.genY-30,type:q<0.22?'fish':q<0.28?'rocket':q<0.34?'magnet':'coin',taken:false,bob:rand()*6.28});}
    if(type==='normal'&&rand()<0.13)L.hazards.push({x:this.genX+12+rand()*(w-36),y:this.genY-13,w:24,h:13});
    if(type==='normal'&&w>105&&rand()<0.14)L.dogs.push({x:this.genX+w/2,y:this.genY,baseX:this.genX+24,range:Math.max(10,w/2-26),dir:rand()<0.5?-1:1,speed:44+rand()*34,phase:rand()*6.28,stun:0});
@@ -91,12 +96,17 @@ export class Game{
  pressDoubleJump(){this.pressDoubleFor(this.cat,true);}
  pressJumpFor(cat){if(this.state==='playing')cat.buffer=0.13;}
  pressDoubleFor(cat,count=false){
-  if(this.state!=='playing')return;
-  if(count)this.bumpStat('jump2');
-  if(cat.grounded||cat.coyote>0){cat.buffer=0.13;cat.wantDouble=true;}
-  else if(cat.jumps<2){cat.buffer=0.13;cat.doubleNow=true;}
+  if(this.state!=='playing'||cat.rocket>0)return;
+  if(cat.grounded||cat.coyote>0){
+   if(cat.wantDouble)return;
+   cat.buffer=0.13;cat.wantDouble=true;if(count)this.bumpStat('jump2');
+  }else if(cat.jumps<2&&!cat.doubleNow){
+   cat.buffer=0.13;cat.doubleNow=true;if(count)this.bumpStat('jump2');
+  }
  }
- releaseJump(){if(this.cat.vy<-360&&this.cat.rocket<=0)this.cat.vy=-360;}
+ releaseJump(){this.releaseJumpFor(this.cat);}
+ releaseJumpFor(cat){if(cat.vy<-360&&cat.rocket<=0)cat.vy=-360;}
+ setFlash(msg){this.flash=msg;this.flashT=1.4;}
  setTheme(t){this.theme=t;localStorage.setItem('jumpcat_theme',t);if(t!=='newyear'){this.fireworks=[];this.confetti=[];}}
  input(){
   if(this.mode==='race'){const l=this.keys.KeyA||this.touch.left,r=this.keys.KeyD||this.touch.right;return(r?1:0)-(l?1:0);}
@@ -146,7 +156,7 @@ export class Game{
    if(landed.type==='goal')return 'goal';
    cat.y=landed.y-22;cat.vy=0;cat.grounded=true;cat.coyote=0.11;cat.jumps=0;cat.standing=landed;
    if(!wasGrounded)this.burst(cat.x,cat.y+22,'#ffffff',5);
-   if(landed.type==='crumble'){landed.timer+=dt;
+   if(landed.type==='crumble'&&landed.crumbleFrame!==this.frameCount){landed.crumbleFrame=this.frameCount;landed.timer+=dt;
     if(landed.timer>0.55){landed.state=2;cat.grounded=false;cat.standing=null;this.burst(landed.x+landed.w/2,landed.y+8,'#c98a5a',12);}}
   }else{if(wasGrounded)cat.coyote=0.11;cat.standing=null;}
   return null;
@@ -161,8 +171,8 @@ export class Game{
    if(dx*dx+dy*dy<1250){
     it.taken=true;
     if(it.type==='fish'){if(!isP2){this.fish++;this.bumpStat('fish');}this.score+=150;sfx.fish();this.burst(it.x,it.y,'#2a9db8',14);}
-    else if(it.type==='rocket'){cat.rocket=1.15;cat.hurt=Math.max(cat.hurt,1.3);sfx.power();this.burst(it.x,it.y,'#ff5d8f',18);this.flash='🚀 Roket!';}
-    else if(it.type==='magnet'){cat.magnet=8;sfx.power();this.burst(it.x,it.y,'#c084fc',16);this.flash='🧲 Magnet koin 8 detik!';}
+    else if(it.type==='rocket'){cat.rocket=1.15;cat.hurt=Math.max(cat.hurt,1.3);sfx.power();this.burst(it.x,it.y,'#ff5d8f',18);this.setFlash('🚀 Roket!');}
+    else if(it.type==='magnet'){cat.magnet=8;sfx.power();this.burst(it.x,it.y,'#c084fc',16);this.setFlash('🧲 Magnet koin 8 detik!');}
     else{if(!isP2){this.coins++;this.bumpStat('coins');}this.score+=50;sfx.coin();this.burst(it.x,it.y,'#f2b544',10);}
    }
   }
@@ -177,13 +187,16 @@ export class Game{
     if(cat.vy>120&&cat.y<dog.y-24){
      dog.stun=3;cat.vy=-720;cat.jumps=1;this.score+=100;sfx.bark();
      if(!isP2)this.bumpStat('dogs');
-     this.burst(dog.x,dog.y-20,'#f2b544',14);this.flash='🐶 Anjing pingsan! +100';
+     this.burst(dog.x,dog.y-20,'#f2b544',14);this.setFlash('🐶 Anjing pingsan! +100');
     }else{sfx.bark();this.damage('Digigit anjing penjaga!',cat,isP2);return;}
    }
   }
  }
  update(dt){
-  this.time+=dt;
+  this.time+=dt;this.frameCount=(this.frameCount||0)+1;
+  if(this.flashT>0){this.flashT-=dt;if(this.flashT<=0)this.flash=null;}
+  this.particles=this.particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;return p.life>0;});
+  this.shake=Math.max(0,this.shake-dt*2.4);
   if(this.theme==='newyear'){
    this.fwTimer-=dt;
    if(this.fwTimer<=0){this.fwTimer=0.35+Math.random()*0.65;this.launchFirework();}
@@ -215,7 +228,7 @@ export class Game{
    if(this.raceTime<=0){this.raceWin(this.cat.y<=this.cat2.y?1:2);return;}
    const leadY=Math.min(this.cat.y,this.cat2.y);
    for(const cat of [this.cat,this.cat2])if(cat.y>leadY+760){
-    const safe=L.platforms.filter(p=>p.state!==2&&p.y>leadY&&p.y<leadY+420).sort((a,b)=>a.y-b.y)[0];
+    const safe=L.platforms.filter(p=>p.state!==2&&p.type!=='goal'&&p.y>leadY+80&&p.y<leadY+420).sort((a,b)=>a.y-b.y)[0];
     if(safe){cat.x=safe.x+safe.w/2;cat.y=safe.y-34;cat.vx=0;cat.vy=0;cat.hurt=1.2;}
    }
   }
@@ -228,9 +241,11 @@ export class Game{
   if(this.cat.y>this.camY+H+70)this.damage('Jatuh!',this.cat,false);
   if(this.state!=='playing')return;
   this.score=Math.max(this.score,Math.floor(clamp(-this.cat.y,0,999999)/12)+this.coins*50+this.fish*150);
-  if(-this.cat.y>this.missions.stats.height){this.missions.stats.height=Math.floor(-this.cat.y);this.saveMissions();}
-  this.particles=this.particles.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;return p.life>0;});
-  this.shake=Math.max(0,this.shake-dt*2.4);
+  if(-this.cat.y>this.missions.stats.height){
+   const prevBucket=Math.floor((this.missions.stats.height||0)/100);
+   this.missions.stats.height=Math.floor(-this.cat.y);
+   if(Math.floor(this.missions.stats.height/100)!==prevBucket)this.saveMissions();
+  }
   this.hud();
  }
  damage(why,cat=this.cat,isP2=false){
@@ -240,10 +255,11 @@ export class Game{
    this.lives--;
    if(this.lives<=0){this.state='over';this.saveScore();this.saveBest();sfx.lose();this.hud();return;}
   }
-  const safe=this.level.platforms.filter(p=>p.state!==2&&p.y>cat.y-40).sort((a,b)=>a.y-b.y)[0]||this.level.platforms[0];
+  const safe=this.level.platforms.filter(p=>p.state!==2&&p.type!=='goal'&&p.y>cat.y-40).sort((a,b)=>a.y-b.y)[0]
+   ||this.level.platforms.find(p=>p.type!=='goal')||this.level.platforms[0];
   cat.x=safe.x+safe.w/2;cat.y=safe.y-34;cat.vx=0;cat.vy=0;cat.hurt=1.4;cat.jumps=0;cat.rocket=0;
   if(!isP2)this.camY=Math.min(-500,cat.y-430);
-  this.flash=why;this.hud();
+  this.setFlash(why);this.hud();
  }
  win(){
   this.state='win';this.score+=500+this.lives*100;sfx.win();
@@ -253,7 +269,7 @@ export class Game{
   localStorage.setItem('jumpcat_unlocked',String(this.unlocked));this.hud();
  }
  raceWin(w){
-  this.winner=w;this.state='racewin';sfx.win();
+  this.winner=w;this.state='racewin';sfx.win();this.saveScore();this.saveBest();
   if(this.theme==='newyear')for(let i=0;i<5;i++)this.launchFirework();
   this.hud();
  }
@@ -368,7 +384,6 @@ export class Game{
   if(this.flash&&this.state==='playing'){
    c.fillStyle='rgba(38,50,56,.82)';c.beginPath();c.roundRect(90,100,240,38,19);c.fill();
    c.fillStyle='#fff';c.font='700 15px system-ui';c.textAlign='center';c.fillText(this.flash,210,124);
-   if(this.cat.hurt<0.7&&this.cat.rocket<=0&&this.cat.magnet<7.3)this.flash=null;
   }
  }
 }

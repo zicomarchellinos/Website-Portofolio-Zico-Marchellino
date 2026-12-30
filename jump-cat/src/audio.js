@@ -1,7 +1,7 @@
 let ctx=null,muted=localStorage.getItem('jumpcat_muted')==='1';
 export function isMuted(){return muted;}
 export function toggleMute(){muted=!muted;localStorage.setItem('jumpcat_muted',muted?'1':'0');return muted;}
-function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;}
+function ac(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()?.catch(()=>{});return ctx;}
 function tone(f0,f1,dur,type='sine',vol=0.12,delay=0){
  if(muted)return;
  try{const a=ac(),o=a.createOscillator(),g=a.createGain(),t=a.currentTime+delay;

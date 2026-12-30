@@ -103,7 +103,7 @@ input:focus{outline:3px solid rgba(11,107,255,.25);border-color:#0b6bff}
       <button type="button" data-amt="all" data-i18n="all">Semua</button>
     </div>
     <div id="pinWrap">
-      <label for="pin">PIN ChainlyBank (6 digit)</label>
+      <label for="pin" data-i18n="pinLabel">PIN ChainlyBank (6 digit)</label>
       <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••">
     </div>
     <p id="error" class="error" role="alert" hidden></p>
@@ -126,10 +126,10 @@ input:focus{outline:3px solid rgba(11,107,255,.25);border-color:#0b6bff}
 
 <nav class="tabbar" aria-label="Navigasi Chainly Games">
   <a href="../"><span aria-hidden="true">🏠</span><span data-i18n="navHome">Beranda</span></a>
-  <a href="../"><span aria-hidden="true">🎮</span><span data-i18n="navGames">Game</span></a>
+  <a href="../#games"><span aria-hidden="true">🎮</span><span data-i18n="navGames">Game</span></a>
   <a href="./" class="active" aria-current="page"><span aria-hidden="true">💳</span><span data-i18n="title">Dompet</span></a>
-  <a href="../"><span aria-hidden="true">🏆</span><span>Leaderboard</span></a>
-  <a href="../"><span aria-hidden="true">👤</span><span data-i18n="navAccount">Akun</span></a>
+  <a href="../#leaderboard"><span aria-hidden="true">🏆</span><span>Leaderboard</span></a>
+  <a href="../#profile"><span aria-hidden="true">👤</span><span data-i18n="navAccount">Akun</span></a>
 </nav>
 
 <script src="../src/wallet.js"></script>
@@ -143,12 +143,12 @@ input:focus{outline:3px solid rgba(11,107,255,.25);border-color:#0b6bff}
     id: { back: 'Kembali', title: 'Dompet', demoBalance: 'Saldo demo', withdrawShort: 'Tarik', topupShort: 'Isi saldo', history: 'Riwayat',
       demoNote: '🎮 <b>Play-to-Earn DEMO</b> — saldo demo di browser ini saja, bukan uang asli/crypto, tidak antar-perangkat. Bisa ditarik ke saldo demo <b>ChainlyBank</b>.',
       txTitle: 'Tarik & Isi Saldo', gameBalance: 'Saldo game', points: 'Poin', withdraw: 'Tarik ke ChainlyBank', topup: 'Isi dari ChainlyBank',
-      amount: 'Nominal (min Rp1.000)', all: 'Semua', convert: 'Tukar poin → saldo (100 poin = Rp1.000)',
+      amount: 'Nominal (min Rp1.000)', all: 'Semua', pinLabel: 'PIN ChainlyBank (6 digit)', amountPh: 'cth. 25000', convert: 'Tukar poin → saldo (100 poin = Rp1.000)',
       earnTitle: 'Cara dapat saldo (Play-to-Earn demo)',
       earnNote: 'Reward masuk tiap selesai main: saldo Rp demo + poin. Syarat: skor > 0 dan durasi main minimum per game. Anti-farming: reward Rp penuh maks 6x/jam per game, setelahnya poin saja sampai jam berikutnya.',
       historyTitle: 'Riwayat transaksi dompet', navHome: 'Beranda', navGames: 'Game', navAccount: 'Akun',
       pointsSuffix: 'poin', none: 'Belum ada', processing: '⏳ Memproses…',
-      dest: function (a) { return '🏦 Tujuan: <b>ChainlyBank</b> · ' + esc(a.holder) + ' · No. rek <b>••••' + esc(a.number.slice(-4)) + '</b> · saldo bank demo <b>' + W.rp(a.balance) + '</b>'; },
+      dest: function (a) { return '🏦 Tujuan: <b>ChainlyBank</b> · ' + esc(a.holder) + ' · No. rek <b>••••' + esc(a.number.slice(-4)) + '</b> · saldo bank demo <b>' + (typeof a.balance === 'number' ? W.rp(a.balance) : 'Rp' + a.balance) + '</b>'; },
       noBank: '🏦 Kamu belum punya rekening ChainlyBank di browser ini. Saldo game tetap aman — buat/masuk dulu di <a href="../../chainlybank/">ChainlyBank</a>, lalu kembali ke sini buat tarik saldo.',
       emptyLedger: 'Belum ada transaksi. Main game apa saja buat dapat saldo Play-to-Earn demo 🎮',
       balanceWord: 'saldo', errMin: 'Nominal minimal Rp1.000.',
@@ -163,12 +163,12 @@ input:focus{outline:3px solid rgba(11,107,255,.25);border-color:#0b6bff}
     en: { back: 'Back', title: 'Wallet', demoBalance: 'Demo balance', withdrawShort: 'Withdraw', topupShort: 'Top up', history: 'History',
       demoNote: '🎮 <b>Play-to-Earn DEMO</b> — demo balance in this browser only, not real money/crypto, not across devices. Withdrawable to your demo <b>ChainlyBank</b> balance.',
       txTitle: 'Withdraw & Top Up', gameBalance: 'Game balance', points: 'Points', withdraw: 'Withdraw to ChainlyBank', topup: 'Top up from ChainlyBank',
-      amount: 'Amount (min Rp1,000)', all: 'All', convert: 'Convert points → balance (100 points = Rp1,000)',
+      amount: 'Amount (min Rp1,000)', all: 'All', pinLabel: 'ChainlyBank PIN (6 digits)', amountPh: 'e.g. 25000', convert: 'Convert points → balance (100 points = Rp1,000)',
       earnTitle: 'How to earn (Play-to-Earn demo)',
       earnNote: 'Rewards land after every game: demo Rp balance + points. Requires score > 0 and a minimum play duration per game. Anti-farming: full Rp reward max 6x/hour per game, then points only until the next hour.',
       historyTitle: 'Wallet transaction history', navHome: 'Home', navGames: 'Games', navAccount: 'Account',
       pointsSuffix: 'points', none: 'None yet', processing: '⏳ Processing…',
-      dest: function (a) { return '🏦 Destination: <b>ChainlyBank</b> · ' + esc(a.holder) + ' · Account <b>••••' + esc(a.number.slice(-4)) + '</b> · demo bank balance <b>' + W.rp(a.balance) + '</b>'; },
+      dest: function (a) { return '🏦 Destination: <b>ChainlyBank</b> · ' + esc(a.holder) + ' · Account <b>••••' + esc(a.number.slice(-4)) + '</b> · demo bank balance <b>' + (typeof a.balance === 'number' ? W.rp(a.balance) : 'Rp' + a.balance) + '</b>'; },
       noBank: '🏦 No ChainlyBank account in this browser yet. Your game balance is safe — create/sign in at <a href="../../chainlybank/">ChainlyBank</a> first, then come back to withdraw.',
       emptyLedger: 'No transactions yet. Play any game to earn Play-to-Earn demo balance 🎮',
       balanceWord: 'balance', errMin: 'Minimum amount is Rp1,000.',
@@ -206,8 +206,9 @@ input:focus{outline:3px solid rgba(11,107,255,.25);border-color:#0b6bff}
     $('pointsBal').textContent = '⭐ ' + W.points().toLocaleString('id-ID');
     var acct = W.bankAccount();
     $('bankBal').textContent = acct ? (hidden ? 'Rp••••••' : W.rp(acct.balance)) : t().none;
-    $('dest').innerHTML = acct ? t().dest(acct) : t().noBank;
+    $('dest').innerHTML = acct ? t().dest(hidden ? Object.assign({}, acct, { balance: '••••••' }) : acct) : t().noBank;
     $('pinWrap').style.display = acct && acct.hasPin ? '' : 'none';
+    $('amount').placeholder = t().amountPh;
     $('tabWithdraw').classList.toggle('on', dir === 'withdraw');
     $('tabTopup').classList.toggle('on', dir === 'topup');
     $('submit').textContent = dir === 'withdraw' ? '🏦 ' + t().withdraw : '🎮 ' + t().topup;
@@ -222,7 +223,7 @@ input:focus{outline:3px solid rgba(11,107,255,.25);border-color:#0b6bff}
         d.toLocaleTimeString(lang === 'en' ? 'en-GB' : 'id-ID', { hour: '2-digit', minute: '2-digit' });
       var amt = e.amount ? '<span class="' + (e.amount > 0 ? 'plus' : 'minus') + '">' + (e.amount > 0 ? '+' : '−') + W.rp(Math.abs(e.amount)) + '</span>' : '';
       var pts = e.points ? '<span class="' + (e.points > 0 ? 'plus' : 'minus') + '">' + (e.points > 0 ? '+' : '−') + Math.abs(e.points) + ' ' + t().pointsSuffix + '</span>' : '';
-      return '<div><span>' + esc(e.label) + '<small>' + when + ' · ' + t().balanceWord + ' ' + W.rp(e.balanceAfter || 0) + (e.ref ? ' · Ref ' + esc(e.ref) : '') + '</small></span><span>' + amt + ' ' + pts + '</span></div>';
+      return '<div><span>' + esc(e.label) + '<small>' + when + ' · ' + t().balanceWord + ' ' + (hidden ? 'Rp••••••' : W.rp(e.balanceAfter || 0)) + (e.ref ? ' · Ref ' + esc(e.ref) : '') + '</small></span><span>' + amt + ' ' + pts + '</span></div>';
     }).join('') : '<div><span>' + t().emptyLedger + '</span></div>';
   }
   function setDir(d) { dir = d; showError(''); $('receipt').hidden = true; render(); }

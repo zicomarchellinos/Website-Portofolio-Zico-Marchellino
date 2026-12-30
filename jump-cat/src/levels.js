@@ -14,7 +14,8 @@ export function buildLevel(index){
   x=Math.max(8,Math.min(420-w-8,x+(rand()-0.5)*230));
   const r=rand();
   const type=r<L.move?'moving':r<L.move+L.crumble?'crumble':'normal';
-  const p={x,y,w,h:16,type,baseX:x,phase:rand()*6.28,range:34+rand()*42,state:0,timer:0};
+  const range=Math.max(0,Math.min(34+rand()*42,x-4,420-w-4-x));
+  const p={x,y,w,h:16,type,baseX:x,phase:rand()*6.28,range,state:0,timer:0};
   platforms.push(p);
   if(rand()<0.62){const r=rand();items.push({x:x+w/2,y:y-30,type:r<0.22?'fish':r<0.28?'rocket':r<0.34?'magnet':'coin',taken:false,bob:rand()*6.28});}
   if(rand()<L.spike&&type==='normal')hazards.push({x:x+12+rand()*(w-36),y:y-13,w:24,h:13});
