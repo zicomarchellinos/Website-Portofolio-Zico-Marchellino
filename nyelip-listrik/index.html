@@ -153,35 +153,14 @@
       <div class="hub-tools">
         <label class="hub-search"><span aria-hidden="true">🔎</span> <input id="hubSearch" type="search" placeholder="Cari game, kategori, atau kata kunci…" aria-label="Cari game" autocomplete="off"></label>
       </div>
-      <section class="wallet-card" aria-label="Dompet dan poin Chainly Games">
-        <div class="wallet-card-top">
-          <div>
-            <p class="wallet-card-label" data-i18n="demoBalance">Saldo demo</p>
-            <p class="wallet-card-value"><span id="hubWalletVal">Rp0</span>
-              <button type="button" id="hubBalanceToggle" class="eye-btn" aria-label="Sembunyikan saldo" aria-pressed="false">👁️</button></p>
-            <p class="wallet-card-points" id="hubPointsVal">⭐ 0 poin</p>
-          </div>
-          <span class="wallet-card-mark" aria-hidden="true">💳</span>
+      <section class="wallet-strip" aria-label="Dompet dan poin Chainly Games">
+        <div class="wallet-strip-main">
+          <p class="wallet-strip-label"><span data-i18n="demoBalance">Saldo demo</span> · <span id="hubPointsVal">⭐ 0 poin</span></p>
+          <p class="wallet-strip-value"><span id="hubWalletVal">Rp0</span>
+            <button type="button" id="hubBalanceToggle" class="eye-btn" aria-label="Sembunyikan saldo" aria-pressed="false">👁️</button></p>
         </div>
-        <div class="wallet-card-actions">
-          <button type="button" id="hubWithdrawBtn">🏦 <span data-i18n="withdraw">Tarik ke ChainlyBank</span></button>
-          <button type="button" id="hubTopupBtn">➕ <span data-i18n="topup">Isi saldo</span></button>
-          <button type="button" id="hubWalletBtn">🧾 <span data-i18n="history">Riwayat</span></button>
-        </div>
-        <p class="wallet-card-note" data-i18n="demoNote">Play-to-Earn demo di browser ini. Bukan uang asli.</p>
+        <a class="wallet-strip-link" href="dompet/">💳 <span data-i18n="navWallet">Dompet</span> <span aria-hidden="true">›</span></a>
       </section>
-      <div class="section-tools">
-        <h2 data-i18n="featured">Unggulan untukmu</h2>
-        <button type="button" id="hubSectionsToggle" class="hide-btn" aria-expanded="true" aria-controls="hubHomeSections">🙈 <span data-i18n="hideSections">Sembunyikan menu</span></button>
-      </div>
-      <div class="hub-home-only" id="hubHomeSections">
-        <div id="hubCarousel" class="app-carousel" aria-label="Game unggulan"></div>
-        <div id="hubDots" class="carousel-dots" aria-hidden="true"></div>
-        <nav id="hubQuick" class="quick-menu" aria-label="Menu cepat kategori game"></nav>
-        <section id="hubDaily" class="daily-card" aria-label="Hadiah dan misi harian"></section>
-        <section id="hubP2E" class="p2e-card" aria-label="Play-to-Earn demo"></section>
-        <div id="hubSections"></div>
-      </div>
       <div id="hubLastPlayed" class="hub-last" hidden></div>
       <div class="all-games-head">
         <h2 class="hub-list-title" id="hubAllTitle">🎮 <span data-i18n="allGames">Semua Game</span> <span id="hubCount"></span>
@@ -200,9 +179,21 @@
       <div id="hubCats" class="chip-row app-filter" role="listbox" aria-label="Kategori game"></div>
       <div id="hubGames" class="hub-games"></div>
       <p id="hubEmpty" class="hub-empty" hidden data-i18n="empty">Game tidak ditemukan. Coba kata kunci atau kategori lain.</p>
+      <div class="section-tools">
+        <h2 data-i18n="moreMenu">Menu lainnya</h2>
+        <button type="button" id="hubSectionsToggle" class="hide-btn" aria-expanded="true" aria-controls="hubHomeSections">🙈 <span data-i18n="hideSections">Sembunyikan menu</span></button>
+      </div>
+      <div class="hub-home-only" id="hubHomeSections">
+        <div id="hubCarousel" class="app-carousel" aria-label="Game unggulan"></div>
+        <div id="hubDots" class="carousel-dots" aria-hidden="true"></div>
+        <nav id="hubQuick" class="quick-menu" aria-label="Menu cepat kategori game"></nav>
+        <section id="hubDaily" class="daily-card" aria-label="Hadiah dan misi harian"></section>
+        <section id="hubP2E" class="p2e-card" aria-label="Play-to-Earn demo"></section>
+        <div id="hubSections"></div>
+      </div>
       <div class="hub-actions">
         <button id="hubLeaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
-        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.9.0</button>
+        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.9.1</button>
         <button id="hubFsBtn" type="button" class="ghost-btn">⛶ <span data-i18n="fullscreen">Layar Penuh</span></button>
         <button id="hubBgBtn" type="button" class="ghost-btn">🎅 Background Santa: Nyala</button>
         <button id="hubProfileBtn" type="button" class="ghost-btn">👤 <span data-i18n="profile">Profil ChainlySSO</span></button>
@@ -237,7 +228,7 @@
         <p id="raceProfileLine" class="controls-hint"></p>
         <div class="menu-row">
           <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
-          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.9.0</button>
+          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.9.1</button>
         </div>
         <h2>⚙️ Kualitas &amp; Controller</h2>
         <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>
@@ -313,7 +304,7 @@
     <div class="panel lb-panel wallet-panel">
       <div class="about-head"><div class="about-logo" aria-hidden="true">🎮🎅</div>
         <h2>Chainly Games</h2>
-        <p class="about-ver">Versi <b id="aboutVersion">6.9.0</b> · Super App putih-biru</p>
+        <p class="about-ver">Versi <b id="aboutVersion">6.9.1</b> · Super App putih-biru</p>
       </div>
       <div class="wallet-tabs" role="tablist" aria-label="Tentang atau riwayat versi">
         <button type="button" id="aboutTabInfo" class="wallet-tab on">ℹ️ Tentang Aplikasi</button>

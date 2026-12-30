@@ -460,7 +460,7 @@ const HUB_LANG_KEY = 'chainlyGamesLang';
 const hubLang = () => (localStorage.getItem(HUB_LANG_KEY) === 'en' ? 'en' : 'id');
 const HUB_I18N = {
   id: { gamesCount:'28 game', demoBalance:'Saldo demo', withdraw:'Tarik ke ChainlyBank', topup:'Isi saldo', history:'Riwayat',
-    demoNote:'Play-to-Earn demo di browser ini. Bukan uang asli.', featured:'Unggulan untukmu', hideSections:'Sembunyikan menu',
+    demoNote:'Play-to-Earn demo di browser ini. Bukan uang asli.', featured:'Unggulan untukmu', moreMenu:'Menu lainnya', hideSections:'Sembunyikan menu',
     showSections:'Tampilkan menu', allGames:'Semua Game', sort:'Urutkan', sortPopular:'🔥 Terpopuler', sortScore:'🏆 Skor saya',
     sortName:'🔤 Nama A-Z', empty:'Game tidak ditemukan. Coba kata kunci atau kategori lain.', fullscreen:'Layar Penuh',
     profile:'Profil ChainlySSO', about:'Tentang Aplikasi', changelog:'Riwayat Versi',
@@ -468,7 +468,7 @@ const HUB_I18N = {
     navHome:'Beranda', navGames:'Game', navWallet:'Dompet', navAccount:'Akun', search:'Cari game, kategori, atau kata kunci…',
     hello:'Halo', player:'Pemain', points:'poin', play:'Main', best:'Skor terbaik', demo:'demo' },
   en: { gamesCount:'28 games', demoBalance:'Demo balance', withdraw:'Withdraw to ChainlyBank', topup:'Top up', history:'History',
-    demoNote:'Play-to-Earn demo in this browser. Not real money.', featured:'Featured for you', hideSections:'Hide menu',
+    demoNote:'Play-to-Earn demo in this browser. Not real money.', featured:'Featured for you', moreMenu:'More menu', hideSections:'Hide menu',
     showSections:'Show menu', allGames:'All Games', sort:'Sort', sortPopular:'🔥 Most popular', sortScore:'🏆 My score',
     sortName:'🔤 Name A-Z', empty:'No games found. Try another keyword or category.', fullscreen:'Full Screen',
     profile:'ChainlySSO Profile', about:'About', changelog:'Version History',
@@ -658,10 +658,7 @@ function hubCardHtml(g,favs,row=false){
     </div>
     <div class="hub-card-body">
       <span class="hub-tag">${hubLang()==='en'?(HUB_EN[g.id]?.tag||g.tag):g.tag}</span><h3>${esc(g.title)}</h3>
-      ${row?'':`<p>${esc(hubLang()==='en'?(HUB_EN[g.id]?.desc||g.desc):g.desc)}</p>`}
-      <div class="hub-meta"><span>⭐ ${String(m.rating).replace('.',',')}</span><span>👥 ${m.players} ${ht('demo')}</span></div>
-      <div class="hub-best">🏆 ${ht('best')}: ${best.toLocaleString('id-ID')}</div>
-      <div class="hub-earn">💰 Play-to-Earn ${ht('demo')}: ${esc(window.ChainlyWallet?.REWARDS[g.id]?.range || '')}</div>
+      <div class="hub-meta"><span>⭐ ${String(m.rating).replace('.',',')}</span><span>👥 ${m.players} ${ht('demo')}</span>${best?`<span>🏆 ${best.toLocaleString('id-ID')}</span>`:''}</div>
       <button type="button" class="hub-play" ${playAttr}>▶ ${ht('play')}</button>
     </div></article>`;
 }
@@ -854,6 +851,7 @@ function setActiveTab(tab) {
     b.classList.toggle('active', b.dataset.tab === tab));
 }
 function showHub(scrollTop = true) {
+  document.body.classList.add('screen-hub');
   state.screen = 'hub'; state.mode = 'menu'; state.speed = 0; music.setDuck(1);
   $('hub').hidden = false; $('menu').hidden = true;
   $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
@@ -864,6 +862,7 @@ function showHub(scrollTop = true) {
   if (scrollTop) $('hub').scrollTop = 0;
 }
 function showRacing(pushHash = true) {
+  document.body.classList.remove('screen-hub');
   state.screen = 'racing'; state.mode = 'menu';
   $('hub').hidden = true; $('menu').hidden = false;
   $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
@@ -905,6 +904,9 @@ $('hubSectionsToggle')?.addEventListener('click', () => {
   applyHubSectionsHidden();
 });
 $('hubNotifBtn')?.addEventListener('click', () => {
+  if (localStorage.getItem('chainlyGamesSectionsHidden') === '1') {
+    localStorage.setItem('chainlyGamesSectionsHidden', '0'); applyHubSectionsHidden();
+  }
   const d=hubDaily();
   toast(d.claimed?'🔔 Hadiah harian sudah terklaim. Selesaikan misi buat poin tambahan!':'🎁 Hadiah harian Rp25.000 + 50 poin belum diklaim!');
   $('hubDaily')?.scrollIntoView({behavior:state.reducedMotion?'auto':'smooth',block:'center'});
@@ -1665,8 +1667,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.9.0';
-const APP_BUILD = 'chainlygames-6.9.0-20261230';
+const APP_VERSION = '6.9.1';
+const APP_BUILD = 'chainlygames-6.9.1-20261230';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1879,6 +1881,11 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '6.9.1', date: '30 Des 2026', title: 'Halaman utama lebih simple & bersih', items: [
+    '📱 Beranda diringkas ala aplikasi mobile: header ringkas, pencarian, strip dompet, chip kategori, lalu grid game langsung',
+    '💳 Kartu dompet besar jadi strip ringkas (saldo bisa disembunyikan, poin, tombol ke halaman dompet/)',
+    '🎮 Kartu game lebih bersih dan seragam; banner, menu cepat, hadiah harian, Play-to-Earn demo, dan baris unggulan pindah ke Menu lainnya di bawah grid (bisa di-hide/unhide)',
+    '🧭 Tetap 28 game, navigasi bawah 5 menu, ID|EN, leaderboard, profil, dan semua fitur lama tetap ada'] },
   { v: '6.9.0', date: '30 Des 2026', title: 'Tahun Baru 2027: 8 game baru (28 game)', items: [
     '🎆 Banner Tahun Baru 2027: Jump Cat, Chainly Arcade 8, Kampung Ojol 3D',
     '🗡️ 7 game baru pakai sprite SVG orisinal CC0: RPG Mini, Tower Defense, Balap Motor, Maze Muncher, Flappy Cat, Platform Hutan, Zombie Top-Down',
