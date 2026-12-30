@@ -139,7 +139,7 @@
 
 
   <section id="hub" class="overlay" aria-label="Halaman utama Chainly Games">
-    <div class="hub-inner app-home">
+    <div class="hub-inner app-home store-home">
       <div class="app-head">
         <button type="button" id="hubAvatar" class="app-avatar" aria-label="Buka profil ChainlySSO">🎮<span class="sync-dot" data-sync-dot></span></button>
         <div class="app-greet">
@@ -149,22 +149,39 @@
         <button type="button" id="hubLangBtn" class="lang-btn" aria-label="Ganti bahasa Indonesia atau English"><b data-lang-id>ID</b><span aria-hidden="true">|</span><span data-lang-en>EN</span></button>
         <button type="button" id="hubNotifBtn" class="app-icon-btn" aria-label="Notifikasi dan hadiah harian">🔔<span id="hubNotifBadge" class="notif-badge" hidden>1</span></button>
       </div>
-      <section class="ny-banner" aria-label="Tema Tahun Baru 2027">
-        <div class="ny-banner-year" aria-hidden="true">2027</div>
-        <div><h1>Tahun baru, skor baru.</h1>
-        <p>28 game dalam satu tempat. Pilih, main, kumpulkan poin demo.</p></div>
+      <section class="ny-banner store-hero" aria-label="Tema Tahun Baru 2027">
+        <div class="store-hero-copy">
+          <p class="store-hero-kicker">🎆 Tahun Baru 2027 · 28 game</p>
+          <h1>Tahun baru,<br>skor baru.</h1>
+          <p class="store-hero-sub">Main UNO, Jump Cat, RPG, balap, dan 24 game lain. Selesai main, poin masuk dompet.</p>
+          <div class="store-hero-actions">
+            <a class="store-hero-cta" href="arcade8/">🎮 Main 8 Game Baru</a>
+            <a class="store-hero-ghost" href="uno/">🃏 Chainly UNO</a>
+          </div>
+        </div>
+        <div class="store-hero-year" aria-hidden="true"><span>20</span><span>27</span></div>
       </section>
       <div id="hubAccountBar" aria-live="polite"></div>
       <div class="hub-tools">
-        <label class="hub-search"><span aria-hidden="true">🔎</span> <input id="hubSearch" type="search" placeholder="Cari game, kategori, atau kata kunci…" aria-label="Cari game" autocomplete="off"></label>
+        <label class="hub-search"><span aria-hidden="true">🔎</span> <input id="hubSearch" type="search" placeholder="Cari game…" aria-label="Cari game" autocomplete="off"></label>
       </div>
       <section class="wallet-strip" aria-label="Dompet dan poin Chainly Games">
         <div class="wallet-strip-main">
-          <p class="wallet-strip-label"><span data-i18n="demoBalance">Saldo demo</span> · <span id="hubPointsVal">⭐ 0 poin</span></p>
+          <p class="wallet-strip-label"><span data-i18n="demoBalance">Saldo</span> · <span id="hubPointsVal">⭐ 0 poin</span></p>
           <p class="wallet-strip-value"><span id="hubWalletVal">Rp0</span>
             <button type="button" id="hubBalanceToggle" class="eye-btn" aria-label="Sembunyikan saldo" aria-pressed="false">👁️</button></p>
         </div>
         <a class="wallet-strip-link" href="dompet/">💳 <span data-i18n="navWallet">Dompet</span> <span aria-hidden="true">›</span></a>
+        <div class="wallet-actions">
+          <a href="dompet/?aksi=tarik">↗ Tarik ke ChainlyBank</a>
+          <a href="dompet/?aksi=isi">＋ Isi Saldo</a>
+          <a href="dompet/?aksi=riwayat">🕘 Riwayat</a>
+        </div>
+      </section>
+      <section class="store-featured" aria-label="Game unggulan">
+        <div class="store-section-head"><h2>⭐ Unggulan</h2><span>Geser untuk lihat lainnya</span></div>
+        <div id="hubCarousel" class="app-carousel" aria-label="Game unggulan"></div>
+        <div id="hubDots" class="carousel-dots" aria-hidden="true"></div>
       </section>
       <div id="hubLastPlayed" class="hub-last" hidden></div>
       <div class="all-games-head">
@@ -189,16 +206,14 @@
         <button type="button" id="hubSectionsToggle" class="hide-btn" aria-expanded="true" aria-controls="hubHomeSections">🙈 <span data-i18n="hideSections">Sembunyikan menu</span></button>
       </div>
       <div class="hub-home-only" id="hubHomeSections">
-        <div id="hubCarousel" class="app-carousel" aria-label="Game unggulan"></div>
-        <div id="hubDots" class="carousel-dots" aria-hidden="true"></div>
         <nav id="hubQuick" class="quick-menu" aria-label="Menu cepat kategori game"></nav>
         <section id="hubDaily" class="daily-card" aria-label="Hadiah dan misi harian"></section>
-        <section id="hubP2E" class="p2e-card" aria-label="Play-to-Earn demo"></section>
+        <section id="hubP2E" class="p2e-card" aria-label="Play-to-Earn"></section>
         <div id="hubSections"></div>
       </div>
       <div class="hub-actions">
         <button id="hubLeaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
-        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.11.0</button>
+        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v7.0.0</button>
         <button id="hubFsBtn" type="button" class="ghost-btn">⛶ <span data-i18n="fullscreen">Layar Penuh</span></button>
         <button id="hubBgBtn" type="button" class="ghost-btn">🎅 Background Santa: Nyala</button>
         <button id="hubNyBtn" type="button" class="ghost-btn" aria-pressed="true">🎆 Tema Tahun Baru 2027: Nyala</button>
@@ -206,7 +221,7 @@
         <button id="hubAboutBtn" type="button" class="ghost-btn">ℹ️ <span data-i18n="about">Tentang Aplikasi</span></button>
         <button id="hubChangelogBtn" type="button" class="ghost-btn">🕘 <span data-i18n="changelog">Riwayat Versi</span></button>
       </div>
-      <p class="hub-foot" data-i18n="foot">Saldo, poin, dan skor demo tersimpan di perangkat ini. Satu akun ChainlySSO untuk semua aplikasi Chainly.</p>
+      <p class="hub-foot" data-i18n="foot">Saldo, poin, dan skor tersimpan di perangkat ini. Satu akun ChainlySSO untuk semua aplikasi Chainly.</p>
     </div>
   </section>
 
@@ -234,7 +249,7 @@
         <p id="raceProfileLine" class="controls-hint"></p>
         <div class="menu-row">
           <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
-          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.11.0</button>
+          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v7.0.0</button>
         </div>
         <h2>⚙️ Kualitas &amp; Controller</h2>
         <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>
@@ -310,7 +325,7 @@
     <div class="panel lb-panel wallet-panel">
       <div class="about-head"><div class="about-logo" aria-hidden="true">🎮🎅</div>
         <h2>Chainly Games</h2>
-        <p class="about-ver">Versi <b id="aboutVersion">6.11.0</b> · Tema Tahun Baru 2027</p>
+        <p class="about-ver">Versi <b id="aboutVersion">7.0.0</b> · Tema Tahun Baru 2027</p>
       </div>
       <div class="wallet-tabs" role="tablist" aria-label="Tentang atau riwayat versi">
         <button type="button" id="aboutTabInfo" class="wallet-tab on">ℹ️ Tentang Aplikasi</button>
@@ -321,7 +336,7 @@
         <h3>✨ Fitur utama</h3>
         <ul>
           <li>🎮 28 game: kartu warna, balap, party online, roda &amp; slots, menggambar, mewarnai, horror, FPS, puzzle, arcade, strategi catur</li>
-          <li>💰 <b>Play-to-Earn DEMO</b>: selesai main dapat saldo Rp demo + poin, bisa ditarik ke saldo demo ChainlyBank</li>
+          <li>💰 <b>Play-to-Earn</b>: selesai main dapat saldo Rp + poin, bisa ditarik ke saldo ChainlyBank</li>
           <li>👤 Login &amp; profil sinkron ChainlySSO, leaderboard, favorit, hadiah &amp; misi harian</li>
           <li>🎅 Background animasi Santa bagi-bagi hadiah, musik Natal, FPS &amp; status koneksi</li>
           <li>📱 Ringan di HP: kualitas grafis adaptif, controller layar, fullscreen</li>
@@ -334,12 +349,12 @@
            <a href="../chainly-teknologi/" target="_blank" rel="noopener">Chainly Teknologi Indonesia</a></p>
         <h3>👨‍💻 Developer</h3>
         <p>Dibuat oleh <b>Zico Marchellino Sinaga</b> — <a href="../" target="_blank" rel="noopener">portofolio zmsg.my.id</a> · <a href="https://github.com/zicomarchellinos/nyelip-listrik-game" target="_blank" rel="noopener">repo GitHub</a></p>
-        <h3>⚠️ Disclaimer demo</h3>
-        <p>Saldo, poin, hadiah, dan leaderboard adalah <b>demo</b> yang tersimpan di browser perangkat ini saja — <b>bukan uang asli, bukan crypto</b>, tidak bisa dicairkan, dan tidak tersinkron antar-perangkat. ChainlyBank di ekosistem ini juga aplikasi demo, bukan bank berizin.</p>
+        <h3>⚠️ Catatan saldo</h3>
+        <p>Saldo, poin, hadiah, dan leaderboard tersimpan di browser perangkat ini saja — <b>bukan uang asli, bukan crypto</b>, tidak bisa dicairkan, dan tidak tersinkron antar-perangkat. ChainlyBank di ekosistem ini juga bukan bank berizin.</p>
         <h3>🎨 Referensi desain</h3>
         <p>Pola aplikasi mobile halaman utama terinspirasi <a href="https://github.com/framework7io/framework7" target="_blank" rel="noopener">Framework7</a> (lisensi MIT). Kode dan tampilan Chainly Games ditulis sendiri, tidak menyalin kode template.</p>
         <h3>🎵 Musik &amp; privasi</h3>
-        <p>Musik Natal memakai melodi public domain ("We Wish You a Merry Christmas", "Jingle Bells") dengan aransemen synth orisinal. Data permainan (skor, saldo demo, pengaturan) hanya disimpan lokal di browser kamu; tidak ada data yang dikirim ke server game.</p>
+        <p>Musik Natal memakai melodi public domain ("We Wish You a Merry Christmas", "Jingle Bells") dengan aransemen synth orisinal. Data permainan (skor, saldo, pengaturan) hanya disimpan lokal di browser kamu; tidak ada data yang dikirim ke server game.</p>
       </div>
       <div id="aboutHistory" hidden>
         <div id="whatsNewBox" class="wallet-receipt" hidden></div>
@@ -379,7 +394,7 @@
   <button type="button" data-tab="leaderboard" class="tab-btn"><span aria-hidden="true">🏆</span><span>Leaderboard</span></button>
   <button type="button" data-tab="profile" class="tab-btn"><span aria-hidden="true">👤</span><span data-i18n="navAccount">Akun</span></button>
 </nav>
-<footer id="footbar">🎮 Chainly Games · 28 game · Play-to-Earn demo · login ChainlySSO</footer>
+<footer id="footbar">🎮 Chainly Games · 28 game · Play-to-Earn · login ChainlySSO</footer>
 <script src="src/wallet.js"></script>
 <script type="module" src="src/game.js"></script>
 <!-- ChainlyVerify badge: 1 verifikasi semua aplikasi -->

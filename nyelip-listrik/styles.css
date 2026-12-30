@@ -1194,3 +1194,72 @@ body.ny2027 .slide-cta{background:#ffd32a;color:#0a1a42;border-radius:12px}
 body.ny2027 .p2e-card{background:#0a1a42;border-radius:16px}
 body.ny2027 .quick-ico{border-radius:16px;box-shadow:none}
 @media (min-width:641px){body.ny2027 .hub-card.featured{grid-column:span 2}}
+
+/* ===== v7.0.0 Rombak total: toko game mobile, Tahun Baru 2027 =====
+   Arah: hero GIF jadi panggung, konten putih solid di atasnya.
+   Satu aksen emas, navy untuk teks dan tombol utama. */
+.store-home{max-width:1120px;padding:10px 14px calc(112px + env(safe-area-inset-bottom))}
+.store-home .app-head{padding:4px 2px 12px}
+.store-hero{display:flex;align-items:stretch;justify-content:space-between;gap:8px;text-align:left;border-radius:20px;padding:20px 18px;overflow:hidden}
+.store-hero-copy{min-width:0}
+.store-hero-kicker{margin:0 0 8px;font-size:12.5px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.store-hero h1{margin:0;font-size:clamp(34px,9vw,56px);line-height:.98;letter-spacing:-.03em;font-weight:1000}
+.store-hero-sub{margin:10px 0 0;font-size:15px;line-height:1.45;font-weight:600;max-width:34ch}
+.store-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.store-hero-cta,.store-hero-ghost{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:12px;font-weight:900;text-decoration:none}
+.store-hero-year{display:flex;flex-direction:column;justify-content:center;font-size:clamp(44px,13vw,84px);line-height:.9;font-weight:1000;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+body.ny2027 .store-hero{background:rgba(5,13,43,.72);border:1px solid rgba(255,211,42,.55);color:#fff}
+body.ny2027 .store-hero-kicker{color:#ffd32a}
+body.ny2027 .store-hero-sub{color:#dbe4f5}
+body.ny2027 .store-hero-cta{background:#ffd32a;color:#0a1a42}
+body.ny2027 .store-hero-ghost{background:#fff;color:#0a1a42}
+body.ny2027 .store-hero-year{color:#ffd32a}
+body:not(.ny2027) .store-hero{background:#0a1a42;color:#fff}
+body:not(.ny2027) .store-hero-kicker,body:not(.ny2027) .store-hero-year{color:#ffd32a}
+body:not(.ny2027) .store-hero-sub{color:#dbe4f5}
+body:not(.ny2027) .store-hero-cta{background:#ffd32a;color:#0a1a42}
+body:not(.ny2027) .store-hero-ghost{background:#fff;color:#0a1a42}
+.store-home .hub-tools{position:sticky;top:8px;z-index:6;margin-top:14px}
+.store-home .hub-search{min-height:56px;border-radius:14px;font-size:16px}
+.store-home .wallet-strip{flex-wrap:wrap;border-radius:16px;padding:14px 16px}
+.wallet-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin-top:10px}
+.wallet-actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:#eef3ff;color:#0a2a6b;font-weight:800;text-decoration:none;font-size:13.5px}
+.store-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 2px 10px;text-align:left}
+.store-section-head h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.store-section-head span{font-size:12.5px;font-weight:700;opacity:.75}
+body.ny2027 .store-section-head{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.store-featured .app-carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}
+.store-featured .app-carousel::-webkit-scrollbar{display:none}
+.store-featured .carousel-slide{display:flex;align-items:center;gap:14px;flex:0 0 88%;scroll-snap-align:start;min-height:168px;border-radius:18px;text-align:left}
+.store-featured .carousel-slide.active{outline:2px solid #ffd32a;outline-offset:-2px}
+.store-home .all-games-head{margin-top:8px}
+.store-home .hub-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.store-home .hub-card{border-radius:16px}
+.store-home .hub-card.featured{grid-column:1/-1}
+.store-home .game-cover{min-height:104px}
+.store-home .featured .game-cover{min-height:132px}
+.store-home .hub-card-body{padding:12px}
+.store-home .hub-card-body h3{font-size:16px;line-height:1.25}
+.store-home .hub-play{min-height:44px;width:100%}
+.store-home button,.store-home a{touch-action:manipulation}
+.store-home :focus-visible{outline:3px solid #ffd32a;outline-offset:2px}
+@media (min-width:641px){
+  .store-home .hub-games{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .store-home .hub-card.featured{grid-column:span 2}
+  .store-featured .carousel-slide{flex-basis:62%}
+}
+@media (min-width:1024px){
+  .store-home .hub-games{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .store-featured .carousel-slide{flex-basis:46%}
+  .store-hero{padding:28px}
+}
+@media (prefers-reduced-motion:reduce){
+  .store-featured .app-carousel{scroll-behavior:auto}
+}
+.store-home .hub-search input{min-width:0;flex:1}
+@media (max-width:640px){
+  .wallet-actions{display:grid;grid-template-columns:1.35fr 1fr 1fr}
+  .wallet-actions a{justify-content:center;padding:0 6px;font-size:12.5px;text-align:center}
+  .store-hero-actions{flex-wrap:nowrap}
+  .store-hero-cta,.store-hero-ghost{padding:0 12px;font-size:14px;white-space:nowrap}
+}

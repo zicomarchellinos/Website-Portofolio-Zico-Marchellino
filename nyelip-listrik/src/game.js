@@ -459,22 +459,22 @@ window.__nyelipAuthUrl = authUrl; // buat smoke test
 const HUB_LANG_KEY = 'chainlyGamesLang';
 const hubLang = () => (localStorage.getItem(HUB_LANG_KEY) === 'en' ? 'en' : 'id');
 const HUB_I18N = {
-  id: { gamesCount:'28 game', demoBalance:'Saldo demo', withdraw:'Tarik ke ChainlyBank', topup:'Isi saldo', history:'Riwayat',
-    demoNote:'Play-to-Earn demo di browser ini. Bukan uang asli.', featured:'Unggulan untukmu', moreMenu:'Menu lainnya', hideSections:'Sembunyikan menu',
+  id: { gamesCount:'28 game', demoBalance:'Saldo', withdraw:'Tarik ke ChainlyBank', topup:'Isi saldo', history:'Riwayat',
+    demoNote:'Play-to-Earn di browser ini. Bukan uang asli.', featured:'Unggulan untukmu', moreMenu:'Menu lainnya', hideSections:'Sembunyikan menu',
     showSections:'Tampilkan menu', allGames:'Semua Game', sort:'Urutkan', sortPopular:'🔥 Terpopuler', sortScore:'🏆 Skor saya',
     sortName:'🔤 Nama A-Z', empty:'Game tidak ditemukan. Coba kata kunci atau kategori lain.', fullscreen:'Layar Penuh',
     profile:'Profil ChainlySSO', about:'Tentang Aplikasi', changelog:'Riwayat Versi',
-    foot:'Saldo, poin, dan skor demo tersimpan di perangkat ini. Satu akun ChainlySSO untuk semua aplikasi Chainly.',
-    navHome:'Beranda', navGames:'Game', navWallet:'Dompet', navAccount:'Akun', search:'Cari game, kategori, atau kata kunci…',
-    hello:'Halo', player:'Pemain', points:'poin', play:'Main', best:'Skor terbaik', demo:'demo' },
-  en: { gamesCount:'28 games', demoBalance:'Demo balance', withdraw:'Withdraw to ChainlyBank', topup:'Top up', history:'History',
-    demoNote:'Play-to-Earn demo in this browser. Not real money.', featured:'Featured for you', moreMenu:'More menu', hideSections:'Hide menu',
+    foot:'Saldo, poin, dan skor tersimpan di perangkat ini. Satu akun ChainlySSO untuk semua aplikasi Chainly.',
+    navHome:'Beranda', navGames:'Game', navWallet:'Dompet', navAccount:'Akun', search:'Cari game…',
+    hello:'Halo', player:'Pemain', points:'poin', play:'Main', best:'Skor terbaik', demo:'' },
+  en: { gamesCount:'28 games', demoBalance:'Balance', withdraw:'Withdraw to ChainlyBank', topup:'Top up', history:'History',
+    demoNote:'Play-to-Earn in this browser. Not real money.', featured:'Featured for you', moreMenu:'More menu', hideSections:'Hide menu',
     showSections:'Show menu', allGames:'All Games', sort:'Sort', sortPopular:'🔥 Most popular', sortScore:'🏆 My score',
     sortName:'🔤 Name A-Z', empty:'No games found. Try another keyword or category.', fullscreen:'Full Screen',
     profile:'ChainlySSO Profile', about:'About', changelog:'Version History',
-    foot:'Demo balance, points, and scores stay on this device. One ChainlySSO account for every Chainly app.',
-    navHome:'Home', navGames:'Games', navWallet:'Wallet', navAccount:'Account', search:'Search games, categories, or keywords…',
-    hello:'Hello', player:'Player', points:'points', play:'Play', best:'Best score', demo:'demo' },
+    foot:'Balance, points, and scores stay on this device. One ChainlySSO account for every Chainly app.',
+    navHome:'Home', navGames:'Games', navWallet:'Wallet', navAccount:'Account', search:'Search games…',
+    hello:'Hello', player:'Player', points:'points', play:'Play', best:'Best score', demo:'' },
 };
 const ht = (key) => HUB_I18N[hubLang()][key] || key;
 function applyHubLang() {
@@ -518,17 +518,17 @@ const HUB_GAMES = [
   { id: 'catur', ico: '♟️', title: 'Catur Santa vs Elf', cat: 'strategi', tag: '♟️ Strategi', href: 'minigames/#catur',
     desc: 'Catur aturan lengkap melawan AI Elf: rokade, en passant, promosi, skakmat. Tiga tingkat kesulitan!' },
   { id: 'spin', ico: '🎡', title: 'ChainlySpin', cat: 'keberuntungan', tag: '🎡 Keberuntungan · Roda & Slots', href: 'spin/',
-    desc: 'Roda putar hadiah harian (3 spin gratis, jackpot Rp50.000 demo, streak bonus) + mesin slots Natal 3 gulungan taruhan saldo demo. Bukan uang asli!' },
+    desc: 'Roda putar hadiah harian (3 spin gratis, jackpot Rp50.000, streak bonus) + mesin slots Natal 3 gulungan taruhan saldo. Bukan uang asli!' },
   { id: 'draw', ico: '🎨', title: 'ChainlyDraw', cat: 'kreatif', tag: '🎨 Kreatif · Menggambar', href: 'draw/',
     desc: 'Game menggambar bebas: kuas warna, penghapus, isi warna, stiker Natal, template latar, undo/redo, simpan PNG + galeri. Tantangan gambar harian!' },
   { id: 'color', ico: '🖍️', title: 'ChainlyColor', cat: 'kreatif', tag: '🎨 Kreatif · Mewarnai', href: 'color/',
-    desc: 'Game mewarnai tap-to-fill: Santa, rusa kutub, pohon Natal, motor listrik, rumah Natal. Selesaikan 100% buat reward demo!' },
+    desc: 'Game mewarnai tap-to-fill: Santa, rusa kutub, pohon Natal, motor listrik, rumah Natal. Selesaikan 100% buat reward!' },
   { id: 'horror', ico: '👻', title: 'ChainlyHorror', cat: 'horror', tag: '👻 Horror · Rumah Berhantu', href: 'horror/',
     desc: 'Rumah berhantu gelap: cari kunci dengan senter, kumpulkan baterai, kabur lewat pintu sebelum hantu menangkapmu. Jumpscare ringan bisa dimatikan.' },
   { id: 'fps', ico: '🔫', title: 'ChainlyFPS', cat: 'aksi', tag: '🚀 Aksi · FPS 3D', href: 'fps/',
     desc: 'FPS mini 3D: jaga markas Natal dari gelombang robot salju. WASD + aim mouse, joystick + tombol tembak di HP, 2 senjata, boss tiap 3 gelombang!' },
   { id: 'uno', ico: '🃏', title: 'Chainly UNO', cat: 'kartu', tag: '🃏 Kartu · vs 3 Bot', href: 'uno/',
-    desc: 'Game kartu warna lawan 3 bot: samakan warna/angka, Skip, Reverse, +2, Wild, +4, tombol UNO, skor ronde & reward demo!' },
+    desc: 'Game kartu warna lawan 3 bot: samakan warna/angka, Skip, Reverse, +2, Wild, +4, tombol UNO, skor ronde & reward!' },
   { id: 'rpgmini', ico: '🗡️', title: 'RPG Mini', cat: 'rpg', tag: '🗡️ RPG · Sprite', href: 'arcade8/#rpgmini',
     desc: 'Petualangan mini: kumpulkan 8 permata, tebas slime dengan pedang. Sprite orisinal CC0!' },
   { id: 'towerdef', ico: '🏰', title: 'Tower Defense', cat: 'strategi', tag: '🏰 Strategi · Menara', href: 'arcade8/#towerdef',
@@ -563,12 +563,12 @@ const HUB_EN = {
   shooter:{tag:'🚀 Action',desc:'Blast meteors & storm clouds in space, defeat the Storm Cloud Boss every 5 waves!'},
   runner:{tag:'🚀 Action',desc:'Endless runner on snowy rooftops: jump, double jump, slide, collect coins as far as you can!'},
   catur:{tag:'♟️ Strategy',desc:'Full-rules chess against the Elf AI: castling, en passant, promotion, checkmate. Three difficulty levels!'},
-  spin:{tag:'🎡 Luck · Wheel & Slots',desc:'Daily prize wheel (3 free spins, Rp50,000 demo jackpot, streak bonus) + Christmas slots with demo-balance bets. Not real money!'},
+  spin:{tag:'🎡 Luck · Wheel & Slots',desc:'Daily prize wheel (3 free spins, Rp50,000 jackpot, streak bonus) + Christmas slots with balance bets. Not real money!'},
   draw:{tag:'🎨 Creative · Drawing',desc:'Free drawing game: color brushes, eraser, fill, Christmas stickers, background templates, undo/redo, save PNG + gallery. Daily drawing challenge!'},
-  color:{tag:'🎨 Creative · Coloring',desc:'Tap-to-fill coloring: Santa, reindeer, Christmas tree, electric motorbike, Christmas house. Reach 100% for a demo reward!'},
+  color:{tag:'🎨 Creative · Coloring',desc:'Tap-to-fill coloring: Santa, reindeer, Christmas tree, electric motorbike, Christmas house. Reach 100% for a reward!'},
   horror:{tag:'👻 Horror · Haunted House',desc:'Dark haunted house: find the key with your flashlight, collect batteries, escape before the ghost catches you. Mild jumpscares can be turned off.'},
   fps:{tag:'🚀 Action · 3D FPS',desc:'Mini 3D FPS: defend the Christmas base from waves of snow robots. WASD + mouse aim, joystick + fire button on phones, 2 weapons, boss every 3 waves!'},
-  uno:{tag:'🃏 Cards · vs 3 Bots',desc:'Color card game vs 3 bots: match color/number, Skip, Reverse, +2, Wild, +4, UNO button, round scores & demo rewards!'},
+  uno:{tag:'🃏 Cards · vs 3 Bots',desc:'Color card game vs 3 bots: match color/number, Skip, Reverse, +2, Wild, +4, UNO button, round scores & rewards!'},
   rpgmini:{tag:'🗡️ RPG · Sprites',desc:'Mini adventure: collect 8 gems, slash slimes. Original CC0 sprites!'},
   towerdef:{tag:'🏰 Strategy · Towers',desc:'Place towers, hold 5 enemy waves on the winding road!'},
   balapmotor:{tag:'🏍️ Racing · Dodge Cars',desc:'Weave between cars, near misses earn combo bonuses!'},
@@ -658,7 +658,7 @@ function hubCardHtml(g,favs,row=false){
     </div>
     <div class="hub-card-body">
       <span class="hub-tag">${hubLang()==='en'?(HUB_EN[g.id]?.tag||g.tag):g.tag}</span><h3>${esc(g.title)}</h3>
-      <div class="hub-meta"><span>⭐ ${String(m.rating).replace('.',',')}</span><span>👥 ${m.players} ${ht('demo')}</span>${best?`<span>🏆 ${best.toLocaleString('id-ID')}</span>`:''}</div>
+      <div class="hub-meta"><span>⭐ ${String(m.rating).replace('.',',')}</span>${best?`<span>🏆 ${best.toLocaleString('id-ID')}</span>`:''}</div>
       <button type="button" class="hub-play" ${playAttr}>▶ ${ht('play')}</button>
     </div></article>`;
 }
@@ -684,22 +684,22 @@ function renderCarousel(){
     {id:'../jump-cat/',kicker:'🎆 NEW YEAR 2027',title:'Jump Cat',desc:'New Year theme, JUMP 2x button, skins, endless mode & 2-player race!',cta:'🐱 Play Jump Cat',hue:275,ico:'🐱🎆'},
     {id:'rpgmini',kicker:'🆕 8 NEW GAMES',title:'Chainly Arcade 8',desc:'RPG Mini, Tower Defense, Flappy Cat, Zombie and more with free-license sprites!',cta:'🎮 Play the New Games',hue:160,ico:'🗡️🏰'},
     {id:'../kampung-ojol/',kicker:'🛵 3D OPEN WORLD',title:'Kampung Ojol 3D',desc:'Walk and ride through a 3D Indonesian village, ojol delivery missions!',cta:'🛵 Enter the Village',hue:140,ico:'🛵🏘️'},
-    {id:'spin',kicker:'🎡 NEW · WHEEL & SLOTS',title:'ChainlySpin',desc:'3 free spins every day, Rp50,000 demo jackpot + Christmas slots. Spin now!',cta:'🎡 Spin the Wheel',hue:45,ico:'🎡🎰'},
+    {id:'spin',kicker:'🎡 NEW · WHEEL & SLOTS',title:'ChainlySpin',desc:'3 free spins every day, Rp50,000 jackpot + Christmas slots. Spin now!',cta:'🎡 Spin the Wheel',hue:45,ico:'🎡🎰'},
     {id:'uno',kicker:'🃏 NEW · COLOR CARDS',title:'Chainly UNO',desc:'Vs 3 bots: Skip, Reverse, +2, Wild, +4. Empty your hand first and shout UNO!',cta:'🃏 Play UNO',hue:350,ico:'🃏🎨'},
     {id:'fps',kicker:'🔫 3D FPS',title:'ChainlyFPS',desc:'Defend the Christmas base from waves of snow robots. Aim, shoot, survive!',cta:'🔫 Play FPS',hue:0,ico:'🔫⛄'},
     {id:'stumble',kicker:'🌐 ONLINE PARTY',title:'Santa Stumble Party',desc:'16 racers, 3 elimination rounds, grab the crown with friends using a room code!',cta:'▶ Play Now',hue:350,ico:'🎅🏃'},
     {id:'racing',kicker:'🏁 FEATURED',title:'ChainlyRacing',desc:'8-racer tournament, 6 Christmas routes, slipstream turbo & police checkpoints.',cta:'▶ Start Racing',hue:210,ico:'🏁🎄'},
-    {id:'daily',kicker:'🎁 CHRISTMAS EVENT',title:d.claimed?'Today\'s reward claimed ✓':'Daily login reward',desc:d.claimed?`Streak ${d.streak} days. Finish daily missions for extra points!`:'Claim Rp25,000 + 50 demo points today, keep your streak!',cta:d.claimed?'View Missions':'🎁 Claim Reward',hue:140,ico:'🎁🎄'},
+    {id:'daily',kicker:'🎁 CHRISTMAS EVENT',title:d.claimed?'Today\'s reward claimed ✓':'Daily login reward',desc:d.claimed?`Streak ${d.streak} days. Finish daily missions for extra points!`:'Claim Rp25,000 + 50 points today, keep your streak!',cta:d.claimed?'View Missions':'🎁 Claim Reward',hue:140,ico:'🎁🎄'},
   ]:[
     {id:'../jump-cat/',kicker:'🎆 TAHUN BARU 2027',title:'Jump Cat',desc:'Tema Tahun Baru, tombol JUMP 2x, skin, mode endless & balapan 2 pemain!',cta:'🐱 Main Jump Cat',hue:275,ico:'🐱🎆'},
     {id:'rpgmini',kicker:'🆕 8 GAME BARU',title:'Chainly Arcade 8',desc:'RPG Mini, Tower Defense, Flappy Cat, Zombie dan lainnya pakai sprite lisensi bebas!',cta:'🎮 Main Game Baru',hue:160,ico:'🗡️🏰'},
     {id:'../kampung-ojol/',kicker:'🛵 OPEN WORLD 3D',title:'Kampung Ojol 3D',desc:'Jalan dan naik motor di kampung 3D, misi antar paket ojol!',cta:'🛵 Masuk Kampung',hue:140,ico:'🛵🏘️'},
-    {id:'spin',kicker:'🎡 BARU · RODA & SLOTS',title:'ChainlySpin',desc:'3 spin gratis tiap hari, jackpot Rp50.000 demo + mesin slots Natal. Putar sekarang!',cta:'🎡 Putar Roda',hue:45,ico:'🎡🎰'},
+    {id:'spin',kicker:'🎡 BARU · RODA & SLOTS',title:'ChainlySpin',desc:'3 spin gratis tiap hari, jackpot Rp50.000 + mesin slots Natal. Putar sekarang!',cta:'🎡 Putar Roda',hue:45,ico:'🎡🎰'},
     {id:'uno',kicker:'🃏 BARU · KARTU WARNA',title:'Chainly UNO',desc:'Lawan 3 bot: Skip, Reverse, +2, Wild, +4. Habiskan kartu duluan dan teriak UNO!',cta:'🃏 Main UNO',hue:350,ico:'🃏🎨'},
     {id:'fps',kicker:'🔫 FPS 3D',title:'ChainlyFPS',desc:'Jaga markas Natal dari gelombang robot salju. Aim, tembak, bertahan!',cta:'🔫 Main FPS',hue:0,ico:'🔫⛄'},
     {id:'stumble',kicker:'🌐 PARTY ONLINE',title:'Santa Stumble Party',desc:'16 pembalap, 3 ronde eliminasi, rebut mahkota bareng teman pakai kode room!',cta:'▶ Main Sekarang',hue:350,ico:'🎅🏃'},
     {id:'racing',kicker:'🏁 UNGGULAN',title:'ChainlyRacing',desc:'Turnamen 8 pembalap, 6 rute Natal, turbo slipstream & razia polisi.',cta:'▶ Gas Balapan',hue:210,ico:'🏁🎄'},
-    {id:'daily',kicker:'🎁 EVENT NATAL',title:d.claimed?'Hadiah hari ini terklaim ✓':'Hadiah login harian',desc:d.claimed?`Streak ${d.streak} hari. Selesaikan misi harian buat poin tambahan!`:'Klaim Rp25.000 + 50 poin demo hari ini, jaga streak-mu!',cta:d.claimed?'Lihat Misi':'🎁 Klaim Hadiah',hue:140,ico:'🎁🎄'},
+    {id:'daily',kicker:'🎁 EVENT NATAL',title:d.claimed?'Hadiah hari ini terklaim ✓':'Hadiah login harian',desc:d.claimed?`Streak ${d.streak} hari. Selesaikan misi harian buat poin tambahan!`:'Klaim Rp25.000 + 50 poin hari ini, jaga streak-mu!',cta:d.claimed?'Lihat Misi':'🎁 Klaim Hadiah',hue:140,ico:'🎁🎄'},
   ];
   el.innerHTML=slides.map((x,i)=>`<article class="carousel-slide${i===carouselIdx?' active':''}" style="--hue:${x.hue}" data-slide="${i}">
     <div class="slide-txt"><span class="slide-kicker">${x.kicker}</span><h2>${x.title}</h2><p>${x.desc}</p>
@@ -744,7 +744,7 @@ function renderDaily(){
   ];
   const doneCount=missions.filter((m)=>m.done).length;
   el.innerHTML=`<div class="daily-head"><div><h2>🎁 ${en?'Daily Rewards &amp; Missions':'Hadiah &amp; Misi Harian'}</h2>
-    <p>${en?`Login streak <b>${d.streak} days</b> · missions done <b>${doneCount}/${missions.length}</b> · demo balance on this device`:`Streak login <b>${d.streak} hari</b> · misi selesai <b>${doneCount}/${missions.length}</b> · saldo demo perangkat ini`}</p></div>
+    <p>${en?`Login streak <b>${d.streak} days</b> · missions done <b>${doneCount}/${missions.length}</b> · balance on this device`:`Streak login <b>${d.streak} hari</b> · misi selesai <b>${doneCount}/${missions.length}</b> · saldo perangkat ini`}</p></div>
     <button type="button" id="dailyClaimBtn" class="daily-claim" ${d.claimed?'disabled':''}>${d.claimed?(en?'✓ Claimed':'✓ Terklaim'):(en?'🎁 Claim Rp25,000':'🎁 Klaim Rp25.000')}</button></div>
     <div class="daily-progress"><div style="width:${doneCount/missions.length*100}%"></div></div>
     <ul class="mission-list">${missions.map((m)=>`<li class="${m.done?'done':''}"><span>${m.done?'✅':'⬜'}</span>${m.label}<small>${m.reward}</small></li>`).join('')}</ul>`;
@@ -754,7 +754,7 @@ function renderDaily(){
     dd.claimed=true;dd.lastClaim=dd.date;dd.streak=(dd.streak||0)+1;hubDailySave(dd);
     state.wallet+=25000;saveWallet();addHubPoints(50);
     window.ChainlyWallet?.record({id:window.ChainlyWallet.genRef('CG'),at:new Date().toISOString(),kind:'daily',label:'🎁 Hadiah login harian',amount:25000,points:50,balanceAfter:state.wallet});
-    toast('🎁 Hadiah harian terklaim: Rp25.000 + 50 poin demo. Streak '+dd.streak+' hari!');
+    toast('🎁 Hadiah harian terklaim: Rp25.000 + 50 poin. Streak '+dd.streak+' hari!');
     renderHub();
   });
   const badge=$('hubNotifBadge');if(badge)badge.hidden=d.claimed;
@@ -1095,7 +1095,7 @@ function settleRaceRewards(finished) {
   const earnRes=window.ChainlyWallet
     ? window.ChainlyWallet.earn('racing', Math.floor(state.score), { amountOverride: reward, durationSec: state.elapsed, toast:false })
     : null;
-  if(earnRes&&earnRes.ok){state.wallet=earnRes.balance;notes.push(`💰 Play-to-Earn demo: +${rp(earnRes.amount)} +${earnRes.points} poin · dompet sekarang ${rp(state.wallet)} (bisa upgrade di Garasi / tarik ke ChainlyBank)`);}
+  if(earnRes&&earnRes.ok){state.wallet=earnRes.balance;notes.push(`💰 Play-to-Earn: +${rp(earnRes.amount)} +${earnRes.points} poin · dompet sekarang ${rp(state.wallet)} (bisa upgrade di Garasi / tarik ke ChainlyBank)`);}
   else if(earnRes&&earnRes.reason==='cooldown'){state.wallet=earnRes.balance;notes.push(`⭐ Reward Rp balap lagi cooldown (maks 6x/jam), +${earnRes.points} poin masuk dompet.`);}
   else{state.wallet+=reward;saveWallet();notes.push(`💰 Dapat ${rp(reward)} · dompet sekarang ${rp(state.wallet)} (bisa buat upgrade di Garasi)`);}
   saveRaceProfile();
@@ -1667,8 +1667,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.11.0';
-const APP_BUILD = 'chainlygames-6.11.0-20261230';
+const APP_VERSION = '7.0.0';
+const APP_BUILD = 'chainlygames-7.0.0-20261230';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1846,16 +1846,16 @@ $('loadStartBtn').addEventListener('click', () => { audio.ensure(); audio.bells(
 loadEl.addEventListener('click', (e) => { if (e.target === loadEl) dismissLoading(); });
 setTimeout(dismissLoading, 750); // tidak memperlambat start; klik GAS buat langsung masuk + suara
 
-// ---------- 💰 Dompet Play-to-Earn demo + tarik/isi ChainlyBank (v6.2.0) ----------
+// ---------- 💰 Dompet Play-to-Earn + tarik/isi ChainlyBank (v6.2.0) ----------
 function renderP2E() {
   const el = $('hubP2E'); if (!el || !window.ChainlyWallet) return;
   const acct = window.ChainlyWallet.bankAccount();
   const en = hubLang() === 'en';
   const balTxt = localStorage.getItem('chainlyGamesBalanceHidden') === '1' ? 'Rp ••••••' : rp(window.ChainlyWallet.balance());
-  el.innerHTML = `<h2>💰 Play-to-Earn <small>DEMO</small></h2>
+  el.innerHTML = `<h2>💰 Play-to-Earn </h2>
     <p>${en
-      ? `All 28 games earn <b>demo Rp balance + points</b> after every game. Your game balance <b>${balTxt}</b> can be <b>withdrawn to your demo ChainlyBank balance</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Not real money/crypto — demo in this browser only.`
-      : `Semua 28 game sekarang menghasilkan <b>saldo Rp demo + poin</b> tiap selesai main. Saldo game <b>${balTxt}</b> bisa <b>ditarik ke saldo demo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto — demo satu browser ini saja.`}</p>
+      ? `All 28 games earn <b>Rp balance + points</b> after every game. Your game balance <b>${balTxt}</b> can be <b>withdrawn to your ChainlyBank balance</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Not real money/crypto, stored in this browser only.`
+      : `Semua 28 game sekarang menghasilkan <b>saldo Rp + poin</b> tiap selesai main. Saldo game <b>${balTxt}</b> bisa <b>ditarik ke saldo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto, tersimpan di browser ini saja.`}</p>
     <div class="p2e-actions">
       <button type="button" id="p2eWithdrawBtn">🏦 ${en ? 'Withdraw to ChainlyBank' : 'Tarik ke ChainlyBank'}</button>
       <button type="button" id="p2eWalletBtn" class="ghost">💰 ${en ? 'Wallet &amp; How to Earn' : 'Dompet &amp; Cara Dapat Saldo'}</button>
@@ -1897,6 +1897,11 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '7.0.0', date: '30 Des 2026', title: 'Rombak total halaman utama', items: [
+    '🎆 Struktur baru ala toko game mobile: hero Tahun Baru 2027 dengan background GIF, pencarian, kartu dompet, unggulan geser horizontal, kategori, lalu grid 28 game',
+    '💳 Kartu dompet sekarang punya aksi Tarik ke ChainlyBank, Isi Saldo, dan Riwayat, semuanya ke halaman dompet sendiri',
+    '📱 Antislop: palet navy malam, emas, putih; permukaan solid, satu aksen emas, target sentuh 44px, responsive HP sampai desktop',
+    '🎮 Semua 28 game, ID|EN, leaderboard, profil ChainlySSO, dan fitur lama tetap ada'] },
   { v: '6.11.0', date: '30 Des 2026', title: 'UI/UX antislop, referensi template GitHub', items: [
     '🎨 Halaman utama dirapikan pakai aturan antislop: palet navy-emas-putih, permukaan solid rata, tanpa gradasi ungu dan glass berlebihan',
     '📱 Pola aplikasi mobile terinspirasi Framework7 (github.com/framework7io/framework7, lisensi MIT), kode ditulis sendiri',
@@ -1910,31 +1915,31 @@ const CHANGELOG = [
   { v: '6.9.1', date: '30 Des 2026', title: 'Halaman utama lebih simple & bersih', items: [
     '📱 Beranda diringkas ala aplikasi mobile: header ringkas, pencarian, strip dompet, chip kategori, lalu grid game langsung',
     '💳 Kartu dompet besar jadi strip ringkas (saldo bisa disembunyikan, poin, tombol ke halaman dompet/)',
-    '🎮 Kartu game lebih bersih dan seragam; banner, menu cepat, hadiah harian, Play-to-Earn demo, dan baris unggulan pindah ke Menu lainnya di bawah grid (bisa di-hide/unhide)',
+    '🎮 Kartu game lebih bersih dan seragam; banner, menu cepat, hadiah harian, Play-to-Earn, dan baris unggulan pindah ke Menu lainnya di bawah grid (bisa di-hide/unhide)',
     '🧭 Tetap 28 game, navigasi bawah 5 menu, ID|EN, leaderboard, profil, dan semua fitur lama tetap ada'] },
   { v: '6.9.0', date: '30 Des 2026', title: 'Tahun Baru 2027: 8 game baru (28 game)', items: [
     '🎆 Banner Tahun Baru 2027: Jump Cat, Chainly Arcade 8, Kampung Ojol 3D',
     '🗡️ 7 game baru pakai sprite SVG orisinal CC0: RPG Mini, Tower Defense, Balap Motor, Maze Muncher, Flappy Cat, Platform Hutan, Zombie Top-Down',
     '🛵 Kampung Ojol 3D masuk hub (asset GLB CC-BY Pandhu Wibowo, atribusi di halaman game)',
-    '🎮 Total 28 game, kategori baru RPG, reward Play-to-Earn demo di semua game baru'] },
+    '🎮 Total 28 game, kategori baru RPG, reward Play-to-Earn di semua game baru'] },
   { v: '6.8.1', date: '30 Des 2026', title: 'Perbaikan bug audit', items: [
     '🛠️ Perbaikan bug hasil audit 30 Des 2026 di hub, halaman dompet, Chainly UNO, minigames, stumble, dan profil',
     '📱 Penyempurnaan tampilan dan stabilitas di HP; tetap 20 game termasuk Chainly UNO'] },
   { v: '6.8.0', date: '29 Des 2026', title: 'Dompet jadi halaman tersendiri', items: [
     '💳 Fitur dompet tidak lagi popup: tombol Dompet, Tarik, Isi saldo, dan Riwayat redirect ke halaman dompet/ tersendiri',
-    '📱 Halaman dompet putih-biru: saldo demo bisa disembunyikan, poin, tarik ke ChainlyBank pakai PIN, isi saldo, tukar poin, cara dapat saldo, riwayat transaksi',
+    '📱 Halaman dompet putih-biru: saldo bisa disembunyikan, poin, tarik ke ChainlyBank pakai PIN, isi saldo, tukar poin, cara dapat saldo, riwayat transaksi',
     '🧭 Tombol kembali dan navigasi bawah 5 menu di halaman dompet; data saldo/poin/riwayat tetap sama (localStorage yang sama)'] },
   { v: '6.7.0', date: '29 Des 2026', title: 'UI/UX super app mobile modern putih-biru', items: [
     '📱 Hub dirombak ala super app mobile modern: permukaan putih, aksen biru Chainly, kartu game thumbnail warna, target sentuh 44px',
-    '💳 Kartu dompet di beranda: saldo demo bisa disembunyikan, poin, Tarik ke ChainlyBank, Isi saldo, Riwayat',
+    '💳 Kartu dompet di beranda: saldo bisa disembunyikan, poin, Tarik ke ChainlyBank, Isi saldo, Riwayat',
     '🧭 Navigasi bawah 5 menu: Beranda, Game, Dompet, Leaderboard, Akun, semuanya berfungsi',
     '🌐 Toggle ID|EN untuk label utama hub, menu, kategori, dan kartu game',
     '🙈 Menu unggulan dan pilihan kategori bisa di-hide/unhide, tersimpan di perangkat',
-    '🎮 Semua 20 game tetap ada termasuk Chainly UNO, Play-to-Earn demo tidak berubah'] },
+    '🎮 Semua 20 game tetap ada termasuk Chainly UNO, Play-to-Earn tidak berubah'] },
   { v: '6.6.0', date: '29 Des 2026', title: 'Chainly UNO: kartu warna vs 3 bot (20 game)', items: [
     '🃏 Chainly UNO: samakan warna/angka, Skip, Reverse, +2, Wild pilih warna, +4, lawan 3 bot berlabel',
     '🗣️ Tombol UNO dengan penalti ambil 2 kartu kalau lupa, skor ronde dari sisa kartu lawan, ID|EN, suara',
-    '🎮 Total 20 game, kategori baru Kartu, reward Play-to-Earn demo saat menang'] },
+    '🎮 Total 20 game, kategori baru Kartu, reward Play-to-Earn saat menang'] },
   { v: '6.5.0', date: '26 Des 2026', title: '4 game baru: Gambar, Mewarnai, Horror, FPS (19 game)', items: [
     '🎨 ChainlyDraw: menggambar bebas kuas/penghapus/isi warna, stiker Natal, template, undo/redo, simpan PNG + galeri, tantangan harian',
     '🖍️ ChainlyColor: mewarnai tap-to-fill Santa/rusa/pohon/motor/rumah, zoom, progress %, reward saat 100%',
@@ -1942,17 +1947,17 @@ const CHANGELOG = [
     '🔫 ChainlyFPS: FPS mini 3D raycasting, gelombang robot salju, crosshair, 2 senjata, joystick + tombol tembak di HP',
     '🎮 Total 19 game, kategori baru Kreatif & Horror'] },
   { v: '6.4.0', date: '26 Des 2026', title: 'ChainlySpin: Roda Putar + Slots (15 game)', items: [
-    '🎡 Roda hadiah: 3 spin gratis/hari, hadiah Rp500–jackpot Rp50.000 demo, poin, extra spin, streak bonus, tabel peluang transparan',
-    '🎰 Slots Natal 3 gulungan: taruhan saldo demo, tuas, paytable sampai jackpot 7️⃣7️⃣7️⃣ 50×, auto spin maks 25×',
-    '💰 Hadiah masuk dompet Play-to-Earn demo, riwayat spin, leaderboard menang terbesar, bagikan hasil',
-    '⚠️ Demo saja: bukan uang asli, bukan judi uang nyata, tanpa pembelian'] },
+    '🎡 Roda hadiah: 3 spin gratis/hari, hadiah Rp500–jackpot Rp50.000, poin, extra spin, streak bonus, tabel peluang transparan',
+    '🎰 Slots Natal 3 gulungan: taruhan saldo, tuas, paytable sampai jackpot 7️⃣7️⃣7️⃣ 50×, auto spin maks 25×',
+    '💰 Hadiah masuk dompet Play-to-Earn, riwayat spin, leaderboard menang terbesar, bagikan hasil',
+    '⚠️ Bukan uang asli, bukan judi uang nyata, tanpa pembelian'] },
   { v: '6.3.0', date: '25 Des 2026', title: 'Tentang Aplikasi & Riwayat Versi', items: [
-    'ℹ️ Halaman Tentang Aplikasi: fitur, ekosistem Chainly, developer, disclaimer demo, lisensi musik & privasi',
+    'ℹ️ Halaman Tentang Aplikasi: fitur, ekosistem Chainly, developer, catatan saldo, lisensi musik & privasi',
     '🕘 Riwayat Versi lengkap dari v1 sampai sekarang, bisa dicari & dibuka per versi',
     '🔄 Cek Versi menampilkan ringkasan "Apa yang baru" sebelum update'] },
-  { v: '6.2.0', date: '25 Des 2026', title: 'Play-to-Earn demo + tarik ke ChainlyBank', items: [
-    '💰 Semua 14 game jadi Play-to-Earn DEMO: selesai main dapat saldo Rp demo + poin masuk dompet',
-    '🏦 Tarik saldo game ke saldo demo ChainlyBank (PIN, struk, mutasi & notifikasi di bank) + isi saldo game dari ChainlyBank',
+  { v: '6.2.0', date: '25 Des 2026', title: 'Play-to-Earn + tarik ke ChainlyBank', items: [
+    '💰 Semua 14 game jadi Play-to-Earn: selesai main dapat saldo Rp + poin masuk dompet',
+    '🏦 Tarik saldo game ke saldo ChainlyBank (PIN, struk, mutasi & notifikasi di bank) + isi saldo game dari ChainlyBank',
     '⭐ Tukar poin 100 = Rp1.000, panel dompet berisi riwayat transaksi & tabel reward per game',
     '🛡️ Anti-farming: skor > 0, durasi minimum, reward penuh maks 6x/jam per game',
     '🙈 Pilihan kategori Semua Game bisa di-hide/unhide (tersimpan)',
