@@ -1667,8 +1667,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.10.0';
-const APP_BUILD = 'chainlygames-6.10.0-20261230';
+const APP_VERSION = '6.11.0';
+const APP_BUILD = 'chainlygames-6.11.0-20261230';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1897,6 +1897,11 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '6.11.0', date: '30 Des 2026', title: 'UI/UX antislop, referensi template GitHub', items: [
+    '🎨 Halaman utama dirapikan pakai aturan antislop: palet navy-emas-putih, permukaan solid rata, tanpa gradasi ungu dan glass berlebihan',
+    '📱 Pola aplikasi mobile terinspirasi Framework7 (github.com/framework7io/framework7, lisensi MIT), kode ditulis sendiri',
+    '🎆 Background GIF kembang api Tahun Baru 2027 tetap, banner jadi tipografi 2027, kartu unggulan melebar, tombol Main navy-emas',
+    '🎮 Tetap 28 game, dompet halaman sendiri, navigasi bawah 5 menu, ID|EN'] },
   { v: '6.10.0', date: '30 Des 2026', title: 'Tema Tahun Baru 2027 + background GIF', items: [
     '🎆 Halaman utama bertema Tahun Baru 2027: background GIF kembang api & confetti orisinal (203 KB, ringan di HP)',
     '🎉 Banner Selamat Tahun Baru 2027 di beranda, kartu game tetap putih dan teks mudah dibaca di atas overlay gelap',
