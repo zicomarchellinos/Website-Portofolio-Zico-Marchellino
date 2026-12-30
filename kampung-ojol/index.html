@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>KAMPUNG OJOL — Open World Indonesia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛵</text></svg>" />
+  <script type="module" crossorigin src="./assets/index-tABMPbdW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-XJXZu00J.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="chip" id="coins">🪙 0</div>
+    <div class="chip" id="mission">Ambil orderan di titik kuning</div>
+    <div class="chip" id="timer">⏱ --</div>
+    <div class="chip" id="fps">FPS --</div>
+    <button class="chip btn" id="pauseBtn" aria-label="Jeda">⏸</button>
+  </div>
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <div id="toast" class="hidden"></div>
+  <div id="speedo"><span id="speed">0</span><small>km/j</small><div id="modeLabel">🏍 Naik motor (E jalan kaki)</div></div>
+  <div id="touchUI">
+    <div id="stick"><div id="stickKnob"></div></div>
+    <div id="touchBtns">
+      <button id="btnMode">🚶</button>
+      <button id="btnCam">🎥</button>
+      <button id="btnPause2">⏸</button>
+    </div>
+  </div>
+</div>
+<div id="menu">
+  <div class="menuCard">
+    <div class="kicker">OPEN WORLD · KOTA &amp; KAMPUNG INDONESIA</div>
+    <h1>KAMPUNG<br/>OJOL</h1>
+    <p class="tag">Antar makanan keliling kampung sebelum dingin. Lewati warung, pasar, masjid, gerobak bakso, angkot, becak — sampai Monas di tengah kota.</p>
+    <div id="loadBox"><div id="loadBar"><div id="loadFill"></div></div><div id="loadText">Memuat asset 3D…</div></div>
+    <button id="playBtn" disabled>▶ MAIN</button>
+    <div class="controls">
+      <span><b>W A S D</b> jalan / gas &amp; belok</span><span><b>Shift</b> ngebut</span>
+      <span><b>E</b> naik / turun motor</span><span><b>C</b> kamera</span>
+      <span><b>Spasi</b> rem</span><span><b>P</b> jeda</span><span><b>Seret mouse</b> putar kamera</span>
+    </div>
+    <p class="credit">Asset 3D: <a href="https://github.com/PandhuWibowo/asia-3d-assets" target="_blank" rel="noopener">Asia 3D Assets</a> oleh Pandhu Wibowo — lisensi CC-BY-4.0. Model dimuat apa adanya (LOD ringan).</p>
+  </div>
+</div>
+<div id="pause" class="hidden">
+  <div class="menuCard small">
+    <h2>Jeda</h2>
+    <button id="resumeBtn">▶ Lanjut</button>
+    <button id="restartBtn" class="ghost">↻ Orderan baru</button>
+    <p class="credit">Asset: Asia 3D Assets (Pandhu Wibowo), CC-BY-4.0.</p>
+  </div>
+</div>
+</body>
+</html>
