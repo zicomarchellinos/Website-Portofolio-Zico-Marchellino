@@ -1667,8 +1667,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.9.1';
-const APP_BUILD = 'chainlygames-6.9.1-20261230';
+const APP_VERSION = '6.10.0';
+const APP_BUILD = 'chainlygames-6.10.0-20261230';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1788,6 +1788,22 @@ function toggleSantaBg() {
 $('bgBtn').addEventListener('click', toggleSantaBg);
 $('hubBgBtn').addEventListener('click', toggleSantaBg);
 syncBgButtons();
+// ---------- 🎆 Tema Tahun Baru 2027 ----------
+const NY_KEY='chainlyGamesNy2027';
+function applyNyTheme(){
+  const on=localStorage.getItem(NY_KEY)!=='off';
+  document.body.classList.toggle('ny2027',on);
+  const b=$('hubNyBtn');
+  if(b){b.textContent=on?'🎆 Tema Tahun Baru 2027: Nyala':'🎆 Tema Tahun Baru 2027: Mati';b.setAttribute('aria-pressed',String(on));}
+  return on;
+}
+$('hubNyBtn')?.addEventListener('click',()=>{
+  const on=localStorage.getItem(NY_KEY)==='off';
+  localStorage.setItem(NY_KEY,on?'on':'off');
+  applyNyTheme();
+  toast(on?'🎆 Tema Tahun Baru 2027 dinyalakan':'🎆 Tema Tahun Baru 2027 dimatikan (tampilan putih-biru).');
+});
+applyNyTheme();
 const profile = initProfile({
   onClose: () => { if (document.querySelector('#tabbar .active')?.dataset.tab === 'profile') setActiveTab('home'); },
   onToggleBackground: () => { const on = santaBg.toggle(); syncBgButtons(); return on; },
@@ -1881,6 +1897,11 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '6.10.0', date: '30 Des 2026', title: 'Tema Tahun Baru 2027 + background GIF', items: [
+    '🎆 Halaman utama bertema Tahun Baru 2027: background GIF kembang api & confetti orisinal (203 KB, ringan di HP)',
+    '🎉 Banner Selamat Tahun Baru 2027 di beranda, kartu game tetap putih dan teks mudah dibaca di atas overlay gelap',
+    '🔘 Tombol Tema Tahun Baru 2027 di menu bawah hub buat mematikan/menyalakan tema, pilihan tersimpan di perangkat',
+    '📱 Layout tetap simple ala aplikasi mobile: header, pencarian, strip dompet, chip kategori, grid 28 game, navigasi bawah 5 menu'] },
   { v: '6.9.1', date: '30 Des 2026', title: 'Halaman utama lebih simple & bersih', items: [
     '📱 Beranda diringkas ala aplikasi mobile: header ringkas, pencarian, strip dompet, chip kategori, lalu grid game langsung',
     '💳 Kartu dompet besar jadi strip ringkas (saldo bisa disembunyikan, poin, tombol ke halaman dompet/)',

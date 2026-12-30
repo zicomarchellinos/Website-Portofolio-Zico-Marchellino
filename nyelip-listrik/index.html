@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#050d2b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="ny2027">
 <canvas id="santaBg" aria-hidden="true"></canvas>
 <div id="loading" role="status" aria-label="Memuat Chainly Games">
   <div class="load-snow" aria-hidden="true"></div>
@@ -149,6 +149,11 @@
         <button type="button" id="hubLangBtn" class="lang-btn" aria-label="Ganti bahasa Indonesia atau English"><b data-lang-id>ID</b><span aria-hidden="true">|</span><span data-lang-en>EN</span></button>
         <button type="button" id="hubNotifBtn" class="app-icon-btn" aria-label="Notifikasi dan hadiah harian">🔔<span id="hubNotifBadge" class="notif-badge" hidden>1</span></button>
       </div>
+      <section class="ny-banner" aria-label="Tema Tahun Baru 2027">
+        <div class="ny-banner-ico" aria-hidden="true">🎆</div>
+        <div><h1>Selamat Tahun Baru <span>2027</span> 🎉</h1>
+        <p>28 game siap dimainkan. Semoga tahun ini penuh skor tertinggi dan hadiah demo!</p></div>
+      </section>
       <div id="hubAccountBar" aria-live="polite"></div>
       <div class="hub-tools">
         <label class="hub-search"><span aria-hidden="true">🔎</span> <input id="hubSearch" type="search" placeholder="Cari game, kategori, atau kata kunci…" aria-label="Cari game" autocomplete="off"></label>
@@ -193,9 +198,10 @@
       </div>
       <div class="hub-actions">
         <button id="hubLeaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
-        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.9.1</button>
+        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.10.0</button>
         <button id="hubFsBtn" type="button" class="ghost-btn">⛶ <span data-i18n="fullscreen">Layar Penuh</span></button>
         <button id="hubBgBtn" type="button" class="ghost-btn">🎅 Background Santa: Nyala</button>
+        <button id="hubNyBtn" type="button" class="ghost-btn" aria-pressed="true">🎆 Tema Tahun Baru 2027: Nyala</button>
         <button id="hubProfileBtn" type="button" class="ghost-btn">👤 <span data-i18n="profile">Profil ChainlySSO</span></button>
         <button id="hubAboutBtn" type="button" class="ghost-btn">ℹ️ <span data-i18n="about">Tentang Aplikasi</span></button>
         <button id="hubChangelogBtn" type="button" class="ghost-btn">🕘 <span data-i18n="changelog">Riwayat Versi</span></button>
@@ -228,7 +234,7 @@
         <p id="raceProfileLine" class="controls-hint"></p>
         <div class="menu-row">
           <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
-          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.9.1</button>
+          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.10.0</button>
         </div>
         <h2>⚙️ Kualitas &amp; Controller</h2>
         <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>
@@ -304,7 +310,7 @@
     <div class="panel lb-panel wallet-panel">
       <div class="about-head"><div class="about-logo" aria-hidden="true">🎮🎅</div>
         <h2>Chainly Games</h2>
-        <p class="about-ver">Versi <b id="aboutVersion">6.9.1</b> · Super App putih-biru</p>
+        <p class="about-ver">Versi <b id="aboutVersion">6.10.0</b> · Tema Tahun Baru 2027</p>
       </div>
       <div class="wallet-tabs" role="tablist" aria-label="Tentang atau riwayat versi">
         <button type="button" id="aboutTabInfo" class="wallet-tab on">ℹ️ Tentang Aplikasi</button>
