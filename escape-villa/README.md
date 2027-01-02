@@ -45,6 +45,6 @@ Model Sketchfab "hotel upstairs hallway" hanya referensi mood — modelnya tidak
 (itu rip dari game lain); semua mesh dibuat sendiri, tekstur CC0 (lihat `assets/LICENSES.md`).
 
 
-## v2.1.0 Ringan
+## v2.1.1 Ringan
 Optimasi HP: kualitas Rendah/Sedang (default Rendah di HP), resolusi adaptif otomatis saat FPS rendah, material Lambert, 2 point light zona, culling per lantai, hujan ringan.
 Lobby punya tombol **About App**: versi, cara main, kredit asset CC0, dan developer.

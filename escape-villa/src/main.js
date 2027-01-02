@@ -13,6 +13,9 @@ audio.setVolume(SETTINGS.volume); audio.setMuted(!SETTINGS.sound);
 let W=innerWidth,H=innerHeight;
 function resize(){ W=innerWidth; H=innerHeight; villa3d?.resize(); }
 addEventListener('resize',resize);
+if(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0||'ontouchstart' in window) document.body.classList.add('touch');
+addEventListener('orientationchange',()=>{resize();setTimeout(resize,120);setTimeout(resize,400);});
+visualViewport?.addEventListener('resize',resize);
 
 // ---------- state ----------
 const S = {px:12.5,py:17.2,pa:-Math.PI/2,pitch:0,floor:1,ghostFloor:1,ghost:{x:12.5,y:7.5,state:'patrol',phase:0},items:[],batts:[],doors:new Set(),light:true,battery:100,crouch:false,jumpY:0,shake:0,mode:'menu'};
@@ -297,7 +300,7 @@ fsBtn.setAttribute('aria-label','Fullscreen');
 fsBtn.style.cssText='position:absolute;top:calc(60px + env(safe-area-inset-top));right:10px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,228,216,.3);background:rgba(10,12,20,.72);color:#fff;font-size:20px;z-index:25;pointer-events:auto';
 document.getElementById('app').appendChild(fsBtn);
 fsBtn.addEventListener('click',()=>{ if(document.fullscreenElement) document.exitFullscreen?.(); else goFullscreen(); });
-document.addEventListener('fullscreenchange',resize);
+document.addEventListener('fullscreenchange',()=>{resize();setTimeout(resize,120);setTimeout(resize,400);});
 
 // ---------- alur ----------
 function startGame(){ reset(); S.mode='play'; audio.ensure();
@@ -343,7 +346,7 @@ $('qualityBtn')?.addEventListener('click',toggleQuality);
 $('qualityBtn2')?.addEventListener('click',toggleQuality);
 syncQualityBtns();
 reset(); S.mode='menu'; resize();
-window.__villa={version:'2.1.0-ringan',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
+window.__villa={version:'2.1.1-fullscreen-joystick',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
   teleport:(x,y,a)=>{S.px=x;S.py=y;if(a!==undefined)S.pa=a;},
   giveAll:()=>{S.items.forEach(i=>i.got=true);updateHUD();}};
 requestAnimationFrame(loop);
