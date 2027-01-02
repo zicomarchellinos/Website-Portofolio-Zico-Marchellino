@@ -1,0 +1,13 @@
+/* Shared Chainly appearance language; no changes to login, CAPTCHA, or SSO scripts. */
+:root{--r:20px;--shadow:0 12px 36px rgba(11,31,74,.09)}
+body{letter-spacing:-.008em}header.top{backdrop-filter:blur(18px)}.card,.stat,.promo-card,.modal-card{border-radius:20px!important}
+.btn,button,input{touch-action:manipulation}button:active{transform:scale(.98)}
+:focus-visible{outline:3px solid #60a5fa!important;outline-offset:3px}
+#cx-theme-toggle{margin-left:auto;background:#fff;color:#0a2a6b;border:1px solid #c9deff;border-radius:999px;padding:9px 12px;font-weight:700;cursor:pointer}
+html[data-cx-theme=dark]{color-scheme:dark;--bg:#0b1220;--card:#162238;--ink:#f0f5ff;--muted:#b8c9df;--line:#30435e;--blue-soft:#152b4b;--blue-line:#35547d;--shadow:0 10px 32px rgba(0,0,0,.22)}
+html[data-cx-theme=dark] body{background:var(--bg);color:var(--ink)}
+html[data-cx-theme=dark] .card,html[data-cx-theme=dark] .stat,html[data-cx-theme=dark] .modal-card,html[data-cx-theme=dark] .chart-card,html[data-cx-theme=dark] .account{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-cx-theme=dark] input,html[data-cx-theme=dark] select,html[data-cx-theme=dark] textarea{background:#101b2d!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-cx-theme=dark] #cx-theme-toggle{background:#203653;color:#f0f5ff;border-color:#45618a}
+@media(max-width:600px){.wrap{padding-inline:14px}.card,.stat{border-radius:17px!important}#cx-theme-toggle{padding:8px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important}}
