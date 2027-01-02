@@ -1,0 +1,50 @@
+/* Chainly Super App 2.0 — structural modern app-shell redesign */
+:root{--app-canvas:#f2f5fa;--app-surface:#fff;--app-ink:#17243c;--app-muted:#718099;--app-border:#e5ebf4;--app-primary:#365cf5;--app-shadow:0 12px 36px rgba(24,42,82,.06)}
+body{background:var(--app-canvas)!important;color:var(--app-ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.shell{max-width:1440px!important;min-height:100dvh;background:transparent!important}
+.shell>header{background:rgba(255,255,255,.94)!important;border:1px solid var(--app-border);box-shadow:var(--app-shadow)!important;border-radius:22px!important;margin:16px 16px 0;padding:14px 20px!important;color:var(--app-ink)!important;display:flex;align-items:center;gap:12px}
+.shell>header .greet{flex:1}.shell>header .greet small{color:var(--app-muted)!important}.shell>header .greet b{font-weight:800;letter-spacing:-.025em}
+.shell>main{padding:14px 16px 120px!important;max-width:none!important}
+.view{animation:appEnter .24s ease}.view h1{font-size:clamp(25px,3vw,34px)!important;letter-spacing:-.05em;margin:10px 2px 18px!important}
+.view h2{letter-spacing:-.035em;font-weight:800}
+#view-home{display:none}#view-home.on{display:block}
+#view-home .cx-hero{min-height:186px;background:linear-gradient(115deg,#132451,#2853d6 68%,#6188ff)!important;border-radius:28px!important;padding:28px 34px!important;box-shadow:0 18px 38px rgba(41,75,172,.18)!important}
+#view-home .cx-hero h2{font-size:clamp(30px,3.8vw,45px)!important;line-height:1.04;margin:12px 0!important}
+#view-home .cx-hero p{font-size:14px!important;max-width:450px}
+#view-home .cx-hero-mark{font-size:72px!important}
+#view-home>.search{width:100%;height:56px!important;border-radius:18px!important;border:1px solid var(--app-border)!important;box-shadow:var(--app-shadow)!important;padding-inline:20px!important;margin:0 0 16px!important}
+#view-home>.wallet{background:linear-gradient(120deg,#121d40,#2547aa 68%,#3b7bd7)!important;border:0!important;border-radius:26px!important;padding:26px 30px!important;box-shadow:0 18px 36px rgba(27,60,141,.17)!important}
+#view-home>.wallet .saldo{font-size:clamp(34px,4vw,48px)!important;font-weight:850!important;letter-spacing:-.055em}
+#view-home>.quick{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px!important;margin:18px 0 30px!important}
+#view-home>.quick button{min-height:104px!important;border:1px solid var(--app-border)!important;border-radius:22px!important;background:var(--app-surface)!important;color:var(--app-ink)!important;box-shadow:var(--app-shadow)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-size:13px;font-weight:750}
+#view-home>.quick .ic{width:46px;height:46px;display:grid;place-items:center;border-radius:16px;background:#eaf0ff!important}
+#view-home .editrow{margin-top:8px!important}#view-home .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
+#view-home .chips button{border-radius:999px!important;white-space:nowrap}
+#view-home #grid{gap:14px!important}
+#view-home .tile{background:var(--app-surface)!important;border:1px solid var(--app-border)!important;border-radius:22px!important;box-shadow:var(--app-shadow)!important;transition:transform .2s,box-shadow .2s}
+#view-home .tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(29,54,101,.13)!important}
+#view-home .card,#view-home .promo,.profcard,.rowitem{border-radius:22px!important;box-shadow:var(--app-shadow)}
+.shell>nav.tabs{background:rgba(255,255,255,.96)!important;border:1px solid var(--app-border)!important;box-shadow:0 -8px 30px rgba(23,46,92,.07)!important;border-radius:22px 22px 0 0!important;backdrop-filter:blur(20px)}
+.shell>nav.tabs button{border-radius:14px!important;font-weight:700}
+.shell>nav.tabs button.on{color:var(--app-primary)!important}
+#cx-theme-toggle{border-radius:14px!important;padding:10px 14px!important;background:#eef2ff!important;color:#2643a6!important;border:0!important}
+.cx-section-caption{font-size:12px;color:var(--app-muted);margin:-8px 0 18px}
+@keyframes appEnter{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:960px){.shell{padding-left:230px!important}.shell>nav.tabs{position:fixed!important;left:max(0px,calc((100vw - 1440px)/2));top:0!important;bottom:0!important;width:220px!important;height:100dvh!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px;padding:94px 14px 24px!important;border-radius:0 26px 26px 0!important;box-shadow:6px 0 35px rgba(20,40,80,.06)!important;z-index:35}
+.shell>nav.tabs:before{content:"CHAINLY";position:absolute;top:30px;left:24px;color:#294dd5;font-weight:900;font-size:22px;letter-spacing:.12em}
+.shell>nav.tabs button{width:100%!important;min-height:56px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px;padding:12px 16px!important;text-align:left}
+.shell>nav.tabs button.on{background:#edf2ff!important}
+.shell>nav.tabs button svg{width:23px!important;height:23px!important}
+.shell>nav.tabs .qrbtn .ic{background:transparent!important;box-shadow:none!important}
+#view-home>.quick{grid-template-columns:repeat(4,minmax(0,1fr))}
+#view-home #grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:1200px){#view-home>.wallet{max-width:100%}#view-home #grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:959px){.shell>header{margin:8px 10px 0!important;padding:12px 14px!important}.shell>main{padding:10px 12px 115px!important}}
+@media(max-width:520px){.shell>header{border-radius:18px!important}.shell>main{padding:8px 12px 108px!important}#view-home .cx-hero{min-height:155px;padding:22px!important;border-radius:24px!important}#view-home .cx-hero h2{font-size:27px!important}#view-home .cx-hero-mark{font-size:43px!important}#view-home>.wallet{padding:22px!important}#view-home>.quick{gap:9px!important}#view-home>.quick button{min-height:88px!important;padding:8px 2px!important;font-size:11px!important;border-radius:17px!important}#view-home>.quick .ic{width:38px;height:38px;border-radius:13px}#view-home #grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.shell>nav.tabs{border-radius:22px 22px 0 0!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}.shell>nav.tabs button{font-size:10px!important}}
+html[data-cx-theme=dark]{--app-canvas:#0b1120;--app-surface:#16243a;--app-ink:#eef4ff;--app-muted:#a7b8d0;--app-border:#2b3d57;--app-shadow:0 12px 36px rgba(0,0,0,.15)}
+html[data-cx-theme=dark] .shell>header,html[data-cx-theme=dark] .shell>nav.tabs{background:#142137!important;color:var(--app-ink)!important}
+html[data-cx-theme=dark] #view-home>.quick button,html[data-cx-theme=dark] #view-home .tile{background:var(--app-surface)!important;color:var(--app-ink)!important;border-color:var(--app-border)!important}
+html[data-cx-theme=dark] #view-home>.search{background:#142137!important;color:var(--app-ink)!important;border-color:var(--app-border)!important}
+html[data-cx-theme=dark] .shell>nav.tabs button.on{background:#213b68!important;color:#a9c6ff!important}
+@media(prefers-reduced-motion:reduce){.view{animation:none!important}}
