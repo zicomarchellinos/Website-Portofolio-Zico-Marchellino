@@ -57,3 +57,19 @@ Referensi mood dari Sketchfab "Horror Ghost Character - Blood Stained Spirit"
 oleh adhamasalah — modelnya **tidak disalin/diunduh** (197,9k segitiga, terlalu
 berat untuk HP); hantu ini mesh + tekstur canvas prosedural orisinal <3k segitiga
 agar tetap ringan.
+
+## v2.3.0 — Welcome Entrance
+Respawn di depan **pintu masuk utama** villa: papan **WELCOME TO VILLA**
+bercahaya di atas pintu dobel kayu yang bisa **dibuka dan ditutup lagi**
+(tombol Ambil / E), teras berkanopi + pilar + karpet merah ke gerbang.
+Halaman gerbang jadi **parkiran berisi 4 mobil 3D** prosedural ringan
+(bodi, kabin kaca, roda, lampu, plat nomor; ikut merge statis + tabrakan),
+garis parkir, dan minimap menampilkan pintu masuk (emas) + mobil.
+
+Jumpscare sound v2.3.0: jeritan realistis **sintesis prosedural orisinal** WebAudio (formant scream + sub-boom + sting disonan + reverb sintetis) — bukan audio YouTube dan bukan sample berhak cipta.
+Hantu v2.3.0 anti-stuck: pathfinding BFS di grid villa, patroli jauh keliling
+seluruh villa (gerbang/parkiran, kolam, ruang-ruang lantai 1, hallway &
+kamar lantai 2 via tangga), chase memakai path ke pemain, dan bila nyaris
+tidak bergerak ±2 detik hantu teleport/respawn ke titik patroli terjauh.
+
+Mode Explore di lobby: bebas keliling villa (lantai 1/2, kolam, parkiran) tanpa hantu mengejar, tanpa timer 03.00, tanpa ending; Mode Story tetap seperti semula.

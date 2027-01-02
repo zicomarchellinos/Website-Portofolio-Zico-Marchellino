@@ -1,4 +1,4 @@
-import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js';
+import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js';
 import { VillaAudio } from './audio.js';
 import { createVillaScene } from './scene3d.js';
 
@@ -18,17 +18,17 @@ addEventListener('orientationchange',()=>{resize();setTimeout(resize,120);setTim
 visualViewport?.addEventListener('resize',resize);
 
 // ---------- state ----------
-const S = {px:12.5,py:17.2,pa:-Math.PI/2,pitch:0,floor:1,ghostFloor:1,ghost:{x:12.5,y:7.5,state:'patrol',phase:0},items:[],batts:[],doors:new Set(),light:true,battery:100,crouch:false,jumpY:0,shake:0,mode:'menu'};
+const S = {px:START.x,py:START.y,pa:START.a,pitch:0,floor:1,ghostFloor:1,ghost:{x:12.5,y:7.5,state:'patrol',phase:0},items:[],batts:[],doors:new Set(),entranceOpen:false,light:true,battery:100,crouch:false,jumpY:0,shake:0,mode:'menu'};
 let villa3d=null;
-function reset(){
-  S.mode='menu'; S.t=0; S.clockMin=23*60; // 23:00 -> 03:00 = 240 menit game
+function reset(explore=false){
+  S.explore=explore; S.mode='menu'; S.t=0; S.clockMin=23*60; // 23:00 -> 03:00 = 240 menit game
   S.px=START.x; S.py=START.y; S.pa=START.a; S.pitch=0;
   S.stamina=100; S.battery=100; S.light=true; S.hidden=false; S.sprint=false;
   S.items=ITEMS.map(i=>({...i,got:false}));
   S.batts=BATTERIES.map(b=>({...b,got:false}));
-  S.doors=new Set(); S.doorScareDone=false; S.mirrorScareDone=false; S.poolScareDone=false;
-  S.ghost={x:12.5,y:7.5,wp:0,state:'patrol',loseT:0,phase:Math.random()*9};
-  S.stepAcc=0; S.whisperT=18; S.heartT=0; S.shake=0; S.msg=''; S.msgT=0; S.endKind=null;
+  S.doors=new Set(); S.entranceOpen=false; S.doorScareDone=false; S.mirrorScareDone=false; S.poolScareDone=false;
+  S.ghost={x:12.5,y:7.5,state:'patrol',loseT:0,phase:Math.random()*9,path:null,patrolT:null,repathT:0}; S.ghostStuckT=0; S.ghostLastX=12.5; S.ghostLastY=7.5;
+  S.stepAcc=0; S.whisperT=18; S.heartT=0; S.shake=0;   S.msg=explore?'🧭 Mode Explore — bebas keliling villa, tanpa hantu & timer.':'🏠 Welcome to Villa… buka pintu masuknya.'; S.msgT=4; S.endKind=null;
   S.joy={x:0,y:0}; S.keys={}; S.floor=1; S.ghostFloor=1; S.ghostStairT=0; S.jumpY=0; S.jumpV=0; S.crouch=false;
   updateHUD();
 }
@@ -40,7 +40,10 @@ function tile(x,y,floor=S.floor){ const rows=floor===2?mapRows2:mapRows1;
   const ch=rows[gy][gx];
   if(ch==='D' && S.doors.has(gx+','+gy)) return '.';
   return ch; }
-function blocked(x,y){ return solid(tile(x,y)) || tile(x,y)==='D'; }
+function blocked(x,y){ const ch=tile(x,y);
+  if(solid(ch)||ch==='D'||(ch==='E'&&!S.entranceOpen)) return true;
+  if(S.floor===1) for(const c of CARS) if(Math.abs(x-c.x)<.72&&Math.abs(y-c.y)<1.32) return true; // mobil parkir
+  return false; }
 function moveActor(a,dx,dy,r=.28){
   if(!blocked(a.x+dx+Math.sign(dx)*r,a.y) && !blocked(a.x+dx+Math.sign(dx)*r,a.y-r*.7) && !blocked(a.x+dx+Math.sign(dx)*r,a.y+r*.7)) a.x+=dx;
   if(!blocked(a.x,a.y+dy+Math.sign(dy)*r) && !blocked(a.x-r*.7,a.y+dy+Math.sign(dy)*r) && !blocked(a.x+r*.7,a.y+dy+Math.sign(dy)*r)) a.y+=dy;
@@ -49,6 +52,38 @@ function los(x1,y1,x2,y2,floor=S.floor){ const d=Math.hypot(x2-x1,y2-y1), n=Math
   for(let i=1;i<n;i++){ const t=i/n; const c=tile(x1+(x2-x1)*t,y1+(y2-y1)*t,floor); if(solid(c)||c==='D') return false; }
   return true; }
 const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+// ---------- pathfinding hantu (BFS grid, anti-stuck) ----------
+// Hantu bisa menembus pintu (D/E) tapi tidak menembus dinding/kolam/gerbang.
+function ghostPassable(floor,x,y){ const rows=floor===2?mapRows2:mapRows1;
+  if(y<0||y>=rows.length||x<0||x>=rows[0].length) return false;
+  const ch=rows[y][x]; return ch!=='#'&&ch!=='P'&&ch!=='G'; }
+function ghostPath(floor,sx,sy,tx,ty){
+  const rows=floor===2?mapRows2:mapRows1, W=rows[0].length, H=rows.length;
+  const start=[Math.floor(sx),Math.floor(sy)], goal=[Math.floor(tx),Math.floor(ty)];
+  if(!ghostPassable(floor,goal[0],goal[1])) return null;
+  const prev=new Map(), q=[start], seen=new Set([start.join(',')]);
+  while(q.length){ const [x,y]=q.shift();
+    if(x===goal[0]&&y===goal[1]){ const path=[]; let cur=[x,y];
+      while(cur){ path.unshift({x:cur[0]+.5,y:cur[1]+.5}); cur=prev.get(cur.join(',')); }
+      path.push({x:tx,y:ty}); return path.slice(1); }
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx,ny=y+dy,k=nx+','+ny;
+      if(!seen.has(k)&&ghostPassable(floor,nx,ny)){ seen.add(k); prev.set(k,[x,y]); q.push([nx,ny]); } } }
+  return null; }
+// Patroli seluruh villa: gerbang/parkiran, kolam, semua ruangan lantai 1 & 2.
+const GHOST_PATROL=[
+  {x:12.5,y:17.5,f:1},{x:19.5,y:17.5,f:1},{x:4.5,y:13.5,f:1},{x:14,y:12.5,f:1},
+  {x:13.5,y:6.5,f:1},{x:4.5,y:7.5,f:1},{x:4.5,y:2.5,f:1},{x:21.5,y:4.5,f:1},
+  {x:21.5,y:7.5,f:1},{x:21.5,y:16.5,f:1},{x:4.5,y:16.5,f:1},
+  {x:4.5,y:2.5,f:2},{x:13.5,y:3.5,f:2},{x:21.5,y:3.5,f:2},{x:17,y:7.5,f:2},
+  {x:14,y:11.5,f:2},{x:4.5,y:11.5,f:2},{x:13,y:17.5,f:2},{x:22.5,y:11.5,f:2},
+];
+function ghostTeleportFar(){ // respawn jauh bila stuck: titik patroli terjauh dari pemain
+  let best=GHOST_PATROL[0],bd=-1;
+  for(const t of GHOST_PATROL){ const d=dist(t.x,t.y,S.px,S.py)+(t.f!==S.floor?6:0);
+    if(d>bd){bd=d;best=t;} }
+  S.ghost.x=best.x; S.ghost.y=best.y; S.ghostFloor=best.f;
+  S.ghost.path=null; S.ghost.state='patrol'; S.ghostStuckT=0; audio.whisper(); }
+
 
 // ---------- HUD / pesan ----------
 function clockStr(){ const m=Math.floor(S.clockMin)%(24*60);
@@ -57,14 +92,15 @@ let hudCache={};
 function setText(id,v){ if(hudCache[id]!==v){hudCache[id]=v;$(id).textContent=v;} }
 function updateHUD(force){ const now=performance.now();
   if(!force && now-(hudCache.t||0)<160) return; hudCache.t=now;
-  setText('clock',clockStr());
+  setText('clock',S.explore?'🧭 Explore':clockStr());
   for(const it of S.items) $('it-'+it.id).className=it.got?'got':'';
   const sw=Math.round(S.stamina)+'%', bw=Math.round(S.battery)+'%';
   if(hudCache.sw!==sw){hudCache.sw=sw;$('stamBar').style.width=sw;}
   if(hudCache.bw!==bw){hudCache.bw=bw;$('battBar').style.width=bw;}
   $('battBar').style.background=S.battery<25?'#ff6b5e':'#ffd76a';
   const n=S.items.filter(i=>i.got).length;
-  setText('objective', n<3 ? `${roomName(S.floor,S.px,S.py)} · Benda ritual ${n}/3 — sebelum 03.00`
+  setText('objective', S.explore ? `🧭 Explore · ${roomName(S.floor,S.px,S.py)} — bebas keliling, tanpa hantu`
+    : n<3 ? `${roomName(S.floor,S.px,S.py)} · Benda ritual ${n}/3 — sebelum 03.00`
     : 'Segel terbuka! Pergi ke gerbang selatan dan buka sebelum 03.00');
   $('btnLight').classList.toggle('on',S.light);
   $('btnSprint').classList.toggle('on',S.sprint);
@@ -74,7 +110,7 @@ function showPrompt(t){ const p=$('prompt'); if(t){p.textContent=t;p.classList.r
 
 // ---------- jumpscare ----------
 let scareTimer=null;
-function jumpscare(){ if(S.mode!=='play') return;
+function jumpscare(){ if(S.mode!=='play'||S.explore) return;
   $('jumpscare').classList.remove('hidden'); audio.scream(); S.shake=1;
   clearTimeout(scareTimer); scareTimer=setTimeout(()=>$('jumpscare').classList.add('hidden'),850); }
 
@@ -88,6 +124,12 @@ function nearestInteract(){
       updateHUD(); }};
   for(const b of S.batts) if(S.floor===1 && !b.got && dist(S.px,S.py,b.x,b.y)<1.05)
     return {label:'Ambil 🔋 baterai', act:()=>{ b.got=true; S.battery=Math.min(100,S.battery+45); audio.battery(); S.msg='🔋 Baterai +45'; S.msgT=2; updateHUD(); }};
+  // pintu masuk utama: bisa dibuka & ditutup lagi
+  if(S.floor===1 && dist(S.px,S.py,ENTRANCE.x,ENTRANCE.y)<1.6 && Math.cos(Math.atan2(ENTRANCE.y-S.py,ENTRANCE.x-S.px)-S.pa)>.15)
+    return {label:S.entranceOpen?'Tutup pintu masuk 🚪':'Buka pintu masuk 🚪', act:()=>{
+      S.entranceOpen=!S.entranceOpen; audio.creak();
+      S.msg=S.entranceOpen?'🏠 Welcome to Villa…':'Pintu masuk ditutup.'; S.msgT=2.5;
+      if(S.entranceOpen&&!S.doorScareDone&&Math.random()<.4){ S.doorScareDone=true; setTimeout(jumpscare,350); } }};
   // pintu di depan
   const fx=S.px+Math.cos(S.pa)*.95, fy=S.py+Math.sin(S.pa)*.95;
   if(tile(fx,fy)==='D') return {label:'Buka pintu 🚪', act:()=>{
@@ -95,7 +137,8 @@ function nearestInteract(){
     if(!S.doorScareDone && Math.random()<.55){ S.doorScareDone=true; setTimeout(jumpscare,260); }
   }};
   if(S.floor===1 && dist(S.px,S.py,GATE.x,GATE.y)<1.7 && Math.cos(Math.atan2(GATE.y-S.py,GATE.x-S.px)-S.pa)>.25) return {label: S.items.every(i=>i.got)?'Buka gerbang! 🔓':'Gerbang tersegel 🔒 (butuh 3 benda ritual)',
-    act:()=>{ if(S.items.every(i=>i.got)) endGame('escape'); else { audio.creak(); S.msg='Segel menolak. Kumpulkan tiga benda ritual dulu.'; S.msgT=3; } }};
+    act:()=>{ if(S.explore){ audio.creak(); S.msg='🧭 Mode Explore — gerbang hanya untuk dilihat. Keliling saja sepuasnya!'; S.msgT=3; }
+      else if(S.items.every(i=>i.got)) endGame('escape'); else { audio.creak(); S.msg='Segel menolak. Kumpulkan tiga benda ritual dulu.'; S.msgT=3; } }};
   if(dist(S.px,S.py,STAIRS.x,STAIRS.y)<1.35) return {label:S.floor===1?'Naik tangga ke Lantai 2 🪜':'Turun tangga ke Lantai 1 🪜',
     act:()=>{ S.floor=S.floor===1?2:1; S.px=STAIRS.x-1.2; S.py=STAIRS.y; audio.creak();
       S.msg=S.floor===2?'🪜 Lantai 2 — kamar utama, balkon…':'🪜 Lantai 1'; S.msgT=2.5;
@@ -110,7 +153,7 @@ function toggleHide(){ S.hidden=!S.hidden; $('hideOverlay').classList.toggle('hi
 function interact(){ const n=nearestInteract(); if(n) n.act(); }
 
 // ---------- akhir game ----------
-function endGame(kind){ if(S.mode==='end') return; S.mode='end'; S.endKind=kind;
+function endGame(kind){ if(S.mode==='end'||S.explore) return; S.mode='end'; S.endKind=kind;
   document.exitPointerLock?.();
   const n=S.items.filter(i=>i.got).length;
   const data={
@@ -129,8 +172,8 @@ function endGame(kind){ if(S.mode==='end') return; S.mode='end'; S.endKind=kind;
 // ---------- update ----------
 function update(dt){
   if(S.mode!=='play') return;
-  S.t+=dt; S.clockMin+=dt*(240/360); // 6 menit nyata = 23.00→03.00
-  if(S.clockMin>=27*60){ endGame('time'); return; }
+  S.t+=dt; if(!S.explore){ S.clockMin+=dt*(240/360); // 6 menit nyata = 23.00→03.00
+    if(S.clockMin>=27*60){ endGame('time'); return; } }
   if(S.msgT>0) S.msgT-=dt;
   // gerak pemain
   let mx=0,my=0;
@@ -155,7 +198,7 @@ function update(dt){
   if(S.jumpV!==0||S.jumpY>0){ S.jumpY+=S.jumpV*dt; S.jumpV-=9.5*dt;
     if(S.jumpY<=0){ S.jumpY=0; S.jumpV=0; audio.step(true); } }
   // baterai
-  if(S.light){ S.battery=Math.max(0,S.battery-dt*(100/270)); if(S.battery<=0){S.light=false;S.msg='🔦 Baterai habis! Cari baterai cadangan.';S.msgT=3;} }
+  if(S.light&&!S.explore){ S.battery=Math.max(0,S.battery-dt*(100/270)); if(S.battery<=0){S.light=false;S.msg='🔦 Baterai habis! Cari baterai cadangan.';S.msgT=3;} }
   // pemicu jumpscare cermin & kolam
   if(S.floor===1 && !S.mirrorScareDone && dist(S.px,S.py,MIRROR.x,MIRROR.y)<1.6 && los(S.px,S.py,MIRROR.x,MIRROR.y)){
     S.mirrorScareDone=true; jumpscare(); }
@@ -163,30 +206,59 @@ function update(dt){
     S.poolScareDone=true; setTimeout(jumpscare,400); }
   // bisikan acak
   S.whisperT-=dt; if(S.whisperT<=0){ S.whisperT=16+Math.random()*22; audio.whisper(); }
-  // ----- hantu AI -----
+  // ----- hantu AI: pathfinding BFS, patroli seluruh villa, anti-stuck -----
+  if(!S.explore){
   const g=S.ghost; g.phase+=dt*3;
   const gd=dist(g.x,g.y,S.px,S.py);
-  if(S.ghostFloor!==S.floor){ S.ghostStairT-=dt; if(S.ghostStairT<=0){ S.ghostFloor=S.floor; S.ghost.x=STAIRS.x; S.ghost.y=STAIRS.y; audio.whisper(); } }
   const canSee=S.ghostFloor===S.floor && !S.hidden && gd<(S.crouch?3.4:7.5) && los(g.x,g.y,S.px,S.py) && (S.light||gd<3.2);
   if(canSee) g.state='chase';
-  let tx,ty,sp;
-  if(g.state==='chase'){ tx=S.px; ty=S.py; sp=2.62;
-    if(S.hidden||gd>10){ g.state='search'; g.loseT=4; } }
-  else if(g.state==='search'){ tx=S.px; ty=S.py; sp=1.7; g.loseT-=dt;
-    if(g.loseT<=0) g.state='patrol'; }
-  else { const wp=WAYPOINTS[g.wp]; tx=wp.x; ty=wp.y; sp=1.25;
-    if(dist(g.x,g.y,tx,ty)<.5) g.wp=(g.wp+1)%WAYPOINTS.length; }
-  const ga=Math.atan2(ty-g.y,tx-g.x);
-  const before={x:g.x,y:g.y};
-  moveActor(g,Math.cos(ga)*sp*dt,Math.sin(ga)*sp*dt,.3);
-  if(Math.hypot(g.x-before.x,g.y-before.y)<sp*dt*.25){ // tersangkut: geser menyamping / ganti waypoint
-    moveActor(g,Math.cos(ga+Math.PI/2)*sp*dt,Math.sin(ga+Math.PI/2)*sp*dt,.3);
-    if(g.state==='patrol') g.wp=(g.wp+1)%WAYPOINTS.length;
-    if(g.state==='chase'&&gd>1.2){ /* hantu menembus pintu tertutup perlahan */ g.x+=Math.cos(ga)*sp*.55*dt; g.y+=Math.sin(ga)*sp*.55*dt; }
+  // tentukan target & kecepatan
+  let target, sp;
+  if(g.state==='chase'){ sp=2.62;
+    target=S.ghostFloor===S.floor?{x:S.px,y:S.py,f:S.floor}:{x:STAIRS.x-1.2,y:STAIRS.y,f:S.ghostFloor};
+    if(S.hidden||gd>11){ g.state='search'; g.loseT=4; } }
+  else if(g.state==='search'){ sp=1.85;
+    target=S.ghostFloor===S.floor?{x:S.px,y:S.py,f:S.floor}:{x:STAIRS.x-1.2,y:STAIRS.y,f:S.ghostFloor};
+    g.loseT-=dt; if(g.loseT<=0){ g.state='patrol'; g.path=null; } }
+  else { sp=1.4; if(!g.patrolT) g.patrolT=GHOST_PATROL[Math.floor(Math.random()*GHOST_PATROL.length)];
+    target=g.patrolT;
+    if(S.ghostFloor===target.f && dist(g.x,g.y,target.x,target.y)<.6){
+      // target berikutnya: pilih yang jauh agar hantu bergerak jauh keliling villa
+      const far=GHOST_PATROL.filter(t=>dist(t.x,t.y,g.x,g.y)>7);
+      g.patrolT=far.length?far[Math.floor(Math.random()*far.length)]
+        :GHOST_PATROL[Math.floor(Math.random()*GHOST_PATROL.length)];
+      target=g.patrolT; g.path=null; } }
+  // beda lantai: jalan ke tangga dulu, lalu pindah lantai
+  let goal=target;
+  if(S.ghostFloor!==target.f){
+    if(dist(g.x,g.y,STAIRS.x-1.2,STAIRS.y)<.7){
+      S.ghostFloor=target.f; g.x=STAIRS.x-1.2; g.y=STAIRS.y; g.path=null; audio.whisper();
+    } else goal={x:STAIRS.x-1.2,y:STAIRS.y,f:S.ghostFloor};
   }
+  // hitung ulang path berkala (chase lebih sering) / saat target berubah
+  g.repathT=(g.repathT||0)-dt;
+  const goalKey=goal.x.toFixed(1)+','+goal.y.toFixed(1)+','+S.ghostFloor;
+  if(!g.path||!g.path.length||g.goalKey!==goalKey&&g.repathT<=0||g.state==='chase'&&g.repathT<=0){
+    g.path=ghostPath(S.ghostFloor,g.x,g.y,goal.x,goal.y); g.goalKey=goalKey;
+    g.repathT=g.state==='chase'?.7:2.5;
+    if(!g.path){ if(g.state==='patrol'){ g.patrolT=null; } else ghostTeleportFar(); }
+  }
+  // ikuti path node demi node
+  if(g.path&&g.path.length){
+    const node=g.path[0];
+    if(dist(g.x,g.y,node.x,node.y)<.22) g.path.shift();
+    else { const ga=Math.atan2(node.y-g.y,node.x-g.x);
+      g.x+=Math.cos(ga)*sp*dt; g.y+=Math.sin(ga)*sp*dt; }
+  }
+  // anti-stuck: nyaris tidak bergerak 2,2 detik padahal harusnya jalan -> teleport jauh
+  S.ghostStuckT=(S.ghostStuckT||0)+dt;
+  if(S.ghostStuckT>2.2){ const moved=dist(g.x,g.y,S.ghostLastX??g.x,S.ghostLastY??g.y);
+    S.ghostLastX=g.x; S.ghostLastY=g.y; S.ghostStuckT=0;
+    if(moved<.18 && S.mode==='play') ghostTeleportFar(); }
   // detak jantung makin cepat saat dekat
   if(S.ghostFloor===S.floor && gd<6){ S.heartT-=dt; if(S.heartT<=0){ S.heartT=.45+gd*.11; audio.heartbeat(1-gd/6); } }
   if(S.ghostFloor===S.floor && !S.hidden && gd<.62){ jumpscare(); setTimeout(()=>endGame('caught'),700); S.mode='scare'; return; }
+  } // akhir blok hantu (nonaktif di Mode Explore)
   if(S.shake>0) S.shake=Math.max(0,S.shake-dt*1.6);
   S.promptT=(S.promptT||0)-dt;
   if(S.promptT<=0){ S.promptT=.12; const n=nearestInteract();
@@ -265,7 +337,9 @@ function mmPrerender(floor){ const rows=floor===2?MAP2:MAP, W=rows[0].length, H=
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const ch=rows[y][x];
     if(ch==='#'){ g.fillStyle='#3d4a63'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); }
     else if(ch==='P'){ g.fillStyle='#1b7f74'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); }
-    else if(ch==='D'){ g.fillStyle='#8a6a3a'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); } }
+    else if(ch==='D'){ g.fillStyle='#8a6a3a'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); }
+    else if(ch==='E'){ g.fillStyle='#ffd76a'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); } }
+  if(floor===1) for(const c of CARS){ g.fillStyle='#9aa7bd'; g.fillRect((c.x-.55)*sx,(c.y-1.15)*sy,1.1*sx,2.3*sy); }
   mmBase[floor]=cv; }
 mmPrerender(1); mmPrerender(2);
 let mmT=0, mmOn=localStorage.getItem('villaMap')!=='0';
@@ -303,14 +377,15 @@ fsBtn.addEventListener('click',()=>{ if(document.fullscreenElement) document.exi
 document.addEventListener('fullscreenchange',()=>{resize();setTimeout(resize,120);setTimeout(resize,400);});
 
 // ---------- alur ----------
-function startGame(){ reset(); S.mode='play'; audio.ensure();
+function startGame(explore=false){ reset(explore); S.mode='play'; audio.ensure();
   $('menu').classList.add('hidden'); $('endScreen').classList.add('hidden');
   $('pauseScreen').classList.add('hidden'); $('hud').classList.remove('hidden');
   if(SETTINGS.fullscreen) goFullscreen(); updateHUD(); }
 function pauseGame(){ if(S.mode!=='play')return; S.mode='pause'; $('pauseScreen').classList.remove('hidden'); document.exitPointerLock?.(); }
-$('startBtn').addEventListener('click',startGame);
-$('againBtn').addEventListener('click',startGame);
-$('restartBtn').addEventListener('click',startGame);
+$('startBtn').addEventListener('click',()=>startGame(false));
+$('exploreBtn')?.addEventListener('click',()=>startGame(true));
+$('againBtn').addEventListener('click',()=>startGame(S.explore));
+$('restartBtn').addEventListener('click',()=>startGame(S.explore));
 $('resumeBtn').addEventListener('click',()=>{ S.mode='play'; $('pauseScreen').classList.add('hidden'); });
 $('pauseBtn').addEventListener('click',pauseGame);
 $('muteBtn').addEventListener('click',()=>{ audio.ensure(); SETTINGS.sound=!SETTINGS.sound;
@@ -346,16 +421,16 @@ $('qualityBtn')?.addEventListener('click',toggleQuality);
 $('qualityBtn2')?.addEventListener('click',toggleQuality);
 syncQualityBtns();
 reset(); S.mode='menu'; resize();
-window.__villa={version:'2.2.0-blood-spirit',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
+window.__villa={version:'2.3.0-welcome-entrance',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
   teleport:(x,y,a)=>{S.px=x;S.py=y;if(a!==undefined)S.pa=a;},
   giveAll:()=>{S.items.forEach(i=>i.got=true);updateHUD();}};
 requestAnimationFrame(loop);
 
 // Hook screenshot/QA: ?shot=hallway|pool|billiard|bedroom|gate|ghost|lobby
-const shotPos={lobby:[13,16.4,-Math.PI/2,1],pool:[17.2,3.5,Math.PI,1],billiard:[4.5,15.2,-Math.PI/2,1],
- bedroom:[7.9,4.6,Math.PI,2],hallway:[10.6,11.5,0,2],gate:[13,16.4,Math.PI/2,1],ghost:[13,13.5,-Math.PI/2,1],scare:[13,13.5,-Math.PI/2,1]};
+const shotPos={lobby:[11.5,18.2,-Math.PI/2,1],entrance:[11.5,18.2,-Math.PI/2,1],parking:[15,17.5,0,1],pool:[17.2,3.5,Math.PI,1],billiard:[4.5,15.2,-Math.PI/2,1],
+ bedroom:[7.9,4.6,Math.PI,2],hallway:[10.6,11.5,0,2],gate:[12.5,16.6,Math.PI/2,1],ghost:[13,13.5,-Math.PI/2,1],scare:[13,13.5,-Math.PI/2,1]};
 const shot=new URLSearchParams(location.search).get('shot');
-if(shot&&shotPos[shot]){ startGame(); const [x,y,a,fl]=shotPos[shot];
+if(shot&&shotPos[shot]){ startGame(new URLSearchParams(location.search).get('explore')==='1'); const [x,y,a,fl]=shotPos[shot];
   S.floor=fl; S.px=x; S.py=y; S.pa=a; S.ghost.x=20; S.ghost.y=17;
   if(shot==='ghost'){ S.ghost.x=13; S.ghost.y=10.8; S.ghost.state='chase'; }
   if(shot==='scare'){ setTimeout(()=>{ jumpscare(); setInterval(()=>$('jumpscare').classList.remove('hidden'),200); },350); } }

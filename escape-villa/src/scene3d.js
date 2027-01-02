@@ -2,7 +2,7 @@
 // Model dibangun prosedural (bukan model Sketchfab/Silent Hill).
 // Tekstur CC0 dari assets-data (Poly Haven/ambientCG via GitHub zuujis-cc0).
 import * as THREE from './vendor/three.module.min.js';
-import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, STAIRS, WINDOWS, FURNITURE } from './map.js';
+import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js';
 import { ASSET_DATA } from './assets-data.js';
 
 const FLOOR_Y = { 1: 0, 2: 3.6 };
@@ -409,8 +409,89 @@ export function createVillaScene(canvas, S) {
     cyl(g1, .14, .2, .34, x, 2.35, z, M.iron); sph(g1, .09, x, 2.35, z, M.lampGlow);
     lanterns.push(glowSprite(g1, x, 2.35, z, 0xff9a3c, 1.35, .5));
   }
-  tree(g1, 17.6, 16.8, true); tree(g1, 8.6, 17.4); plant(g1, 11.2, 16.6); plant(g1, 16.8, 17.6);
+  tree(g1, 15.3, 18.4, true); tree(g1, 8.6, 17.4); plant(g1, 10.2, 16.5); plant(g1, 12.9, 16.5);
 
+
+  // ---------- pintu masuk utama + papan Welcome to Villa + parkiran mobil ----------
+  {
+    const g = g1, ex = ENTRANCE.x, ez = ENTRANCE.y; // sel E (11,15), muka selatan z=16
+    // dinding pengisi di atas/samping pintu masuk
+    box(g, 1.0, WALL_H - 2.45, 1, ex, 2.45 + (WALL_H - 2.45) / 2, ez, M.wall);
+    // kusen megah + daun pintu dobel berengsel (bisa dibuka-tutup)
+    box(g, .16, 2.5, .5, ex - .58, 1.25, ez + .28, M.woodDark);
+    box(g, .16, 2.5, .5, ex + .58, 1.25, ez + .28, M.woodDark);
+    box(g, 1.32, .18, .5, ex, 2.52, ez + .28, M.woodDark);
+    for (const side of [-1, 1]) {
+      const pivot = new THREE.Group();
+      pivot.position.set(ex + side * .5, 0, ez + .28); pivot.userData.isDoorPivot = true; g.add(pivot);
+      box(pivot, .5, 2.42, .09, -side * .25, 1.21, 0, M.door);
+      box(pivot, .34, .85, .04, -side * .25, 1.72, .06, M.wood);
+      box(pivot, .34, .8, .04, -side * .25, .62, .06, M.wood);
+      sph(pivot, .055, -side * .09, 1.08, .1, M.brass);
+      cyl(pivot, .02, .02, .3, -side * .09, 1.08, .1, M.brass); // handle tarik kuningan
+      doorPivots.set(`entrance,${side}`, { pivot, open01: 0, entrance: true, side });
+    }
+    // papan WELCOME TO VILLA (tekstur canvas orisinal) di atas pintu
+    const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 192;
+    const s2 = sc.getContext('2d');
+    s2.fillStyle = '#241407'; s2.fillRect(0, 0, 1024, 192);
+    s2.strokeStyle = '#c9a24d'; s2.lineWidth = 8; s2.strokeRect(14, 14, 996, 164);
+    s2.fillStyle = '#f3d98b'; s2.textAlign = 'center'; s2.textBaseline = 'middle';
+    s2.font = '700 92px Georgia, "Times New Roman", serif';
+    s2.shadowColor = 'rgba(255,170,60,.85)'; s2.shadowBlur = 26;
+    s2.fillText('WELCOME TO VILLA', 512, 100);
+    const signTex = new THREE.CanvasTexture(sc); signTex.colorSpace = THREE.SRGBColorSpace; signTex.anisotropy = 4;
+    box(g, 3.1, .62, .12, ex, 2.92, ez + .56, M.woodDark);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.95, .55),
+      new THREE.MeshBasicMaterial({ map: signTex }));
+    sign.position.set(ex, 2.92, ez + .63); g.add(sign);
+    glowSprite(g, ex, 2.92, ez + .95, 0xffb45e, 3.2, .32);
+    // teras masuk: kanopi, pilar, anak tangga, karpet merah ke gerbang
+    box(g, 3.4, .14, 1.5, ex, 3.32, ez + 1.05, M.woodDark);
+    box(g, 3.6, .08, 1.7, ex, 3.42, ez + 1.05, M.brick);
+    for (const dx of [-1.5, 1.5]) {
+      cyl(g, .11, .14, 3.3, ex + dx, 1.65, ez + 1.65, M.stone);
+      sph(g, .09, ex + dx, 2.55, ez + 1.85, M.lampGlow);
+      glowSprite(g, ex + dx, 2.55, ez + 1.95, 0xff9a3c, 1.25, .5);
+    }
+    box(g, 2.4, .12, .8, ex, .06, ez + .95, M.stone);
+    box(g, 2.0, .12, .55, ex, .16, ez + .72, M.marble);
+    box(g, 1.15, .035, 3.1, ex + .55, .025, ez + 2.35, M.carpet);
+    box(g, .09, .04, 3.1, ex - .02, .03, ez + 2.35, M.carpetTrim);
+    box(g, .09, .04, 3.1, ex + 1.12, .03, ez + 2.35, M.carpetTrim);
+    // garis parkir halaman gerbang
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xd8d2c4 });
+    for (const c of CARS) {
+      box(g, .07, .02, 2.7, c.x - .85, .015, c.y, lineMat);
+      box(g, .07, .02, 2.7, c.x + .85, .015, c.y, lineMat);
+      box(g, 1.77, .02, .07, c.x, .015, c.y - 1.35, lineMat);
+    }
+    // mobil 3D ringan (prosedural, ikut merge statis: ~14 mesh/mobil)
+    const carMats = new Map();
+    const carMat = col => { if (!carMats.has(col)) carMats.set(col,
+      new THREE.MeshLambertMaterial({ color: col, roughness: .35 })); return carMats.get(col); };
+    const glassMat = new THREE.MeshLambertMaterial({ color: 0x10161f, roughness: .15, emissive: 0x1a2a3a, emissiveIntensity: .5 });
+    for (const c of CARS) {
+      const car = new THREE.Group(); car.position.set(c.x, 0, c.y); g.add(car);
+      const body = carMat(c.color);
+      box(car, 1.12, .42, 2.3, 0, .48, 0, body);                    // bodi bawah
+      box(car, 1.16, .16, 2.34, 0, .3, 0, M.iron);                  // bumper/skirt
+      box(car, .98, .4, 1.25, 0, .88, .12, glassMat);               // kabin kaca
+      box(car, 1.02, .09, 1.32, 0, 1.11, .12, body);                // atap
+      box(car, 1.0, .1, .5, 0, .72, -1.0, body);                    // kap mesin
+      for (const dx of [-.52, .52]) for (const dz of [-.78, .78]) {
+        const w = cyl(car, .27, .27, .16, dx, .27, dz, M.iron, 12); w.rotation.z = Math.PI / 2;
+        const hub = cyl(car, .12, .12, .18, dx, .27, dz, M.marble, 8); hub.rotation.z = Math.PI / 2;
+      }
+      for (const dx of [-.36, .36]) {
+        sph(car, .085, dx, .55, -1.17, M.lampGlow, 1.25, .8, .45); // lampu depan
+        box(car, .24, .09, .04, dx, .58, 1.17, M.redGlow);         // lampu belakang
+      }
+      glowSprite(car, 0, .55, -1.35, 0xffd9a0, 1.15, .3);
+      box(car, .44, .13, .03, 0, .38, 1.18, M.white);               // plat nomor
+      box(car, .06, .14, .2, -.6, .86, -.42, body); box(car, .06, .14, .2, .6, .86, -.42, body); // spion
+    }
+  }
 
   // ---------- merge statis: gabung mesh diam per material ----------
   function mergeStatic(floorGroup) {
@@ -590,8 +671,8 @@ export function createVillaScene(canvas, S) {
     const bob = Math.sin(bobT) * .035;
     if (S.mode === 'menu') {
       // kamera menu: melayang di lobi menghadap kolam/hallway
-      camera.position.set(13 + Math.sin(t * .12) * 1.6, 1.9, 16.8);
-      camera.lookAt(13.5, 1.3, 6);
+      camera.position.set(11.5 + Math.sin(t * .12) * 1.4, 1.85, 18.7);
+      camera.lookAt(11.5, 1.75, 15.2);
     } else {
       const eye = baseY + 1.62 - (S.crouch ? .48 : 0) + (S.jumpY || 0) + bob;
       const shake = (S.shake || 0) * .06;
@@ -608,6 +689,12 @@ export function createVillaScene(canvas, S) {
     flash.target.position.copy(camera.position).add(fwd.multiplyScalar(8));
     // pintu membuka beranimasi
     for (const [key, d] of doorPivots) {
+      if (d.entrance) { // pintu masuk dobel: buka ke dalam, bisa ditutup lagi
+        const target = S.entranceOpen ? 1 : 0;
+        d.open01 += (target - d.open01) * Math.min(1, dt * 3.2);
+        d.pivot.rotation.y = d.side * d.open01 * 1.75;
+        continue;
+      }
       const [fl, x, y] = key.split(',');
       const target = S.doors && S.doors.has(`${x},${y}`) && +fl === S.floor ? 1 : (d.open01 > 0 && +fl !== S.floor ? d.open01 : 0);
       d.open01 += (target - d.open01) * Math.min(1, dt * 3.2);
@@ -623,7 +710,7 @@ export function createVillaScene(canvas, S) {
     S.batts.forEach((b, i) => { if (battMeshes[i]) battMeshes[i].visible = !b.got; });
     // hantu melayang mengejar
     const g = S.ghost;
-    ghost.visible = true;
+    ghost.visible = !S.explore;
     ghost.position.set(g.x, FLOOR_Y[S.ghostFloor] + .12 + Math.sin(g.phase) * .09, g.y);
     const gdx = g.x - ghostPrev.x, gdy = g.y - ghostPrev.y;
     if (Math.hypot(gdx, gdy) > .0005) ghost.rotation.y = Math.atan2(gdx, gdy) + Math.PI;

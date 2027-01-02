@@ -1,4 +1,4 @@
-// Escape the Villa — denah villa. # dinding, D pintu, G gerbang, P kolam, . lantai
+// Escape the Villa — denah villa. # dinding, D pintu, E pintu masuk utama, G gerbang, P kolam, . lantai
 export const MAP = [
   "##########################",
   "#........#.......#.......#",
@@ -15,7 +15,7 @@ export const MAP = [
   "#........#...............#",
   "#........D.......#...#...#",
   "#........#.......#...#...#",
-  "##########...#...#####D###",
+  "###########E##...#####D###",
   "#............#...........#",
   "#............D...........#",
   "#............#...........#",
@@ -69,15 +69,22 @@ export function roomName(floor,x,y){
   if(y<10) return '🚿 Kamar Mandi';
   if(y<16&&x<10) return '🎱 Ruang Billiard';
   if(y<16) return '🏛️ Lobi';
-  if(x<13) return '🌺 Teras';
-  return '🚗 Garasi';
+  if(x>=9&&x<15) return '🚪 Pintu Masuk · Parkiran';
+  return '🚗 Parkiran Mobil';
 }
 export const BATTERIES = [ {x:22.5,y:2.5},{x:2.5,y:13.5},{x:22.5,y:17.5},{x:12.5,y:11.5} ];
 export const WARDROBES = [ {x:23.5,y:6.5},{x:1.5,y:11.5},{x:20.5,y:13.5} ];
 export const MIRROR = { x:21.5, y:4.5 };
 export const POOL = { x:14.5, y:3.5 };
 export const GATE = { x:12.5, y:18.6 };
-export const START = { x:12.5, y:17.2, a:-Math.PI/2 };
+export const ENTRANCE = { x:11.5, y:15.5 };
+// Respawn tepat di depan pintu masuk utama, menghadap papan Welcome to Villa.
+export const START = { x:11.5, y:17.7, a:-Math.PI/2 };
+// Mobil parkir di halaman gerbang (rect tabrakan, ringan): x,y pusat; w lebar, h panjang.
+export const CARS = [
+  {x:3.2,y:17.5,color:0xb03030},{x:6.2,y:17.5,color:0x2e6ad8},
+  {x:17.8,y:17.5,color:0x7d8798},{x:21.2,y:17.5,color:0xb8b0a0},
+];
 export const WAYPOINTS = [
   {x:12.5,y:11.5},{x:12.5,y:7.5},{x:4.5,y:7.5},{x:12.5,y:2.5},
   {x:21.5,y:7.5},{x:21.5,y:2.5},{x:12.5,y:16.5},{x:4.5,y:13.5},{x:21.5,y:16.5},
@@ -100,8 +107,8 @@ export const FURNITURE = [
   {img:'billiard',x:4.5,y:12.5,floor:1,size:1.25},{img:'bed',x:21.5,y:2.6,floor:1,size:1.2},
   {img:'shelf',x:2.5,y:2.5,floor:1,size:1.05},{img:'statue',x:11.3,y:2.5,floor:1,size:1.1},
   {img:'planter',x:16.6,y:2.5,floor:1,size:.8},{img:'tree',x:11.3,y:4.5,floor:1,size:1.2},
-  {img:'plant',x:18.5,y:11.5,floor:1,size:.85},{img:'catstatue',x:6.5,y:16.5,floor:1,size:.9},
-  {img:'statue',x:18.5,y:16.5,floor:1,size:1.1},{img:'sofa',x:18.5,y:14.5,floor:1,size:1.1},
+  {img:'plant',x:18.5,y:11.5,floor:1,size:.85},{img:'catstatue',x:9.3,y:16.5,floor:1,size:.9},
+  {img:'statue',x:14.9,y:16.5,floor:1,size:1.1},{img:'sofa',x:18.5,y:14.5,floor:1,size:1.1},
   {img:'bed',x:4.5,y:3.8,floor:2,size:1.25},{img:'mirror',x:13.5,y:2.5,floor:2,size:1.05},
   {img:'shelf',x:21.5,y:2.5,floor:2,size:1.05},{img:'sofa',x:4.5,y:11.5,floor:2,size:1.15},
   {img:'rockingchair',x:16.5,y:7.5,floor:2,size:.95},{img:'cabinet',x:2.5,y:7.5,floor:2,size:1.1},
