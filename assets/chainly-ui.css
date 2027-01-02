@@ -1,0 +1,36 @@
+/* Shared visual tokens for Chainly Super App and Chainly identity.
+   Keep these independent from authentication and wallet data. */
+:root {
+  --cl-bg: #f1f5fa;
+  --cl-surface: #fff;
+  --cl-raised: #f5f8fc;
+  --cl-text: #14243b;
+  --cl-muted: #52647d;
+  --cl-border: #dce5f0;
+  --cl-accent: #1456c4;
+  --cl-accent-text: #1456c4;
+  --cl-soft: #e8f0ff;
+  --cl-focus: #3986f9;
+  --cl-brand: linear-gradient(125deg, #0c2861 0%, #164da9 65%, #176dce 100%);
+  --cl-shadow: 0 8px 24px rgba(21, 48, 85, .075);
+  --cl-radius: 20px;
+  color-scheme: light;
+}
+html[data-theme="dark"], body.dark {
+  --cl-bg: #0c1524;
+  --cl-surface: #142237;
+  --cl-raised: #1a2b43;
+  --cl-text: #eef4ff;
+  --cl-muted: #a9bbd1;
+  --cl-border: #2b405b;
+  --cl-accent-text: #9bc7ff;
+  --cl-soft: #203b60;
+  --cl-focus: #a4cdff;
+  --cl-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+  color-scheme: dark;
+}
+:focus-visible { outline: 3px solid var(--cl-focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
