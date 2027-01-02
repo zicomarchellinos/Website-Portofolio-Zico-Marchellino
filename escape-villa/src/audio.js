@@ -5,7 +5,7 @@ export class VillaAudio {
     if(this.ctx) { if(this.ctx.state==='suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
     this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = .9;
-    this.master.connect(this.ctx.destination); this.startRain(); this.gamelanLoop();
+    this.master.connect(this.ctx.destination); this.startRain(); this.startDrone(); this.gamelanLoop();
   }
   noiseBuffer(){ const c=this.ctx, b=c.createBuffer(1,c.sampleRate*2,c.sampleRate), d=b.getChannelData(0);
     for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; return b; }
@@ -19,6 +19,12 @@ export class VillaAudio {
     if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
     g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     o.connect(g).connect(this.master); o.start(t); o.stop(t+dur+.05); }
+  startDrone(){ const c=this.ctx; // drone horror rendah berdenyut pelan
+    const o1=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+    o1.type='sine'; o1.frequency.value=55; o2.type='triangle'; o2.frequency.value=58.3;
+    g.gain.value=.035; lfo.frequency.value=.07; lg.gain.value=.018;
+    lfo.connect(lg).connect(g.gain); o1.connect(g); o2.connect(g); g.connect(this.master);
+    o1.start(); o2.start(); lfo.start(); }
   gamelanLoop(){ if(!this.ctx) return; const scale=[196,220,261.6,293.7,392,440];
     const play=()=>{ if(!this.muted && Math.random()<.8){ const f=scale[Math.floor(Math.random()*scale.length)];
       this.tone(f,1.6,'sine',.045); this.tone(f*2.76,.7,'sine',.012); }

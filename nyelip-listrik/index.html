@@ -10,39 +10,17 @@
 <meta name="apple-mobile-web-app-title" content="Chainly Games">
 <title>Chainly Games | Super App Game Chainly</title>
 <meta name="description" content="Chainly Games, super app game Chainly dalam satu link: 29 game — 8 game baru Tahun Baru 2027 (RPG Mini, Tower Defense, Balap Motor, Maze Muncher, Flappy Cat, Platform Hutan, Zombie Top-Down, Kampung Ojol 3D), Chainly UNO, ChainlyRacing, Santa Stumble Party (online), ChainlySpin (roda + slots), ChainlyDraw, ChainlyColor, ChainlyHorror, Escape the Villa, ChainlyFPS, Santa Maze, Santa Terbang, Santa Pinball, Lawan Kata Natal, Santa Puzzle Match, Rusa Snake, Santa Breaker, Tangkap Hadiah, Memory Card Natal, Santa Space Shooter, Santa Runner, dan Catur Santa vs Elf. Satu akun ChainlySSO untuk semua.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="ny2027">
-<canvas id="santaBg" aria-hidden="true"></canvas>
 <div id="loading" role="status" aria-label="Memuat Chainly Games">
-  <div class="load-snow" aria-hidden="true"></div>
-  <div class="load-santa" aria-hidden="true">🛷🎅</div>
-  <svg class="load-tree" viewBox="0 0 120 150" aria-hidden="true">
-    <rect x="54" y="128" width="12" height="16" rx="2" fill="#78350f"/>
-    <path d="M60 18 L96 72 L24 72 Z" fill="#0e7a3d"/>
-    <path d="M60 44 L104 104 L16 104 Z" fill="#0a5c2e"/>
-    <path d="M60 72 L110 132 L10 132 Z" fill="#0e7a3d"/>
-    <path d="M24 72 Q60 84 96 72 L92 80 Q60 90 28 80Z" fill="#ffffff" opacity=".9"/>
-    <path d="M16 104 Q60 118 104 104 L100 113 Q60 125 20 113Z" fill="#ffffff" opacity=".9"/>
-    <text x="60" y="22" font-size="24" text-anchor="middle">⭐</text>
-    <circle class="load-light l1" cx="46" cy="62" r="4" fill="#ff4757"/>
-    <circle class="load-light l2" cx="72" cy="70" r="4" fill="#ffd32a"/>
-    <circle class="load-light l3" cx="38" cy="94" r="4" fill="#54a0ff"/>
-    <circle class="load-light l4" cx="62" cy="100" r="4" fill="#ff9ff3"/>
-    <circle class="load-light l5" cx="84" cy="96" r="4" fill="#2ed573"/>
-    <circle class="load-light l2" cx="30" cy="122" r="4" fill="#ffd32a"/>
-    <circle class="load-light l1" cx="58" cy="126" r="4" fill="#ff4757"/>
-    <circle class="load-light l3" cx="88" cy="122" r="4" fill="#54a0ff"/>
-    <text x="18" y="146" font-size="17">🎁</text>
-    <text x="86" y="146" font-size="17">🎁</text>
-  </svg>
   <div class="load-logo">Chainly<span>Games</span></div>
-  <p class="load-sub">🎄 Super app game Chainly · Edisi Natal 🎅🎮</p>
+  <p class="load-sub">🎆 Super app game Chainly · Tahun Baru 2027 🎮</p>
   <div class="load-bar"><div id="loadFill"></div></div>
-  <p id="loadStatus">Menyiapkan salju… 20%</p>
+  <p id="loadStatus">Menyiapkan game… 20%</p>
   <p id="loadTip">💡 Tips: nempel di belakang kendaraan buat charge turbo slipstream.</p>
-  <button id="loadStartBtn" type="button" hidden>MASUK CHAINLY GAMES 🎄🎮</button>
+  <button id="loadStartBtn" type="button" hidden>MASUK CHAINLY GAMES 🎮</button>
   <p id="loadError" hidden>Game gagal dimuat. <button type="button" onclick="location.reload()">Muat ulang</button></p>
 </div>
 <script>
@@ -87,15 +65,14 @@
     <button id="perfBtn" type="button" aria-label="Tampil/sembunyi FPS & koneksi" aria-pressed="true" title="FPS & koneksi">📊</button>
     <button id="padBtn" type="button" aria-label="Tampil/sembunyi controller layar" aria-pressed="true" title="Controller layar">🎮</button>
     <button id="fsBtn" type="button" aria-label="Layar penuh" aria-pressed="false" title="Layar penuh (F)">⛶</button>
-    <button id="musicBtn" type="button" aria-label="Musik Natal" aria-expanded="false" title="Musik Natal">🎵</button>
-    <button id="bgBtn" type="button" aria-label="Background animasi Santa nyala/mati" aria-pressed="true" title="Background Santa jalan-jalan kasih hadiah">🎅</button>
+    <button id="musicBtn" type="button" aria-label="Musik" aria-expanded="false" title="Musik">🎵</button>
     <button id="profileBtn" type="button" aria-label="Profil ChainlySSO" title="Profil ChainlySSO">👤</button>
     <button id="soundBtn" type="button" aria-label="Suara nyala/mati">🔊</button>
     <button id="pauseBtn" type="button" aria-label="Jeda" hidden>⏸</button>
   </div>
 </header>
 <div class="garland" aria-hidden="true"></div>
-<div id="musicPanel" hidden role="dialog" aria-label="Pemutar musik Natal">
+<div id="musicPanel" hidden role="dialog" aria-label="Pemutar musik">
   <div class="music-title">🎵 <span id="musicSongTitle">We Wish You a Merry Christmas</span></div>
   <div class="music-controls">
     <button id="musicPlayBtn" type="button" aria-label="Putar/jeda musik">⏸</button>
@@ -215,7 +192,6 @@
         <button id="hubLeaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
         <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v7.0.0</button>
         <button id="hubFsBtn" type="button" class="ghost-btn">⛶ <span data-i18n="fullscreen">Layar Penuh</span></button>
-        <button id="hubBgBtn" type="button" class="ghost-btn">🎅 Background Santa: Nyala</button>
         <button id="hubNyBtn" type="button" class="ghost-btn" aria-pressed="true">🎆 Tema Tahun Baru 2027: Nyala</button>
         <button id="hubProfileBtn" type="button" class="ghost-btn">👤 <span data-i18n="profile">Profil ChainlySSO</span></button>
         <button id="hubAboutBtn" type="button" class="ghost-btn">ℹ️ <span data-i18n="about">Tentang Aplikasi</span></button>
@@ -338,7 +314,7 @@
           <li>🎮 29 game: kartu warna, balap, party online, roda &amp; slots, menggambar, mewarnai, horror, FPS, puzzle, arcade, strategi catur</li>
           <li>💰 <b>Play-to-Earn</b>: selesai main dapat saldo Rp + poin, bisa ditarik ke saldo ChainlyBank</li>
           <li>👤 Login &amp; profil sinkron ChainlySSO, leaderboard, favorit, hadiah &amp; misi harian</li>
-          <li>🎅 Background animasi Santa bagi-bagi hadiah, musik Natal, FPS &amp; status koneksi</li>
+          <li>🎆 Tema Tahun Baru 2027, musik, FPS &amp; status koneksi</li>
           <li>📱 Ringan di HP: kualitas grafis adaptif, controller layar, fullscreen</li>
           <li>🔄 Cek Versi: update otomatis bersihkan cache, progres &amp; login aman</li>
         </ul>

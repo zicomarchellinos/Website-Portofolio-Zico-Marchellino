@@ -2,7 +2,6 @@ import { VEHICLES, CHECKPOINTS, ROUTE_METERS, TRAFFIC_TYPES, NEAR_MISS_TEXT, ROU
 import { drawScene, drawTrafficVehicle, drawPickup, drawPlayer, drawSnow, drawRider, drawPolice, drawWeatherFx } from './render.js';
 import { GameAudio } from './audio.js';
 import { ChristmasMusic } from './music.js';
-import { createSantaBackground } from './santa-bg.js';
 import { initProfile } from './profile.js';
 import { getSession, getProfilePhoto, authUrl, goLogin, logout, recordActivity, getLeaderboard, submitScore, myBest, savePending, takePending } from './account.js';
 
@@ -125,7 +124,6 @@ function applyQuality() {
   else if (state.quality === 'tinggi') state.qLevel = 2;
   else if (state.qLevel === undefined) state.qLevel = 1;
   document.body.classList.toggle('q-ringan', state.qLevel === 0);
-  if (window.__santaBg) window.__santaBg.setQuality(state.qLevel);
 }
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
@@ -1474,7 +1472,6 @@ function frame(now) {
     }
   }
   state.time += dt;
-  if (window.__santaBg) window.__santaBg.setVisible(state.mode !== 'playing');
   if (state.mode === 'playing') update(dt);
   else if (state.mode === 'menu') { state.distance += dt * 14; state.speed = 0; } // latar jalan pelan di menu
   ctx.save();
@@ -1773,25 +1770,7 @@ checkVersion(false); // cek ringan sekali saat menu dibuka; clear+reload hanya v
 pingTimer = setInterval(measurePing, 10000);
 window.__nyelipPerf = { renderNet, measurePing };
 
-// ---------- 🎅 Background Santa + 👤 Profil ChainlySSO ----------
-const santaBg = createSantaBackground($('santaBg'), { quality: state.qLevel, reducedMotion: state.reducedMotion });
-window.__santaBg = santaBg;
-function syncBgButtons() {
-  const on = santaBg.state.enabled;
-  $('bgBtn').classList.toggle('off', !on);
-  $('bgBtn').setAttribute('aria-pressed', String(on));
-  $('bgBtn').title = on ? 'Matikan background Santa jalan-jalan' : 'Nyalakan background Santa jalan-jalan kasih hadiah';
-  $('hubBgBtn').textContent = on ? '🎅 Background Santa: Nyala' : '🎅 Background Santa: Mati';
-}
-function toggleSantaBg() {
-  const on = santaBg.toggle();
-  syncBgButtons();
-  toast(on ? '🎅 Background Santa jalan-jalan kasih hadiah: nyala' : '🎅 Background Santa dimatikan (lebih ringan).');
-  return on;
-}
-$('bgBtn').addEventListener('click', toggleSantaBg);
-$('hubBgBtn').addEventListener('click', toggleSantaBg);
-syncBgButtons();
+// Efek Santa dihapus (2 Jan 2027): hub tanpa background Santa/salju.
 // ---------- 🎆 Tema Tahun Baru 2027 ----------
 const NY_KEY='chainlyGamesNy2027';
 function applyNyTheme(){
@@ -1810,7 +1789,7 @@ $('hubNyBtn')?.addEventListener('click',()=>{
 applyNyTheme();
 const profile = initProfile({
   onClose: () => { if (document.querySelector('#tabbar .active')?.dataset.tab === 'profile') setActiveTab('home'); },
-  onToggleBackground: () => { const on = santaBg.toggle(); syncBgButtons(); return on; },
+  onToggleBackground: () => false,
   onToast: toast,
   onChange: () => { renderAccount(); renderHub(); },
 });

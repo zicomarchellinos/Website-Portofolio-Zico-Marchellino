@@ -158,9 +158,7 @@ export function initProfile(opts = {}) {
 
   function renderPanel() {
     const s = session(), ph = photo(), info = statusInfo();
-    const apps = s ? connectedApps() : [], rows = statsRows();
-    const bgOn = (() => { try { return localStorage.getItem('chainlyGamesSantaBg') !== 'off'; } catch { return true; } })();
-    panel.innerHTML = `
+    const apps = s ? connectedApps() : [], rows = statsRows();    panel.innerHTML = `
       <div class="profile-head">
         ${ph ? `<img class="profile-ava" src="${esc(ph)}" alt="Foto profil">`
           : `<span class="profile-ava">${s ? esc((s.name || s.email).trim().charAt(0).toUpperCase()) : '🎅'}</span>`}
@@ -182,22 +180,16 @@ export function initProfile(opts = {}) {
         ${s ? `
           <a class="primary" href="${portalUrl()}">🌐 Buka Portal ChainlySSO</a>
           <button type="button" id="profileSyncBtn">🔄 Sinkronkan sekarang</button>
-          <button type="button" id="profileBgBtn">${bgOn ? '🎅 Background Santa: Nyala' : '🎅 Background Santa: Mati'}</button>
           <button type="button" id="profileSwitchBtn">👥 Ganti Akun</button>
           <button type="button" id="profileLogoutBtn">🚪 Keluar</button>`
         : `
           <button type="button" class="primary" id="profileLoginBtn">Masuk dengan ChainlySSO</button>
           <button type="button" class="green" id="profileRegisterBtn">📝 Daftar Akun</button>
           <button type="button" id="profileSyncBtn">🔄 Sinkronkan sekarang</button>
-          <button type="button" id="profileBgBtn">${bgOn ? '🎅 Background Santa: Nyala' : '🎅 Background Santa: Mati'}</button>
           <a href="${portalUrl()}">🌐 Portal ChainlySSO</a>`}
       </div>`;
     panel.querySelector('#profileClose').addEventListener('click', close);
     panel.querySelector('#profileSyncBtn')?.addEventListener('click', () => syncNow(true));
-    panel.querySelector('#profileBgBtn')?.addEventListener('click', (e) => {
-      const now = opts.onToggleBackground ? opts.onToggleBackground() : null;
-      e.currentTarget.textContent = now ? '🎅 Background Santa: Nyala' : '🎅 Background Santa: Mati';
-    });
     panel.querySelector('#profileLoginBtn')?.addEventListener('click', () => { location.href = authUrl('login'); });
     panel.querySelector('#profileRegisterBtn')?.addEventListener('click', () => { location.href = authUrl('register'); });
     panel.querySelector('#profileSwitchBtn')?.addEventListener('click', () => { location.href = authUrl('login'); });
