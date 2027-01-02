@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Escape the Villa — Horror True 3D</title>
+<title>Escape the Villa — Horror True 3D Ringan</title>
 <meta name="description" content="Game horror 3D browser: kumpulkan tiga benda ritual, hindari hantu, buka gerbang villa sebelum pukul 03.00.">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"></head>
 <body>
@@ -11,9 +11,11 @@
   <div id="topbar">
     <div class="pill">🕰️ <b id="clock">23:00</b></div>
     <div class="pill" id="itemsPill">🗡️ <span id="it-keris">○</span> 🪔 <span id="it-kemenyan">○</span> 🌺 <span id="it-bunga">○</span></div>
+    <button id="mapBtn" aria-label="Peta">🗺️</button>
     <button id="muteBtn" aria-label="Suara">🔊</button>
     <button id="pauseBtn" aria-label="Jeda">⏸</button>
   </div>
+  <canvas id="minimap" width="156" height="120" aria-label="Minimap"></canvas>
   <div id="objective">Kumpulkan 3 benda ritual, lalu buka gerbang sebelum 03.00</div>
   <div id="prompt" class="hidden"></div>
   <div id="bars">
@@ -37,18 +39,30 @@
 <div id="jumpscare" class="hidden"><div id="ghostFace">👻</div></div>
 <div id="vignette"></div>
 <section id="menu">
-  <div class="card">
+  <div class="card lobbyCard">
     <div class="moon">🌕</div>
     <h1>ESCAPE<br>THE VILLA</h1>
-    <p class="story">Pukul 23.00. Gerbang villa terkunci segel ritual. Kumpulkan <b>🗡️ Keris Pusaka</b>, <b>🪔 Kemenyan</b>, dan <b>🌺 Bunga Tujuh Rupa</b>, lalu buka gerbang <b>sebelum pukul 03.00</b>. Hantu penunggu villa berpatroli — jangan sampai tertangkap.</p>
+    <p class="story">Pukul 23.00. Kumpulkan <b>🗡️ Keris</b>, <b>🪔 Kemenyan</b>, <b>🌺 Bunga Tujuh Rupa</b> di atas meja, buka gerbang <b>sebelum 03.00</b>. Jangan tertangkap hantu.</p>
+    <button id="startBtn">▶ Start</button>
+    <button id="settingsBtn" class="ghostBtn">⚙️ Settings</button>
+    <div id="settingsPanel" class="hidden">
+      <div class="setRow"><span>🎨 Kualitas</span>
+        <div class="seg"><button id="qRendah" type="button">Rendah</button><button id="qSedang" type="button">Sedang</button></div></div>
+      <div class="setRow"><span>🔊 Suara</span>
+        <div class="seg"><button id="soundOn" type="button">On</button><button id="soundOff" type="button">Off</button></div></div>
+      <div class="setRow"><span>🔉 Volume</span><input id="volRange" type="range" min="0" max="100" value="90"></div>
+      <div class="setRow"><span>🎯 Sensitivitas</span><input id="sensRange" type="range" min="40" max="200" value="100"></div>
+      <div class="setRow"><span>⛶ Fullscreen</span>
+        <div class="seg"><button id="fsOn" type="button">On</button><button id="fsOff" type="button">Off</button></div></div>
+      <div class="setRow"><span>🗺️ Minimap</span>
+        <div class="seg"><button id="mmOnBtn" type="button">On</button><button id="mmOffBtn" type="button">Off</button></div></div>
+    </div>
     <ul class="tips">
-      <li>📱 HP: joystick kiri, geser kanan untuk melihat, tombol Ambil / Lari / Lompat / Ngumpet / Senter / Sembunyi</li>
-      <li>⌨️ Desktop: WASD + mouse, <b>E</b> interaksi, <b>Shift</b> lari, <b>F</b> senter, <b>C</b> sembunyi, <b>Spasi</b> lompat, <b>Ctrl</b> ngumpet</li>
-      <li>🔦 Baterai senter terbatas — ambil baterai cadangan. Bersembunyi di lemari saat dikejar.</li>
+      <li>📱 Joystick kiri · geser kanan lihat · Ambil/Lari/Lompat/Ngumpet/Senter/Sembunyi · 🗺️ peta</li>
+      <li>⌨️ WASD + mouse · E interaksi · Shift lari · F senter · M peta</li>
       <li>⚠️ Ada jumpscare. Pakai headphone kalau berani.</li>
     </ul>
-    <button id="startBtn">▶ Masuk Villa</button>
-    <p class="credit">v2.0.0 True 3D · Three.js (MIT) · model villa mesh prosedural · tekstur CC0 GitHub (Poly Haven/ambientCG via zuujis-cc0) · suara horror prosedural · <a href="../nyelip-listrik/">Chainly Games</a></p>
+    <p class="credit">v2.1.0 True 3D Ringan · Three.js (MIT) · tekstur CC0 GitHub · <a href="../nyelip-listrik/">Chainly Games</a></p>
   </div>
 </section>
 <section id="endScreen" class="hidden">
@@ -65,6 +79,7 @@
   <div class="card"><h1>Jeda</h1>
     <button id="resumeBtn">▶ Lanjut</button>
     <button id="restartBtn" class="ghostBtn">↻ Ulang dari Awal</button>
+    <button id="qualityBtn2" class="ghostBtn">⚙️ Kualitas: Rendah (ringan)</button>
   </div>
 </section>
 </main>

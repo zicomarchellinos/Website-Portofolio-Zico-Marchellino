@@ -54,5 +54,6 @@ export class VillaAudio {
     g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+.8);
     src.connect(f).connect(g).connect(this.master); src.start(); src.stop(c.currentTime+.85); }
   gate(){ this.tone(80,1.4,'sawtooth',.08,45); this.tone(523,.8,'sine',.1,null,.5); this.tone(784,1.1,'sine',.1,null,.8); }
-  setMuted(m){ this.muted=m; if(this.master) this.master.gain.value=m?0:.9; }
+  setMuted(m){ this.muted=m; if(this.master) this.master.gain.value=m?0:(this.volume??.9); }
+  setVolume(v){ this.volume=v; if(this.master&&!this.muted) this.master.gain.value=v; }
 }

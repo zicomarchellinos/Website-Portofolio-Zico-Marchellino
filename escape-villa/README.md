@@ -43,3 +43,7 @@ kolam renang air beriak + refleksi lampu, kamar tidur, ruang tamu, ruang makan, 
 tangga, dan **hallway lantai 2 ala hotel** (karpet merah, sconce, lukisan, pintu kamar).
 Model Sketchfab "hotel upstairs hallway" hanya referensi mood — modelnya tidak dipakai
 (itu rip dari game lain); semua mesh dibuat sendiri, tekstur CC0 (lihat `assets/LICENSES.md`).
+
+
+## v2.1.0 Ringan
+Optimasi HP: kualitas Rendah/Sedang (default Rendah di HP), resolusi adaptif otomatis saat FPS rendah, material Lambert, 2 point light zona, culling per lantai, hujan ringan.
