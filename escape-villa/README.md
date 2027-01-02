@@ -48,3 +48,12 @@ Model Sketchfab "hotel upstairs hallway" hanya referensi mood — modelnya tidak
 ## v2.1.1 Ringan
 Optimasi HP: kualitas Rendah/Sedang (default Rendah di HP), resolusi adaptif otomatis saat FPS rendah, material Lambert, 2 point light zona, culling per lantai, hujan ringan.
 Lobby punya tombol **About App**: versi, cara main, kredit asset CC0, dan developer.
+
+## v2.2.0 — Blood Spirit
+Hantu diganti jadi perempuan berambut hitam panjang menutup wajah, jubah putih
+noda/cipratan darah, tangan pucat berjari panjang, melayang dengan hem
+compang-camping, plus jumpscare close-up wajah berdarah (SVG orisinal).
+Referensi mood dari Sketchfab "Horror Ghost Character - Blood Stained Spirit"
+oleh adhamasalah — modelnya **tidak disalin/diunduh** (197,9k segitiga, terlalu
+berat untuk HP); hantu ini mesh + tekstur canvas prosedural orisinal <3k segitiga
+agar tetap ringan.

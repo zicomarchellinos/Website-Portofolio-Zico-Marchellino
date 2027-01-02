@@ -346,15 +346,16 @@ $('qualityBtn')?.addEventListener('click',toggleQuality);
 $('qualityBtn2')?.addEventListener('click',toggleQuality);
 syncQualityBtns();
 reset(); S.mode='menu'; resize();
-window.__villa={version:'2.1.1-fullscreen-joystick',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
+window.__villa={version:'2.2.0-blood-spirit',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
   teleport:(x,y,a)=>{S.px=x;S.py=y;if(a!==undefined)S.pa=a;},
   giveAll:()=>{S.items.forEach(i=>i.got=true);updateHUD();}};
 requestAnimationFrame(loop);
 
 // Hook screenshot/QA: ?shot=hallway|pool|billiard|bedroom|gate|ghost|lobby
 const shotPos={lobby:[13,16.4,-Math.PI/2,1],pool:[17.2,3.5,Math.PI,1],billiard:[4.5,15.2,-Math.PI/2,1],
- bedroom:[7.9,4.6,Math.PI,2],hallway:[10.6,11.5,0,2],gate:[13,16.4,Math.PI/2,1],ghost:[13,13.5,-Math.PI/2,1]};
+ bedroom:[7.9,4.6,Math.PI,2],hallway:[10.6,11.5,0,2],gate:[13,16.4,Math.PI/2,1],ghost:[13,13.5,-Math.PI/2,1],scare:[13,13.5,-Math.PI/2,1]};
 const shot=new URLSearchParams(location.search).get('shot');
 if(shot&&shotPos[shot]){ startGame(); const [x,y,a,fl]=shotPos[shot];
   S.floor=fl; S.px=x; S.py=y; S.pa=a; S.ghost.x=20; S.ghost.y=17;
-  if(shot==='ghost'){ S.ghost.x=13; S.ghost.y=10.8; S.ghost.state='chase'; } }
+  if(shot==='ghost'){ S.ghost.x=13; S.ghost.y=10.8; S.ghost.state='chase'; }
+  if(shot==='scare'){ setTimeout(()=>{ jumpscare(); setInterval(()=>$('jumpscare').classList.remove('hidden'),200); },350); } }

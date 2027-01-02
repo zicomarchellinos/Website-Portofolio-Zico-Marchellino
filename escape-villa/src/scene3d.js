@@ -484,22 +484,82 @@ export function createVillaScene(canvas, S) {
     return g;
   });
 
-  // ---------- hantu 3D ----------
+  // ---------- hantu 3D: blood-stained spirit (prosedural orisinal, ringan) ----------
+  // Referensi mood saja: perempuan rambut hitam panjang + jubah putih noda darah.
+  // Model Sketchfab-nya (197,9k segitiga) TIDAK disalin; versi ini <3k segitiga.
   const ghost = new THREE.Group(); scene.add(ghost);
+  let ghostHair, ghostHead;
   {
-    const robeMat = new THREE.MeshLambertMaterial({ color: 0xe8f0f8, transparent: true, opacity: .82, roughness: .9, emissive: 0x5a708c, emissiveIntensity: .55 });
-    const robe = cyl(ghost, .26, .52, 1.55, 0, .85, 0, robeMat, 16);
-    sph(ghost, .27, 0, 1.78, 0, new THREE.MeshLambertMaterial({ color: 0xf2ede2, roughness: .85, emissive: 0x444455, emissiveIntensity: .4 }), .9, 1.12, .95);
-    const hair = new THREE.Mesh(new THREE.ConeGeometry(.3, 1.15, 12), new THREE.MeshLambertMaterial({ color: 0x0a0a0e, roughness: .95 }));
-    hair.position.set(0, 1.62, .1); hair.rotation.x = .28; ghost.add(hair);
-    sph(ghost, .045, -.09, 1.82, -.24, new THREE.MeshBasicMaterial({ color: 0x000000 }));
-    sph(ghost, .045, .09, 1.82, -.24, new THREE.MeshBasicMaterial({ color: 0x000000 }));
-    const mouth = sph(ghost, .05, 0, 1.62, -.24, new THREE.MeshBasicMaterial({ color: 0x1a0505 }), .8, 1.5, .5);
-    const armL = cyl(ghost, .055, .075, .95, -.42, 1.15, -.18, robeMat); armL.rotation.z = .55; armL.rotation.x = -.7;
-    const armR = cyl(ghost, .055, .075, .95, .42, 1.15, -.18, robeMat); armR.rotation.z = -.55; armR.rotation.x = -.7;
-    sph(ghost, .07, -.62, .82, -.48, robeMat); sph(ghost, .07, .62, .82, -.48, robeMat);
-    glowSprite(ghost, 0, 1.2, 0, 0xcfe8ff, 2.1, .4);
-    ghost.userData = { armL, armR, robe };
+    // tekstur jubah 256px digambar di canvas: kain putih kusam, lipatan, noda & cipratan darah
+    const rc = document.createElement('canvas'); rc.width = rc.height = 256;
+    const r = rc.getContext('2d');
+    r.fillStyle = '#ddd6c8'; r.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 26; i++) { const x = (i * 37) % 256; r.fillStyle = i % 2 ? 'rgba(120,112,96,.20)' : 'rgba(255,252,244,.22)'; r.fillRect(x, 0, 5 + (i % 4) * 3, 256); }
+    const grad = r.createLinearGradient(0, 150, 0, 256); grad.addColorStop(0, 'rgba(60,48,36,0)'); grad.addColorStop(1, 'rgba(52,40,30,.55)');
+    r.fillStyle = grad; r.fillRect(0, 150, 256, 106);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const blood = (x, y, rad, a) => { r.fillStyle = `rgba(122,8,14,${a})`; r.beginPath(); r.ellipse(x, y, rad, rad * (0.7 + rnd() * 0.9), rnd() * 3, 0, 7); r.fill(); };
+    blood(128, 62, 30, .85); blood(112, 84, 20, .8); blood(146, 90, 16, .75); // noda besar di dada (depan, u~0.5)
+    for (let i = 0; i < 9; i++) { const x = 104 + rnd() * 52; r.fillStyle = 'rgba(110,6,12,.75)'; r.fillRect(x, 78 + rnd() * 30, 2.5, 34 + rnd() * 70); } // tetesan
+    for (let i = 0; i < 130; i++) blood(rnd() * 256, 26 + rnd() * 220, 1 + rnd() * 5, .35 + rnd() * .55); // cipratan
+    for (let i = 0; i < 16; i++) blood(rnd() * 256, 196 + rnd() * 56, 4 + rnd() * 11, .5); // hem berdarah
+    const robeTex = new THREE.CanvasTexture(rc); robeTex.colorSpace = THREE.SRGBColorSpace;
+    robeTex.wrapS = THREE.RepeatWrapping;
+    const robeMat = new THREE.MeshLambertMaterial({ map: robeTex, transparent: true, opacity: .94, emissive: 0x2c3444, emissiveIntensity: .5, side: THREE.DoubleSide });
+    const skinMat = new THREE.MeshLambertMaterial({ color: 0xe9e2d4, emissive: 0x3a3a42, emissiveIntensity: .45 });
+    const bloodMat = new THREE.MeshBasicMaterial({ color: 0x6e060d });
+
+    // jubah melayang: badan ramping melebar ke bawah + hem compang-camping
+    const robe = cyl(ghost, .21, .5, 1.62, 0, .92, 0, robeMat, 18);
+    robe.scale.z = .82;
+    sph(ghost, .27, 0, 1.66, 0, robeMat, 1.25, .62, .9); // bahu
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2;
+      const t = new THREE.Mesh(cachedGeo('hem', () => new THREE.ConeGeometry(.11, .34, 5)), robeMat);
+      t.position.set(Math.sin(a) * .44, .1, Math.cos(a) * .37); t.rotation.x = Math.PI; t.rotation.z = Math.sin(a) * .25; ghost.add(t); }
+
+    // kepala pucat menunduk + rambut hitam panjang menutup wajah
+    ghostHead = new THREE.Group(); ghostHead.position.set(0, 1.86, 0); ghostHead.rotation.x = .3; ghost.add(ghostHead);
+    sph(ghostHead, .235, 0, 0, 0, skinMat, .88, 1.14, .94);
+    const hc = document.createElement('canvas'); hc.width = 128; hc.height = 256;
+    const h = hc.getContext('2d'); h.clearRect(0, 0, 128, 256);
+    for (let i = 0; i < 90; i++) { const x = rnd() * 128, w = 1.5 + rnd() * 3.5, len = 165 + rnd() * 91;
+      h.fillStyle = `rgba(${4 + rnd() * 14},${4 + rnd() * 10},${10 + rnd() * 16},.96)`;
+      h.beginPath(); h.moveTo(x, 0); h.quadraticCurveTo(x + (rnd() - .5) * 14, len * .6, x + (rnd() - .5) * 20, len);
+      h.lineTo(x + w, len * .92); h.quadraticCurveTo(x + w, len * .5, x + w, 0); h.fill(); }
+    const hairTex = new THREE.CanvasTexture(hc); hairTex.colorSpace = THREE.SRGBColorSpace;
+    const hairMat = new THREE.MeshLambertMaterial({ map: hairTex, transparent: true, alphaTest: .32, side: THREE.DoubleSide, color: 0xffffff });
+    const hairSolid = new THREE.MeshLambertMaterial({ color: 0x07070c });
+    sph(ghostHead, .255, 0, .05, .045, hairSolid, .95, 1.12, 1); // mahkota rambut
+    ghostHair = new THREE.Group(); ghost.add(ghostHair);
+    const curtain = (thetaStart, thetaLen, rad, hgt, y) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.22, hgt, 12, 1, true, thetaStart, thetaLen), hairMat);
+      m.position.y = y; ghostHair.add(m); return m; };
+    curtain(Math.PI - .92, 1.84, .265, 1.18, 1.36);   // tirai rambut depan menutup wajah, sampai dada
+    curtain(-1.15, 2.3, .29, 1.42, 1.26);              // rambut belakang sampai pinggang
+    curtain(Math.PI / 2 - .34, .68, .27, 1.3, 1.3);   // sisi kiri
+    curtain(-Math.PI / 2 - .34, .68, .27, 1.3, 1.3);  // sisi kanan
+    // mata hitam mengintip di balik rambut + mulut menganga + darah di dagu
+    sph(ghost, .04, -.085, 1.9, -.255, new THREE.MeshBasicMaterial({ color: 0x050505 }), 1, 1.35, .5);
+    sph(ghost, .04, .085, 1.9, -.255, new THREE.MeshBasicMaterial({ color: 0x050505 }), 1, 1.35, .5);
+    sph(ghost, .013, -.085, 1.9, -.285, new THREE.MeshBasicMaterial({ color: 0xff2214 }));
+    sph(ghost, .013, .085, 1.9, -.285, new THREE.MeshBasicMaterial({ color: 0xff2214 }));
+    sph(ghost, .052, 0, 1.68, -.235, new THREE.MeshBasicMaterial({ color: 0x140303 }), .78, 1.65, .45);
+    cyl(ghost, .012, .02, .2, .03, 1.5, -.2, bloodMat, 5);
+
+    // lengan berjubah compang-camping, tangan pucat berjari panjang
+    const makeArm = side => {
+      const arm = new THREE.Group(); arm.position.set(.31 * side, 1.62, 0); arm.rotation.z = .5 * side; ghost.add(arm);
+      cyl(arm, .085, .13, .78, 0, -.36, 0, robeMat, 10);                    // lengan lebar
+      cyl(arm, .04, .055, .34, 0, -.86, -.02, skinMat, 8);                  // lengan bawah pucat
+      sph(arm, .062, 0, -1.06, -.03, skinMat, .85, 1.5, .6);                // telapak
+      for (let i = 0; i < 4; i++) { const f = cyl(arm, .008, .013, .17, (i - 1.5) * .028, -1.2, -.04, skinMat, 5);
+        f.rotation.z = (i - 1.5) * .16; }
+      sph(arm, .035, .02 * side, -.98, -.07, bloodMat, 1, 1.6, .5);         // darah di tangan
+      return arm; };
+    const armL = makeArm(-1), armR = makeArm(1);
+    glowSprite(ghost, 0, 1.25, 0, 0xbcd4ff, 2.0, .3);
+    glowSprite(ghost, 0, .35, 0, 0xff2a1a, 1.1, .14);
+    ghost.userData = { armL, armR, robe, robeMat };
   }
 
   // ---------- hujan + kabut partikel ----------
@@ -569,9 +629,12 @@ export function createVillaScene(canvas, S) {
     if (Math.hypot(gdx, gdy) > .0005) ghost.rotation.y = Math.atan2(gdx, gdy) + Math.PI;
     ghostPrev = { x: g.x, y: g.y };
     const chase = g.state === 'chase';
-    ghost.userData.armL.rotation.x = chase ? -1.25 + Math.sin(t * 7) * .25 : -.7 + Math.sin(t * 2) * .12;
-    ghost.userData.armR.rotation.x = chase ? -1.25 + Math.cos(t * 7) * .25 : -.7 + Math.cos(t * 2) * .12;
-    ghost.userData.robe.material.opacity = gd < 3.5 && Math.random() < .18 ? .35 : .82;
+    ghost.userData.armL.rotation.x = chase ? -1.45 + Math.sin(t * 7) * .3 : -.45 + Math.sin(t * 2) * .14;
+    ghost.userData.armR.rotation.x = chase ? -1.45 + Math.cos(t * 7) * .3 : -.45 + Math.cos(t * 2) * .14;
+    ghost.rotation.z = Math.sin(t * 1.7) * .045;
+    if (ghostHair) { ghostHair.rotation.x = Math.sin(t * 2.3) * .05; ghostHair.rotation.z = Math.cos(t * 1.9) * .04; }
+    if (ghostHead) ghostHead.rotation.z = chase ? Math.sin(t * 5.2) * .22 : Math.sin(t * .9) * .08;
+    ghost.userData.robeMat.opacity = gd < 3.5 && Math.random() < .16 ? .4 : .94;
     // air kolam beriak + lentera berkedip + hujan turun
     waterTex.offset.set((t * .015) % 1, (t * .022) % 1);
     waterMat.emissiveIntensity = .6 + Math.sin(t * 1.8) * .18;
