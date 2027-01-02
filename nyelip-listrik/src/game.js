@@ -544,7 +544,7 @@ const HUB_GAMES = [
   { id: 'kampungojol', ico: '🛵', title: 'Kampung Ojol 3D', cat: 'online', tag: '🛵 3D · Open World', href: '../kampung-ojol/',
     desc: 'Open world 3D kampung Indonesia: jalan kaki / naik motor, misi antar paket ojol, minimap. Asset GLB CC-BY Pandhu Wibowo.' },
   { id: 'escapevilla', ico: '👻', title: 'Escape the Villa', cat: 'horror', tag: '👻 Horror 3D · Fullscreen', href: '../escape-villa/',
-    desc: 'Horror 3D: kumpulkan 3 benda ritual, hindari hantu patroli, jumpscare pintu/cermin/kolam, senter baterai terbatas, buka gerbang sebelum 03.00!' },
+    desc: 'Horror 3D asset rumah realistis: pintu kayu, jendela bercahaya, kolam refleksi, sofa/meja billiard. Kumpulkan 3 benda ritual, hindari hantu, buka gerbang sebelum 03.00!' },
 ];
 
 // Terjemahan EN kartu game (tag + deskripsi) untuk toggle ID|EN.
@@ -577,7 +577,7 @@ const HUB_EN = {
   platformhutan:{tag:'🌲 Platform · Tileset',desc:'Run and jump forest platforms, grab fruit, reach the flag!'},
   zombietop:{tag:'🧟 Action · Zombie Shooter',desc:'Shoot zombies closing in from all sides. Reach 1200 to win!'},
   kampungojol:{tag:'🛵 3D · Open World',desc:'3D Indonesian village open world: walk/ride, ojol delivery missions, minimap.'},
-  escapevilla:{tag:'👻 3D Horror · Fullscreen',desc:'3D horror: collect 3 ritual items, dodge the patrolling ghost, door/mirror/pool jumpscares, limited flashlight battery, open the gate before 03:00!'},
+  escapevilla:{tag:'👻 3D Horror · Fullscreen',desc:'3D horror with realistic house assets: wooden doors, glowing windows, reflective pool, sofa/billiard table. Collect 3 ritual items, dodge the ghost, open the gate before 03:00!'},
 };
 const HUB_CATS = [
   { id: 'semua', label: '🎮 Semua' }, { id: 'balap', label: '🏁 Balap' },
