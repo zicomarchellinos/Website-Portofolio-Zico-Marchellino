@@ -1,0 +1,66 @@
+/* ChainlyBank 4.0 — full responsive banking experience skin.
+   Non-destructive: all existing IDs, onclick handlers, auth, transfer and QRIS remain. */
+:root{--blue:#3158e7;--blue2:#102454;--blue3:#6289ff;--sky:#eaf0ff;--sky2:#dfe8ff;--ink:#17233b;--muted:#6d7b94;--line:#e4eaf4;--bg:#f5f7fc;--card:#fff;--radius:22px;--shadow:0 10px 30px rgba(21,39,84,.065)}
+body{background:#edf2fb!important;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.phone{background:#f6f8fd!important}
+.topbar{background:#fff!important;color:#17233b!important;border-bottom:1px solid #e9edf5!important;box-shadow:none!important}
+.topbar-in{min-height:68px!important;padding:12px 20px!important}
+.logo{font-weight:900!important;letter-spacing:-.055em!important;color:#182c5d!important}
+.logo-mark{background:#3158e7!important;color:#fff!important;border-radius:14px!important}
+.cb-theme-btn,.lang-toggle{background:#f1f4fb!important;border-radius:16px!important}
+.app-shell{background:#f6f8fd!important;padding-top:12px!important}
+.cb-large-title{padding:18px 22px 4px!important}
+.cb-large-title h1{font-size:clamp(25px,3vw,36px)!important;letter-spacing:-.055em!important;color:#18243e!important}
+.hero-card{background:linear-gradient(125deg,#142857 0%,#2547a7 56%,#416fe0 100%)!important;color:#fff!important;margin:12px 16px 14px!important;border-radius:30px!important;padding:24px!important;box-shadow:0 20px 40px rgba(32,69,157,.2)!important;border:1px solid rgba(255,255,255,.1)!important}
+.hero-card .greet-name,.hero-card .greet-small{color:#fff!important}
+.hero-card .greet-small{opacity:.8}
+.hero-card .bell{background:rgba(255,255,255,.17)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important}
+.hero-card .hero-bal-label,.hero-card .hero-acct{color:#dbe6ff!important}
+.hero-card .hero-bal{font-size:clamp(32px,5vw,48px)!important;font-weight:900!important;letter-spacing:-.06em!important;color:#fff!important}
+.hero-card .balance-card{margin-top:18px!important}
+.balance-card{background:linear-gradient(125deg,#132652,#2446a8 70%,#4078db)!important;color:#fff!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:27px!important;box-shadow:0 16px 35px rgba(25,58,143,.2)!important;padding:24px!important}
+.balance-card .amt{font-size:clamp(32px,5vw,48px)!important;font-weight:900!important;letter-spacing:-.055em!important}
+.hero-actions.wpay-actions{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:20px!important;box-shadow:none!important;padding:10px 6px!important;backdrop-filter:blur(12px)}
+.hero-actions.wpay-actions .pill{min-height:64px!important;color:#fff!important;border-radius:14px!important}
+.hero-actions.wpay-actions .pill:active{background:rgba(255,255,255,.16)!important}
+.wpay-promo-sec{margin:12px 16px!important}
+.wpay-promo,.wpay-banner{background:#fff!important;border:1px solid #e7edf7!important;border-radius:22px!important;box-shadow:var(--shadow)!important}
+.svc-sec{background:#fff!important;border:1px solid #e8edf5!important;border-radius:25px!important;padding:22px 16px!important;margin:14px 16px!important;box-shadow:var(--shadow)!important}
+.section-head{margin-bottom:18px!important}
+.section-head h2,.section h2{font-weight:850!important;letter-spacing:-.045em!important;color:#192845!important}
+.svc-tiles{gap:18px 8px!important}
+.svc-tile{color:#273b61!important;font-size:12px!important;font-weight:750!important;gap:9px!important}
+.svc-tile .ic{width:58px!important;height:58px!important;border-radius:19px!important;background:#edf2ff!important;box-shadow:inset 0 0 0 1px #e1e9ff;color:#3158e7!important;font-size:1.45rem!important}
+.svc-tile:active{transform:scale(.96)}
+.quick{gap:10px!important}
+.quick button,.qs{border:1px solid #e5ebf5!important;background:#fff!important;border-radius:20px!important;min-height:75px!important;box-shadow:var(--shadow)!important}
+.card,.income-card,.tx-flat,.fx-box,.type-card,.mini-card,.notif-item{background:#fff!important;border:1px solid #e7ecf5!important;border-radius:23px!important;box-shadow:var(--shadow)!important}
+.section{padding-inline:16px!important}
+.tx-flat{padding:15px!important}
+.btn{border-radius:15px!important;min-height:46px!important;font-weight:750!important}
+input,select,textarea{border-radius:14px!important;min-height:45px!important}
+:focus-visible{outline:3px solid #80a2ff!important;outline-offset:3px}
+.bottom-nav{background:rgba(255,255,255,.97)!important;backdrop-filter:blur(22px)!important;border-top:1px solid #e5ebf5!important;box-shadow:0 -10px 28px rgba(30,55,104,.07)!important;padding:9px 8px calc(10px + env(safe-area-inset-bottom))!important}
+.bottom-nav button{border-radius:15px!important;min-height:54px!important;font-size:11px!important;font-weight:750!important}
+.bottom-nav button.on{background:#eaf0ff!important;color:#3158e7!important}
+.bottom-nav button span{font-size:1.25rem!important}
+.side-nav,.desk-nav{background:#fff!important;border-color:#e6ebf5!important}
+.side-nav button,.desk-nav button{border-radius:15px!important}
+.side-nav button.on,.desk-nav button.on{background:#eaf0ff!important;color:#3158e7!important}
+.modal-bg{backdrop-filter:blur(6px)}
+.modal{border-radius:26px 26px 0 0!important;background:#fff!important}
+.login-hero{background:linear-gradient(125deg,#142857,#3158e7 70%,#6c96ff)!important}
+.auth-card{background:#fff!important;border:1px solid #e5ebf5!important;border-radius:28px!important;box-shadow:0 18px 44px rgba(21,48,108,.1)!important}
+.auth-tabs{background:#edf2ff!important;border-radius:17px!important;padding:5px!important}
+.auth-tabs button{border-radius:13px!important}
+.feature{border-radius:19px!important}
+body.cb-desktop{background:#f6f8fd!important}
+body.cb-desktop .phone{background:#f6f8fd!important}
+body.cb-desktop .app-shell{max-width:1440px!important;margin-inline:auto!important;padding:24px 32px 90px!important}
+body.cb-desktop .hero-card{margin:16px 0!important;padding:32px!important}
+body.cb-desktop .svc-sec{margin:20px 0!important}
+body.cb-desktop .topbar-in{padding:14px 32px!important}
+body.cb-desktop .side-nav{border-radius:22px!important}
+@media(min-width:768px){.phone{max-width:none}body.cb-desktop .hero-card .hero-bal{font-size:52px!important}}
+@media(max-width:520px){.phone{width:100vw!important;height:100dvh!important;border:0!important;border-radius:0!important}.topbar-in{padding:10px 14px!important}.app-shell{padding:6px 0 100px!important}.hero-card{margin:10px 12px!important;padding:20px!important;border-radius:25px!important}.hero-card .hero-bal{font-size:34px!important}.hero-actions.wpay-actions{margin-top:15px!important}.svc-sec{margin:12px 10px!important;padding:18px 10px!important;border-radius:22px!important}.svc-tile .ic{width:50px!important;height:50px!important;border-radius:16px!important}.svc-tiles{gap:15px 5px!important}.wpay-promo-sec{margin:12px 10px!important}.cb-large-title{padding:14px 16px 4px!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition:none!important;scroll-behavior:auto!important}}
