@@ -34,36 +34,75 @@ export function createVillaScene(canvas, S) {
     return t;
   }
   const M = {
-    wall: new THREE.MeshLambertMaterial({ map: tex('wall'), roughness: .92 }),
-    wall2: new THREE.MeshLambertMaterial({ map: tex('wall'), color: 0xcbb59a, roughness: .92 }),
-    brick: new THREE.MeshLambertMaterial({ map: tex('brick'), roughness: .95 }),
-    floor: new THREE.MeshLambertMaterial({ map: tex('floor', 13, 10), roughness: .65 }),
-    floor2: new THREE.MeshLambertMaterial({ map: tex('floor', 13, 10), color: 0xb99f83, roughness: .7 }),
-    ceil: new THREE.MeshLambertMaterial({ color: 0x2a2118, roughness: .95 }),
-    wood: new THREE.MeshLambertMaterial({ color: 0x5a3a20, roughness: .72 }),
-    woodDark: new THREE.MeshLambertMaterial({ color: 0x38220f, roughness: .8 }),
-    door: new THREE.MeshLambertMaterial({ map: tex('door'), roughness: .62 }),
-    brass: new THREE.MeshLambertMaterial({ color: 0xc9a24d, roughness: .3 }),
-    iron: new THREE.MeshLambertMaterial({ color: 0x1c1e24, roughness: .45 }),
-    carpet: new THREE.MeshLambertMaterial({ color: 0x6e1420, roughness: .98 }),
-    carpetTrim: new THREE.MeshLambertMaterial({ color: 0xc9a24d, roughness: .9 }),
-    sofa: new THREE.MeshLambertMaterial({ color: 0x274b5c, roughness: .95 }),
-    cushion: new THREE.MeshLambertMaterial({ color: 0x8a3324, roughness: .95 }),
-    white: new THREE.MeshLambertMaterial({ color: 0xe8e2d4, roughness: .9 }),
-    blanket: new THREE.MeshLambertMaterial({ color: 0x5c1f2e, roughness: .95 }),
-    felt: new THREE.MeshLambertMaterial({ color: 0x14663c, roughness: .95 }),
-    marble: new THREE.MeshLambertMaterial({ color: 0xd8d2c4, roughness: .35 }),
-    stone: new THREE.MeshLambertMaterial({ color: 0x8d8578, roughness: .9 }),
-    leaf: new THREE.MeshLambertMaterial({ color: 0x1d4a26, roughness: .95 }),
-    leafRed: new THREE.MeshLambertMaterial({ color: 0x4a1a12, roughness: .95 }),
-    poolTile: new THREE.MeshLambertMaterial({ map: tex('pooltiles', 4, 1), roughness: .3 }),
-    mirror: new THREE.MeshLambertMaterial({ color: 0xbdd6e8, roughness: .08 }),
-    glassGlow: new THREE.MeshLambertMaterial({ map: tex('window'), emissive: 0xff8c3a, emissiveIntensity: .85, emissiveMap: tex('window'), roughness: .2 }),
+    wall: new THREE.MeshLambertMaterial({ map: tex('wall') }),
+    wall2: new THREE.MeshLambertMaterial({ map: tex('wall'), color: 0xcbb59a }),
+    brick: new THREE.MeshLambertMaterial({ map: tex('brick') }),
+    floor: new THREE.MeshStandardMaterial({ map: tex('floor', 13, 10), roughness: .65 }),
+    floor2: new THREE.MeshStandardMaterial({ map: tex('floor', 13, 10), color: 0xb99f83, roughness: .7 }),
+    ceil: new THREE.MeshLambertMaterial({ color: 0x2a2118 }),
+    wood: new THREE.MeshLambertMaterial({ color: 0x5a3a20 }),
+    woodDark: new THREE.MeshLambertMaterial({ color: 0x38220f }),
+    door: new THREE.MeshStandardMaterial({ map: tex('door'), roughness: .62 }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xd7ad62, metalness: .48, roughness: .32 }),
+    iron: new THREE.MeshStandardMaterial({ color: 0x1c1e24, roughness: .45 }),
+    carpet: new THREE.MeshLambertMaterial({ color: 0x6e1420 }),
+    carpetTrim: new THREE.MeshLambertMaterial({ color: 0xc9a24d }),
+    sofa: new THREE.MeshLambertMaterial({ color: 0x274b5c }),
+    cushion: new THREE.MeshLambertMaterial({ color: 0x8a3324 }),
+    white: new THREE.MeshLambertMaterial({ color: 0xe8e2d4 }),
+    blanket: new THREE.MeshLambertMaterial({ color: 0x5c1f2e }),
+    felt: new THREE.MeshLambertMaterial({ color: 0x14663c }),
+    marble: new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: .35 }),
+    stone: new THREE.MeshLambertMaterial({ color: 0x8d8578 }),
+    leaf: new THREE.MeshLambertMaterial({ color: 0x1d4a26 }),
+    leafRed: new THREE.MeshLambertMaterial({ color: 0x4a1a12 }),
+    poolTile: new THREE.MeshStandardMaterial({ map: tex('pooltiles', 4, 1), roughness: .3 }),
+    mirror: new THREE.MeshStandardMaterial({ color: 0xbdd6e8, roughness: .08 }),
+    glassGlow: new THREE.MeshLambertMaterial({ map: tex('window'), emissive: 0xff8c3a, emissiveIntensity: .85, emissiveMap: tex('window') }),
     lampGlow: new THREE.MeshBasicMaterial({ color: 0xffb45e }),
     redGlow: new THREE.MeshBasicMaterial({ color: 0xff3b2f }),
   };
-  const waterTex = tex('pool', 2, 2);
-  const waterMat = new THREE.MeshLambertMaterial({ map: waterTex, color: 0x37e0c8, transparent: true, opacity: .88, roughness: .12, emissive: 0x063f3a, emissiveIntensity: .7 });
+  // Shallow water. Calculate slopes in world space and reflect the four lanterns
+  // analytically so mobile GPUs do not need a second scene render.
+  const waterTime = { value: 0 };
+  const waterMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { clock: waterTime, tiles: { value: tex('pooltiles', 3, 2) } },
+    vertexShader: `
+      varying vec3 world;
+      void main(){
+        world = (modelMatrix * vec4(position,1.)).xyz;
+        gl_Position = projectionMatrix * viewMatrix * vec4(world,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 world;
+      uniform sampler2D tiles;
+      uniform float clock;
+      float glint(vec3 ray, vec2 lamp){
+        vec3 dir = normalize(vec3(lamp.x,.26,lamp.y) - vec3(world.x,0.,world.z));
+        float d = max(0.,dot(ray,dir));
+        return pow(d,95.) + .16*pow(d,15.);
+      }
+      void main(){
+        vec2 p = world.xz - vec2(14.,3.5);
+        float a = sin(dot(p,vec2(14.,21.))+clock*2.2);
+        float b = sin(dot(p,vec2(-29.,12.))-clock*2.8+a*.75);
+        float c = cos(dot(p,vec2(37.,56.))+clock*3.3+b);
+        vec2 slope = vec2(.064*a-.046*b,.045*a+.067*b)+.027*c;
+        vec3 eye = normalize(cameraPosition-world);
+        vec3 n = normalize(vec3(slope.x,1.,slope.y));
+        vec3 ray = reflect(-eye,n);
+        float fresnel = pow(1.-clamp(dot(eye,n),0.,1.),4.);
+        vec3 bed = texture2D(tiles,p*.33+slope*.22-eye.xz*.06).rgb;
+        vec3 teal = (bed+.25)*vec3(.025,.39,.34)*(.83+.25*a*b+.12*c);
+        float glow = glint(ray,vec2(11.4,1.6))+glint(ray,vec2(16.6,1.6))
+                   + glint(ray,vec2(11.4,5.4))+glint(ray,vec2(16.6,5.4));
+        vec3 sky = vec3(.12,.24,.39)*(.6+ray.y);
+        gl_FragColor = vec4(mix(teal,sky,.09+.78*fresnel)+glow*vec3(2.,.65,.13),.93);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  });
 
   // ---------- helper mesh ----------
   const boxGeoCache = new Map();
@@ -96,8 +135,13 @@ export function createVillaScene(canvas, S) {
   }
 
   // ---------- cahaya ----------
-  scene.add(new THREE.HemisphereLight(0x3d4e6e, 0x241810, .8));
-  const flash = new THREE.SpotLight(0xffe6b8, 0, 16, .62, .45, 1.1); scene.add(flash); scene.add(flash.target);
+  scene.add(new THREE.HemisphereLight(0x657da5, 0x483429, 1.05));
+  const flash = new THREE.SpotLight(0xffe6b8, 0, 14, .59, .76, 1.45); scene.add(flash); scene.add(flash.target);
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  flash.shadow.mapSize.set(512, 512);
+  flash.shadow.camera.near = .12;
+  flash.shadow.bias = -.00035;
+  flash.shadow.normalBias = .022;
   const pointLights = [];
   function point(x, y, z, color, intensity, dist = 9) {
     const p = new THREE.PointLight(color, intensity, dist, 1.6); p.position.set(x, y, z); scene.add(p); pointLights.push(p); return p;
@@ -120,9 +164,46 @@ export function createVillaScene(canvas, S) {
     // lantai + plafon + balok
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), floor === 1 ? M.floor : M.floor2);
     fl.rotation.x = -Math.PI / 2; fl.position.set(W / 2, 0, H / 2); g.add(fl);
-    const ce = new THREE.Mesh(new THREE.PlaneGeometry(W, H), M.ceil);
-    ce.rotation.x = Math.PI / 2; ce.position.set(W / 2, WALL_H, H / 2); g.add(ce);
-    for (let x = 2; x < W; x += 3) box(g, .18, .22, H, x, WALL_H - .11, H / 2, M.woodDark);
+    // Leave an open courtyard over the pool, with a timber frame.
+    const roof = (x,z,w,h) => {
+      const panel = new THREE.Mesh(new THREE.PlaneGeometry(w,h), M.ceil);
+      panel.rotation.x = Math.PI/2;
+      panel.position.set(x+w/2,WALL_H,z+h/2);
+      g.add(panel);
+    };
+    if (floor === 1) {
+      roof(0,0,W,1.5); roof(0,5.5,W,H-5.5);
+      roof(0,1.5,11,4); roof(17,1.5,W-17,4);
+      for (const z of [1.5,5.5]) box(g,6.2,.27,.18,14,3.1,z,M.wood);
+    } else roof(0,0,W,H);
+    for (let x = 2; x < W; x += 3) {
+      if (floor === 1 && x === 14) {
+        box(g,.18,.22,1.5,x,3.09,.75,M.woodDark);
+        box(g,.18,.22,H-5.5,x,3.09,(H+5.5)/2,M.woodDark);
+      } else box(g,.18,.22,H,x,3.09,H/2,M.woodDark);
+    }
+    // Bake contact shading once per floor. UVs of the floor span the entire map.
+    const shade = document.createElement('canvas');
+    shade.width = W*24; shade.height = H*24;
+    const ctx = shade.getContext('2d');
+    ctx.fillStyle = 'white'; ctx.fillRect(0,0,shade.width,shade.height);
+    ctx.scale(24,24);
+    ctx.fillStyle = '#111'; ctx.shadowColor = '#000'; ctx.shadowBlur = 12;
+    rows.forEach((row,z) => [...row].forEach((cell,x) => {
+      if (cell === '#') ctx.fillRect(x,z,1,1);
+    }));
+    ctx.shadowBlur = 0;
+    for (const f of FURNITURE.filter(f => f.floor === floor)) {
+      const r = f.size * 1.25;
+      const grad = ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,r);
+      grad.addColorStop(0,'rgba(0,0,0,.86)');
+      grad.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle = grad; ctx.fillRect(f.x-r,f.y-r,2*r,2*r);
+    }
+    fl.material.aoMap = new THREE.CanvasTexture(shade);
+    fl.material.bumpMap = fl.material.map;
+    fl.material.bumpScale = .022;
+    fl.material.roughness = .47;
     // dinding (instanced) + skirting/cornice
     const wallCells = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rows[y][x] === '#') wallCells.push([x, y]);
@@ -191,11 +272,6 @@ export function createVillaScene(canvas, S) {
     box(g, .22, .5, 3.1, 12.35, .25, 3.5, M.poolTile); box(g, .22, .5, 3.1, 15.65, .25, 3.5, M.poolTile);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 2.7), waterMat);
     water.rotation.x = -Math.PI / 2; water.position.set(14, .42, 3.5); g.add(water);
-    for (let i = 0; i < 4; i++) {
-      const streak = new THREE.Mesh(new THREE.PlaneGeometry(.16, 1.6 - i * .25),
-        new THREE.MeshBasicMaterial({ color: 0xff9a3c, transparent: true, opacity: .35 - i * .06, depthWrite: false }));
-      streak.rotation.x = -Math.PI / 2; streak.position.set(13 + i * .65, .435, 3.6); g.add(streak); lanterns.push(streak);
-    }
     // tangga kolam + kursi santai + lentera + payung gazebo
     for (const dx of [-.18, .18]) cyl(g, .025, .025, .8, 15.45 + dx, .55, 2.35, M.iron);
     cyl(g, .025, .025, .36, 15.45, .9, 2.35, M.iron).rotation.z = Math.PI / 2;
@@ -244,7 +320,7 @@ export function createVillaScene(canvas, S) {
       const pic = new THREE.Group(); pic.position.set(x + 1.1, 1.95, 10.47); g.add(pic);
       box(pic, .78, 1.0, .05, 0, 0, 0, M.brass);
       const art = new THREE.Mesh(new THREE.PlaneGeometry(.64, .86),
-        new THREE.MeshLambertMaterial({ color: [0x2c3e50, 0x5c1f2e, 0x1d4a26, 0x3a2a4a, 0x6e4a1f, 0x243b4a][i], roughness: .6, emissive: 0x111111 }));
+        new THREE.MeshLambertMaterial({ color: [0x2c3e50, 0x5c1f2e, 0x1d4a26, 0x3a2a4a, 0x6e4a1f, 0x243b4a][i], emissive: 0x111111 }));
       art.position.z = .035; pic.add(art);
     }
     // pintu-pintu kamar dekoratif sisi selatan koridor (ala hotel hallway)
@@ -263,7 +339,7 @@ export function createVillaScene(canvas, S) {
   }
   // karpet lobi + ruang tamu lantai 1
   box(g1, 5.5, .035, 3.2, 14, .02, 13.5, M.carpet);
-  box(g1, 4.2, .035, 2.6, 14, .02, 7.8, new THREE.MeshLambertMaterial({ color: 0x243b4a, roughness: .98 }));
+  box(g1, 4.2, .035, 2.6, 14, .02, 7.8, new THREE.MeshLambertMaterial({ color: 0x243b4a }));
 
   // ---------- furniture 3D prosedural ----------
   function sofa(g, x, z, ry) {
@@ -302,11 +378,11 @@ export function createVillaScene(canvas, S) {
     for (const dx of [-1.05, 1.05]) for (const dz of [-.5, .5]) box(t, .16, .72, .16, dx, .36, dz, M.woodDark);
     const ballCols = [0xffffff, 0xd23b2e, 0x2456c8, 0xf2c230, 0x1c1c1c, 0x7a2e8f];
     ballCols.forEach((c, i) => sph(t, .055, -.7 + (i % 3) * .35, .99, -.25 + Math.floor(i / 3) * .4,
-      new THREE.MeshLambertMaterial({ color: c, roughness: .25 })));
+      new THREE.MeshLambertMaterial({ color: c })));
     const cue = cyl(t, .018, .026, 1.5, .55, 1.02, .18, M.wood); cue.rotation.z = Math.PI / 2; cue.rotation.y = .35;
     // lampu gantung billiard
     cyl(t, .02, .02, 1.1, 0, 2.65, 0, M.iron);
-    const shade = cyl(t, .16, .48, .34, 0, 2.0, 0, new THREE.MeshLambertMaterial({ color: 0x14663c, roughness: .5, side: THREE.DoubleSide }));
+    const shade = cyl(t, .16, .48, .34, 0, 2.0, 0, new THREE.MeshLambertMaterial({ color: 0x14663c, side: THREE.DoubleSide }));
     sph(t, .08, 0, 1.86, 0, M.lampGlow); glowSprite(t, 0, 1.82, 0, 0xffd9a0, 1.6, .45);
   }
   function shelf(g, x, z, ry) {
@@ -316,7 +392,7 @@ export function createVillaScene(canvas, S) {
     for (let r = 0; r < 4; r++) {
       box(s, 1.0, .05, .3, 0, .35 + r * .48, .04, M.wood);
       for (let i = 0; i < 7; i++) box(s, .09, .34, .2, -.42 + i * .14, .55 + r * .48, .05,
-        new THREE.MeshLambertMaterial({ color: cols[(i + r * 2) % cols.length], roughness: .85 }));
+        new THREE.MeshLambertMaterial({ color: cols[(i + r * 2) % cols.length] }));
     }
   }
   function cabinet(g, x, z, ry) {
@@ -352,7 +428,7 @@ export function createVillaScene(canvas, S) {
     for (let i = 0; i < 6; i++) sph(t, .045, Math.sin(i * 2.4) * .7, 2.3 + (i % 3) * .25, Math.cos(i * 2.4) * .7, M.white);
   }
   function plant(g, x, z) {
-    cyl(g, .2, .26, .42, x, .21, z, new THREE.MeshLambertMaterial({ color: 0x8a4a2a, roughness: .9 }));
+    cyl(g, .2, .26, .42, x, .21, z, new THREE.MeshLambertMaterial({ color: 0x8a4a2a }));
     for (let i = 0; i < 7; i++) {
       const leaf = new THREE.Mesh(new THREE.ConeGeometry(.09, .85, 6), M.leaf);
       leaf.position.set(x + Math.sin(i * .9) * .16, .78, z + Math.cos(i * .9) * .16);
@@ -469,8 +545,8 @@ export function createVillaScene(canvas, S) {
     // mobil 3D ringan (prosedural, ikut merge statis: ~14 mesh/mobil)
     const carMats = new Map();
     const carMat = col => { if (!carMats.has(col)) carMats.set(col,
-      new THREE.MeshLambertMaterial({ color: col, roughness: .35 })); return carMats.get(col); };
-    const glassMat = new THREE.MeshLambertMaterial({ color: 0x10161f, roughness: .15, emissive: 0x1a2a3a, emissiveIntensity: .5 });
+      new THREE.MeshLambertMaterial({ color: col })); return carMats.get(col); };
+    const glassMat = new THREE.MeshLambertMaterial({ color: 0x10161f, emissive: 0x1a2a3a, emissiveIntensity: .5 });
     for (const c of CARS) {
       const car = new THREE.Group(); car.position.set(c.x, 0, c.y); g.add(car);
       const body = carMat(c.color);
@@ -542,7 +618,7 @@ export function createVillaScene(canvas, S) {
     box(g, 1.0, .05, .56, 0, .18, 0, M.woodDark);
     const top = new THREE.Group(); top.position.y = .98; g.add(top);
     if (it.id === 'keris') {
-      const blade = new THREE.Mesh(new THREE.ConeGeometry(.07, .62, 4), new THREE.MeshLambertMaterial({ color: 0xd8dee8, roughness: .2 }));
+      const blade = new THREE.Mesh(new THREE.ConeGeometry(.07, .62, 4), new THREE.MeshLambertMaterial({ color: 0xd8dee8 }));
       blade.scale.z = .35; blade.rotation.z = .5; top.add(blade);
       cyl(top, .035, .045, .24, -.2, -.22, 0, M.woodDark).rotation.z = .5; sph(top, .05, -.28, -.32, 0, M.brass);
     } else if (it.id === 'kemenyan') {
@@ -551,7 +627,7 @@ export function createVillaScene(canvas, S) {
     } else {
       cyl(top, .03, .03, .3, 0, -.1, 0, M.leaf);
       for (let i = 0; i < 7; i++) sph(top, .075, Math.sin(i * .9) * .13, .08 + (i % 2) * .06, Math.cos(i * .9) * .13,
-        new THREE.MeshLambertMaterial({ color: [0xff5a8a, 0xffd76a, 0xffffff, 0xb46ae8][i % 4], roughness: .6 }));
+        new THREE.MeshLambertMaterial({ color: [0xff5a8a, 0xffd76a, 0xffffff, 0xb46ae8][i % 4] }));
     }
     glowSprite(top, 0, 0, 0, 0xffd76a, .8, .45);
     itemMeshes.set(it.id, { g, top });
@@ -559,7 +635,7 @@ export function createVillaScene(canvas, S) {
   const battMeshes = BATTERIES.map(b => {
     const g = new THREE.Group(); g.position.set(b.x, 0, b.y); scene.add(g);
     box(g, .3, .5, .3, 0, .25, 0, M.stone);
-    box(g, .16, .26, .1, 0, .66, 0, new THREE.MeshLambertMaterial({ color: 0x1d4a26, roughness: .5 }));
+    box(g, .16, .26, .1, 0, .66, 0, new THREE.MeshLambertMaterial({ color: 0x1d4a26 }));
     box(g, .1, .05, .06, 0, .82, 0, M.brass);
     glowSprite(g, 0, .7, 0, 0x9fe870, .8, .5);
     return g;
@@ -643,14 +719,31 @@ export function createVillaScene(canvas, S) {
     ghost.userData = { armL, armR, robe, robeMat };
   }
 
-  // ---------- hujan + kabut partikel ----------
+  // Rain falls only through the courtyard opening.
   const rainGeo = new THREE.BufferGeometry();
-  const RAIN_N = quality === 'rendah' ? 180 : 380;
-  const rainPos = new Float32Array(RAIN_N * 3);
-  for (let i = 0; i < RAIN_N; i++) { rainPos[i * 3] = Math.random() * 26; rainPos[i * 3 + 1] = Math.random() * 7; rainPos[i * 3 + 2] = Math.random() * 20; }
-  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-  const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0x9fc0e8, size: .035, transparent: true, opacity: .55 }));
-  scene.add(rain);
+  const RAIN_N = 220;
+  const rainPos = new Float32Array(RAIN_N * 6);
+  for (let i = 0; i < rainPos.length; i += 6) {
+    rainPos[i] = 11.1 + Math.random()*5.8;
+    rainPos[i+1] = Math.random()*5;
+    rainPos[i+2] = 1.6 + Math.random()*3.8;
+    rainPos[i+3] = rainPos[i]+.012;
+    rainPos[i+5] = rainPos[i+2];
+  }
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos,3));
+  const rain = new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({
+    color: 0xb1d6ff, transparent:true, opacity:.23, depthWrite:false
+  }));
+  g1.add(rain);
+  scene.background.setHex(0x162642);
+  scene.traverse(o => {
+    if (!o.isMesh || o.material.transparent || o.material.isMeshBasicMaterial) return;
+    o.receiveShadow = true;
+    o.castShadow = o.material !== M.floor && o.material !== M.floor2 && o.material !== M.ceil;
+  });
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let stride = 0, crouch = 0;
+  const fwd = new THREE.Vector3();
 
   function resize() {
     const w = innerWidth, h = innerHeight;
@@ -667,14 +760,18 @@ export function createVillaScene(canvas, S) {
     const t = performance.now() / 1000;
     const baseY = FLOOR_Y[S.floor];
     const moved = Math.hypot(S.px - prevX, S.py - prevY); prevX = S.px; prevY = S.py;
-    if (moved > .001 && S.mode === 'play') bobT += dt * 9;
-    const bob = Math.sin(bobT) * .035;
+    const walking = S.mode === 'play' && !S.jumpY && moved < .65 && !reducedMotion.matches;
+    const blend = 1-Math.exp(-dt*12);
+    stride += ((walking ? Math.min(1,moved/Math.max(.001,dt*2.6)) : 0)-stride)*blend;
+    crouch += ((S.crouch ? .48 : 0)-crouch)*blend;
+    if (walking) bobT += moved*7.5;
+    const bob = Math.sin(bobT)*.027*stride;
     if (S.mode === 'menu') {
-      // kamera menu: melayang di lobi menghadap kolam/hallway
-      camera.position.set(11.5 + Math.sin(t * .12) * 1.4, 1.85, 18.7);
-      camera.lookAt(11.5, 1.75, 15.2);
+      const drift = reducedMotion.matches ? 0 : Math.sin(t*.13)*.85;
+      camera.position.set(14.4+drift,1.38,6.55);
+      camera.lookAt(13.8,.92,3.2);
     } else {
-      const eye = baseY + 1.62 - (S.crouch ? .48 : 0) + (S.jumpY || 0) + bob;
+      const eye = baseY + 1.62 - crouch + (S.jumpY || 0) + bob;
       const shake = (S.shake || 0) * .06;
       camera.position.set(S.px + (Math.random() - .5) * shake, eye + (Math.random() - .5) * shake, S.py);
       const pitch = (S.pitch || 0) * 1.4;
@@ -682,10 +779,14 @@ export function createVillaScene(canvas, S) {
     }
     // senter mengikuti kamera, berkedip saat baterai lemah / hantu dekat
     const gd = Math.hypot(S.ghost.x - S.px, S.ghost.y - S.py);
-    const flicker = S.light && ((S.battery < 25 && Math.random() < .25) || (gd < 3.5 && S.ghostFloor === S.floor && Math.random() < .22)) ? .25 : 1;
-    flash.intensity = S.light && S.mode !== 'menu' ? 26 * flicker : 0;
+    const flicker = S.light && ((S.battery < 25 && Math.random() < .25) || (!S.explore && gd < 3.5 && S.ghostFloor === S.floor && Math.random() < .22)) ? .25 : 1;
+    flash.intensity = S.light && S.mode !== 'menu' ? 18 * flicker : 0;
     flash.position.copy(camera.position);
-    const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd);
+    renderer.shadowMap.enabled = flash.castShadow = quality === 'sedang' && flash.intensity > 0;
+    camera.getWorldDirection(fwd);
+    flash.position.y -= .14;
+    flash.position.x -= fwd.z*.12;
+    flash.position.z += fwd.x*.12;
     flash.target.position.copy(camera.position).add(fwd.multiplyScalar(8));
     // pintu membuka beranimasi
     for (const [key, d] of doorPivots) {
@@ -723,19 +824,25 @@ export function createVillaScene(canvas, S) {
     if (ghostHead) ghostHead.rotation.z = chase ? Math.sin(t * 5.2) * .22 : Math.sin(t * .9) * .08;
     ghost.userData.robeMat.opacity = gd < 3.5 && Math.random() < .16 ? .4 : .94;
     // air kolam beriak + lentera berkedip + hujan turun
-    waterTex.offset.set((t * .015) % 1, (t * .022) % 1);
-    waterMat.emissiveIntensity = .6 + Math.sin(t * 1.8) * .18;
-    lanterns.forEach((l, i) => { if (!l.isSprite && l.material) l.material.opacity = .28 + Math.sin(t * 3.1 + i * 1.7) * .1; });
-    const pos = rainGeo.attributes.position;
-    for (let i = 0; i < RAIN_N; i++) { let y = pos.getY(i) - dt * 7; if (y < 0) y = 7; pos.setY(i, y); }
-    pos.needsUpdate = true;
+    waterTime.value = t;
+    lanterns.forEach(l => { l.material.opacity = .48 + .035*Math.sin(t*5.2)+.015*Math.sin(t*13); });
+    if (S.floor === 1 || S.mode === 'menu') {
+      const count = quality === 'rendah' ? 96 : RAIN_N;
+      rainGeo.setDrawRange(0,count*2);
+      for (let i=0; i<count*6; i+=6) {
+        rainPos[i+1] = (rainPos[i+1]+5-dt*6)%5;
+        rainPos[i+4] = rainPos[i+1]+.095;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+    }
     // culling per lantai: lantai lain tidak dirender sama sekali
     const activeFloor = S.mode === 'menu' ? 1 : S.floor;
     g1.visible = activeFloor === 1; g2.visible = activeFloor === 2;
     // 2 point light mengikuti zona terdekat
-    const py3 = baseY + 1.6;
+    const py3 = camera.position.y;
     let best = null, second = null, bd = 1e9, sd = 1e9;
-    for (const z of ZONES) { const d = (z[0]-S.px)**2 + (z[1]-py3)**2 + (z[2]-S.py)**2;
+    for (const z of ZONES) { if ((z[1] > WALL_H ? 2 : 1) !== activeFloor) continue;
+      const d = (z[0]-camera.position.x)**2 + (z[1]-py3)**2 + (z[2]-camera.position.z)**2;
       if (d < bd) { second = best; sd = bd; best = z; bd = d; } else if (d < sd) { second = z; sd = d; } }
     if (best) { zoneLightA.position.set(best[0], best[1], best[2]); zoneLightA.color.setHex(best[3]); zoneLightA.intensity = best[4]; }
     if (second) { zoneLightB.position.set(second[0], second[1], second[2]); zoneLightB.color.setHex(second[3]); zoneLightB.intensity = second[4] * .8; }
