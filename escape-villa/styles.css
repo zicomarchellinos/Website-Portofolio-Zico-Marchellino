@@ -142,3 +142,33 @@ html:fullscreen #hud,html:fullscreen #touch{visibility:visible;opacity:1}
  #menu footer{bottom:7px}
 }
 @media(max-height:320px){#menu .studio,#menu footer{display:none}}
+
+#weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lobbyHome{position:relative}
+#lobbySound{position:absolute;top:max(4vh,env(safe-area-inset-top),12px);right:calc(6vw + 56px);min-height:44px;padding:0 15px;border:1px solid #fff4;border-radius:30px;background:#040a0eb8;color:#f4d8ab;font:600 13px system-ui;cursor:pointer}
+#chapterText{position:absolute;left:50%;transform:translateX(-50%);top:23%;width:min(90vw,550px);padding:13px 17px;background:linear-gradient(110deg,#060c10f5,#070e14ce);border-left:2px solid #deaf6b;box-shadow:0 6px 20px #0004;color:#fff3de;font:17px/1.42 Georgia,serif}
+#chapterTitle{display:block;font:600 11px/1.4 system-ui;letter-spacing:.16em;text-transform:uppercase;color:#e8b374;margin-bottom:5px}
+#prompt{width:max-content;max-width:86vw;text-align:center}
+#hud.slam:after{content:"";position:absolute;inset:0;pointer-events:none;background:#150204;animation:slam .95s ease-out both}
+@keyframes slam{from{opacity:.94}to{opacity:0}}
+#pauseScreen .card{max-height:93dvh;overflow:auto}
+#journal{margin:10px auto;text-align:left;line-height:1.5;font-size:15px}
+#journal summary{color:#efc483;cursor:pointer}
+#journalText{white-space:pre-line}
+@media(max-width:700px){
+ #minimap{width:105px;height:81px;top:108px}
+ #objective{left:10px;transform:none;width:auto;max-width:calc(100vw - 72px);white-space:normal}
+ #chapterText{top:max(195px,24%);font-size:15px;padding:10px 13px}
+ #lobbySound{font-size:11px;padding:0 9px}
+ .studio{font-size:8px;gap:4px;letter-spacing:.13em}
+ #prompt{font-size:14px;padding:7px 11px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #chapterText{top:4px;left:50%;width:min(56vw,500px);font-size:14px;padding:7px 12px}
+ #chapterTitle{font-size:10px;margin:0}
+ #hud:has(#chapterText:not([hidden])) #objective{visibility:hidden}
+ #hud:has(#chapterText:not([hidden])) #itemsPill{visibility:hidden}
+ #minimap{width:98px;height:76px}
+ #prompt{font-size:13px;padding:5px 8px;bottom:28%;max-width:45vw}
+}
+@media(prefers-reduced-motion:reduce){#hud.slam:after{display:none}}

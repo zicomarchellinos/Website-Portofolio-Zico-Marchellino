@@ -4,7 +4,7 @@ export class VillaAudio {
   ensure(){
     if(this.ctx) { if(this.ctx.state==='suspended') this.ctx.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
-    this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = .9;
+    this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : (this.volume??.9);
     // kompresor: jumpscare keras tapi tidak clipping / tidak merusak speaker HP
     this.comp = this.ctx.createDynamicsCompressor();
     this.comp.threshold.value = -14; this.comp.knee.value = 18; this.comp.ratio.value = 8;
@@ -48,6 +48,19 @@ export class VillaAudio {
     g.gain.linearRampToValueAtTime(.14,c.currentTime+.5);
     g.gain.linearRampToValueAtTime(0,c.currentTime+1.5);
     src.connect(f).connect(g).connect(this.master); src.start(); src.stop(c.currentTime+1.6); }
+  thunder(){
+    if(!this.ctx||this.muted) return;
+    const c=this.ctx,t=c.currentTime,src=c.createBufferSource();
+    src.buffer=this.noiseBuffer(); src.playbackRate.value=.58;
+    const filter=c.createBiquadFilter(); filter.type='lowpass';
+    filter.frequency.setValueAtTime(240,t);
+    filter.frequency.exponentialRampToValueAtTime(65,t+2.8);
+    const gain=c.createGain();
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(.57,t+.17);
+    gain.gain.exponentialRampToValueAtTime(.001,t+3);
+    src.connect(filter).connect(gain).connect(this.master); src.start();src.stop(t+3.1);
+  }
   creak(){ this.tone(140,.7,'sawtooth',.05,70); this.tone(95,.9,'triangle',.06,55,.08); }
   pickup(){ this.tone(660,.25,'sine',.12); this.tone(990,.4,'sine',.1,null,.12); }
   battery(){ this.tone(520,.15,'square',.05); this.tone(780,.2,'square',.05,null,.1); }
@@ -115,3 +128,4 @@ export class VillaAudio {
   setMuted(m){ this.muted=m; if(this.master) this.master.gain.value=m?0:(this.volume??.9); }
   setVolume(v){ this.volume=v; if(this.master&&!this.muted) this.master.gain.value=v; }
 }
+

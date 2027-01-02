@@ -4,7 +4,7 @@
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { Reflector } from './vendor/Reflector.js';
 import * as THREE from './vendor/three.module.min.js';
-import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js';
+import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js?v=310';
 import { ASSET_DATA } from './assets-data.js';
 
 const FLOOR_Y = { 1: 0, 2: 3.6 };
@@ -178,7 +178,7 @@ export function createVillaScene(canvas, S) {
   const zoneLightA = point(14, 2.4, 3.5, 0x2ee6c8, 16, 11);
   const zoneLightB = point(14, 2.6, 12, 0xff9a3c, 14, 12);
   const ZONES = [
-    [14,2.4,3.5,0x2ee6c8,16],[14,2.6,12,0xff9a3c,14],[4.5,2.6,12.5,0xffb45e,10],
+    [11.5,2.55,12.65,0xffaf62,8],[14,2.4,3.5,0x2ee6c8,16],[14,2.6,12,0xff9a3c,14],[4.5,2.6,12.5,0xffb45e,10],
     [4.5,2.4,2.5,0xff3b2f,9],[21.5,2.6,4,0xff9a3c,10],[21.5,2.6,16.5,0xffb45e,10],
     [17,FLOOR_Y[2]+2.6,11.5,0xffa050,16],[4.5,FLOOR_Y[2]+2.6,7.5,0xff9a3c,11],
     [21.5,FLOOR_Y[2]+2.6,4,0xff9a3c,10],[13,2.6,17.5,0xffa050,12]];
@@ -200,15 +200,15 @@ export function createVillaScene(canvas, S) {
       g.add(panel);
     };
     if (floor === 1) {
-      roof(0,0,W,1.5); roof(0,5.5,W,H-5.5);
+      roof(0,0,W,1.5); roof(0,5.5,W,10.5);
       roof(0,1.5,11,4); roof(17,1.5,W-17,4);
       for (const z of [1.5,5.5]) box(g,6.2,.27,.18,14,3.1,z,M.wood);
     } else roof(0,0,W,H);
     for (let x = 2; x < W; x += 3) {
       if (floor === 1 && x === 14) {
         box(g,.18,.22,1.5,x,3.09,.75,M.woodDark);
-        box(g,.18,.22,H-5.5,x,3.09,(H+5.5)/2,M.woodDark);
-      } else box(g,.18,.22,H,x,3.09,H/2,M.woodDark);
+        box(g,.18,.22,10.5,x,3.09,10.75,M.woodDark);
+      } else {const length=floor===1?16:H; box(g,.18,.22,length,x,3.09,length/2,M.woodDark);}
     }
     // Bake contact shading once per floor. UVs of the floor span the entire map.
     const shade = document.createElement('canvas');
@@ -289,6 +289,27 @@ export function createVillaScene(canvas, S) {
   }
   const g1 = buildFloor(1, MAP), g2 = buildFloor(2, MAP2);
 
+  // Reception counter and a lit phone facing the entrance.
+  const counter = new THREE.MeshStandardMaterial({map:tex('floor',2,1),roughness:.57});
+  box(g1,1.34,.93,.66,PHONE.x,.465,PHONE.y,counter);
+  box(g1,1.46,.08,.75,PHONE.x,.97,PHONE.y,M.marble);
+  for(let i=-6;i<=6;i++) box(g1,.035,.84,.035,PHONE.x+i*.1,.47,PHONE.y+.34,M.woodDark);
+  box(g1,1.37,.035,.035,PHONE.x,.82,PHONE.y+.36,M.brass);
+  const phone=new THREE.Group();
+  phone.position.set(PHONE.x,1.16,PHONE.y+.16);
+  phone.rotation.x=-.32; phone.userData.dynamic=true; g1.add(phone);
+  box(phone,.17,.31,.026,0,0,0,M.iron);
+  const screenMat=new THREE.MeshBasicMaterial({color:0x82ecff});
+  box(phone,.145,.264,.01,0,0,.016,screenMat);
+  const halo=glowSprite(phone,0,0,.045,0x82ecff,.68,.63);
+  box(g1,26,.018,3,13,.001,17.5,new THREE.MeshStandardMaterial({map:tex('brick',17,2),color:0x777e87,roughness:.42}));
+  for(const x of [3,7,11.5,16,20,23]){
+    box(g1,4.5,2.7,.48,x,4.55,15.6,M.wall2);
+    box(g1,1.4,1.62,.09,x,4.6,15.9,M.woodDark);
+    box(g1,1.25,1.48,.06,x,4.6,15.96,M.glassGlow);
+    box(g1,.08,1.55,.1,x,4.6,16,M.wood);
+  }
+  box(g1,26,.22,1.7,13,5.94,15.8,M.woodDark);
   // ---------- kolam renang nyata ----------
   {
     const g = g1;
@@ -489,6 +510,7 @@ export function createVillaScene(canvas, S) {
   const ROT = { sofa: 0, bed: 0, dining: 0, billiard: 0, shelf: 0, cabinet: 0, rockingchair: -.6, mirror: -Math.PI / 2 };
   for (const f of FURNITURE) {
     const g = f.floor === 2 ? g2 : g1;
+    if(f.x===PHONE.x && f.y===PHONE.y) continue;
     if (f.img === 'sofa') sofa(g, f.x, f.y, f.floor === 2 ? Math.PI / 2 : 0);
     else if (f.img === 'bed') bed(g, f.x, f.y, 0);
     else if (f.img === 'dining') tableSet(g, f.x, f.y, 0);
@@ -853,7 +875,7 @@ export function createVillaScene(canvas, S) {
     }
     // senter mengikuti kamera, berkedip saat baterai lemah / hantu dekat
     const gd = Math.hypot(S.ghost.x - S.px, S.ghost.y - S.py);
-    const flicker = S.light && ((S.battery < 25 && Math.random() < .25) || (!S.explore && gd < 3.5 && S.ghostFloor === S.floor && Math.random() < .22)) ? .25 : 1;
+    const flicker = S.light && ((S.battery < 25 && Math.random() < .25) || (S.hunted && gd < 3.5 && S.ghostFloor === S.floor && Math.random() < .22)) ? .25 : 1;
     flash.intensity = S.light && S.mode !== 'menu' ? 18 * flicker : 0;
     flash.position.copy(camera.position);
     renderer.shadowMap.enabled = flash.castShadow = quality !== 'rendah' && flash.intensity > 0;
@@ -866,26 +888,28 @@ export function createVillaScene(canvas, S) {
     for (const [key, d] of doorPivots) {
       if (d.entrance) { // pintu masuk dobel: buka ke dalam, bisa ditutup lagi
         const target = S.entranceOpen ? 1 : 0;
-        d.open01 += (target - d.open01) * Math.min(1, dt * 3.2);
+        d.open01 += (target - d.open01) * Math.min(1, dt * (S.locked ? 26 : 6));
         d.pivot.rotation.y = d.side * d.open01 * 1.75;
         continue;
       }
       const [fl, x, y] = key.split(',');
-      const target = S.doors && S.doors.has(`${x},${y}`) && +fl === S.floor ? 1 : (d.open01 > 0 && +fl !== S.floor ? d.open01 : 0);
+      const target = S.doors && S.doors.has(key) ? 1 : 0;
       d.open01 += (target - d.open01) * Math.min(1, dt * 3.2);
       d.pivot.rotation.y = -d.open01 * 1.85;
     }
     // benda ritual melayang, baterai hilang saat diambil
     for (const it of S.items) {
       const m = itemMeshes.get(it.id); if (!m) continue;
-      m.g.visible = !it.got;
+      m.g.visible = !it.got && it.floor===S.floor;
       m.top.position.y = .98 + Math.sin(t * 2.4 + it.x) * .04;
       m.top.rotation.y = t * 1.1;
     }
     S.batts.forEach((b, i) => { if (battMeshes[i]) battMeshes[i].visible = !b.got; });
     // hantu melayang mengejar
     const g = S.ghost;
-    ghost.visible = !S.explore;
+    ghost.visible = S.hunted;
+    phone.visible = !S.explore&&!S.phone;
+    halo.scale.setScalar(.61+.08*Math.sin(t*4));
     ghost.position.set(g.x, FLOOR_Y[S.ghostFloor] + .12 + Math.sin(g.phase) * .09, g.y);
     const gdx = g.x - ghostPrev.x, gdy = g.y - ghostPrev.y;
     if (Math.hypot(gdx, gdy) > .0005) ghost.rotation.y = Math.atan2(gdx, gdy) + Math.PI;

@@ -10,15 +10,15 @@ export const MAP = [
   "#........D.......D.......#",
   "#........#.......#.......#",
   "#........#####D#####D#####",
-  "#........#...............#",
-  "####D#####...............#",
-  "#........#...............#",
-  "#........D.......#...#...#",
-  "#........#.......#...#...#",
-  "###########E##...#####D###",
-  "#............#...........#",
-  "#............D...........#",
-  "#............#...........#",
+  "#........#####...........#",
+  "####D#####...#...........#",
+  "#........#...D...........#",
+  "#........D...#...#...#...#",
+  "#........#...#...#...#...#",
+  "###########E##############",
+  "#........................#",
+  "#........................#",
+  "#........................#",
   "############GG############",
 ];
 // Pintu-pintu tambahan dibuat dari sel 'D' di denah; sel huruf = lantai berlabel ruangan.
@@ -67,26 +67,28 @@ export function roomName(floor,x,y){
   if(y<10&&x<10) return '🍽️ Ruang Makan';
   if(y<10&&x<18) return '🛋️ Ruang Tamu';
   if(y<10) return '🚿 Kamar Mandi';
+  if(y>=11&&y<16&&x>=10&&x<13) return 'Resepsionis';
   if(y<16&&x<10) return '🎱 Ruang Billiard';
   if(y<16) return '🏛️ Lobi';
   if(x>=9&&x<15) return '🚪 Pintu Masuk · Parkiran';
   return '🚗 Parkiran Mobil';
 }
-export const BATTERIES = [ {x:22.5,y:2.5},{x:2.5,y:13.5},{x:22.5,y:17.5},{x:12.5,y:11.5} ];
+export const BATTERIES = [ {x:22.5,y:2.5},{x:2.5,y:13.5},{x:22.5,y:17.5},{x:15.5,y:11.5} ];
 export const WARDROBES = [ {x:23.5,y:6.5},{x:1.5,y:11.5},{x:20.5,y:13.5} ];
 export const MIRROR = { x:21.5, y:4.5 };
 export const POOL = { x:14.5, y:3.5 };
 export const GATE = { x:12.5, y:18.6 };
 export const ENTRANCE = { x:11.5, y:15.5 };
 // Respawn tepat di depan pintu masuk utama, menghadap papan Welcome to Villa.
-export const START = { x:11.5, y:17.7, a:-Math.PI/2 };
+export const PHONE = {x:11.5,y:12.15};
+export const START = { x:11.5, y:18.45, a:-Math.PI/2 };
 // Mobil parkir di halaman gerbang (rect tabrakan, ringan): x,y pusat; w lebar, h panjang.
 export const CARS = [
   {x:3.2,y:17.5,color:0xb03030},{x:6.2,y:17.5,color:0x2e6ad8},
   {x:17.8,y:17.5,color:0x7d8798},{x:21.2,y:17.5,color:0xb8b0a0},
 ];
 export const WAYPOINTS = [
-  {x:12.5,y:11.5},{x:12.5,y:7.5},{x:4.5,y:7.5},{x:12.5,y:2.5},
+  {x:15.5,y:11.5},{x:12.5,y:7.5},{x:4.5,y:7.5},{x:12.5,y:2.5},
   {x:21.5,y:7.5},{x:21.5,y:2.5},{x:12.5,y:16.5},{x:4.5,y:13.5},{x:21.5,y:16.5},
 ];
 export function tileAt(map,x,y){
@@ -102,6 +104,13 @@ export const WINDOWS = {
 };
 // Furniture asset rumah (sprite CC0 Poly Haven via GitHub zuujis-cc0, lihat assets/LICENSES.md)
 export const FURNITURE = [
+  {img:'coffeetable',x:11.5,y:12.15,floor:1,size:1.1},
+  {img:'plant',x:10.35,y:11.42,floor:1,size:1.2},
+  {img:'shelf',x:15.4,y:10.35,floor:1,size:1.5},
+  {img:'sofa',x:18.9,y:10.7,floor:1,size:1.3},
+  {img:'plant',x:16.5,y:14.4,floor:1,size:1.1},
+  {img:'cabinet',x:1.4,y:9.6,floor:1,size:1.7},
+  {img:'rockingchair',x:7.3,y:3.1,floor:2,size:1.1},
   {img:'sofa',x:13.5,y:7.3,floor:1,size:1.15},{img:'coffeetable',x:13.5,y:8.6,floor:1,size:.7},
   {img:'rockingchair',x:16.5,y:8.5,floor:1,size:.95},{img:'dining',x:5.6,y:7.5,floor:1,size:1.1},
   {img:'billiard',x:4.5,y:12.5,floor:1,size:1.25},{img:'bed',x:21.5,y:2.6,floor:1,size:1.2},
@@ -114,3 +123,4 @@ export const FURNITURE = [
   {img:'rockingchair',x:16.5,y:7.5,floor:2,size:.95},{img:'cabinet',x:2.5,y:7.5,floor:2,size:1.1},
   {img:'dining',x:21.5,y:16.5,floor:2,size:1.05},
 ];
+

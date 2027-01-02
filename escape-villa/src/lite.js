@@ -1,6 +1,6 @@
 // Canvas fallback for browsers without a GPU context. Share world state and controls.
 import { ASSET_DATA } from './assets-data.js';
-import { FURNITURE, CARS, STAIRS, WARDROBES } from './map.js';
+import { PHONE, FURNITURE, CARS, STAIRS, WARDROBES } from './map.js?v=310';
 
 export function createLite(canvas,S,tile){
   const ctx=canvas.getContext('2d',{alpha:false});
@@ -54,7 +54,8 @@ export function createLite(canvas,S,tile){
       ...WARDROBES.map(a=>({...a,img:'cabinet',size:1.9})),
       ...CARS.map(a=>({...a,ico:'🚘',size:1.2})),{...STAIRS,floor:S.floor,ico:'🪜',size:1.6},
       {x:14,y:4,img:'pool',size:2.2}];
-    if(!S.explore)objects.push({...S.ghost,floor:S.ghostFloor,img:'ghost',size:2.2});
+    if(!S.explore&&!S.phone)objects.push({...PHONE,y:PHONE.y+.14,ico:'📱'});
+    if(S.hunted)objects.push({...S.ghost,floor:S.ghostFloor,img:'ghost',size:2.2});
     const visible=[];
     for(const obj of objects){
       if(obj.got||(obj.floor||1)!==S.floor)continue;
@@ -64,7 +65,7 @@ export function createLite(canvas,S,tile){
     for(const {obj,d,x} of visible.sort((a,b)=>b.d-a.d)){
       if(x<0||x>=w||d>depth[Math.floor(x)]+.02)continue;
       const size=(obj.size||.39)*focal/d;
-      const y=horizon+focal*(eye-(obj.size?0:.75))/d;
+      const y=horizon+focal*(eye-(obj.ico==='📱'?1.04:obj.size?0:.75))/d;
       const img=images[obj.img];
       if(img?.naturalWidth){
         const sh=obj.img==='pool'?size*.27:size;

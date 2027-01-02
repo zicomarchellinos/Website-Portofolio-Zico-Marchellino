@@ -1,15 +1,46 @@
-import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js';
-import { VillaAudio } from './audio.js';
-import { createVillaScene } from './scene3d.js?v=300';
+import {drawStorm} from './storm.js?v=310';
+import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js?v=310';
+import { VillaAudio } from './audio.js?v=310';
+import { createVillaScene } from './scene3d.js?v=310';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
-import { createLite } from './lite.js?v=300';
+import { createLite } from './lite.js?v=310';
 const audio = new VillaAudio();
 const SETTINGS = Object.assign({sound:true,volume:.9,sens:1,fullscreen:true},
   JSON.parse(localStorage.getItem('villaSettings')||'{}'));
 function saveSettings(){ localStorage.setItem('villaSettings',JSON.stringify(SETTINGS)); }
 audio.setVolume(SETTINGS.volume); audio.setMuted(!SETTINGS.sound);
+let nextThunder=0,nextWhisper=0;
+function soundLabel(){
+  const active=SETTINGS.sound && audio.ctx?.state==='running';
+  $('lobbySound').textContent=active?'◖))  Suara aktif':'◖  Aktifkan suara';
+  $('lobbySound').setAttribute('aria-pressed',String(!!active));
+}
+function awaken(){
+  if(!SETTINGS.sound) return;
+  audio.ensure();
+  if(audio.ctx) audio.ctx.onstatechange=soundLabel;
+  soundLabel();
+}
+$('menu').addEventListener('click',e=>{
+  if(e.target.closest('#lobbySound,#soundOff')) return;
+  awaken();
+},true);
+$('lobbySound').onclick=()=>{
+  SETTINGS.sound=!(SETTINGS.sound && audio.ctx?.state==='running');
+  audio.setMuted(!SETTINGS.sound); awaken(); soundLabel(); syncSettingsUI(); saveSettings();
+};
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) audio.ctx?.suspend();
+  else if(SETTINGS.sound) audio.ctx?.resume().catch(()=>{});
+});
+function lobbyAudio(now){
+  if(!SETTINGS.sound||audio.ctx?.state!=='running'||document.hidden)return;
+  if(now>=nextThunder){audio.thunder();nextThunder=now+11000;}
+  if(!nextWhisper)nextWhisper=now+4700;
+  if(now>=nextWhisper){audio.whisper();nextWhisper=now+12500+Math.random()*5000;}
+}
 let W=innerWidth,H=innerHeight;
 function resize(){ W=innerWidth; H=innerHeight; villa3d?.resize(); }
 addEventListener('resize',resize);
@@ -21,14 +52,22 @@ visualViewport?.addEventListener('resize',resize);
 const S = {px:START.x,py:START.y,pa:START.a,pitch:0,floor:1,ghostFloor:1,ghost:{x:12.5,y:7.5,state:'patrol',phase:0},items:[],batts:[],doors:new Set(),entranceOpen:false,light:true,battery:100,crouch:false,jumpY:0,shake:0,mode:'menu'};
 let villa3d=null;
 function reset(explore=false){
-  S.explore=explore; S.mode='menu'; S.t=0; S.clockMin=23*60; // 23:00 -> 03:00 = 240 menit game
+  S.explore=explore;
+  S.chapter=0; S.journal=[];
+  $('callScreen').classList.add('hidden');
+  S.phone=false; S.locked=false; S.hunted=false; S.slam=0;
+  S.captionTime=0; S.entered=false; S.promptT=0;
+  $('chapterText').hidden=true;
+  $('hideOverlay').classList.add('hidden');
+  $('hud').classList.remove('slam');
+  showPrompt(null); S.mode='menu'; S.t=0; S.clockMin=23*60; // 23:00 -> 03:00 = 240 menit game
   S.px=START.x; S.py=START.y; S.pa=START.a; S.pitch=0;
   S.stamina=100; S.battery=100; S.light=true; S.hidden=false; S.sprint=false;
   S.items=ITEMS.map(i=>({...i,got:false}));
   S.batts=BATTERIES.map(b=>({...b,got:false}));
   S.doors=new Set(); S.entranceOpen=false; S.doorScareDone=false; S.mirrorScareDone=false; S.poolScareDone=false;
   S.ghost={x:12.5,y:7.5,state:'patrol',loseT:0,phase:Math.random()*9,path:null,patrolT:null,repathT:0}; S.ghostStuckT=0; S.ghostLastX=12.5; S.ghostLastY=7.5;
-  S.stepAcc=0; S.whisperT=18; S.heartT=0; S.shake=0;   S.msg=explore?'🧭 Mode Explore — bebas keliling villa, tanpa hantu & timer.':'🏠 Welcome to Villa… buka pintu masuknya.'; S.msgT=4; S.endKind=null;
+  S.stepAcc=0; S.whisperT=18; S.heartT=0; S.shake=0;   S.msg=explore?'🧭 Mode Explore — bebas keliling villa, tanpa hantu & timer.':''; S.msgT=explore?4:0; S.endKind=null;
   S.joy={x:0,y:0}; S.keys={}; S.floor=1; S.ghostFloor=1; S.ghostStairT=0; S.jumpY=0; S.jumpV=0; S.crouch=false;
   updateHUD();
 }
@@ -38,9 +77,10 @@ function tile(x,y,floor=S.floor){ const rows=floor===2?mapRows2:mapRows1;
   const gx=Math.floor(x),gy=Math.floor(y);
   if(gy<0||gy>=rows.length||gx<0||gx>=rows[0].length) return '#';
   const ch=rows[gy][gx];
-  if(ch==='D' && S.doors.has(gx+','+gy)) return '.';
+  if(ch==='D' && S.doors.has(floor+","+gx+','+gy)) return '.';
   return ch; }
 function blocked(x,y){ const ch=tile(x,y);
+  if(S.floor===1 && Math.abs(x-PHONE.x)<.7 && Math.abs(y-PHONE.y)<.61) return true;
   if(solid(ch)||ch==='D'||(ch==='E'&&!S.entranceOpen)) return true;
   if(S.floor===1) for(const c of CARS) if(Math.abs(x-c.x)<.72&&Math.abs(y-c.y)<1.32) return true; // mobil parkir
   return false; }
@@ -56,7 +96,7 @@ const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
 // Hantu bisa menembus pintu (D/E) tapi tidak menembus dinding/kolam/gerbang.
 function ghostPassable(floor,x,y){ const rows=floor===2?mapRows2:mapRows1;
   if(y<0||y>=rows.length||x<0||x>=rows[0].length) return false;
-  const ch=rows[y][x]; return ch!=='#'&&ch!=='P'&&ch!=='G'; }
+  const ch=rows[y][x]; if(ch==='E' && S.locked) return false; return ch!=='#'&&ch!=='P'&&ch!=='G'; }
 function ghostPath(floor,sx,sy,tx,ty){
   const rows=floor===2?mapRows2:mapRows1, W=rows[0].length, H=rows.length;
   const start=[Math.floor(sx),Math.floor(sy)], goal=[Math.floor(tx),Math.floor(ty)];
@@ -99,9 +139,11 @@ function updateHUD(force){ const now=performance.now();
   if(hudCache.bw!==bw){hudCache.bw=bw;$('battBar').style.width=bw;}
   $('battBar').style.background=S.battery<25?'#ff6b5e':'#ffd76a';
   const n=S.items.filter(i=>i.got).length;
+  $('itemsPill').classList.toggle('hidden',!S.explore&&!S.phone);
   setText('objective', S.explore ? `🧭 Explore · ${roomName(S.floor,S.px,S.py)} — bebas keliling, tanpa hantu`
-    : n<3 ? `${roomName(S.floor,S.px,S.py)} · Benda ritual ${n}/3 — sebelum 03.00`
-    : 'Segel terbuka! Pergi ke gerbang selatan dan buka sebelum 03.00');
+    : !S.phone ? (S.py>=15 ? 'Masuk lewat pintu utama' : 'Ambil ponsel Nara di meja')
+    : n<3 ? (S.floor!==S.items.find(it=>it.id===clues[S.chapter][0]).floor ? 'Menuju tangga biru · '+clues[S.chapter][1] : clues[S.chapter][1])
+    : 'Lewati resepsionis menuju gerbang selatan');
   $('btnLight').classList.toggle('on',S.light);
   $('btnSprint').classList.toggle('on',S.sprint);
   $('btnHide').classList.toggle('on',S.hidden);
@@ -115,30 +157,72 @@ function jumpscare(){ if(S.mode!=='play'||S.explore) return;
   clearTimeout(scareTimer); scareTimer=setTimeout(()=>$('jumpscare').classList.add('hidden'),850); }
 
 // ---------- interaksi ----------
+function caption(title,line,duration=6){
+  S.journal.push(title+'\n'+line);
+  $('chapterTitle').textContent=title;
+  $('chapterLine').textContent=line;
+  $('chapterText').hidden=false;
+  S.captionTime=duration;
+}
+const clues=[
+  ['kemenyan','Ruang makan · cari kemenyan','Pesan suara 01','“Ingat meja tempat kita sarapan? Di bawah mangkuk kemenyan ada foto kita. Lihat siapa yang berdiri di tepi kolam.”'],
+  ['bunga','Kolam · ambil bunga','Pesan suara 02','Di foto, Nara menggenggam bunga yang baru kamu ambil. Di baliknya tertulis, “Keris Ayah di kamar utama, lantai dua. Putuskan ikatannya.”'],
+  ['keris','Kamar utama Lt 2 · cari keris','Pesan suara 03','Saat keris menyentuh benang merah, gerendel terbuka. “Kalau aku menelepon lagi, jangan angkat. Aku sudah di mobil.”']
+];
+function takePhone(){
+  S.phone=true; S.locked=true; S.entranceOpen=false;
+  S.slam=1; S.shake=.85; S.msgT=0;
+  S.ghost.x=4.5; S.ghost.y=3.5; S.ghostFloor=2;
+  audio.tone(122,.32,'triangle',.46,32);
+  audio.tone(790,.07,'square',.045,190,.22);
+  audio.whisper();
+  $('hud').classList.add('slam');
+  caption('23.00  /  Pintu terkunci','Ponsel itu berdering. Suara Nara berbisik, “Pintunya disegel. Cari kemenyan di ruang makan. Kamu punya waktu sampai jam tiga.”',8);
+  showPrompt(null); updateHUD(true);
+}
 function nearestInteract(){
   if(S.hidden) return {label:'Keluar dari lemari', act:()=>toggleHide()};
-  for(const it of S.items) if(!it.got && it.floor===S.floor && dist(S.px,S.py,it.x,it.y)<1.15)
+  if(!S.explore && !S.phone && S.floor===1 && S.py<15 && dist(S.px,S.py,PHONE.x,PHONE.y)<1.48)
+    return {label:'Ambil ponsel Nara',act:takePhone};
+  for(const it of S.items) if((S.explore||(S.phone&&it.id===clues[S.chapter]?.[0])) && !it.got && it.floor===S.floor && dist(S.px,S.py,it.x,it.y)<1.15)
     return {label:`Ambil ${it.ico} ${it.name}`, act:()=>{ it.got=true; audio.pickup();
+      if(!S.explore){
+        const [, ,title,line]=clues[S.chapter++];
+        caption(title,line,7);
+      }
       S.msg=`${it.ico} ${it.name} didapat! (${S.items.filter(i=>i.got).length}/3)`; S.msgT=3;
-      if(S.items.every(i=>i.got)) { S.msg='Segel gerbang terbuka! Lari ke gerbang selatan!'; audio.gate(); }
+      if(S.items.every(i=>i.got)) {
+        if(!S.explore){
+          S.locked=false; S.entranceOpen=true;
+
+        }
+        S.msg='Segel gerbang terbuka! Lari ke gerbang selatan!'; audio.gate(); }
       updateHUD(); }};
   for(const b of S.batts) if(S.floor===1 && !b.got && dist(S.px,S.py,b.x,b.y)<1.05)
     return {label:'Ambil 🔋 baterai', act:()=>{ b.got=true; S.battery=Math.min(100,S.battery+45); audio.battery(); S.msg='🔋 Baterai +45'; S.msgT=2; updateHUD(); }};
   // pintu masuk utama: bisa dibuka & ditutup lagi
   if(S.floor===1 && dist(S.px,S.py,ENTRANCE.x,ENTRANCE.y)<1.6 && Math.cos(Math.atan2(ENTRANCE.y-S.py,ENTRANCE.x-S.px)-S.pa)>.15)
-    return {label:S.entranceOpen?'Tutup pintu masuk 🚪':'Buka pintu masuk 🚪', act:()=>{
+    return S.locked ? {label:'Terkunci · cari tiga benda ritual',act:()=>audio.creak()} :
+      {label:S.entranceOpen?'Tutup pintu masuk 🚪':'Buka pintu masuk 🚪', act:()=>{
+      if(Math.floor(S.py)===15) return;
       S.entranceOpen=!S.entranceOpen; audio.creak();
-      S.msg=S.entranceOpen?'🏠 Welcome to Villa…':'Pintu masuk ditutup.'; S.msgT=2.5;
-      if(S.entranceOpen&&!S.doorScareDone&&Math.random()<.4){ S.doorScareDone=true; setTimeout(jumpscare,350); } }};
+      S.msg=S.entranceOpen?'Masuk ke resepsionis':'Pintu masuk ditutup.'; S.msgT=.7;
+      if(S.hunted&&S.entranceOpen&&!S.doorScareDone&&Math.random()<.4){ S.doorScareDone=true; setTimeout(jumpscare,350); } }};
   // pintu di depan
   const fx=S.px+Math.cos(S.pa)*.95, fy=S.py+Math.sin(S.pa)*.95;
+  if(tile(fx,fy)==='D' && !S.explore && !S.phone)
+    return {label:'Ponsel Nara masih di meja',act:()=>audio.creak()};
   if(tile(fx,fy)==='D') return {label:'Buka pintu 🚪', act:()=>{
-    S.doors.add(Math.floor(fx)+','+Math.floor(fy)); audio.creak();
-    if(!S.doorScareDone && Math.random()<.55){ S.doorScareDone=true; setTimeout(jumpscare,260); }
+    S.doors.add(S.floor+","+Math.floor(fx)+','+Math.floor(fy)); audio.creak();
+    if(S.hunted&&!S.doorScareDone && Math.random()<.55){ S.doorScareDone=true; setTimeout(jumpscare,260); }
   }};
   if(S.floor===1 && dist(S.px,S.py,GATE.x,GATE.y)<1.7 && Math.cos(Math.atan2(GATE.y-S.py,GATE.x-S.px)-S.pa)>.25) return {label: S.items.every(i=>i.got)?'Buka gerbang! 🔓':'Gerbang tersegel 🔒 (butuh 3 benda ritual)',
     act:()=>{ if(S.explore){ audio.creak(); S.msg='🧭 Mode Explore — gerbang hanya untuk dilihat. Keliling saja sepuasnya!'; S.msgT=3; }
-      else if(S.items.every(i=>i.got)) endGame('escape'); else { audio.creak(); S.msg='Segel menolak. Kumpulkan tiga benda ritual dulu.'; S.msgT=3; } }};
+      else if(S.items.every(i=>i.got)){
+        S.mode='call'; document.exitPointerLock?.();
+        $('hud').classList.add('hidden'); $('callScreen').classList.remove('hidden');
+        $('rejectCall').focus(); audio.tone(510,.45,'sine',.1,530);
+      } else { audio.creak(); S.msg='Segel menolak. Kumpulkan tiga benda ritual dulu.'; S.msgT=3; } }};
   if(dist(S.px,S.py,STAIRS.x,STAIRS.y)<1.35) return {label:S.floor===1?'Naik tangga ke Lantai 2 🪜':'Turun tangga ke Lantai 1 🪜',
     act:()=>{ S.floor=S.floor===1?2:1; S.px=STAIRS.x-1.2; S.py=STAIRS.y; audio.creak();
       S.msg=S.floor===2?'🪜 Lantai 2 — kamar utama, balkon…':'🪜 Lantai 1'; S.msgT=2.5;
@@ -150,14 +234,21 @@ function nearestInteract(){
 function toggleHide(){ S.hidden=!S.hidden; $('hideOverlay').classList.toggle('hidden',!S.hidden);
   if(S.hidden && S.ghost.state==='chase'){ S.ghost.state='search'; S.ghost.loseT=4; }
   updateHUD(); }
-function interact(){ const n=nearestInteract(); if(n) n.act(); }
+function interact(){ if(S.mode!=='play') return; const n=nearestInteract(); if(n) n.act(); }
 
 // ---------- akhir game ----------
+for(const [id,outcome] of [['rejectCall','escape'],['answerCall','echo']]){
+  $(id).onclick=()=>{
+    if(S.mode!=='call')return;
+    $('callScreen').classList.add('hidden'); endGame(outcome);
+  };
+}
 function endGame(kind){ if(S.mode==='end'||S.explore) return; S.mode='end'; S.endKind=kind;
   document.exitPointerLock?.();
   const n=S.items.filter(i=>i.got).length;
   const data={
-    escape:{ico:'🌅',title:'Kamu Lolos!',text:'Gerbang terbuka sebelum pukul 03.00. Di belakangmu, villa kembali sunyi… untuk malam ini.',reward:15000},
+    escape:{ico:'🌅',title:'Fajar pertama',text:'Kamu menolak panggilan itu. Nara tertidur di kursi belakang mobil, benang merah terputus di pergelangan tangannya. Untuk pertama kalinya dalam tujuh hari, adikmu membuka mata.',reward:15000},
+    echo:{ico:'☎',title:'Suara di seberang',text:'“Kak, gantikan aku sebentar.” Di balik pagar, Nara berlari menuju mobil. Kamu masih di dalam vila. Tujuh hari kemudian, jarimu mengetik pesan untuk orang berikutnya.',reward:0},
     caught:{ico:'👻',title:'Tertangkap!',text:'Tangan dingin menyentuh bahumu. Villa tidak melepaskan tamunya.',reward:n*2000},
     time:{ico:'🕰️',title:'Pukul 03.00',text:'Lonceng berdentang tiga kali. Segel mengunci selamanya, dan kamu menjadi bagian dari villa.',reward:n*2000},
   }[kind];
@@ -172,7 +263,11 @@ function endGame(kind){ if(S.mode==='end'||S.explore) return; S.mode='end'; S.en
 // ---------- update ----------
 function update(dt){
   if(S.mode!=='play') return;
-  S.t+=dt; if(!S.explore){ S.clockMin+=dt*(240/360); // 6 menit nyata = 23.00→03.00
+  S.t+=dt;
+  if(S.captionTime>0 && (S.captionTime-=dt)<=0) $('chapterText').hidden=true;
+  if(S.slam>0 && (S.slam-=dt)<=0) $('hud').classList.remove('slam');
+  if(S.phone && !S.hunted && S.captionTime<=0) S.hunted=true;
+  if(S.hunted){ S.clockMin+=dt*(240/360); // 6 menit nyata = 23.00→03.00
     if(S.clockMin>=27*60){ endGame('time'); return; } }
   if(S.msgT>0) S.msgT-=dt;
   // gerak pemain
@@ -197,17 +292,21 @@ function update(dt){
   }
   if(S.jumpV!==0||S.jumpY>0){ S.jumpY+=S.jumpV*dt; S.jumpV-=9.5*dt;
     if(S.jumpY<=0){ S.jumpY=0; S.jumpV=0; audio.step(true); } }
+  if(!S.entered&&!S.explore && S.py<15){
+    S.entered=true; S.msgT=0;
+    caption('Resepsionis','Di layar ponsel itu ada namamu. Panggilan masuk, dari nomormu sendiri.',4);
+  }
   // baterai
-  if(S.light&&!S.explore){ S.battery=Math.max(0,S.battery-dt*(100/270)); if(S.battery<=0){S.light=false;S.msg='🔦 Baterai habis! Cari baterai cadangan.';S.msgT=3;} }
+  if(S.light&&S.hunted){ S.battery=Math.max(0,S.battery-dt*(100/270)); if(S.battery<=0){S.light=false;S.msg='🔦 Baterai habis! Cari baterai cadangan.';S.msgT=3;} }
   // pemicu jumpscare cermin & kolam
   if(S.floor===1 && !S.mirrorScareDone && dist(S.px,S.py,MIRROR.x,MIRROR.y)<1.6 && los(S.px,S.py,MIRROR.x,MIRROR.y)){
     S.mirrorScareDone=true; jumpscare(); }
   if(S.floor===1 && !S.poolScareDone && dist(S.px,S.py,POOL.x,POOL.y)<2.1){
     S.poolScareDone=true; setTimeout(jumpscare,400); }
   // bisikan acak
-  S.whisperT-=dt; if(S.whisperT<=0){ S.whisperT=16+Math.random()*22; audio.whisper(); }
+  S.whisperT-=dt; if(S.hunted&&S.whisperT<=0){ S.whisperT=16+Math.random()*22; audio.whisper(); }
   // ----- hantu AI: pathfinding BFS, patroli seluruh villa, anti-stuck -----
-  if(!S.explore){
+  if(S.hunted){
   const g=S.ghost; g.phase+=dt*3;
   const gd=dist(g.x,g.y,S.px,S.py);
   const canSee=S.ghostFloor===S.floor && !S.hidden && gd<(S.crouch?3.4:7.5) && los(g.x,g.y,S.px,S.py) && (S.light||gd<3.2);
@@ -274,14 +373,15 @@ let last=performance.now();
 function loop(now){ requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-last)/1000); last=now;
   if(S.mode==='play'||S.mode==='scare') update(dt);
-  if(S.mode==='menu') return;
+  if(S.mode==='call') return;
+  if(S.mode==='menu'){ drawStorm(now); lobbyAudio(now); return; }
   render(dt); drawMinimap(dt);
 }
 
 // ---------- kontrol ----------
 addEventListener('keydown',e=>{ const key=e.key.toLowerCase(); S.keys[key]=true;
   if(key==='shift') S.keys.shift=true;
-  if(S.mode==='play'){ if(key==='e') interact();
+  if(S.mode==='play'){ if(key==='e'&&!e.repeat) interact();
     if(key==='f') toggleLight(); if(key==='c') toggleHideNear();
     if(key===' ') doJump(); if(key==='control') toggleCrouch();
     if(key==='escape'||key==='p') pauseGame(); }
@@ -351,8 +451,9 @@ function drawMinimap(dt){ if(!mmOn||S.mode==='menu') return;
   const dot=(x,y,color,r)=>{ mmCtx.fillStyle=color; mmCtx.beginPath(); mmCtx.arc(x*sx,y*sy,r,0,7); mmCtx.fill(); };
   dot(STAIRS.x,STAIRS.y,'#9fd8ff',3);
   if(S.floor===1) dot(GATE.x,GATE.y,'#57e389',3.5);
-  for(const it of S.items) if(!it.got&&it.floor===S.floor) dot(it.x,it.y,'#ffd76a',3.5);
-  if(!S.explore && S.ghostFloor===S.floor) dot(S.ghost.x,S.ghost.y,'#ff3b2f',3.5);
+  if(!S.explore && !S.phone) dot(PHONE.x,PHONE.y,'#ffcb62',4);
+  if(S.explore||S.phone) for(const it of S.items) if((S.explore||it.id===clues[S.chapter]?.[0])&&!it.got&&it.floor===S.floor) dot(it.x,it.y,'#ffd76a',3.5);
+  if(S.hunted && S.ghostFloor===S.floor) dot(S.ghost.x,S.ghost.y,'#ff3b2f',3.5);
   // pemain: panah arah hadap
   mmCtx.save(); mmCtx.translate(S.px*sx,S.py*sy); mmCtx.rotate(S.pa);
   mmCtx.fillStyle='#fff'; mmCtx.beginPath(); mmCtx.moveTo(6,0); mmCtx.lineTo(-4,-4); mmCtx.lineTo(-4,4); mmCtx.closePath(); mmCtx.fill();
@@ -380,8 +481,12 @@ document.addEventListener('fullscreenchange',()=>{resize();setTimeout(resize,120
 function startGame(explore=false){ reset(explore); S.mode='play'; audio.ensure();
   $('menu').classList.add('hidden'); $('endScreen').classList.add('hidden');
   $('pauseScreen').classList.add('hidden'); $('hud').classList.remove('hidden');
-  if(SETTINGS.fullscreen) goFullscreen(); updateHUD(); }
-function pauseGame(){ if(S.mode!=='play')return; S.mode='pause'; $('pauseScreen').classList.remove('hidden'); document.exitPointerLock?.(); }
+  if(!explore) caption('Panggilan terakhir  /  23.00','Nara hilang tujuh hari lalu. Malam ini pesannya masuk. “Tolong ambil ponselku di meja resepsionis. Aku tunggu di mobil.”',9);
+  if(SETTINGS.fullscreen) goFullscreen(); updateHUD(true); }
+function pauseGame(){ if(S.mode!=='play')return; S.mode='pause';
+  $('journal').hidden=S.explore;
+  $('journalText').textContent=S.journal.join('\n\n');
+  $('journal').open=false; $('pauseScreen').classList.remove('hidden'); document.exitPointerLock?.(); }
 const panels = {startBtn:'modePanel',settingsBtn:'settingsPanel',aboutBtn:'aboutPanel'};
 let lastButton = 'startBtn';
 function lobbyPanel(button) {
@@ -435,6 +540,7 @@ function toggleQuality(){
   syncQualityBtns(); syncSettingsUI();
 }
 function syncSettingsUI(){
+  soundLabel();
   for (const [key,label] of Object.entries(presets)) $('q'+label).classList.toggle('on',key===villa3d.getQuality());
   $('soundOn')?.classList.toggle('on',SETTINGS.sound); $('soundOff')?.classList.toggle('on',!SETTINGS.sound);
   $('fsOn')?.classList.toggle('on',SETTINGS.fullscreen); $('fsOff')?.classList.toggle('on',!SETTINGS.fullscreen);
@@ -445,7 +551,7 @@ function syncSettingsUI(){
 for(const [key,label] of Object.entries(presets)) $('q'+label).onclick=()=>{
   villa3d.setQuality(key); syncQualityBtns(); syncSettingsUI();
 };
-$('soundOn')?.addEventListener('click',()=>{ SETTINGS.sound=true; audio.ensure(); audio.setMuted(false); saveSettings(); syncSettingsUI(); });
+$('soundOn')?.addEventListener('click',()=>{ SETTINGS.sound=true; awaken(); audio.setMuted(false); saveSettings(); syncSettingsUI(); });
 $('soundOff')?.addEventListener('click',()=>{ SETTINGS.sound=false; audio.setMuted(true); saveSettings(); syncSettingsUI(); });
 $('volRange')?.addEventListener('input',e=>{ SETTINGS.volume=e.target.value/100; audio.setVolume(SETTINGS.volume); saveSettings(); });
 $('sensRange')?.addEventListener('input',e=>{ SETTINGS.sens=e.target.value/100; saveSettings(); });
@@ -460,9 +566,9 @@ $('qualityBtn2')?.addEventListener('click',toggleQuality);
 syncQualityBtns();
 reset(); S.mode='menu'; resize();
 if(new URLSearchParams(location.search).get('about')) lobbyPanel('aboutBtn');
-window.__villa={version:'3.0.0',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
+window.__villa={version:'3.1.0',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
   teleport:(x,y,a)=>{S.px=x;S.py=y;if(a!==undefined)S.pa=a;},
-  giveAll:()=>{S.items.forEach(i=>i.got=true);updateHUD();}};
+  giveAll:()=>{S.items.forEach(i=>i.got=true);S.chapter=3;S.locked=false;S.entranceOpen=true;updateHUD();}};
 requestAnimationFrame(loop);
 
 // Hook screenshot/QA: ?shot=hallway|pool|billiard|bedroom|gate|ghost|lobby
