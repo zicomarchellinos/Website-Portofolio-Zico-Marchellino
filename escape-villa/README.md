@@ -1,6 +1,6 @@
 # Escape the Villa 👻
 
-Game horror 3D di browser (raycasting, modular JS, ringan di HP). Kumpulkan tiga benda ritual — 🗡️ Keris Pusaka, 🪔 Kemenyan, 🌺 Bunga Tujuh Rupa — sambil menghindari hantu penunggu villa, lalu buka gerbang sebelum pukul 03.00.
+Game horror true 3D di browser (Three.js, modular JS, ringan di HP). Kumpulkan tiga benda ritual — 🗡️ Keris Pusaka, 🪔 Kemenyan, 🌺 Bunga Tujuh Rupa — sambil menghindari hantu penunggu villa, lalu buka gerbang sebelum pukul 03.00.
 
 **Main:** https://zmsg.my.id/escape-villa/
 
@@ -34,3 +34,12 @@ tekstur CC0 tersebut; meja billiard digambar orisinal. Detail: `assets/LICENSES.
 Asset ter-embed sebagai data-URI di `src/assets-data.js` (total ±200 KB) agar ringan di HP
 dan bisa di-push text-only; file sumbernya ada di `assets/`.
 Suara prosedural orisinal WebAudio. Foto referensi Zico hanya mood, tidak disalin.
+
+## v2.0.0 — True 3D
+Renderer diganti dari raycasting ke **Three.js** (MIT, `src/vendor/three.module.min.js`, lisensi di header file).
+Villa dibangun sebagai mesh 3D prosedural orisinal (`src/scene3d.js`): dinding berpanel kayu (wainscot),
+pintu berengsel beranimasi + handle kuningan + plat nomor kamar, jendela kaca bingkai bercahaya,
+kolam renang air beriak + refleksi lampu, kamar tidur, ruang tamu, ruang makan, ruang billiard,
+tangga, dan **hallway lantai 2 ala hotel** (karpet merah, sconce, lukisan, pintu kamar).
+Model Sketchfab "hotel upstairs hallway" hanya referensi mood — modelnya tidak dipakai
+(itu rip dari game lain); semua mesh dibuat sendiri, tekstur CC0 (lihat `assets/LICENSES.md`).

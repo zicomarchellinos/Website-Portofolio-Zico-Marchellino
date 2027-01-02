@@ -543,7 +543,7 @@ const HUB_GAMES = [
     desc: 'Tembak zombie yang mengepung dari segala arah. Capai skor 1200 buat menang!' },
   { id: 'kampungojol', ico: '🛵', title: 'Kampung Ojol 3D', cat: 'online', tag: '🛵 3D · Open World', href: '../kampung-ojol/',
     desc: 'Open world 3D kampung Indonesia: jalan kaki / naik motor, misi antar paket ojol, minimap. Asset GLB CC-BY Pandhu Wibowo.' },
-  { id: 'escapevilla', ico: '👻', title: 'Escape the Villa', cat: 'horror', tag: '👻 Horror 3D · Fullscreen', href: '../escape-villa/',
+  { id: 'escapevilla', ico: '👻', title: 'Escape the Villa', cat: 'horror', tag: '👻 True 3D · Hallway Hotel · Fullscreen', href: '../escape-villa/',
     desc: 'Horror 3D asset rumah realistis: pintu kayu, jendela bercahaya, kolam refleksi, sofa/meja billiard. Kumpulkan 3 benda ritual, hindari hantu, buka gerbang sebelum 03.00!' },
 ];
 

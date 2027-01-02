@@ -1,1 +1,12 @@
-{"name":"escape-the-villa","version":"1.0.0","private":true,"type":"module","description":"Escape the Villa - game horror 3D browser, kumpulkan tiga benda ritual sebelum 03.00","scripts":{"dev":"node server.mjs","start":"node server.mjs","test":"node --check src/main.js && node --check src/map.js && node --check src/audio.js"}}
+{
+  "name": "escape-the-villa",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Escape the Villa - game horror true 3D (Three.js) browser, kumpulkan tiga benda ritual sebelum 03.00",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --check src/main.js && node --check src/scene3d.js && node --check src/map.js && node --check src/audio.js"
+  }
+}

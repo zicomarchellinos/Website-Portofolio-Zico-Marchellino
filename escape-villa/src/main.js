@@ -1,23 +1,17 @@
 import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js';
 import { VillaAudio } from './audio.js';
-import { ASSET_DATA } from './assets-data.js';
+import { createVillaScene } from './scene3d.js';
 
 const $ = id => document.getElementById(id);
-const canvas = $('game'), ctx = canvas.getContext('2d');
+const canvas = $('game');
 const audio = new VillaAudio();
-let W=0,H=0,DPR=1;
-function resize(){ DPR=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
-  canvas.width=W*DPR; canvas.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
-addEventListener('resize',resize); resize();
-// Asset rumah CC0 (GitHub zuujis-cc0: Poly Haven/ambientCG) — lihat assets/LICENSES.md
-const TEX={};
-for(const n of ['wall','brick','floor','door','window','gate','pool','pooltiles','sofa','bed','coffeetable','cabinet','shelf','rockingchair','dining','mirror','statue','catstatue','planter','tree','plant','irongate']){
-  const im=new Image(); im.src=ASSET_DATA[n]||`assets/${n}.jpg`; TEX[n]=im; }
-const billiardImg=new Image(); billiardImg.src=ASSET_DATA.billiard; TEX.billiard=billiardImg;
-const texReady=im=>im&&im.complete&&im.naturalWidth>0;
+let W=innerWidth,H=innerHeight;
+function resize(){ W=innerWidth; H=innerHeight; villa3d?.resize(); }
+addEventListener('resize',resize);
 
 // ---------- state ----------
-const S = {};
+const S = {px:12.5,py:17.2,pa:-Math.PI/2,pitch:0,floor:1,ghostFloor:1,ghost:{x:12.5,y:7.5,state:'patrol',phase:0},items:[],batts:[],doors:new Set(),light:true,battery:100,crouch:false,jumpY:0,shake:0,mode:'menu'};
+let villa3d=null;
 function reset(){
   S.mode='menu'; S.t=0; S.clockMin=23*60; // 23:00 -> 03:00 = 240 menit game
   S.px=START.x; S.py=START.y; S.pa=START.a; S.pitch=0;
@@ -185,132 +179,15 @@ function update(dt){
   updateHUD();
 }
 
-// ---------- render raycasting ----------
-const WALL_COLORS={ '#':[112,84,66], D:[122,72,36], G:[60,52,48], P:[16,92,72] }; // villa Bali: dinding hangat, kolam hijau
-function render(){
-  const horizon=H/2+S.pitch*H+(S.jumpY*H*.55)+(S.crouch?H*.09:0);
-  const sky=ctx.createLinearGradient(0,0,0,horizon);
-  sky.addColorStop(0,'#070b18'); sky.addColorStop(1,'#141a2e');
-  ctx.fillStyle=sky; ctx.fillRect(0,0,W,horizon);
-  const fl=ctx.createLinearGradient(0,horizon,0,H);
-  fl.addColorStop(0,'#171310'); fl.addColorStop(1,'#060504');
-  ctx.fillStyle=fl; ctx.fillRect(0,horizon,W,H-horizon);
-  // lantai kayu asset CC0: strip perspektif mengikuti gerak pemain
-  if(texReady(TEX.floor)){ const fh=H-horizon;
-    for(let y=0;y<fh;y+=3){ const t=y/fh, v=((S.py*0.7+1/(t+.06)*.14)%1+1)%1;
-      ctx.globalAlpha=.16+.5*t; ctx.drawImage(TEX.floor,0,v*255,256,2, -((S.px*37)%128), horizon+y, W+256, 3); }
-    ctx.globalAlpha=1; }
-  // bulan & hujan ringan di area terbuka (selalu digambar samar di langit)
-  ctx.fillStyle='rgba(240,238,220,.9)'; ctx.beginPath(); ctx.arc(W*.82,H*.14,26,0,7); ctx.fill();
-  ctx.fillStyle='rgba(7,11,24,.85)'; ctx.beginPath(); ctx.arc(W*.82+12,H*.14-6,22,0,7); ctx.fill();
-  const FOV=1.15, cols=Math.ceil(W/3), zbuf=new Float32Array(cols);
-  const flicker = S.light && S.battery<25 ? (Math.random()<.25?.35:1) : 1;
-  const gd=dist(S.ghost.x,S.ghost.y,S.px,S.py);
-  const ghostFlicker = gd<3.5 && Math.random()<.3 ? .4 : 1;
-  for(let i=0;i<cols;i++){
-    const camX=(i/cols)*2-1, ang=S.pa+camX*FOV/2;
-    const dx=Math.cos(ang), dy=Math.sin(ang);
-    let gx=Math.floor(S.px), gy=Math.floor(S.py);
-    const stepX=dx>0?1:-1, stepY=dy>0?1:-1;
-    const ddx=Math.abs(1/(dx||1e-9)), ddy=Math.abs(1/(dy||1e-9));
-    let sdx=(dx>0?(gx+1-S.px):(S.px-gx))*ddx, sdy=(dy>0?(gy+1-S.py):(S.py-gy))*ddy;
-    let side=0, ch='#', guard=0;
-    while(guard++<64){ if(sdx<sdy){sdx+=ddx;gx+=stepX;side=0;} else {sdy+=ddy;gy+=stepY;side=1;}
-      ch=tile(gx+.5,gy+.5); if(solid(ch)||ch==='D') break; }
-    const d=Math.max(.05,(side===0?sdx-ddx:sdy-ddy)*Math.cos(camX*FOV/2));
-    zbuf[i]=d;
-    const wh=H*1.05/d, y0=horizon-wh/2;
-    const base=WALL_COLORS[ch]||WALL_COLORS['#'];
-    const lightR=S.light?9.5*flicker*ghostFlicker:2.6;
-    const bright=Math.max(.04,Math.min(1,lightR/(d*d*.34+d))) * (side?0.72:1);
-    const hitX=S.px+dx*(side===0?sdx-ddx:sdy-ddy), hitY=S.py+dy*(side===0?sdx-ddx:sdy-ddy);
-    const u=((side===0?hitY:hitX)%1+1)%1;
-    const isWindow=ch==='#'&&WINDOWS[S.floor].has(gx+','+gy);
-    let tex = ch==='D'?TEX.door : ch==='G'?TEX.gate : ch==='P'?TEX.pool : isWindow?TEX.window
-      : (S.floor===1&&gy>=15?TEX.brick:TEX.wall);
-    if(ch==='P'){ // kolam renang nyata: dinding rendah, ubin tepi, air refleksi beriak
-      const ph=wh*.40, py=horizon+wh/2-ph;
-      if(texReady(TEX.pooltiles)){ ctx.drawImage(TEX.pooltiles,u*255,0,2,256,i*3,py,3,ph*.22); }
-      if(texReady(tex)){ const shimmer=Math.sin(S.t*2.2+u*14)*6;
-        ctx.drawImage(tex,((u*255+shimmer)%256+256)%256,0,2,256,i*3,py+ph*.22,3,ph*.78); }
-      ctx.fillStyle=`rgba(0,10,14,${1-bright*.85})`; ctx.fillRect(i*3,py,3,ph);
-      ctx.fillStyle=`rgba(190,255,240,${.55*bright})`; ctx.fillRect(i*3,py,3,Math.max(1.5,ph*.045)); // garis ubin tepi berkilau
-      ctx.fillStyle=`rgba(255,160,70,${.20*bright*(0.6+0.4*Math.sin(S.t*3+u*20))})`;
-      ctx.fillRect(i*3,py+ph*.35,3,ph*.16); // refleksi lampu oranye di air
-    } else if(texReady(tex)){
-      ctx.drawImage(tex,u*255,0,2,256,i*3,y0,3,wh);
-      ctx.fillStyle=`rgba(2,2,8,${1-bright})`; ctx.fillRect(i*3,y0,3,wh);
-      if(isWindow){ ctx.fillStyle=`rgba(255,150,55,${.16*bright})`; ctx.fillRect(i*3,y0,3,wh); } // cahaya jendela
-    } else {
-      ctx.fillStyle=`rgb(${base[0]*bright|0},${base[1]*bright|0},${base[2]*bright|0})`;
-      ctx.fillRect(i*3,y0,3,wh);
-    }
-  }
-  // sprite: benda, baterai, lemari, cermin, hantu
-  const sprites=[];
-  for(const it of S.items) if(!it.got && it.floor===S.floor) sprites.push({x:it.x,y:it.y,ico:it.ico,size:.55,glow:'#ffd76a',bob:true});
-  for(const b of S.batts) if(S.floor===1 && !b.got) sprites.push({x:b.x,y:b.y,ico:'🔋',size:.4,glow:'#9fe870'});
-  for(const w of WARDROBES) if(S.floor===1) sprites.push({x:w.x,y:w.y,img:'cabinet',size:1.1});
-  if(S.floor===1) sprites.push({x:MIRROR.x,y:MIRROR.y,img:'mirror',size:1.05,glow:'#bcd8ff'});
-  sprites.push({x:STAIRS.x,y:STAIRS.y,ico:'🪜',size:1.05,glow:'#ffd76a'});
-  // furniture asset rumah CC0 per ruangan (sofa, meja makan, billiard, bed, patung, pohon…)
-  for(const f of FURNITURE) if(f.floor===S.floor) sprites.push({x:f.x,y:f.y,img:f.img,size:f.size});
-  for(const d of (S.floor===1?[{x:11.5,y:1.5,ico:'🏮',size:.5,glow:'#ff9a3c'},{x:17.5,y:1.5,ico:'🏮',size:.5,glow:'#ff5a3c'},
-    {x:6.5,y:16.5,ico:'⛩️',size:1.2,glow:'#ff9a3c'},{x:4.5,y:11.5,ico:'🏮',size:.5,glow:'#ff5a3c'}]:[]))
-    sprites.push(d);
-  if(S.floor===1) sprites.push({x:POOL.x,y:POOL.y,ico:'🏊',size:.8});
-  if(S.floor===1) sprites.push({x:GATE.x,y:GATE.y,ico:S.items.every(i=>i.got)?'🔓':'🔒',size:.8,glow:'#ffd76a'});
-  if(S.ghostFloor===S.floor) sprites.push({x:S.ghost.x,y:S.ghost.y,ico:'👻',size:1.15,ghost:true});
-  sprites.sort((a,b)=>dist(S.px,S.py,b.x,b.y)-dist(S.px,S.py,a.x,a.y));
-  for(const s of sprites){
-    const dx=s.x-S.px, dy=s.y-S.py, d=Math.hypot(dx,dy);
-    let rel=Math.atan2(dy,dx)-S.pa;
-    while(rel>Math.PI)rel-=2*Math.PI; while(rel<-Math.PI)rel+=2*Math.PI;
-    if(Math.abs(rel)>FOV*.75||d<.2) continue;
-    const sx=(0.5+rel/FOV)*W, col=Math.floor(sx/3);
-    if(col>=0&&col<cols&&zbuf[col]<d-.25) continue;
-    let size=H*s.size/Math.max(.4,d);
-    const bob=s.bob?Math.sin(S.t*3+s.x)*size*.05:(s.ghost?Math.sin(S.ghost.phase)*size*.06:0);
-    const sy=horizon+size*.42+bob;
-    const lightR=S.light?8:2.4, bright=Math.max(.12,Math.min(1,lightR/(d*d*.5+d)));
-    ctx.save(); ctx.globalAlpha=s.ghost?Math.min(1,bright+.25):bright;
-    if(s.glow){ ctx.shadowColor=s.glow; ctx.shadowBlur=24*bright; }
-    if(s.ghost){ ctx.shadowColor='#cfe8ff'; ctx.shadowBlur=34; }
-    if(s.img&&texReady(TEX[s.img])){ const im=TEX[s.img]; size*=.62; const iw=size*(im.naturalWidth/im.naturalHeight);
-      ctx.drawImage(im,sx-iw/2,sy-size,iw,size);
-      ctx.fillStyle=`rgba(2,2,8,${(1-bright)*.55})`; ctx.fillRect(sx-iw/2,sy-size,iw,size);
-    } else { ctx.font=`${size}px serif`; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-      ctx.fillText(s.ico,sx,sy); }
-    ctx.restore();
-  }
-  // kabut melayang + pendaran lampu oranye/merah khas villa Bali malam
-  for(let i=0;i<5;i++){ const fy=H*(.38+i*.13)+Math.sin(S.t*.4+i*1.7)*14;
-    const fog=ctx.createLinearGradient(0,fy-30,0,fy+30);
-    fog.addColorStop(0,'rgba(220,225,235,0)'); fog.addColorStop(.5,'rgba(220,225,235,.10)'); fog.addColorStop(1,'rgba(220,225,235,0)');
-    ctx.fillStyle=fog; ctx.fillRect(0,fy-30,W,60); }
-  const poolGlow=ctx.createRadialGradient(W/2,H*.72,10,W/2,H*.72,H*.75);
-  poolGlow.addColorStop(0,'rgba(255,122,40,.10)'); poolGlow.addColorStop(.55,'rgba(200,40,30,.05)'); poolGlow.addColorStop(1,'rgba(0,0,0,0)');
-  ctx.fillStyle=poolGlow; ctx.fillRect(0,0,W,H);
-  // hujan
-  ctx.strokeStyle='rgba(170,200,255,.20)'; ctx.lineWidth=1; ctx.beginPath();
-  for(let i=0;i<46;i++){ const x=((i*97+S.t*420)%W), y=((i*61+S.t*760)%H);
-    ctx.moveTo(x,y); ctx.lineTo(x-4,y+13); }
-  ctx.stroke();
-  // kegelapan + kerucut senter
-  const dark=ctx.createRadialGradient(W/2,H/2,H*.12,W/2,H/2,H*(S.light?.78:.34));
-  dark.addColorStop(0,'rgba(0,0,0,0)');
-  dark.addColorStop(1,S.light?'rgba(0,0,0,.82)':'rgba(0,0,0,.97)');
-  ctx.fillStyle=dark; ctx.fillRect(0,0,W,H);
-  if(S.shake>0){ ctx.fillStyle=`rgba(120,0,0,${S.shake*.28})`; ctx.fillRect(0,0,W,H); }
-  if(gd<3&&!S.hidden){ ctx.fillStyle=`rgba(140,0,0,${(3-gd)*.07*(0.7+0.3*Math.sin(S.t*9))})`; ctx.fillRect(0,0,W,H); }
-}
+// ---------- render true 3D (Three.js) ----------
+function render(dt){ villa3d?.render(dt); }
 
 // ---------- loop ----------
 let last=performance.now();
 function loop(now){ requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-last)/1000); last=now;
   if(S.mode==='play'||S.mode==='scare') update(dt);
-  if(S.mode!=='menu') render();
+  render(dt);
 }
 
 // ---------- kontrol ----------
@@ -388,8 +265,17 @@ $('pauseBtn').addEventListener('click',pauseGame);
 $('muteBtn').addEventListener('click',()=>{ audio.ensure(); audio.setMuted(!audio.muted);
   $('muteBtn').textContent=audio.muted?'🔇':'🔊'; });
 
-reset(); S.mode='menu';
-window.__villa={S,startGame,interact,endGame,jumpscare,toggleHide,
+villa3d=createVillaScene(canvas,S);
+reset(); S.mode='menu'; resize();
+window.__villa={version:'2.0.0-3d',S,startGame,interact,endGame,jumpscare,toggleHide,
   teleport:(x,y,a)=>{S.px=x;S.py=y;if(a!==undefined)S.pa=a;},
   giveAll:()=>{S.items.forEach(i=>i.got=true);updateHUD();}};
 requestAnimationFrame(loop);
+
+// Hook screenshot/QA: ?shot=hallway|pool|billiard|bedroom|gate|ghost|lobby
+const shotPos={lobby:[13,16.4,-Math.PI/2,1],pool:[17.2,3.5,Math.PI,1],billiard:[4.5,15.2,-Math.PI/2,1],
+ bedroom:[7.9,4.6,Math.PI,2],hallway:[10.6,11.5,0,2],gate:[13,16.4,Math.PI/2,1],ghost:[13,13.5,-Math.PI/2,1]};
+const shot=new URLSearchParams(location.search).get('shot');
+if(shot&&shotPos[shot]){ startGame(); const [x,y,a,fl]=shotPos[shot];
+  S.floor=fl; S.px=x; S.py=y; S.pa=a; S.ghost.x=20; S.ghost.y=17;
+  if(shot==='ghost'){ S.ghost.x=13; S.ghost.y=10.8; S.ghost.state='chase'; } }
