@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Escape the Villa — Horror 3D</title>
+<meta name="description" content="Game horror 3D browser: kumpulkan tiga benda ritual, hindari hantu, buka gerbang villa sebelum pukul 03.00.">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css"></head>
+<body>
+<main id="app">
+<canvas id="game" aria-label="Escape the Villa"></canvas>
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="pill">🕰️ <b id="clock">23:00</b></div>
+    <div class="pill" id="itemsPill">🗡️ <span id="it-keris">○</span> 🪔 <span id="it-kemenyan">○</span> 🌺 <span id="it-bunga">○</span></div>
+    <button id="muteBtn" aria-label="Suara">🔊</button>
+    <button id="pauseBtn" aria-label="Jeda">⏸</button>
+  </div>
+  <div id="objective">Kumpulkan 3 benda ritual, lalu buka gerbang sebelum 03.00</div>
+  <div id="prompt" class="hidden"></div>
+  <div id="bars">
+    <div class="bar"><label>🏃 Stamina</label><div class="track"><div id="stamBar"></div></div></div>
+    <div class="bar"><label>🔦 Baterai</label><div class="track"><div id="battBar"></div></div></div>
+  </div>
+  <div id="cross">·</div>
+  <div id="touch">
+    <div id="joy"><div id="joyKnob"></div></div>
+    <div id="btns">
+      <button id="btnInteract" aria-label="Interaksi">✋<small>Ambil</small></button>
+      <button id="btnSprint" aria-label="Sprint">🏃<small>Lari</small></button>
+      <button id="btnJump" aria-label="Lompat">⬆️<small>Lompat</small></button>
+      <button id="btnCrouch" aria-label="Ngumpet">🧎<small>Ngumpet</small></button>
+      <button id="btnLight" aria-label="Senter">🔦<small>Senter</small></button>
+      <button id="btnHide" aria-label="Bersembunyi">🚪<small>Sembunyi</small></button>
+    </div>
+  </div>
+  <div id="hideOverlay" class="hidden"><p>Kamu bersembunyi di lemari…<br><small>Gerak / ketuk Sembunyi lagi untuk keluar</small></p></div>
+</div>
+<div id="jumpscare" class="hidden"><div id="ghostFace">👻</div></div>
+<div id="vignette"></div>
+<section id="menu">
+  <div class="card">
+    <div class="moon">🌕</div>
+    <h1>ESCAPE<br>THE VILLA</h1>
+    <p class="story">Pukul 23.00. Gerbang villa terkunci segel ritual. Kumpulkan <b>🗡️ Keris Pusaka</b>, <b>🪔 Kemenyan</b>, dan <b>🌺 Bunga Tujuh Rupa</b>, lalu buka gerbang <b>sebelum pukul 03.00</b>. Hantu penunggu villa berpatroli — jangan sampai tertangkap.</p>
+    <ul class="tips">
+      <li>📱 HP: joystick kiri, geser kanan untuk melihat, tombol Ambil / Lari / Lompat / Ngumpet / Senter / Sembunyi</li>
+      <li>⌨️ Desktop: WASD + mouse, <b>E</b> interaksi, <b>Shift</b> lari, <b>F</b> senter, <b>C</b> sembunyi, <b>Spasi</b> lompat, <b>Ctrl</b> ngumpet</li>
+      <li>🔦 Baterai senter terbatas — ambil baterai cadangan. Bersembunyi di lemari saat dikejar.</li>
+      <li>⚠️ Ada jumpscare. Pakai headphone kalau berani.</li>
+    </ul>
+    <button id="startBtn">▶ Masuk Villa</button>
+    <p class="credit">v1.0.0 · Visual &amp; suara prosedural orisinal · <a href="../nyelip-listrik/">Chainly Games</a></p>
+  </div>
+</section>
+<section id="endScreen" class="hidden">
+  <div class="card">
+    <div class="moon" id="endIco">🌅</div>
+    <h1 id="endTitle">Kamu Lolos!</h1>
+    <p class="story" id="endText"></p>
+    <p class="story" id="endStats"></p>
+    <button id="againBtn">↻ Main Lagi</button>
+    <p class="credit"><a href="../nyelip-listrik/">← Chainly Games</a></p>
+  </div>
+</section>
+<section id="pauseScreen" class="hidden">
+  <div class="card"><h1>Jeda</h1>
+    <button id="resumeBtn">▶ Lanjut</button>
+    <button id="restartBtn" class="ghostBtn">↻ Ulang dari Awal</button>
+  </div>
+</section>
+</main>
+<script type="module" src="src/main.js"></script>
+</body></html>

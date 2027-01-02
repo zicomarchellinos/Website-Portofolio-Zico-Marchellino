@@ -459,7 +459,7 @@ window.__nyelipAuthUrl = authUrl; // buat smoke test
 const HUB_LANG_KEY = 'chainlyGamesLang';
 const hubLang = () => (localStorage.getItem(HUB_LANG_KEY) === 'en' ? 'en' : 'id');
 const HUB_I18N = {
-  id: { gamesCount:'28 game', demoBalance:'Saldo', withdraw:'Tarik ke ChainlyBank', topup:'Isi saldo', history:'Riwayat',
+  id: { gamesCount:'29 game', demoBalance:'Saldo', withdraw:'Tarik ke ChainlyBank', topup:'Isi saldo', history:'Riwayat',
     demoNote:'Play-to-Earn di browser ini. Bukan uang asli.', featured:'Unggulan untukmu', moreMenu:'Menu lainnya', hideSections:'Sembunyikan menu',
     showSections:'Tampilkan menu', allGames:'Semua Game', sort:'Urutkan', sortPopular:'🔥 Terpopuler', sortScore:'🏆 Skor saya',
     sortName:'🔤 Nama A-Z', empty:'Game tidak ditemukan. Coba kata kunci atau kategori lain.', fullscreen:'Layar Penuh',
@@ -467,7 +467,7 @@ const HUB_I18N = {
     foot:'Saldo, poin, dan skor tersimpan di perangkat ini. Satu akun ChainlySSO untuk semua aplikasi Chainly.',
     navHome:'Beranda', navGames:'Game', navWallet:'Dompet', navAccount:'Akun', search:'Cari game…',
     hello:'Halo', player:'Pemain', points:'poin', play:'Main', best:'Skor terbaik', demo:'' },
-  en: { gamesCount:'28 games', demoBalance:'Balance', withdraw:'Withdraw to ChainlyBank', topup:'Top up', history:'History',
+  en: { gamesCount:'29 games', demoBalance:'Balance', withdraw:'Withdraw to ChainlyBank', topup:'Top up', history:'History',
     demoNote:'Play-to-Earn in this browser. Not real money.', featured:'Featured for you', moreMenu:'More menu', hideSections:'Hide menu',
     showSections:'Show menu', allGames:'All Games', sort:'Sort', sortPopular:'🔥 Most popular', sortScore:'🏆 My score',
     sortName:'🔤 Name A-Z', empty:'No games found. Try another keyword or category.', fullscreen:'Full Screen',
@@ -545,6 +545,8 @@ const HUB_GAMES = [
     desc: 'Tembak zombie yang mengepung dari segala arah. Capai skor 1200 buat menang!' },
   { id: 'kampungojol', ico: '🛵', title: 'Kampung Ojol 3D', cat: 'online', tag: '🛵 3D · Open World', href: '../kampung-ojol/',
     desc: 'Open world 3D kampung Indonesia: jalan kaki / naik motor, misi antar paket ojol, minimap. Asset GLB CC-BY Pandhu Wibowo.' },
+  { id: 'escapevilla', ico: '👻', title: 'Escape the Villa', cat: 'horror', tag: '👻 Horror 3D · Fullscreen', href: '../escape-villa/',
+    desc: 'Horror 3D: kumpulkan 3 benda ritual, hindari hantu patroli, jumpscare pintu/cermin/kolam, senter baterai terbatas, buka gerbang sebelum 03.00!' },
 ];
 
 // Terjemahan EN kartu game (tag + deskripsi) untuk toggle ID|EN.
@@ -577,6 +579,7 @@ const HUB_EN = {
   platformhutan:{tag:'🌲 Platform · Tileset',desc:'Run and jump forest platforms, grab fruit, reach the flag!'},
   zombietop:{tag:'🧟 Action · Zombie Shooter',desc:'Shoot zombies closing in from all sides. Reach 1200 to win!'},
   kampungojol:{tag:'🛵 3D · Open World',desc:'3D Indonesian village open world: walk/ride, ojol delivery missions, minimap.'},
+  escapevilla:{tag:'👻 3D Horror · Fullscreen',desc:'3D horror: collect 3 ritual items, dodge the patrolling ghost, door/mirror/pool jumpscares, limited flashlight battery, open the gate before 03:00!'},
 };
 const HUB_CATS = [
   { id: 'semua', label: '🎮 Semua' }, { id: 'balap', label: '🏁 Balap' },
@@ -624,6 +627,7 @@ const HUB_META = {
   balapmotor:{rating:4.8,players:'3,2 rb',hue:0,badge:'🆕 2027'}, mazemuncher:{rating:4.9,players:'2,6 rb',hue:45,badge:'🆕 2027'},
   flappycat:{rating:4.8,players:'3,8 rb',hue:30,badge:'🆕 2027'}, platformhutan:{rating:4.7,players:'1,6 rb',hue:130,badge:'🆕 2027'},
   zombietop:{rating:4.8,players:'2,4 rb',hue:90,badge:'🆕 2027'}, kampungojol:{rating:5.0,players:'5,1 rb',hue:160,badge:'🛵 3D'},
+  escapevilla:{rating:4.9,players:'1,2 rb',hue:265,badge:'👻 Horror 3D'},
 };
 const hubMeta=(g)=>HUB_META[g.id]||{rating:4.5,players:'1 rb',hue:210};
 const DAILY_KEY='chainlyGamesDailyV6';
@@ -1667,8 +1671,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '7.0.0';
-const APP_BUILD = 'chainlygames-7.0.0-20261230';
+const APP_VERSION = '7.1.0';
+const APP_BUILD = 'chainlygames-7.1.0-20270102';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1854,8 +1858,8 @@ function renderP2E() {
   const balTxt = localStorage.getItem('chainlyGamesBalanceHidden') === '1' ? 'Rp ••••••' : rp(window.ChainlyWallet.balance());
   el.innerHTML = `<h2>💰 Play-to-Earn </h2>
     <p>${en
-      ? `All 28 games earn <b>Rp balance + points</b> after every game. Your game balance <b>${balTxt}</b> can be <b>withdrawn to your ChainlyBank balance</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Not real money/crypto, stored in this browser only.`
-      : `Semua 28 game sekarang menghasilkan <b>saldo Rp + poin</b> tiap selesai main. Saldo game <b>${balTxt}</b> bisa <b>ditarik ke saldo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto, tersimpan di browser ini saja.`}</p>
+      ? `All 29 games earn <b>Rp balance + points</b> after every game. Your game balance <b>${balTxt}</b> can be <b>withdrawn to your ChainlyBank balance</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Not real money/crypto, stored in this browser only.`
+      : `Semua 29 game sekarang menghasilkan <b>saldo Rp + poin</b> tiap selesai main. Saldo game <b>${balTxt}</b> bisa <b>ditarik ke saldo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto, tersimpan di browser ini saja.`}</p>
     <div class="p2e-actions">
       <button type="button" id="p2eWithdrawBtn">🏦 ${en ? 'Withdraw to ChainlyBank' : 'Tarik ke ChainlyBank'}</button>
       <button type="button" id="p2eWalletBtn" class="ghost">💰 ${en ? 'Wallet &amp; How to Earn' : 'Dompet &amp; Cara Dapat Saldo'}</button>
@@ -1897,6 +1901,10 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '7.1.0', date: '2 Jan 2027', title: 'Escape the Villa: horror 3D baru (29 game)', items: [
+    '👻 Game horror 3D fullscreen: kumpulkan 3 benda ritual, hantu AI patroli & mengejar, jumpscare pintu/cermin/kolam',
+    '🔦 Senter baterai terbatas, stamina, bersembunyi di lemari, dua ending, gerbang sebelum pukul 03.00',
+    '🎮 Total 29 game'] },
   { v: '7.0.0', date: '30 Des 2026', title: 'Rombak total halaman utama', items: [
     '🎆 Struktur baru ala toko game mobile: hero Tahun Baru 2027 dengan background GIF, pencarian, kartu dompet, unggulan geser horizontal, kategori, lalu grid 28 game',
     '💳 Kartu dompet sekarang punya aksi Tarik ke ChainlyBank, Isi Saldo, dan Riwayat, semuanya ke halaman dompet sendiri',

@@ -47,6 +47,7 @@
     platformhutan:{ title: 'Platform Hutan',  base: 800,  perScore: 5,    cap: 12000,  minSec: 3,  range: 'Rp800–Rp12.000' },
     zombietop:{ title: 'Zombie Top-Down',     base: 800,  perScore: 4,    cap: 15000,  minSec: 3,  range: 'Rp800–Rp15.000' },
     kampungojol:{ title: 'Kampung Ojol 3D',   base: 1000, perScore: 3,    cap: 15000,  minSec: 3,  range: 'Rp1.000–Rp15.000 (misi ojol)' },
+    escapevilla:{ title: 'Escape the Villa',  base: 1000, perScore: 3,    cap: 15000,  minSec: 3,  range: 'Rp1.000–Rp15.000' },
   };
 
   function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
