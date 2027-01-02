@@ -4,6 +4,7 @@ import { createVillaScene } from './scene3d.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
+if(new URLSearchParams(location.search).get('about')) $('aboutPanel')?.classList.remove('hidden');
 const audio = new VillaAudio();
 const SETTINGS = Object.assign({sound:true,volume:.9,sens:1,fullscreen:true},
   JSON.parse(localStorage.getItem('villaSettings')||'{}'));
@@ -324,7 +325,8 @@ function syncSettingsUI(){ const q=villa3d.getQuality();
   if($('volRange')) $('volRange').value=Math.round(SETTINGS.volume*100);
   if($('sensRange')) $('sensRange').value=Math.round(SETTINGS.sens*100);
   $('muteBtn').textContent=SETTINGS.sound?'🔊':'🔇'; }
-$('settingsBtn')?.addEventListener('click',()=>{ $('settingsPanel').classList.toggle('hidden'); syncSettingsUI(); });
+$('settingsBtn')?.addEventListener('click',()=>{ $('aboutPanel')?.classList.add('hidden'); $('settingsPanel').classList.toggle('hidden'); syncSettingsUI(); });
+$('aboutBtn')?.addEventListener('click',()=>{ $('settingsPanel')?.classList.add('hidden'); $('aboutPanel')?.classList.toggle('hidden'); });
 $('qRendah')?.addEventListener('click',()=>{ villa3d.setQuality('rendah'); syncQualityBtns(); syncSettingsUI(); });
 $('qSedang')?.addEventListener('click',()=>{ villa3d.setQuality('sedang'); syncQualityBtns(); syncSettingsUI(); });
 $('soundOn')?.addEventListener('click',()=>{ SETTINGS.sound=true; audio.ensure(); audio.setMuted(false); saveSettings(); syncSettingsUI(); });

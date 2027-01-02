@@ -47,3 +47,4 @@ Model Sketchfab "hotel upstairs hallway" hanya referensi mood — modelnya tidak
 
 ## v2.1.0 Ringan
 Optimasi HP: kualitas Rendah/Sedang (default Rendah di HP), resolusi adaptif otomatis saat FPS rendah, material Lambert, 2 point light zona, culling per lantai, hujan ringan.
+Lobby punya tombol **About App**: versi, cara main, kredit asset CC0, dan developer.

@@ -67,3 +67,8 @@ html,body{height:100dvh}
  .lobbyCard .story{font-size:13px;margin:4px 0}.lobbyCard button{min-height:46px;margin-top:6px}
  .lobbyCard .credit{display:none}.setRow{min-height:38px}
 }
+#aboutPanel{margin-top:12px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,215,106,.25);border-radius:14px;padding:14px 16px;line-height:1.55;font-size:14px;color:#e8e4d8}
+#aboutPanel h2{font-family:Georgia,serif;margin:0 0 6px;font-size:20px;color:#ffe9a8}
+#aboutPanel h3{margin:12px 0 4px;font-size:15px;color:#ffd76a}
+#aboutPanel p{margin:6px 0}#aboutPanel ul{margin:4px 0;padding-left:18px}
+#aboutPanel a{color:#ffd76a}
