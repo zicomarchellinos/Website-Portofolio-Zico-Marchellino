@@ -1,15 +1,17 @@
-import {buildEstate} from './estate.js?v=500';
-import {coast} from './coast.js?v=500';
+import {decks,tasks} from './tower.js';
+import {follow} from './camera.js';
+import {buildEstate} from './estate.js?v=600';
+import {coast} from './coast.js?v=600';
 // Escape the Hotel v5 — true 3D (Three.js MIT) hotel mesh.
 // Model dibangun prosedural (bukan model Sketchfab/Silent Hill).
 // Tekstur CC0 dari assets-data (Poly Haven/ambientCG via GitHub zuujis-cc0).
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { Reflector } from './vendor/Reflector.js';
 import * as THREE from './vendor/three.module.min.js';
-import { VILLA, PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js?v=500';
+import { VILLA, PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js?v=600';
 import { ASSET_DATA } from './assets-data.js';
 
-const FLOOR_Y = { 1: 0, 2: 3.6 };
+const FLOOR_Y = {0:-3.6,1:0,2:3.6,3:7.2,4:10.8,5:14.4,6:18};
 const WALL_H = 3.2;
 
 export function createVillaScene(canvas, S) {
@@ -194,7 +196,7 @@ export function createVillaScene(canvas, S) {
     const g = new THREE.Group(); const baseY = FLOOR_Y[floor]; g.position.y = baseY; scene.add(g);
     const W = rows[0].length, H = rows.length;
     // lantai + plafon + balok
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), floor === 1 ? M.floor : M.floor2);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(W, H), floor===1?M.floor:floor===2?M.floor2:(floor===0||floor===6?M.floor:M.floor2).clone());
     fl.rotation.x = -Math.PI / 2; fl.position.set(W / 2, 0, H / 2); g.add(fl);
     // Leave an open courtyard over the pool, with a timber frame.
     const roof = (x,z,w,h) => {
@@ -207,8 +209,8 @@ export function createVillaScene(canvas, S) {
       roof(0,0,W,1.5); roof(0,5.5,W,10.5);
       roof(0,1.5,11,4); roof(17,1.5,W-17,4);
       for (const z of [1.5,5.5]) box(g,6.2,.27,.18,14,3.1,z,M.wood);
-    } else roof(0,0,W,H);
-    for (let x = 2; x < W; x += 3) {
+    } else if(floor!==6) roof(0,0,W,H);
+    for (let x = 2; floor!==6 && x < W; x += 3) {
       if (floor === 1 && x === 14) {
         box(g,.18,.22,1.5,x,3.09,.75,M.woodDark);
         box(g,.18,.22,10.5,x,3.09,10.75,M.woodDark);
@@ -257,7 +259,7 @@ export function createVillaScene(canvas, S) {
       }
     }
     // jendela: bingkai + kaca bercahaya + mullion + sill, di muka dinding ke arah interior
-    for (const key of WINDOWS[floor]) {
+    for (const key of WINDOWS[floor]||[]) {
       const [x, y] = key.split(',').map(Number);
       let dir = [0, 1];
       for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
@@ -300,6 +302,44 @@ export function createVillaScene(canvas, S) {
   }
   const g1 = buildFloor(1, VILLA), g2 = buildFloor(2, MAP2);
 
+  const groups={1:g1,2:g2};
+  const beacons=[];
+  for(const task of tasks){
+    const {floor:f,x,y:z}=task;
+    const room=groups[f]=buildFloor(f,decks[f]);
+    const color=[0xff5424,0,0,0x79eaff,0xffad54,0xffd694,0x8ebfff][f];
+    for(const [a,b] of [[22,11],[x,z],[13,11],[5,16],[5,4]]){
+      ZONES.push([a,FLOOR_Y[f]+2.5,b,color,18,f]);
+      if(f!==6)box(room,1.15,.05,.16,a,3,b,M.lampGlow);
+    }
+    if(f===0){
+      box(room,2,1.2,1.3,x,.6,z,M.iron);
+      for(let j=-4;j<=4;j++)box(room,.07,.82,.09,x+j*.18,.65,z+.66,M.stone);
+      for(const a of [12,17,22])box(room,.08,.02,7,a,.02,5,M.carpetTrim);
+    }else if(f===3){
+      const screen=new THREE.MeshBasicMaterial({color:0x65acbd});
+      for(let i=-1;i<=1;i++)for(let j=0;j<=1;j++){
+        box(room,1.35,.82,.16,x+i*1.42,1+j*.94,1.2,M.iron);
+        box(room,1.23,.71,.04,x+i*1.42,1+j*.94,1.31,screen);
+      }
+    }else if(f===4){
+      box(room,10,.23,3,x,.12,2.5,M.wood);
+      for(let i=-10;i<=10;i++)cyl(room,.24,.24,3,x+i*.45,1.6,1.3,M.blanket);
+      for(let i=0;i<20;i++)cyl(room,.06,.03,.46,x+Math.sin(i*Math.PI/10),2.7,10+Math.cos(i*Math.PI/10),M.lampGlow);
+    }else if(f===5){
+      box(room,1,.83,.6,x,.42,z,M.wood);box(room,.45,.3,.25,x,1,z,M.iron);cyl(room,.01,.01,.6,x+.18,1.36,z,M.brass);
+    }else{
+      const ring=new THREE.Mesh(new THREE.RingGeometry(4.6,4.85,64),M.white);
+      ring.rotation.x=-Math.PI/2;ring.position.set(x,.03,z);room.add(ring);
+      for(const i of [-1,1])box(room,.6,.04,5,x+i*1.4,.04,z,M.white);
+      box(room,3,.04,.6,x,.04,z,M.white);
+      for(let i=0;i<16;i++)sph(room,.11,x+5*Math.cos(i*Math.PI/8),.15,z+5*Math.sin(i*Math.PI/8),M.redGlow);
+      cyl(room,.04,.21,8,22,4,3,M.iron);sph(room,.14,22,8,3,M.redGlow);
+    }
+    const b=glowSprite(room,x,1.5,z,0xffdf77,1.2,.92);beacons.push([b,task]);
+  }
+  const hero=new THREE.Sprite(new THREE.SpriteMaterial({map:loader.load('assets/back.webp',t=>t.colorSpace=THREE.SRGBColorSpace),transparent:true,depthWrite:false,alphaTest:.15}));
+  scene.add(hero);
   const estate=buildEstate(g1,g2,{box,cyl,sph,glowSprite,tex,M});
   const updateCoast=coast(g1,{box,cyl,sph,glowSprite,tex,M});
   // Reception counter and a lit phone facing the entrance.
@@ -348,7 +388,7 @@ export function createVillaScene(canvas, S) {
     }
   }
 
-  for(const group of [g1,g2]){
+  for(const group of Object.values(groups)){
     box(group,.12,2.87,2.56,24.81,1.44,11.5,M.iron);
     for(const side of [-1,1]){
       box(group,.1,2.42,1,24.68,1.22,11.5+side*.523,M.brass);
@@ -502,7 +542,7 @@ export function createVillaScene(canvas, S) {
   }
   const ROT = { sofa: 0, bed: 0, dining: 0, billiard: 0, shelf: 0, cabinet: 0, rockingchair: -.6, mirror: -Math.PI / 2 };
   for (const f of FURNITURE) {
-    const g = f.floor === 2 ? g2 : g1;
+    const g = groups[f.floor];
     if(f.x===PHONE.x && f.y===PHONE.y) continue;
     if (f.img === 'sofa') sofa(g, f.x, f.y, f.floor === 2 ? Math.PI / 2 : 0);
     else if (f.img === 'bed') bed(g, f.x, f.y, 0);
@@ -644,7 +684,7 @@ export function createVillaScene(canvas, S) {
       floorGroup.add(new THREE.Mesh(merged, mat));
     }
   }
-  mergeStatic(g1); mergeStatic(g2);
+  Object.values(groups).forEach(mergeStatic);
 
   // The GLB shares geometry across instances. Keep simple leaves on load failure.
   const foliage = [];
@@ -861,17 +901,27 @@ export function createVillaScene(canvas, S) {
       const pitch = (S.pitch || 0) * 1.4;
       camera.lookAt(S.px + Math.cos(S.pa), eye + Math.tan(pitch), S.py + Math.sin(S.pa));
     }
+    const cam=follow(S);
+    hero.visible=cam.d>0&&S.mode!=='menu';
+    if(hero.visible){
+      const h=1.74-crouch;
+      hero.scale.set(1.14,h,1);
+      hero.position.set(S.px,baseY+h/2+S.jumpY+bob,S.py);
+      hero.material.rotation=stride*.028*Math.sin(bobT*.5);
+      camera.position.set(cam.x,baseY+1.9-crouch+bob,cam.y);
+      camera.lookAt(S.px+Math.cos(S.pa)*3,baseY+1.12-crouch+S.pitch*5,S.py+Math.sin(S.pa)*3);
+    }
     // senter mengikuti kamera, berkedip saat baterai lemah / hantu dekat
     const gd = Math.hypot(S.ghost.x - S.px, S.ghost.y - S.py);
     const flicker = S.light && ((S.battery < 25 && Math.random() < .25) || (S.hunted && gd < 3.5 && S.ghostFloor === S.floor && Math.random() < .22)) ? .25 : 1;
     flash.intensity = S.light && !S.shot && S.mode !== 'menu' ? 18 * flicker : 0;
-    flash.position.copy(camera.position);
+    flash.position.set(S.px,baseY+1.5-crouch+S.jumpY,S.py);
     renderer.shadowMap.enabled = flash.castShadow = quality !== 'rendah' && flash.intensity > 0;
     camera.getWorldDirection(fwd);
     flash.position.y -= .14;
     flash.position.x -= fwd.z*.12;
     flash.position.z += fwd.x*.12;
-    flash.target.position.copy(camera.position).add(fwd.multiplyScalar(8));
+    flash.target.position.set(S.px+8*Math.cos(S.pa),baseY+1.45-crouch+S.jumpY+8*Math.tan(S.pitch*1.4),S.py+8*Math.sin(S.pa));
     // pintu membuka beranimasi
     for (const [key, d] of doorPivots) {
       if (d.entrance) { // pintu masuk dobel: buka ke dalam, bisa ditutup lagi
@@ -892,10 +942,10 @@ export function createVillaScene(canvas, S) {
       m.top.position.y = .98 + Math.sin(t * 2.4 + it.x) * .04;
       m.top.rotation.y = t * 1.1;
     }
-    S.batts.forEach((b, i) => { if (battMeshes[i]) battMeshes[i].visible = !b.got; });
+    S.batts.forEach((b, i) => { if (battMeshes[i]) battMeshes[i].visible = S.floor===1&&!b.got; });
     // hantu melayang mengejar
     const g = S.ghost;
-    ghost.visible = S.hunted;
+    ghost.visible=S.hunted&&S.ghostFloor===S.floor;
     phone.visible = !S.explore&&!S.phone;
     halo.scale.setScalar(.61+.08*Math.sin(t*4));
     ghost.position.set(g.x, FLOOR_Y[S.ghostFloor] + .12 + Math.sin(g.phase) * .09, g.y);
@@ -927,11 +977,12 @@ export function createVillaScene(canvas, S) {
     }
     // culling per lantai: lantai lain tidak dirender sama sekali
     const activeFloor = S.mode === 'menu' ? 1 : S.floor;
-    g1.visible = activeFloor === 1; g2.visible = activeFloor === 2;
+    for(const [f,g] of Object.entries(groups))g.visible=+f===activeFloor;
+    for(const [b,task] of beacons)b.visible=S.rescue&&task===tasks[S.side];
     // 2 point light mengikuti zona terdekat
     const py3 = camera.position.y;
     let best = null, second = null, bd = 1e9, sd = 1e9;
-    for (const z of ZONES) { if ((z[1] > WALL_H ? 2 : 1) !== activeFloor) continue;
+    for (const z of ZONES) { if ((z[5]??(z[1] > WALL_H ? 2 : 1)) !== activeFloor) continue;
       const d = (z[0]-camera.position.x)**2 + (z[1]-py3)**2 + (z[2]-camera.position.z)**2;
       if (d < bd) { second = best; sd = bd; best = z; bd = d; } else if (d < sd) { second = z; sd = d; } }
     // Fade out before relocating a light so it never sweeps through walls.

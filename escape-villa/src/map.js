@@ -1,4 +1,4 @@
-import {island,district} from './island.js?v=500';
+import {island,district} from './island.js?v=600';
 // Escape the Hotel — denah hotel. # dinding, D pintu, E pintu masuk utama, G gerbang, P kolam, . lantai
 export const VILLA = [
   "##########################",
@@ -52,9 +52,12 @@ export const MAP2 = [
   "#................#.......#",
   "##########################",
 ];
+import {decks,floors,props} from './tower.js';
+export const rowsFor=f=>f===1?MAP:f===2?MAP2:decks[f];
 export const STAIRS = { x:23.75, y:11.5 };
 // Nama ruangan per zona (lantai 1 & 2)
 export function roomName(floor,x,y){
+  if(floor!==1&&floor!==2)return floors[floor];
   if(floor===1&&(y>=20||x>=26)) return district(x,y);
   if(floor===2){
     if(y>=14&&x>=18)return 'Ruang arsip';
@@ -108,7 +111,7 @@ export const WINDOWS = {
   2: new Set(['4,0','13,0','21,0','25,7','0,11','25,16']),
 };
 // Furniture asset rumah (sprite CC0 Poly Haven via GitHub zuujis-cc0, lihat assets/LICENSES.md)
-export const FURNITURE = [
+export const FURNITURE = [...props,
   {img:'bed',x:11.6,y:2.6,floor:2,size:1.4},
   {img:'cabinet',x:16.4,y:4.2,floor:2,size:1.65},
   {img:'plant',x:8.3,y:1.6,floor:2,size:1.4},

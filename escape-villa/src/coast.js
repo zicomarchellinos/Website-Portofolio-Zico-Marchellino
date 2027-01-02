@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {palms,huts,sites} from './island.js?v=500';
+import {palms,huts,sites} from './island.js?v=600';
 
 // Build once, then batch all fixed meshes with the existing hotel geometry.
 export function coast(g,{box,cyl,sph,glowSprite,tex,M}){

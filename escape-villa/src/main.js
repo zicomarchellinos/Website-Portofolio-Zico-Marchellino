@@ -1,14 +1,17 @@
-import {stage,goal,chart,missionHUD,panel,altar} from './mission.js?v=500';
-import {sites} from './island.js?v=500';
-import {cinema,frame} from './cinema.js?v=500';
-import {drawStorm} from './storm.js?v=500';
-import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js?v=500';
-import { VillaAudio } from './audio.js?v=500';
-import { createVillaScene } from './scene3d.js?v=500';
+import {follow} from './camera.js';
+import {rowsFor} from './map.js?v=600';
+import {tasks,floors,code} from './tower.js';
+import {stage,goal,chart,missionHUD,panel,altar} from './mission.js?v=600';
+import {sites} from './island.js?v=600';
+import {cinema,frame} from './cinema.js?v=600';
+import {drawStorm} from './storm.js?v=600';
+import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js?v=600';
+import { VillaAudio } from './audio.js?v=600';
+import { createVillaScene } from './scene3d.js?v=600';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
-import { createLite } from './lite.js?v=501';
+import { createLite } from './lite.js?v=600';
 const audio = new VillaAudio();
 const recordings=new Map();
 let voice=null;
@@ -74,7 +77,9 @@ visualViewport?.addEventListener('resize',resize);
 const S = {px:START.x,py:START.y,pa:START.a,pitch:0,floor:1,ghostFloor:1,ghost:{x:12.5,y:7.5,state:'patrol',phase:0},items:[],batts:[],doors:new Set(),entranceOpen:false,light:true,battery:100,crouch:false,jumpY:0,shake:0,mode:'menu'};
 let villa3d=null;
 function reset(explore=false){
-  S.explore=explore;
+  S.explore=explore;S.side=0;S.rescue=false;
+  S.third=localStorage.getItem('senjaCamera')!=='fpp';
+  $('viewBtn').textContent=S.third?'TPP':'FPP';$('lift').classList.add('hidden');
   stopVoice();
   S.shotTime=null;S.photos=new Set();S.shot=null;S.waypoint=null;S.chapter=0; S.journal=[];
   $('callScreen').classList.add('hidden');
@@ -97,8 +102,8 @@ function reset(explore=false){
   updateHUD();
 }
 const mapRows1 = MAP.map(r=>r.split('')), mapRows2 = MAP2.map(r=>r.split(''));
-const curMap=()=>S.floor===2?mapRows2:mapRows1;
-function tile(x,y,floor=S.floor){ const rows=floor===2?mapRows2:mapRows1;
+const curMap=()=>rowsFor(S.floor);
+function tile(x,y,floor=S.floor){ const rows=rowsFor(floor);
   const gx=Math.floor(x),gy=Math.floor(y);
   if(gy<0||gy>=rows.length||gx<0||gx>=rows[0].length) return '#';
   const ch=rows[gy][gx];
@@ -119,11 +124,11 @@ function los(x1,y1,x2,y2,floor=S.floor){ const d=Math.hypot(x2-x1,y2-y1), n=Math
 const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
 // ---------- pathfinding hantu (BFS grid, anti-stuck) ----------
 // Hantu bisa menembus pintu (D/E) tapi tidak menembus dinding/kolam/gerbang.
-function ghostPassable(floor,x,y){ const rows=floor===2?mapRows2:mapRows1;
+function ghostPassable(floor,x,y){ const rows=rowsFor(floor);
   if(y<0||y>=rows.length||x<0||x>=rows[0].length) return false;
   const ch=rows[y][x]; if(ch==='E' && S.locked) return false; return ch!=='#'&&ch!=='T'&&ch!=='P'&&ch!=='G'; }
 function ghostPath(floor,sx,sy,tx,ty){
-  const rows=floor===2?mapRows2:mapRows1, W=rows[0].length, H=rows.length;
+  const rows=rowsFor(floor), W=rows[0].length, H=rows.length;
   const start=[Math.floor(sx),Math.floor(sy)], goal=[Math.floor(tx),Math.floor(ty)];
   if(!ghostPassable(floor,goal[0],goal[1])) return null;
   const prev=new Map(), q=[start], seen=new Set([start.join(',')]);
@@ -135,7 +140,7 @@ function ghostPath(floor,sx,sy,tx,ty){
       if(!seen.has(k)&&ghostPassable(floor,nx,ny)){ seen.add(k); prev.set(k,[x,y]); q.push([nx,ny]); } } }
   return null; }
 // Patroli seluruh villa: gerbang/parkiran, kolam, semua ruangan lantai 1 & 2.
-const GHOST_PATROL=[
+const GHOST_PATROL=[...tasks.map(t=>({x:t.x,y:t.y,f:t.floor})),
   {x:12.5,y:17.5,f:1},{x:19.5,y:17.5,f:1},{x:4.5,y:13.5,f:1},{x:14,y:12.5,f:1},
   {x:13.5,y:6.5,f:1},{x:4.5,y:7.5,f:1},{x:4.5,y:2.5,f:1},{x:21.5,y:4.5,f:1},
   {x:21.5,y:7.5,f:1},{x:21.5,y:16.5,f:1},{x:4.5,y:16.5,f:1},
@@ -230,7 +235,35 @@ for(let i=0;i<3;i++)$('switch'+i).onclick=()=>{
   }
 };
 $('leavePanel').onclick=()=>returnToPlay('breaker');
+$('viewBtn').onclick=()=>{
+ if(S.mode!=='play')return;
+ S.third=!S.third;localStorage.setItem('senjaCamera',S.third?'tpp':'fpp');
+ $('viewBtn').textContent=S.third?'TPP':'FPP';
+};
+function lift(){
+ overlay('lift','lift');
+ $('deck').textContent=code(S.floor)+' · '+floors[S.floor];
+ $('track').hidden=S.explore;
+ $('track').textContent=S.rescue?'Ikuti cerita utama':'Evakuasi · '+tasks[S.side].text;
+ $('track').onclick=()=>{S.rescue=!S.rescue;lift()};
+ $('stops').replaceChildren();
+ floors.forEach((name,f)=>{
+  const b=document.createElement('button');b.innerHTML='<b>'+code(f)+'</b>'+name+(S.rescue&&tasks[S.side].floor===f?' ◆':'');
+  b.disabled=f===S.floor;
+  b.onclick=()=>{
+   S.floor=f;S.px=22.6;S.py=11.5;S.pa=Math.PI;S.pitch=S.jumpV=S.jumpY=0;
+   S.msg=name;S.msgT=1.4;S.ghostStairT=6;audio.tone(880,.42,'sine',.17,880);returnToPlay('lift');
+  };
+  $('stops').append(b);
+ });
+}
+$('cancelLift').onclick=()=>returnToPlay('lift');
 function nearestInteract(){
+ const t=tasks[S.side];
+ if(!S.explore&&S.rescue&&t.floor===S.floor&&dist(t.x,t.y,S.px,S.py)<1.55)return {label:t.text,act:()=>{
+  if(S.side===4){endGame('air');return}
+  S.side++;audio.pickup();caption(t.text,t.line,5);updateHUD(true);
+ }};
   if(S.floor===1&&!S.hidden){
     const index=sites.findIndex(([x,y],i)=>!S.photos.has(i)&&dist(x,y,S.px,S.py)<1.6);
     if(index!==-1)return {label:'Periksa foto · '+sites[index][2],act:()=>{
@@ -298,10 +331,7 @@ function nearestInteract(){
         $('rejectCall').focus(); audio.tone(510,.45,'sine',.1,530);
       } else { audio.creak(); S.msg='Segel menolak. Kumpulkan tiga benda ritual dulu.'; S.msgT=3; } }};
   if(!S.power&&dist(S.px,S.py,STAIRS.x,STAIRS.y)<1.35) return {label:S.phone?'Lift mati · pulihkan listrik':'Periksa resepsionis dahulu',act:()=>audio.creak()};
-  if(dist(S.px,S.py,STAIRS.x,STAIRS.y)<1.35) return {label:S.floor===1?'Lift · naik ke lantai 2':'Lift · turun ke lobi',
-    act:()=>{ S.floor=S.floor===1?2:1; S.px=STAIRS.x-1.2; S.py=STAIRS.y; S.pa=Math.PI; audio.tone(880,.42,"sine",.17,880);
-      S.msg=S.floor===2?'Lantai 2 — Suite 207, balkon…':'Lantai 1'; S.msgT=2.5;
-      S.ghostStairT=7; updateHUD(); }};
+  if(dist(S.px,S.py,STAIRS.x,STAIRS.y)<1.35) return {label:'Lift · pilih lantai',act:lift};
   for(const w of WARDROBES) if(S.floor===1 && dist(S.px,S.py,w.x,w.y)<1.25)
     return {label:'Bersembunyi di lemari 🚪', act:()=>toggleHide()};
   return null;
@@ -322,6 +352,7 @@ function endGame(kind){ if(S.mode==='end'||S.explore) return; S.mode='end'; S.en
   document.exitPointerLock?.();
   const n=S.items.filter(i=>i.got).length;
   const data={
+    air:{ico:'🚁',title:'Penumpang kedua',text:'Helikopter mengangkatmu dari Grand Senja. Pilot bertanya apakah adikmu kedinginan. Kursi di sampingmu kosong, tapi sabuknya terpasang.',reward:15000},
     escape:{ico:'🌅',title:'Fajar pertama',text:'Kamu menolak panggilan itu. Nara tertidur di kursi belakang mobil, benang merah terputus di pergelangan tangannya. Untuk pertama kalinya dalam tujuh hari, adikmu membuka mata.',reward:15000},
     echo:{ico:'☎',title:'Suara di seberang',text:'“Kak, gantikan aku sebentar.” Di balik pagar, Nara berlari menuju mobil. Kamu masih di dalam hotel. Tujuh hari kemudian, jarimu mengetik pesan untuk orang berikutnya.',reward:0},
     caught:{ico:'👻',title:'Tertangkap!',text:'Tangan dingin menyentuh bahumu. Hotel tidak melepaskan tamunya.',reward:n*2000},
@@ -331,7 +362,7 @@ function endGame(kind){ if(S.mode==='end'||S.explore) return; S.mode='end'; S.en
   $('endStats').textContent=`Benda ritual ${n}/3 · Waktu ${clockStr()} · Reward Chainly Games Rp${data.reward.toLocaleString('id-ID')}`;
   try{ const k='nyelipRaceProfile', p=JSON.parse(localStorage.getItem(k)||'{}');
     p.wallet=(p.wallet||0)+data.reward; localStorage.setItem(k,JSON.stringify(p)); }catch{}
-  if(kind==='escape') audio.gate(); else audio.scream();
+  if(kind==='escape'||kind==='air') audio.gate(); else audio.scream();
   $('hud').classList.add('hidden'); $('endScreen').classList.remove('hidden');
 }
 
@@ -441,7 +472,7 @@ function update(dt){
 }
 
 // ---------- render true 3D (Three.js) ----------
-function render(dt){ villa3d?.render(dt); }
+function render(dt){ const hand=$("torch");hand.hidden=S.mode!=="play"||S.hidden||follow(S).d>0;hand.classList.toggle("lit",S.light);hand.style.transform="translateY("+Math.sin(S.t*2)*2+"px) rotate("+S.stepAcc*3+"deg)";villa3d?.render(dt); }
 
 // ---------- loop ----------
 let last=performance.now();
@@ -458,7 +489,7 @@ function loop(now){ requestAnimationFrame(loop);
     S.shotTime=now*.001;render(dt);return;
   }
   S.shotTime=null;
-  if(['call','atlas','breaker','pause','end'].includes(S.mode)) return;
+  if(['lift','call','atlas','breaker','pause','end'].includes(S.mode)) return;
   if(S.mode==='menu'){ drawStorm(now); lobbyAudio(now); return; }
   render(dt); drawMinimap(dt);
 }
@@ -466,10 +497,10 @@ function loop(now){ requestAnimationFrame(loop);
 // ---------- kontrol ----------
 addEventListener('keydown',e=>{ const key=e.key.toLowerCase(); S.keys[key]=true;
   if(key==='shift') S.keys.shift=true;
-  if(key==='escape'&&['atlas','breaker'].includes(S.mode)){returnToPlay(S.mode);return;}
+  if(key==='escape'&&['atlas','breaker','lift'].includes(S.mode)){returnToPlay(S.mode);return;}
   if(S.mode==='cinema' && key==='escape') $('skipScene').click();
   if(S.mode==='play'){ if(key==='e'&&!e.repeat) interact();
-    if(key==='f') toggleLight(); if(key==='c') toggleHideNear();
+    if(key==='v'&&!e.repeat)$('viewBtn').click(); if(key==='f') toggleLight(); if(key==='c') toggleHideNear();
     if(key===' ') doJump(); if(key==='control') toggleCrouch();
     if(key==='escape'||key==='p') pauseGame(); }
   if(S.mode==='play'&&['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)) e.preventDefault();
@@ -477,7 +508,7 @@ addEventListener('keydown',e=>{ const key=e.key.toLowerCase(); S.keys[key]=true;
 addEventListener('keyup',e=>{ const key=e.key.toLowerCase(); S.keys[key]=false; if(key==='shift') S.keys.shift=false; });
 function toggleLight(){ if(S.battery<=0&&!S.light){S.msg='🔦 Baterai habis!';S.msgT=2;return;} S.light=!S.light; updateHUD(); }
 function toggleHideNear(){ if(S.hidden){toggleHide();return;}
-  for(const w of WARDROBES) if(dist(S.px,S.py,w.x,w.y)<1.4){toggleHide();return;}
+  for(const w of WARDROBES) if(S.floor===1&&dist(S.px,S.py,w.x,w.y)<1.4){toggleHide();return;}
   S.msg='Tidak ada lemari di dekat sini.'; S.msgT=2; }
 // mouse: klik canvas = pointer lock, gerak = lihat
 canvas.addEventListener('click',()=>{ if(S.mode==='play'&&matchMedia('(pointer:fine)').matches) canvas.requestPointerLock?.(); });
@@ -530,7 +561,7 @@ function openMap(){
   if(S.mode==='atlas'){returnToPlay('atlas');return;}
   if(S.mode!=='play')return;
   overlay('atlas','atlas');chart($('worldChart'),S,true);
-  $('atlasName').textContent=S.floor===2?'Hotel · Lt 2':S.py<19&&S.px<25?'Hotel · Lt 1':'Pesisir Senja';
+  $('atlasName').textContent=S.floor!==1?floors[S.floor]:S.py<19&&S.px<25?'Hotel · Lt 1':'Pesisir Senja';
   $('atlasGoal').textContent=goal(S)?.text||'Jelajahi hotel';
   $('atlasSteps').textContent=S.explore?'Foto '+S.photos.size+' / 4':'Misi '+(stage(S)+1)+' / 8';
 }
@@ -653,7 +684,7 @@ $('qualityBtn2')?.addEventListener('click',toggleQuality);
 syncQualityBtns();
 reset(); S.mode='menu'; resize();
 if(new URLSearchParams(location.search).get('about')) lobbyPanel('aboutBtn');
-window.__villa={version:'5.0.1',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
+window.__villa={version:'6.0.0',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
   teleport:(x,y,a)=>{S.px=x;S.py=y;if(a!==undefined)S.pa=a;},
   giveAll:()=>{S.items.forEach(i=>i.got=true);S.chapter=3;S.power=S.incense=S.phone=true;S.locked=false;S.entranceOpen=true;updateHUD();}};
 requestAnimationFrame(loop);

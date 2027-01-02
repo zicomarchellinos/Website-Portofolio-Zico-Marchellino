@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js';
-import {panel,altar} from './mission.js?v=500';
+import {panel,altar} from './mission.js?v=600';
 
 export function buildEstate(g,up,{box,cyl,sph,glowSprite,tex,M}){
   const jade=new T.MeshStandardMaterial({map:tex('jade'),roughness:.24});

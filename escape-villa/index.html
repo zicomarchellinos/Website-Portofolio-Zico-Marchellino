@@ -3,15 +3,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Escape the Hotel — Grand Senja</title>
 <meta name="description" content="Game horror 3D browser: kumpulkan tiga benda ritual, hindari hantu, buka gerbang hotel sebelum pukul 03.00.">
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=500"></head>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=600"></head>
 <body>
 <main id="app">
 <canvas id="game" aria-label="Escape the Hotel"></canvas>
 <div id="hud" class="hidden">
+<img id="torch" src="assets/torch.webp" alt="" hidden>
   <div id="topbar">
     <div class="pill"><b id="clock">23:00</b></div>
     <div class="pill" id="itemsPill"><span id="it-keris">○</span> <span id="it-kemenyan">○</span> <span id="it-bunga">○</span></div>
-    <button id="mapBtn" aria-label="Peta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg></button>
+    <button id="viewBtn" aria-label="Ganti kamera">TPP</button><button id="mapBtn" aria-label="Peta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg></button>
     <button id="muteBtn" aria-label="Suara"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
     <button id="pauseBtn" aria-label="Jeda"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></svg></button>
   </div>
@@ -58,28 +59,28 @@
   <header class="studio"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M16 3 4 10v16l12 7v-6l-7-4V13l7-4ZM20 3l12 7v6h-5v-3l-7-4ZM20 18h12v8l-12 7v-6l7-4h-7Z"/></svg>CHAINLY GAMES</header>
   <div id="lobbyHome">
     <div class="chapter"><span></span>GRAND SENJA  ·  BALI</div>
-    <h1>ESCAPE<br>THE HOTEL</h1>
+    <h1>GRAND SENJA<br>NO CHECKOUT</h1>
     <nav aria-label="Menu utama">
       <button id="startBtn"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9Z" fill="currentColor" stroke="none"/></svg>Mulai cerita<span>›</span></button>
       <button id="settingsBtn"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg>Pengaturan</button>
       <button id="aboutBtn"><svg viewBox="0 0 24 24"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 1-4-2-9-1ZM12 6v14"/></svg>Panduan &amp; kredit</button>
     </nav>
   </div>
-  <footer><span>V 5.0</span><span id="renderLabel">BALI  ·  23.00 WITA</span></footer>
+  <footer><span>V 6.0</span><span id="renderLabel">BALI  ·  23.00 WITA</span></footer>
   <div id="lobbyOverlay" class="hidden">
    <div class="card lobbyCard">
     <button id="modeBackBtn">← Kembali</button>
     <div id="modePanel" class="hidden" aria-label="Pilih mode permainan">
-      <h2>Panggilan Terakhir</h2>
-      <button id="survivalBtn">Mainkan cerita<small>Sudah tujuh hari adikmu hilang. Malam ini, Nara mengirim pesan dari Hotel Grand Senja yang sudah tutup. Pilihanmu menentukan akhir cerita. Mengandung jumpscare.</small></button>
+      <img class="portrait" src="assets/player.webp" alt="Kakak Nara"><h2>Panggilan Terakhir</h2>
+      <button id="survivalBtn">Mainkan cerita<small>Kamu bermain sebagai kakak laki-laki Nara, 17 tahun. Sudah tujuh hari adikmu hilang. Malam ini, Nara mengirim pesan dari Hotel Grand Senja yang sudah tutup. Pilihanmu menentukan akhir cerita. Mengandung jumpscare.</small></button>
       <button id="exploreBtn" class="ghostBtn">Dunia terbuka<small>Susuri pesisir, kebun, dermaga dan hotel. Temukan empat foto Nara tanpa hantu atau batas waktu.</small></button>
     </div>
     <div id="aboutPanel" class="hidden">
       <h2>Panduan &amp; kredit</h2>
-      <p><b>Escape the Hotel</b> · v5.0 · Grand Senja</p>
+      <p><b>Escape the Hotel</b> · v6.0 · Grand Senja</p>
       <h3>Cara main</h3>
       <ul>
-        <li><b>Cerita</b> — ambil ponsel Nara di meja resepsionis. Ikuti tanda emas di peta. Buka Jeda untuk membaca ulang pesan. <b>Dunia terbuka</b> bebas keliling hotel tanpa hantu, timer, dan ending.</li>
+        <li><b>Cerita</b> — ambil ponsel Nara di meja resepsionis. Pilih Evakuasi di lift setelah listrik pulih. Tekan V untuk mengganti kamera. Ikuti tanda emas di peta. Buka Jeda untuk membaca ulang pesan. <b>Dunia terbuka</b> bebas keliling hotel tanpa hantu, timer, dan ending.</li>
         <li>Mulai di jalan pesisir. Pilih tujuan dari Jeda dan ikuti panah. Titik biru muda menandai foto Nara. Kumpulkan semuanya agar senter lebih hemat.</li>
         <li>Pulihkan listrik, cari kemenyan dan bakar di altar. Ikuti rute emas ke kolam. Ambil kartu di antara bunga, lalu naik lift ke Suite 207. Bawa keris ke pintu masuk untuk memutus segel.</li>
         <li>Hindari hantu perempuan berambut panjang berjubah putih noda darah, hemat baterai senter dan stamina, lalu buka gerbang sebelum pukul 03.00.</li>
@@ -119,6 +120,7 @@
  <button id="closeAtlas">Kembali</button></div>
  <canvas id="worldChart" width="680" height="680" aria-label="Denah dan rute"></canvas></div>
 </section>
+<section id="lift" class="hidden"><div class="panelBox"><small>GRAND SENJA  /  LIFT</small><h2 id="deck"></h2><button id="track"></button><div id="stops"></div><button id="cancelLift">Kembali</button></div></section>
 <section id="breaker" class="hidden">
  <div class="panelBox"><small>GRAND SENJA &nbsp; / &nbsp; PANEL 01</small><h2>Pulihkan listrik</h2>
  <p>Nyalakan ketiga sakelar. Tiap sakelar juga membalik posisi sakelar di sebelahnya.</p>
@@ -151,6 +153,6 @@
   </div>
 </section>
 </main>
-<script type="module" src="src/main.js?v=501"></script>
+<script type="module" src="src/main.js?v=600"></script>
 </body></html>
 

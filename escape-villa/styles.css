@@ -256,3 +256,15 @@ html:fullscreen #hud,html:fullscreen #touch{visibility:visible;opacity:1}
 
 #lobbyHome h1{color:#f9e9c8;text-shadow:0 3px 24px #000,0 0 42px #b97a2736}
 #lobbyHome .chapter{color:#ebc67d}
+#lift,#talk{background:#031014cb;backdrop-filter:blur(5px);z-index:60}
+#stops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#stops button,#later{background:#17292c;color:#efd4a5;border:1px solid #a98c5a77;text-align:left}
+#stops button:disabled{color:#99b6ac;border-color:#81cfba}
+#stops b{font:22px Georgia;margin-right:10px}
+.portrait{float:right;width:36%;height:185px;object-fit:cover;object-position:50% top;mask-image:linear-gradient(black 70%,transparent)}
+#talk button{margin-top:6px}
+#lobbyHome h1{font-size:clamp(27px,min(8vw,11vh),95px)}
+#topbar #viewBtn{font:bold 12px system-ui;color:#ffe4aa;min-width:44px;pointer-events:auto}
+@media(max-width:480px){#topbar{gap:3px}#itemsPill{display:none}}
+#torch{position:absolute;bottom:-2%;right:-1%;width:min(47vw,53vh);pointer-events:none;filter:brightness(.7);transform-origin:bottom right}
+#torch.lit{filter:brightness(.98) drop-shadow(-10px -7px 16px #efbf7628)}

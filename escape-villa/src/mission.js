@@ -1,5 +1,6 @@
-import {MAP,MAP2,STAIRS,ENTRANCE,PHONE,GATE,CARS,roomName,solid} from './map.js?v=500';
-import {sites} from './island.js?v=500';
+import {tasks,floors,labels,code} from './tower.js';
+import {rowsFor,STAIRS,ENTRANCE,PHONE,GATE,CARS,roomName,solid} from './map.js?v=600';
+import {sites} from './island.js?v=600';
 export const panel={x:10.09,y:14.4}, altar={x:4.5,y:2.1};
 const marks=[
   ['Ambil ponsel Nara',PHONE],['Pulihkan listrik',panel],
@@ -11,6 +12,11 @@ export function stage(s){
   return !s.phone?0:!s.power?1:s.chapter===0?2:!s.incense?3:s.chapter===1?4:s.chapter===2?5:s.locked?6:7;
 }
 export function goal(s){
+  if(s.rescue&&s.side<tasks.length){
+    const t=tasks[s.side];
+    return t.floor===s.floor?t:{...STAIRS,text:'Lift '+code(t.floor)+' · '+floors[t.floor]};
+  }
+  if(s.floor!==1&&s.floor!==2)return {...STAIRS,text:'Kembali ke lift'};
   const i=stage(s);
   let [text,p]=marks[i];
   if(typeof p==='string')p=s.items.find(a=>a.id===p);
@@ -26,7 +32,7 @@ export function goal(s){
 // Route through doors the player can open, avoiding parked cars and the counter.
 export function route(s,goal){
   if(!goal)return [];
-  const rows=s.floor===2?MAP2:MAP,W=rows[0].length;
+  const rows=rowsFor(s.floor),W=rows[0].length;
   const start=Math.floor(s.py)*W+Math.floor(s.px),end=Math.floor(goal.y)*W+Math.floor(goal.x);
   const prev=new Int32Array(rows.length*W).fill(-1),q=[start];
   prev[start]=start;
@@ -51,14 +57,14 @@ export function route(s,goal){
 export function missionHUD(s,$){
   const p=goal(s),i=stage(s),room=roomName(s.floor,s.px,s.py).replace(/^[^a-zA-Z]+/,'');
   $('location').textContent=room;
-  $('stepNo').textContent=s.explore?'JELAJAH  /  FOTO '+s.photos.size+' DARI 4':'BAB '+String(i+1).padStart(2,'0')+'  /  08';
+  $('stepNo').textContent=s.rescue?'EVAKUASI  /  '+(s.side+1)+' DARI 5':s.explore?'JELAJAH  /  FOTO '+s.photos.size+' DARI 4':'BAB '+String(i+1).padStart(2,'0')+'  /  08';
   const d=p?Math.hypot(p.x-s.px,p.y-s.py):0;
   $('objective').textContent=p?p.text+(d>1.5?'  ·  '+Math.ceil(d)+' m':''):'Jelajahi hotel';
-  $('progress').style.width=(s.explore?s.photos.size/4:(i+1)/8)*100+'%';
+  $('progress').style.width=(s.rescue?(s.side+1)/5:s.explore?s.photos.size/4:(i+1)/8)*100+'%';
 }
 export function chart(canvas,s,large=false){
-  const ctx=canvas.getContext('2d'),rows=s.floor===2?MAP2:MAP;
-  const w=canvas.width,h=canvas.height, inside=s.floor===2||s.py<19&&s.px<25;
+  const ctx=canvas.getContext('2d'),rows=rowsFor(s.floor);
+  const w=canvas.width,h=canvas.height, inside=s.floor!==1||s.py<19&&s.px<25;
   const span=large?(inside?28:58):(inside?13:25);
   const u=Math.min(w,h)/span;
   const cx=large?(inside?13:25):s.px,cy=large?(inside?10:28):s.py;
@@ -85,7 +91,7 @@ export function chart(canvas,s,large=false){
   dot(STAIRS.x,STAIRS.y,5,'#74bdff');
   if(large){
     ctx.font='600 16px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#102124';ctx.fillStyle='#e3e9dc';
-    const names=!inside?[[13,10,'GRAND SENJA'],...sites]:s.floor===2?[[5,3,'Suite 207'],[14,4,'Suite 208'],[21,3,'Perpustakaan'],[14,16,'Galeri'],[21,12,'Lift']]:[[5,3,'Altar'],[13,4,'Kolam'],[21,3,'Deluxe 108'],[5,8,'Restoran'],[14,7,'Lounge'],[5,13,'Biliar'],[19,12,'Lift'],[12,14,'Resepsi'],[12,18,'Parkir']];
+    const names=labels[s.floor]?[...labels[s.floor],[22,12,'Lift']]:!inside?[[13,10,'GRAND SENJA'],...sites]:s.floor===2?[[5,3,'Suite 207'],[14,4,'Suite 208'],[21,3,'Perpustakaan'],[14,16,'Galeri'],[21,12,'Lift']]:[[5,3,'Altar'],[13,4,'Kolam'],[21,3,'Deluxe 108'],[5,8,'Restoran'],[14,7,'Lounge'],[5,13,'Biliar'],[19,12,'Lift'],[12,14,'Resepsi'],[12,18,'Parkir']];
     for(const [x,y,n] of names){ctx.strokeText(n,X(x),Y(y)-9);ctx.fillText(n,X(x),Y(y)-9);}
   }
   if(p){dot(p.x,p.y,9,'#151612');dot(p.x,p.y,6,'#ffc367');}
