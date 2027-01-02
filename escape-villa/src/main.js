@@ -1,6 +1,6 @@
 import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js';
 import { VillaAudio } from './audio.js';
-import { createVillaScene } from './scene3d.js';
+import { createVillaScene } from './scene3d.js?v=dbec3f43';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
