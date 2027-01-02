@@ -1,10 +1,10 @@
-/* Chainly Super App service worker v1.19.0
+/* Chainly Super App service worker v2 UI
    Network-first halaman (update cepat), cache-first aset statis se-origin,
    API kurs tidak di-cache. Data demo tetap di localStorage, bukan di cache. */
-var CACHE = "chainly-superapp-v1.19.0";
-var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
+var CACHE = "chainly-superapp-v2-ui";
+var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "/assets/chainly-ui.css?v=2", "./refresh-2027.css?v=2"];
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.concat(["./refresh-2027.css", "./appearance-2027.js"])); }).then(function(){return self.skipWaiting();}));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function(){return self.skipWaiting();}));
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(

@@ -273,8 +273,6 @@ body.dark nav.tabs{background:rgba(28,28,30,.94)}body.dark nav.tabs button.on{ba
 body.dark header .langswitch{background:#2c2c2e;color:#f5f5f7}
 @media(prefers-reduced-motion:reduce){#view-home .tile .ic{transition:none}}
 </style>
-<link rel="stylesheet" href="/chainly-superapp/refresh-2027.css">
-<script defer src="/chainly-superapp/appearance-2027.js"></script>
 </head><body data-view="home">
 <div class="login" id="loginGate" role="main" aria-label="Masuk ChainlySSO">
  <div class="wrap">
@@ -306,11 +304,13 @@ body.dark header .langswitch{background:#2c2c2e;color:#f5f5f7}
 <header>
  <div class="avatar" id="avatar">C</div>
  <div class="greet"><small id="greetSmall">Selamat datang</small><b id="greetName">Pengguna Chainly</b></div>
+ <button class="iconbtn" id="superTheme" type="button" aria-label="Mode gelap" aria-pressed="false">🌙</button>
  <button class="iconbtn" id="bell" aria-label="Notifikasi"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot" id="bellDot"></span></button>
 </header>
 <main>
 <section class="view on" id="view-home">
  <h1 style="margin:6px 4px 10px">Beranda</h1>
+ <section id="cx-dashboard-hero" class="cx-hero" aria-label="Chainly Super App"><div class="cx-hero-copy"><div class="cx-eyebrow">CHAINLY · SUPER APP</div><h2 id="cxHeroTitle">Semua kebutuhan. Satu aplikasi.</h2><p id="cxHeroSub">Bayar, transfer, pesan layanan, dan kelola aktivitas harian dengan lebih mudah.</p></div><div class="cx-hero-mark" aria-hidden="true">✦</div></section>
  <input class="search" id="search" type="text" placeholder="Cari layanan: bank, makanan, tiket…" aria-label="Cari layanan">
  <div class="wallet">
   <div class="row"><small id="saldoSrc">Saldo ChainlyBank · sinkron</small><button class="eye" id="eye">Sembunyikan</button></div>
@@ -419,7 +419,7 @@ body.dark header .langswitch{background:#2c2c2e;color:#f5f5f7}
 </div>
 
 <nav class="tabs" aria-label="Navigasi utama">
- <button class="on" data-go="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg>Beranda</button>
+ <button class="on" data-go="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg>Beranda</button>
  <button data-go="transaksi"><svg viewBox="0 0 24 24"><path d="M5 4h14v16l-2-1.5L15 20l-3-1.5L9 20l-2-1.5L5 20z"/><path d="M9 9h6M9 13h6"/></svg>Transaksi</button>
  <button class="qrbtn" data-go="qris"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h3v3h-3z"/></svg></span>QRIS</button>
  <button data-go="poin"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.8 1.8 0 0 1 0 3.6h-3"/></svg>Poin</button>
@@ -1060,7 +1060,7 @@ function renderAll(){renderHead();renderWallet();renderCard();renderTx();renderP
 
 function go(view){document.body.dataset.view=view;
  $$(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+view)});
- $$("nav.tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.go===view)});
+ $$("nav.tabs button").forEach(function(b){var active=b.dataset.go===view;b.classList.toggle("on",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  window.scrollTo(0,0);renderAll();if(view!=="qris")stopScan();
 }
 $$("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.go)})});
@@ -1752,8 +1752,10 @@ body.dark .bubble{background:#2c2c2e;color:#f5f5f7}.bubble.me{align-self:flex-en
 (function(){
 "use strict";
 var PKEY="chainlysuperapp_prefs_v1";
-function prefs(){var p=ls(PKEY,{});return Object.assign({dark:false,lang:"id",cur:"IDR",faceLock:false,widgets:["bank","food","go","games"],notifRead:0,invited:[]},p)}
-function setPref(k,v){var p=prefs();p[k]=v;save(PKEY,p);return p}
+function prefs(){var p=Object.assign({dark:window.matchMedia("(prefers-color-scheme: dark)").matches,lang:"id",cur:"IDR",faceLock:false,widgets:["bank","food","go","games"],notifRead:0,invited:[]},ls(PKEY,{}));
+ try{var shared=localStorage.getItem("chainly_appearance_v1");if(shared==="dark"||shared==="light")p.dark=shared==="dark"}catch(e){}return p}
+function setPref(k,v){var p=prefs();p[k]=v;save(PKEY,p);
+ if(k==="dark")try{localStorage.setItem("chainly_appearance_v1",v?"dark":"light")}catch(e){}return p}
 var RATES={IDR:1,USD:16000,SGD:11900,MYR:3400};
 var SYM={IDR:"Rp",USD:"US$",SGD:"S$",MYR:"RM"};
 function conv(n){var p=prefs();if(p.cur==="IDR")return rp(n);return SYM[p.cur]+(n/RATES[p.cur]).toLocaleString("en-US",{maximumFractionDigits:2})}
@@ -1869,7 +1871,11 @@ document.querySelector("#bell").onclick=function(){
 function applyPrefs(){
  var p=prefs();
  document.body.classList.toggle("dark",!!p.dark);
+ var themeBtn=document.querySelector("#superTheme");
+ if(themeBtn){themeBtn.textContent=p.dark?"☀️":"🌙";themeBtn.setAttribute("aria-pressed",String(!!p.dark));themeBtn.setAttribute("aria-label",p.lang==="en"?(p.dark?"Light mode":"Dark mode"):(p.dark?"Mode terang":"Mode gelap"))}
  document.documentElement.lang=p.lang;
+ document.querySelector("#cxHeroTitle").textContent=p.lang==="en"?"Everything you need. One app.":"Semua kebutuhan. Satu aplikasi.";
+ document.querySelector("#cxHeroSub").textContent=p.lang==="en"?"Pay, transfer, book services and manage daily activity with ease.":"Bayar, transfer, pesan layanan, dan kelola aktivitas harian dengan lebih mudah.";
  $$("nav.tabs button").forEach(function(b){
   var map={home:["Beranda","Home"],transaksi:["Transaksi","Transactions"],qris:["QRIS","QRIS"],poin:["Poin","Points"],akun:["Akun","Account"]};
   var m=map[b.dataset.go];if(!m)return;
@@ -1986,6 +1992,10 @@ function injectAkun(){
  renderRows();
 }
 renderWidgets();injectAkun();applyPrefs();applyOnline();snapshot();
+window.addEventListener("storage",function(e){if(e.key==="chainly_appearance_v1")applyPrefs()});
+document.querySelector("#superTheme").addEventListener("click",function(){
+ var setting=document.querySelector('#f8List [data-f8="dark"]');if(setting)setting.click();
+});
 if(prefs().faceLock&&validSession())lock.classList.add("on");
 var _renderAll=renderAll;
 renderAll=function(){_renderAll();applyPrefs();snapshot()};
@@ -5517,4 +5527,6 @@ body.dark nav.tabs{border-color:#38383a;box-shadow:none}
  window.__superUI2027={version:"1.18.0",refresh:render};
 })();
 </script>
+<link rel="stylesheet" href="/assets/chainly-ui.css?v=2">
+<link rel="stylesheet" href="/chainly-superapp/refresh-2027.css?v=2">
 </body></html>

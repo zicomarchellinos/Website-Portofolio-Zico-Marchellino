@@ -1,13 +1,90 @@
-/* Shared Chainly appearance language; no changes to login, CAPTCHA, or SSO scripts. */
-:root{--r:20px;--shadow:0 12px 36px rgba(11,31,74,.09)}
-body{letter-spacing:-.008em}header.top{backdrop-filter:blur(18px)}.card,.stat,.promo-card,.modal-card{border-radius:20px!important}
-.btn,button,input{touch-action:manipulation}button:active{transform:scale(.98)}
-:focus-visible{outline:3px solid #60a5fa!important;outline-offset:3px}
-#cx-theme-toggle{margin-left:auto;background:#fff;color:#0a2a6b;border:1px solid #c9deff;border-radius:999px;padding:9px 12px;font-weight:700;cursor:pointer}
-html[data-cx-theme=dark]{color-scheme:dark;--bg:#0b1220;--card:#162238;--ink:#f0f5ff;--muted:#b8c9df;--line:#30435e;--blue-soft:#152b4b;--blue-line:#35547d;--shadow:0 10px 32px rgba(0,0,0,.22)}
-html[data-cx-theme=dark] body{background:var(--bg);color:var(--ink)}
-html[data-cx-theme=dark] .card,html[data-cx-theme=dark] .stat,html[data-cx-theme=dark] .modal-card,html[data-cx-theme=dark] .chart-card,html[data-cx-theme=dark] .account{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
-html[data-cx-theme=dark] input,html[data-cx-theme=dark] select,html[data-cx-theme=dark] textarea{background:#101b2d!important;color:var(--ink)!important;border-color:var(--line)!important}
-html[data-cx-theme=dark] #cx-theme-toggle{background:#203653;color:#f0f5ff;border-color:#45618a}
-@media(max-width:600px){.wrap{padding-inline:14px}.card,.stat{border-radius:17px!important}#cx-theme-toggle{padding:8px;font-size:12px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important}}
+/* Match the Chainly Super App visual system; do not alter authentication DOM. */
+:root, html[data-theme="dark"] {
+  --bg:var(--cl-bg); --card:var(--cl-surface); --ink:var(--cl-text);
+  --muted:var(--cl-muted); --line:var(--cl-border); --shadow:var(--cl-shadow);
+  --blue-soft:var(--cl-soft); --blue-line:var(--cl-border);
+  --auth-soft:var(--cl-soft); --auth-line:var(--cl-border); --auth-blue:var(--cl-accent);
+  --r:var(--cl-radius);
+}
+html[data-theme="dark"] { --navy:#b7d4ff; --navy2:#9bc7ff; --blue-deep:#b7d4ff; --auth-deep:#b7d4ff; }
+body, html[data-theme="dark"] body { background:var(--bg); color:var(--ink); }
+header.top,html[data-theme="dark"] header.top { background:var(--card); color:var(--ink); box-shadow:0 1px 0 var(--line); }
+.top-in { padding:12px 20px; gap:12px; }
+.top nav a,html[data-theme="dark"] .top nav a { color:var(--muted); }
+.logo,html[data-theme="dark"] .logo { color:var(--ink); }
+.logo .id, .hero h1 .id { color:var(--cl-accent-text); }
+.lang, #themeToggle,html[data-theme="dark"] #themeToggle { background:var(--cl-raised); border:1px solid var(--line); color:var(--ink); }
+.lang button { color:var(--muted); min-height:40px; }
+.lang button.on { background:var(--cl-accent); color:white; }
+.hero h1,html[data-theme="dark"] .hero h1 { color:var(--ink); letter-spacing:-.035em; }
+.hero { padding-top:26px; }
+.greet, .card, .stat, .chart-card, .app,html[data-theme="dark"] .greet,html[data-theme="dark"] .card,html[data-theme="dark"] .stat,html[data-theme="dark"] .chart-card,html[data-theme="dark"] .app { background:var(--card); color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow); border-radius:var(--r); min-width:0; }
+.greet .score { background:var(--cl-brand); border-color:transparent; }
+.stat .v, .card h2, .card h3, .sec-head h2, .chart-card h3 { color:var(--ink); }
+.quick a { border-radius:14px; color:var(--ink); }
+.quick a span:first-child { border-radius:16px; }
+.grab-search input,html[data-theme="dark"] .grab-search input { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:14px; box-shadow:none; }
+input::placeholder { color:var(--muted); }
+.promo-card { border-radius:var(--r); }
+.btn.ghost,html[data-theme="dark"] .btn.ghost { background:var(--cl-soft); color:var(--cl-accent-text); border:1px solid var(--line); }
+.btn, .range-toggle button, .app .acts a, .app .acts button { min-height:44px; }
+.bottomnav,html[data-theme="dark"] .bottomnav { background:var(--card); border-color:var(--line); box-shadow:var(--shadow); }
+.bottomnav a,html[data-theme="dark"] .bottomnav a { color:var(--muted); min-height:52px; border-radius:12px; }
+.bottomnav a.on,html[data-theme="dark"] .bottomnav a.on,.bottomnav a:focus-visible { background:var(--cl-soft); color:var(--cl-accent-text); }
+#accountCard.auth-v21, #cidAuthCard { border-radius:24px; border:1px solid var(--line); background:var(--card); color:var(--ink); box-shadow:var(--shadow); }
+.auth-brand, .cid-side, #cidAuthCard .ah { background:var(--cl-brand); }
+.auth-brand, .cid-side { padding:clamp(22px,4vw,42px); }
+.auth-main,#cidAuthCard .ab { background:var(--card); min-width:0; padding:clamp(16px,3.5vw,38px); }
+.auth-main>h2,#cidAuthCard .ab h2 { color:var(--ink); letter-spacing:-.025em; }
+.auth-main .tabs,#cidAuthCard .tabs { border:1px solid var(--line); border-radius:14px; background:var(--cl-raised); padding:4px; }
+.auth-main .tabs button,#cidAuthCard .tabs button { color:var(--muted); border-radius:10px; min-height:46px; }
+.auth-main .tabs button.on,#cidAuthCard .tabs button.on { background:var(--cl-accent); color:white; box-shadow:none; }
+.auth-main input,#cidAuthCard input,html[data-theme="dark"] .auth-main input,html[data-theme="dark"] #cidAuthCard input { background:var(--cl-raised); color:var(--ink); border:1px solid var(--line); min-height:52px; border-radius:12px; font-size:16px; }
+.auth-main #authSubmit,.auth-main #loginTotpBtn,#cidAuthSubmit,#cidApprove { background:var(--cl-accent); color:white; min-height:52px; border-radius:12px; box-shadow:none; }
+.auth-main #authSubmit:hover,#cidAuthSubmit:hover,#cidApprove:hover { background:#0f459f; }
+.auth-methods button,html[data-theme="dark"] .auth-methods button { background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:12px; min-height:52px; }
+.auth-trust span,#cidAuthCard .demo { background:var(--cl-soft); color:var(--cl-accent-text); border-color:var(--line); }
+.login-reset-row button,.cid-link,#cidAuthCard .switch { color:var(--cl-accent-text); }
+#cidAuthOverlay { background:var(--cl-brand); padding:clamp(10px,3vw,24px); }
+#cidAuthCard { max-width:960px; margin:auto; }
+#cidAuthCard .appreq { background:var(--cl-soft); color:var(--ink); }
+#cidAuthCard .appreq>* { min-width:0; overflow-wrap:anywhere; }
+#cidAuthCard .appurl,#cidAuthCard .scopesub,#cidAuthCard .note,.cid-sub { color:var(--muted); }
+html[data-theme="dark"] .modal-card,html[data-theme="dark"] #cidReject { background:var(--card); color:var(--ink); }
+html[data-theme="dark"] .modal-card h3 { color:var(--ink); }
+html[data-theme="dark"] .donut-legend div,html[data-theme="dark"] #cidAuthCard ul.scopes li { border-color:var(--line); }
+html[data-theme="dark"] .range-toggle button { color:var(--ink); }
+#cidAuthCard .pw-wrap button { color:var(--cl-accent-text); }
+@media(max-width:760px) {
+  .top-in { padding:10px 12px; }
+  main.wrap { padding-left:12px; padding-right:12px; }
+  .bottomnav,html[data-theme="dark"] .bottomnav {
+    left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom));
+    border:1px solid var(--line); border-radius:20px; padding:5px; gap:3px;
+  }
+  .bottomnav a { padding:6px 2px; min-width:0; font-size:10px; }
+  footer { padding-bottom:calc(85px + env(safe-area-inset-bottom)); }
+  .quick a { min-width:0; overflow-wrap:anywhere; }
+  .chart-card,.stat,.card { padding:14px; }
+  #cidAuthCard { max-width:520px; }
+  #cidAuthCard .appreq { flex-wrap:wrap; }
+  .auth-methods { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:390px) {
+  .auth-main,#cidAuthCard .ab { padding:15px; }
+  .auth-methods { grid-template-columns:1fr; }
+  .captcha-grid { gap:5px; }
+  .captcha-tile { min-width:0; }
+  .top-in .logo { font-size:19px; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .apps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+/* Brand headings must remain readable on the blue panel in either theme. */
+#accountCard .auth-brand h2,html[data-theme="dark"] #accountCard .auth-brand h2,#cidAuthCard .cid-side h2 {color:#fff;}
+@media(max-width:760px) {
+  #cidAuthCard .cid-side {padding:18px;gap:8px;}
+  #cidAuthCard .cid-side-app {padding:10px;gap:10px;}
+  #cidAuthCard .cid-side-ico,#cidAuthCard .appicon {width:40px;height:40px;}
+  #cidAuthCard .appreq {flex-wrap:nowrap;gap:10px;padding:12px;}
+  #cidAuthCard .cid-side h2 {font-size:20px;line-height:1.25;}
+}
