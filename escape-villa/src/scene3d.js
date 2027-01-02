@@ -1,6 +1,8 @@
-// Escape the Villa v2 — true 3D (Three.js MIT) villa mesh.
+// Escape the Villa v3 — true 3D (Three.js MIT) villa mesh.
 // Model dibangun prosedural (bukan model Sketchfab/Silent Hill).
 // Tekstur CC0 dari assets-data (Poly Haven/ambientCG via GitHub zuujis-cc0).
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { Reflector } from './vendor/Reflector.js';
 import * as THREE from './vendor/three.module.min.js';
 import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js';
 import { ASSET_DATA } from './assets-data.js';
@@ -11,10 +13,10 @@ const WALL_H = 3.2;
 export function createVillaScene(canvas, S) {
   const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
   let quality = localStorage.getItem('villaQuality') || (isTouch ? 'rendah' : 'sedang');
-  if (!['rendah','sedang'].includes(quality)) quality = 'rendah';
-  const DPR_CAP = { rendah: 1, sedang: 1.35 };
+  if (!['rendah','sedang','tinggi'].includes(quality)) quality = 'rendah';
+  const DPR_CAP = { rendah: 1, sedang: 1.35, tinggi: 1.65 };
   let dprScale = 1; // adaptif: turun otomatis saat FPS rendah
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality === 'sedang' && !isTouch, powerPreference: 'high-performance', stencil: false, depth: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'rendah' && !isTouch, powerPreference: 'high-performance', stencil: false, depth: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[quality]));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -30,18 +32,20 @@ export function createVillaScene(canvas, S) {
   function tex(name, rx = 1, ry = 1) {
     const t = loader.load(ASSET_DATA[name] || `assets/${name}.jpg`);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
-    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = quality === 'sedang' ? 2 : 1;
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = quality !== 'rendah' ? 2 : 1;
     return t;
   }
+  const asset = file => new URL('../assets/v3/' + file, import.meta.url).href;
+  const plants = [], lamps = [], mirrors = [];
   const M = {
-    wall: new THREE.MeshLambertMaterial({ map: tex('wall') }),
-    wall2: new THREE.MeshLambertMaterial({ map: tex('wall'), color: 0xcbb59a }),
+    wall: new THREE.MeshStandardMaterial({ roughness: .84, map: tex('wall') }),
+    wall2: new THREE.MeshStandardMaterial({ roughness: .84, map: tex('wall'), color: 0xcbb59a }),
     brick: new THREE.MeshLambertMaterial({ map: tex('brick') }),
     floor: new THREE.MeshStandardMaterial({ map: tex('floor', 13, 10), roughness: .65 }),
     floor2: new THREE.MeshStandardMaterial({ map: tex('floor', 13, 10), color: 0xb99f83, roughness: .7 }),
     ceil: new THREE.MeshLambertMaterial({ color: 0x2a2118 }),
-    wood: new THREE.MeshLambertMaterial({ color: 0x5a3a20 }),
-    woodDark: new THREE.MeshLambertMaterial({ color: 0x38220f }),
+    wood: new THREE.MeshStandardMaterial({ roughness: .84, color: 0x5a3a20 }),
+    woodDark: new THREE.MeshStandardMaterial({ roughness: .84, color: 0x38220f }),
     door: new THREE.MeshStandardMaterial({ map: tex('door'), roughness: .62 }),
     brass: new THREE.MeshStandardMaterial({ color: 0xd7ad62, metalness: .48, roughness: .32 }),
     iron: new THREE.MeshStandardMaterial({ color: 0x1c1e24, roughness: .45 }),
@@ -62,6 +66,27 @@ export function createVillaScene(canvas, S) {
     lampGlow: new THREE.MeshBasicMaterial({ color: 0xffb45e }),
     redGlow: new THREE.MeshBasicMaterial({ color: 0xff3b2f }),
   };
+  for (const m of [M.wall,M.wall2]) {
+    m.bumpMap = m.map;
+    m.bumpScale = .014;
+  }
+  let grain;
+  function updateTimber() {
+    const size = quality === 'tinggi' ? 2048 : 512;
+    if (grain?.userData.size === size) return;
+    grain?.dispose();
+    grain = loader.load(asset('grain'+size+'.webp'));
+    grain.userData.size = size;
+    grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+    for (const m of [M.wood,M.woodDark,M.door,M.floor,M.floor2]) {
+      m.bumpMap = grain;
+      m.roughnessMap = grain;
+      m.roughness = m === M.floor || m === M.floor2 ? .78 : 1;
+      m.bumpScale = .012;
+      m.needsUpdate = true;
+    }
+  }
+  updateTimber();
   // Shallow water. Calculate slopes in world space and reflect the four lanterns
   // analytically so mobile GPUs do not need a second scene render.
   const waterTime = { value: 0 };
@@ -143,6 +168,9 @@ export function createVillaScene(canvas, S) {
   flash.shadow.bias = -.00035;
   flash.shadow.normalBias = .022;
   const pointLights = [];
+  const moon = new THREE.PointLight(0x84baff, 0, 7, 2);
+  moon.position.set(13.5,4.1,3.6);
+  scene.add(moon);
   function point(x, y, z, color, intensity, dist = 9) {
     const p = new THREE.PointLight(color, intensity, dist, 1.6); p.position.set(x, y, z); scene.add(p); pointLights.push(p); return p;
   }
@@ -201,9 +229,7 @@ export function createVillaScene(canvas, S) {
       ctx.fillStyle = grad; ctx.fillRect(f.x-r,f.y-r,2*r,2*r);
     }
     fl.material.aoMap = new THREE.CanvasTexture(shade);
-    fl.material.bumpMap = fl.material.map;
-    fl.material.bumpScale = .022;
-    fl.material.roughness = .47;
+
     // dinding (instanced) + skirting/cornice
     const wallCells = [];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rows[y][x] === '#') wallCells.push([x, y]);
@@ -429,16 +455,22 @@ export function createVillaScene(canvas, S) {
   }
   function plant(g, x, z) {
     cyl(g, .2, .26, .42, x, .21, z, new THREE.MeshLambertMaterial({ color: 0x8a4a2a }));
+    const fallback = new THREE.Group();
+    fallback.userData.dynamic = true;
+    g.add(fallback);
+    plants.push({g,x,z,fallback});
     for (let i = 0; i < 7; i++) {
       const leaf = new THREE.Mesh(new THREE.ConeGeometry(.09, .85, 6), M.leaf);
       leaf.position.set(x + Math.sin(i * .9) * .16, .78, z + Math.cos(i * .9) * .16);
-      leaf.rotation.set(Math.cos(i * .9) * .5, 0, Math.sin(i * .9) * .5); g.add(leaf);
+      leaf.rotation.set(Math.cos(i * .9) * .5, 0, Math.sin(i * .9) * .5); fallback.add(leaf);
     }
   }
   function mirrorMesh(g, x, z, ry) {
     const m = new THREE.Group(); m.position.set(x, 0, z); m.rotation.y = ry; g.add(m);
     box(m, .95, 2.0, .09, 0, 1.25, 0, M.brass);
     const glass = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.85), M.mirror); glass.position.set(0, 1.25, .055); m.add(glass);
+    glass.userData.dynamic = true;
+    mirrors.push({glass,group:m,reflection:null});
     sph(m, .09, 0, 2.38, 0, M.brass);
     box(m, .7, .08, .3, 0, .12, .1, M.woodDark);
     glowSprite(m, 0, 1.5, .3, 0xbcd8ff, 1.1, .3);
@@ -482,7 +514,7 @@ export function createVillaScene(canvas, S) {
   // lentera gantung lobi & teras
   for (const [x, z] of [[14, 12], [14, 16.5], [4.5, 16.5], [21.5, 12]]) {
     cyl(g1, .015, .015, .7, x, 2.85, z, M.iron);
-    cyl(g1, .14, .2, .34, x, 2.35, z, M.iron); sph(g1, .09, x, 2.35, z, M.lampGlow);
+    lamps.push([x,z]); sph(g1, .09, x, 2.35, z, M.lampGlow);
     lanterns.push(glowSprite(g1, x, 2.35, z, 0xff9a3c, 1.35, .5));
   }
   tree(g1, 15.3, 18.4, true); tree(g1, 8.6, 17.4); plant(g1, 10.2, 16.5); plant(g1, 12.9, 16.5);
@@ -578,7 +610,7 @@ export function createVillaScene(canvas, S) {
       if (!o.isMesh || o.isInstancedMesh || !o.geometry) return;
       if (o.material.transparent) return;               // air/streak tetap sendiri
       let n = o, inDoor = false;
-      while (n && n !== floorGroup) { if (n.userData.isDoorPivot) { inDoor = true; break; } n = n.parent; }
+      while (n && n !== floorGroup) { if (n.userData.isDoorPivot || n.userData.dynamic) { inDoor = true; break; } n = n.parent; }
       if (inDoor) return;                               // daun pintu beranimasi
       const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
       const m = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
@@ -606,6 +638,46 @@ export function createVillaScene(canvas, S) {
     }
   }
   mergeStatic(g1); mergeStatic(g2);
+
+  // The GLB shares geometry across instances. Keep simple leaves on load failure.
+  const foliage = [];
+  new GLTFLoader().load(asset('villa.glb'), ({scene:model}) => {
+    const palm = model.getObjectByName('Palm');
+    const shade = model.getObjectByName('Rattan');
+    for (const {g,x,z,fallback} of plants) {
+      const leaves = palm.clone();
+      leaves.position.set(x,.38,z);
+      leaves.rotation.y = x;
+      g.remove(fallback);
+      g.add(leaves);
+      foliage.push(leaves);
+    }
+    for (const [x,z] of lamps) {
+      const pendant = shade.clone();
+      pendant.position.set(x,2.35,z);
+      g1.add(pendant);
+    }
+  }, undefined, err => console.warn('Villa detail unavailable',err));
+  // Only the active floor is rendered. Keep the simple glass on low-end GPUs.
+  const mirrorPosition = new THREE.Vector3();
+  function updateMirrors() {
+    for (const entry of mirrors) {
+      const {glass,group} = entry;
+      const near = quality === 'tinggi' && renderer.extensions.has('EXT_color_buffer_float')
+        && glass.getWorldPosition(mirrorPosition).distanceToSquared(camera.position) < 25
+        && Math.abs(mirrorPosition.y-camera.position.y)<2.4;
+      if (near && !entry.reflection) {
+        const reflection = new Reflector(glass.geometry,{
+          textureWidth: 384, textureHeight: 384, multisample:0, clipBias:.003, color:0x949da3
+        });
+        reflection.position.copy(glass.position);
+        group.add(reflection);
+        entry.reflection = reflection;
+      }
+      glass.visible = !near;
+      if (entry.reflection) entry.reflection.visible = near;
+    }
+  }
 
   // ---------- benda ritual, baterai ----------
   const itemMeshes = new Map();
@@ -755,7 +827,9 @@ export function createVillaScene(canvas, S) {
   let bobT = 0, prevX = S.px, prevY = S.py, ghostPrev = { x: 0, y: 0 };
   let fpsEMA = 60, adaptT = 0, frameCount = 0;
   function applyDpr() { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[quality]) * dprScale); resize(); }
-  function setQuality(q) { quality = q; localStorage.setItem('villaQuality', q); dprScale = 1; applyDpr(); return quality; }
+  function setQuality(q) {
+    if (!Object.hasOwn(DPR_CAP,q)) return quality;
+    quality = q; updateTimber(); localStorage.setItem('villaQuality', q); dprScale = 1; applyDpr(); return quality; }
   function render(dt = .016) {
     const t = performance.now() / 1000;
     const baseY = FLOOR_Y[S.floor];
@@ -782,7 +856,7 @@ export function createVillaScene(canvas, S) {
     const flicker = S.light && ((S.battery < 25 && Math.random() < .25) || (!S.explore && gd < 3.5 && S.ghostFloor === S.floor && Math.random() < .22)) ? .25 : 1;
     flash.intensity = S.light && S.mode !== 'menu' ? 18 * flicker : 0;
     flash.position.copy(camera.position);
-    renderer.shadowMap.enabled = flash.castShadow = quality === 'sedang' && flash.intensity > 0;
+    renderer.shadowMap.enabled = flash.castShadow = quality !== 'rendah' && flash.intensity > 0;
     camera.getWorldDirection(fwd);
     flash.position.y -= .14;
     flash.position.x -= fwd.z*.12;
@@ -825,6 +899,10 @@ export function createVillaScene(canvas, S) {
     ghost.userData.robeMat.opacity = gd < 3.5 && Math.random() < .16 ? .4 : .94;
     // air kolam beriak + lentera berkedip + hujan turun
     waterTime.value = t;
+    // A single slow pulse, suppressed when reduced motion is requested.
+    const storm = reducedMotion.matches ? 0 : Math.max(0,1-Math.abs(t%23-12)*1.6);
+    moon.intensity = (S.floor === 1 || S.mode === 'menu') ? 7+storm*storm*54 : 0;
+    scene.background.setRGB(.008+storm*.24,.019+storm*.32,.052+storm*.45);
     lanterns.forEach(l => { l.material.opacity = .48 + .035*Math.sin(t*5.2)+.015*Math.sin(t*13); });
     if (S.floor === 1 || S.mode === 'menu') {
       const count = quality === 'rendah' ? 96 : RAIN_N;
@@ -844,8 +922,23 @@ export function createVillaScene(canvas, S) {
     for (const z of ZONES) { if ((z[1] > WALL_H ? 2 : 1) !== activeFloor) continue;
       const d = (z[0]-camera.position.x)**2 + (z[1]-py3)**2 + (z[2]-camera.position.z)**2;
       if (d < bd) { second = best; sd = bd; best = z; bd = d; } else if (d < sd) { second = z; sd = d; } }
-    if (best) { zoneLightA.position.set(best[0], best[1], best[2]); zoneLightA.color.setHex(best[3]); zoneLightA.intensity = best[4]; }
-    if (second) { zoneLightB.position.set(second[0], second[1], second[2]); zoneLightB.color.setHex(second[3]); zoneLightB.intensity = second[4] * .8; }
+    // Fade out before relocating a light so it never sweeps through walls.
+    function illuminate(light,zone,scale) {
+      if (light.userData.zone !== zone && light.intensity > .1) {
+        light.intensity *= Math.exp(-dt*18);
+        return;
+      }
+      light.userData.zone = zone;
+      light.position.set(zone[0],zone[1],zone[2]);
+      light.color.setHex(zone[3]);
+      light.intensity += (zone[4]*scale-light.intensity)*(1-Math.exp(-dt*10));
+    }
+    illuminate(zoneLightA,best,1);
+    illuminate(zoneLightB,second,.8);
+    updateMirrors();
+    for (const plant of foliage) {
+      plant.rotation.z = reducedMotion.matches ? 0 : .038*Math.sin(t*1.7+plant.position.x);
+    }
     renderer.render(scene, camera);
     // adaptif: FPS rendah -> turunkan resolusi bertahap, pulih -> naik lagi
     if (dt > 0) fpsEMA = fpsEMA * .95 + (1 / Math.max(dt, .001)) * .05;
@@ -858,3 +951,4 @@ export function createVillaScene(canvas, S) {
     getQuality: () => quality, stats: () => ({ fps: Math.round(fpsEMA), dpr: renderer.getPixelRatio(),
       calls: renderer.info.render.calls, tris: renderer.info.render.triangles, quality, dprScale }) };
 }
+

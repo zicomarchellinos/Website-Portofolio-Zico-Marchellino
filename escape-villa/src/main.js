@@ -1,10 +1,10 @@
 import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js';
 import { VillaAudio } from './audio.js';
-import { createVillaScene } from './scene3d.js?v=dbec3f43';
+import { createVillaScene } from './scene3d.js?v=300';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
-if(new URLSearchParams(location.search).get('about')) $('aboutPanel')?.classList.remove('hidden');
+import { createLite } from './lite.js?v=300';
 const audio = new VillaAudio();
 const SETTINGS = Object.assign({sound:true,volume:.9,sens:1,fullscreen:true},
   JSON.parse(localStorage.getItem('villaSettings')||'{}'));
@@ -270,11 +270,11 @@ function update(dt){
 function render(dt){ villa3d?.render(dt); }
 
 // ---------- loop ----------
-let last=performance.now(), menuSkip=false;
+let last=performance.now();
 function loop(now){ requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-last)/1000); last=now;
   if(S.mode==='play'||S.mode==='scare') update(dt);
-  if(S.mode==='menu'){ menuSkip=!menuSkip; if(menuSkip) return; }
+  if(S.mode==='menu') return;
   render(dt); drawMinimap(dt);
 }
 
@@ -285,7 +285,7 @@ addEventListener('keydown',e=>{ const key=e.key.toLowerCase(); S.keys[key]=true;
     if(key==='f') toggleLight(); if(key==='c') toggleHideNear();
     if(key===' ') doJump(); if(key==='control') toggleCrouch();
     if(key==='escape'||key==='p') pauseGame(); }
-  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)) e.preventDefault();
+  if(S.mode==='play'&&['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)) e.preventDefault();
 });
 addEventListener('keyup',e=>{ const key=e.key.toLowerCase(); S.keys[key]=false; if(key==='shift') S.keys.shift=false; });
 function toggleLight(){ if(S.battery<=0&&!S.light){S.msg='🔦 Baterai habis!';S.msgT=2;return;} S.light=!S.light; updateHUD(); }
@@ -352,7 +352,7 @@ function drawMinimap(dt){ if(!mmOn||S.mode==='menu') return;
   dot(STAIRS.x,STAIRS.y,'#9fd8ff',3);
   if(S.floor===1) dot(GATE.x,GATE.y,'#57e389',3.5);
   for(const it of S.items) if(!it.got&&it.floor===S.floor) dot(it.x,it.y,'#ffd76a',3.5);
-  if(S.ghostFloor===S.floor) dot(S.ghost.x,S.ghost.y,'#ff3b2f',3.5);
+  if(!S.explore && S.ghostFloor===S.floor) dot(S.ghost.x,S.ghost.y,'#ff3b2f',3.5);
   // pemain: panah arah hadap
   mmCtx.save(); mmCtx.translate(S.px*sx,S.py*sy); mmCtx.rotate(S.pa);
   mmCtx.fillStyle='#fff'; mmCtx.beginPath(); mmCtx.moveTo(6,0); mmCtx.lineTo(-4,-4); mmCtx.lineTo(-4,4); mmCtx.closePath(); mmCtx.fill();
@@ -382,9 +382,30 @@ function startGame(explore=false){ reset(explore); S.mode='play'; audio.ensure()
   $('pauseScreen').classList.add('hidden'); $('hud').classList.remove('hidden');
   if(SETTINGS.fullscreen) goFullscreen(); updateHUD(); }
 function pauseGame(){ if(S.mode!=='play')return; S.mode='pause'; $('pauseScreen').classList.remove('hidden'); document.exitPointerLock?.(); }
-$('startBtn').addEventListener('click',()=>{ $('aboutPanel')?.classList.add('hidden'); $('settingsPanel')?.classList.add('hidden');
-  $('modePanel')?.classList.remove('hidden'); $('startBtn').classList.add('hidden'); });
-$('modeBackBtn')?.addEventListener('click',()=>{ $('modePanel')?.classList.add('hidden'); $('startBtn').classList.remove('hidden'); });
+const panels = {startBtn:'modePanel',settingsBtn:'settingsPanel',aboutBtn:'aboutPanel'};
+let lastButton = 'startBtn';
+function lobbyPanel(button) {
+  const open = Boolean(button);
+  if (open) lastButton = button;
+  $('lobbyHome').classList.toggle('hidden',open);
+  $('lobbyOverlay').classList.toggle('hidden',!open);
+  for (const id of Object.values(panels)) $(id).classList.toggle('hidden',panels[button]!==id);
+  if (button === 'settingsBtn') syncSettingsUI();
+  document.querySelector('.lobbyCard').scrollTop = 0;
+  $(open ? 'modeBackBtn' : lastButton).focus({preventScroll:true});
+}
+for (const button of Object.keys(panels)) $(button).onclick = () => lobbyPanel(button);
+$('modeBackBtn').onclick = () => lobbyPanel();
+addEventListener('keydown',e=>{
+  if (S.mode==='menu' && e.key==='Escape') lobbyPanel();
+});
+for(const button of document.querySelectorAll('.backLobby')) button.onclick = () => {
+  document.exitPointerLock?.();
+  reset();
+  for (const id of ['pauseScreen','hud','endScreen','jumpscare']) $(id).classList.add('hidden');
+  $('menu').classList.remove('hidden');
+  lobbyPanel();
+};
 $('survivalBtn')?.addEventListener('click',()=>startGame(false));
 $('exploreBtn')?.addEventListener('click',()=>startGame(true));
 $('againBtn').addEventListener('click',()=>startGame(S.explore));
@@ -394,22 +415,36 @@ $('pauseBtn').addEventListener('click',pauseGame);
 $('muteBtn').addEventListener('click',()=>{ audio.ensure(); SETTINGS.sound=!SETTINGS.sound;
   audio.setMuted(!SETTINGS.sound); saveSettings(); syncSettingsUI(); });
 
-villa3d=createVillaScene(canvas,S);
-function syncQualityBtns(){ const q=villa3d.getQuality();
-  for(const id of ['qualityBtn','qualityBtn2']){ const el=$(id); if(el) el.textContent='⚙️ Kualitas: '+(q==='rendah'?'Rendah (ringan)':'Sedang'); } }
-function toggleQuality(){ villa3d.setQuality(villa3d.getQuality()==='rendah'?'sedang':'rendah'); syncQualityBtns(); syncSettingsUI(); }
-function syncSettingsUI(){ const q=villa3d.getQuality();
-  $('qRendah')?.classList.toggle('on',q==='rendah'); $('qSedang')?.classList.toggle('on',q==='sedang');
+const glOptions = {antialias: !matchMedia('(pointer:coarse)').matches, powerPreference:'high-performance'};
+const gl = canvas.getContext('webgl2',glOptions) || canvas.getContext('webgl',glOptions);
+if(gl) villa3d = createVillaScene(canvas,S);
+else {
+  villa3d = createLite(canvas,S,tile);
+  $('renderLabel').textContent='MODE RINGAN · CANVAS';
+  $('qualityNote').textContent='WebGL tidak tersedia. Mode ringan aktif otomatis.';
+  document.querySelector('.qualityRow').classList.add('hidden');
+  $('qualityBtn2').classList.add('hidden');
+}
+const presets = {rendah:'Rendah', sedang:'Sedang', tinggi:'Tinggi'};
+function syncQualityBtns(){
+  $('qualityBtn2').textContent='Grafis · '+(presets[villa3d.getQuality()] || 'Ringan');
+}
+function toggleQuality(){
+  const keys=Object.keys(presets);
+  villa3d.setQuality(keys[(keys.indexOf(villa3d.getQuality())+1)%keys.length]);
+  syncQualityBtns(); syncSettingsUI();
+}
+function syncSettingsUI(){
+  for (const [key,label] of Object.entries(presets)) $('q'+label).classList.toggle('on',key===villa3d.getQuality());
   $('soundOn')?.classList.toggle('on',SETTINGS.sound); $('soundOff')?.classList.toggle('on',!SETTINGS.sound);
   $('fsOn')?.classList.toggle('on',SETTINGS.fullscreen); $('fsOff')?.classList.toggle('on',!SETTINGS.fullscreen);
   $('mmOnBtn')?.classList.toggle('on',mmOn); $('mmOffBtn')?.classList.toggle('on',!mmOn);
   if($('volRange')) $('volRange').value=Math.round(SETTINGS.volume*100);
   if($('sensRange')) $('sensRange').value=Math.round(SETTINGS.sens*100);
   $('muteBtn').textContent=SETTINGS.sound?'🔊':'🔇'; }
-$('settingsBtn')?.addEventListener('click',()=>{ $('modePanel')?.classList.add('hidden'); $('startBtn')?.classList.remove('hidden'); $('aboutPanel')?.classList.add('hidden'); $('settingsPanel').classList.toggle('hidden'); syncSettingsUI(); });
-$('aboutBtn')?.addEventListener('click',()=>{ $('modePanel')?.classList.add('hidden'); $('startBtn')?.classList.remove('hidden'); $('settingsPanel')?.classList.add('hidden'); $('aboutPanel')?.classList.toggle('hidden'); });
-$('qRendah')?.addEventListener('click',()=>{ villa3d.setQuality('rendah'); syncQualityBtns(); syncSettingsUI(); });
-$('qSedang')?.addEventListener('click',()=>{ villa3d.setQuality('sedang'); syncQualityBtns(); syncSettingsUI(); });
+for(const [key,label] of Object.entries(presets)) $('q'+label).onclick=()=>{
+  villa3d.setQuality(key); syncQualityBtns(); syncSettingsUI();
+};
 $('soundOn')?.addEventListener('click',()=>{ SETTINGS.sound=true; audio.ensure(); audio.setMuted(false); saveSettings(); syncSettingsUI(); });
 $('soundOff')?.addEventListener('click',()=>{ SETTINGS.sound=false; audio.setMuted(true); saveSettings(); syncSettingsUI(); });
 $('volRange')?.addEventListener('input',e=>{ SETTINGS.volume=e.target.value/100; audio.setVolume(SETTINGS.volume); saveSettings(); });
@@ -420,11 +455,12 @@ $('fsOff')?.addEventListener('click',()=>{ SETTINGS.fullscreen=false; saveSettin
 $('mmOnBtn')?.addEventListener('click',()=>{ if(!mmOn) $('mapBtn').click(); syncSettingsUI(); });
 $('mmOffBtn')?.addEventListener('click',()=>{ if(mmOn) $('mapBtn').click(); syncSettingsUI(); });
 syncSettingsUI();
-$('qualityBtn')?.addEventListener('click',toggleQuality);
+
 $('qualityBtn2')?.addEventListener('click',toggleQuality);
 syncQualityBtns();
 reset(); S.mode='menu'; resize();
-window.__villa={version:'2.3.1-pilih-mode',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
+if(new URLSearchParams(location.search).get('about')) lobbyPanel('aboutBtn');
+window.__villa={version:'3.0.0',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
   teleport:(x,y,a)=>{S.px=x;S.py=y;if(a!==undefined)S.pa=a;},
   giveAll:()=>{S.items.forEach(i=>i.got=true);updateHUD();}};
 requestAnimationFrame(loop);
@@ -437,3 +473,4 @@ if(shot&&shotPos[shot]){ startGame(new URLSearchParams(location.search).get('exp
   S.floor=fl; S.px=x; S.py=y; S.pa=a; S.ghost.x=20; S.ghost.y=17;
   if(shot==='ghost'){ S.ghost.x=13; S.ghost.y=10.8; S.ghost.state='chase'; }
   if(shot==='scare'){ setTimeout(()=>{ jumpscare(); setInterval(()=>$('jumpscare').classList.remove('hidden'),200); },350); } }
+
