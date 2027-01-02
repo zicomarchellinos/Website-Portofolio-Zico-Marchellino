@@ -45,8 +45,16 @@ export function createLite(canvas,S,tile){
     const time=performance.now()*.001;
     if(outside&&images.sky.naturalWidth){
       const sw=Math.max(w,h*1.9);
-      const offset=((S.pa/Math.PI+.15)%1+1)%1*sw;
-      for(let i=-1;i<=1;i++)ctx.drawImage(images.sky,i*sw-offset,horizon-h*.73,sw+.5,h*.83);
+      // Mirror alternate panels so both sides of every seam share their edge texels.
+      const phase=S.pa/Math.PI+.5;
+      const offset=(phase-Math.floor(phase))*sw;
+      for(let i=0;i<=2;i++){
+        const flip=(Math.floor(phase)+i)%2!==0;
+        ctx.save();ctx.translate(Math.round(i*sw-offset)+(flip?Math.ceil(sw):0),0);
+        if(flip)ctx.scale(-1,1);
+        ctx.drawImage(images.sky,0,horizon-h*.77,Math.ceil(sw)+1,h*.83);
+        ctx.restore();
+      }
     }
     // Perspective texture sampling. Write one scanline at a time, then upload once.
     if(maps.floor&&maps.stone&&maps.pool&&maps.paving){
@@ -94,16 +102,18 @@ export function createLite(canvas,S,tile){
       }
       d=depth[x]=Math.max(.06,d);
       if(outside && (gx===49||gy===55||gx===0||gy===0)) continue;
-      const facade=outside&&S.py>16&&dy<0&&gy===15&&gx<26;
+      const facade=outside&&S.py>16&&dy<0&&(gy===15||gy===19)&&gx<26;
       const stone=outside||gx>=26||gy>=20;
       const tex=images[ch==='#'?(stone?'stone':'plaster'):'carving'];
       const offset=side?S.py+d*dy:S.px+d*dx;
-      const top=horizon-(3-eye)*focal/d,height=3*focal/d;
+      const wallH=outside&&gy===19?1.85:3;
+      const top=horizon-(wallH-eye)*focal/d,height=wallH*focal/d;
       if(facade&&images.villa.naturalWidth){
-        const u=(S.px+dx*(16-S.py)/dy-11.5)/28+.5;
+        const plane=(16-S.py)/dy;
+        const u=(S.px+dx*plane-11.5)/28+.5;
         if(u>=0&&u<1){
-          ctx.drawImage(images.villa,Math.floor(u*images.villa.width),0,1,images.villa.height,x,horizon-(8.7-eye)*focal/d,1,8.7*focal/d);
-          if(ch!=='E')continue;
+          ctx.drawImage(images.villa,Math.floor(u*images.villa.width),0,1,images.villa.height,x,horizon-(8.7-eye)*focal/plane,1,8.7*focal/plane);
+          if(gy===15)continue;
         }
       }
       if(tex.naturalWidth) ctx.drawImage(tex,Math.floor((offset%1)*tex.width),0,1,tex.height,x,top,1,height);
@@ -147,7 +157,12 @@ export function createLite(canvas,S,tile){
           ctx.fillStyle='#171d23';ctx.fillRect(-r,-r*1.5,2*r,3*r);
           ctx.fillStyle=obj.icon==='lamp'?'#ffe5a6':'#ef4d2d';ctx.shadowColor='#ff8128';ctx.shadowBlur=Math.min(55,size);
           ctx.fillRect(-r*.74,-r*.7,r*1.48,r*1.4);
-          if(obj.icon==='lamp'){ctx.fillStyle='#10191c';ctx.shadowBlur=0;ctx.fillRect(-r*.48,r, r*.96,y-cy-r);}
+          if(obj.icon==='lamp'){
+            ctx.shadowBlur=0;ctx.fillStyle='#10191c';
+            ctx.fillRect(-r*.5,r,r,y-cy-r);
+            ctx.beginPath();ctx.moveTo(-r*1.6,-r*.93);ctx.lineTo(0,-r*2.1);ctx.lineTo(r*1.6,-r*.93);ctx.fill();
+            ctx.fillRect(-.05*r,-r,.1*r,2*r);ctx.fillRect(-r*1.15,r*.82,2.3*r,r*.28);
+          }
         }
         ctx.restore();continue;
       }

@@ -6,6 +6,7 @@ export function buildEstate(g,up,{box,cyl,sph,glowSprite,tex,M}){
   const masonry=new T.MeshStandardMaterial({map:tex('brick',4,1),roughness:.65});
   const teak=new T.MeshStandardMaterial({map:tex('floor',2,1),color:0x965d41,roughness:.46});
   const skyMat=new T.MeshBasicMaterial({map:tex('sky',2,1),side:T.BackSide,fog:false,depthWrite:false,toneMapped:false});
+  skyMat.map.wrapS=T.MirroredRepeatWrapping;
   const sky=new T.Mesh(new T.CylinderGeometry(35,35,36,64,1,true),skyMat);
   sky.userData.dynamic=true;sky.renderOrder=-5;g.add(sky);
   // Sloped roof planes with a short ridge, contrasting timber fascia and brass finials.

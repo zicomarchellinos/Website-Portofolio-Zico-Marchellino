@@ -4,11 +4,11 @@ import {cinema,frame} from './cinema.js?v=400';
 import {drawStorm} from './storm.js?v=400';
 import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js?v=400';
 import { VillaAudio } from './audio.js?v=400';
-import { createVillaScene } from './scene3d.js?v=400';
+import { createVillaScene } from './scene3d.js?v=401';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
-import { createLite } from './lite.js?v=400';
+import { createLite } from './lite.js?v=401';
 const audio = new VillaAudio();
 const recordings=new Map();
 let voice=null;
