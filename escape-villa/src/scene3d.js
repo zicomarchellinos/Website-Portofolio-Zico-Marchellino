@@ -1,10 +1,11 @@
+import {coast} from './coast.js?v=320';
 // Escape the Villa v3 — true 3D (Three.js MIT) villa mesh.
 // Model dibangun prosedural (bukan model Sketchfab/Silent Hill).
 // Tekstur CC0 dari assets-data (Poly Haven/ambientCG via GitHub zuujis-cc0).
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { Reflector } from './vendor/Reflector.js';
 import * as THREE from './vendor/three.module.min.js';
-import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js?v=310';
+import { VILLA, PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js?v=320';
 import { ASSET_DATA } from './assets-data.js';
 
 const FLOOR_Y = { 1: 0, 2: 3.6 };
@@ -178,7 +179,7 @@ export function createVillaScene(canvas, S) {
   const zoneLightA = point(14, 2.4, 3.5, 0x2ee6c8, 16, 11);
   const zoneLightB = point(14, 2.6, 12, 0xff9a3c, 14, 12);
   const ZONES = [
-    [11.5,2.55,12.65,0xffaf62,8],[14,2.4,3.5,0x2ee6c8,16],[14,2.6,12,0xff9a3c,14],[4.5,2.6,12.5,0xffb45e,10],
+    [12,2.6,26,0xffb469,14],[10,2.5,35,0xffad53,12],[36,3,26,0xff9646,14],[36,2.5,8,0xff9c43,13],[22,2.3,46,0x67c7ec,14],[5,2.5,27,0xffbb67,13],[11.5,2.55,12.65,0xffaf62,8],[14,2.4,3.5,0x2ee6c8,16],[14,2.6,12,0xff9a3c,14],[4.5,2.6,12.5,0xffb45e,10],
     [4.5,2.4,2.5,0xff3b2f,9],[21.5,2.6,4,0xff9a3c,10],[21.5,2.6,16.5,0xffb45e,10],
     [17,FLOOR_Y[2]+2.6,11.5,0xffa050,16],[4.5,FLOOR_Y[2]+2.6,7.5,0xff9a3c,11],
     [21.5,FLOOR_Y[2]+2.6,4,0xff9a3c,10],[13,2.6,17.5,0xffa050,12]];
@@ -287,8 +288,9 @@ export function createVillaScene(canvas, S) {
     }
     return g;
   }
-  const g1 = buildFloor(1, MAP), g2 = buildFloor(2, MAP2);
+  const g1 = buildFloor(1, VILLA), g2 = buildFloor(2, MAP2);
 
+  const updateCoast=coast(g1,{box,cyl,sph,glowSprite,tex,M});
   // Reception counter and a lit phone facing the entrance.
   const counter = new THREE.MeshStandardMaterial({map:tex('floor',2,1),roughness:.57});
   box(g1,1.34,.93,.66,PHONE.x,.465,PHONE.y,counter);
@@ -336,11 +338,10 @@ export function createVillaScene(canvas, S) {
   // ---------- gerbang besi ----------
   {
     const g = g1;
-    for (const px of [11.7, 14.3]) { box(g, .45, 3.1, .45, px, 1.55, 19.5, M.brick); sph(g, .2, px, 3.25, 19.5, M.stone); sph(g, .1, px, 2.75, 19.2, M.lampGlow); glowSprite(g, px, 2.75, 19.2, 0xff9a3c, 1.2, .5); }
-    for (let i = 0; i < 13; i++) { const x = 12.05 + i * .16; cyl(g, .028, .028, 2.5, x, 1.25, 19.5, M.iron); sph(g, .045, x, 2.56, 19.5, M.iron); }
-    box(g, 2.2, .09, .06, 13, 2.3, 19.5, M.iron); box(g, 2.2, .09, .06, 13, .35, 19.5, M.iron);
-    const lock = sph(g, .13, 13, 1.25, 19.38, M.brass); lock.name = 'gateLock';
-    glowSprite(g, 13, 1.25, 19.3, 0xffd76a, .9, .55);
+    for (const x of [9.95,15.05]){
+      box(g,.48,3.22,.55,x,1.61,19.5,M.brick);
+      sph(g,.16,x,2.67,19.12,M.lampGlow);
+    }
   }
 
   // ---------- tangga ke lantai 2 ----------
@@ -862,7 +863,10 @@ export function createVillaScene(canvas, S) {
     crouch += ((S.crouch ? .48 : 0)-crouch)*blend;
     if (walking) bobT += moved*7.5;
     const bob = Math.sin(bobT)*.027*stride;
-    if (S.mode === 'menu') {
+    if(S.shot){
+      camera.position.set(S.px,S.shot.height,S.py);
+      camera.lookAt(S.shot.x,S.shot.y,S.shot.z);
+    } else if (S.mode === 'menu') {
       const drift = reducedMotion.matches ? 0 : Math.sin(t*.13)*.85;
       camera.position.set(14.4+drift,1.38,6.55);
       camera.lookAt(13.8,.92,3.2);
@@ -876,7 +880,7 @@ export function createVillaScene(canvas, S) {
     // senter mengikuti kamera, berkedip saat baterai lemah / hantu dekat
     const gd = Math.hypot(S.ghost.x - S.px, S.ghost.y - S.py);
     const flicker = S.light && ((S.battery < 25 && Math.random() < .25) || (S.hunted && gd < 3.5 && S.ghostFloor === S.floor && Math.random() < .22)) ? .25 : 1;
-    flash.intensity = S.light && S.mode !== 'menu' ? 18 * flicker : 0;
+    flash.intensity = S.light && !S.shot && S.mode !== 'menu' ? 18 * flicker : 0;
     flash.position.copy(camera.position);
     renderer.shadowMap.enabled = flash.castShadow = quality !== 'rendah' && flash.intensity > 0;
     camera.getWorldDirection(fwd);
@@ -959,6 +963,7 @@ export function createVillaScene(canvas, S) {
     }
     illuminate(zoneLightA,best,1);
     illuminate(zoneLightB,second,.8);
+    updateCoast(t,S,camera);
     updateMirrors();
     for (const plant of foliage) {
       plant.rotation.z = reducedMotion.matches ? 0 : .038*Math.sin(t*1.7+plant.position.x);

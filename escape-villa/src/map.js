@@ -1,5 +1,6 @@
+import {island,district} from './island.js?v=320';
 // Escape the Villa — denah villa. # dinding, D pintu, E pintu masuk utama, G gerbang, P kolam, . lantai
-export const MAP = [
+export const VILLA = [
   "##########################",
   "#........#.......#.......#",
   "#........#.......#.......#",
@@ -21,6 +22,7 @@ export const MAP = [
   "#........................#",
   "############GG############",
 ];
+export const MAP=island(VILLA);
 // Pintu-pintu tambahan dibuat dari sel 'D' di denah; sel huruf = lantai berlabel ruangan.
 export const ITEMS = [
   { id:'keris', ico:'🗡️', name:'Keris Pusaka', x:4.5, y:2.5, room:'Kamar Utama Lantai 2', floor:2 },
@@ -53,6 +55,7 @@ export const MAP2 = [
 export const STAIRS = { x:22.5, y:11.5 };
 // Nama ruangan per zona (lantai 1 & 2)
 export function roomName(floor,x,y){
+  if(floor===1&&(y>=20||x>=26)) return district(x,y);
   if(floor===2){
     if(y<6&&x<10) return '🛏️ Kamar Utama · Lantai 2';
     if(y<6&&x<18) return '🪞 Kamar Anak · Lantai 2';
@@ -81,7 +84,7 @@ export const GATE = { x:12.5, y:18.6 };
 export const ENTRANCE = { x:11.5, y:15.5 };
 // Respawn tepat di depan pintu masuk utama, menghadap papan Welcome to Villa.
 export const PHONE = {x:11.5,y:12.15};
-export const START = { x:11.5, y:18.45, a:-Math.PI/2 };
+export const START = { x:11.5, y:35.5, a:-Math.PI/2 };
 // Mobil parkir di halaman gerbang (rect tabrakan, ringan): x,y pusat; w lebar, h panjang.
 export const CARS = [
   {x:3.2,y:17.5,color:0xb03030},{x:6.2,y:17.5,color:0x2e6ad8},
@@ -96,7 +99,7 @@ export function tileAt(map,x,y){
   if(gy<0||gy>=map.length||gx<0||gx>=map[0].length) return '#';
   return map[gy][gx];
 }
-export function solid(ch){ return ch==='#'||ch==='G'||ch==='P'; }
+export function solid(ch){ return ch==='T'||ch==='#'||ch==='G'||ch==='P'; }
 // Jendela pada sel dinding (tekstur kaca bingkai bercahaya)
 export const WINDOWS = {
   1: new Set(['11,0','14,0','16,0','25,2','25,3','0,7','0,12','25,12','11,19','15,19']),

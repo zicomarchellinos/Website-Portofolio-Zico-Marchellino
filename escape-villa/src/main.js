@@ -1,15 +1,36 @@
-import {drawStorm} from './storm.js?v=310';
-import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js?v=310';
-import { VillaAudio } from './audio.js?v=310';
-import { createVillaScene } from './scene3d.js?v=310';
+import {sites} from './island.js?v=320';
+import {cinema,frame} from './cinema.js?v=320';
+import {drawStorm} from './storm.js?v=320';
+import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js?v=320';
+import { VillaAudio } from './audio.js?v=320';
+import { createVillaScene } from './scene3d.js?v=320';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
-import { createLite } from './lite.js?v=310';
+import { createLite } from './lite.js?v=320';
 const audio = new VillaAudio();
+const recordings=new Map();
+let voice=null;
+function stopVoice(){ if(voice){voice.pause();voice=null;} }
+function playVoice(cue){
+  stopVoice();
+  if(!SETTINGS.sound||!recordings.has(cue)) return;
+  voice=new Audio(recordings.get(cue));
+  voice.volume=SETTINGS.volume;voice.play().catch(()=>{});
+}
+$('recordings').onchange=e=>{
+  stopVoice();
+  for(const file of e.target.files){
+    const cue=file.name.split('.')[0].toLowerCase();
+    if(!['arrival','seal','kemenyan','bunga','keris','echo','escape'].includes(cue))continue;
+    if(recordings.has(cue))URL.revokeObjectURL(recordings.get(cue));
+    recordings.set(cue,URL.createObjectURL(file));
+  }
+  $('voiceCount').textContent=recordings.size+' / 7 rekaman lokal';
+};
 const SETTINGS = Object.assign({sound:true,volume:.9,sens:1,fullscreen:true},
   JSON.parse(localStorage.getItem('villaSettings')||'{}'));
-function saveSettings(){ localStorage.setItem('villaSettings',JSON.stringify(SETTINGS)); }
+function saveSettings(){ if(voice){voice.muted=!SETTINGS.sound;voice.volume=SETTINGS.volume;} localStorage.setItem('villaSettings',JSON.stringify(SETTINGS)); }
 audio.setVolume(SETTINGS.volume); audio.setMuted(!SETTINGS.sound);
 let nextThunder=0,nextWhisper=0;
 function soundLabel(){
@@ -53,7 +74,8 @@ const S = {px:START.x,py:START.y,pa:START.a,pitch:0,floor:1,ghostFloor:1,ghost:{
 let villa3d=null;
 function reset(explore=false){
   S.explore=explore;
-  S.chapter=0; S.journal=[];
+  stopVoice();
+  S.shotTime=null;S.photos=new Set();S.shot=null;S.waypoint=null;S.chapter=0; S.journal=[];
   $('callScreen').classList.add('hidden');
   S.phone=false; S.locked=false; S.hunted=false; S.slam=0;
   S.captionTime=0; S.entered=false; S.promptT=0;
@@ -96,7 +118,7 @@ const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
 // Hantu bisa menembus pintu (D/E) tapi tidak menembus dinding/kolam/gerbang.
 function ghostPassable(floor,x,y){ const rows=floor===2?mapRows2:mapRows1;
   if(y<0||y>=rows.length||x<0||x>=rows[0].length) return false;
-  const ch=rows[y][x]; if(ch==='E' && S.locked) return false; return ch!=='#'&&ch!=='P'&&ch!=='G'; }
+  const ch=rows[y][x]; if(ch==='E' && S.locked) return false; return ch!=='#'&&ch!=='T'&&ch!=='P'&&ch!=='G'; }
 function ghostPath(floor,sx,sy,tx,ty){
   const rows=floor===2?mapRows2:mapRows1, W=rows[0].length, H=rows.length;
   const start=[Math.floor(sx),Math.floor(sy)], goal=[Math.floor(tx),Math.floor(ty)];
@@ -140,7 +162,11 @@ function updateHUD(force){ const now=performance.now();
   $('battBar').style.background=S.battery<25?'#ff6b5e':'#ffd76a';
   const n=S.items.filter(i=>i.got).length;
   $('itemsPill').classList.toggle('hidden',!S.explore&&!S.phone);
-  setText('objective', S.explore ? `🧭 Explore · ${roomName(S.floor,S.px,S.py)} — bebas keliling, tanpa hantu`
+  const outdoors=S.floor===1&&(S.py>=19||S.px>=26||S.waypoint!==null&&S.py>=16);
+  const target=S.waypoint===null?[11.5,15.5,'Vila']:sites[S.waypoint];
+  const bearing=Math.atan2(target[1]-S.py,target[0]-S.px)-S.pa;
+  const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(bearing*4/Math.PI)+8)%8];
+  setText('objective',outdoors ? arrow+' '+target[2]+' · '+Math.round(dist(target[0],target[1],S.px,S.py))+' m · Foto '+S.photos.size+'/4' : S.explore ? `🧭 Explore · ${roomName(S.floor,S.px,S.py)} — bebas keliling, tanpa hantu`
     : !S.phone ? (S.py>=15 ? 'Masuk lewat pintu utama' : 'Ambil ponsel Nara di meja')
     : n<3 ? (S.floor!==S.items.find(it=>it.id===clues[S.chapter][0]).floor ? 'Menuju tangga biru · '+clues[S.chapter][1] : clues[S.chapter][1])
     : 'Lewati resepsionis menuju gerbang selatan');
@@ -179,8 +205,20 @@ function takePhone(){
   $('hud').classList.add('slam');
   caption('23.00  /  Pintu terkunci','Ponsel itu berdering. Suara Nara berbisik, “Pintunya disegel. Cari kemenyan di ruang makan. Kamu punya waktu sampai jam tiga.”',8);
   showPrompt(null); updateHUD(true);
+  playVoice('seal');
+  cinema(S,'seal',()=>{stopVoice();S.captionTime=2.2;S.shake=0;S.slam=0;$('hud').classList.remove('slam');});
 }
 function nearestInteract(){
+  if(S.floor===1&&!S.hidden){
+    const index=sites.findIndex(([x,y],i)=>!S.photos.has(i)&&dist(x,y,S.px,S.py)<1.6);
+    if(index!==-1)return {label:'Periksa foto · '+sites[index][2],act:()=>{
+      S.photos.add(index);S.waypoint=null;audio.pickup();
+      caption(sites[index][2]+' · '+S.photos.size+'/4',sites[index][3],7);
+      if(S.photos.size===sites.length){
+        S.battery=100;S.msg='Album lengkap · senter lebih hemat'; S.msgT=3;
+      }
+    }};
+  }
   if(S.hidden) return {label:'Keluar dari lemari', act:()=>toggleHide()};
   if(!S.explore && !S.phone && S.floor===1 && S.py<15 && dist(S.px,S.py,PHONE.x,PHONE.y)<1.48)
     return {label:'Ambil ponsel Nara',act:takePhone};
@@ -188,7 +226,7 @@ function nearestInteract(){
     return {label:`Ambil ${it.ico} ${it.name}`, act:()=>{ it.got=true; audio.pickup();
       if(!S.explore){
         const [, ,title,line]=clues[S.chapter++];
-        caption(title,line,7);
+        caption(title,line,7); playVoice(it.id);
       }
       S.msg=`${it.ico} ${it.name} didapat! (${S.items.filter(i=>i.got).length}/3)`; S.msgT=3;
       if(S.items.every(i=>i.got)) {
@@ -216,7 +254,7 @@ function nearestInteract(){
     S.doors.add(S.floor+","+Math.floor(fx)+','+Math.floor(fy)); audio.creak();
     if(S.hunted&&!S.doorScareDone && Math.random()<.55){ S.doorScareDone=true; setTimeout(jumpscare,260); }
   }};
-  if(S.floor===1 && dist(S.px,S.py,GATE.x,GATE.y)<1.7 && Math.cos(Math.atan2(GATE.y-S.py,GATE.x-S.px)-S.pa)>.25) return {label: S.items.every(i=>i.got)?'Buka gerbang! 🔓':'Gerbang tersegel 🔒 (butuh 3 benda ritual)',
+  if(!S.explore&&S.chapter===3&&S.floor===1&&dist(S.px,S.py,GATE.x,GATE.y)<2) return {label: S.items.every(i=>i.got)?'Buka gerbang! 🔓':'Gerbang tersegel 🔒 (butuh 3 benda ritual)',
     act:()=>{ if(S.explore){ audio.creak(); S.msg='🧭 Mode Explore — gerbang hanya untuk dilihat. Keliling saja sepuasnya!'; S.msgT=3; }
       else if(S.items.every(i=>i.got)){
         S.mode='call'; document.exitPointerLock?.();
@@ -240,7 +278,7 @@ function interact(){ if(S.mode!=='play') return; const n=nearestInteract(); if(n
 for(const [id,outcome] of [['rejectCall','escape'],['answerCall','echo']]){
   $(id).onclick=()=>{
     if(S.mode!=='call')return;
-    $('callScreen').classList.add('hidden'); endGame(outcome);
+    $('callScreen').classList.add('hidden'); playVoice(outcome); cinema(S,outcome,()=>endGame(outcome));
   };
 }
 function endGame(kind){ if(S.mode==='end'||S.explore) return; S.mode='end'; S.endKind=kind;
@@ -292,12 +330,12 @@ function update(dt){
   }
   if(S.jumpV!==0||S.jumpY>0){ S.jumpY+=S.jumpV*dt; S.jumpV-=9.5*dt;
     if(S.jumpY<=0){ S.jumpY=0; S.jumpV=0; audio.step(true); } }
-  if(!S.entered&&!S.explore && S.py<15){
+  if(!S.entered&&!S.explore && S.py<15 && S.px<26){
     S.entered=true; S.msgT=0;
     caption('Resepsionis','Di layar ponsel itu ada namamu. Panggilan masuk, dari nomormu sendiri.',4);
   }
   // baterai
-  if(S.light&&S.hunted){ S.battery=Math.max(0,S.battery-dt*(100/270)); if(S.battery<=0){S.light=false;S.msg='🔦 Baterai habis! Cari baterai cadangan.';S.msgT=3;} }
+  if(S.light&&S.hunted){ S.battery=Math.max(0,S.battery-dt*(100/270)*(S.photos.size===sites.length ? .62 : 1)); if(S.battery<=0){S.light=false;S.msg='🔦 Baterai habis! Cari baterai cadangan.';S.msgT=3;} }
   // pemicu jumpscare cermin & kolam
   if(S.floor===1 && !S.mirrorScareDone && dist(S.px,S.py,MIRROR.x,MIRROR.y)<1.6 && los(S.px,S.py,MIRROR.x,MIRROR.y)){
     S.mirrorScareDone=true; jumpscare(); }
@@ -373,6 +411,11 @@ let last=performance.now();
 function loop(now){ requestAnimationFrame(loop);
   const dt=Math.min(.05,(now-last)/1000); last=now;
   if(S.mode==='play'||S.mode==='scare') update(dt);
+  if(S.mode==='cinema'){
+    frame(S,Math.min(.15,now*.001-(S.shotTime??now*.001)));
+    S.shotTime=now*.001;render(dt);return;
+  }
+  S.shotTime=null;
   if(S.mode==='call') return;
   if(S.mode==='menu'){ drawStorm(now); lobbyAudio(now); return; }
   render(dt); drawMinimap(dt);
@@ -381,6 +424,7 @@ function loop(now){ requestAnimationFrame(loop);
 // ---------- kontrol ----------
 addEventListener('keydown',e=>{ const key=e.key.toLowerCase(); S.keys[key]=true;
   if(key==='shift') S.keys.shift=true;
+  if(S.mode==='cinema' && key==='escape') $('skipScene').click();
   if(S.mode==='play'){ if(key==='e'&&!e.repeat) interact();
     if(key==='f') toggleLight(); if(key==='c') toggleHideNear();
     if(key===' ') doJump(); if(key==='control') toggleCrouch();
@@ -435,7 +479,8 @@ function mmPrerender(floor){ const rows=floor===2?MAP2:MAP, W=rows[0].length, H=
   const g=cv.getContext('2d'), sx=mm.width/W, sy=mm.height/H;
   g.fillStyle='rgba(10,14,24,.9)'; g.fillRect(0,0,mm.width,mm.height);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const ch=rows[y][x];
-    if(ch==='#'){ g.fillStyle='#3d4a63'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); }
+    if(ch==='T'){g.fillStyle='#347857';g.fillRect(x*sx,y*sy,sx,sy);}
+    else if(ch==='#'){ g.fillStyle='#3d4a63'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); }
     else if(ch==='P'){ g.fillStyle='#1b7f74'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); }
     else if(ch==='D'){ g.fillStyle='#8a6a3a'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); }
     else if(ch==='E'){ g.fillStyle='#ffd76a'; g.fillRect(x*sx,y*sy,sx+.5,sy+.5); } }
@@ -450,7 +495,10 @@ function drawMinimap(dt){ if(!mmOn||S.mode==='menu') return;
   mmCtx.drawImage(mmBase[S.floor],0,0);
   const dot=(x,y,color,r)=>{ mmCtx.fillStyle=color; mmCtx.beginPath(); mmCtx.arc(x*sx,y*sy,r,0,7); mmCtx.fill(); };
   dot(STAIRS.x,STAIRS.y,'#9fd8ff',3);
-  if(S.floor===1) dot(GATE.x,GATE.y,'#57e389',3.5);
+  if(S.floor===1){
+    dot(GATE.x,GATE.y,'#57e389',3.5);
+    sites.forEach(([x,y],i)=>{if(!S.photos.has(i))dot(x,y,'#59efff',S.waypoint===i?5:3);});
+  }
   if(!S.explore && !S.phone) dot(PHONE.x,PHONE.y,'#ffcb62',4);
   if(S.explore||S.phone) for(const it of S.items) if((S.explore||it.id===clues[S.chapter]?.[0])&&!it.got&&it.floor===S.floor) dot(it.x,it.y,'#ffd76a',3.5);
   if(S.hunted && S.ghostFloor===S.floor) dot(S.ghost.x,S.ghost.y,'#ff3b2f',3.5);
@@ -481,10 +529,24 @@ document.addEventListener('fullscreenchange',()=>{resize();setTimeout(resize,120
 function startGame(explore=false){ reset(explore); S.mode='play'; audio.ensure();
   $('menu').classList.add('hidden'); $('endScreen').classList.add('hidden');
   $('pauseScreen').classList.add('hidden'); $('hud').classList.remove('hidden');
-  if(!explore) caption('Panggilan terakhir  /  23.00','Nara hilang tujuh hari lalu. Malam ini pesannya masuk. “Tolong ambil ponselku di meja resepsionis. Aku tunggu di mobil.”',9);
+  if(!explore){
+    playVoice('arrival');
+    cinema(S,'arrival',()=>{
+      stopVoice();
+      caption('Panggilan terakhir  /  23.00','Ikuti jalan ke vila dan ambil ponsel Nara. Foto biru di peta menyimpan petunjuk tambahan.',5);
+    });
+  }
   if(SETTINGS.fullscreen) goFullscreen(); updateHUD(true); }
-function pauseGame(){ if(S.mode!=='play')return; S.mode='pause';
-  $('journal').hidden=S.explore;
+function pauseGame(){ if(S.mode!=='play')return; S.mode='pause';voice?.pause();
+  $('routes').innerHTML='';
+  $('routes').hidden=S.floor!==1||S.locked;
+  for(const [i,label] of ['Vila',...sites.map(p=>p[2])].entries()){
+    const button=document.createElement('button');
+    button.textContent=(S.photos.has(i-1)?'✓ ':'')+label;
+    button.onclick=()=>{S.waypoint=i===0?null:i-1;$('resumeBtn').click();};
+    $('routes').appendChild(button);
+  }
+  $('journal').hidden=!S.journal.length;
   $('journalText').textContent=S.journal.join('\n\n');
   $('journal').open=false; $('pauseScreen').classList.remove('hidden'); document.exitPointerLock?.(); }
 const panels = {startBtn:'modePanel',settingsBtn:'settingsPanel',aboutBtn:'aboutPanel'};
@@ -515,7 +577,7 @@ $('survivalBtn')?.addEventListener('click',()=>startGame(false));
 $('exploreBtn')?.addEventListener('click',()=>startGame(true));
 $('againBtn').addEventListener('click',()=>startGame(S.explore));
 $('restartBtn').addEventListener('click',()=>startGame(S.explore));
-$('resumeBtn').addEventListener('click',()=>{ S.mode='play'; $('pauseScreen').classList.add('hidden'); });
+$('resumeBtn').addEventListener('click',()=>{ S.mode='play'; if(voice&&SETTINGS.sound)voice.play().catch(()=>{}); $('pauseScreen').classList.add('hidden'); });
 $('pauseBtn').addEventListener('click',pauseGame);
 $('muteBtn').addEventListener('click',()=>{ audio.ensure(); SETTINGS.sound=!SETTINGS.sound;
   audio.setMuted(!SETTINGS.sound); saveSettings(); syncSettingsUI(); });
@@ -566,7 +628,7 @@ $('qualityBtn2')?.addEventListener('click',toggleQuality);
 syncQualityBtns();
 reset(); S.mode='menu'; resize();
 if(new URLSearchParams(location.search).get('about')) lobbyPanel('aboutBtn');
-window.__villa={version:'3.1.0',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
+window.__villa={version:'3.2.0',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
   teleport:(x,y,a)=>{S.px=x;S.py=y;if(a!==undefined)S.pa=a;},
   giveAll:()=>{S.items.forEach(i=>i.got=true);S.chapter=3;S.locked=false;S.entranceOpen=true;updateHUD();}};
 requestAnimationFrame(loop);
@@ -575,7 +637,7 @@ requestAnimationFrame(loop);
 const shotPos={lobby:[11.5,18.2,-Math.PI/2,1],entrance:[11.5,18.2,-Math.PI/2,1],parking:[15,17.5,0,1],pool:[17.2,3.5,Math.PI,1],billiard:[4.5,15.2,-Math.PI/2,1],
  bedroom:[7.9,4.6,Math.PI,2],hallway:[10.6,11.5,0,2],gate:[12.5,16.6,Math.PI/2,1],ghost:[13,13.5,-Math.PI/2,1],scare:[13,13.5,-Math.PI/2,1]};
 const shot=new URLSearchParams(location.search).get('shot');
-if(shot&&shotPos[shot]){ startGame(new URLSearchParams(location.search).get('explore')==='1'); const [x,y,a,fl]=shotPos[shot];
+if(shot&&shotPos[shot]){ startGame(new URLSearchParams(location.search).get('explore')==='1'); if(S.mode==='cinema')$('skipScene').click(); const [x,y,a,fl]=shotPos[shot];
   S.floor=fl; S.px=x; S.py=y; S.pa=a; S.ghost.x=20; S.ghost.y=17;
   if(shot==='ghost'){ S.ghost.x=13; S.ghost.y=10.8; S.ghost.state='chase'; }
   if(shot==='scare'){ setTimeout(()=>{ jumpscare(); setInterval(()=>$('jumpscare').classList.remove('hidden'),200); },350); } }
