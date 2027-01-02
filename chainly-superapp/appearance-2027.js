@@ -6,3 +6,6 @@ apply(preferred());function mount(){if(document.getElementById('cx-theme-toggle'
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 window.ChainlyAppearance={set:apply,get:function(){return root.getAttribute('data-cx-theme')}};
 })();
+
+/* Non-invasive hero: existing app event handlers and auth remain unchanged. */
+(function(){'use strict';function mount(){var home=document.getElementById('view-home');if(!home||document.getElementById('cx-dashboard-hero'))return;var hero=document.createElement('section');hero.id='cx-dashboard-hero';hero.className='cx-hero';hero.setAttribute('aria-label','Chainly Super App');hero.innerHTML='<div class="cx-hero-copy"><div class="cx-eyebrow">CHAINLY · SUPER APP</div><h2>Semua kebutuhan.<br>Satu aplikasi.</h2><p>Bayar, transfer, pesan layanan, dan kelola aktivitas harian dengan lebih mudah.</p></div><div class="cx-hero-mark" aria-hidden="true">✦</div>';var title=home.querySelector('h1');if(title)title.insertAdjacentElement('afterend',hero);else home.prepend(hero)}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount()})();

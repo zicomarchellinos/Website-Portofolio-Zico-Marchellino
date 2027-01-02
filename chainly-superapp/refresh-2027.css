@@ -29,3 +29,23 @@ html[data-cx-theme="dark"] .sub,html[data-cx-theme="dark"] small{color:#b9c9df}
 @media(min-width:760px){.shell{padding-inline:24px}.quick{gap:16px}.quick button{min-height:98px}.view{max-width:1060px;margin-inline:auto}}
 @media(max-width:480px){.shell{padding-inline:12px}.view h1{font-size:clamp(24px,7vw,32px)}.quick{gap:7px}.quick button{font-size:12px;min-width:0;padding:9px 3px}.wallet{border-radius:22px!important}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}#cx-theme-toggle{padding:8px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important}}
+
+
+/* Visible 2027 dashboard redesign */
+#view-home{padding-top:12px}
+#view-home .cx-hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:18px;background:linear-gradient(120deg,#071b47 0%,#1148b5 62%,#1686e8 100%);color:#fff;border-radius:26px;padding:24px 26px;margin:6px 0 20px;box-shadow:0 20px 42px rgba(15,72,168,.22)}
+#view-home .cx-hero:after{content:"";position:absolute;width:230px;height:230px;right:-65px;top:-90px;border-radius:50%;border:36px solid rgba(255,255,255,.09);pointer-events:none}
+#view-home .cx-hero-copy{position:relative;z-index:1}
+#view-home .cx-hero .cx-eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#bfdbfe}
+#view-home .cx-hero h2{font-size:clamp(23px,3vw,36px);line-height:1.13;letter-spacing:-.05em;margin:9px 0;color:#fff}
+#view-home .cx-hero p{font-size:13px;line-height:1.5;color:#dbeafe;margin:0;max-width:380px}
+#view-home .cx-hero-mark{font-size:54px;line-height:1;filter:drop-shadow(0 9px 14px rgba(0,0,0,.2));position:relative;z-index:1}
+#view-home>.search{box-shadow:0 8px 25px rgba(24,62,118,.08);border:1px solid #d6e4fa!important;background:#fff!important}
+#view-home>.wallet{background:linear-gradient(135deg,#0b2662,#1253bb 65%,#087ad7)!important;color:white!important;padding:22px!important;border:1px solid rgba(255,255,255,.14)}
+#view-home>.wallet .saldo{font-size:clamp(28px,5vw,43px);font-weight:850;letter-spacing:-.055em}
+#view-home>.quick{margin:18px 0 24px}
+#view-home>.quick button{background:#fff!important;color:#123260!important;border:1px solid #e1eaf7!important;box-shadow:0 8px 24px rgba(18,57,116,.08);font-weight:700}
+#view-home>.quick button:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(18,57,116,.16)}
+html[data-cx-theme=dark] #view-home>.quick button{background:#172b48!important;color:#eef5ff!important;border-color:#30435e!important}
+html[data-cx-theme=dark] #view-home>.search{background:#13233a!important;color:#f0f5ff!important;border-color:#30435e!important}
+@media(max-width:520px){#view-home .cx-hero{padding:21px 18px;border-radius:22px;margin-bottom:16px}#view-home .cx-hero-mark{font-size:38px}#view-home .cx-hero h2{font-size:25px}#view-home .cx-hero p{font-size:12px}}
