@@ -86,12 +86,12 @@ html:fullscreen #hud,html:fullscreen #touch{visibility:visible;opacity:1}
 #modePanel button small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:3px;line-height:1.35}
 
 
-/* Bali Nightmare */
+/* Grand Senja */
 #menu{
  --edge:max(6.6vw,env(safe-area-inset-left),22px);
  --gold:#e5b477;
  padding:0 var(--edge);align-items:center;justify-content:flex-start;
- background:linear-gradient(90deg,#02060796,transparent 68%),linear-gradient(0deg,#010406bb,transparent 23%),#060d10 url("assets/v3/night.webp") center/cover no-repeat;
+ background:linear-gradient(90deg,#02060796,transparent 68%),linear-gradient(0deg,#010406bb,transparent 23%),#060d10 url("assets/hotel/menu.webp") center/cover no-repeat;
 }
 .studio,#menu footer{display:flex;align-items:center;position:absolute;left:var(--edge);font:bold 10px/1.2 system-ui;letter-spacing:.21em}
 .studio{top:max(5vh,env(safe-area-inset-top),16px);gap:10px;color:#f0e8da}
@@ -121,9 +121,9 @@ html:fullscreen #hud,html:fullscreen #touch{visibility:visible;opacity:1}
 .qualityRow{flex-wrap:wrap}
 #qualityNote{color:#cfbfa9;line-height:1.5}
 @media(max-aspect-ratio:4/5){
- #menu{align-items:flex-end;background-position:76% center;background-image:linear-gradient(0deg,#030707 0%,#040809d9 32%,#02080a30 68%,#0003),url("assets/v3/night.webp")}
+ #menu{align-items:flex-end;background-position:76% center;background-image:linear-gradient(0deg,#030707 0%,#040809d9 32%,#02080a30 68%,#0003),url("assets/hotel/menu.webp")}
  #lobbyHome{width:100%;margin-bottom:max(10dvh,56px)}
- #lobbyHome h1{font-size:min(15.2vw,8.7dvh);margin:.27em 0 .44em}
+ #lobbyHome h1{font-size:min(14.3vw,8.7dvh);margin:.27em 0 .44em}
  #lobbyHome nav{width:100%;grid-template-columns:1fr 1fr;gap:3px}
  #lobbyHome #startBtn{grid-column:1/-1;min-height:52px}
  #lobbyHome nav button:not(#startBtn){padding:0 3px;font-size:13px;gap:6px;justify-content:center}
@@ -183,7 +183,7 @@ html:fullscreen #hud,html:fullscreen #touch{visibility:visible;opacity:1}
 .voiceFiles summary{cursor:pointer;padding:7px 0}
 .voiceFiles input{max-width:100%}
 
-/* Vila Senja • field display */
+/* Grand Senja • field display */
 #hud{--gold:#f4c88b;--ink:#071418d9;--ice:#8cdfcb}
 #hud svg{height:21px;width:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round}
 #topbar{gap:6px;justify-content:flex-end;left:auto;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))}
@@ -253,3 +253,6 @@ html:fullscreen #hud,html:fullscreen #touch{visibility:visible;opacity:1}
  #joy{width:95px;height:95px}
  #bars{bottom:118px}
 }
+
+#lobbyHome h1{color:#f9e9c8;text-shadow:0 3px 24px #000,0 0 42px #b97a2736}
+#lobbyHome .chapter{color:#ebc67d}

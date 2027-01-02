@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js';
-import {palms,huts,sites} from './island.js?v=400';
+import {palms,huts,sites} from './island.js?v=500';
 
-// Build once, then batch all fixed meshes with the existing villa geometry.
+// Build once, then batch all fixed meshes with the existing hotel geometry.
 export function coast(g,{box,cyl,sph,glowSprite,tex,M}){
   const matte=color=>new T.MeshLambertMaterial({color});
   const land=matte(0x486142),sand=matte(0xb09c73),bark=matte(0x6a4830);

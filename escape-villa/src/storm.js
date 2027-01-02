@@ -1,7 +1,7 @@
-// Foreground rain and pool ripples, anchored to the cover-sized lobby illustration.
+// Drifting dust and chandelier glow, anchored to the cover-sized lobby illustration.
 const canvas=document.getElementById('weather'), ctx=canvas.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const drops=Array.from({length:320},()=>[Math.random(),Math.random(),.35+Math.random()]);
+const drops=Array.from({length:120},()=>[Math.random(),Math.random(),.35+Math.random()]);
 let previous=-100, still=false;
 export function drawStorm(now){
   if(now-previous<33) return;
@@ -25,21 +25,14 @@ export function drawStorm(now){
     ctx.fillStyle=grad;ctx.fillRect(x-r*k,y-r*k,r*k*2,r*k*2);
   };
   const pulse=Math.pow(Math.max(0,Math.cos(.57*t)),90);
-  light(1470,75,940,'rgba(128,178,226,'+pulse*.32+')');
-  for(const [x,y] of [[1286,309],[1125,457],[1035,595]]){
-    light(x,y,115,'rgba(255,133,45,'+(.21+.075*Math.sin(5*t+x)+.04*Math.sin(t*11))+')');
-  }
-  ctx.strokeStyle='#badced';
+  light(1540,430,690,'rgba(128,178,226,'+pulse*.24+')');
+  light(1270,150,320,'rgba(255,180,76,'+(.19+.045*Math.sin(3*t)+.029*Math.sin(t*13))+')');
+  ctx.fillStyle='#ffe0a7';
   for(const [x,y,s] of drops){
-    const py=((y*h+t*430*s)%(h+32))-16;
-    const px=x*(w+55)-py*.055;
-    ctx.globalAlpha=s*.13;
-    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-.8*s,py+14*s);ctx.stroke();
-  }
-  for(let i=0;i<65;i++){
-    const [x,y,s]=drops[i],p=(t*s+i*.61)%1;
-    ctx.globalAlpha=(1-p)*.27;
-    ctx.beginPath();ctx.ellipse(left+k*(595+1060*x),top+k*(737+202*y),k*(2+p*31),k*(1+4*p),0,0,Math.PI*2);ctx.stroke();
+    const py=((y*h+t*9*s)%(h+32))-16;
+    const px=x*w+Math.sin(y*20+t*.45)*24;
+    ctx.globalAlpha=s*(.18+.13*Math.cos(t*s+x*12));
+    ctx.beginPath();ctx.arc(px,py,s*1.35,0,Math.PI*2);ctx.fill();
   }
   ctx.globalAlpha=1;
 }

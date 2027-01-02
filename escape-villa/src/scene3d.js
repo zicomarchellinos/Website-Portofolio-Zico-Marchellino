@@ -1,12 +1,12 @@
-import {buildEstate} from './estate.js?v=401';
-import {coast} from './coast.js?v=400';
-// Escape the Villa v4 — true 3D (Three.js MIT) villa mesh.
+import {buildEstate} from './estate.js?v=500';
+import {coast} from './coast.js?v=500';
+// Escape the Hotel v5 — true 3D (Three.js MIT) hotel mesh.
 // Model dibangun prosedural (bukan model Sketchfab/Silent Hill).
 // Tekstur CC0 dari assets-data (Poly Haven/ambientCG via GitHub zuujis-cc0).
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { Reflector } from './vendor/Reflector.js';
 import * as THREE from './vendor/three.module.min.js';
-import { VILLA, PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js?v=400';
+import { VILLA, PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js?v=500';
 import { ASSET_DATA } from './assets-data.js';
 
 const FLOOR_Y = { 1: 0, 2: 3.6 };
@@ -33,7 +33,8 @@ export function createVillaScene(canvas, S) {
   const loader = new THREE.TextureLoader();
   function tex(name, rx = 1, ry = 1) {
     const files={wall:'tile0',brick:'tile1',door:'tile2',path:'tile3',sky:'sky'};
-    const t = loader.load(files[name] ? 'assets/v4/'+files[name]+'.webp' : ASSET_DATA[name] || `assets/${name}.jpg`);
+    const hotel={wall:'tile0',marble:'tile0',jade:'tile1',door:'tile2',rug:'tile3',desk:'desk'};
+    const t = loader.load(hotel[name]?'assets/hotel/'+hotel[name]+'.webp':files[name] ? 'assets/v4/'+files[name]+'.webp' : ASSET_DATA[name] || `assets/${name}.jpg`);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = quality !== 'rendah' ? 2 : 1;
     return t;
@@ -44,15 +45,15 @@ export function createVillaScene(canvas, S) {
     wall: new THREE.MeshStandardMaterial({ roughness: .84, map: tex('wall') }),
     wall2: new THREE.MeshStandardMaterial({ roughness: .84, map: tex('wall'), color: 0xcbb59a }),
     brick: new THREE.MeshLambertMaterial({ map: tex('brick') }),
-    floor: new THREE.MeshStandardMaterial({ map: tex('floor', 13, 10), roughness: .65 }),
-    floor2: new THREE.MeshStandardMaterial({ map: tex('floor', 13, 10), color: 0xb99f83, roughness: .7 }),
+    floor: new THREE.MeshStandardMaterial({ map: tex('marble', 9, 7), roughness: .28 }),
+    floor2: new THREE.MeshStandardMaterial({ map: tex('rug', 12, 10), color: 0xffe3cb, roughness: .7 }),
     ceil: new THREE.MeshLambertMaterial({ color: 0x2a2118 }),
     wood: new THREE.MeshStandardMaterial({ roughness: .84, color: 0x5a3a20 }),
     woodDark: new THREE.MeshStandardMaterial({ roughness: .84, color: 0x38220f }),
     door: new THREE.MeshStandardMaterial({ map: tex('door'), roughness: .62 }),
     brass: new THREE.MeshStandardMaterial({ color: 0xd7ad62, metalness: .48, roughness: .32 }),
     iron: new THREE.MeshStandardMaterial({ color: 0x1c1e24, roughness: .45 }),
-    carpet: new THREE.MeshLambertMaterial({ color: 0x6e1420 }),
+    carpet: new THREE.MeshLambertMaterial({ color: 0xffffff, map:tex('rug',3,2) }),
     carpetTrim: new THREE.MeshLambertMaterial({ color: 0xc9a24d }),
     sofa: new THREE.MeshLambertMaterial({ color: 0x274b5c }),
     cushion: new THREE.MeshLambertMaterial({ color: 0x8a3324 }),
@@ -81,7 +82,7 @@ export function createVillaScene(canvas, S) {
     grain = loader.load(asset('grain'+size+'.webp'));
     grain.userData.size = size;
     grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
-    for (const m of [M.wood,M.woodDark,M.door,M.floor,M.floor2]) {
+    for (const m of [M.wood,M.woodDark,M.door]) {
       m.bumpMap = grain;
       m.roughnessMap = grain;
       m.roughness = m === M.floor || m === M.floor2 ? .78 : 1;
@@ -241,7 +242,7 @@ export function createVillaScene(canvas, S) {
     wallCells.forEach(([x, y], i) => { mtx.setPosition(x + .5, WALL_H / 2, y + .5); inst.setMatrixAt(i, mtx); });
     g.add(inst);
     // panel kayu bawah dinding (wainscot ala hotel) di sel dinding yang bersebelahan lantai
-    const trimMat = M.woodDark;
+    const trimMat = new THREE.MeshStandardMaterial({map:tex('jade'),roughness:.28});
     for (const [x, y] of wallCells) {
       const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]];
       for (const [dx, dy] of dirs) {
@@ -251,7 +252,7 @@ export function createVillaScene(canvas, S) {
         if (ch === '#' || ch === 'P') continue;
         const horiz = dy !== 0;
         box(g, horiz ? 1 : .06, .95, horiz ? .06 : 1, x + .5 + dx * .53, .48, y + .5 + dy * .53, trimMat);
-        box(g, horiz ? 1 : .08, .07, horiz ? .08 : 1, x + .5 + dx * .53, .99, y + .5 + dy * .53, M.wood);
+        box(g, horiz ? 1 : .08, .07, horiz ? .08 : 1, x + .5 + dx * .53, .99, y + .5 + dy * .53, M.brass);
         box(g, horiz ? 1 : .08, .09, horiz ? .08 : 1, x + .5 + dx * .53, WALL_H - .16, y + .5 + dy * .53, M.wood);
       }
     }
@@ -284,7 +285,15 @@ export function createVillaScene(canvas, S) {
       const leaf = box(pivot, .84, 2.18, .07, .42, 1.09, 0, M.door);
       sph(pivot, .045, .74, 1.05, .09, M.brass); cyl(pivot, .018, .018, .1, .74, 1.05, .04, M.brass).rotation.x = Math.PI / 2;
       box(pivot, .05, .16, .02, .74, .88, .055, M.brass); // lubang kunci
-      if (floor === 2) { const plate = box(grp, .3, .18, .03, 0, 1.95, .19, M.brass); plate.material = M.brass; }
+      const num=floor===2?({'4,5':'207','9,2':'207','17,2':'208'})[x+','+y]:y===5&&x===22?'108':null;
+      if(num){
+        const plate=document.createElement('canvas');plate.width=256;plate.height=96;
+        const pen=plate.getContext('2d');pen.fillStyle='#122522';pen.fillRect(0,0,256,96);
+        pen.fillStyle='#f7d284';pen.font='bold 78px Georgia';pen.textAlign='center';pen.fillText(num,128,74);
+        const enamel=new THREE.CanvasTexture(plate);enamel.colorSpace=THREE.SRGBColorSpace;
+        box(grp,.52,.21,.04,0,2.55,.16,M.brass);
+        box(grp,.48,.18,.02,0,2.55,.19,new THREE.MeshBasicMaterial({map:enamel}));
+      }
       doorPivots.set(`${floor},${x},${y}`, { pivot, open01: 0 });
     }
     return g;
@@ -294,7 +303,7 @@ export function createVillaScene(canvas, S) {
   const estate=buildEstate(g1,g2,{box,cyl,sph,glowSprite,tex,M});
   const updateCoast=coast(g1,{box,cyl,sph,glowSprite,tex,M});
   // Reception counter and a lit phone facing the entrance.
-  const counter = new THREE.MeshStandardMaterial({map:tex('floor',2,1),roughness:.57});
+  const counter = new THREE.MeshStandardMaterial({map:tex('jade',2,1),roughness:.25});
   box(g1,1.34,.93,.66,PHONE.x,.465,PHONE.y,counter);
   box(g1,1.46,.08,.75,PHONE.x,.97,PHONE.y,M.marble);
   for(let i=-6;i<=6;i++) box(g1,.035,.84,.035,PHONE.x+i*.1,.47,PHONE.y+.34,M.woodDark);
@@ -307,13 +316,6 @@ export function createVillaScene(canvas, S) {
   box(phone,.145,.264,.01,0,0,.016,screenMat);
   const halo=glowSprite(phone,0,0,.045,0x82ecff,.68,.63);
   box(g1,26,.018,3,13,.001,17.5,new THREE.MeshStandardMaterial({map:tex('path',10,1),color:0x777e87,roughness:.42}));
-  for(const x of [3,7,11.5,16,20,23]){
-    box(g1,4.5,2.7,.48,x,4.55,15.6,M.wall2);
-    box(g1,1.4,1.62,.09,x,4.6,15.9,M.woodDark);
-    box(g1,1.25,1.48,.06,x,4.6,15.96,M.glassGlow);
-    box(g1,.08,1.55,.1,x,4.6,16,M.wood);
-  }
-  box(g1,26,.22,1.7,13,5.94,15.8,M.woodDark);
   // ---------- kolam renang nyata ----------
   {
     const g = g1;
@@ -346,16 +348,17 @@ export function createVillaScene(canvas, S) {
     }
   }
 
-  // ---------- tangga ke lantai 2 ----------
-  {
-    const g = g1; const sx = STAIRS.x + .6, sz = STAIRS.y;
-    for (let i = 0; i < 12; i++) box(g, 1.15, .16, .42, sx, .15 + i * .29, sz + 1.6 - i * .3, i % 2 ? M.wood : M.woodDark);
-    for (let i = 0; i < 6; i++) cyl(g, .03, .03, .95, sx - .62, .7 + i * .58, sz + 1.5 - i * .6, M.woodDark);
-    const rail = cyl(g, .04, .04, 4.6, sx - .62, 2.1, sz - .1, M.wood); rail.rotation.x = Math.PI / 2 - .72;
-    sph(g, .09, sx - .62, .95, sz + 1.65, M.brass);
-    glowSprite(g, STAIRS.x, 1.6, STAIRS.y, 0xffd76a, 1.3, .4);
+  for(const group of [g1,g2]){
+    box(group,.12,2.87,2.56,24.81,1.44,11.5,M.iron);
+    for(const side of [-1,1]){
+      box(group,.1,2.42,1,24.68,1.22,11.5+side*.523,M.brass);
+      box(group,.11,2.28,.86,24.66,1.22,11.5+side*.523,M.woodDark);
+      for(const delta of [-.32,0,.32])box(group,.05,2.28,.025,24.58,1.22,11.5+side*.523+delta,M.brass);
+    }
+    box(group,.13,.16,.46,24.71,2.65,11.5,M.lampGlow);
+    sph(group,.055,24.69,1.3,12.66,M.lampGlow);
+    glowSprite(group,24.53,2.65,11.5,0xffd479,1.15,.4);
   }
-
   // ---------- hallway hotel lantai 2 (koridor karpet merah + sconce + lukisan) ----------
   {
     const g = g2;
@@ -373,19 +376,6 @@ export function createVillaScene(canvas, S) {
         new THREE.MeshLambertMaterial({ color: [0x2c3e50, 0x5c1f2e, 0x1d4a26, 0x3a2a4a, 0x6e4a1f, 0x243b4a][i], emissive: 0x111111 }));
       art.position.z = .035; pic.add(art);
     }
-    // pintu-pintu kamar dekoratif sisi selatan koridor (ala hotel hallway)
-    for (let i = 0; i < 4; i++) {
-      const x = 12.5 + i * 3.1;
-      const d = new THREE.Group(); d.position.set(x, 0, 12.62); d.rotation.y = Math.PI; g.add(d);
-      box(d, 1.0, 2.3, .12, 0, 1.15, 0, M.woodDark);
-      box(d, .84, 2.18, .07, 0, 1.09, .05, M.door);
-      box(d, .3, .18, .03, 0, 1.95, .1, M.brass);
-      sph(d, .045, .32, 1.05, .12, M.brass);
-    }
-    // meja konsol + vas di ujung koridor
-    box(g, 1.4, .08, .45, 24.2, .85, 11.5, M.woodDark);
-    for (const dx of [-.6, .6]) box(g, .08, .85, .4, 24.2 + dx, .42, 11.5, M.woodDark);
-    cyl(g, .11, .16, .42, 24.2, 1.1, 11.5, M.marble); sph(g, .22, 24.2, 1.5, 11.5, M.leafRed, 1, .8, 1);
   }
   // karpet lobi + ruang tamu lantai 1
   box(g1, 5.5, .035, 3.2, 14, .02, 13.5, M.carpet);
@@ -564,7 +554,7 @@ export function createVillaScene(canvas, S) {
       cyl(pivot, .02, .02, .3, -side * .09, 1.08, .1, M.brass); // handle tarik kuningan
       doorPivots.set(`entrance,${side}`, { pivot, open01: 0, entrance: true, side });
     }
-    // papan VILA  SENJA (tekstur canvas orisinal) di atas pintu
+    // papan GRAND SENJA (tekstur canvas orisinal) di atas pintu
     const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 192;
     const s2 = sc.getContext('2d');
     s2.fillStyle = '#241407'; s2.fillRect(0, 0, 1024, 192);
@@ -572,21 +562,13 @@ export function createVillaScene(canvas, S) {
     s2.fillStyle = '#f3d98b'; s2.textAlign = 'center'; s2.textBaseline = 'middle';
     s2.font = '700 92px Georgia, "Times New Roman", serif';
     s2.shadowColor = 'rgba(255,170,60,.85)'; s2.shadowBlur = 26;
-    s2.fillText('VILA  SENJA', 512, 100);
+    s2.fillText('GRAND SENJA', 512, 100);
     const signTex = new THREE.CanvasTexture(sc); signTex.colorSpace = THREE.SRGBColorSpace; signTex.anisotropy = 4;
     box(g, 3.1, .62, .12, ex, 2.92, ez + .56, M.woodDark);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.95, .55),
       new THREE.MeshBasicMaterial({ map: signTex }));
     sign.position.set(ex, 2.92, ez + .63); g.add(sign);
     glowSprite(g, ex, 2.92, ez + .95, 0xffb45e, 3.2, .32);
-    // teras masuk: kanopi, pilar, anak tangga, karpet merah ke gerbang
-    box(g, 3.4, .14, 1.5, ex, 3.32, ez + 1.05, M.woodDark);
-    box(g, 3.6, .08, 1.7, ex, 3.42, ez + 1.05, M.brick);
-    for (const dx of [-1.5, 1.5]) {
-      cyl(g, .11, .14, 3.3, ex + dx, 1.65, ez + 1.65, M.stone);
-      sph(g, .09, ex + dx, 2.55, ez + 1.85, M.lampGlow);
-      glowSprite(g, ex + dx, 2.55, ez + 1.95, 0xff9a3c, 1.25, .5);
-    }
     box(g, 2.4, .12, .8, ex, .06, ez + .95, M.stone);
     box(g, 2.0, .12, .55, ex, .16, ez + .72, M.marble);
     box(g, 1.15, .035, 3.1, ex + .55, .025, ez + 2.35, M.carpet);

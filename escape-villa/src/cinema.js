@@ -3,11 +3,11 @@ const sequences={
   arrival:[
     [4,[22.5,3,51.5],[22.5,1.85,47.2],[21,1.45,39],'Pesisir Bali   /   22.57','Sudah tujuh malam Nara menghilang.'],
     [5,[35.7,2.25,14],[36.7,1.6,10],[36.5,1.1,6],'Pesan baru   /   Nara','“Kak… ini aku. Tolong ambil ponselku di resepsionis.”'],
-    [4.5,[12.6,2.4,27.5],[11.5,1.65,21.1],[11.5,1.65,15.6],'Panggilan terakhir','“Aku tunggu di mobil.”']
+    [4.5,[12.6,3,34],[11.5,1.65,23],[11.5,5.2,15.6],'Hotel Grand Senja','“Aku tunggu di mobil.”']
   ],
   seal:[
     [1.8,[11.4,1.5,12.98],[11.55,1.5,13.24],[11.5,1.34,15.65],'23.00   /   Resepsionis','Pintu terbanting. Gerendelnya bergerak sendiri.'],
-    [3.9,[11.55,1.45,13.48],[11.18,1.42,13.28],[9.5,1.45,13.5],'Nara','“Panel di samping pintu, Kak. Cepat, nyalakan listriknya!”']
+    [3.9,[11.55,1.45,13.48],[11.18,1.42,13.28],[10.1,1.45,14.4],'Nara','“Panel di samping pintu, Kak. Cepat, nyalakan listriknya!”']
   ],
   escape:[[4,[11.5,1.7,18.3],[9.35,1.5,17.7],[6.2,1.1,17.5],'05.16   /   Parkiran','“Kak? Kita pulang, ya. Aku takut.”']],
   echo:[[4,[11.5,1.55,16.9],[11.5,1.55,14],[11.5,1.2,12.15],'Tujuh hari kemudian','“Kak… gantikan aku sebentar.”']]

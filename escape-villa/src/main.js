@@ -1,14 +1,14 @@
-import {stage,goal,chart,missionHUD,panel,altar} from './mission.js?v=400';
-import {sites} from './island.js?v=400';
-import {cinema,frame} from './cinema.js?v=400';
-import {drawStorm} from './storm.js?v=400';
-import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js?v=400';
-import { VillaAudio } from './audio.js?v=400';
-import { createVillaScene } from './scene3d.js?v=401';
+import {stage,goal,chart,missionHUD,panel,altar} from './mission.js?v=500';
+import {sites} from './island.js?v=500';
+import {cinema,frame} from './cinema.js?v=500';
+import {drawStorm} from './storm.js?v=500';
+import { PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, ENTRANCE, CARS, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js?v=500';
+import { VillaAudio } from './audio.js?v=500';
+import { createVillaScene } from './scene3d.js?v=500';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
-import { createLite } from './lite.js?v=401';
+import { createLite } from './lite.js?v=500';
 const audio = new VillaAudio();
 const recordings=new Map();
 let voice=null;
@@ -92,7 +92,7 @@ function reset(explore=false){
   S.batts=BATTERIES.map(b=>({...b,got:false}));
   S.doors=new Set(); S.entranceOpen=false; S.doorScareDone=false; S.mirrorScareDone=false; S.poolScareDone=false;
   S.ghost={x:12.5,y:7.5,state:'patrol',loseT:0,phase:Math.random()*9,path:null,patrolT:null,repathT:0}; S.ghostStuckT=0; S.ghostLastX=12.5; S.ghostLastY=7.5;
-  S.stepAcc=0; S.whisperT=18; S.heartT=0; S.shake=0;   S.msg=explore?'🧭 Mode Explore — bebas keliling villa, tanpa hantu & timer.':''; S.msgT=0; S.endKind=null;
+  S.stepAcc=0; S.whisperT=18; S.heartT=0; S.shake=0;   S.msg=explore?'🧭 Mode Explore — bebas keliling hotel, tanpa hantu & timer.':''; S.msgT=0; S.endKind=null;
   S.joy={x:0,y:0}; S.keys={}; S.floor=1; S.ghostFloor=1; S.ghostStairT=0; S.jumpY=0; S.jumpV=0; S.crouch=false;
   updateHUD();
 }
@@ -188,9 +188,9 @@ function caption(title,line,duration=6){
   S.captionTime=duration;
 }
 const clues=[
-  ['kemenyan','Ruang makan · cari kemenyan','Pesan suara 01','“Bawa kemenyan itu ke altar di utara. Nyalakan sebelum dia mencium jejakmu.”'],
-  ['bunga','Kolam · ambil bunga','Pesan suara 02','Di foto, Nara menggenggam bunga yang baru kamu ambil. Di baliknya tertulis, “Keris Ayah di kamar utama, lantai dua. Putuskan ikatannya.”'],
-  ['keris','Kamar utama Lt 2 · cari keris','Pesan suara 03','Ada benang merah melilit gagang keris. Putuskan segel di pintu resepsionis. “Kalau aku menelepon lagi, jangan angkat. Aku sudah di mobil.”']
+  ['kemenyan','Restoran · cari kemenyan','Pesan suara 01','“Bawa kemenyan itu ke altar di utara. Nyalakan sebelum dia mencium jejakmu.”'],
+  ['bunga','Kolam · ambil bunga','Pesan suara 02','Di antara bunga terselip kartu Suite 207 dengan namamu. Di belakangnya, tulisan Nara. “Naik lift. Keris Ayah ada di kamarku.”'],
+  ['keris','Suite 207 Lt 2 · cari keris','Pesan suara 03','Ada benang merah melilit gagang keris. Putuskan segel di pintu resepsionis. “Kalau aku menelepon lagi, jangan angkat. Aku sudah di mobil.”']
 ];
 function takePhone(){
   S.phone=true; S.locked=true; S.entranceOpen=false;
@@ -226,7 +226,7 @@ for(let i=0;i<3;i++)$('switch'+i).onclick=()=>{
   displayBreakers();
   if(S.breakers===7){
     S.power=true;audio.pickup();returnToPlay('breaker');
-    caption('Listrik menyala','Dari ruang makan terdengar denting mangkuk. Ikuti rute emas dan cari kemenyan.',4);
+    caption('Listrik menyala','Dari restoran terdengar denting mangkuk. Ikuti rute emas dan cari kemenyan.',4);
   }
 };
 $('leavePanel').onclick=()=>returnToPlay('breaker');
@@ -244,7 +244,7 @@ function nearestInteract(){
   if(S.hidden) return {label:'Keluar dari lemari', act:()=>toggleHide()};
   if(!S.explore&&S.floor===1){
     const near=(p,r)=>dist(S.px,S.py,p.x,p.y)<r;
-    if(stage(S)===1&&near(panel,1.5)&&S.px<13)
+    if(stage(S)===1&&near(panel,1.5)&&S.px>=10&&S.px<13)
       return {label:'Periksa panel listrik',act:()=>{overlay('breaker','breaker');displayBreakers();}};
     if(stage(S)===3&&near(altar,1.55))
       return {label:'Bakar kemenyan di altar',act:()=>{
@@ -266,6 +266,7 @@ function nearestInteract(){
         caption(title,line,7); playVoice(it.id);
       }
       S.msg=`${it.ico} ${it.name} didapat! (${S.items.filter(i=>i.got).length}/3)`; S.msgT=3;
+      if(S.chapter===2) S.msg='Kartu Suite 207 didapat';
       if(S.chapter===3) S.msg='Kembali ke pintu resepsionis';
       updateHUD(); }};
   for(const b of S.batts) if(S.floor===1 && !b.got && dist(S.px,S.py,b.x,b.y)<1.05)
@@ -282,7 +283,10 @@ function nearestInteract(){
   const fx=S.px+Math.cos(S.pa)*.95, fy=S.py+Math.sin(S.pa)*.95;
   if(tile(fx,fy)==='D' && !S.explore && !S.power)
     return {label:S.phone?'Pulihkan listrik dahulu':'Ponsel Nara masih di meja',act:()=>audio.creak()};
-  if(tile(fx,fy)==='D') return {label:'Buka pintu 🚪', act:()=>{
+  const suite=S.floor===2&&['4,5','9,2'].includes(Math.floor(fx)+','+Math.floor(fy));
+  if(tile(fx,fy)==='D'&&suite&&!S.explore&&S.chapter<2)
+    return {label:'Suite 207 · perlu kartu dari kolam',act:()=>audio.creak()};
+  if(tile(fx,fy)==='D') return {label:suite&&!S.explore?'Tempel kartu Suite 207':'Buka pintu 🚪', act:()=>{
     S.doors.add(S.floor+","+Math.floor(fx)+','+Math.floor(fy)); audio.creak();
     if(S.hunted&&!S.doorScareDone && Math.random()<.55){ S.doorScareDone=true; setTimeout(jumpscare,260); }
   }};
@@ -293,9 +297,10 @@ function nearestInteract(){
         $('hud').classList.add('hidden'); $('callScreen').classList.remove('hidden');
         $('rejectCall').focus(); audio.tone(510,.45,'sine',.1,530);
       } else { audio.creak(); S.msg='Segel menolak. Kumpulkan tiga benda ritual dulu.'; S.msgT=3; } }};
-  if(dist(S.px,S.py,STAIRS.x,STAIRS.y)<1.35) return {label:S.floor===1?'Naik tangga ke Lantai 2 🪜':'Turun tangga ke Lantai 1 🪜',
-    act:()=>{ S.floor=S.floor===1?2:1; S.px=STAIRS.x-1.2; S.py=STAIRS.y; audio.creak();
-      S.msg=S.floor===2?'🪜 Lantai 2 — kamar utama, balkon…':'🪜 Lantai 1'; S.msgT=2.5;
+  if(!S.power&&dist(S.px,S.py,STAIRS.x,STAIRS.y)<1.35) return {label:S.phone?'Lift mati · pulihkan listrik':'Periksa resepsionis dahulu',act:()=>audio.creak()};
+  if(dist(S.px,S.py,STAIRS.x,STAIRS.y)<1.35) return {label:S.floor===1?'Lift · naik ke lantai 2':'Lift · turun ke lobi',
+    act:()=>{ S.floor=S.floor===1?2:1; S.px=STAIRS.x-1.2; S.py=STAIRS.y; S.pa=Math.PI; audio.tone(880,.42,"sine",.17,880);
+      S.msg=S.floor===2?'Lantai 2 — Suite 207, balkon…':'Lantai 1'; S.msgT=2.5;
       S.ghostStairT=7; updateHUD(); }};
   for(const w of WARDROBES) if(S.floor===1 && dist(S.px,S.py,w.x,w.y)<1.25)
     return {label:'Bersembunyi di lemari 🚪', act:()=>toggleHide()};
@@ -318,9 +323,9 @@ function endGame(kind){ if(S.mode==='end'||S.explore) return; S.mode='end'; S.en
   const n=S.items.filter(i=>i.got).length;
   const data={
     escape:{ico:'🌅',title:'Fajar pertama',text:'Kamu menolak panggilan itu. Nara tertidur di kursi belakang mobil, benang merah terputus di pergelangan tangannya. Untuk pertama kalinya dalam tujuh hari, adikmu membuka mata.',reward:15000},
-    echo:{ico:'☎',title:'Suara di seberang',text:'“Kak, gantikan aku sebentar.” Di balik pagar, Nara berlari menuju mobil. Kamu masih di dalam vila. Tujuh hari kemudian, jarimu mengetik pesan untuk orang berikutnya.',reward:0},
-    caught:{ico:'👻',title:'Tertangkap!',text:'Tangan dingin menyentuh bahumu. Villa tidak melepaskan tamunya.',reward:n*2000},
-    time:{ico:'🕰️',title:'Pukul 03.00',text:'Lonceng berdentang tiga kali. Segel mengunci selamanya, dan kamu menjadi bagian dari villa.',reward:n*2000},
+    echo:{ico:'☎',title:'Suara di seberang',text:'“Kak, gantikan aku sebentar.” Di balik pagar, Nara berlari menuju mobil. Kamu masih di dalam hotel. Tujuh hari kemudian, jarimu mengetik pesan untuk orang berikutnya.',reward:0},
+    caught:{ico:'👻',title:'Tertangkap!',text:'Tangan dingin menyentuh bahumu. Hotel tidak melepaskan tamunya.',reward:n*2000},
+    time:{ico:'🕰️',title:'Pukul 03.00',text:'Lonceng berdentang tiga kali. Segel mengunci selamanya, dan kamu menjadi bagian dari hotel.',reward:n*2000},
   }[kind];
   $('endIco').textContent=data.ico; $('endTitle').textContent=data.title; $('endText').textContent=data.text;
   $('endStats').textContent=`Benda ritual ${n}/3 · Waktu ${clockStr()} · Reward Chainly Games Rp${data.reward.toLocaleString('id-ID')}`;
@@ -375,7 +380,7 @@ function update(dt){
     S.poolScareDone=true; setTimeout(jumpscare,400); }
   // bisikan acak
   S.whisperT-=dt; if(S.hunted&&S.whisperT<=0){ S.whisperT=16+Math.random()*22; audio.whisper(); }
-  // ----- hantu AI: pathfinding BFS, patroli seluruh villa, anti-stuck -----
+  // ----- hantu AI: pathfinding BFS, patroli seluruh hotel, anti-stuck -----
   if(S.hunted){
   const g=S.ghost; g.phase+=dt*3;
   const gd=dist(g.x,g.y,S.px,S.py);
@@ -397,7 +402,7 @@ function update(dt){
       g.patrolT=far.length?far[Math.floor(Math.random()*far.length)]
         :GHOST_PATROL[Math.floor(Math.random()*GHOST_PATROL.length)];
       target=g.patrolT; g.path=null; } }
-  // beda lantai: jalan ke tangga dulu, lalu pindah lantai
+  // beda lantai: jalan ke lift dulu, lalu pindah lantai
   let goal=target;
   if(S.ghostFloor!==target.f){
     if(dist(g.x,g.y,STAIRS.x-1.2,STAIRS.y)<.7){
@@ -520,8 +525,8 @@ function openMap(){
   if(S.mode==='atlas'){returnToPlay('atlas');return;}
   if(S.mode!=='play')return;
   overlay('atlas','atlas');chart($('worldChart'),S,true);
-  $('atlasName').textContent=S.floor===2?'Vila · Lt 2':S.py<19&&S.px<25?'Vila · Lt 1':'Pesisir Senja';
-  $('atlasGoal').textContent=goal(S)?.text||'Jelajahi vila';
+  $('atlasName').textContent=S.floor===2?'Hotel · Lt 2':S.py<19&&S.px<25?'Hotel · Lt 1':'Pesisir Senja';
+  $('atlasGoal').textContent=goal(S)?.text||'Jelajahi hotel';
   $('atlasSteps').textContent=S.explore?'Foto '+S.photos.size+' / 4':'Misi '+(stage(S)+1)+' / 8';
 }
 $('mapBtn').onclick=openMap;mm.onclick=openMap;
@@ -548,14 +553,14 @@ function startGame(explore=false){ reset(explore); S.mode='play'; audio.ensure()
     playVoice('arrival');
     cinema(S,'arrival',()=>{
       stopVoice();
-      caption('Panggilan terakhir  /  23.00','Ikuti rute emas ke Vila Senja. Ketuk peta untuk melihat tujuan. Foto biru menyimpan petunjuk tambahan.',5);
+      caption('Panggilan terakhir  /  23.00','Ikuti rute emas ke Grand Senja. Ketuk peta untuk melihat tujuan. Foto biru menyimpan petunjuk tambahan.',5);
     });
   }
   if(SETTINGS.fullscreen) goFullscreen(); updateHUD(true); }
 function pauseGame(){ if(S.mode!=='play')return; S.mode='pause';voice?.pause();
   $('routes').innerHTML='';
   $('routes').hidden=S.floor!==1||S.locked;
-  for(const [i,label] of ['Vila',...sites.map(p=>p[2])].entries()){
+  for(const [i,label] of ['Hotel',...sites.map(p=>p[2])].entries()){
     const button=document.createElement('button');
     button.textContent=(S.photos.has(i-1)?'✓ ':'')+label;
     button.onclick=()=>{S.waypoint=i===0?null:i-1;$('resumeBtn').click();};

@@ -1,10 +1,10 @@
-import {MAP,MAP2,STAIRS,ENTRANCE,PHONE,GATE,CARS,roomName,solid} from './map.js?v=400';
-import {sites} from './island.js?v=400';
-export const panel={x:12.91,y:14.4}, altar={x:4.5,y:2.1};
+import {MAP,MAP2,STAIRS,ENTRANCE,PHONE,GATE,CARS,roomName,solid} from './map.js?v=500';
+import {sites} from './island.js?v=500';
+export const panel={x:10.09,y:14.4}, altar={x:4.5,y:2.1};
 const marks=[
   ['Ambil ponsel Nara',PHONE],['Pulihkan listrik',panel],
-  ['Cari kemenyan','kemenyan'],['Nyalakan dupa di altar',altar],
-  ['Ambil bunga di tepi kolam','bunga'],['Temukan keris Ayah','keris'],
+  ['Restoran · cari kemenyan','kemenyan'],['Nyalakan dupa di altar',altar],
+  ['Kolam · ambil bunga dan kartu','bunga'],['Suite 207 · cari keris','keris'],
   ['Putus benang di pintu',ENTRANCE],['Jawab panggilan di gerbang',GATE]
 ];
 export function stage(s){
@@ -19,8 +19,8 @@ export function goal(s){
     return {x,y,text:name};
   }
   if(s.explore && (s.py<16&&s.px<26||s.floor===2))return null;
-  if(!i&&(s.py>=15||s.px>=26))return {...ENTRANCE,text:'Masuk ke Vila Senja'};
-  if((p.floor||1)!==s.floor)return {...STAIRS,text:s.floor===1?'Naik ke lantai dua':'Turun ke resepsionis'};
+  if(!i&&(s.py>=15||s.px>=26))return {...ENTRANCE,text:'Masuk ke Grand Senja'};
+  if((p.floor||1)!==s.floor)return {...STAIRS,text:s.floor===1?'Naik lift ke Suite 207':'Turun ke lobi'};
   return {...p,text};
 }
 // Route through doors the player can open, avoiding parked cars and the counter.
@@ -53,7 +53,7 @@ export function missionHUD(s,$){
   $('location').textContent=room;
   $('stepNo').textContent=s.explore?'JELAJAH  /  FOTO '+s.photos.size+' DARI 4':'BAB '+String(i+1).padStart(2,'0')+'  /  08';
   const d=p?Math.hypot(p.x-s.px,p.y-s.py):0;
-  $('objective').textContent=p?p.text+(d>1.5?'  ·  '+Math.ceil(d)+' m':''):'Jelajahi vila';
+  $('objective').textContent=p?p.text+(d>1.5?'  ·  '+Math.ceil(d)+' m':''):'Jelajahi hotel';
   $('progress').style.width=(s.explore?s.photos.size/4:(i+1)/8)*100+'%';
 }
 export function chart(canvas,s,large=false){
@@ -85,7 +85,7 @@ export function chart(canvas,s,large=false){
   dot(STAIRS.x,STAIRS.y,5,'#74bdff');
   if(large){
     ctx.font='600 16px system-ui';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#102124';ctx.fillStyle='#e3e9dc';
-    const names=!inside?[[13,10,'VILA SENJA'],...sites]:s.floor===2?[[5,3,'Kamar utama'],[14,4,'Kamar anak'],[21,3,'Perpustakaan'],[17,12,'Galeri']]:[[5,3,'Altar'],[13,4,'Kolam'],[21,3,'Kamar'],[5,8,'Ruang makan'],[14,7,'Salon'],[5,13,'Biliar'],[19,12,'Tangga'],[12,14,'Resepsi'],[12,18,'Parkir']];
+    const names=!inside?[[13,10,'GRAND SENJA'],...sites]:s.floor===2?[[5,3,'Suite 207'],[14,4,'Suite 208'],[21,3,'Perpustakaan'],[14,16,'Galeri'],[21,12,'Lift']]:[[5,3,'Altar'],[13,4,'Kolam'],[21,3,'Deluxe 108'],[5,8,'Restoran'],[14,7,'Lounge'],[5,13,'Biliar'],[19,12,'Lift'],[12,14,'Resepsi'],[12,18,'Parkir']];
     for(const [x,y,n] of names){ctx.strokeText(n,X(x),Y(y)-9);ctx.fillText(n,X(x),Y(y)-9);}
   }
   if(p){dot(p.x,p.y,9,'#151612');dot(p.x,p.y,6,'#ffc367');}

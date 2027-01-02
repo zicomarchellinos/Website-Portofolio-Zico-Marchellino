@@ -1,7 +1,7 @@
-import {sites,palms} from './island.js?v=400';
+import {sites,palms} from './island.js?v=500';
 // Canvas fallback for browsers without a GPU context. Share world state and controls.
 import { ASSET_DATA } from './assets-data.js';
-import { PHONE, FURNITURE, CARS, STAIRS, WARDROBES } from './map.js?v=400';
+import { PHONE, FURNITURE, CARS, STAIRS, WARDROBES } from './map.js?v=500';
 
 export function createLite(canvas,S,tile){
   const ctx=canvas.getContext('2d',{alpha:false});
@@ -11,10 +11,10 @@ export function createLite(canvas,S,tile){
     images[key].src=url;
   }
   const maps={};
-  for(const [key,file] of Object.entries({villa:'villa',sky:'sky',plaster:'tile0',stone:'tile1',carving:'tile2',paving:'tile3'})){
-    images[key]=new Image();images[key].src='assets/v4/'+file+'.webp';
+  for(const [key,file] of Object.entries({villa:'front',jade:'tile1',desk:'desk',rug:'tile3',sky:'sky',plaster:'tile0',stone:'tile1',carving:'tile2',paving:'tile3'})){
+    images[key]=new Image();images[key].src=(['stone','paving','sky'].includes(key)?'assets/v4/':'assets/hotel/')+file+'.webp';
   }
-  for(const key of ['floor','paving','stone','pool']){
+  for(const key of ['floor','paving','stone','pool','plaster','rug']){
     const bake=()=>{
       const surface=document.createElement('canvas');surface.width=surface.height=256;
       const b=surface.getContext('2d');b.drawImage(images[key],0,0,256,256);
@@ -66,7 +66,7 @@ export function createLite(canvas,S,tile){
         let px=S.px+ca*d-dx*w/2,pz=S.py+sa*d-dz*w/2;
         const lit=(S.light ? .95 : .42)*Math.min(1,6/(d+1));
         for(let x=0;x<w;x++,px+=dx,pz+=dz){
-          let map=maps.floor,tint=0,repeat=100;
+          let map=(S.floor===2?maps.rug:maps.plaster)||maps.floor,tint=0,repeat=100;
           if(S.floor===1&&(pz>=16||px>=26)){
             const pier=px>=21&&px<24&&pz>45&&pz<53;
             const pond=px>=17&&px<25&&pz>=21&&pz<32;
@@ -111,10 +111,16 @@ export function createLite(canvas,S,tile){
       if(facade&&images.villa.naturalWidth){
         const plane=(16-S.py)/dy;
         const u=(S.px+dx*plane-11.5)/28+.5;
-        if(u>=0&&u<1){
-          ctx.drawImage(images.villa,Math.floor(u*images.villa.width),0,1,images.villa.height,x,horizon-(8.7-eye)*focal/plane,1,8.7*focal/plane);
+        if(u>=0&&u<1&&!(plane<4&&ch==="E")){
+          ctx.drawImage(images.villa,Math.floor(u*images.villa.width),0,1,images.villa.height,x,horizon-(14.0-eye)*focal/plane,1,14.0*focal/plane);
           if(gy===15)continue;
         }
+      }
+      if(!outside&&S.floor===1&&gy===10&&gx>=10&&gx<14&&!side&&dy<0&&images.jade.naturalWidth&&images.desk.naturalWidth){
+        const col=(offset-10)/4;
+        ctx.drawImage(images.jade,Math.floor((offset%1)*images.jade.width),0,1,images.jade.height,x,top,1,height);
+        ctx.drawImage(images.desk,Math.floor(col*images.desk.width),0,1,images.desk.height,x,top+height*.13,1,height*.44);
+        continue;
       }
       if(tex.naturalWidth) ctx.drawImage(tex,Math.floor((offset%1)*tex.width),0,1,tex.height,x,top,1,height);
       ctx.fillStyle='rgba(6,12,21,'+Math.min(.88,.14+d*.042+(side ? .13 : 0)+(S.locked&&!S.power ? .29 : 0))+')';
@@ -122,7 +128,7 @@ export function createLite(canvas,S,tile){
     }
     const objects=[...FURNITURE,...S.items,...S.batts.map(b=>({...b,ico:'🔋'})),
       ...WARDROBES.map(a=>({...a,img:'cabinet',size:1.9})),
-      ...CARS.map(a=>({...a,ico:'🚘',size:1.2})),{...STAIRS,floor:S.floor,ico:'🪜',size:1.6},
+      ...CARS.map(a=>({...a,ico:'🚘',size:1.2})),{...STAIRS,floor:S.floor,icon:'lift',size:2.5},
       {x:14,y:4,img:'pool',size:2.2}];
     if(!S.explore&&!S.phone)objects.push({...PHONE,y:PHONE.y+.14,ico:'📱'});
     if(S.hunted)objects.push({...S.ghost,floor:S.ghostFloor,img:'ghost',size:2.2});
@@ -150,7 +156,12 @@ export function createLite(canvas,S,tile){
       if(obj.icon){
         const r=size*.33,cy=y-(obj.icon==='lamp'?1:1.4)*focal/d;
         ctx.save();ctx.translate(x,cy);
-        if(obj.icon==='seal'){
+        if(obj.icon==='lift'){
+          ctx.fillStyle='#d2ae6f';ctx.fillRect(-r,-r*1.5,2*r,3*r);
+          ctx.fillStyle='#372a20';
+          for(const side of [-1,1])ctx.fillRect(side*r*.47-r*.43,-r*1.08,r*.86,r*2.49);
+          ctx.fillStyle='#23180e';ctx.font='bold '+r*.32+'px Georgia';ctx.textAlign='center';ctx.fillText('LIFT   '+S.floor,0,-1.17*r);
+        }else if(obj.icon==='seal'){
           ctx.strokeStyle='#eb4034';ctx.lineWidth=3;
           for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-r*1.5,side*r);ctx.lineTo(r*1.5,-side*r);ctx.stroke();}
         }else{
@@ -165,6 +176,12 @@ export function createLite(canvas,S,tile){
           }
         }
         ctx.restore();continue;
+      }
+      if(obj.x===PHONE.x&&obj.y===PHONE.y&&images.jade.naturalWidth){
+        ctx.drawImage(images.jade,x-size*.74,y-size*.88,size*1.48,size*.88);
+        ctx.fillStyle='#cca35b';
+        for(const f of [.04,.75,.91])ctx.fillRect(x-size*.76,y-size*f,size*1.52,size*.034);
+        continue;
       }
       if(img?.naturalWidth){
         const sh=obj.img==='pool'?size*.27:size;
