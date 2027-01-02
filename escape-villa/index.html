@@ -56,16 +56,21 @@
     <div class="moon">🌕</div>
     <h1>ESCAPE<br>THE VILLA</h1>
     <p class="story">Pukul 23.00. Kumpulkan <b>🗡️ Keris</b>, <b>🪔 Kemenyan</b>, <b>🌺 Bunga Tujuh Rupa</b> di atas meja, buka gerbang <b>sebelum 03.00</b>. Jangan tertangkap hantu.</p>
-    <button id="startBtn">▶ Start — Mode Story</button>
-    <button id="exploreBtn" class="ghostBtn">🧭 Explore — Keliling Villa</button>
+    <button id="startBtn">▶ Start</button>
+    <div id="modePanel" class="hidden" aria-label="Pilih mode permainan">
+      <h2>Pilih Mode</h2>
+      <button id="survivalBtn">👻 Survival<small>Kumpulkan 3 benda ritual, hindari hantu, keluar sebelum 03.00</small></button>
+      <button id="exploreBtn" class="ghostBtn">🧭 Explore<small>Bebas keliling villa tanpa hantu &amp; timer</small></button>
+      <button id="modeBackBtn" class="ghostBtn">← Kembali</button>
+    </div>
     <button id="settingsBtn" class="ghostBtn">⚙️ Settings</button>
     <button id="aboutBtn" class="ghostBtn">ℹ️ About App</button>
     <div id="aboutPanel" class="hidden" aria-label="About App">
       <h2>About App</h2>
-      <p><b>Escape the Villa</b> · v2.3.0 Welcome Entrance Ringan</p>
+      <p><b>Escape the Villa</b> · v2.3.1 Pilih Mode Ringan</p>
       <h3>Cara main</h3>
       <ul>
-        <li><b>Mode Story:</b> kumpulkan benda ritual sebelum 03.00 sambil menghindari hantu. <b>Mode Explore:</b> bebas keliling villa tanpa hantu, timer, dan ending.</li>
+        <li><b>Mode Survival:</b> kumpulkan benda ritual sebelum 03.00 sambil menghindari hantu. <b>Mode Explore:</b> bebas keliling villa tanpa hantu, timer, dan ending.</li>
         <li>Mulai di depan pintu masuk <b>Welcome to Villa</b> (halaman parkiran mobil di gerbang) — pintu masuk bisa dibuka dan ditutup lagi.</li>
         <li>Kumpulkan 🗡️ Keris Pusaka, 🪔 Kemenyan, dan 🌺 Bunga Tujuh Rupa di atas meja.</li>
         <li>Hindari hantu perempuan berambut panjang berjubah putih noda darah, hemat baterai senter dan stamina, lalu buka gerbang sebelum pukul 03.00.</li>
@@ -94,7 +99,7 @@
       <li>⌨️ WASD + mouse · E interaksi · Shift lari · F senter · M peta</li>
       <li>⚠️ Ada jumpscare. Pakai headphone kalau berani.</li>
     </ul>
-    <p class="credit">v2.3.0 Welcome Entrance Ringan · Three.js (MIT) · tekstur CC0 GitHub · <a href="../nyelip-listrik/">Chainly Games</a></p>
+    <p class="credit">v2.3.1 Pilih Mode Ringan · Three.js (MIT) · tekstur CC0 GitHub · <a href="../nyelip-listrik/">Chainly Games</a></p>
   </div>
 </section>
 <section id="endScreen" class="hidden">

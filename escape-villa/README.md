@@ -73,3 +73,7 @@ kamar lantai 2 via tangga), chase memakai path ke pemain, dan bila nyaris
 tidak bergerak ±2 detik hantu teleport/respawn ke titik patroli terjauh.
 
 Mode Explore di lobby: bebas keliling villa (lantai 1/2, kolam, parkiran) tanpa hantu mengejar, tanpa timer 03.00, tanpa ending; Mode Story tetap seperti semula.
+
+## v2.3.1 — Pilih Mode
+
+Tombol **Start** di lobby membuka pilihan **Explore** atau **Survival** (Survival adalah Mode Story lama: 3 benda ritual, hantu, gerbang sebelum 03.00), dengan tombol Kembali.
