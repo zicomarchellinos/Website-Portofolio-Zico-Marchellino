@@ -1,5 +1,6 @@
-import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, STAIRS, WAYPOINTS, roomName, solid } from './map.js';
+import { MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, START, STAIRS, WAYPOINTS, WINDOWS, FURNITURE, roomName, solid } from './map.js';
 import { VillaAudio } from './audio.js';
+import { ASSET_DATA } from './assets-data.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
@@ -8,6 +9,12 @@ let W=0,H=0,DPR=1;
 function resize(){ DPR=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
   canvas.width=W*DPR; canvas.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
 addEventListener('resize',resize); resize();
+// Asset rumah CC0 (GitHub zuujis-cc0: Poly Haven/ambientCG) — lihat assets/LICENSES.md
+const TEX={};
+for(const n of ['wall','brick','floor','door','window','gate','pool','pooltiles','sofa','bed','coffeetable','cabinet','shelf','rockingchair','dining','mirror','statue','catstatue','planter','tree','plant','irongate']){
+  const im=new Image(); im.src=ASSET_DATA[n]||`assets/${n}.jpg`; TEX[n]=im; }
+const billiardImg=new Image(); billiardImg.src=ASSET_DATA.billiard; TEX.billiard=billiardImg;
+const texReady=im=>im&&im.complete&&im.naturalWidth>0;
 
 // ---------- state ----------
 const S = {};
@@ -188,6 +195,11 @@ function render(){
   const fl=ctx.createLinearGradient(0,horizon,0,H);
   fl.addColorStop(0,'#171310'); fl.addColorStop(1,'#060504');
   ctx.fillStyle=fl; ctx.fillRect(0,horizon,W,H-horizon);
+  // lantai kayu asset CC0: strip perspektif mengikuti gerak pemain
+  if(texReady(TEX.floor)){ const fh=H-horizon;
+    for(let y=0;y<fh;y+=3){ const t=y/fh, v=((S.py*0.7+1/(t+.06)*.14)%1+1)%1;
+      ctx.globalAlpha=.16+.5*t; ctx.drawImage(TEX.floor,0,v*255,256,2, -((S.px*37)%128), horizon+y, W+256, 3); }
+    ctx.globalAlpha=1; }
   // bulan & hujan ringan di area terbuka (selalu digambar samar di langit)
   ctx.fillStyle='rgba(240,238,220,.9)'; ctx.beginPath(); ctx.arc(W*.82,H*.14,26,0,7); ctx.fill();
   ctx.fillStyle='rgba(7,11,24,.85)'; ctx.beginPath(); ctx.arc(W*.82+12,H*.14-6,22,0,7); ctx.fill();
@@ -211,36 +223,40 @@ function render(){
     const base=WALL_COLORS[ch]||WALL_COLORS['#'];
     const lightR=S.light?9.5*flicker*ghostFlicker:2.6;
     const bright=Math.max(.04,Math.min(1,lightR/(d*d*.34+d))) * (side?0.72:1);
-    // tekstur prosedural: bata / papan pintu / jeruji gerbang / air kolam
     const hitX=S.px+dx*(side===0?sdx-ddx:sdy-ddy), hitY=S.py+dy*(side===0?sdx-ddx:sdy-ddy);
     const u=((side===0?hitY:hitX)%1+1)%1;
-    let r=base[0]*bright,g2=base[1]*bright,b=base[2]*bright;
-    if(ch==='#'){ const row=Math.floor(((0)%1)+ (Math.floor(8)) ); }
-    ctx.fillStyle=`rgb(${r|0},${g2|0},${b|0})`;
-    ctx.fillRect(i*3,y0,3,wh);
-    // garis tekstur vertikal
-    ctx.fillStyle='rgba(0,0,0,.35)';
-    if(ch==='G'){ if((u*8)%1<.28) ctx.fillRect(i*3,y0,3,wh); }
-    else if(ch==='D'){ if((u*4)%1<.12) ctx.fillRect(i*3,y0,3,wh); }
-    else if(ch==='#'){ if((u*6)%1<.1) ctx.fillRect(i*3,y0,3,wh); }
-    else if(ch==='P'){ ctx.fillStyle=`rgba(90,180,220,${.25*bright})`; ctx.fillRect(i*3,y0+wh*.45,3,wh*.1); }
-    // garis bata horizontal
-    if(ch==='#'){ ctx.fillStyle='rgba(0,0,0,.28)';
-      for(let j=1;j<6;j++) ctx.fillRect(i*3,y0+wh*j/6,3,Math.max(1,wh*.012)); }
+    const isWindow=ch==='#'&&WINDOWS[S.floor].has(gx+','+gy);
+    let tex = ch==='D'?TEX.door : ch==='G'?TEX.gate : ch==='P'?TEX.pool : isWindow?TEX.window
+      : (S.floor===1&&gy>=15?TEX.brick:TEX.wall);
+    if(ch==='P'){ // kolam renang nyata: dinding rendah, ubin tepi, air refleksi beriak
+      const ph=wh*.40, py=horizon+wh/2-ph;
+      if(texReady(TEX.pooltiles)){ ctx.drawImage(TEX.pooltiles,u*255,0,2,256,i*3,py,3,ph*.22); }
+      if(texReady(tex)){ const shimmer=Math.sin(S.t*2.2+u*14)*6;
+        ctx.drawImage(tex,((u*255+shimmer)%256+256)%256,0,2,256,i*3,py+ph*.22,3,ph*.78); }
+      ctx.fillStyle=`rgba(0,10,14,${1-bright*.85})`; ctx.fillRect(i*3,py,3,ph);
+      ctx.fillStyle=`rgba(190,255,240,${.55*bright})`; ctx.fillRect(i*3,py,3,Math.max(1.5,ph*.045)); // garis ubin tepi berkilau
+      ctx.fillStyle=`rgba(255,160,70,${.20*bright*(0.6+0.4*Math.sin(S.t*3+u*20))})`;
+      ctx.fillRect(i*3,py+ph*.35,3,ph*.16); // refleksi lampu oranye di air
+    } else if(texReady(tex)){
+      ctx.drawImage(tex,u*255,0,2,256,i*3,y0,3,wh);
+      ctx.fillStyle=`rgba(2,2,8,${1-bright})`; ctx.fillRect(i*3,y0,3,wh);
+      if(isWindow){ ctx.fillStyle=`rgba(255,150,55,${.16*bright})`; ctx.fillRect(i*3,y0,3,wh); } // cahaya jendela
+    } else {
+      ctx.fillStyle=`rgb(${base[0]*bright|0},${base[1]*bright|0},${base[2]*bright|0})`;
+      ctx.fillRect(i*3,y0,3,wh);
+    }
   }
   // sprite: benda, baterai, lemari, cermin, hantu
   const sprites=[];
   for(const it of S.items) if(!it.got && it.floor===S.floor) sprites.push({x:it.x,y:it.y,ico:it.ico,size:.55,glow:'#ffd76a',bob:true});
   for(const b of S.batts) if(S.floor===1 && !b.got) sprites.push({x:b.x,y:b.y,ico:'🔋',size:.4,glow:'#9fe870'});
-  for(const w of WARDROBES) if(S.floor===1) sprites.push({x:w.x,y:w.y,ico:'🚪',size:1.05});
-  if(S.floor===1) sprites.push({x:MIRROR.x,y:MIRROR.y,ico:'🪞',size:.95,glow:'#bcd8ff'});
+  for(const w of WARDROBES) if(S.floor===1) sprites.push({x:w.x,y:w.y,img:'cabinet',size:1.1});
+  if(S.floor===1) sprites.push({x:MIRROR.x,y:MIRROR.y,img:'mirror',size:1.05,glow:'#bcd8ff'});
   sprites.push({x:STAIRS.x,y:STAIRS.y,ico:'🪜',size:1.05,glow:'#ffd76a'});
-  // dekor mood villa Bali malam (referensi foto Zico, digambar ulang prosedural/emoji)
+  // furniture asset rumah CC0 per ruangan (sofa, meja makan, billiard, bed, patung, pohon…)
+  for(const f of FURNITURE) if(f.floor===S.floor) sprites.push({x:f.x,y:f.y,img:f.img,size:f.size});
   for(const d of (S.floor===1?[{x:11.5,y:1.5,ico:'🏮',size:.5,glow:'#ff9a3c'},{x:17.5,y:1.5,ico:'🏮',size:.5,glow:'#ff5a3c'},
-    {x:11.5,y:6.5,ico:'🌺',size:.9},{x:17.5,y:6.5,ico:'🌴',size:1.1},
-    {x:10.5,y:3.5,ico:'🗿',size:1.0},{x:18.5,y:3.5,ico:'🗿',size:1.0},
-    {x:6.5,y:16.5,ico:'⛩️',size:1.2,glow:'#ff9a3c'},{x:18.5,y:16.5,ico:'🏮',size:.5,glow:'#ff9a3c'},
-    {x:12.5,y:15.5,ico:'🌺',size:.9},{x:4.5,y:11.5,ico:'🏮',size:.5,glow:'#ff5a3c'}]:[]))
+    {x:6.5,y:16.5,ico:'⛩️',size:1.2,glow:'#ff9a3c'},{x:4.5,y:11.5,ico:'🏮',size:.5,glow:'#ff5a3c'}]:[]))
     sprites.push(d);
   if(S.floor===1) sprites.push({x:POOL.x,y:POOL.y,ico:'🏊',size:.8});
   if(S.floor===1) sprites.push({x:GATE.x,y:GATE.y,ico:S.items.every(i=>i.got)?'🔓':'🔒',size:.8,glow:'#ffd76a'});
@@ -253,15 +269,19 @@ function render(){
     if(Math.abs(rel)>FOV*.75||d<.2) continue;
     const sx=(0.5+rel/FOV)*W, col=Math.floor(sx/3);
     if(col>=0&&col<cols&&zbuf[col]<d-.25) continue;
-    const size=H*s.size/Math.max(.4,d);
+    let size=H*s.size/Math.max(.4,d);
     const bob=s.bob?Math.sin(S.t*3+s.x)*size*.05:(s.ghost?Math.sin(S.ghost.phase)*size*.06:0);
     const sy=horizon+size*.42+bob;
     const lightR=S.light?8:2.4, bright=Math.max(.12,Math.min(1,lightR/(d*d*.5+d)));
     ctx.save(); ctx.globalAlpha=s.ghost?Math.min(1,bright+.25):bright;
     if(s.glow){ ctx.shadowColor=s.glow; ctx.shadowBlur=24*bright; }
     if(s.ghost){ ctx.shadowColor='#cfe8ff'; ctx.shadowBlur=34; }
-    ctx.font=`${size}px serif`; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-    ctx.fillText(s.ico,sx,sy); ctx.restore();
+    if(s.img&&texReady(TEX[s.img])){ const im=TEX[s.img]; size*=.62; const iw=size*(im.naturalWidth/im.naturalHeight);
+      ctx.drawImage(im,sx-iw/2,sy-size,iw,size);
+      ctx.fillStyle=`rgba(2,2,8,${(1-bright)*.55})`; ctx.fillRect(sx-iw/2,sy-size,iw,size);
+    } else { ctx.font=`${size}px serif`; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+      ctx.fillText(s.ico,sx,sy); }
+    ctx.restore();
   }
   // kabut melayang + pendaran lampu oranye/merah khas villa Bali malam
   for(let i=0;i<5;i++){ const fy=H*(.38+i*.13)+Math.sin(S.t*.4+i*1.7)*14;

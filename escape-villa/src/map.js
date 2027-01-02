@@ -88,3 +88,22 @@ export function tileAt(map,x,y){
   return map[gy][gx];
 }
 export function solid(ch){ return ch==='#'||ch==='G'||ch==='P'; }
+// Jendela pada sel dinding (tekstur kaca bingkai bercahaya)
+export const WINDOWS = {
+  1: new Set(['11,0','14,0','16,0','25,2','25,3','0,7','0,12','25,12','11,19','15,19']),
+  2: new Set(['4,0','13,0','21,0','25,7','0,11','25,16']),
+};
+// Furniture asset rumah (sprite CC0 Poly Haven via GitHub zuujis-cc0, lihat assets/LICENSES.md)
+export const FURNITURE = [
+  {img:'sofa',x:13.5,y:7.3,floor:1,size:1.15},{img:'coffeetable',x:13.5,y:8.6,floor:1,size:.7},
+  {img:'rockingchair',x:16.5,y:8.5,floor:1,size:.95},{img:'dining',x:5.6,y:7.5,floor:1,size:1.1},
+  {img:'billiard',x:4.5,y:12.5,floor:1,size:1.25},{img:'bed',x:21.5,y:2.6,floor:1,size:1.2},
+  {img:'shelf',x:2.5,y:2.5,floor:1,size:1.05},{img:'statue',x:11.3,y:2.5,floor:1,size:1.1},
+  {img:'planter',x:16.6,y:2.5,floor:1,size:.8},{img:'tree',x:11.3,y:4.5,floor:1,size:1.2},
+  {img:'plant',x:18.5,y:11.5,floor:1,size:.85},{img:'catstatue',x:6.5,y:16.5,floor:1,size:.9},
+  {img:'statue',x:18.5,y:16.5,floor:1,size:1.1},{img:'sofa',x:18.5,y:14.5,floor:1,size:1.1},
+  {img:'bed',x:4.5,y:3.8,floor:2,size:1.25},{img:'mirror',x:13.5,y:2.5,floor:2,size:1.05},
+  {img:'shelf',x:21.5,y:2.5,floor:2,size:1.05},{img:'sofa',x:4.5,y:11.5,floor:2,size:1.15},
+  {img:'rockingchair',x:16.5,y:7.5,floor:2,size:.95},{img:'cabinet',x:2.5,y:7.5,floor:2,size:1.1},
+  {img:'dining',x:21.5,y:16.5,floor:2,size:1.05},
+];

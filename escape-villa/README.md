@@ -13,7 +13,7 @@ Game horror 3D di browser (raycasting, modular JS, ringan di HP). Kumpulkan tiga
 - Stamina sprint, bersembunyi di lemari, dua ending (lolos / tertangkap atau pukul 03.00)
 - Jam 23.00 → 03.00 (6 menit nyata)
 - Fullscreen mobile (tombol ⛶, otomatis saat mulai), canvas 100dvh, portrait & landscape
-- Kontrol sentuh: joystick kiri, swipe kanan untuk kamera, tombol Ambil / Lari / Senter / Sembunyi
+- Kontrol sentuh: joystick kiri, swipe kanan untuk kamera, tombol Ambil / Lari / Lompat / Ngumpet / Senter / Sembunyi
 - Desktop: WASD + mouse (pointer lock), E interaksi, Shift lari, F senter, C sembunyi
 
 ## Jalankan lokal
@@ -25,4 +25,12 @@ npm run dev
 Villa Bali malam dari referensi foto Zico (kolam hijau lampu oranye, kolam merah berkabut, kolam panjang dengan pohon merah & patung): kolam panjang refleksi hijau, lampu oranye/merah, pohon kamboja, patung, gazebo, kabut melayang. Foto referensi tidak disalin sebagai asset publik; mood-nya digambar ulang prosedural.
 
 ## Assets & lisensi
-Semua visual (tekstur dinding/pintu/gerbang/kolam, sprite emoji sistem) dan suara dibuat prosedural/orisinal di kode — tidak ada file asset eksternal, jadi tidak ada kewajiban atribusi pihak ketiga. Referensi lisensi bebas yang diverifikasi saat riset: three.js (MIT, https://github.com/mrdoob/three.js) dan katalog asset CC0 di GitHub; asset eksternal tidak dipakai di rilis ini karena unduhan asset tidak disetujui saat build.
+Asset rumah bebas dari GitHub (CC0 1.0, diverifikasi dari LICENSE repo sumber):
+mirror `zuujis-cc0` — tekstur ambientCG (plester dinding, bata, lantai kayu, ubin kolam)
+dan sprite furniture Poly Haven (sofa, tempat tidur, meja makan, lemari, rak, kursi goyang,
+cermin, patung, pohon, tanaman, gerbang besi). Pintu kayu panel + handle, jendela kaca
+bingkai bercahaya, gerbang, dan air kolam refleksi ubin tepi adalah turunan orisinal dari
+tekstur CC0 tersebut; meja billiard digambar orisinal. Detail: `assets/LICENSES.md`.
+Asset ter-embed sebagai data-URI di `src/assets-data.js` (total ±200 KB) agar ringan di HP
+dan bisa di-push text-only; file sumbernya ada di `assets/`.
+Suara prosedural orisinal WebAudio. Foto referensi Zico hanya mood, tidak disalin.
