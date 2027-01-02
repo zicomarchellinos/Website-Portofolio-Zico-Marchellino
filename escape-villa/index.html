@@ -3,36 +3,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Escape the Villa — Bali Nightmare</title>
 <meta name="description" content="Game horror 3D browser: kumpulkan tiga benda ritual, hindari hantu, buka gerbang villa sebelum pukul 03.00.">
-<link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=320"></head>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="styles.css?v=400"></head>
 <body>
 <main id="app">
 <canvas id="game" aria-label="Escape the Villa"></canvas>
 <div id="hud" class="hidden">
   <div id="topbar">
-    <div class="pill">🕰️ <b id="clock">23:00</b></div>
-    <div class="pill" id="itemsPill">🗡️ <span id="it-keris">○</span> 🪔 <span id="it-kemenyan">○</span> 🌺 <span id="it-bunga">○</span></div>
-    <button id="mapBtn" aria-label="Peta">🗺️</button>
-    <button id="muteBtn" aria-label="Suara">🔊</button>
-    <button id="pauseBtn" aria-label="Jeda">⏸</button>
+    <div class="pill"><b id="clock">23:00</b></div>
+    <div class="pill" id="itemsPill"><span id="it-keris">○</span> <span id="it-kemenyan">○</span> <span id="it-bunga">○</span></div>
+    <button id="mapBtn" aria-label="Peta"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/></svg></button>
+    <button id="muteBtn" aria-label="Suara"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+    <button id="pauseBtn" aria-label="Jeda"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></svg></button>
   </div>
-  <canvas id="minimap" width="156" height="120" aria-label="Minimap"></canvas>
-  <div id="objective">Kumpulkan 3 benda ritual, lalu buka gerbang sebelum 03.00</div>
+  <canvas id="minimap" width="240" height="240" aria-label="Minimap"></canvas>
+  <div id="mission"><div id="stepNo"></div><div id="objective"></div><div id="location"></div><div id="rail"><div id="progress"></div></div></div>
   <aside id="chapterText" hidden aria-live="polite"><b id="chapterTitle"></b><span id="chapterLine"></span></aside>
   <div id="prompt" class="hidden"></div>
   <div id="bars">
-    <div class="bar"><label>🏃 Stamina</label><div class="track"><div id="stamBar"></div></div></div>
-    <div class="bar"><label>🔦 Baterai</label><div class="track"><div id="battBar"></div></div></div>
+    <div class="bar"><label>STAMINA</label><div class="track"><div id="stamBar"></div></div></div>
+    <div class="bar"><label>SENTER</label><div class="track"><div id="battBar"></div></div></div>
   </div>
   <div id="cross">·</div>
   <div id="touch">
     <div id="joy"><div id="joyKnob"></div></div>
     <div id="btns">
-      <button id="btnInteract" aria-label="Interaksi">✋<small>Ambil</small></button>
-      <button id="btnSprint" aria-label="Sprint">🏃<small>Lari</small></button>
-      <button id="btnJump" aria-label="Lompat">⬆️<small>Lompat</small></button>
-      <button id="btnCrouch" aria-label="Ngumpet">🧎<small>Ngumpet</small></button>
-      <button id="btnLight" aria-label="Senter">🔦<small>Senter</small></button>
-      <button id="btnHide" aria-label="Bersembunyi">🚪<small>Sembunyi</small></button>
+      <button id="btnInteract" aria-label="Interaksi"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 13V6q1-3 3 0v5-8q2-2 3 0v8-7q2-2 3 0v7-5q3-2 3 1v9q0 6-6 6-3 0-6-4l-4-6q0-2 2-1Z"/></svg><small>Aksi</small></button>
+      <button id="btnSprint" aria-label="Sprint"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M5 11l3-4h5l4 5h4M13 7l-3 7 6 2v6M10 14l-3 5H2"/></svg><small>Lari</small></button>
+      <button id="btnJump" aria-label="Lompat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 18V3M5 10l7-7 7 7M4 21h16"/></svg><small>Lompat</small></button>
+      <button id="btnCrouch" aria-label="Ngumpet"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M16 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 9l-7 4 8 2-3 5H4m9-11 3 4h5"/></svg><small>Ngumpet</small></button>
+      <button id="btnLight" aria-label="Senter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3h8v4l-2 4v10h-4V11L8 7ZM8 7h8M10 12h4"/></svg><small>Senter</small></button>
+      <button id="btnHide" aria-label="Bersembunyi"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V3h14v18M3 21h18M9 6v15M13 13h1"/></svg><small>Sembunyi</small></button>
     </div>
   </div>
   <div id="hideOverlay" class="hidden"><p>Kamu bersembunyi di lemari…<br><small>Gerak / ketuk Sembunyi lagi untuk keluar</small></p></div>
@@ -65,7 +65,7 @@
       <button id="aboutBtn"><svg viewBox="0 0 24 24"><path d="M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 1-4-2-9-1ZM12 6v14"/></svg>Panduan &amp; kredit</button>
     </nav>
   </div>
-  <footer><span>V 3.2</span><span id="renderLabel">BALI  ·  23.00 WITA</span></footer>
+  <footer><span>V 4.0</span><span id="renderLabel">BALI  ·  23.00 WITA</span></footer>
   <div id="lobbyOverlay" class="hidden">
    <div class="card lobbyCard">
     <button id="modeBackBtn">← Kembali</button>
@@ -76,12 +76,12 @@
     </div>
     <div id="aboutPanel" class="hidden">
       <h2>Panduan &amp; kredit</h2>
-      <p><b>Escape the Villa</b> · v3.2 · Bali Nightmare</p>
+      <p><b>Escape the Villa</b> · v4.0 · Bali Nightmare</p>
       <h3>Cara main</h3>
       <ul>
         <li><b>Cerita</b> — ambil ponsel Nara di meja resepsionis. Ikuti tanda emas di peta. Buka Jeda untuk membaca ulang pesan. <b>Dunia terbuka</b> bebas keliling villa tanpa hantu, timer, dan ending.</li>
         <li>Mulai di jalan pesisir. Pilih tujuan dari Jeda dan ikuti panah. Titik biru muda menandai foto Nara. Kumpulkan semuanya agar senter lebih hemat.</li>
-        <li>Ikuti petunjuk Nara dari ruang makan ke kolam, lalu naik tangga ke kamar utama.</li>
+        <li>Pulihkan listrik, cari kemenyan dan bakar di altar. Ikuti rute emas ke kolam, lalu ke kamar utama. Bawa keris ke pintu masuk untuk memutus segel.</li>
         <li>Hindari hantu perempuan berambut panjang berjubah putih noda darah, hemat baterai senter dan stamina, lalu buka gerbang sebelum pukul 03.00.</li>
         <li>📱 Joystick kiri untuk jalan, geser kanan untuk kamera, tombol Ambil / Lari / Lompat / Ngumpet / Senter / Sembunyi, ikon 🗺️ untuk peta.</li>
         <li>⌨️ WASD + mouse · E interaksi · Shift lari · Spasi lompat · F senter · M peta.</li>
@@ -113,6 +113,18 @@
  <div id="fadeShot"></div><button id="skipScene">Lewati  »</button>
  <div id="subtitles"><b id="shotTitle"></b><div id="shotLine"></div></div>
 </div>
+<section id="atlas" class="hidden">
+ <div class="mapFrame"><div><small id="atlasSteps"></small><h2 id="atlasName"></h2>
+ <p id="atlasGoal"></p><p class="legend">◆ Rute emas · tujuan aktif<br>● Biru · tangga atau foto<br>● Merah · penunggu</p>
+ <button id="closeAtlas">Kembali</button></div>
+ <canvas id="worldChart" width="680" height="680" aria-label="Denah dan rute"></canvas></div>
+</section>
+<section id="breaker" class="hidden">
+ <div class="panelBox"><small>VILA SENJA &nbsp; / &nbsp; PANEL 01</small><h2>Pulihkan listrik</h2>
+ <p>Nyalakan ketiga sakelar. Tiap sakelar juga membalik posisi sakelar di sebelahnya.</p>
+ <div class="switches"><button id="switch0"></button><button id="switch1"></button><button id="switch2"></button></div>
+ <button id="leavePanel">Tutup panel</button></div>
+</section>
 <section id="callScreen" class="hidden">
  <div class="card"><p class="chapter">PANGGILAN MASUK</p><h1>Nara</h1>
  <p class="story">Di balik gerbang, seseorang mengetuk kaca mobil dari dalam. Ponsel di tanganmu berdering. Nama adikmu muncul lagi.</p>
@@ -139,6 +151,6 @@
   </div>
 </section>
 </main>
-<script type="module" src="src/main.js?v=320"></script>
+<script type="module" src="src/main.js?v=400"></script>
 </body></html>
 

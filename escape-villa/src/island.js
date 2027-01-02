@@ -20,8 +20,12 @@ export function island(villa){
     for(let i=0;i<w;i++)cells[z][x+i]='#';
     for(let i=0;i<h;i++)cells[z+i][x]=cells[z+i][x+w-1]='#';
   }
+  // Garden pond with a pedestrian crossing, between the coast and the villa.
+  for(let z=21;z<=31;z++)for(let x=17;x<=24;x++){
+    if(z!==26&&z!==27)cells[z][x]='P';
+  }
   for(let z=2;z<45;z+=3)for(let x=2;x<49;x+=3){
-    if((x<26&&z<21)||Math.abs(x-12)<3||Math.abs(z-18)<2||Math.abs(z-35)<2||
+    if((x>=16&&x<=25&&z>=20&&z<=32)||(x<26&&z<21)||Math.abs(x-12)<3||Math.abs(z-18)<2||Math.abs(z-35)<2||
       Math.abs(x-22)<2||Math.abs(x-36)<2||Math.sin(x*32+z*7)<-.28||
       sites.some(([a,b])=>Math.hypot(a-x,b-z)<3)||
       huts.some(([a,b,w,h])=>x>=a-1&&x<=a+w&&z>=b-1&&z<=b+h))continue;

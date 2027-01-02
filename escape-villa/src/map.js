@@ -1,4 +1,4 @@
-import {island,district} from './island.js?v=320';
+import {island,district} from './island.js?v=400';
 // Escape the Villa — denah villa. # dinding, D pintu, E pintu masuk utama, G gerbang, P kolam, . lantai
 export const VILLA = [
   "##########################",
@@ -15,7 +15,7 @@ export const VILLA = [
   "####D#####...#...........#",
   "#........#...D...........#",
   "#........D...#...#...#...#",
-  "#........#...#...#...#...#",
+  "#........#...#...#...D...#",
   "###########E##############",
   "#........................#",
   "#........................#",
@@ -44,12 +44,12 @@ export const MAP2 = [
   "#........#...............#",
   "#........D...........S...#",
   "#........#...............#",
-  "####D#####...............#",
-  "#........#...............#",
-  "##########...............#",
-  "#........................#",
-  "#........................#",
-  "#........................#",
+  "####D#####...D######D#####",
+  "#........#.......#.......#",
+  "##########.......D.......#",
+  "#................#.......#",
+  "#................#.......#",
+  "#................#.......#",
   "##########################",
 ];
 export const STAIRS = { x:22.5, y:11.5 };
@@ -57,6 +57,8 @@ export const STAIRS = { x:22.5, y:11.5 };
 export function roomName(floor,x,y){
   if(floor===1&&(y>=20||x>=26)) return district(x,y);
   if(floor===2){
+    if(y>=14&&x>=18)return 'Ruang arsip';
+    if(y>=14&&x>=10)return 'Galeri';
     if(y<6&&x<10) return '🛏️ Kamar Utama · Lantai 2';
     if(y<6&&x<18) return '🪞 Kamar Anak · Lantai 2';
     if(y<6) return '📚 Ruang Baca · Lantai 2';
@@ -107,6 +109,10 @@ export const WINDOWS = {
 };
 // Furniture asset rumah (sprite CC0 Poly Haven via GitHub zuujis-cc0, lihat assets/LICENSES.md)
 export const FURNITURE = [
+  {img:'shelf',x:19.4,y:14.55,floor:2,size:1.5},
+  {img:'shelf',x:22.8,y:14.55,floor:2,size:1.5},
+  {img:'statue',x:14.5,y:16.5,floor:2,size:1.35},
+  {img:'plant',x:16.5,y:18,floor:2,size:1.3},
   {img:'coffeetable',x:11.5,y:12.15,floor:1,size:1.1},
   {img:'plant',x:10.35,y:11.42,floor:1,size:1.2},
   {img:'shelf',x:15.4,y:10.35,floor:1,size:1.5},

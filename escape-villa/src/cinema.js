@@ -7,7 +7,7 @@ const sequences={
   ],
   seal:[
     [1.8,[11.4,1.5,12.98],[11.55,1.5,13.24],[11.5,1.34,15.65],'23.00   /   Resepsionis','Pintu terbanting. Gerendelnya bergerak sendiri.'],
-    [3.9,[11.55,1.45,13.48],[11.18,1.42,13.28],[9.5,1.45,13.5],'Nara','“Cari kemenyan di ruang makan. Sebelum jam tiga, Kak.”']
+    [3.9,[11.55,1.45,13.48],[11.18,1.42,13.28],[9.5,1.45,13.5],'Nara','“Panel di samping pintu, Kak. Cepat, nyalakan listriknya!”']
   ],
   escape:[[4,[11.5,1.7,18.3],[9.35,1.5,17.7],[6.2,1.1,17.5],'05.16   /   Parkiran','“Kak? Kita pulang, ya. Aku takut.”']],
   echo:[[4,[11.5,1.55,16.9],[11.5,1.55,14],[11.5,1.2,12.15],'Tujuh hari kemudian','“Kak… gantikan aku sebentar.”']]

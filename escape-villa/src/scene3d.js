@@ -1,11 +1,12 @@
-import {coast} from './coast.js?v=320';
-// Escape the Villa v3 — true 3D (Three.js MIT) villa mesh.
+import {buildEstate} from './estate.js?v=400';
+import {coast} from './coast.js?v=400';
+// Escape the Villa v4 — true 3D (Three.js MIT) villa mesh.
 // Model dibangun prosedural (bukan model Sketchfab/Silent Hill).
 // Tekstur CC0 dari assets-data (Poly Haven/ambientCG via GitHub zuujis-cc0).
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { Reflector } from './vendor/Reflector.js';
 import * as THREE from './vendor/three.module.min.js';
-import { VILLA, PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js?v=320';
+import { VILLA, PHONE, MAP, MAP2, ITEMS, BATTERIES, WARDROBES, MIRROR, POOL, GATE, ENTRANCE, CARS, STAIRS, WINDOWS, FURNITURE } from './map.js?v=400';
 import { ASSET_DATA } from './assets-data.js';
 
 const FLOOR_Y = { 1: 0, 2: 3.6 };
@@ -21,17 +22,18 @@ export function createVillaScene(canvas, S) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[quality]));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.16;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x060913);
-  scene.fog = new THREE.FogExp2(0x0a0e1a, 0.028);
+  scene.fog = new THREE.FogExp2(0x152534, 0.031);
   const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 44);
 
   // ---------- tekstur CC0 ----------
   const loader = new THREE.TextureLoader();
   function tex(name, rx = 1, ry = 1) {
-    const t = loader.load(ASSET_DATA[name] || `assets/${name}.jpg`);
+    const files={wall:'tile0',brick:'tile1',door:'tile2',path:'tile3',sky:'sky'};
+    const t = loader.load(files[name] ? 'assets/v4/'+files[name]+'.webp' : ASSET_DATA[name] || `assets/${name}.jpg`);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = quality !== 'rendah' ? 2 : 1;
     return t;
@@ -161,7 +163,7 @@ export function createVillaScene(canvas, S) {
   }
 
   // ---------- cahaya ----------
-  scene.add(new THREE.HemisphereLight(0x657da5, 0x483429, 1.05));
+  scene.add(new THREE.HemisphereLight(0x7697c4, 0x67472e, 1.1));
   const flash = new THREE.SpotLight(0xffe6b8, 0, 14, .59, .76, 1.45); scene.add(flash); scene.add(flash.target);
   renderer.shadowMap.type = THREE.PCFShadowMap;
   flash.shadow.mapSize.set(512, 512);
@@ -179,7 +181,7 @@ export function createVillaScene(canvas, S) {
   const zoneLightA = point(14, 2.4, 3.5, 0x2ee6c8, 16, 11);
   const zoneLightB = point(14, 2.6, 12, 0xff9a3c, 14, 12);
   const ZONES = [
-    [12,2.6,26,0xffb469,14],[10,2.5,35,0xffad53,12],[36,3,26,0xff9646,14],[36,2.5,8,0xff9c43,13],[22,2.3,46,0x67c7ec,14],[5,2.5,27,0xffbb67,13],[11.5,2.55,12.65,0xffaf62,8],[14,2.4,3.5,0x2ee6c8,16],[14,2.6,12,0xff9a3c,14],[4.5,2.6,12.5,0xffb45e,10],
+    [11.5,2.4,17,0xffad53,17],[12,2.6,26,0xffb469,14],[10,2.5,35,0xffad53,12],[36,3,26,0xff9646,14],[36,2.5,8,0xff9c43,13],[22,2.3,46,0x67c7ec,14],[5,2.5,27,0xffbb67,13],[11.5,2.55,12.65,0xffaf62,8],[14,2.4,3.5,0x2ee6c8,16],[14,2.6,12,0xff9a3c,14],[4.5,2.6,12.5,0xffb45e,10],
     [4.5,2.4,2.5,0xff3b2f,9],[21.5,2.6,4,0xff9a3c,10],[21.5,2.6,16.5,0xffb45e,10],
     [17,FLOOR_Y[2]+2.6,11.5,0xffa050,16],[4.5,FLOOR_Y[2]+2.6,7.5,0xff9a3c,11],
     [21.5,FLOOR_Y[2]+2.6,4,0xff9a3c,10],[13,2.6,17.5,0xffa050,12]];
@@ -280,7 +282,6 @@ export function createVillaScene(canvas, S) {
       box(grp, 1.04, .1, .34, 0, 2.28, 0, M.woodDark);
       const pivot = new THREE.Group(); pivot.position.set(-.42, 0, 0); pivot.userData.isDoorPivot = true; grp.add(pivot);
       const leaf = box(pivot, .84, 2.18, .07, .42, 1.09, 0, M.door);
-      box(pivot, .6, .8, .03, .42, 1.55, .05, M.wood); box(pivot, .6, .7, .03, .42, .55, .05, M.wood);
       sph(pivot, .045, .74, 1.05, .09, M.brass); cyl(pivot, .018, .018, .1, .74, 1.05, .04, M.brass).rotation.x = Math.PI / 2;
       box(pivot, .05, .16, .02, .74, .88, .055, M.brass); // lubang kunci
       if (floor === 2) { const plate = box(grp, .3, .18, .03, 0, 1.95, .19, M.brass); plate.material = M.brass; }
@@ -290,6 +291,7 @@ export function createVillaScene(canvas, S) {
   }
   const g1 = buildFloor(1, VILLA), g2 = buildFloor(2, MAP2);
 
+  const estate=buildEstate(g1,g2,{box,cyl,sph,glowSprite,tex,M});
   const updateCoast=coast(g1,{box,cyl,sph,glowSprite,tex,M});
   // Reception counter and a lit phone facing the entrance.
   const counter = new THREE.MeshStandardMaterial({map:tex('floor',2,1),roughness:.57});
@@ -304,7 +306,7 @@ export function createVillaScene(canvas, S) {
   const screenMat=new THREE.MeshBasicMaterial({color:0x82ecff});
   box(phone,.145,.264,.01,0,0,.016,screenMat);
   const halo=glowSprite(phone,0,0,.045,0x82ecff,.68,.63);
-  box(g1,26,.018,3,13,.001,17.5,new THREE.MeshStandardMaterial({map:tex('brick',17,2),color:0x777e87,roughness:.42}));
+  box(g1,26,.018,3,13,.001,17.5,new THREE.MeshStandardMaterial({map:tex('path',10,1),color:0x777e87,roughness:.42}));
   for(const x of [3,7,11.5,16,20,23]){
     box(g1,4.5,2.7,.48,x,4.55,15.6,M.wall2);
     box(g1,1.4,1.62,.09,x,4.6,15.9,M.woodDark);
@@ -555,14 +557,14 @@ export function createVillaScene(canvas, S) {
     for (const side of [-1, 1]) {
       const pivot = new THREE.Group();
       pivot.position.set(ex + side * .5, 0, ez + .28); pivot.userData.isDoorPivot = true; g.add(pivot);
-      box(pivot, .5, 2.42, .09, -side * .25, 1.21, 0, M.door);
-      box(pivot, .34, .85, .04, -side * .25, 1.72, .06, M.wood);
-      box(pivot, .34, .8, .04, -side * .25, .62, .06, M.wood);
+      const carved=M.door.clone();
+      carved.map=M.door.map.clone(); carved.map.repeat.x=.5;carved.map.offset.x=side>0 ? .5 : 0;
+      box(pivot, .5, 2.42, .09, -side * .25, 1.21, 0, carved);
       sph(pivot, .055, -side * .09, 1.08, .1, M.brass);
       cyl(pivot, .02, .02, .3, -side * .09, 1.08, .1, M.brass); // handle tarik kuningan
       doorPivots.set(`entrance,${side}`, { pivot, open01: 0, entrance: true, side });
     }
-    // papan WELCOME TO VILLA (tekstur canvas orisinal) di atas pintu
+    // papan VILA  SENJA (tekstur canvas orisinal) di atas pintu
     const sc = document.createElement('canvas'); sc.width = 1024; sc.height = 192;
     const s2 = sc.getContext('2d');
     s2.fillStyle = '#241407'; s2.fillRect(0, 0, 1024, 192);
@@ -570,7 +572,7 @@ export function createVillaScene(canvas, S) {
     s2.fillStyle = '#f3d98b'; s2.textAlign = 'center'; s2.textBaseline = 'middle';
     s2.font = '700 92px Georgia, "Times New Roman", serif';
     s2.shadowColor = 'rgba(255,170,60,.85)'; s2.shadowBlur = 26;
-    s2.fillText('WELCOME TO VILLA', 512, 100);
+    s2.fillText('VILA  SENJA', 512, 100);
     const signTex = new THREE.CanvasTexture(sc); signTex.colorSpace = THREE.SRGBColorSpace; signTex.anisotropy = 4;
     box(g, 3.1, .62, .12, ex, 2.92, ez + .56, M.woodDark);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.95, .55),
@@ -963,6 +965,11 @@ export function createVillaScene(canvas, S) {
     }
     illuminate(zoneLightA,best,1);
     illuminate(zoneLightB,second,.8);
+    const blackout=S.locked&&!S.power;
+    if(blackout){zoneLightA.intensity*=.12;zoneLightB.intensity*=.12;}
+    M.glassGlow.emissiveIntensity=blackout ? .05 : .85;
+    M.lampGlow.color.setHex(blackout?0x39271d:0xffca8c);
+    estate(S,t,camera);
     updateCoast(t,S,camera);
     updateMirrors();
     for (const plant of foliage) {

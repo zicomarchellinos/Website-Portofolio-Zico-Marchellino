@@ -1,7 +1,7 @@
-import {sites,palms} from './island.js?v=320';
+import {sites,palms} from './island.js?v=400';
 // Canvas fallback for browsers without a GPU context. Share world state and controls.
 import { ASSET_DATA } from './assets-data.js';
-import { PHONE, FURNITURE, CARS, STAIRS, WARDROBES } from './map.js?v=320';
+import { PHONE, FURNITURE, CARS, STAIRS, WARDROBES } from './map.js?v=400';
 
 export function createLite(canvas,S,tile){
   const ctx=canvas.getContext('2d',{alpha:false});
@@ -10,17 +10,29 @@ export function createLite(canvas,S,tile){
     images[key]=new Image();
     images[key].src=url;
   }
+  const maps={};
+  for(const [key,file] of Object.entries({villa:'villa',sky:'sky',plaster:'tile0',stone:'tile1',carving:'tile2',paving:'tile3'})){
+    images[key]=new Image();images[key].src='assets/v4/'+file+'.webp';
+  }
+  for(const key of ['floor','paving','stone','pool']){
+    const bake=()=>{
+      const surface=document.createElement('canvas');surface.width=surface.height=256;
+      const b=surface.getContext('2d');b.drawImage(images[key],0,0,256,256);
+      maps[key]=b.getImageData(0,0,256,256).data;
+    };
+    if(images[key].naturalWidth)bake();else images[key].onload=bake;
+  }
   images.ghost=new Image();
   const svg=document.getElementById('ghostFace').cloneNode(true);
   svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
   images.ghost.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.outerHTML);
-  let w,h,focal,depth;
+  let w,h,focal,depth,ground;
   function resize(){
     const scale=Math.min(1,720/Math.max(innerWidth,innerHeight));
     w=canvas.width=Math.round(innerWidth*scale);
     h=canvas.height=Math.round(innerHeight*scale);
     focal=Math.max(w*.61,h*.64);
-    depth=new Float32Array(w);
+    depth=new Float32Array(w);ground=ctx.createImageData(w,h);
   }
   resize();
   function render(){
@@ -30,33 +42,41 @@ export function createLite(canvas,S,tile){
     const bg=ctx.createLinearGradient(0,0,0,h);
     bg.addColorStop(0,outside?'#13233a':'#171113');bg.addColorStop(.5,'#090e17');bg.addColorStop(1,outside?(S.py>=44?'#166477':'#485c43'):'#563b28');
     ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-    if(outside){
-      const t=performance.now()*.001;
-      const moon=Math.atan2(-25,15)-S.pa;
-      if(Math.cos(moon)>.1){
-        const x=w/2+focal*Math.tan(moon),y=horizon-h*.29;
-        const glow=ctx.createRadialGradient(x,y,0,x,y,h*.19);
-        glow.addColorStop(0,'#efffff');glow.addColorStop(.18,'#cce8f8');glow.addColorStop(.19,'#72a3cb55');glow.addColorStop(1,'#729ab800');
-        ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
-      }
-      // Project ground strips using the same perspective as the wall rays.
-      for(let row=Math.max(0,Math.floor(horizon)+1);row<h;row+=3){
+    const time=performance.now()*.001;
+    if(outside&&images.sky.naturalWidth){
+      const sw=Math.max(w,h*1.9);
+      const offset=((S.pa/Math.PI+.15)%1+1)%1*sw;
+      for(let i=-1;i<=1;i++)ctx.drawImage(images.sky,i*sw-offset,horizon-h*.73,sw+.5,h*.83);
+    }
+    // Perspective texture sampling. Write one scanline at a time, then upload once.
+    if(maps.floor&&maps.stone&&maps.pool&&maps.paving){
+      const pixels=ground.data;
+      const start=Math.max(0,Math.floor(horizon)+1);
+      for(let row=start;row<h;row++){
         const d=eye*focal/(row-horizon);
-        if(d>48)continue;
-        for(let x=0;x<w;x+=5){
-          const u=(x-w/2)/focal,px=S.px+d*(ca-u*sa),pz=S.py+d*(sa+u*ca);
-          if(pz<19&&px<26)continue;
-          const pier=px>=21&&px<24&&pz>45&&pz<53;
-          const path=Math.abs(px-12)<2&&pz<35&&pz>=20||Math.abs(pz-35)<1.5||Math.abs(px-22.5)<1.5&&pz>35||Math.abs(px-36.5)<1.5&&pz<35||Math.abs(pz-17.5)<1.5;
-          const seam=Math.floor(px*3+Math.floor(pz*3)*.5)%2===0;
-          ctx.globalAlpha=Math.max(.1,1-d/34);
-          ctx.fillStyle=pier?(Math.floor(pz*6)%2?'#715440':'#604536'):
-            pz>=47?(Math.sin(t*2+pz*12+px*2)>.7?'#478490':'#135d6b'):
-            pz>=43?'#817763':path?(seam?'#696662':'#625e59'):(seam?'#2a523f':'#284837');
-          ctx.fillRect(x,row,5,3);
+        const dx=-sa*d/focal,dz=ca*d/focal;
+        let px=S.px+ca*d-dx*w/2,pz=S.py+sa*d-dz*w/2;
+        const lit=(S.light ? .95 : .42)*Math.min(1,6/(d+1));
+        for(let x=0;x<w;x++,px+=dx,pz+=dz){
+          let map=maps.floor,tint=0,repeat=100;
+          if(S.floor===1&&(pz>=16||px>=26)){
+            const pier=px>=21&&px<24&&pz>45&&pz<53;
+            const pond=px>=17&&px<25&&pz>=21&&pz<32;
+            const path=Math.abs(px-12)<2&&pz<35&&pz>=20||Math.abs(pz-35)<1.5||Math.abs(px-22.5)<1.5&&pz>35||Math.abs(px-36.5)<1.5&&pz<35||Math.abs(pz-17.5)<1.5;
+            if(pier||pond&&pz>=26&&pz<28)map=maps.floor;
+            else if(pond||pz>=47){map=maps.pool;tint=2;repeat=50;}
+            else if(path||pz>=43){map=maps.paving;}
+            else {map=maps.stone;tint=1;repeat=70;}
+          }
+          const tx=(px*repeat+(tint===2?time*13:0))&255,ty=(pz*repeat)&255;
+          const p=(ty*256+tx)*4,i=(row*w+x)*4;
+          pixels[i]=10+map[p]*lit*(tint ? .36 : .83);
+          pixels[i+1]=20+map[p+1]*lit*(tint===1 ? .88 : .75);
+          pixels[i+2]=27+map[p+2]*lit*(tint===2 ? .96 : .53);
+          pixels[i+3]=255;
         }
       }
-      ctx.globalAlpha=1;
+      if(start<h)ctx.putImageData(ground,0,0,0,start,w,h-start);
     }
     // Walk the map grid one cell at a time. Distances are along the camera axis.
     for(let x=0;x<w;x++){
@@ -74,11 +94,20 @@ export function createLite(canvas,S,tile){
       }
       d=depth[x]=Math.max(.06,d);
       if(outside && (gx===49||gy===55||gx===0||gy===0)) continue;
-      const tex=images[ch==='#'&&(gx>=26||gy>=20)?'brick':ch==='G'?'irongate':ch==='#'?'wall':'door'];
+      const facade=outside&&S.py>16&&dy<0&&gy===15&&gx<26;
+      const stone=outside||gx>=26||gy>=20;
+      const tex=images[ch==='#'?(stone?'stone':'plaster'):'carving'];
       const offset=side?S.py+d*dy:S.px+d*dx;
       const top=horizon-(3-eye)*focal/d,height=3*focal/d;
+      if(facade&&images.villa.naturalWidth){
+        const u=(S.px+dx*(16-S.py)/dy-11.5)/28+.5;
+        if(u>=0&&u<1){
+          ctx.drawImage(images.villa,Math.floor(u*images.villa.width),0,1,images.villa.height,x,horizon-(8.7-eye)*focal/d,1,8.7*focal/d);
+          if(ch!=='E')continue;
+        }
+      }
       if(tex.naturalWidth) ctx.drawImage(tex,Math.floor((offset%1)*tex.width),0,1,tex.height,x,top,1,height);
-      ctx.fillStyle='rgba(6,12,21,'+Math.min(.95,.2+d*.069+(side ? .13 : 0))+')';
+      ctx.fillStyle='rgba(6,12,21,'+Math.min(.88,.14+d*.042+(side ? .13 : 0)+(S.locked&&!S.power ? .29 : 0))+')';
       ctx.fillRect(x,top,1,height);
     }
     const objects=[...FURNITURE,...S.items,...S.batts.map(b=>({...b,ico:'🔋'})),
@@ -91,6 +120,12 @@ export function createLite(canvas,S,tile){
       for(const [x,y] of palms)objects.push({x,y,img:'tree',size:3.5});
       sites.forEach(([x,y],i)=>{if(!S.photos.has(i))objects.push({x,y,ico:'📷'});});
     }
+    if(S.floor===1){
+      if(S.locked&&!S.power)objects.push({x:12.84,y:14.4,icon:'panel',size:.65});
+      if(S.locked&&S.chapter===3)objects.push({x:11.5,y:15.18,icon:'seal',size:1});
+      if(S.incense)objects.push({x:4.5,y:1.8,icon:'lamp',size:.36});
+      for(const x of [9.7,15.3])for(let y=21;y<35;y+=3)objects.push({x,y,icon:'lamp',size:.42});
+    }
     const visible=[];
     for(const obj of objects){
       if(obj.got||(obj.floor||1)!==S.floor)continue;
@@ -102,6 +137,20 @@ export function createLite(canvas,S,tile){
       const size=(obj.size||.39)*focal/d;
       const y=horizon+focal*(eye-(obj.ico==='📱'?1.04:obj.size?0:.75))/d;
       const img=images[obj.img];
+      if(obj.icon){
+        const r=size*.33,cy=y-(obj.icon==='lamp'?1:1.4)*focal/d;
+        ctx.save();ctx.translate(x,cy);
+        if(obj.icon==='seal'){
+          ctx.strokeStyle='#eb4034';ctx.lineWidth=3;
+          for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-r*1.5,side*r);ctx.lineTo(r*1.5,-side*r);ctx.stroke();}
+        }else{
+          ctx.fillStyle='#171d23';ctx.fillRect(-r,-r*1.5,2*r,3*r);
+          ctx.fillStyle=obj.icon==='lamp'?'#ffe5a6':'#ef4d2d';ctx.shadowColor='#ff8128';ctx.shadowBlur=Math.min(55,size);
+          ctx.fillRect(-r*.74,-r*.7,r*1.48,r*1.4);
+          if(obj.icon==='lamp'){ctx.fillStyle='#10191c';ctx.shadowBlur=0;ctx.fillRect(-r*.48,r, r*.96,y-cy-r);}
+        }
+        ctx.restore();continue;
+      }
       if(img?.naturalWidth){
         const sh=obj.img==='pool'?size*.27:size;
         ctx.globalAlpha=obj.img==='ghost'?1:.76;
@@ -120,8 +169,8 @@ export function createLite(canvas,S,tile){
       ctx.stroke();
     }
     const beam=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.max(w,h)*.56);
-    beam.addColorStop(0,S.light?'#ffd88632':'#00051499');
-    beam.addColorStop(1,'#02040aed');ctx.fillStyle=beam;ctx.fillRect(0,0,w,h);
+    beam.addColorStop(0,S.light?'#ffd88614':'#00051466');
+    beam.addColorStop(1,'#02040a90');ctx.fillStyle=beam;ctx.fillRect(0,0,w,h);
   }
   return {resize,render,getQuality:()=>'lite',setQuality:()=>'lite',stats:()=>({quality:'lite'})};
 }

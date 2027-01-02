@@ -1,11 +1,11 @@
 import * as T from './vendor/three.module.min.js';
-import {palms,huts,sites} from './island.js?v=320';
+import {palms,huts,sites} from './island.js?v=400';
 
 // Build once, then batch all fixed meshes with the existing villa geometry.
 export function coast(g,{box,cyl,sph,glowSprite,tex,M}){
   const matte=color=>new T.MeshLambertMaterial({color});
   const land=matte(0x486142),sand=matte(0xb09c73),bark=matte(0x6a4830);
-  const stone=new T.MeshStandardMaterial({map:tex('brick',3,8),color:0x978d7d,roughness:.53});
+  const stone=new T.MeshStandardMaterial({map:tex('path',2,6),color:0xd4cfbf,roughness:.53});
   const water=new T.MeshPhongMaterial({map:tex('pool',12,4),color:0x2c7f93,emissive:0x063244,shininess:85});
   box(g,50,.1,27,25,-.05,33.5,land);
   box(g,24,.1,20,38,-.05,10,land);
@@ -61,6 +61,16 @@ export function coast(g,{box,cyl,sph,glowSprite,tex,M}){
     cyl(g,.07,.29,.15,x,2.88,z,M.iron);
     glowSprite(g,x,2.57,z,0xffb357,1.6,.62);
   }
+  box(g,8,.04,11,21,.02,26.5,water);
+  for(let i=0;i<29;i++)box(g,.34,.12,2,16.1+.35*i,.1,27,i%2?M.wood:M.woodDark);
+  for(const z of [26,28]){
+    for(let i=0;i<=5;i++)cyl(g,.06,.08,1,16.2+i*1.9,.53,z,M.woodDark);
+    box(g,9.7,.085,.08,21,.9,z,M.wood);
+  }
+  for(let i=0;i<42;i++){
+    const z=21.55+(i*1.61)%10;
+    if(z<26||z>28)cyl(g,.24,.23,.022,17.55+(i*2.77)%7,.072,z,M.leaf);
+  }
   // Visible rocky limits along the inland edges.
   for(let i=0;i<50;i+=2){
     for(const [x,z] of [[49.9,i],[i,0],[0,i]])if(z<47&&(x>25||z>=20))
@@ -79,7 +89,7 @@ export function coast(g,{box,cyl,sph,glowSprite,tex,M}){
   return (t,S,camera)=>{
     const outside=S.py>=16||S.px>=26;
     light.intensity=outside?1.15:.06;
-    disc.visible=outside;
+    disc.visible=false;
     disc.position.copy(camera.position).add(new T.Vector3(15,14,-25));
     water.map.offset.y=t*.024%1;
     photos.forEach((p,i)=>{
