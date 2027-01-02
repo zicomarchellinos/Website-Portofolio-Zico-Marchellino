@@ -4,7 +4,7 @@ import { ASSET_DATA } from './assets-data.js';
 import { PHONE, FURNITURE, CARS, STAIRS, WARDROBES } from './map.js?v=500';
 
 export function createLite(canvas,S,tile){
-  const ctx=canvas.getContext('2d',{alpha:false});
+  const ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
   const images={};
   for(const [key,url] of Object.entries(ASSET_DATA)){
     images[key]=new Image();
@@ -21,6 +21,18 @@ export function createLite(canvas,S,tile){
       maps[key]=b.getImageData(0,0,256,256).data;
     };
     if(images[key].naturalWidth)bake();else images[key].onload=bake;
+  }
+  // Cache decoded pixels. Avoid rescaling a full WebP hundreds of times per frame.
+  const strips=new Map();
+  for(const key of ['villa','carving','plaster','jade','desk','stone']){
+    const img=images[key];
+    const decode=()=>{
+      const tex=document.createElement('canvas');
+      tex.width=img.width;tex.height=img.height;
+      const b=tex.getContext('2d');b.drawImage(img,0,0);
+      strips.set(img,b.getImageData(0,0,img.width,img.height));
+    };
+    if(img.naturalWidth)decode();else img.addEventListener?.('load',decode);
   }
   images.ghost=new Image();
   const svg=document.getElementById('ghostFace').cloneNode(true);
@@ -86,6 +98,22 @@ export function createLite(canvas,S,tile){
       }
       if(start<h)ctx.putImageData(ground,0,0,0,start,w,h-start);
     }
+    const buffer=ctx.getImageData(0,0,w,h),rgb=buffer.data;
+    function strip(img,u,x,top,height,shade=0){
+      const tex=strips.get(img);
+      if(!tex||height<=0)return;
+      const col=Math.min(tex.width-1,Math.max(0,Math.floor(u*tex.width)));
+      const end=Math.min(h,Math.ceil(top+height)),inc=tex.height/height;
+      const first=Math.max(0,Math.ceil(top)),light=1-shade;
+      let idx=(first*w+x)*4;
+      for(let y=first;y<end;y++,idx+=w*4){
+        const k=(Math.floor((y-top)*inc)*tex.width+col)*4;
+        if(tex.data[k+3]<90)continue;
+        rgb[idx]=tex.data[k]*light+6*shade;
+        rgb[idx+1]=tex.data[k+1]*light+12*shade;
+        rgb[idx+2]=tex.data[k+2]*light+21*shade;
+      }
+    }
     // Walk the map grid one cell at a time. Distances are along the camera axis.
     for(let x=0;x<w;x++){
       const u=(x-w/2)/focal,dx=ca-u*sa,dy=sa+u*ca;
@@ -102,7 +130,7 @@ export function createLite(canvas,S,tile){
       }
       d=depth[x]=Math.max(.06,d);
       if(outside && (gx===49||gy===55||gx===0||gy===0)) continue;
-      const facade=outside&&S.py>16&&dy<0&&(gy===15||gy===19)&&gx<26;
+      const facade=outside&&S.py>16&&dy<0&&gy>=15&&gx<26;
       const stone=outside||gx>=26||gy>=20;
       const tex=images[ch==='#'?(stone?'stone':'plaster'):'carving'];
       const offset=side?S.py+d*dy:S.px+d*dx;
@@ -112,20 +140,19 @@ export function createLite(canvas,S,tile){
         const plane=(16-S.py)/dy;
         const u=(S.px+dx*plane-11.5)/28+.5;
         if(u>=0&&u<1&&!(plane<4&&ch==="E")){
-          ctx.drawImage(images.villa,Math.floor(u*images.villa.width),0,1,images.villa.height,x,horizon-(14.0-eye)*focal/plane,1,14.0*focal/plane);
+          strip(images.villa,u,x,horizon-(14-eye)*focal/plane,14*focal/plane);
           if(gy===15)continue;
         }
       }
       if(!outside&&S.floor===1&&gy===10&&gx>=10&&gx<14&&!side&&dy<0&&images.jade.naturalWidth&&images.desk.naturalWidth){
         const col=(offset-10)/4;
-        ctx.drawImage(images.jade,Math.floor((offset%1)*images.jade.width),0,1,images.jade.height,x,top,1,height);
-        ctx.drawImage(images.desk,Math.floor(col*images.desk.width),0,1,images.desk.height,x,top+height*.13,1,height*.44);
+        strip(images.jade,offset%1,x,top,height);
+        strip(images.desk,col,x,top+height*.13,height*.44);
         continue;
       }
-      if(tex.naturalWidth) ctx.drawImage(tex,Math.floor((offset%1)*tex.width),0,1,tex.height,x,top,1,height);
-      ctx.fillStyle='rgba(6,12,21,'+Math.min(.88,.14+d*.042+(side ? .13 : 0)+(S.locked&&!S.power ? .29 : 0))+')';
-      ctx.fillRect(x,top,1,height);
+      strip(tex,offset%1,x,top,height,Math.min(.88,.14+d*.042+(side ? .13 : 0)+(S.locked&&!S.power ? .29 : 0)));
     }
+    ctx.putImageData(buffer,0,0);
     const objects=[...FURNITURE,...S.items,...S.batts.map(b=>({...b,ico:'🔋'})),
       ...WARDROBES.map(a=>({...a,img:'cabinet',size:1.9})),
       ...CARS.map(a=>({...a,ico:'🚘',size:1.2})),{...STAIRS,floor:S.floor,icon:'lift',size:2.5},

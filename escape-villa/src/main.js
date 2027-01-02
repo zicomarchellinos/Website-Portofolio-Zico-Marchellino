@@ -8,7 +8,7 @@ import { createVillaScene } from './scene3d.js?v=500';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game');
-import { createLite } from './lite.js?v=500';
+import { createLite } from './lite.js?v=501';
 const audio = new VillaAudio();
 const recordings=new Map();
 let voice=null;
@@ -446,8 +446,13 @@ function render(dt){ villa3d?.render(dt); }
 // ---------- loop ----------
 let last=performance.now();
 function loop(now){ requestAnimationFrame(loop);
-  const dt=Math.min(.05,(now-last)/1000); last=now;
-  if(S.mode==='play'||S.mode==='scare') update(dt);
+  const elapsed=Math.min(.25,(now-last)/1000),dt=Math.min(.05,elapsed); last=now;
+  if(S.mode==='play'||S.mode==='scare'){
+    let remaining=elapsed;
+    while(remaining>0&&(S.mode==='play'||S.mode==='scare')){
+      update(Math.min(.05,remaining));remaining-=.05;
+    }
+  }
   if(S.mode==='cinema'){
     frame(S,Math.min(.15,now*.001-(S.shotTime??now*.001)));
     S.shotTime=now*.001;render(dt);return;
@@ -648,13 +653,13 @@ $('qualityBtn2')?.addEventListener('click',toggleQuality);
 syncQualityBtns();
 reset(); S.mode='menu'; resize();
 if(new URLSearchParams(location.search).get('about')) lobbyPanel('aboutBtn');
-window.__villa={version:'4.0.0',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
+window.__villa={version:'5.0.1',stats:()=>villa3d.stats(),setQuality:q=>{villa3d.setQuality(q);syncQualityBtns();},S,startGame,interact,endGame,jumpscare,toggleHide,
   teleport:(x,y,a)=>{S.px=x;S.py=y;if(a!==undefined)S.pa=a;},
   giveAll:()=>{S.items.forEach(i=>i.got=true);S.chapter=3;S.power=S.incense=S.phone=true;S.locked=false;S.entranceOpen=true;updateHUD();}};
 requestAnimationFrame(loop);
 
 // Hook screenshot/QA: ?shot=hallway|pool|billiard|bedroom|gate|ghost|lobby
-const shotPos={lobby:[11.5,18.2,-Math.PI/2,1],entrance:[11.5,18.2,-Math.PI/2,1],parking:[15,17.5,0,1],pool:[17.2,3.5,Math.PI,1],billiard:[4.5,15.2,-Math.PI/2,1],
+const shotPos={lobby:[11.5,14.7,-Math.PI/2,1],entrance:[11.5,18.2,-Math.PI/2,1],parking:[15,17.5,0,1],pool:[17.2,3.5,Math.PI,1],billiard:[4.5,15.2,-Math.PI/2,1],
  bedroom:[7.9,4.6,Math.PI,2],hallway:[10.6,11.5,0,2],gate:[12.5,16.6,Math.PI/2,1],ghost:[13,13.5,-Math.PI/2,1],scare:[13,13.5,-Math.PI/2,1]};
 const shot=new URLSearchParams(location.search).get('shot');
 if(shot&&shotPos[shot]){ startGame(new URLSearchParams(location.search).get('explore')==='1'); if(S.mode==='cinema')$('skipScene').click(); const [x,y,a,fl]=shotPos[shot];
