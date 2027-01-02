@@ -1,0 +1,32 @@
+/* Final cascade layer loaded AFTER legacy body styles. */
+body .app-shell .hero-card{background:linear-gradient(130deg,#10234e,#244bb9 72%,#477af0)!important;border-radius:24px!important;margin:14px 12px 20px!important;padding:22px!important;overflow:hidden!important;box-shadow:0 16px 35px rgba(30,65,148,.18)!important}
+body .app-shell .hero-card .livin-bal{background:transparent!important;color:#fff!important;border:0!important;border-radius:0!important;transform:none!important;margin:16px 0 0!important;padding:0!important;box-shadow:none!important}
+body .app-shell .hero-card .livin-bal .hero-bal-label,body .app-shell .hero-card .livin-bal .hero-acct,body .app-shell .hero-card .livin-bal .hero-acct b{color:#dce8ff!important}
+body .app-shell .hero-card .livin-bal .hero-bal{color:#fff!important;font-size:clamp(30px,6vw,43px)!important;font-weight:900!important;letter-spacing:-.055em!important}
+body .app-shell .hero-card .livin-bal .hero-bal button{color:#fff!important}
+body .app-shell .hero-card .livin-spacer{display:none!important}
+body .app-shell .hero-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;background:transparent!important;margin:20px 0 0!important;padding:0!important;box-shadow:none!important}
+body .app-shell .hero-actions .pill{min-height:73px!important;background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:16px!important;padding:10px 2px!important;font-size:12px!important;backdrop-filter:blur(8px)}
+body .app-shell .hero-actions .pill span{font-size:21px!important}
+body .app-shell .cb-bonus-card{display:flex!important;align-items:center!important;gap:10px!important;background:#fff!important;color:#223453!important;border:1px solid #e7ebf3!important;border-radius:17px!important;padding:12px 14px!important;margin:0 12px 18px!important;box-shadow:0 6px 20px rgba(26,51,99,.05)!important}
+body .app-shell .cb-bonus-card .ic{font-size:20px!important}
+body .app-shell .cb-bonus-card b{font-size:13px!important}
+body .app-shell .cb-bonus-card small{font-size:11px!important;line-height:1.4!important}
+body .app-shell .cb-bonus-card .done{font-size:11px!important;padding:7px!important;white-space:nowrap!important}
+body .app-shell .svc-sec{margin:12px!important;border-radius:22px!important;background:#fff!important;border:1px solid #e5ebf4!important;padding:17px 12px!important}
+body .app-shell .svc-tile .ic{background:#edf2ff!important;border-radius:17px!important}
+body .app-shell .wpay-promo-sec{margin:12px!important}
+body .app-shell .wpay-banner{border-radius:20px!important}
+body .app-shell .bottom-nav{background:#fff!important}
+body .app-shell .cb-large-title{display:flex!important}
+body .app-shell .cb-large-title h1{font-size:25px!important}
+body .app-shell .hero-card .greet-row{margin-bottom:6px!important}
+body .app-shell .hero-card .greet-name{font-size:16px!important}
+body .app-shell .hero-card .greet-small{font-size:12px!important}
+body .app-shell .hero-card .cb-copy-acct{background:rgba(255,255,255,.15)!important;color:#fff!important}
+body .app-shell .hero-card .livin-bal .hero-acct{font-size:12px!important;line-height:1.5!important}
+body .app-shell .hero-card .livin-bal .hero-acct b{font-size:12px!important}
+body .app-shell .hero-card .hero-actions .pill svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8}
+body .app-shell .hero-card .hero-actions .pill span{display:grid;place-items:center}
+@media(max-width:520px){body .app-shell .hero-card{margin:10px 10px 14px!important;padding:18px!important;border-radius:22px!important}body .app-shell .hero-actions .pill{min-height:65px!important;font-size:10px!important}body .app-shell .cb-bonus-card{margin:0 10px 14px!important}body .app-shell .cb-bonus-card .done{font-size:10px!important}body .app-shell .hero-card .livin-bal .hero-bal{font-size:33px!important}}
+body.cb-dark .app-shell .cb-bonus-card{background:#1a2942!important;color:#eaf2ff!important;border-color:#344560!important}
